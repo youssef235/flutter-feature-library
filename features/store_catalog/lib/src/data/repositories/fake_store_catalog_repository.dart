@@ -1,4 +1,5 @@
 import '../../domain/entities/store_product.dart';
+import '../../domain/entities/store_review.dart';
 import '../../domain/repositories/store_catalog_repository.dart';
 
 /// Offline store catalog seeded with the design's exact products (s1-s4:
@@ -238,5 +239,72 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     return demoProducts.firstWhere((p) => p.id == productId,
         orElse: () => throw const StoreCatalogException(
             'product_not_found', 'المنتج ده مش موجود'));
+  }
+
+  /// The design s13's three review cards on the air-runner.
+  static const List<StoreReview> _demoReviews = [
+    StoreReview(
+        id: 'sr-1', author: 'محمد سامي', sizeLabel: '٤٢', stars: 5,
+        text: 'الخامة ممتازة والمقاس مظبوط بالضبط. الشحن وصل قبل المعاد '
+            'بيوم. تجربة شراء سلسة جدًا.',
+        helpfulCount: 12, hasPhoto: true, ago: 'منذ يومين',
+        storeReply: 'رد المتجر'),
+    StoreReview(
+        id: 'sr-2', author: 'سارة أحمد', sizeLabel: '٤١', stars: 4,
+        text: 'شكلهم أحلى من الصور بجد. نجمة ناقصة بس عشان العلبة وصلت '
+            'مضغوطة شوية، بس المنتج نفسه سليم.',
+        helpfulCount: 8, hasPhoto: false, ago: 'منذ أسبوع',
+        storeReply: 'رد المتجر'),
+    StoreReview(
+        id: 'sr-3', author: 'عمر خالد', sizeLabel: '٤٣', stars: 5,
+        text: 'تالت مرة أشتري من نفس الماركة. الجلد ناعم والخياطة نضيفة. '
+            'يستاهل السعر.',
+        helpfulCount: 5, hasPhoto: false, ago: 'منذ أسبوعين',
+        storeReply: 'رد المتجر'),
+  ];
+
+  @override
+  Future<StoreReviewSummary> reviewSummary(String productId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final product = await this.product(productId);
+    final written = await reviews(productId);
+    if (written.isEmpty) {
+      return StoreReviewSummary(
+          productId: product.id, average: product.rating, count: 0,
+          distribution: const {5: 0, 4: 0, 3: 0, 2: 0, 1: 0});
+    }
+    // Mirrors the backend: the summary aggregates the written reviews.
+    final distribution = <int, double>{
+      for (var star = 5; star >= 1; star--)
+        star: written.where((r) => r.stars == star).length /
+            written.length,
+    };
+    final average =
+        written.map((r) => r.stars).reduce((a, b) => a + b) /
+            written.length;
+    return StoreReviewSummary(
+      productId: product.id,
+      average: (average * 10).round() / 10,
+      count: written.length,
+      distribution: distribution,
+    );
+  }
+
+  @override
+  Future<List<StoreReview>> reviews(String productId,
+      {String filter = 'newest', String? sizeLabel}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await product(productId); // 404 on unknown products, like the backend
+    if (productId != 'sp-air-runner') return const [];
+    var list = _demoReviews.where((r) =>
+        sizeLabel == null || sizeLabel.isEmpty || r.sizeLabel == sizeLabel);
+    if (filter == 'with_photos') list = list.where((r) => r.hasPhoto);
+    final sorted = list.toList();
+    if (filter == 'top') {
+      sorted.sort((a, b) => b.stars.compareTo(a.stars));
+    } else {
+      sorted.sort((a, b) => b.id.compareTo(a.id)); // الأحدث
+    }
+    return List.unmodifiable(sorted);
   }
 }

@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 
 import '../../domain/entities/store_product.dart';
+import '../../domain/entities/store_review.dart';
 import '../../domain/repositories/store_catalog_repository.dart';
 import '../dto/store_dto.dart';
 
@@ -69,6 +70,32 @@ final class SpringBootStoreCatalogRepository
     try {
       final json = await _apiClient.getJson('store/products/$productId');
       return StoreProductDto.fromJson(json).product;
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
+  Future<StoreReviewSummary> reviewSummary(String productId) async {
+    try {
+      final json = await _apiClient
+          .getJson('store/products/$productId/reviews/summary');
+      return StoreReviewSummaryDto.fromJson(json).summary;
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
+  Future<List<StoreReview>> reviews(String productId,
+      {String filter = 'newest', String? sizeLabel}) async {
+    try {
+      var path = 'store/products/$productId/reviews?filter=$filter';
+      if (sizeLabel != null && sizeLabel.isNotEmpty) {
+        path += '&size=${Uri.encodeQueryComponent(sizeLabel)}';
+      }
+      final json = await _apiClient.getJson(path);
+      return StoreReviewsDto.fromJson(json).reviews;
     } on ApiException catch (e) {
       throw _failure(e);
     }

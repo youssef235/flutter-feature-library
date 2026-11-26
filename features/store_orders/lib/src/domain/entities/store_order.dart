@@ -1,0 +1,147 @@
+/// One store order card (design s11).
+final class StoreOrder {
+  const StoreOrder({
+    required this.number,
+    required this.status,
+    required this.statusLabel,
+    required this.badgeStyle,
+    required this.etaLabel,
+    required this.itemsSummary,
+    required this.itemCount,
+    required this.total,
+    required this.productIds,
+  });
+
+  /// e.g. "SH-2841".
+  final String number;
+  final StoreOrderStatus status;
+
+  /// "في الطريق" / "بيتراجع" / "اتسلم" / "ملغية".
+  final String statusLabel;
+
+  /// Badge color family: "way" / "prep" / "done".
+  final String badgeStyle;
+
+  /// "النهاردة — التوصيل المتوقع ٢٨ نوفمبر".
+  final String etaLabel;
+
+  /// "٤ منتجات" / "٢ منتج" / "منتج واحد".
+  final String itemsSummary;
+  final int itemCount;
+  final double total;
+  final List<String> productIds;
+}
+
+enum StoreOrderStatus {
+  onTheWay('ON_THE_WAY'),
+  preparing('PREPARING'),
+  delivered('DELIVERED'),
+  canceled('CANCELED');
+
+  const StoreOrderStatus(this.wire);
+
+  final String wire;
+
+  static StoreOrderStatus parse(String? wire) =>
+      StoreOrderStatus.values.firstWhere((s) => s.wire == wire,
+          orElse: () => StoreOrderStatus.onTheWay);
+}
+
+/// The s11 tabs, in the design's order.
+enum StoreOrdersTab {
+  all('all', 'الكل'),
+  onTheWay('on_the_way', 'قيد التوصيل'),
+  delivered('delivered', 'اتسلمت'),
+  canceled('canceled', 'ملغية');
+
+  const StoreOrdersTab(this.wire, this.arabicLabel);
+
+  final String wire;
+  final String arabicLabel;
+}
+
+/// One product line inside the tracking detail (design s12).
+final class StoreOrderLine {
+  const StoreOrderLine({
+    required this.productId,
+    required this.name,
+    required this.optionsLabel,
+    required this.quantity,
+    required this.unitPrice,
+  });
+
+  final String productId;
+  final String name;
+
+  /// "مقاس ٤٢ — بنفسجي".
+  final String optionsLabel;
+  final int quantity;
+  final double unitPrice;
+
+  /// The design shows the line total (unit × qty).
+  double get lineTotal => unitPrice * quantity;
+}
+
+/// One timeline step (design s12).
+final class StoreOrderStep {
+  const StoreOrderStep({
+    required this.title,
+    required this.subtitle,
+    required this.atLabel,
+    required this.state,
+  });
+
+  final String title;
+  final String subtitle;
+  final String atLabel;
+  final StoreOrderStepState state;
+}
+
+enum StoreOrderStepState {
+  done('DONE'),
+  current('CURRENT'),
+  pending('PENDING');
+
+  const StoreOrderStepState(this.wire);
+
+  final String wire;
+
+  static StoreOrderStepState parse(String? wire) =>
+      StoreOrderStepState.values.firstWhere((s) => s.wire == wire,
+          orElse: () => StoreOrderStepState.pending);
+}
+
+/// The s12 tracking detail.
+final class StoreOrderDetail {
+  const StoreOrderDetail({
+    required this.number,
+    required this.status,
+    required this.statusLabel,
+    required this.etaLabel,
+    required this.courier,
+    required this.trackingNumber,
+    required this.lines,
+    required this.steps,
+    required this.subtotal,
+    required this.seasonDiscount,
+    required this.shippingCost,
+    required this.total,
+  });
+
+  final String number;
+  final StoreOrderStatus status;
+  final String statusLabel;
+  final String etaLabel;
+
+  /// "أرامكس".
+  final String courier;
+
+  /// "٤٤٧٨٢١٩٣٠".
+  final String trackingNumber;
+  final List<StoreOrderLine> lines;
+  final List<StoreOrderStep> steps;
+  final double subtotal;
+  final double seasonDiscount;
+  final double shippingCost;
+  final double total;
+}

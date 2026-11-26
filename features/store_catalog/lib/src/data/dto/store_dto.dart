@@ -1,4 +1,5 @@
 import '../../domain/entities/store_product.dart';
+import '../../domain/entities/store_review.dart';
 
 /// Wire DTO for the backend `StoreProductDto`: camelCase keys.
 final class StoreProductDto {
@@ -76,6 +77,55 @@ final class StoreProductListDto {
           .map((e) =>
               StoreProductDto.fromJson(e as Map<String, dynamic>).product)
           .toList(growable: false),
+    );
+  }
+}
+
+/// `/api/v1/store/products/{id}/reviews` payload.
+final class StoreReviewsDto {
+  const StoreReviewsDto({required this.reviews});
+
+  final List<StoreReview> reviews;
+
+  factory StoreReviewsDto.fromJson(Map<String, dynamic> json) =>
+      StoreReviewsDto(
+        reviews: (json['reviews'] as List<dynamic>? ?? const [])
+            .map((e) {
+              final m = e as Map<String, dynamic>;
+              return StoreReview(
+                id: m['id'] as String? ?? '',
+                author: m['author'] as String? ?? '',
+                sizeLabel: m['sizeLabel'] as String? ?? '',
+                stars: (m['stars'] as num? ?? 0).toInt(),
+                text: m['text'] as String? ?? '',
+                helpfulCount: (m['helpfulCount'] as num? ?? 0).toInt(),
+                hasPhoto: m['hasPhoto'] as bool? ?? false,
+                ago: m['ago'] as String? ?? '',
+                storeReply: m['storeReply'] as String?,
+              );
+            })
+            .toList(growable: false),
+      );
+}
+
+/// `/api/v1/store/products/{id}/reviews/summary` payload.
+final class StoreReviewSummaryDto {
+  const StoreReviewSummaryDto({required this.summary});
+
+  final StoreReviewSummary summary;
+
+  factory StoreReviewSummaryDto.fromJson(Map<String, dynamic> json) {
+    final raw = json['distribution'] as Map<String, dynamic>? ?? const {};
+    return StoreReviewSummaryDto(
+      summary: StoreReviewSummary(
+        productId: json['productId'] as String? ?? '',
+        average: (json['average'] as num? ?? 0).toDouble(),
+        count: (json['count'] as num? ?? 0).toInt(),
+        distribution: {
+          for (final e in raw.entries)
+            int.tryParse(e.key) ?? 0: (e.value as num).toDouble(),
+        },
+      ),
     );
   }
 }

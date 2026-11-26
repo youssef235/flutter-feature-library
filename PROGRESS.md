@@ -582,3 +582,26 @@ feature stays backward compatible (16 tests green).
 
 **Backend:** addresses phone/note + new `payments` module — see
 app-builder-backend PROGRESS.md.
+
+## Batch 19 (2026-11-26) — store orders (s11/s12) + store reviews (s13)
+
+**Flutter:** new `store_orders` feature (design store/s11 list +
+store/s12 tracking) + s13 reviews inside `store_catalog`.
+- `store_orders`: طلباتي screen with tabs (الكل / قيد التوصيل / اتسلمت /
+  ملغية), order cards with Arabic status badges, and the tracking screen
+  (courier + tracking number, 5-step timeline, product lines, totals).
+  Config (rule 9): `show_canceled_tab`. Opening a timeline emits
+  StoreOrderTrackingViewed; no cross-feature imports (rule 11).
+- `store_catalog`: StoreReviewsCubit + التقييمات screen — overview
+  (average/stars/count/distribution bars), tabs (الأحدث / الأعلى تقييم /
+  بالصور) + مقاس chip, review cards, اكتب تقييمك →
+  StoreReviewWriteRequested. Config: `reviews_enabled` mounts the
+  `/store-reviews` route.
+- Fake repositories mirror the backend demo seeds exactly; Spring Boot
+  repositories wired to `/api/v1/store-orders/**` and
+  `/api/v1/store/products/{id}/reviews**`.
+- 11 store_orders tests; store_catalog 17 → 23; harness 177 → 189
+  (mount contract + new store orders composition group). Analyzer clean.
+
+**Backend:** `storeorders` module + reviews in `store` — see
+app-builder-backend PROGRESS.md.

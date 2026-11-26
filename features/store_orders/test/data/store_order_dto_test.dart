@@ -1,0 +1,64 @@
+import 'package:feature_store_orders/feature_store_orders.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('a list card parses from the wire payload', () {
+    final dto = StoreOrderDto.fromJson(const {
+      'number': 'SH-2841',
+      'status': 'ON_THE_WAY',
+      'statusLabel': 'في الطريق',
+      'badgeStyle': 'way',
+      'etaLabel': 'التوصيل المتوقع ٢٨ نوفمبر',
+      'itemsSummary': '٤ منتجات',
+      'itemCount': 4,
+      'total': 4292,
+      'productIds': ['sp-air-runner', 'sp-oversize-tee'],
+    });
+    expect(dto.order.number, 'SH-2841');
+    expect(dto.order.status, StoreOrderStatus.onTheWay);
+    expect(dto.order.itemCount, 4);
+    expect(dto.order.total, 4292);
+    expect(dto.order.productIds, hasLength(2));
+  });
+
+  test('the detail parses lines, steps and totals', () {
+    final dto = StoreOrderDetailDto.fromJson(const {
+      'number': 'SH-2841',
+      'status': 'ON_THE_WAY',
+      'statusLabel': 'في الطريق',
+      'etaLabel': 'التوصيل ٢٨ نوفمبر',
+      'courier': 'أرامكس',
+      'trackingNumber': '٤٤٧٨٢١٩٣٠',
+      'lines': [
+        {
+          'productId': 'sp-oversize-tee',
+          'name': 'تيشيرت أوفرسايز',
+          'optionsLabel': 'مقاس L — أسود',
+          'quantity': 2,
+          'unitPrice': 350,
+        }
+      ],
+      'steps': [
+        {
+          'title': 'اتأكد الطلب',
+          'subtitle': '',
+          'atLabel': 'النهاردة ١٠:٢٤ ص',
+          'state': 'DONE',
+        },
+        {
+          'title': 'في الطريق إليك',
+          'subtitle': 'وصل مركز توزيع الجيزة',
+          'atLabel': '٦:٤٥ م',
+          'state': 'CURRENT',
+        }
+      ],
+      'subtotal': 5098,
+      'seasonDiscount': 851,
+      'shippingCost': 45,
+      'total': 4292,
+    });
+    expect(dto.detail.lines.single.lineTotal, 700);
+    expect(dto.detail.steps[1].state, StoreOrderStepState.current);
+    expect(dto.detail.total, 4292);
+  });
+}

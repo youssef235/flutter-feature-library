@@ -48,3 +48,6 @@ module:
     flash_sale_enabled:
       options: ['yes', 'no']
       default: 'yes'
+    reviews_enabled:
+      options: ['yes', 'no']
+      default: 'yes'

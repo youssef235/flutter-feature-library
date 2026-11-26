@@ -6,7 +6,9 @@ import 'store_catalog_config.dart';
 import 'domain/repositories/store_catalog_repository.dart';
 import 'data/repositories/fake_store_catalog_repository.dart';
 import 'presentation/cubit/store_catalog_cubit.dart';
+import 'presentation/cubit/store_reviews_cubit.dart';
 import 'presentation/screens/store_home_screen.dart';
+import 'presentation/screens/store_reviews_screen.dart';
 
 /// The `store_catalog` feature module: the store template's catalog
 /// (designs store/s1-s4), ready to drop into any host app.
@@ -24,6 +26,7 @@ final class StoreCatalogFeature extends FeatureModule {
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/store';
+  static const String reviewsRoute = '/store-reviews';
 
   /// The mounted configuration; defaults match module.yaml.
   final StoreCatalogConfig config;
@@ -31,9 +34,13 @@ final class StoreCatalogFeature extends FeatureModule {
   final StoreCatalogRepository? _repositoryOverride;
   late final StoreCatalogRepository _repository;
   late final StoreCatalogCubit _cubit;
+  late final StoreReviewsCubit _reviewsCubit;
 
   /// The live cubit, available after [init].
   StoreCatalogCubit get cubit => _cubit;
+
+  /// The live reviews cubit (design s13), available after [init].
+  StoreReviewsCubit get reviewsCubit => _reviewsCubit;
 
   @override
   String get id => 'store_catalog';
@@ -49,10 +56,15 @@ final class StoreCatalogFeature extends FeatureModule {
     _repository = _repositoryOverride ?? FakeStoreCatalogRepository();
     _cubit = StoreCatalogCubit(
         repository: _repository, eventBus: context.eventBus);
+    _reviewsCubit = StoreReviewsCubit(
+        repository: _repository, eventBus: context.eventBus);
   }
 
   /// Entry point for hosts: loads the store home.
   void load() => _cubit.load();
+
+  /// Entry point for hosts: loads one product's reviews (design s13).
+  void openReviews(String productId) => _reviewsCubit.loadFor(productId);
 
   @override
   Map<String, WidgetBuilder> get routes => {
@@ -60,5 +72,10 @@ final class StoreCatalogFeature extends FeatureModule {
               value: _cubit,
               child: StoreHomeScreen(config: config),
             ),
+        if (config.reviewsEnabled)
+          reviewsRoute: (context) => BlocProvider.value(
+                value: _reviewsCubit,
+                child: const StoreReviewsScreen(),
+              ),
       };
 }

@@ -1,0 +1,82 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_store_orders/feature_store_orders.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  late EventBus eventBus;
+  late StoreOrdersCubit cubit;
+
+  setUp(() {
+    eventBus = EventBus();
+    cubit = StoreOrdersCubit(
+        repository: FakeStoreOrdersRepository(), eventBus: eventBus);
+  });
+
+  tearDown(() => eventBus.dispose());
+
+  Future<void> pumpOrders(WidgetTester tester) => tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: const StoreOrdersScreen(userId: 'u1'),
+          ),
+        ),
+      );
+
+  testWidgets('the orders screen renders the design list', (tester) async {
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await pumpOrders(tester);
+    await tester.pump();
+
+    expect(find.text('طلباتي'), findsOneWidget);
+    expect(find.text('الكل'), findsOneWidget);
+    expect(find.text('قيد التوصيل'), findsOneWidget);
+    expect(find.text('اتسلمت'), findsOneWidget);
+    expect(find.text('ملغية'), findsOneWidget);
+    expect(find.textContaining('SH-2841'), findsOneWidget);
+    expect(find.text('في الطريق'), findsOneWidget);
+    expect(find.text('٤ منتجات'), findsOneWidget);
+    expect(find.textContaining('٤٬٢٩٢'), findsOneWidget);
+    expect(find.text('منتج واحد'), findsOneWidget);
+  });
+
+  testWidgets('selecting a tab filters the cards', (tester) async {
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await pumpOrders(tester);
+    await tester.pump();
+
+    await tester.runAsync(
+        () => cubit.selectTab('u1', StoreOrdersTab.delivered));
+    await pumpOrders(tester);
+    await tester.pump();
+
+    expect(find.textContaining('SH-2841'), findsNothing);
+    expect(find.textContaining('SH-2650'), findsOneWidget);
+  });
+
+  testWidgets('the tracking screen renders the timeline and totals',
+      (tester) async {
+    await tester.runAsync(() => cubit.openTracking('u1', 'SH-2841'));
+    await tester.pumpWidget(MaterialApp(
+      home: BlocProvider.value(
+          value: cubit, child: const StoreTrackingScreen()),
+    ));
+    await tester.pump();
+
+    expect(find.textContaining('SH-2841'), findsOneWidget);
+    expect(find.textContaining('أرامكس'), findsOneWidget);
+    expect(find.textContaining('٤٤٧٨٢١٩٣٠'), findsOneWidget);
+    expect(find.text('اتأكد الطلب'), findsOneWidget);
+    expect(find.text('في الطريق إليك'), findsOneWidget);
+    expect(find.text('وصل مركز توزيع الجيزة'), findsOneWidget);
+    // The totals block sits below the fold: scroll the list to build it.
+    await tester.drag(find.byType(ListView), const Offset(0, -800));
+    await tester.pumpAndSettle();
+    expect(find.text('سنيكرز إير رانر'), findsOneWidget);
+    expect(find.text('المجموع الفرعي'), findsOneWidget);
+    expect(find.text('الإجمالي'), findsOneWidget);
+    expect(find.textContaining('٤٬٢٩٢'), findsWidgets);
+  });
+}

@@ -1,4 +1,5 @@
 import '../entities/store_product.dart';
+import '../entities/store_review.dart';
 
 /// Listing sort options (design s3), wire values of the backend StoreSort.
 enum StoreSort {
@@ -26,6 +27,14 @@ abstract interface class StoreCatalogRepository {
 
   /// The s5 "ترند دلوقتي" chips.
   Future<List<String>> searchTrends();
+
+  /// The s13 overview block for one product.
+  Future<StoreReviewSummary> reviewSummary(String productId);
+
+  /// The s13 review cards: [filter] is a StoreReviewFilter wire value,
+  /// [sizeLabel] the optional مقاس chip ("٤٢").
+  Future<List<StoreReview>> reviews(String productId,
+      {String filter = 'newest', String? sizeLabel});
 }
 
 /// Domain failure for the store catalog; [message] is user-presentable.

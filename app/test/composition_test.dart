@@ -26,6 +26,7 @@ import 'package:feature_coupons/feature_coupons.dart';
 import 'package:feature_loyalty/feature_loyalty.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
+import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_support/feature_support.dart';
 import 'package:feature_rating/feature_rating.dart';
@@ -123,6 +124,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: StorePaymentFeature.new,
     manifestPath: '../features/store_payment/module.yaml',
     packageRoot: '../features/store_payment',
+  ),
+  MountedFeature(
+    create: StoreOrdersFeature.new,
+    manifestPath: '../features/store_orders/module.yaml',
+    packageRoot: '../features/store_orders',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -643,5 +649,44 @@ void main() {
         }
       });
     }
+  });
+
+  group('store orders composition', () {
+    test('the list loads through the mounted feature and opening a '
+        'timeline reaches the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final feature = StoreOrdersFeature()..init(_freshContext(eventBus));
+
+      await feature.cubit.loadFor('u1');
+      expect(feature.cubit.state.orders, hasLength(4),
+          reason: 'the fake repository demos the designs s11 orders');
+
+      final viewed = expectLater(
+        eventBus.on<StoreOrderTrackingViewed>(),
+        emits(isA<StoreOrderTrackingViewed>()),
+      );
+      await feature.cubit.openTracking('u1', 'SH-2841');
+      await viewed;
+      expect(feature.cubit.state.detail?.steps, hasLength(5));
+    });
+
+    test('store reviews compose through the catalog feature without '
+        'imports', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final feature = StoreCatalogFeature()..init(_freshContext(eventBus));
+
+      await feature.reviewsCubit.loadFor('sp-air-runner');
+      expect(feature.reviewsCubit.state.reviews, hasLength(3),
+          reason: 'the fake repository demos the design s13 cards');
+
+      final requested = expectLater(
+        eventBus.on<StoreReviewWriteRequested>(),
+        emits(isA<StoreReviewWriteRequested>()),
+      );
+      feature.reviewsCubit.writeReview();
+      await requested;
+    });
   });
 }

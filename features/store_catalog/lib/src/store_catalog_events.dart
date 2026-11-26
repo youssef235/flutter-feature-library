@@ -20,3 +20,12 @@ final class StoreProductAddedToCart extends AppEvent {
   final int quantity;
   final double unitPrice;
 }
+
+/// Emitted when the user taps اكتب تقييمك on the reviews screen (design
+/// s13). A review-composer feature or the host picks it up; the catalog
+/// never imports them (rule 11).
+final class StoreReviewWriteRequested extends AppEvent {
+  const StoreReviewWriteRequested({required this.productId});
+
+  final String productId;
+}

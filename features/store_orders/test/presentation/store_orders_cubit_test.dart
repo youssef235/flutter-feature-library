@@ -1,0 +1,55 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_store_orders/feature_store_orders.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late EventBus eventBus;
+  late StoreOrdersCubit cubit;
+
+  setUp(() {
+    eventBus = EventBus();
+    cubit = StoreOrdersCubit(
+        repository: FakeStoreOrdersRepository(), eventBus: eventBus);
+  });
+
+  tearDown(() => eventBus.dispose());
+
+  test('the list loads the four design orders', () async {
+    await cubit.loadFor('u1');
+    expect(cubit.state.status, StoreOrdersStatus.ready);
+    expect(cubit.state.orders, hasLength(4));
+    expect(cubit.state.orders.first.number, 'SH-2841');
+  });
+
+  test('the tabs filter the list', () async {
+    await cubit.loadFor('u1');
+    await cubit.selectTab('u1', StoreOrdersTab.onTheWay);
+    expect(cubit.state.orders, hasLength(2));
+    await cubit.selectTab('u1', StoreOrdersTab.delivered);
+    expect(cubit.state.orders, hasLength(2));
+    await cubit.selectTab('u1', StoreOrdersTab.canceled);
+    expect(cubit.state.orders, isEmpty);
+  });
+
+  test('opening tracking emits the event and loads the timeline',
+      () async {
+    final viewed = expectLater(
+      eventBus.on<StoreOrderTrackingViewed>(),
+      emits(isA<StoreOrderTrackingViewed>()),
+    );
+    await cubit.openTracking('u1', 'SH-2841');
+    await viewed;
+    expect(cubit.state.detailStatus, StoreOrdersStatus.ready);
+    final detail = cubit.state.detail!;
+    expect(detail.steps, hasLength(5));
+    expect(detail.steps[2].state, StoreOrderStepState.current);
+    expect(detail.total, 4292);
+  });
+
+  test('an unknown order surfaces a failure, never a silent state',
+      () async {
+    await cubit.openTracking('u1', 'SH-0000');
+    expect(cubit.state.detailStatus, StoreOrdersStatus.failure);
+    expect(cubit.state.errorMessage, isNotEmpty);
+  });
+}
