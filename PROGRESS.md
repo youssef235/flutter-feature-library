@@ -6,9 +6,12 @@ feature follows.
 
 ## Rules (standing, from Youssef 26 Nov 2026)
 
-1. **Clean Architecture is the core standard.** Every feature is internally
-   layered - `data/` (repositories, DTOs, models), `logic/` (Cubits/Blocs),
-   `screens/`, `widgets/` under `lib/src/` - and documented in its README.
+1. **Clean Architecture is the core standard.** Every feature is strictly
+   layered `data/` (repository implementations, DTOs), `domain/` (entities,
+   repository contracts - pure Dart), `presentation/` (Cubits/Blocs,
+   screens, widgets) under `lib/src/` - and documented in its README.
+   (Layer naming confirmed by Youssef 26 Nov 2026: data / domain /
+   presentation.)
 2. **State management: Bloc/Cubit** (confirmed). Cubit where a full Bloc is
    overkill.
 3. **Backend pairing: Spring Boot.** Every feature's data layer is designed
@@ -40,12 +43,17 @@ feature follows.
   ApiClient, KeyValueStore, EventBus, FeatureModule contract); `feature_auth`
   (login + registration); demo app composing auth end-to-end.
 - **26 Nov - Day 1, restructure:** `feature_auth` rebuilt to the confirmed
-  standards: Clean Architecture layers (data/logic/screens/widgets),
-  AuthCubit replaces the ChangeNotifier controller, `SpringBootAuthRepository`
-  added (DTO isolated from the domain model, Spring error body surfaced),
-  shared form widgets extracted. Core's ApiClient now surfaces Spring
-  `{"message": ...}` error bodies. 20 tests green across the three packages,
-  analyzer clean.
+  standards: Clean Architecture layers, AuthCubit replaces the
+  ChangeNotifier controller, `SpringBootAuthRepository` added (DTO isolated
+  from the domain entity, Spring error body surfaced), shared form widgets
+  extracted. Core's ApiClient now surfaces Spring `{"message": ...}` error
+  bodies. 20 tests green across the three packages, analyzer clean.
+- **26 Nov - layer naming fix:** `feature_auth` relayered to strict
+  `data/` / `domain/` / `presentation/`: entities and the repository
+  contract moved to `domain/`, repository implementations and DTOs under
+  `data/`, cubit + screens + widgets under `presentation/`. Confirmed by
+  Youssef's voice note the same day; applied retroactively per rule 6.
+  21 tests green, analyzer clean.
 
 ## Adopted guidance (26 Nov 2026)
 

@@ -1,8 +1,8 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../auth_events.dart';
-import '../data/auth_repository.dart';
+import '../../auth_events.dart';
+import '../../domain/repositories/auth_repository.dart';
 import 'auth_state.dart';
 
 /// Drives the auth screens and publishes the feature's outgoing events.

@@ -1,4 +1,4 @@
-import '../data/models/auth_session.dart';
+import '../../domain/entities/auth_session.dart';
 
 /// States of the auth flow. Screens render exactly one of these.
 sealed class AuthState {

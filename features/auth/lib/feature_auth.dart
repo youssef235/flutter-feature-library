@@ -20,7 +20,7 @@ library;
 
 export 'src/auth_events.dart';
 export 'src/auth_feature.dart';
-export 'src/data/auth_repository.dart';
-export 'src/data/fake_auth_repository.dart';
-export 'src/data/models/auth_session.dart';
-export 'src/data/spring_boot_auth_repository.dart';
+export 'src/data/repositories/fake_auth_repository.dart';
+export 'src/data/repositories/spring_boot_auth_repository.dart';
+export 'src/domain/entities/auth_session.dart';
+export 'src/domain/repositories/auth_repository.dart';

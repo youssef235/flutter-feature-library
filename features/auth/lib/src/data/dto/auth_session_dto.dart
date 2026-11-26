@@ -1,4 +1,4 @@
-import '../models/auth_session.dart';
+import '../../domain/entities/auth_session.dart';
 
 /// Wire format of the Spring Boot auth endpoints. Kept separate from the
 /// domain model so backend changes touch exactly one file.

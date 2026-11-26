@@ -2,11 +2,11 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'data/auth_repository.dart';
-import 'data/fake_auth_repository.dart';
-import 'logic/auth_cubit.dart';
-import 'screens/login_screen.dart';
-import 'screens/register_screen.dart';
+import 'domain/repositories/auth_repository.dart';
+import 'data/repositories/fake_auth_repository.dart';
+import 'presentation/cubit/auth_cubit.dart';
+import 'presentation/screens/login_screen.dart';
+import 'presentation/screens/register_screen.dart';
 
 /// The `auth` feature module: login and registration, ready to drop into
 /// any host app.

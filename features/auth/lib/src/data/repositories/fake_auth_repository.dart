@@ -1,5 +1,5 @@
-import 'auth_repository.dart';
-import 'models/auth_session.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../../domain/entities/auth_session.dart';
 
 /// In-memory repository for demos, previews and tests.
 ///

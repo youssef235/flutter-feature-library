@@ -1,6 +1,6 @@
 import 'package:app_core/app_core.dart';
 
-import 'data/models/auth_session.dart';
+import 'domain/entities/auth_session.dart';
 
 /// Emitted when a login or registration succeeds.
 final class UserSignedIn extends AppEvent {

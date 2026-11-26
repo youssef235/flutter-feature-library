@@ -1,8 +1,8 @@
 import 'package:app_core/app_core.dart';
 
-import 'auth_repository.dart';
-import 'dto/auth_session_dto.dart';
-import 'models/auth_session.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../dto/auth_session_dto.dart';
+import '../../domain/entities/auth_session.dart';
 
 /// Production repository against the platform's Spring Boot backend.
 ///

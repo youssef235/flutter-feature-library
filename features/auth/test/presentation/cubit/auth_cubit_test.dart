@@ -1,7 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
-import 'package:feature_auth/src/logic/auth_cubit.dart';
-import 'package:feature_auth/src/logic/auth_state.dart';
+import 'package:feature_auth/src/presentation/cubit/auth_cubit.dart';
+import 'package:feature_auth/src/presentation/cubit/auth_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

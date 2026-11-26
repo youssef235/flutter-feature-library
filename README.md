@@ -21,9 +21,11 @@ conflicts with nothing in them, then work.** This is the unbreakable first
 step - it is how the project stays consistent even when whoever works on it
 has zero prior context.
 
-1. **Clean Architecture is the core standard.** Every feature is internally
-   layered (`data/`, `logic/`, `screens/`, `widgets/` under `lib/src/`) and
-   documented in its own README.
+1. **Clean Architecture is the core standard.** Every feature is strictly
+   layered `data/` / `domain/` / `presentation/` under `lib/src/` - data
+   (repository implementations, DTOs), domain (entities, repository
+   contracts), presentation (Cubit, screens, widgets) - and documented in
+   its own README.
 2. **State management: Bloc/Cubit** - Cubit where a full Bloc is overkill.
 3. **Backend pairing: Spring Boot.** Data layers are designed against the
    platform's Spring Boot REST API: DTOs isolated from domain models, Spring
@@ -61,9 +63,10 @@ Three rules keep every feature independently composable:
    barrel file (`feature_<name>.dart`) exporting its `FeatureModule` and its
    event contracts. Everything under `lib/src/` is private.
 4. **Clean Architecture inside every feature.** `lib/src/` is layered into
-   `data/` (repositories, DTOs, models), `logic/` (Bloc/Cubit state
-   management), `screens/` and `widgets/`. Data layers are designed against
-   the platform's Spring Boot REST API.
+   `data/` (repository implementations, DTOs), `domain/` (entities,
+   repository contracts - pure Dart) and `presentation/` (Bloc/Cubit state
+   management, screens, widgets). Data layers are designed against the
+   platform's Spring Boot REST API.
 5. **Composition is tested, not assumed.** A feature is only done when the
    demo app mounts it alongside the existing features and every test passes.
    Accuracy over speed: one or two precise features beat five sloppy ones.

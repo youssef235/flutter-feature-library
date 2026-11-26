@@ -2,9 +2,9 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../auth_feature.dart';
-import '../logic/auth_cubit.dart';
-import '../logic/auth_state.dart';
+import '../../auth_feature.dart';
+import '../cubit/auth_cubit.dart';
+import '../cubit/auth_state.dart';
 import '../widgets/auth_fields.dart';
 
 /// Email + password login. Navigation after a successful sign-in belongs to

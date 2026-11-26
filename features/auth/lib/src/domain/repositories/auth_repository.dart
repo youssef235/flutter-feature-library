@@ -1,4 +1,4 @@
-import 'models/auth_session.dart';
+import '../entities/auth_session.dart';
 
 /// A rejected auth call. [message] is safe to show to the user.
 final class AuthException implements Exception {

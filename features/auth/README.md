@@ -9,15 +9,17 @@ Architecture layers and Bloc/Cubit state management.
 lib/
   feature_auth.dart        PUBLIC API - the only file a host may import
   src/
-    data/                  repositories, DTOs, models
-      auth_repository.dart           the contract + AuthException
-      fake_auth_repository.dart      in-memory default (demo@app.dev / password123)
-      spring_boot_auth_repository.dart  production impl against the Spring Boot API
-      dto/auth_session_dto.dart      wire format, isolated from the domain model
-      models/auth_session.dart
-    logic/                 AuthCubit + AuthState (Bloc/Cubit)
-    screens/               LoginScreen, RegisterScreen
-    widgets/               shared fields, submit button, error banner
+    data/                  repository implementations, DTOs
+      repositories/fake_auth_repository.dart      in-memory default (demo@app.dev / password123)
+      repositories/spring_boot_auth_repository.dart  production impl against the Spring Boot API
+      dto/auth_session_dto.dart      wire format, isolated from the domain entity
+    domain/                entities + repository contracts (pure Dart, no Flutter)
+      entities/auth_session.dart
+      repositories/auth_repository.dart  the contract + AuthException
+    presentation/          Cubit + UI
+      cubit/                 AuthCubit + AuthState (Bloc/Cubit)
+      screens/               LoginScreen, RegisterScreen
+      widgets/               shared fields, submit button, error banner
 ```
 
 ## Public API
