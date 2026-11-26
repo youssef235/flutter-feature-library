@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,83 +7,97 @@ import '../../domain/entities/saved_address.dart';
 import '../cubit/addresses_cubit.dart';
 
 /// The saved-addresses screen (design restaurant/ro1: العناوين
-/// المحفوظة): one card per address with label, default badge and
-/// تعديل/حذف, plus "+ إضافة عنوان جديد" at the bottom. Arabic-first RTL,
-/// pure UI (rule 12).
+/// المحفوظة, store/s8: عناوين الشحن): one card per address with label,
+/// default badge and تعديل/حذف, plus "+ إضافة عنوان جديد" at the bottom.
+/// The host picks the [tint] and [title] per template (amber for the
+/// restaurant, violet for the store). Arabic-first RTL, pure UI (rule 12).
 class AddressesScreen extends StatelessWidget {
-  const AddressesScreen({super.key, required this.config});
+  const AddressesScreen({
+    super.key,
+    required this.config,
+    this.tint = MidnightTint.amber,
+    this.title = 'العناوين المحفوظة',
+  });
 
   final AddressesConfig config;
+  final MidnightTint tint;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar:
-            AppBar(title: const Text('العناوين المحفوظة'), centerTitle: true),
-        body: SafeArea(
-          child: BlocBuilder<AddressesCubit, AddressesState>(
-            builder: (context, state) {
-              if (state.status == AddressesStatus.loading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final cubit = context.read<AddressesCubit>();
-              return ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if (state.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Center(child: Text('لسه مفيش عناوين محفوظة')),
+    return BlocBuilder<AddressesCubit, AddressesState>(
+      builder: (context, state) {
+        final cubit = context.read<AddressesCubit>();
+        Widget body;
+        if (state.status == AddressesStatus.loading) {
+          body = const Center(child: CircularProgressIndicator());
+        } else {
+          body = ListView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            children: [
+              if (state.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 32),
+                  child: Center(
+                      child: Text('لسه مفيش عناوين محفوظة',
+                          style: TextStyle(color: Midnight.muted))),
+                ),
+              for (final address in state.addresses)
+                _AddressCard(
+                  address: address,
+                  tint: tint,
+                  onEdit: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => BlocProvider.value(
+                      value: cubit,
+                      child: _AddressFormDialog(address: address),
                     ),
-                  for (final address in state.addresses)
-                    _AddressCard(
-                      address: address,
-                      onEdit: () => showDialog<void>(
-                        context: context,
-                        builder: (_) => BlocProvider.value(
-                          value: cubit,
-                          child: _AddressFormDialog(address: address),
-                        ),
-                      ),
-                      onDelete: () => showDialog<void>(
-                        context: context,
-                        builder: (_) => BlocProvider.value(
-                          value: cubit,
-                          child: _DeleteAddressDialog(address: address),
-                        ),
-                      ),
-                      onMakeDefault: () => cubit.makeDefault(address.id),
-                    ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    key: const Key('addresses.add'),
-                    onPressed: () => showDialog<void>(
-                      context: context,
-                      builder: (_) => BlocProvider.value(
-                        value: cubit,
-                        child: const _AddressFormDialog(),
-                      ),
-                    ),
-                    icon: const Icon(Icons.add),
-                    label: const Text('إضافة عنوان جديد'),
                   ),
-                  if (state.status == AddressesStatus.failure &&
-                      state.errorMessage != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Text(state.errorMessage!,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: Theme.of(context).colorScheme.error)),
+                  onDelete: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => BlocProvider.value(
+                      value: cubit,
+                      child: _DeleteAddressDialog(address: address),
                     ),
-                ],
-              );
-            },
+                  ),
+                  onMakeDefault: () => cubit.makeDefault(address.id),
+                ),
+              if (state.status == AddressesStatus.failure &&
+                  state.errorMessage != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(state.errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Color(0xFFF87171))),
+                ),
+            ],
+          );
+        }
+        return MidnightScaffold(
+          tint: tint,
+          bottom: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+            child: KeyedSubtree(
+              key: const Key('addresses.add'),
+              child: GradientButton(
+                tint: tint,
+                label: '+ إضافة عنوان جديد',
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => BlocProvider.value(
+                    value: cubit,
+                    child: const _AddressFormDialog(),
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
+          child: Column(children: [
+            MidnightAppBar(title: title),
+            Expanded(child: body),
+          ]),
+        );
+      },
     );
   }
 }
@@ -90,70 +105,133 @@ class AddressesScreen extends StatelessWidget {
 class _AddressCard extends StatelessWidget {
   const _AddressCard({
     required this.address,
+    required this.tint,
     required this.onEdit,
     required this.onDelete,
     required this.onMakeDefault,
   });
 
   final SavedAddress address;
+  final MidnightTint tint;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onMakeDefault;
 
+  IconData get _icon {
+    final l = address.label;
+    if (l.contains('منزل')) return Icons.home_outlined;
+    if (l.contains('شغل') || l.contains('عمل')) return Icons.work_outline;
+    return Icons.location_on_outlined;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GlassCard(
+        radius: 18,
+        padding: const EdgeInsets.all(14),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                    child: Text(address.label,
-                        style: theme.textTheme.titleMedium)),
-                if (address.isDefault)
-                  Container(
-                    key: Key('addresses.default.${address.id}'),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text('الافتراضي',
-                        style: theme.textTheme.labelSmall),
-                  ),
-              ],
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: tint.acc.withValues(alpha: .14),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: Midnight.line),
+              ),
+              child: Icon(_icon, size: 19, color: tint.acc),
             ),
-            const SizedBox(height: 4),
-            Text(address.details, style: theme.textTheme.bodySmall),
-            if (address.phone != null)
-              Text('موبايل: ${address.phone}',
-                  style: theme.textTheme.bodySmall),
-            if (address.note != null)
-              Text(address.note!,
-                  style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                TextButton(
-                    key: Key('addresses.edit.${address.id}'),
-                    onPressed: onEdit,
-                    child: const Text('تعديل')),
-                TextButton(
-                    key: Key('addresses.delete.${address.id}'),
-                    onPressed: onDelete,
-                    child: const Text('حذف')),
-                const Spacer(),
-                if (!address.isDefault)
-                  TextButton(
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(address.label,
+                          style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: Midnight.ink)),
+                      if (address.isDefault) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          key: Key('addresses.default.${address.id}'),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            gradient: tint.gradient,
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text('الافتراضي',
+                              style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w800,
+                                  color: tint.ink)),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(address.details,
+                      style: const TextStyle(
+                          fontSize: 10.5, height: 1.6, color: Midnight.muted)),
+                  if (address.phone != null)
+                    Text('موبايل: ${address.phone}',
+                        style: const TextStyle(
+                            fontSize: 10.5, color: Midnight.muted)),
+                  if (address.note != null)
+                    Text(address.note!,
+                        style: const TextStyle(
+                            fontSize: 10.5, color: Midnight.muted)),
+                  if (!address.isDefault)
+                    GestureDetector(
                       key: Key('addresses.makeDefault.${address.id}'),
-                      onPressed: onMakeDefault,
-                      child: const Text('تعيين كافتراضي')),
+                      onTap: onMakeDefault,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text('تعيين كافتراضي',
+                            style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: tint.acc)),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  key: Key('addresses.edit.${address.id}'),
+                  onTap: onEdit,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 4),
+                    child: Text('تعديل',
+                        style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: Midnight.muted)),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                GestureDetector(
+                  key: Key('addresses.delete.${address.id}'),
+                  onTap: onDelete,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 4),
+                    child: Text('حذف',
+                        style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFF87171))),
+                  ),
+                ),
               ],
             ),
           ],

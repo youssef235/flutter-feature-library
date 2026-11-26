@@ -6,6 +6,7 @@ import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:feature_store_favorites/feature_store_favorites.dart';
 import 'package:feature_store_coupons/feature_store_coupons.dart';
 import 'package:feature_store_support/feature_store_support.dart';
+import 'package:feature_addresses/feature_addresses.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
@@ -364,5 +365,29 @@ void main() {
         '/tmp/shots/so3.png',
         () => c.loadFor('u1'));
   });
+
+  for (final store in [true, false]) {
+    testWidgets(store ? 's8 addresses' : 'ro1 addresses', (tester) async {
+      final bus = EventBus();
+      final repo = FakeAddressesRepository();
+      final c = AddressesCubit(repository: repo, eventBus: bus);
+      await anyShot(
+          tester,
+          c,
+          AddressesScreen(
+              config: const AddressesConfig(),
+              tint: store ? MidnightTint.violet : MidnightTint.amber,
+              title: store ? 'عناوين الشحن' : 'العناوين المحفوظة'),
+          store ? '/tmp/shots/s8.png' : '/tmp/shots/ro1.png', () async {
+        await repo.add('u1', 'المنزل',
+            '١٢ شارع التحرير، الدور ٣، شقة ٧ — الدقي، الجيزة',
+            phone: '٠١١٢٢١١٨٧٧٩');
+        await repo.add('u1', 'الشغل', 'برج النيل سيتي، الدور ١٢ — كورنيش النيل',
+            note: store ? 'الاستقبال يستلم نيابة عني' : null);
+        await repo.add('u1', 'بيت العيلة', '٤٥ شارع جامعة الدول، المهندسين');
+        await c.loadFor('u1');
+      });
+    });
+  }
 }
 void _noop() {}

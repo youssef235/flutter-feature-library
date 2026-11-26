@@ -21,12 +21,20 @@ final class AddressesFeature extends FeatureModule {
   AddressesFeature({
     AddressesRepository? repository,
     this.config = const AddressesConfig(),
+    this.tint = MidnightTint.amber,
+    this.screenTitle = 'العناوين المحفوظة',
   }) : _repositoryOverride = repository;
 
   static const String addressesRoute = '/addresses';
 
   /// The mounted configuration; defaults match module.yaml.
   final AddressesConfig config;
+
+  /// Template tint: amber (restaurant ro1) or violet (store s8).
+  final MidnightTint tint;
+
+  /// Screen title: العناوين المحفوظة (ro1) or عناوين الشحن (s8).
+  final String screenTitle;
 
   final AddressesRepository? _repositoryOverride;
   late final AddressesRepository _repository;
@@ -61,7 +69,7 @@ final class AddressesFeature extends FeatureModule {
   Map<String, WidgetBuilder> get routes => {
         addressesRoute: (context) => BlocProvider.value(
               value: _cubit,
-              child: AddressesScreen(config: config),
+              child: AddressesScreen(config: config, tint: tint, title: screenTitle),
             ),
       };
 }
