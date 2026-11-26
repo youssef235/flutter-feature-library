@@ -8,7 +8,7 @@ void main() {
 
     test('signs in the seeded demo account', () async {
       final session =
-          await repo.signIn(email: 'demo@app.dev', password: 'password123');
+          await repo.signIn(identifier: 'demo@app.dev', password: 'password123');
       expect(session.userId, 'u-demo');
       expect(session.email, 'demo@app.dev');
       expect(session.token, isNotEmpty);
@@ -16,9 +16,9 @@ void main() {
 
     test('rejects wrong credentials with a user-safe message', () {
       expect(
-        () => repo.signIn(email: 'demo@app.dev', password: 'wrong-pass'),
+        () => repo.signIn(identifier: 'demo@app.dev', password: 'wrong-pass'),
         throwsA(isA<AuthException>()
-            .having((e) => e.message, 'message', contains('Wrong email'))),
+            .having((e) => e.message, 'message', contains('Wrong credentials'))),
       );
     });
 
@@ -26,7 +26,7 @@ void main() {
         () async {
       final session = await repo.register(
         displayName: '  Youssef ',
-        email: 'NEW@App.dev',
+        identifier: 'NEW@App.dev',
         password: 'password123',
       );
       expect(session.email, 'new@app.dev');
@@ -34,7 +34,7 @@ void main() {
 
       expect(
         () => repo.register(
-            displayName: 'Again', email: 'new@app.dev', password: 'x' * 8),
+            displayName: 'Again', identifier: 'new@app.dev', password: 'x' * 8),
         throwsA(isA<AuthException>()),
       );
     });
@@ -45,12 +45,12 @@ void main() {
           FakeAuthRepository(latency: const Duration(milliseconds: 1));
       await repo.register(
         displayName: 'Youssef',
-        email: 'youssef@example.com',
+        identifier: 'youssef@example.com',
         password: 'password123',
       );
 
       final session = await repo.signIn(
-        email: 'youssef@example.com',
+        identifier: 'youssef@example.com',
         password: 'password123',
       );
       expect(session.email, 'youssef@example.com');
@@ -66,7 +66,7 @@ void main() {
       );
       await first.register(
         displayName: 'Youssef',
-        email: 'youssef@example.com',
+        identifier: 'youssef@example.com',
         password: 'password123',
       );
 
@@ -77,7 +77,7 @@ void main() {
         store: store,
       );
       final session = await afterReload.signIn(
-        email: 'youssef@example.com',
+        identifier: 'youssef@example.com',
         password: 'password123',
       );
       expect(session.email, 'youssef@example.com');

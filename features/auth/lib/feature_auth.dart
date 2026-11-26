@@ -18,6 +18,7 @@
 ///  * [AuthFailed] - an auth attempt failed (for logging / analytics).
 library;
 
+export 'src/auth_config.dart';
 export 'src/auth_events.dart';
 export 'src/auth_feature.dart';
 export 'src/presentation/cubit/auth_cubit.dart';

@@ -46,8 +46,8 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       final state = cubit.state as AuthSignedOut;
-      expect(state.errorMessage, 'Wrong email or password.');
-      expect(failure, 'Wrong email or password.');
+      expect(state.errorMessage, 'Wrong credentials.');
+      expect(failure, 'Wrong credentials.');
       await busSub.cancel();
     });
 

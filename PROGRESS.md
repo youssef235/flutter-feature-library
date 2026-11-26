@@ -231,3 +231,13 @@ composable modules and themed per template.
 - feature_profile is now the first module complete under rule 11: Flutter feature + Spring Boot module, both tested against the same contract.
 
 Known debt (both repos): JWTs are issued at login but not verified per-request yet; security filter is the next hardening task.
+
+## 2026-11-26 07:05 - AuthConfig retrofit (module.yaml config is now real)
+
+The `auth` feature's declared configuration contract is implemented, closing the last placeholder from batch 1:
+
+- `AuthConfig` + `IdentifierMode` (email / phone / namePassword / social) with `fromMap` parsing of the module.yaml string form and rejection of undeclared values. Defaults match module.yaml exactly.
+- `AuthFeature(config: ...)` takes the config at mount time (rule 9); module.yaml `status: retrofit queued` notes removed.
+- Login and register screens adapt to the mode: identifier field label/keyboard/validation (email format, E.164-ish phone, username >= 3), namePassword registration drops the separate name field (username doubles as display name), social mode replaces the form with the social section, `socialLogin: true` surfaces it alongside the form. Social taps announce the state honestly ("coming soon") - no fake OAuth.
+- Repository contract generalized from `email` to `identifier`; the wire to Spring Boot is unchanged (`email` key, documented in SpringBootAuthRepository - non-email modes are Fake-only until backend endpoints exist). Fake normalizes emails case-insensitively, other identifiers pass through trimmed.
+- Tests: 67 green across core/auth/profile/app (auth 14 -> 23: config parsing, per-mode widget tests). Analyzer clean everywhere.

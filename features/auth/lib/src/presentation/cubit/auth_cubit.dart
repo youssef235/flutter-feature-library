@@ -20,12 +20,16 @@ final class AuthCubit extends Cubit<AuthState> {
   final AuthRepository _repository;
   final EventBus _eventBus;
 
-  Future<void> signIn(String email, String password) =>
-      _submit(() => _repository.signIn(email: email, password: password));
+  Future<void> signIn(String identifier, String password) =>
+      _submit(() =>
+          _repository.signIn(identifier: identifier, password: password));
 
-  Future<void> register(String displayName, String email, String password) =>
+  Future<void> register(
+          String displayName, String identifier, String password) =>
       _submit(() => _repository.register(
-          displayName: displayName, email: email, password: password));
+          displayName: displayName,
+          identifier: identifier,
+          password: password));
 
   Future<void> signOut() async {
     await _repository.signOut();

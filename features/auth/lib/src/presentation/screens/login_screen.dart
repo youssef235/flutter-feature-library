@@ -2,15 +2,21 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../auth_config.dart';
 import '../../auth_feature.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../widgets/auth_fields.dart';
 
-/// Email + password login. Navigation after a successful sign-in belongs to
-/// the host app, which listens for `UserSignedIn` on the event bus.
+/// Identifier + password login, shaped by the mounted [AuthConfig]:
+/// the identifier field follows `identifierMode`, and the social section
+/// appears only when `socialLogin` is enabled (or the mode itself is
+/// social). Navigation after a successful sign-in belongs to the host app,
+/// which listens for `UserSignedIn` on the event bus.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.config = const AuthConfig()});
+
+  final AuthConfig config;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -18,23 +24,29 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _email = TextEditingController();
+  final _identifier = TextEditingController();
   final _password = TextEditingController();
 
   @override
   void dispose() {
-    _email.dispose();
+    _identifier.dispose();
     _password.dispose();
     super.dispose();
   }
 
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    context.read<AuthCubit>().signIn(_email.text, _password.text);
+    context.read<AuthCubit>().signIn(_identifier.text, _password.text);
+  }
+
+  void _socialNotAvailable() {
+    ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Social sign-in is coming soon.')));
   }
 
   @override
   Widget build(BuildContext context) {
+    final socialOnly = widget.config.identifierMode == IdentifierMode.social;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -61,19 +73,29 @@ class _LoginScreenState extends State<LoginScreen> {
                                 .bodyMedium
                                 ?.copyWith(color: AppColors.textSecondary)),
                         const SizedBox(height: AppSpacing.xl),
-                        AuthEmailField(controller: _email),
-                        const SizedBox(height: AppSpacing.md),
-                        AuthPasswordField(
-                          fieldKey: const Key('auth.password'),
-                          controller: _password,
-                        ),
+                        if (!socialOnly) ...[
+                          AuthIdentifierField(
+                            mode: widget.config.identifierMode,
+                            controller: _identifier,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          AuthPasswordField(
+                            fieldKey: const Key('auth.password'),
+                            controller: _password,
+                          ),
+                        ],
                         if (error != null) AuthErrorBanner(message: error),
                         const SizedBox(height: AppSpacing.lg),
-                        AuthSubmitButton(
-                          label: 'Sign in',
-                          submitting: submitting,
-                          onPressed: _submit,
-                        ),
+                        if (!socialOnly)
+                          AuthSubmitButton(
+                            label: 'Sign in',
+                            submitting: submitting,
+                            onPressed: _submit,
+                          ),
+                        if (widget.config.socialLogin || socialOnly) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          SocialSignInSection(onPressed: _socialNotAvailable),
+                        ],
                         const SizedBox(height: AppSpacing.sm),
                         TextButton(
                           key: const Key('auth.toRegister'),

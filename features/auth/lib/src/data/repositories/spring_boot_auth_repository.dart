@@ -13,6 +13,11 @@ import '../../domain/entities/auth_session.dart';
 /// Both return the [AuthSessionDto] shape on success and a Spring error
 /// body `{"message": ...}` on failure, which the core `ApiClient` already
 /// surfaces.
+///
+/// The backend contract is email-shaped today: whatever identifier the
+/// mounted mode collects is sent under the `email` key. Non-email
+/// identifier modes need matching backend endpoints before this adapter
+/// can serve them.
 final class SpringBootAuthRepository implements AuthRepository {
   SpringBootAuthRepository({required ApiClient apiClient})
       : _apiClient = apiClient;
@@ -21,23 +26,23 @@ final class SpringBootAuthRepository implements AuthRepository {
 
   @override
   Future<AuthSession> signIn({
-    required String email,
+    required String identifier,
     required String password,
   }) =>
       _post('/api/v1/auth/login', {
-        'email': email.trim().toLowerCase(),
+        'email': identifier.trim().toLowerCase(),
         'password': password,
       });
 
   @override
   Future<AuthSession> register({
     required String displayName,
-    required String email,
+    required String identifier,
     required String password,
   }) =>
       _post('/api/v1/auth/register', {
         'displayName': displayName.trim(),
-        'email': email.trim().toLowerCase(),
+        'email': identifier.trim().toLowerCase(),
         'password': password,
       });
 

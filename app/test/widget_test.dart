@@ -24,7 +24,7 @@ void main() {
     expect(find.text('Welcome back'), findsOneWidget);
 
     await tester.enterText(
-        find.byKey(const Key('auth.email')), 'demo@app.dev');
+        find.byKey(const Key('auth.identifier')), 'demo@app.dev');
     await tester.enterText(
         find.byKey(const Key('auth.password')), 'password123');
     await tester.tap(find.byKey(const Key('auth.submit')));
@@ -46,7 +46,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('auth.name')), 'Youssef');
     await tester.enterText(
-        find.byKey(const Key('auth.email')), 'youssef@example.com');
+        find.byKey(const Key('auth.identifier')), 'youssef@example.com');
     await tester.enterText(
         find.byKey(const Key('auth.password')), 'password123');
     await tester.enterText(
@@ -64,7 +64,7 @@ void main() {
     expect(find.text('Welcome back'), findsOneWidget);
 
     await tester.enterText(
-        find.byKey(const Key('auth.email')), 'youssef@example.com');
+        find.byKey(const Key('auth.identifier')), 'youssef@example.com');
     await tester.enterText(
         find.byKey(const Key('auth.password')), 'password123');
     await tester.tap(find.byKey(const Key('auth.submit')));

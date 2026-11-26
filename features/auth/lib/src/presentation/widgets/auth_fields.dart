@@ -1,27 +1,50 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shared email field with validation, used by both auth screens.
-class AuthEmailField extends StatelessWidget {
-  const AuthEmailField({super.key, required this.controller});
+import '../../auth_config.dart';
 
+/// The identifier field both auth screens collect, shaped by the mounted
+/// [IdentifierMode]: label, keyboard and validation follow the config, so
+/// a host switches modes without touching feature code.
+class AuthIdentifierField extends StatelessWidget {
+  const AuthIdentifierField({
+    super.key,
+    required this.mode,
+    required this.controller,
+  });
+
+  final IdentifierMode mode;
   final TextEditingController controller;
 
-  static String? validate(String? value) {
+  static String? validate(IdentifierMode mode, String? value) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty) return 'Email is required';
-    if (!v.contains('@')) return 'Enter a valid email';
-    return null;
+    return switch (mode) {
+      IdentifierMode.email => v.isEmpty
+          ? 'Email is required'
+          : (!v.contains('@') ? 'Enter a valid email' : null),
+      IdentifierMode.phone => !RegExp(r'^\+?[0-9]{7,15}$').hasMatch(v)
+          ? 'Enter a valid phone number'
+          : null,
+      IdentifierMode.namePassword =>
+        v.length < 3 ? 'At least 3 characters' : null,
+      IdentifierMode.social => null,
+    };
   }
 
   @override
   Widget build(BuildContext context) {
+    final (String label, TextInputType keyboard) = switch (mode) {
+      IdentifierMode.email => ('Email', TextInputType.emailAddress),
+      IdentifierMode.phone => ('Phone number', TextInputType.phone),
+      IdentifierMode.namePassword => ('Username', TextInputType.text),
+      IdentifierMode.social => ('Identifier', TextInputType.text),
+    };
     return TextFormField(
-      key: const Key('auth.email'),
+      key: const Key('auth.identifier'),
       controller: controller,
-      keyboardType: TextInputType.emailAddress,
-      decoration: const InputDecoration(labelText: 'Email'),
-      validator: validate,
+      keyboardType: keyboard,
+      decoration: InputDecoration(labelText: label),
+      validator: (value) => validate(mode, value),
     );
   }
 }
@@ -97,6 +120,38 @@ class AuthSubmitButton extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : Text(label),
+    );
+  }
+}
+
+/// Social sign-in buttons. Shown only when the mounted config enables
+/// social login; wiring them to a provider is a backend milestone, so for
+/// now [onPressed] receives the tap and the screen explains the state.
+class SocialSignInSection extends StatelessWidget {
+  const SocialSignInSection({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const Key('auth.socialSection'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OutlinedButton.icon(
+          key: const Key('auth.social.google'),
+          onPressed: onPressed,
+          icon: const Icon(Icons.g_mobiledata),
+          label: const Text('Continue with Google'),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        OutlinedButton.icon(
+          key: const Key('auth.social.apple'),
+          onPressed: onPressed,
+          icon: const Icon(Icons.apple),
+          label: const Text('Continue with Apple'),
+        ),
+      ],
     );
   }
 }

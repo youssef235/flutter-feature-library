@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'auth_config.dart';
 import 'domain/repositories/auth_repository.dart';
 import 'data/repositories/fake_auth_repository.dart';
 import 'presentation/cubit/auth_cubit.dart';
@@ -13,12 +14,20 @@ import 'presentation/screens/register_screen.dart';
 ///
 /// Inject [SpringBootAuthRepository] to run against the platform backend;
 /// the default [FakeAuthRepository] keeps the feature fully usable offline.
+///
+/// Mount-time behavior is set through [AuthConfig] (rule 9): identifier
+/// mode and the social-login section, never by editing feature code.
 final class AuthFeature extends FeatureModule {
-  AuthFeature({AuthRepository? repository})
-      : _repositoryOverride = repository;
+  AuthFeature({
+    AuthRepository? repository,
+    this.config = const AuthConfig(),
+  }) : _repositoryOverride = repository;
 
   static const String loginRoute = '/auth/login';
   static const String registerRoute = '/auth/register';
+
+  /// The mounted configuration; defaults match module.yaml.
+  final AuthConfig config;
 
   final AuthRepository? _repositoryOverride;
   late final AuthRepository _repository;
@@ -48,8 +57,8 @@ final class AuthFeature extends FeatureModule {
   @override
   Map<String, WidgetBuilder> get routes => {
         loginRoute: (_) => BlocProvider.value(
-            value: _cubit, child: const LoginScreen()),
+            value: _cubit, child: LoginScreen(config: config)),
         registerRoute: (_) => BlocProvider.value(
-            value: _cubit, child: const RegisterScreen()),
+            value: _cubit, child: RegisterScreen(config: config)),
       };
 }

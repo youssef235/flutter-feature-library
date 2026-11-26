@@ -36,8 +36,6 @@ module:
     identifier_mode:
       options: [email, phone, name_password, social]
       default: email
-      status: retrofit queued for batch 2 (AuthConfig) - see PROGRESS.md
     social_login:
       options: [enabled, disabled]
       default: disabled
-      status: retrofit queued for batch 2 (AuthConfig) - see PROGRESS.md

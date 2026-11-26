@@ -66,19 +66,27 @@ final class FakeAuthRepository implements AuthRepository {
     await store.write(_storeKey, encoded);
   }
 
+  /// Keys are normalized identifiers: trimmed, and lowercased when they
+  /// look like emails (usernames and phone numbers pass through).
+  static String _normalize(String identifier) {
+    final trimmed = identifier.trim();
+    return trimmed.contains('@') ? trimmed.toLowerCase() : trimmed;
+  }
+
   @override
   Future<AuthSession> signIn({
-    required String email,
+    required String identifier,
     required String password,
   }) async {
     await Future<void>.delayed(_latency);
-    final user = _users[email.trim().toLowerCase()];
+    final key = _normalize(identifier);
+    final user = _users[key];
     if (user == null || user.password != password) {
-      throw const AuthException('Wrong email or password.');
+      throw const AuthException('Wrong credentials.');
     }
     return AuthSession(
       userId: user.id,
-      email: email.trim().toLowerCase(),
+      email: key,
       displayName: user.displayName,
       token: 'fake-token-${user.id}',
     );
@@ -87,16 +95,19 @@ final class FakeAuthRepository implements AuthRepository {
   @override
   Future<AuthSession> register({
     required String displayName,
-    required String email,
+    required String identifier,
     required String password,
   }) async {
     await Future<void>.delayed(_latency);
-    final key = email.trim().toLowerCase();
-    if (key.isEmpty || !key.contains('@')) {
-      throw const AuthException('Enter a valid email.');
+    final key = _normalize(identifier);
+    // Format validation per identifier mode is the presentation layer's
+    // job (rule 12); the repository only guards the data itself.
+    if (key.isEmpty) {
+      throw const AuthException('Identifier is required.');
     }
     if (_users.containsKey(key)) {
-      throw const AuthException('An account with this email already exists.');
+      throw const AuthException(
+          'An account with this identifier already exists.');
     }
     final id = 'u-${_users.length + 1}';
     _users[key] =

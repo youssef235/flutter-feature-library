@@ -38,19 +38,19 @@ void main() {
 
   testWidgets('shows the backend error on wrong credentials', (tester) async {
     await tester.pumpWidget(harness());
-    await tester.enterText(find.byKey(const Key('auth.email')), 'demo@app.dev');
+    await tester.enterText(find.byKey(const Key('auth.identifier')), 'demo@app.dev');
     await tester.enterText(
         find.byKey(const Key('auth.password')), 'bad-password');
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('auth.error')), findsOneWidget);
-    expect(find.text('Wrong email or password.'), findsOneWidget);
+    expect(find.text('Wrong credentials.'), findsOneWidget);
   });
 
   testWidgets('reaches signed-in state on a successful login', (tester) async {
     await tester.pumpWidget(harness());
-    await tester.enterText(find.byKey(const Key('auth.email')), 'demo@app.dev');
+    await tester.enterText(find.byKey(const Key('auth.identifier')), 'demo@app.dev');
     await tester.enterText(
         find.byKey(const Key('auth.password')), 'password123');
     await tester.tap(find.byKey(const Key('auth.submit')));
