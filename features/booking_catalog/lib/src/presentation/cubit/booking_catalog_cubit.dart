@@ -28,12 +28,17 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
   Future<void> load() async {
     emit(state.copyWith(status: BookingCatalogStatus.loading));
     try {
-      final home = await _repository.home();
+      final home =
+          await _repository.home().timeout(const Duration(seconds: 25));
       emit(state.copyWith(status: BookingCatalogStatus.ready, home: home));
     } on BookingCatalogException catch (e) {
       emit(state.copyWith(
           status: BookingCatalogStatus.failure,
           errorMessage: () => e.message));
+    } catch (_) {
+      emit(state.copyWith(
+          status: BookingCatalogStatus.failure,
+          errorMessage: () => 'تعذّر التحميل، جرّب مرة تانية'));
     }
   }
 

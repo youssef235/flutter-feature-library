@@ -443,6 +443,45 @@ class _BannaAppState extends State<BannaApp> {
     });
   }
 
+  /// Previews can be opened from the dashboard at any time, so each catalog
+  /// entry route (re)loads its data when it opens without content.
+  Map<String, WidgetBuilder> _ensureLoadedRoutes() {
+    final out = <String, WidgetBuilder>{};
+    void wrap(FeatureModule? f, void Function() ensure) {
+      if (f == null) return;
+      final base = f.routes[f.initialRoute];
+      if (base == null) return;
+      out[f.initialRoute] = (context) {
+        ensure();
+        return base(context);
+      };
+    }
+
+    final catalog = _catalogFeature;
+    wrap(catalog, () {
+      final s = catalog!.cubit.state.status;
+      if (s == CatalogStatus.initial || s == CatalogStatus.failure) {
+        catalog.loadRestaurant(FakeCatalogRepository.sampleRestaurantId);
+      }
+    });
+    final store = _storeCatalogFeature;
+    wrap(store, () {
+      final s = store!.cubit.state.status;
+      if (s != StoreCatalogStatus.ready) {
+        store.load();
+      }
+    });
+    final booking =
+        widget.features.whereType<BookingCatalogFeature>().firstOrNull;
+    wrap(booking, () {
+      final s = booking!.cubit.state.status;
+      if (s != BookingCatalogStatus.ready) {
+        booking.load();
+      }
+    });
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -455,6 +494,7 @@ class _BannaAppState extends State<BannaApp> {
       initialRoute: AuthFeature.loginRoute,
       routes: {
         for (final feature in widget.features) ...feature.routes,
+        ..._ensureLoadedRoutes(),
         '/home': (_) => HomeScreen(features: widget.features),
         '/components': (_) => ComponentsScreen(features: widget.features),
       },

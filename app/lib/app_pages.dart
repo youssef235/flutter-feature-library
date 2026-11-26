@@ -13,7 +13,7 @@ IconData templateIcon(String id) => switch (id) {
       _ => Icons.add_box_outlined,
     };
 
-String _arabicDigits(Object n) {
+String arabicDigits(Object n) {
   const d = '٠١٢٣٤٥٦٧٨٩';
   return n.toString().split('').map((c) {
     final i = int.tryParse(c);
@@ -24,9 +24,9 @@ String _arabicDigits(Object n) {
 String timeLabel(int ms) {
   final diff = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(ms));
   if (diff.inSeconds < 60) return 'الآن';
-  if (diff.inMinutes < 60) return 'منذ ${_arabicDigits(diff.inMinutes)} دقيقة';
-  if (diff.inHours < 24) return 'منذ ${_arabicDigits(diff.inHours)} ساعة';
-  return 'منذ ${_arabicDigits(diff.inDays)} يوم';
+  if (diff.inMinutes < 60) return 'منذ ${arabicDigits(diff.inMinutes)} دقيقة';
+  if (diff.inHours < 24) return 'منذ ${arabicDigits(diff.inHours)} ساعة';
+  return 'منذ ${arabicDigits(diff.inDays)} يوم';
 }
 
 /// Shared frame of the inner pages: brand, back link, title, body.
@@ -162,8 +162,8 @@ class _TemplateCard extends StatelessWidget {
             Text(template.blurb,
                 style: const TextStyle(color: Midnight.muted, fontSize: 12)),
             const SizedBox(height: 6),
-            Text('${_arabicDigits(template.screens)} شاشة · '
-                '${_arabicDigits(template.components.length)} مكوّنات',
+            Text('${arabicDigits(template.screens)} شاشة · '
+                '${arabicDigits(template.components.length)} مكوّنات',
                 style: TextStyle(color: color, fontSize: 11.5)),
           ]),
         ),
@@ -257,7 +257,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
   Widget build(BuildContext context) {
     return _PageFrame(
       title: 'تطبيق جديد',
-      subtitle: 'الخطوة ${_arabicDigits(_step + 1)} من ٤ · ${_steps[_step]}',
+      subtitle: 'الخطوة ${arabicDigits(_step + 1)} من ٤ · ${_steps[_step]}',
       children: [
         Row(children: [
           for (var i = 0; i < 4; i++) ...[
@@ -362,8 +362,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _kv('الاسم', _name.text.trim()),
             _kv('القالب', t.title),
-            _kv('المكوّنات', '${_arabicDigits(_components.length)} مكوّن'),
-            _kv('الشاشات', '${_arabicDigits(t.screens)} شاشة تقريبًا'),
+            _kv('المكوّنات', '${arabicDigits(_components.length)} مكوّن'),
+            _kv('الشاشات', '${arabicDigits(t.screens)} شاشة تقريبًا'),
           ]),
         );
     }
@@ -521,15 +521,15 @@ class AppDetailsPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 7),
                       Text(
-                          '${_arabicDigits((progress * 100).round())}٪ — جاري التجميع والاختبار…',
+                          '${arabicDigits((progress * 100).round())}٪ — جاري التجميع والاختبار…',
                           style: const TextStyle(
                               color: Color(0xFFFBBF24), fontSize: 12)),
                     ],
                     const SizedBox(height: 16),
                     Wrap(spacing: 18, runSpacing: 6, children: [
                       _meta('الإصدار ١٫٠٫٠'),
-                      _meta('${_arabicDigits(t.screens)} شاشة'),
-                      _meta('${_arabicDigits(app.components.length)} مكوّنات'),
+                      _meta('${arabicDigits(t.screens)} شاشة'),
+                      _meta('${arabicDigits(app.components.length)} مكوّنات'),
                       _meta('أُنشئ ${timeLabel(app.createdAt)}'),
                     ]),
                   ]),

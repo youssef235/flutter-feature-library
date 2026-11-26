@@ -25,12 +25,17 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   Future<void> load() async {
     emit(state.copyWith(status: StoreCatalogStatus.loading));
     try {
-      final home = await _repository.home();
+      final home =
+          await _repository.home().timeout(const Duration(seconds: 25));
       emit(state.copyWith(status: StoreCatalogStatus.ready, home: home));
     } on StoreCatalogException catch (e) {
       emit(state.copyWith(
           status: StoreCatalogStatus.failure,
           errorMessage: () => e.message));
+    } catch (_) {
+      emit(state.copyWith(
+          status: StoreCatalogStatus.failure,
+          errorMessage: () => 'تعذّر التحميل، جرّب مرة تانية'));
     }
   }
 

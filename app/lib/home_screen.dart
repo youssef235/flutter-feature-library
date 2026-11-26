@@ -501,7 +501,7 @@ class _AppCard extends StatelessWidget {
               for (final m in [
                 'الإصدار ١٫٠٫٠',
                 timeLabel(app.createdAt),
-                '${app.components.length} مكوّنات',
+                '${arabicDigits(app.components.length)} مكوّنات',
               ])
                 Text(m,
                     style: const TextStyle(

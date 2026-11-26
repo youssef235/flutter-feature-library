@@ -25,7 +25,9 @@ final class CatalogCubit extends Cubit<CatalogState> {
   Future<void> load(String restaurantId) async {
     emit(state.copyWith(status: CatalogStatus.loading));
     try {
-      final menu = await _repository.menuOf(restaurantId);
+      final menu = await _repository
+          .menuOf(restaurantId)
+          .timeout(const Duration(seconds: 25));
       emit(state.copyWith(
         status: CatalogStatus.ready,
         menu: menu,
@@ -35,6 +37,10 @@ final class CatalogCubit extends Cubit<CatalogState> {
     } on CatalogException catch (e) {
       emit(state.copyWith(
           status: CatalogStatus.failure, errorMessage: e.message));
+    } catch (_) {
+      emit(state.copyWith(
+          status: CatalogStatus.failure,
+          errorMessage: 'تعذّر تحميل القائمة، جرّب مرة تانية'));
     }
   }
 
