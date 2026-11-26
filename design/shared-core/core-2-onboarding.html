@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+.skip { display: flex; justify-content: flex-end; padding: 6px 20px 0; position: relative; z-index: 3; }
+.skip span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.art { margin: 22px 24px 26px; height: 330px; border-radius: 28px; background: radial-gradient(ellipse 130% 80% at 70% -10%, rgba(251,146,60,.35), transparent 55%), radial-gradient(ellipse 90% 70% at 15% 110%, rgba(139,92,246,.25), transparent 60%), linear-gradient(160deg, #231626, #12101f); border: 1px solid rgba(251,146,60,.22); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.art .big { width: 150px; height: 150px; border-radius: 44px; background: radial-gradient(ellipse 110% 90% at 70% -10%, rgba(251,146,60,.5), transparent 60%), linear-gradient(155deg, #3d1c0c, #241209); border: 1px solid rgba(251,146,60,.5); display: flex; align-items: center; justify-content: center; box-shadow: 0 22px 55px rgba(251,146,60,.3); }
+.art .fl { position: absolute; border-radius: 14px; background: var(--glass-2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
+.fl1 { width: 56px; height: 56px; top: 34px; right: 30px; }
+.fl2 { width: 46px; height: 46px; bottom: 44px; left: 34px; }
+.fl3 { width: 40px; height: 40px; top: 50px; left: 44px; }
+h1 { font-size: 23px; font-weight: 800; text-align: center; margin-bottom: 10px; padding: 0 30px; }
+p.d { color: var(--muted); font-size: 13px; text-align: center; line-height: 2; padding: 0 44px; margin-bottom: 22px; }
+.dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 24px; }
+.dots i { width: 7px; height: 7px; border-radius: 999px; background: rgba(255,255,255,.16); }
+.dots i.on { width: 22px; background: var(--acc-grad); }
+.cta { padding: 0 20px; position: relative; z-index: 3; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+<div class="skip"><span>تخطي</span></div>
+<div class="art">
+  <div class="fl fl1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 12h18M5 12V8a7 7 0 0114 0v4M4 15a8 4 0 0016 0" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+  <div class="fl fl2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 5.3 5.6.6-4.2 3.9 1.1 5.6-4.9-2.8-4.9 2.8 1.1-5.6L4 7.9l5.6-.6L12 2z" fill="#fbbf24" opacity=".85"/></svg></div>
+  <div class="fl fl3"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#b79cf7" stroke-width="1.8"/><path d="M12 7v5l3 3" stroke="#b79cf7" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+  <div class="big"><svg width="70" height="70" viewBox="0 0 24 24" fill="none"><path d="M4 3v8a2 2 0 002 2h0a2 2 0 002-2V3M6 3v18M15 3c2.5 1 4 4 4 7s-1.5 5-4 6V3z" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<h1>اطلب أكلك المفضّل في دقايق</h1>
+<p class="d">منيو كامل بصور شهية، اطلب بضغطة واحدة، وتابع طلبك لحد ما يوصل باب البيت</p>
+<div class="dots"><i class="on"></i><i></i><i></i></div>
+<div class="cta"><button class="m-btn pri">التالي ←</button></div>
+</div>
+</body></html>

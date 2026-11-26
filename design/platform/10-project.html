@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<style>
+body { position: relative; }
+.nav { padding: 18px 48px; }
+.nav-links { display: flex; gap: 26px; font-size: 13.5px; color: var(--muted); }
+.nav-links .active { color: var(--ink); font-weight: 700; }
+.avatar { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg,#2dd4bf,#8b5cf6); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #06121a; font-size: 14px; }
+.wrap { padding: 8px 48px; position: relative; z-index: 5; }
+.crumb { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.crumb b { color: var(--ink); }
+.pj-head { display: flex; align-items: center; gap: 15px; margin-bottom: 18px; }
+.pj-head .ic { width: 60px; height: 60px; border-radius: 18px; background: radial-gradient(ellipse 110% 90% at 70% -10%, rgba(251,146,60,.4), transparent 60%), linear-gradient(155deg,#33160a,#1a0d08); border: 1px solid rgba(251,146,60,.35); display: flex; align-items: center; justify-content: center; }
+.pj-head h1 { font-size: 25px; font-weight: 800; }
+.pj-head .sub { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+.badge { font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 4px 11px; background: rgba(45,212,191,.12); color: var(--teal); border: 1px solid rgba(45,212,191,.3); margin-right: 8px; }
+.pj-acts { margin-right: auto; display: flex; gap: 10px; }
+.btn-primary { padding: 12px 24px; font-size: 14px; }
+.btn-ghost { padding: 12px 20px; font-size: 13.5px; }
+.cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+.panel { padding: 18px 20px; border-radius: 20px; }
+.panel-t { font-size: 14.5px; font-weight: 800; margin-bottom: 12px; }
+.b-row { display: flex; align-items: center; gap: 12px; padding: 11px 2px; border-bottom: 1px solid rgba(255,255,255,.05); }
+.b-row:last-child { border: none; }
+.b-row .st { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.st.ok { background: rgba(45,212,191,.12); color: var(--teal); border: 1px solid rgba(45,212,191,.3); }
+.b-row .tx { flex: 1; }
+.b-row .n1 { font-size: 13px; font-weight: 700; }
+.b-row .n2 { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.b-row .dl { font-size: 11px; font-weight: 700; color: var(--teal); background: rgba(45,212,191,.08); border: 1px solid rgba(45,212,191,.22); border-radius: 9px; padding: 6px 12px; }
+.kv { display: flex; justify-content: space-between; font-size: 12.5px; padding: 9px 2px; border-bottom: 1px solid rgba(255,255,255,.05); }
+.kv:last-child { border: none; }
+.kv .k { color: var(--muted); }
+.kv .v { font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.side-stack { display: flex; flex-direction: column; gap: 20px; }
+.danger { border: 1px solid rgba(248,113,113,.25); background: rgba(248,113,113,.05); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; }
+.danger .t { font-size: 12.5px; font-weight: 700; }
+.danger .s { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.danger .b { color: #f87171; font-size: 12px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="bg"><div class="glow teal"></div><div class="glow violet"></div><div class="glow mid"></div><div class="grid-bg"></div></div>
+
+<div class="nav">
+  <div class="brand">
+    <div class="mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 17l6-6-6-6M12 19h8" stroke="#06121a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="name">بَنّاء<small>منصة توليد التطبيقات</small></div>
+  </div>
+  <div class="nav-links"><span class="active">تطبيقاتي</span><span>القوالب</span><span>المكوّنات</span><span>المساعدة</span></div>
+  <div class="nav-cta"><span class="avatar">ي</span></div>
+</div>
+
+<div class="wrap">
+  <div class="crumb">تطبيقاتي ← <b>مطعم الشرق</b></div>
+  <div class="pj-head">
+    <div class="ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none"><path d="M3 11h18M5 11V7a2 2 0 012-2h10a2 2 0 012 2v4M5 11v6a2 2 0 002 2h10a2 2 0 002-2v-6" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <div><h1>مطعم الشرق<span class="badge">● جاهز</span></h1><div class="sub">قالب مطعم وتوصيل · أندرويد · أُنشئ ٢٦ نوفمبر ٢٠٢٦</div></div>
+    <div class="pj-acts">
+      <button class="btn btn-ghost">إعدادات المشروع</button>
+      <button class="btn btn-ghost">إعادة البناء</button>
+      <button class="btn btn-primary">لوحة تحكم التطبيق ←</button>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="panel card">
+      <div class="panel-t">سجل البناءات والتحميلات</div>
+      <div class="b-row"><div class="st ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx"><div class="n1">بناء رقم ١ — الإصدار ١٫٠٫٠</div><div class="n2">اليوم ٤:٥٨ ص · ٤ د ٢٣ ث · ٨٦ اختبارًا ناجحًا</div></div><span class="dl">APK</span><span class="dl" style="color:#b79cf7;background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.22)">الكود</span></div>
+      <div class="b-row"><div class="st ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx"><div class="n1">مسودة أولى (تجريبية)</div><div class="n2">أمس ١١:٢٠ م · بناء معاينة داخلي</div></div><span class="dl">APK</span></div>
+      <div class="panel-t" style="margin-top:18px">المكوّنات المثبّتة (٩)</div>
+      <div class="chips"><span class="chip">المصادقة</span><span class="chip">المنيو والأطباق</span><span class="chip">السلة والطلبات</span><span class="chip">تتبع مباشر</span><span class="chip">الدفع</span><span class="chip">الإشعارات</span><span class="chip">التقييمات</span><span class="chip">العناوين</span><span class="chip">دردشة الدعم</span></div>
+    </div>
+    <div class="side-stack">
+      <div class="panel card">
+        <div class="panel-t">إعدادات التطبيق</div>
+        <div class="kv"><span class="k">اسم التطبيق</span><span class="v">مطعم الشرق</span></div>
+        <div class="kv"><span class="k">اللون الرئيسي</span><span class="v" style="color:#fbbf24">● الكهرماني</span></div>
+        <div class="kv"><span class="k">الخط</span><span class="v">القاهرة</span></div>
+        <div class="kv"><span class="k">حزمة التطبيق</span><span class="v" style="font-size:11px;direction:ltr">com.sharq.restaurant</span></div>
+        <div class="kv"><span class="k">الخادم الخلفي</span><span class="v" style="color:var(--teal)">● متصل</span></div>
+        <div class="kv"><span class="k">لوحة التحكم</span><span class="v" style="color:var(--teal)">● مفعّلة</span></div>
+      </div>
+      <div class="panel card">
+        <div class="panel-t">منطقة الحذر</div>
+        <div class="danger"><div><div class="t">حذف المشروع</div><div class="s">يحذف البناءات والإعدادات نهائيًا</div></div><span class="b">حذف</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

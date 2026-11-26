@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+.cp { margin:0 20px 10px; position:relative; z-index:3; overflow:hidden; }
+.cp .in { display:flex; align-items:stretch; }
+.cp .r { flex:1; padding:12px 13px; }
+.cp .t { font-size:13px; font-weight:900; display:flex; align-items:center; gap:7px; }
+.cp .d { font-size:10px; color:var(--muted); margin-top:4px; }
+.cp .v { font-size:9px; color:var(--muted); margin-top:6px; }
+.cp .l { width:88px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--acc-grad); color:var(--acc-ink); position:relative; }
+.cp .l::before { content:""; position:absolute; right:-7px; top:50%; transform:translateY(-50%); width:14px; height:14px; border-radius:50%; background:#0b0f1c; }
+.cp .l .code { font-size:11px; font-weight:900; }
+.cp .l .use { font-size:9px; font-weight:800; margin-top:5px; background:rgba(0,0,0,.25); padding:3.5px 9px; border-radius:7px; }
+.cp.off { opacity:.55; }
+.cp.off .l { background:var(--glass-2); color:var(--muted); border-right:1px dashed var(--line); }
+.bar { height:4px; border-radius:2px; background:rgba(255,255,255,.09); margin-top:8px; overflow:hidden; }
+.bar i { display:block; height:100%; background:linear-gradient(90deg,#4ade80,#22c55e); border-radius:2px; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">الكوبونات والعروض</span></div>
+<div style="padding:0 20px 9px;font-size:12.5px;font-weight:800;position:relative;z-index:3">صالحة للاستخدام (٣)</div>
+<div class="cp m-card"><div class="in"><div class="r"><div class="t">خصم ٢٥٪ على أي طلب <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 7v13" stroke="#fbbf24" stroke-width="1.6"/></svg></div><div class="d">حد أقصى للخصم ١٠٠ ج — على كل المنيو</div><div class="v">صالح حتى الخميس ٢٧ نوفمبر</div></div><div class="l"><span class="code">SHARQ25</span><span class="use">استخدام</span></div></div></div>
+<div class="cp m-card"><div class="in"><div class="r"><div class="t">توصيل مجاني</div><div class="d">للطلبات فوق ٢٠٠ ج — كل المطاعم</div><div class="v">صالح حتى نهاية الأسبوع</div></div><div class="l"><span class="code">FREEDLVR</span><span class="use">استخدام</span></div></div></div>
+<div class="cp m-card"><div class="in"><div class="r"><div class="t">١ + ١ على الحلويات</div><div class="d">من مطعم الشرق فقط</div><div class="v">صالح حتى ٣٠ نوفمبر</div></div><div class="l"><span class="code">SWEET2</span><span class="use">استخدام</span></div></div></div>
+<div style="padding:6px 20px 9px;font-size:12.5px;font-weight:800;position:relative;z-index:3;color:var(--muted)">منتهية</div>
+<div class="cp m-card off"><div class="in"><div class="r"><div class="t">خصم ٤٠٪ أول طلب</div><div class="d">انتهى في ٢٠ نوفمبر</div></div><div class="l"><span class="code">FIRST40</span></div></div></div>
+<div class="cp m-card" style="border-color:rgba(74,222,128,.35)"><div class="r"><div class="t" style="font-size:12px">قريب من كوبون جديد!</div><div class="d">اطلب مرتين كمان واكسب كوبون خصم ٣٠٪</div><div class="bar"><i style="width:66%"></i></div></div></div>
+
+</div>
+</body></html>

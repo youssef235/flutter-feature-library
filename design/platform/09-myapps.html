@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<style>
+body { position: relative; }
+.nav { padding: 18px 48px; }
+.nav-links { display: flex; gap: 26px; font-size: 13.5px; color: var(--muted); }
+.nav-links .active { color: var(--ink); font-weight: 700; }
+.avatar { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg,#2dd4bf,#8b5cf6); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #06121a; font-size: 14px; }
+.wrap { padding: 10px 48px; position: relative; z-index: 5; }
+.page-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.page-head h1 { font-size: 27px; font-weight: 800; }
+.page-head .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.btn-primary { padding: 12px 26px; font-size: 14.5px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+.stat { padding: 16px 18px; border-radius: 18px; }
+.stat .v { font-size: 26px; font-weight: 800; margin-bottom: 3px; }
+.stat .l { font-size: 12px; color: var(--muted); }
+.stat .v.g { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.apps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.app-c { padding: 18px; border-radius: 20px; position: relative; }
+.app-c .top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.app-c .ic { width: 50px; height: 50px; border-radius: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ic.amber { background: radial-gradient(ellipse 110% 90% at 70% -10%, rgba(251,146,60,.4), transparent 60%), linear-gradient(155deg,#33160a,#1a0d08); border: 1px solid rgba(251,146,60,.35); }
+.ic.vio { background: radial-gradient(ellipse 110% 90% at 70% -10%, rgba(139,92,246,.4), transparent 60%), linear-gradient(155deg,#241538,#140f24); border: 1px solid rgba(139,92,246,.35); }
+.app-c .nm { font-size: 15.5px; font-weight: 800; }
+.app-c .tp { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.badge { font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 4px 11px; }
+.badge.ready { background: rgba(45,212,191,.12); color: var(--teal); border: 1px solid rgba(45,212,191,.3); }
+.badge.building { background: rgba(251,191,36,.1); color: #fbbf24; border: 1px solid rgba(251,191,36,.3); }
+.app-c .meta { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+.prog { height: 7px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; margin-bottom: 6px; }
+.prog i { display: block; height: 100%; width: 64%; background: linear-gradient(90deg,#fbbf24,#f97316); border-radius: 999px; }
+.prog-l { font-size: 10.5px; color: #fbbf24; margin-bottom: 13px; display: block; }
+.app-c .acts { display: flex; gap: 9px; }
+.mini { flex: 1; text-align: center; font-size: 12px; font-weight: 700; padding: 9.5px; border-radius: 11px; background: var(--glass-2); border: 1px solid var(--line); }
+.mini.pri { background: var(--grad); color: #06121a; border: none; }
+.new-c { border: 1.5px dashed rgba(255,255,255,.2); background: rgba(255,255,255,.02); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); border-radius: 20px; min-height: 190px; }
+.new-c .plus { width: 46px; height: 46px; border-radius: 15px; background: var(--glass-2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.new-c .t { font-size: 13.5px; font-weight: 700; }
+.new-c .s { font-size: 11px; }
+.activity { margin-top: 20px; padding: 16px 20px; border-radius: 20px; }
+.activity .t { font-size: 14.5px; font-weight: 800; margin-bottom: 8px; }
+.a-row { display: flex; align-items: center; gap: 11px; padding: 9px 2px; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 12.5px; }
+.a-row:last-child { border: none; }
+.a-row .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.a-row .tx { flex: 1; }
+.a-row .tm { font-size: 10.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="bg"><div class="glow teal"></div><div class="glow violet"></div><div class="glow mid"></div><div class="grid-bg"></div></div>
+
+<div class="nav">
+  <div class="brand">
+    <div class="mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 17l6-6-6-6M12 19h8" stroke="#06121a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="name">بَنّاء<small>منصة توليد التطبيقات</small></div>
+  </div>
+  <div class="nav-links"><span class="active">تطبيقاتي</span><span>القوالب</span><span>المكوّنات</span><span>المساعدة</span></div>
+  <div class="nav-cta"><span class="avatar">ي</span></div>
+</div>
+
+<div class="wrap">
+  <div class="page-head">
+    <div><h1>تطبيقاتي</h1><div class="sub">أهلًا يوسف — كل تطبيقاتك وحالتها من مكان واحد</div></div>
+    <button class="btn btn-primary">+ تطبيق جديد</button>
+  </div>
+  <div class="stats">
+    <div class="stat card"><div class="v g">٢</div><div class="l">تطبيقات</div></div>
+    <div class="stat card"><div class="v">١</div><div class="l">جاهز للتحميل</div></div>
+    <div class="stat card"><div class="v">٣</div><div class="l">بناءات منفّذة</div></div>
+    <div class="stat card"><div class="v">٩</div><div class="l">مكوّنات مستخدمة</div></div>
+  </div>
+  <div class="apps-grid">
+    <div class="app-c card">
+      <div class="top"><div class="ic amber"><svg width="23" height="23" viewBox="0 0 24 24" fill="none"><path d="M3 11h18M5 11V7a2 2 0 012-2h10a2 2 0 012 2v4M5 11v6a2 2 0 002 2h10a2 2 0 002-2v-6" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <div><div class="nm">مطعم الشرق</div><div class="tp">مطعم وتوصيل · أندرويد</div></div>
+        <span class="badge ready" style="margin-right:auto">● جاهز</span></div>
+      <div class="meta"><span>الإصدار ١٫٠٫٠</span><span>آخر بناء: اليوم ٤:٥٨ ص</span><span>٢٦ شاشة</span></div>
+      <div class="acts"><span class="mini pri">تحميل APK</span><span class="mini">لوحة التحكم</span><span class="mini">التفاصيل</span></div>
+    </div>
+    <div class="app-c card">
+      <div class="top"><div class="ic vio"><svg width="23" height="23" viewBox="0 0 24 24" fill="none"><path d="M4 7l8-4 8 4-8 4-8-4zm0 5l8 4 8-4M4 17l8 4 8-4" stroke="#b79cf7" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
+        <div><div class="nm">متجر برج التقنية</div><div class="tp">متجر إلكتروني · أندرويد</div></div>
+        <span class="badge building" style="margin-right:auto">● قيد البناء</span></div>
+      <div class="meta"><span>الإصدار ١٫٠٫٠</span><span>بدأ منذ دقيقتين</span><span>٢٤ شاشة</span></div>
+      <div class="prog"><i></i></div><span class="prog-l">٦٤٪ — الاختبارات الآلية جارية…</span>
+      <div class="acts"><span class="mini">متابعة البناء</span><span class="mini">التفاصيل</span></div>
+    </div>
+    <div class="new-c">
+      <div class="plus">+</div>
+      <div class="t">ابنِ تطبيقًا جديدًا</div>
+      <div class="s">من قالب جاهز في ٤ خطوات</div>
+    </div>
+  </div>
+  <div class="activity card">
+    <div class="t">آخر النشاطات</div>
+    <div class="a-row"><span class="dot" style="background:#2dd4bf"></span><span class="tx">اكتمل بناء «مطعم الشرق» — الإصدار ١٫٠٫٠ جاهز للتحميل</span><span class="tm">اليوم ٤:٥٨ ص</span></div>
+    <div class="a-row"><span class="dot" style="background:#fbbf24"></span><span class="tx">بدأ بناء «متجر برج التقنية» — الاختبارات الآلية جارية</span><span class="tm">اليوم ٤:٥٦ ص</span></div>
+    <div class="a-row"><span class="dot" style="background:#8b5cf6"></span><span class="tx">أُضيف مكوّن «دردشة الدعم» إلى مشروع مطعم الشرق</span><span class="tm">أمس ١١:٣٤ م</span></div>
+  </div>
+</div>
+</body>
+</html>

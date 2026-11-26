@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<style>
+body { position: relative; }
+.appbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; position: relative; z-index: 5; }
+.steps-nav { display: flex; align-items: center; gap: 10px; }
+.s-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.s-item .b { width: 26px; height: 26px; border-radius: 9px; background: var(--glass-2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.s-item.done { color: var(--ink); }
+.s-item.done .b { background: rgba(45,212,191,.14); border-color: rgba(45,212,191,.35); color: var(--teal); }
+.s-sep { width: 26px; height: 1.5px; background: var(--line); }
+.head { text-align: center; padding: 6px 48px 16px; position: relative; z-index: 5; }
+.head .done-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(45,212,191,.1); border: 1px solid rgba(45,212,191,.3); color: var(--teal); font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 6px 16px; margin-bottom: 12px; }
+.head h1 { font-size: 32px; font-weight: 800; margin-bottom: 6px; }
+.head p { color: var(--muted); font-size: 14px; }
+.main2 { display: grid; grid-template-columns: 1fr 430px; gap: 24px; padding: 0 48px; position: relative; z-index: 5; }
+.panel { padding: 20px 22px; border-radius: 22px; }
+.panel-t { font-size: 15px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+.panel-t .meta { font-size: 11px; color: var(--muted); font-weight: 400; }
+.step { display: flex; align-items: center; gap: 13px; padding: 10px 2px; border-bottom: 1px solid rgba(255,255,255,.05); }
+.step:last-child { border-bottom: none; }
+.step .ic { width: 34px; height: 34px; border-radius: 11px; background: rgba(45,212,191,.12); border: 1px solid rgba(45,212,191,.3); color: var(--teal); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.step .tx { flex: 1; }
+.step .nm { font-size: 13.5px; font-weight: 700; }
+.step .ds { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.step .tm { font-size: 11px; color: var(--muted); }
+.dl-card { padding: 22px; border-radius: 22px; text-align: center; }
+.app-id { display: flex; align-items: center; gap: 13px; text-align: right; margin-bottom: 16px; }
+.app-id .ic { width: 56px; height: 56px; border-radius: 16px; background: radial-gradient(ellipse 110% 90% at 70% -10%, rgba(251,146,60,.45), transparent 60%), linear-gradient(155deg, #3d1c0c, #241209); border: 1px solid rgba(251,146,60,.4); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.app-id .nm { font-size: 16px; font-weight: 800; }
+.app-id .mt { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.qr-row { display: flex; gap: 14px; align-items: center; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; }
+.qr { width: 74px; height: 74px; border-radius: 12px; background: #eef2fb; padding: 6px; flex-shrink: 0; position: relative; display: grid; grid-template-columns: repeat(15,1fr); grid-template-rows: repeat(15,1fr); gap: 1px; }
+.qr i { background: #101527; border-radius: .5px; }
+.qr i.o { background: transparent; }
+.qr .fnd { position: absolute; width: 19px; height: 19px; border: 2.5px solid #101527; border-radius: 3px; background: #eef2fb; }
+.qr .fnd::after { content: ""; position: absolute; inset: 3px; background: #101527; border-radius: 1.5px; }
+.qr .f1 { top: 4px; right: 4px; } .qr .f2 { top: 4px; left: 4px; } .qr .f3 { bottom: 4px; right: 4px; }
+.qr-row .t1 { font-size: 13px; font-weight: 800; text-align: right; }
+.qr-row .t2 { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.7; text-align: right; }
+.dl-btn { display: flex; align-items: center; gap: 13px; width: 100%; border-radius: 15px; padding: 14px 16px; margin-bottom: 11px; cursor: pointer; border: none; font-family: inherit; text-align: right; }
+.dl-btn.pri { background: var(--grad); color: #06121a; box-shadow: 0 10px 30px rgba(45,212,191,.25); }
+.dl-btn.sec { background: var(--glass-2); border: 1px solid var(--line); color: var(--ink); }
+.dl-btn .bi { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.dl-btn.pri .bi { background: rgba(6,18,26,.14); color: #06121a; }
+.dl-btn.sec .bi { background: rgba(139,92,246,.16); color: #b79cf7; }
+.dl-btn .bt { flex: 1; }
+.dl-btn .b1 { font-size: 14.5px; font-weight: 800; }
+.dl-btn .b2 { font-size: 10.5px; opacity: .72; margin-top: 2px; font-weight: 500; }
+.dl-btn .sz { font-size: 11px; font-weight: 700; opacity: .75; }
+.foot-note { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--muted); font-size: 11px; margin-top: 4px; }
+.actions { display: flex; justify-content: center; gap: 12px; padding: 18px 48px 0; position: relative; z-index: 5; }
+.actions .btn { padding: 13px 30px; font-size: 15px; }
+.link-quiet { display: flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="bg">
+  <div class="glow teal"></div><div class="glow violet"></div><div class="glow mid"></div>
+  <div class="grid-bg"></div>
+</div>
+
+<div class="appbar">
+  <div class="brand">
+    <div class="mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 17l6-6-6-6M12 19h8" stroke="#06121a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="name">بَنّاء<small>منصة توليد التطبيقات</small></div>
+  </div>
+  <div class="steps-nav">
+    <div class="s-item done"><span class="b">✓</span> القالب</div><div class="s-sep"></div>
+    <div class="s-item done"><span class="b">✓</span> المكوّنات</div><div class="s-sep"></div>
+    <div class="s-item done"><span class="b">✓</span> التخصيص</div><div class="s-sep"></div>
+    <div class="s-item done"><span class="b">✓</span> البناء</div>
+  </div>
+  <span class="link-quiet">حفظ تلقائي ✓</span>
+</div>
+
+<div class="head">
+  <div class="done-pill">● اكتمل البناء بنجاح</div>
+  <h1>تطبيقك <span class="grad-text">جاهز للتسليم</span></h1>
+  <p>«مطعم الشرق» اتبنى واتوقّع واتختبر — حمّله أو افحص الكود المصدري</p>
+</div>
+
+<div class="main2">
+  <div class="panel card">
+    <div class="panel-t">سجل البناء <span class="meta">بناء رقم ١ · استغرق ٤ دقائق و٢٣ ثانية</span></div>
+    <div class="step"><div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx"><div class="nm">تحليل الإعدادات</div><div class="ds">قالب مطعم وتوصيل + ٩ مكوّنات + الهوية البصرية</div></div><span class="tm">١٢ ث</span></div>
+    <div class="step"><div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx"><div class="nm">توليد الكود</div><div class="ds">٨ نواة مشتركة + ١٤ شاشة تشغيل + ٤ اختيارية — معمارية نظيفة</div></div><span class="tm">٥٨ ث</span></div>
+    <div class="step"><div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx"><div class="nm">تجهيز الباك إند</div><div class="ds">قاعدة البيانات + واجهات API + لوحة التحكم الإدارية</div></div><span class="tm">١ د ٤٠ ث</span></div>
+    <div class="step"><div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx"><div class="nm">الاختبارات الآلية</div><div class="ds">٨٦ اختبار وحدة وتكامل — كلها ناجحة</div></div><span class="tm">٤٧ ث</span></div>
+    <div class="step"><div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx"><div class="nm">البناء والتوقيع</div><div class="ds">APK موقّع بشهادة آمنة + حزمة الكود المصدري</div></div><span class="tm">٤٦ ث</span></div>
+  </div>
+
+  <div class="dl-card card">
+    <div class="app-id">
+      <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 11h18M5 11V7a2 2 0 012-2h10a2 2 0 012 2v4M5 11v6a2 2 0 002 2h10a2 2 0 002-2v-6" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+      <div><div class="nm">مطعم الشرق</div><div class="mt">الإصدار ١٫٠٫٠ · أندرويد · ٢٦ شاشة</div></div>
+    </div>
+    <div class="qr-row">
+      <div class="qr" id="qr"></div>
+      <div><div class="t1">جرّبه على موبايلك فورًا</div><div class="t2">امسح الرمز بكاميرا الموبايل لتحميل التطبيق وتجربته مباشرة قبل النشر</div></div>
+    </div>
+    <button class="dl-btn pri">
+      <span class="bi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="bt"><span class="b1">تحميل التطبيق (APK)</span><span class="b2">جاهز للتثبيت المباشر أو الرفع على Google Play</span></span>
+      <span class="sz">٣٨ م.ب</span>
+    </button>
+    <button class="dl-btn sec">
+      <span class="bi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8 9l-4 3 4 3m8-6l4 3-4 3M13 5l-2 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="bt"><span class="b1">الكود المصدري الكامل</span><span class="b2">Flutter + Spring Boot — ملكك بالكامل</span></span>
+      <span class="sz">ZIP</span>
+    </button>
+    <div class="foot-note"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z" stroke="#2dd4bf" stroke-width="1.8" stroke-linejoin="round"/></svg> روابط التحميل محفوظة في حسابك بلا تاريخ انتهاء</div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn btn-ghost">إعادة البناء بتعديلات</button>
+  <button class="btn btn-primary">الانتقال إلى لوحة تحكم التطبيق ←</button>
+</div>
+
+<script>
+const qr = document.getElementById('qr');
+let seed = 42; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+for (let n = 0; n < 225; n++) { const i = document.createElement('i'); if (rnd() < 0.45) i.className = 'o'; qr.appendChild(i); }
+['f1','f2','f3'].forEach(c => { const f = document.createElement('div'); f.className = 'fnd ' + c; qr.appendChild(f); });
+</script>
+</body>
+</html>

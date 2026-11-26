@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+.day { font-size: 11px; color: var(--muted); font-weight: 700; margin: 10px 2px 8px; }
+.n { display: flex; gap: 11px; padding: 12px; border-radius: 15px; margin-bottom: 8px; align-items: flex-start; }
+.n.unread { background: var(--glass-2); border: 1px solid var(--line); }
+.n.read { opacity: .6; }
+.n .ic { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ic.am { background: var(--acc-soft); }
+.ic.te { background: rgba(45,212,191,.12); }
+.ic.vi { background: rgba(139,92,246,.13); }
+.n .tx { flex: 1; }
+.n .t { font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+.n .t .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--acc-grad); }
+.n .d { font-size: 11px; color: var(--muted); line-height: 1.8; margin-top: 3px; }
+.n .tm { font-size: 9.5px; color: var(--muted); flex-shrink: 0; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">الإشعارات</span><span style="margin-right:auto;font-size:11px;color:var(--acc);font-weight:700">قراءة الكل</span></div>
+<div class="m-body">
+  <div class="day">اليوم</div>
+  <div class="n unread"><div class="ic am"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 12h18M5 12V8a7 7 0 0114 0v4M4 15a8 4 0 0016 0" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round"/></svg></div><div class="tx"><div class="t"><span class="dot"></span>طلبك بيتجهز دلوقتي</div><div class="d">مطعم الشرق قبل طلبك #١٠٤٢ وبدأ التحضير — حوالي ٢٥ دقيقة</div></div><span class="tm">قبل ٥ د</span></div>
+  <div class="n unread"><div class="ic te"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.8" stroke="#2dd4bf" stroke-width="1.6"/><circle cx="17" cy="18" r="1.8" stroke="#2dd4bf" stroke-width="1.6"/></svg></div><div class="tx"><div class="t"><span class="dot"></span>الطيار في الطريق إليك</div><div class="d">محمد استلم طلبك #١٠٣٩ وهيوصل خلال ١٢ دقيقة تقريبًا</div></div><span class="tm">قبل ٢٠ د</span></div>
+  <div class="n unread"><div class="ic vi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 7v13M12 7s-4 0-4-3 4-2 4 3zm0 0s4 0 4-3-4-2-4 3z" stroke="#b79cf7" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="tx"><div class="t"><span class="dot"></span>كوبون خصم ٢٥٪ ليك بس</div><div class="d">استخدم كود SHARQ25 على طلبك الجاي — صالح لحد الخميس</div></div><span class="tm">قبل ٣ س</span></div>
+  <div class="day">أمس</div>
+  <div class="n read"><div class="ic am"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx"><div class="t">طلبك #١٠٣١ اتسلّم</div><div class="d">بالهنا والشفا — قيّم تجربتك وساعدنا نحسّن</div></div><span class="tm">أمس ٩:١٢ م</span></div>
+  <div class="n read"><div class="ic te"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#2dd4bf" stroke-width="1.7"/><path d="M12 7v5l3 3" stroke="#2dd4bf" stroke-width="1.7" stroke-linecap="round"/></svg></div><div class="tx"><div class="t">عرض نهاية الأسبوع بدأ</div><div class="d">خصومات لحد ٤٠٪ على الوجبات العائلية</div></div><span class="tm">أمس ١٢:٠٠ م</span></div>
+</div>
+</div>
+</body></html>
