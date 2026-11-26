@@ -297,3 +297,15 @@ Backend counterpart in app-builder-backend (same batch): `catalog` module serves
 - 179 Flutter tests green total (cart +14, harness +10 gates), analyzer clean everywhere.
 
 Backend counterpart in app-builder-backend (same batch): `cart` module, JWT + ownership-guarded.
+
+## 2026-11-26 10:00 - Batch 8: orders feature (designs r6-checkout / r9-confirm / r12-orders)
+
+- `features/orders`: domain `Order` (status -> Arabic labels جارية/في الطريق/اتسلّم/ملغي, `statusLabel` + `orderNumber` owned by the domain), `OrderLine`, `CheckoutCart` (incoming contract - the orders feature never imports the cart), `CheckoutDraft` (delivery speed fees سريع 15 / عادي 8 / استلام 0, total math in the domain, rule 12); `OrdersRepository` + `OrdersException`; fake + Spring Boot repositories mirroring the backend envelope field-for-field.
+- `OrdersCubit`: `loadFor` (per-user history), `beginCheckout` (host-forwarded cart snapshot), speed/notes choices, `confirm` -> place + `OrderPlaced` on the bus for the host.
+- Screens: checkout (address المنزل, speed options, فيزا ٤٢١٠, notes, totals card), confirm (تم استلام طلبك! + order number), orders history (جارية/سابقة tabs) - Arabic RTL, pure UI, material_ui.
+- `OrdersConfig` from day one (history visible|hidden); module.yaml declares it; harness mounts it.
+- Demo app: orders mounted; host wires the full composition loop with zero feature imports - `CheckoutRequested` -> host snapshots cart state into `onCheckoutRequested` and navigates to checkout; `OrderPlaced` -> host clears the cart and shows confirmation. The batch-7 "no listener yet" contract is now consumed.
+- New harness test proves the loop end-to-end: add to cart -> checkout event -> draft with exact lines/subtotal -> confirm -> `OrderPlaced` + order in history.
+- 192 Flutter tests green total (orders +13, harness +11 gates incl. the flow test), analyzer clean everywhere.
+
+Backend counterpart in app-builder-backend (same batch): `orders` module, JWT + ownership-guarded.

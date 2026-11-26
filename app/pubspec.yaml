@@ -38,6 +38,8 @@ dependencies:
     path: ../features/profile
   feature_cart:
     path: ../features/cart
+  feature_orders:
+    path: ../features/orders
   feature_catalog:
     path: ../features/catalog
   feature_notifications:

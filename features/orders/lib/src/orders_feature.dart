@@ -1,0 +1,79 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'domain/repositories/orders_repository.dart';
+import 'data/repositories/fake_orders_repository.dart';
+import 'orders_config.dart';
+import 'domain/entities/checkout.dart';
+import 'presentation/cubit/orders_cubit.dart';
+import 'presentation/screens/checkout_screen.dart';
+import 'presentation/screens/order_confirm_screen.dart';
+import 'presentation/screens/orders_screen.dart';
+
+/// The `orders` feature module: checkout, confirmation and order
+/// history, ready to drop into any host app.
+///
+/// Inject [SpringBootOrdersRepository] to run against the platform
+/// backend; the default [FakeOrdersRepository] keeps the feature fully
+/// usable offline.
+///
+/// Mount-time behavior is set through [OrdersConfig] (rule 9), never by
+/// editing feature code.
+final class OrdersFeature extends FeatureModule {
+  OrdersFeature({
+    OrdersRepository? repository,
+    this.config = const OrdersConfig(),
+  }) : _repositoryOverride = repository;
+
+  static const String checkoutRoute = '/orders/checkout';
+  static const String confirmRoute = '/orders/confirm';
+  static const String ordersRoute = '/orders';
+
+  /// The mounted configuration; defaults match module.yaml.
+  final OrdersConfig config;
+
+  final OrdersRepository? _repositoryOverride;
+  late final OrdersRepository _repository;
+  late final OrdersCubit _cubit;
+
+  /// The live cubit, available after [init].
+  OrdersCubit get cubit => _cubit;
+
+  @override
+  String get id => 'orders';
+
+  @override
+  String get title => 'Orders';
+
+  @override
+  String get initialRoute => ordersRoute;
+
+  @override
+  void init(FeatureContext context) {
+    _repository = _repositoryOverride ?? FakeOrdersRepository();
+    _cubit = OrdersCubit(repository: _repository, eventBus: context.eventBus);
+  }
+
+  /// Entry point for hosts: loads the signed-in user's order history.
+  Future<void> loadFor(String userId) => _cubit.loadFor(userId);
+
+  /// Incoming contract: the host forwards the cart snapshot here when
+  /// the cart feature emits its checkout event.
+  void onCheckoutRequested(CheckoutCart cart) => _cubit.beginCheckout(cart);
+
+  @override
+  Map<String, WidgetBuilder> get routes => {
+        checkoutRoute: (_) => BlocProvider.value(
+            value: _cubit, child: CheckoutScreen(config: config)),
+        confirmRoute: (context) => BlocProvider.value(
+              value: _cubit,
+              child: OrderConfirmScreen(
+                onBackHome: () => Navigator.of(context)
+                    .pushNamedAndRemoveUntil('/', (_) => false),
+              ),
+            ),
+        ordersRoute: (_) =>
+            BlocProvider.value(value: _cubit, child: const OrdersScreen()),
+      };
+}

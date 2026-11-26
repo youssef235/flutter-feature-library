@@ -19,6 +19,7 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_cart/feature_cart.dart';
 import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_notifications/feature_notifications.dart';
+import 'package:feature_orders/feature_orders.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter/widgets.dart';
@@ -63,6 +64,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: CartFeature.new,
     manifestPath: '../features/cart/module.yaml',
     packageRoot: '../features/cart',
+  ),
+  MountedFeature(
+    create: OrdersFeature.new,
+    manifestPath: '../features/orders/module.yaml',
+    packageRoot: '../features/orders',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -176,6 +182,61 @@ void main() {
       // bus - hosts and analytics features rely on that contract.
       await auth.cubit.signIn('ghost@example.com', 'secret123');
       await failed;
+    });
+
+    test('checkout composes: the cart snapshot flows into orders and '
+        'OrderPlaced comes back on the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final context = _freshContext(eventBus);
+      final cart = CartFeature()..init(context);
+      final orders = OrdersFeature()..init(context);
+
+      await cart.loadFor('u1');
+      await orders.loadFor('u1');
+      await cart.onDishAdded(
+        itemId: 'd1',
+        itemName: 'طبق تجريبي',
+        quantity: 2,
+        unitPrice: 50,
+      );
+
+      // The exact host wiring from main.dart: the cart never imports the
+      // orders feature, so the host snapshots cart state into the orders
+      // incoming contract.
+      eventBus.on<CheckoutRequested>().listen((event) {
+        final snapshot = cart.cubit.state.cart;
+        orders.onCheckoutRequested(CheckoutCart(
+          restaurantName: 'مطعم الشرق',
+          lines: [
+            for (final entry in snapshot.entries)
+              OrderLine(
+                  itemName: entry.itemName, quantity: entry.quantity),
+          ],
+          subtotal: snapshot.subtotal,
+          discount: snapshot.discount,
+          serviceFee: snapshot.serviceFee,
+        ));
+      });
+
+      final placed = expectLater(
+        eventBus.on<OrderPlaced>(),
+        emits(isA<OrderPlaced>()),
+      );
+
+      cart.cubit.checkout();
+      // Microtask drain: the listener above is sync, so the draft is set.
+      await Future<void>.value();
+      final draft = orders.cubit.state.draft;
+      expect(draft, isNotNull);
+      expect(draft!.cart.lines, [
+        const OrderLine(itemName: 'طبق تجريبي', quantity: 2),
+      ]);
+      expect(draft.cart.subtotal, 100);
+
+      await orders.cubit.confirm();
+      await placed;
+      expect(orders.cubit.state.orders, hasLength(1));
     });
   });
 

@@ -1,0 +1,65 @@
+import 'order.dart';
+
+/// Delivery speed options from the design (r6), each with its fee.
+enum DeliverySpeed {
+  fast('سريع', '٢٥-٣٥ دقيقة', 15),
+  normal('عادي', '٤٥-٦٠ دقيقة', 8),
+  pickup('استلام من الفرع', '١٥ دقيقة', 0);
+
+  const DeliverySpeed(this.label, this.timeLabel, this.fee);
+
+  final String label;
+  final String timeLabel;
+  final double fee;
+}
+
+/// The cart snapshot the host hands the orders feature when checkout
+/// starts. The orders feature never imports the cart; this is its own
+/// incoming contract type.
+final class CheckoutCart {
+  const CheckoutCart({
+    required this.restaurantName,
+    required this.lines,
+    required this.subtotal,
+    this.couponCode,
+    this.discount = 0,
+    this.serviceFee = 5,
+  });
+
+  final String restaurantName;
+  final List<OrderLine> lines;
+  final double subtotal;
+  final String? couponCode;
+  final double discount;
+  final double serviceFee;
+}
+
+/// The in-progress checkout: cart snapshot + the user's choices. All
+/// totals live here, never in widgets (rule 12).
+final class CheckoutDraft {
+  const CheckoutDraft({
+    required this.cart,
+    this.speed = DeliverySpeed.fast,
+    this.paymentLabel = 'فيزا ٤٢١٠',
+    this.addressLabel = 'المنزل — شارع التحرير، الدقي',
+    this.notes = '',
+  });
+
+  final CheckoutCart cart;
+  final DeliverySpeed speed;
+  final String paymentLabel;
+  final String addressLabel;
+  final String notes;
+
+  double get total =>
+      cart.subtotal - cart.discount + speed.fee + cart.serviceFee;
+
+  CheckoutDraft copyWith({DeliverySpeed? speed, String? notes}) =>
+      CheckoutDraft(
+        cart: cart,
+        speed: speed ?? this.speed,
+        paymentLabel: paymentLabel,
+        addressLabel: addressLabel,
+        notes: notes ?? this.notes,
+      );
+}

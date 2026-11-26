@@ -3,6 +3,7 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_cart/feature_cart.dart';
 import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_notifications/feature_notifications.dart';
+import 'package:feature_orders/feature_orders.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,6 +67,11 @@ Future<void> main() async {
           ? null
           : SpringBootCartRepository(apiClient: apiClient),
     )..init(context),
+    OrdersFeature(
+      repository: apiClient == null
+          ? null
+          : SpringBootOrdersRepository(apiClient: apiClient),
+    )..init(context),
   ];
 
   runApp(DemoApp(
@@ -123,6 +129,9 @@ class _DemoAppState extends State<DemoApp> {
   CartFeature? get _cartFeature =>
       widget.features.whereType<CartFeature>().firstOrNull;
 
+  OrdersFeature? get _ordersFeature =>
+      widget.features.whereType<OrdersFeature>().firstOrNull;
+
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
 
@@ -147,6 +156,7 @@ class _DemoAppState extends State<DemoApp> {
       _catalogFeature
           ?.loadRestaurant(FakeCatalogRepository.demoRestaurantId);
       _cartFeature?.loadFor(event.session.userId);
+      _ordersFeature?.loadFor(event.session.userId);
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil('/home', (_) => false);
     });
@@ -161,6 +171,31 @@ class _DemoAppState extends State<DemoApp> {
         quantity: event.quantity,
         unitPrice: event.totalPrice / event.quantity,
       );
+    });
+    // Host-level forwarding: the orders feature never imports the cart,
+    // so the host snapshots the cart state into the orders incoming
+    // contract when checkout is requested.
+    widget.eventBus.on<CheckoutRequested>().listen((event) {
+      final cart = _cartFeature?.cubit.state.cart;
+      if (cart == null || cart.isEmpty) return;
+      _ordersFeature?.onCheckoutRequested(CheckoutCart(
+        restaurantName: 'مطعم الشرق',
+        lines: [
+          for (final entry in cart.entries)
+            OrderLine(itemName: entry.itemName, quantity: entry.quantity),
+        ],
+        subtotal: cart.subtotal,
+        couponCode: cart.coupon?.code,
+        discount: cart.discount,
+        serviceFee: cart.serviceFee,
+      ));
+      _navigatorKey.currentState?.pushNamed(OrdersFeature.checkoutRoute);
+    });
+    // Host-level reaction: a placed order empties the cart and shows the
+    // confirmation screen; neither feature imports the other.
+    widget.eventBus.on<OrderPlaced>().listen((event) {
+      _cartFeature?.cubit.clearAll();
+      _navigatorKey.currentState?.pushNamed(OrdersFeature.confirmRoute);
     });
     widget.eventBus.on<UserSignedOut>().listen((event) {
       widget.apiClient?.bearerToken = null;

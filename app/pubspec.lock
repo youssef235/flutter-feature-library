@@ -132,6 +132,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_orders:
+    dependency: "direct main"
+    description:
+      path: "../features/orders"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_profile:
     dependency: "direct main"
     description:
