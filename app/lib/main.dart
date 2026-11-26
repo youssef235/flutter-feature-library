@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_cart/feature_cart.dart';
 import 'package:feature_catalog/feature_catalog.dart';
+import 'package:feature_favorites/feature_favorites.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_orders/feature_orders.dart';
 import 'package:feature_profile/feature_profile.dart';
@@ -72,6 +73,11 @@ Future<void> main() async {
           ? null
           : SpringBootOrdersRepository(apiClient: apiClient),
     )..init(context),
+    FavoritesFeature(
+      repository: apiClient == null
+          ? null
+          : SpringBootFavoritesRepository(apiClient: apiClient),
+    )..init(context),
   ];
 
   runApp(DemoApp(
@@ -132,6 +138,9 @@ class _DemoAppState extends State<DemoApp> {
   OrdersFeature? get _ordersFeature =>
       widget.features.whereType<OrdersFeature>().firstOrNull;
 
+  FavoritesFeature? get _favoritesFeature =>
+      widget.features.whereType<FavoritesFeature>().firstOrNull;
+
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
 
@@ -157,6 +166,7 @@ class _DemoAppState extends State<DemoApp> {
           ?.loadRestaurant(FakeCatalogRepository.demoRestaurantId);
       _cartFeature?.loadFor(event.session.userId);
       _ordersFeature?.loadFor(event.session.userId);
+      _favoritesFeature?.loadFor(event.session.userId);
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil('/home', (_) => false);
     });
@@ -197,6 +207,16 @@ class _DemoAppState extends State<DemoApp> {
         serviceFee: cart.serviceFee,
       ));
       _navigatorKey.currentState?.pushNamed(OrdersFeature.checkoutRoute);
+    });
+    // Host-level forwarding: favorites never imports the cart, so its
+    // "أضف للسلة" event lands on the cart's incoming contract here.
+    widget.eventBus.on<FavoriteAddToCartRequested>().listen((event) {
+      _cartFeature?.onDishAdded(
+        itemId: event.itemId,
+        itemName: event.itemName,
+        quantity: 1,
+        unitPrice: event.unitPrice,
+      );
     });
     // Host-level reaction: a placed order empties the cart and shows the
     // confirmation screen; neither feature imports the other.

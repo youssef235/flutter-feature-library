@@ -40,6 +40,8 @@ dependencies:
     path: ../features/cart
   feature_orders:
     path: ../features/orders
+  feature_favorites:
+    path: ../features/favorites
   feature_catalog:
     path: ../features/catalog
   feature_notifications:

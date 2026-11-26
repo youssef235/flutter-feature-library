@@ -318,3 +318,15 @@ Backend counterpart in app-builder-backend (same batch): `orders` module, JWT + 
 - Screens: order detail r11 (items with customization + line prices, totals card المجموع الفرعي/الخصم/التوصيل + الخدمة/الإجمالي المدفوع, address + payment, track CTA only for ongoing orders) and tracking r10 (courier card + 4-step timeline with done/current/upcoming). Order cards navigate to detail; إعادة الطلب/مساعدة render disabled until their features land (ro4-support, reorder event).
 - Host mapping upgraded: cart entries forward `customizationSummary` + `unitPrice` into the checkout snapshot, so placed orders carry real prices end-to-end.
 - 197 Flutter tests green total (orders +5 incl. dto timeline/courier parse, detail, tracking, card-tap navigation), backend 75 green, analyzer clean everywhere.
+
+## 2026-11-26 11:05 - Batch 10: favorites feature (design r14)
+
+- `features/favorites`: domain `FavoriteItem` (id/name/price/rating); `FavoritesRepository` per-user with idempotent add; `FavoritesCubit` (load, incoming contract `onDishFavorited`, remove, addToCart); `FavoriteAddToCartRequested` event - the host maps it onto the cart's contract, favorites never imports the cart.
+- Screen r14: المفضلة header + count (٦ أصناف), cards with name/price/★ rating/أضف للسلة, remove via heart icon, empty state. Arabic RTL, pure UI (rule 12), material_ui.
+- `FavoritesConfig` from day one (ratings visible|hidden); module.yaml declares it; harness mounts it.
+- Fake seeds the exact six r14 dishes (برجر كلاسيك ٨٥ ★٤.٨ → عصير مانجو طازج ٣٠ ★٤.٥); zero-latency for deterministic harness tests.
+- New harness test proves the composition: tap أضف للسلة -> host-mapped event -> cart entry with the right name and price.
+- Demo app: favorites mounted, `loadFor` on sign-in, event forwarded host-side.
+- 208 Flutter tests green total (favorites +11, harness +10 gates incl. the flow test), analyzer clean everywhere.
+
+Backend counterpart in app-builder-backend (same batch): `favorites` module, JWT + ownership-guarded.

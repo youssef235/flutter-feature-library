@@ -1,0 +1,44 @@
+# Module manifest - the machine-readable contract the platform's
+# composition engine resolves builds from. Spec lives in the repo README
+# ("Module manifest" section).
+module:
+  id: favorites
+  name: Favorites
+  version: 0.1.0
+  category: template
+
+  # Packages this module builds on. app_core is "core".
+  dependencies:
+    - core
+
+  # Features this module is proven to compose with.
+  compatible_with:
+    - auth
+    - profile
+    - settings
+    - notifications
+    - catalog
+    - cart
+    - orders
+
+  # Features this module must never be mounted with.
+  conflicts: []
+
+  # Capabilities other modules may rely on via their own `requires`.
+  provides:
+    - favorites
+
+  # Capabilities another module must supply.
+  requires: []
+
+  # Paths the composition engine copies/mounts.
+  files:
+    - lib/
+
+  # Declared configuration contract (standing rule 9): typed options
+  # passed at mount time, never by editing code. Implemented by
+  # FavoritesConfig from day one.
+  configuration:
+    ratings:
+      options: [visible, hidden]
+      default: visible

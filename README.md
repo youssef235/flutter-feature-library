@@ -15,7 +15,8 @@ features/settings/       feature_settings - theme/language/notifications prefs
 features/notifications/  feature_notifications - the notification inbox
 features/catalog/        feature_catalog - restaurant/store menu + dish customization
 features/cart/           feature_cart - cart with customization merging, coupons, totals
-features/orders/         feature_orders - checkout, confirmation & order history
+features/orders/         feature_orders - checkout, confirmation, detail, tracking & history
+features/favorites/      feature_favorites - favorite dishes with add-to-cart
 app/             demo_app - host app that composes the features
 ```
 

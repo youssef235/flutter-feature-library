@@ -17,6 +17,7 @@ import 'dart:io';
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_cart/feature_cart.dart';
+import 'package:feature_favorites/feature_favorites.dart';
 import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_orders/feature_orders.dart';
@@ -69,6 +70,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: OrdersFeature.new,
     manifestPath: '../features/orders/module.yaml',
     packageRoot: '../features/orders',
+  ),
+  MountedFeature(
+    create: FavoritesFeature.new,
+    manifestPath: '../features/favorites/module.yaml',
+    packageRoot: '../features/favorites',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -243,6 +249,37 @@ void main() {
       await orders.cubit.confirm();
       await placed;
       expect(orders.cubit.state.orders, hasLength(1));
+    });
+
+    test('favorites composes: أضف للسلة lands in the cart through the host',
+        () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final context = _freshContext(eventBus);
+      final cart = CartFeature()..init(context);
+      final favorites = FavoritesFeature()..init(context);
+
+      await cart.loadFor('u1');
+      await favorites.loadFor('u1');
+
+      // The exact host wiring from main.dart: favorites never imports
+      // the cart, so the host maps its event onto addDish.
+      eventBus.on<FavoriteAddToCartRequested>().listen((event) {
+        cart.onDishAdded(
+          itemId: event.itemId,
+          itemName: event.itemName,
+          quantity: 1,
+          unitPrice: event.unitPrice,
+        );
+      });
+
+      favorites.cubit.addToCart(FakeFavoritesRepository.designSeed.first);
+      await Future<void>.delayed(Duration.zero);
+
+      final entries = cart.cubit.state.cart.entries;
+      expect(entries, hasLength(1));
+      expect(entries.single.itemName, 'برجر كلاسيك');
+      expect(entries.single.unitPrice, 85);
     });
   });
 

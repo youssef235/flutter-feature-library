@@ -125,6 +125,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_favorites:
+    dependency: "direct main"
+    description:
+      path: "../features/favorites"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_notifications:
     dependency: "direct main"
     description:
