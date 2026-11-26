@@ -49,7 +49,7 @@ final class AddressesCubit extends Cubit<AddressesState> {
 
   /// Adds a new address. Returns false when the configured cap is hit.
   Future<bool> add(String label, String details,
-      {bool makeDefault = false}) async {
+      {String? phone, String? note, bool makeDefault = false}) async {
     final cap = _config.maxAddresses;
     if (cap != null && state.addresses.length >= cap) {
       emit(state.copyWith(
@@ -60,6 +60,7 @@ final class AddressesCubit extends Cubit<AddressesState> {
     emit(state.copyWith(status: AddressesStatus.submitting));
     try {
       final created = await _repository.add(_requireUser(), label, details,
+          phone: phone, note: note,
           makeDefault: makeDefault);
       await _reload();
       if (created.isDefault) {
@@ -76,10 +77,12 @@ final class AddressesCubit extends Cubit<AddressesState> {
     }
   }
 
-  Future<bool> edit(int addressId, String label, String details) async {
+  Future<bool> edit(int addressId, String label, String details,
+      {String? phone, String? note}) async {
     emit(state.copyWith(status: AddressesStatus.submitting));
     try {
-      await _repository.update(_requireUser(), addressId, label, details);
+      await _repository.update(_requireUser(), addressId, label, details,
+          phone: phone, note: note);
       await _reload();
       return true;
     } on AddressesException catch (e) {

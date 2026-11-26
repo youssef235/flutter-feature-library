@@ -26,6 +26,7 @@ import 'package:feature_coupons/feature_coupons.dart';
 import 'package:feature_loyalty/feature_loyalty.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
+import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_support/feature_support.dart';
 import 'package:feature_rating/feature_rating.dart';
 import 'package:feature_profile/feature_profile.dart';
@@ -117,6 +118,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: StoreCartFeature.new,
     manifestPath: '../features/store_cart/module.yaml',
     packageRoot: '../features/store_cart',
+  ),
+  MountedFeature(
+    create: StorePaymentFeature.new,
+    manifestPath: '../features/store_payment/module.yaml',
+    packageRoot: '../features/store_payment',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -498,6 +504,26 @@ void main() {
       expect(storeCart.cubit.state.lastOrder!.orderNumber,
           startsWith('SO-'));
       expect(storeCart.cubit.state.cart!.entries, isEmpty);
+    });
+
+    test('store payment composes: installments price the total and '
+        'pay emits StorePaymentCompleted', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final context = _freshContext(eventBus);
+      final storePayment = StorePaymentFeature()..init(context);
+
+      await storePayment.cubit.loadFor('u1', total: 4292);
+      await storePayment.cubit.select(StorePaymentChoice.installments);
+      expect(storePayment.cubit.state.plans[0].monthlyAmount, 1463);
+
+      final completed = expectLater(
+        eventBus.on<StorePaymentCompleted>(),
+        emits(isA<StorePaymentCompleted>()),
+      );
+      await storePayment.cubit.pay();
+      await completed;
+      expect(storePayment.cubit.state.completed, isTrue);
     });
   });
 

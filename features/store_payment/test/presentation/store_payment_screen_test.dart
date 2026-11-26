@@ -1,0 +1,55 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_store_payment/feature_store_payment.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  late EventBus eventBus;
+  late StorePaymentCubit cubit;
+
+  setUp(() {
+    eventBus = EventBus();
+    cubit = StorePaymentCubit(
+        repository: FakeStorePaymentRepository(), eventBus: eventBus);
+  });
+
+  tearDown(() => eventBus.dispose());
+
+  testWidgets('the payment screen renders the design and pays',
+      (tester) async {
+    await tester.runAsync(() => cubit.loadFor('u1', total: 4292));
+    await tester.pumpWidget(MaterialApp(
+      home: BlocProvider.value(
+          value: cubit, child: const StorePaymentScreen()),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('الدفع'), findsOneWidget);
+    expect(find.text('إجمالي الطلب'), findsOneWidget);
+    expect(find.textContaining('٤٬٢٩٢'), findsWidgets);
+    expect(find.text('الدفع عند الاستلام'), findsOneWidget);
+    expect(find.text('محفظة إلكترونية'), findsWidgets);
+    expect(find.text('تقسيط'), findsOneWidget);
+    expect(find.text('الدفع مشفر وآمن بالكامل'), findsOneWidget);
+
+    await tester.runAsync(
+        () => cubit.select(StorePaymentChoice.installments));
+    await tester.pumpWidget(MaterialApp(
+      home: BlocProvider.value(
+          value: cubit, child: const StorePaymentScreen()),
+    ));
+    await tester.pump();
+    expect(find.text('٣ شهور'), findsOneWidget);
+    expect(find.textContaining('١٬٤٦٣'), findsOneWidget);
+
+    await tester.runAsync(() => cubit.pay());
+    await tester.pumpWidget(MaterialApp(
+      home: BlocProvider.value(
+          value: cubit, child: const StorePaymentScreen()),
+    ));
+    await tester.pump();
+    expect(find.text('تم الدفع بنجاح'), findsOneWidget);
+  });
+}

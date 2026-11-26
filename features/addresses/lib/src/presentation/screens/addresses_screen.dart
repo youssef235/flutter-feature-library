@@ -131,6 +131,12 @@ class _AddressCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(address.details, style: theme.textTheme.bodySmall),
+            if (address.phone != null)
+              Text('موبايل: ${address.phone}',
+                  style: theme.textTheme.bodySmall),
+            if (address.note != null)
+              Text(address.note!,
+                  style: theme.textTheme.bodySmall),
             const SizedBox(height: 8),
             Row(
               children: [

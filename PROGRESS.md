@@ -553,3 +553,32 @@ rows). 17 feature tests.
 
 **Backend:** store search endpoints + new `storecart` module — see
 app-builder-backend PROGRESS.md.
+
+## Batch 18 — store addresses (s8) + store payment (s9) — 2026-11-26
+
+**addresses feature extended for s8:** `SavedAddress` gains optional
+`phone` and `note` (the design's "موبايل: …" and courier notes like
+"الاستقبال يستلم نيابة عني"); DTO round-trips both, the fake threads them,
+the list screen shows them, and cubit add/edit accept them. The shared
+feature stays backward compatible (16 tests green).
+
+**New feature: `features/store_payment`** (design s9).
+- Entities: `StorePaymentMethod` (masked card / e-wallet only — never a
+  full PAN) and `InstallmentPlan` (٣/٦/١٢ شهر).
+- `FakeStorePaymentRepository` seeds the design's فيزا ٤٢١٠ + فودافون كاش
+  and mirrors the backend's installment rates (٢٫٢٥٪ / ٥٫٢٥٪ / ١٠٫٥٪);
+  `SpringBootStorePaymentRepository` on `/api/v1/payments/...`.
+- `StorePaymentCubit`: loadFor(userId, total), select(choice) lazy-pricing
+  the تقسيط plans, selectInstallment, pay → `StorePaymentCompleted` on the
+  bus (rule 11 — never imports checkout or orders).
+- Screen (Arabic-first RTL, rule 12): total header, method radios, COD,
+  wallet, تقسيط with the design's chips (١٬٤٦٣ / ٧٥٣ / ٣٩٥ on ٤٬٢٩٢), the
+  ادفع button and the encryption line; completion view.
+- Config (rule 9): `installments_enabled` in `StorePaymentConfig` +
+  module.yaml (`provides: store_payment`).
+- Hosts call `loadFor(userId, total: cartTotal)` when opening payment
+  (the total only exists at checkout time, so main.dart mounts without
+  auto-loading). 9 feature tests; 177 app tests; analyzer clean.
+
+**Backend:** addresses phone/note + new `payments` module — see
+app-builder-backend PROGRESS.md.

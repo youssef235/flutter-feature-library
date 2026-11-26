@@ -56,6 +56,8 @@ dependencies:
     path: ../features/store_catalog
   feature_store_cart:
     path: ../features/store_cart
+  feature_store_payment:
+    path: ../features/store_payment
   feature_catalog:
     path: ../features/catalog
   feature_notifications:

@@ -31,9 +31,11 @@ final class SpringBootAddressesRepository implements AddressesRepository {
 
   @override
   Future<SavedAddress> add(String userId, String label, String details,
-      {bool makeDefault = false}) async {
+      {String? phone, String? note, bool makeDefault = false}) async {
     try {
-      final body = AddressDto.of(SavedAddress(id: 0, label: label, details: details))
+      final body = AddressDto.of(SavedAddress(
+              id: 0, label: label, details: details,
+              phone: phone, note: note))
           .toRequestJson(makeDefault: makeDefault);
       final json = await _apiClient.postJson('addresses/$userId', body: body);
       return AddressDto.fromJson(json).address;
@@ -44,9 +46,12 @@ final class SpringBootAddressesRepository implements AddressesRepository {
 
   @override
   Future<SavedAddress> update(
-      String userId, int addressId, String label, String details) async {
+      String userId, int addressId, String label, String details,
+      {String? phone, String? note}) async {
     try {
-      final body = AddressDto.of(SavedAddress(id: addressId, label: label, details: details))
+      final body = AddressDto.of(SavedAddress(
+              id: addressId, label: label, details: details,
+              phone: phone, note: note))
           .toRequestJson();
       final json = await _apiClient.putJson('addresses/$userId/$addressId',
           body: body);

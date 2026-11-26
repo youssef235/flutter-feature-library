@@ -14,6 +14,8 @@ final class AddressDto {
           id: (json['id'] as num).toInt(),
           label: json['label'] as String,
           details: json['details'] as String,
+          phone: json['phone'] as String?,
+          note: json['note'] as String?,
           isDefault: json['isDefault'] as bool? ?? false,
         ),
       );
@@ -22,6 +24,8 @@ final class AddressDto {
   Map<String, dynamic> toRequestJson({bool makeDefault = false}) => {
         'label': address.label,
         'details': address.details,
+        if (address.phone != null) 'phone': address.phone,
+        if (address.note != null) 'note': address.note,
         if (makeDefault) 'makeDefault': true,
       };
 }
