@@ -12,7 +12,7 @@ final class AuthSession {
   final String email;
   final String displayName;
 
-  /// Bearer token features can attach to API calls through the host's
+  /// Bearer token features attach to API calls through the host's
   /// configured `ApiClient`.
   final String token;
 

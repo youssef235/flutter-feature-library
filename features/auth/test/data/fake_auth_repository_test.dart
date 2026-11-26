@@ -1,10 +1,9 @@
-import 'package:feature_auth/src/auth_repository.dart';
+import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('FakeAuthRepository', () {
-    final repo =
-        FakeAuthRepository(latency: const Duration(milliseconds: 1));
+    final repo = FakeAuthRepository(latency: const Duration(milliseconds: 1));
 
     test('signs in the seeded demo account', () async {
       final session =
@@ -22,7 +21,8 @@ void main() {
       );
     });
 
-    test('registers a new account and rejects duplicates', () async {
+    test('registers a new account, normalizes it, rejects duplicates',
+        () async {
       final session = await repo.register(
         displayName: '  Youssef ',
         email: 'NEW@App.dev',

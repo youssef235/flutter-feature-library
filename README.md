@@ -26,6 +26,13 @@ Three rules keep every feature independently composable:
 3. **One declared public API per feature.** Each feature exposes a single
    barrel file (`feature_<name>.dart`) exporting its `FeatureModule` and its
    event contracts. Everything under `lib/src/` is private.
+4. **Clean Architecture inside every feature.** `lib/src/` is layered into
+   `data/` (repositories, DTOs, models), `logic/` (Bloc/Cubit state
+   management), `screens/` and `widgets/`. Data layers are designed against
+   the platform's Spring Boot REST API.
+5. **Composition is tested, not assumed.** A feature is only done when the
+   demo app mounts it alongside the existing features and every test passes.
+   Accuracy over speed: one or two precise features beat five sloppy ones.
 
 ## Composing features in a host app
 
@@ -72,3 +79,5 @@ cd app && flutter pub get && flutter test && flutter run
 | Feature | Package | Status |
 |---|---|---|
 | Authentication (login / register) | `feature_auth` | done |
+
+See PROGRESS.md for the live tracker of done work and the next batches.

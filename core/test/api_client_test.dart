@@ -29,5 +29,19 @@ void main() {
             .having((e) => e.statusCode, 'statusCode', 401)),
       );
     });
+
+    test('surfaces the Spring Boot `message` field from error bodies',
+        () async {
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/v1/',
+        client: MockClient((request) async => http.Response(
+            jsonEncode({'message': 'Wrong email or password.'}), 401)),
+      );
+      expect(
+        client.postJson('login'),
+        throwsA(isA<ApiException>().having(
+            (e) => e.message, 'message', 'Wrong email or password.')),
+      );
+    });
   });
 }

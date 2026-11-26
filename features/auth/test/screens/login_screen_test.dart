@@ -1,31 +1,32 @@
 import 'package:app_core/app_core.dart';
-import 'package:feature_auth/src/auth_controller.dart';
-import 'package:feature_auth/src/auth_repository.dart';
-import 'package:feature_auth/src/ui/login_screen.dart';
+import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_auth/src/logic/auth_cubit.dart';
+import 'package:feature_auth/src/logic/auth_state.dart';
+import 'package:feature_auth/src/screens/login_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late EventBus bus;
-  late AuthController controller;
+  late AuthCubit cubit;
 
   setUp(() {
     bus = EventBus();
-    controller = AuthController(
-      repository:
-          FakeAuthRepository(latency: const Duration(milliseconds: 1)),
+    cubit = AuthCubit(
+      repository: FakeAuthRepository(latency: const Duration(milliseconds: 1)),
       eventBus: bus,
     );
   });
 
   tearDown(() async {
-    controller.dispose();
+    await cubit.close();
     await bus.dispose();
   });
 
-  Widget harness() => MaterialApp(
-        theme: AppTheme.light(),
-        home: LoginScreen(controller: controller),
+  Widget harness() => BlocProvider.value(
+        value: cubit,
+        child: MaterialApp(theme: AppTheme.light(), home: const LoginScreen()),
       );
 
   testWidgets('shows validation errors for empty fields', (tester) async {
@@ -39,8 +40,7 @@ void main() {
 
   testWidgets('shows the backend error on wrong credentials', (tester) async {
     await tester.pumpWidget(harness());
-    await tester.enterText(
-        find.byKey(const Key('auth.email')), 'demo@app.dev');
+    await tester.enterText(find.byKey(const Key('auth.email')), 'demo@app.dev');
     await tester.enterText(
         find.byKey(const Key('auth.password')), 'bad-password');
     await tester.tap(find.byKey(const Key('auth.submit')));
@@ -50,18 +50,15 @@ void main() {
     expect(find.text('Wrong email or password.'), findsOneWidget);
   });
 
-  testWidgets('reaches signedIn state on a successful login', (tester) async {
-    // Event emission on the bus is covered by the controller tests; here we
-    // assert the UI-driven happy path lands in a signed-in state.
+  testWidgets('reaches signed-in state on a successful login', (tester) async {
     await tester.pumpWidget(harness());
-    await tester.enterText(
-        find.byKey(const Key('auth.email')), 'demo@app.dev');
+    await tester.enterText(find.byKey(const Key('auth.email')), 'demo@app.dev');
     await tester.enterText(
         find.byKey(const Key('auth.password')), 'password123');
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pumpAndSettle();
 
-    expect(controller.status, AuthStatus.signedIn);
-    expect(controller.session?.email, 'demo@app.dev');
+    expect(cubit.state, isA<AuthSignedIn>());
+    expect((cubit.state as AuthSignedIn).session.email, 'demo@app.dev');
   });
 }

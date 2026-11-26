@@ -6,24 +6,41 @@ feature follows.
 
 ## Rules (standing, from Youssef 26 Nov 2026)
 
-1. **Every feature is internally layered** - `screens/`, `widgets/`,
-   `logic/` (controllers/state), `data/` (repositories/models) under
-   `lib/src/`, never one big file.
-2. **This file is updated with every push.**
-3. **Production grade.** Real future projects will be built on this library:
-   full tests, docs, and analyzer-clean code in every feature, no shortcuts.
-4. State management: awaiting confirmation (expected Bloc). Do not refactor
-   until confirmed.
-5. The composability contract from README.md always applies: features depend
+1. **Clean Architecture is the core standard.** Every feature is internally
+   layered - `data/` (repositories, DTOs, models), `logic/` (Cubits/Blocs),
+   `screens/`, `widgets/` under `lib/src/` - and documented in its README.
+2. **State management: Bloc/Cubit** (confirmed). Cubit where a full Bloc is
+   overkill.
+3. **Backend pairing: Spring Boot.** Every feature's data layer is designed
+   against a Spring Boot REST API: DTOs isolated from domain models, Spring
+   error shapes surfaced, bearer-token handling via the core ApiClient.
+4. **Accuracy over speed.** One or two precise features a day beat five
+   sloppy ones; the daily target is quality-gated, not quota-gated.
+5. **Conflict-watch is a first-class duty.** Before every push: version
+   conflicts, feature-to-feature composition conflicts, and backend
+   integration conflicts are checked, and every new feature is
+   composition-tested in the demo app mounted with the existing features.
+6. **Rules apply retroactively.** Anything already pushed that breaks a rule
+   gets fixed in the next batch.
+7. **This file is updated with every push.**
+8. **Production grade.** Real future projects will be built on this library.
+   Deep self-review (edge cases, races, error paths) and tests BEFORE each
+   push, as if an external senior review will follow.
+9. The composability contract from README.md always applies: features depend
    on `app_core` only, never on each other; one public barrel per feature.
 
 ## Done
 
 - **26 Nov - Day 1:** mono-repo scaffold; `app_core` (theme/design tokens,
   ApiClient, KeyValueStore, EventBus, FeatureModule contract); `feature_auth`
-  (login + registration, validation, repository contract with fake default,
-  UserSignedIn/UserSignedOut/AuthFailed events); demo app composing auth
-  end-to-end. 17 tests green, analyzer clean. main at 91fb3be.
+  (login + registration); demo app composing auth end-to-end.
+- **26 Nov - Day 1, restructure:** `feature_auth` rebuilt to the confirmed
+  standards: Clean Architecture layers (data/logic/screens/widgets),
+  AuthCubit replaces the ChangeNotifier controller, `SpringBootAuthRepository`
+  added (DTO isolated from the domain model, Spring error body surfaced),
+  shared form widgets extracted. Core's ApiClient now surfaces Spring
+  `{"message": ...}` error bodies. 20 tests green across the three packages,
+  analyzer clean.
 
 ## Next batches (in order)
 
@@ -38,6 +55,5 @@ feature follows.
 
 ## Pending decisions
 
-- State management library (Bloc expected - confirm before batch 2).
-- Internal restructure of feature_auth into screens/widgets/logic/data once
-  the state management choice lands.
+- None open. State management confirmed: Bloc/Cubit. feature_auth restructure
+  completed the same day.

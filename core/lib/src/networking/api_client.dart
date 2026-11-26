@@ -54,7 +54,18 @@ final class HttpApiClient implements ApiClient {
 
   Map<String, dynamic> _decode(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw ApiException('Request failed', statusCode: response.statusCode);
+      // Spring Boot error bodies carry a human-readable `message` field;
+      // surface it so repositories can hand users a real explanation.
+      var message = 'Request failed';
+      try {
+        final body = jsonDecode(response.body);
+        if (body is Map<String, dynamic> && body['message'] is String) {
+          message = body['message'] as String;
+        }
+      } catch (_) {
+        // Non-JSON error body: keep the generic message.
+      }
+      throw ApiException(message, statusCode: response.statusCode);
     }
     final decoded = jsonDecode(response.body);
     if (decoded is Map<String, dynamic>) return decoded;
