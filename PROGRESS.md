@@ -643,3 +643,24 @@ store/so2, store/so3).
 
 **Backend:** `coupons` module store wallet (Coupon.STORE_CATALOG,
 StoreCouponsController) — see app-builder-backend PROGRESS.md.
+
+## Batch 22 (2026-11-26) — booking catalog (b1-b3): the bookings template begins
+
+**Flutter:** new `booking_catalog` feature (designs bookings/b1-b3).
+- b1 الرئيسية: greeting (صباح الخير يا يوسف), search, promo banner
+  (خصم ٢٥٪ على أول حجز — mount-time `promo_enabled`, rule 9), التخصصات
+  chips, أخصائيين مميزين cards, قريب منك venues, bottom nav.
+- b2 تفاصيل الخدمة: title/stats, اختار الباقة selectable package cards
+  (design preselects حلاقة + ذقن), يبدأ من footer + اختار الموعد →
+  BookingSlotSelectionRequested.
+- b3 ملف الأخصائي: stats row (التقييم/خبرة/حجز/التزام), خدماته, آخر
+  التقييمات, احجز مع كريم → BookingWithSpecialistRequested.
+- Open events for service/specialist/venue (BookingServiceOpened,
+  BookingSpecialistOpened, BookingVenueOpened); no cross-feature
+  imports (rule 11). Spring repository against
+  /api/v1/booking-catalog/**; fake mirrors the design seeds.
+- 14 feature tests; harness 222 → 233 (mount contract + booking catalog
+  composition group). Analyzer clean.
+
+**Backend:** `bookingcatalog` module — see app-builder-backend
+PROGRESS.md.

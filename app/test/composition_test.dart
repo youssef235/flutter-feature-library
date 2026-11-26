@@ -29,6 +29,7 @@ import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:feature_store_coupons/feature_store_coupons.dart';
 import 'package:feature_store_favorites/feature_store_favorites.dart';
 import 'package:feature_store_support/feature_store_support.dart';
+import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_support/feature_support.dart';
@@ -147,6 +148,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: StoreSupportFeature.new,
     manifestPath: '../features/store_support/module.yaml',
     packageRoot: '../features/store_support',
+  ),
+  MountedFeature(
+    create: BookingCatalogFeature.new,
+    manifestPath: '../features/booking_catalog/module.yaml',
+    packageRoot: '../features/booking_catalog',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -744,6 +750,32 @@ void main() {
       await sent;
       expect(ok, isTrue);
       expect(feature.cubit.state.messages, hasLength(6));
+    });
+
+    test('booking catalog composes: the home loads and a slot request '
+        'reaches the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final feature = BookingCatalogFeature()
+        ..init(_freshContext(eventBus));
+
+      await feature.cubit.load();
+      expect(feature.cubit.state.home!.featuredSpecialists, hasLength(3),
+          reason: 'the fake repository demos the design b1 sections');
+
+      final opened = expectLater(
+        eventBus.on<BookingServiceOpened>(),
+        emits(isA<BookingServiceOpened>()),
+      );
+      await feature.cubit.openService('bsvc-haircut');
+      await opened;
+
+      final requested = expectLater(
+        eventBus.on<BookingSlotSelectionRequested>(),
+        emits(isA<BookingSlotSelectionRequested>()),
+      );
+      feature.cubit.requestSlotSelection();
+      await requested;
     });
 
     test('store reviews compose through the catalog feature without '

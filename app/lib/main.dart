@@ -10,6 +10,7 @@ import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:feature_store_coupons/feature_store_coupons.dart';
 import 'package:feature_store_favorites/feature_store_favorites.dart';
 import 'package:feature_store_support/feature_store_support.dart';
+import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_support/feature_support.dart';
@@ -149,6 +150,11 @@ Future<void> main() async {
       repository: apiClient == null
           ? null
           : SpringBootStoreSupportRepository(apiClient: apiClient),
+    )..init(context),
+    BookingCatalogFeature(
+      repository: apiClient == null
+          ? null
+          : SpringBootBookingCatalogRepository(apiClient: apiClient),
     )..init(context),
   ];
 

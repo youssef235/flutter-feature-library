@@ -1,0 +1,109 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/entities/booking_home.dart';
+import '../../domain/entities/booking_service_detail.dart';
+import '../../domain/entities/booking_specialist.dart';
+import '../../domain/repositories/booking_catalog_repository.dart';
+import '../../booking_catalog_events.dart';
+
+part 'booking_catalog_state.dart';
+
+/// Coordinates the booking catalog (designs b1-b3): the home bundle,
+/// one service's detail with its selected package, and one specialist's
+/// profile. Pure UI + events (rule 12): booking steps leave as events;
+/// the cubit never knows about the booking flow.
+final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
+  BookingCatalogCubit({
+    required BookingCatalogRepository repository,
+    required EventBus eventBus,
+  })  : _repository = repository,
+        _eventBus = eventBus,
+        super(const BookingCatalogState());
+
+  final BookingCatalogRepository _repository;
+  final EventBus _eventBus;
+
+  /// Loads the home bundle (design b1).
+  Future<void> load() async {
+    emit(state.copyWith(status: BookingCatalogStatus.loading));
+    try {
+      final home = await _repository.home();
+      emit(state.copyWith(status: BookingCatalogStatus.ready, home: home));
+    } on BookingCatalogException catch (e) {
+      emit(state.copyWith(
+          status: BookingCatalogStatus.failure,
+          errorMessage: () => e.message));
+    }
+  }
+
+  /// Loads one service's detail (design b2) and resets the selected
+  /// package to the design's middle pick.
+  Future<void> openService(String serviceId) async {
+    emit(state.copyWith(serviceStatus: BookingCatalogStatus.loading));
+    try {
+      final detail = await _repository.serviceDetail(serviceId);
+      final middle = detail.packages.length ~/ 2;
+      emit(state.copyWith(
+          serviceStatus: BookingCatalogStatus.ready,
+          service: detail,
+          selectedPackageIndex: detail.packages.isEmpty ? -1 : middle));
+      _eventBus.emit(BookingServiceOpened(serviceId: serviceId));
+    } on BookingCatalogException catch (e) {
+      emit(state.copyWith(
+          serviceStatus: BookingCatalogStatus.failure,
+          errorMessage: () => e.message));
+    }
+  }
+
+  /// Selects a package on the open service detail (design b2).
+  void selectPackage(int index) {
+    final service = state.service;
+    if (service == null || index < 0 || index >= service.packages.length) {
+      return;
+    }
+    emit(state.copyWith(selectedPackageIndex: index));
+  }
+
+  /// The اختار الموعد CTA (design b2): leaves as an event; the booking
+  /// flow feature picks it up on the bus (rule 11).
+  void requestSlotSelection() {
+    final service = state.service;
+    final index = state.selectedPackageIndex;
+    if (service == null || index < 0) return;
+    final selected = service.packages[index];
+    _eventBus.emit(BookingSlotSelectionRequested(
+        serviceId: service.id,
+        packageName: selected.name,
+        priceEgp: selected.priceEgp));
+  }
+
+  /// Loads one specialist's profile (design b3).
+  Future<void> openSpecialist(String specialistId) async {
+    emit(state.copyWith(specialistStatus: BookingCatalogStatus.loading));
+    try {
+      final specialist = await _repository.specialist(specialistId);
+      emit(state.copyWith(
+          specialistStatus: BookingCatalogStatus.ready,
+          specialist: specialist));
+      _eventBus.emit(BookingSpecialistOpened(specialistId: specialistId));
+    } on BookingCatalogException catch (e) {
+      emit(state.copyWith(
+          specialistStatus: BookingCatalogStatus.failure,
+          errorMessage: () => e.message));
+    }
+  }
+
+  /// The احجز مع <name> CTA (design b3).
+  void requestBookingWithSpecialist() {
+    final specialist = state.specialist;
+    if (specialist == null) return;
+    _eventBus.emit(
+        BookingWithSpecialistRequested(specialistId: specialist.id));
+  }
+
+  /// A nearby venue card tap (design b1 قريب منك).
+  void openVenue(String venueId) {
+    _eventBus.emit(BookingVenueOpened(venueId: venueId));
+  }
+}

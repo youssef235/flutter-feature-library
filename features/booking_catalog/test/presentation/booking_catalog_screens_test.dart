@@ -1,0 +1,102 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_booking_catalog/feature_booking_catalog.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  late EventBus eventBus;
+  late BookingCatalogCubit cubit;
+
+  setUp(() {
+    eventBus = EventBus();
+    cubit = BookingCatalogCubit(
+        repository: FakeBookingCatalogRepository(), eventBus: eventBus);
+  });
+
+  tearDown(() => eventBus.dispose());
+
+  Widget host(Widget child, {BookingCatalogConfig config =
+      const BookingCatalogConfig()}) {
+    return MaterialApp(
+      home: BlocProvider.value(value: cubit, child: child),
+    );
+  }
+
+  testWidgets('the home renders the design sections', (tester) async {
+    await tester.runAsync(() => cubit.load());
+    await tester.pumpWidget(host(const BookingHomeScreen(
+        config: BookingCatalogConfig())));
+    await tester.pump();
+
+    expect(find.text('صباح الخير يا يوسف'), findsOneWidget);
+    expect(find.text('محتاج تحجز إيه النهاردة؟'), findsOneWidget);
+    expect(find.text('دور على خدمة أو أخصائي...'), findsOneWidget);
+    expect(find.text('خصم ٢٥٪ على أول حجز'), findsOneWidget);
+    expect(find.text('احجز دلوقتي'), findsOneWidget);
+    expect(find.text('التخصصات'), findsOneWidget);
+    expect(find.text('حلاقة'), findsOneWidget);
+    expect(find.text('تدريب'), findsOneWidget);
+    expect(find.text('أخصائيين مميزين'), findsOneWidget);
+    expect(find.text('أ. كريم عادل'), findsOneWidget);
+    expect(find.text('كابتن سيف'), findsOneWidget);
+    // The قريب منك section sits below the fold: scroll to build it.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+    await tester.pumpAndSettle();
+    expect(find.text('قريب منك'), findsOneWidget);
+    expect(find.text('صالون إليجانس'), findsOneWidget);
+    expect(find.text('عيادة سمايل كير'), findsOneWidget);
+    expect(find.textContaining('أقرب موعد'), findsNWidgets(2));
+    expect(find.text('الرئيسية'), findsOneWidget);
+  });
+
+  testWidgets('promo_enabled: no hides the banner', (tester) async {
+    await tester.runAsync(() => cubit.load());
+    await tester.pumpWidget(host(
+        const BookingHomeScreen(
+            config: BookingCatalogConfig(promoEnabled: false)),
+        config: const BookingCatalogConfig(promoEnabled: false)));
+    await tester.pump();
+
+    expect(find.text('خصم ٢٥٪ على أول حجز'), findsNothing);
+    expect(find.text('التخصصات'), findsOneWidget);
+  });
+
+  testWidgets('the service detail renders packages and the footer',
+      (tester) async {
+    await tester.runAsync(() => cubit.openService('bsvc-haircut'));
+    await tester.pumpWidget(host(const BookingServiceScreen()));
+    await tester.pump();
+
+    expect(find.text('حلاقة شعر + تحديد ذقن'), findsOneWidget);
+    expect(find.text('صالون إليجانس — الدقي'), findsOneWidget);
+    expect(find.textContaining('٤٫٩'), findsWidgets);
+    expect(find.text('اختار الباقة'), findsOneWidget);
+    expect(find.text('حلاقة عادية'), findsOneWidget);
+    expect(find.text('حلاقة + ذقن'), findsOneWidget);
+    expect(find.text('الباقة الكاملة'), findsOneWidget);
+    expect(find.text('١٢٠ ج'), findsWidgets);
+    expect(find.text('يبدأ من'), findsOneWidget);
+    expect(find.text('اختار الموعد'), findsOneWidget);
+  });
+
+  testWidgets('the specialist profile renders stats, services and '
+      'reviews', (tester) async {
+    await tester.runAsync(() => cubit.openSpecialist('bsp-karem'));
+    await tester.pumpWidget(host(const BookingSpecialistScreen()));
+    await tester.pump();
+
+    expect(find.text('ملف الأخصائي'), findsOneWidget);
+    expect(find.text('أ. كريم عادل'), findsOneWidget);
+    expect(find.text('حلاقة رجالي — صالون إليجانس'), findsOneWidget);
+    expect(find.text('٤٫٩'), findsOneWidget);
+    expect(find.text('٨ سنين'), findsOneWidget);
+    expect(find.text('٢٫٤K'), findsOneWidget);
+    expect(find.text('٩٨٪'), findsOneWidget);
+    expect(find.text('خدماته'), findsOneWidget);
+    expect(find.textContaining('آخر التقييمات'), findsOneWidget);
+    expect(find.text('محمد هشام'), findsOneWidget);
+    expect(find.text('طارق فؤاد'), findsOneWidget);
+    expect(find.text('احجز مع كريم'), findsOneWidget);
+  });
+}

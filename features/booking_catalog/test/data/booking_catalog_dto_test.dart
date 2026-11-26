@@ -1,0 +1,93 @@
+import 'package:feature_booking_catalog/feature_booking_catalog.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('the home payload parses every section', () {
+    final dto = BookingHomeDto.fromJson(const {
+      'specialties': [
+        {'id': 'bspec-barber', 'name': 'حلاقة'}
+      ],
+      'featuredSpecialists': [
+        {
+          'id': 'bsp-karem',
+          'name': 'أ. كريم عادل',
+          'title': 'حلاقة رجالي',
+          'venueName': 'صالون إليجانس',
+          'rating': 4.9
+        }
+      ],
+      'nearbyVenues': [
+        {
+          'id': 'bvn-elegance',
+          'name': 'صالون إليجانس',
+          'tags': 'حلاقة + عناية',
+          'distanceKm': 1.2,
+          'priceFrom': 80,
+          'nextSlotLabel': 'أقرب موعد ٤:٣٠ م'
+        }
+      ],
+      'promo': {
+        'title': 'خصم ٢٥٪ على أول حجز',
+        'subtitle': 'للعملاء الجداد — على كل خدمات العناية والسبا',
+        'cta': 'احجز دلوقتي'
+      },
+    });
+    expect(dto.home.specialties.single.name, 'حلاقة');
+    expect(dto.home.featuredSpecialists.single.initial, 'أ');
+    expect(dto.home.nearbyVenues.single.distanceKm, 1.2);
+    expect(dto.home.promo.cta, 'احجز دلوقتي');
+  });
+
+  test('the service payload parses the packages', () {
+    final dto = BookingServiceDto.fromJson(const {
+      'id': 'bsvc-haircut',
+      'venueId': 'bvn-elegance',
+      'title': 'حلاقة شعر + تحديد ذقن',
+      'venueName': 'صالون إليجانس',
+      'area': 'الدقي',
+      'rating': 4.9,
+      'reviewCount': 320,
+      'durationMin': 45,
+      'distanceKm': 1.2,
+      'description': 'وصف',
+      'priceFrom': 120,
+      'packages': [
+        {
+          'name': 'حلاقة + ذقن',
+          'description': 'قص + تحديد + غسيل',
+          'durationMin': 45,
+          'priceEgp': 120
+        }
+      ],
+    });
+    expect(dto.detail.packages.single.priceEgp, 120);
+    expect(dto.detail.reviewCount, 320);
+  });
+
+  test('the specialist payload parses stats, services and reviews', () {
+    final dto = BookingSpecialistDto.fromJson(const {
+      'id': 'bsp-karem',
+      'name': 'أ. كريم عادل',
+      'title': 'حلاقة رجالي',
+      'venueName': 'صالون إليجانس',
+      'rating': 4.9,
+      'yearsExperience': 8,
+      'bookingsLabel': '٢٫٤K',
+      'commitmentPct': 98,
+      'services': [
+        {'name': 'حلاقة + ذقن', 'durationMin': 45, 'priceEgp': 120}
+      ],
+      'reviews': [
+        {
+          'authorInitial': 'م',
+          'authorName': 'محمد هشام',
+          'stars': 5,
+          'body': 'أحسن حلاق'
+        }
+      ],
+    });
+    expect(dto.specialist.bookingsLabel, '٢٫٤K');
+    expect(dto.specialist.services.single.name, 'حلاقة + ذقن');
+    expect(dto.specialist.reviews.single.stars, 5);
+  });
+}

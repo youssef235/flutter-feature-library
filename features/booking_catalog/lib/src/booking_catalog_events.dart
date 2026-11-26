@@ -1,0 +1,48 @@
+import 'package:app_core/app_core.dart';
+
+/// Emitted when the user opens a service detail from the home (design
+/// b1 -> b2).
+final class BookingServiceOpened extends AppEvent {
+  const BookingServiceOpened({required this.serviceId});
+
+  final String serviceId;
+}
+
+/// Emitted when the user opens a specialist profile (design b1/b3).
+final class BookingSpecialistOpened extends AppEvent {
+  const BookingSpecialistOpened({required this.specialistId});
+
+  final String specialistId;
+}
+
+/// Emitted when the user taps a nearby venue card (design b1 قريب
+/// منك). The host decides what venue browsing means; the catalog
+/// feature never imports another feature (rule 11).
+final class BookingVenueOpened extends AppEvent {
+  const BookingVenueOpened({required this.venueId});
+
+  final String venueId;
+}
+
+/// Emitted when the user taps اختار الموعد on the service detail
+/// (design b2): the booking flow picks this up on the bus, never by
+/// import.
+final class BookingSlotSelectionRequested extends AppEvent {
+  const BookingSlotSelectionRequested({
+    required this.serviceId,
+    required this.packageName,
+    required this.priceEgp,
+  });
+
+  final String serviceId;
+  final String packageName;
+  final int priceEgp;
+}
+
+/// Emitted when the user taps احجز مع <name> on the specialist profile
+/// (design b3).
+final class BookingWithSpecialistRequested extends AppEvent {
+  const BookingWithSpecialistRequested({required this.specialistId});
+
+  final String specialistId;
+}
