@@ -17,6 +17,7 @@ features/catalog/        feature_catalog - restaurant/store menu + dish customiz
 features/cart/           feature_cart - cart with customization merging, coupons, totals
 features/orders/         feature_orders - checkout, confirmation, detail, tracking & history
 features/favorites/      feature_favorites - favorite dishes with add-to-cart
+features/rating/         feature_rating - order & courier rating with tags and tip
 app/             demo_app - host app that composes the features
 ```
 

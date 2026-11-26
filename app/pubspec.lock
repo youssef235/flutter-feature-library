@@ -153,6 +153,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_rating:
+    dependency: "direct main"
+    description:
+      path: "../features/rating"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_settings:
     dependency: "direct main"
     description:

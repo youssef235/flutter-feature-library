@@ -330,3 +330,14 @@ Backend counterpart in app-builder-backend (same batch): `orders` module, JWT + 
 - 208 Flutter tests green total (favorites +11, harness +10 gates incl. the flow test), analyzer clean everywhere.
 
 Backend counterpart in app-builder-backend (same batch): `favorites` module, JWT + ownership-guarded.
+
+## 2026-11-26 11:40 - Batch 11: rating feature (design r13)
+
+- `features/rating`: domain `RatingContext` (the host's incoming contract: order + restaurant + preformatted Arabic labels + optional courier) and `OrderRating` (food/courier stars, design tag catalog الأكل طازج/وصل ساخن/التغليف ممتاز/الكمية كافية/الصوص حلو, tip presets ٥/١٠/١٥ ج - tip is recorded intent; charging lands with payments).
+- `RatingCubit`: startRating, star setters (1-5 validated), tag toggling inside the catalog only, tip tap-again-to-clear, submit gated on food (+ courier when present), emits `OrderRated` for the host.
+- Screen r13: تخطي, restaurant question, order summary line, star rows, FilterChips, note field, courier section (م محمد سامي وصّل طلبك في ٢٧ دقيقة), tip ChoiceChips incl. مبلغ آخر placeholder, إرسال التقييم disabled until complete. Arabic RTL, pure UI, material_ui.
+- `RatingConfig` from day one (courier_tip enabled|disabled); module.yaml declares it; harness mounts it + a composition test drives startRating -> submit -> OrderRated on the shared bus.
+- Backend rejects a second rating for the same order with 409 ALREADY_RATED; fake mirrors it.
+- 219 Flutter tests green total (rating +11), backend 95 green, analyzer clean everywhere.
+
+Backend counterpart in app-builder-backend (same batch): `ratings` module, JWT + ownership-guarded.

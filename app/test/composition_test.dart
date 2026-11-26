@@ -21,6 +21,7 @@ import 'package:feature_favorites/feature_favorites.dart';
 import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_orders/feature_orders.dart';
+import 'package:feature_rating/feature_rating.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter/widgets.dart';
@@ -75,6 +76,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: FavoritesFeature.new,
     manifestPath: '../features/favorites/module.yaml',
     packageRoot: '../features/favorites',
+  ),
+  MountedFeature(
+    create: RatingFeature.new,
+    manifestPath: '../features/rating/module.yaml',
+    packageRoot: '../features/rating',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -280,6 +286,37 @@ void main() {
       expect(entries, hasLength(1));
       expect(entries.single.itemName, 'برجر كلاسيك');
       expect(entries.single.unitPrice, 85);
+    });
+
+    test('rating composes: the host opens the form for a delivered order '
+        'and OrderRated comes back on the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final context = _freshContext(eventBus);
+      final rating = RatingFeature()..init(context);
+
+      rating.loadFor('u1');
+
+      // The exact host wiring from main.dart: the rating feature never
+      // imports orders, so the host builds its RatingContext.
+      final rated = expectLater(
+        eventBus.on<OrderRated>(),
+        emits(isA<OrderRated>()),
+      );
+
+      rating.startRating(const RatingContext(
+        orderId: 1043,
+        restaurantName: 'مطعم الشرق',
+        orderNumberLabel: '#١٠٤٣',
+        deliveredLabel: 'اتسلّم أمس ٨:٤٠ م',
+        courierName: 'محمد سامي',
+        deliveryMinutes: 27,
+      ));
+      rating.cubit.setFoodRating(5);
+      rating.cubit.setCourierRating(5);
+      await rating.cubit.submit();
+
+      await rated;
     });
   });
 

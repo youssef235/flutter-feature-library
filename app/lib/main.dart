@@ -6,6 +6,7 @@ import 'package:feature_favorites/feature_favorites.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_orders/feature_orders.dart';
 import 'package:feature_profile/feature_profile.dart';
+import 'package:feature_rating/feature_rating.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -78,6 +79,11 @@ Future<void> main() async {
           ? null
           : SpringBootFavoritesRepository(apiClient: apiClient),
     )..init(context),
+    RatingFeature(
+      repository: apiClient == null
+          ? null
+          : SpringBootRatingsRepository(apiClient: apiClient),
+    )..init(context),
   ];
 
   runApp(DemoApp(
@@ -141,6 +147,9 @@ class _DemoAppState extends State<DemoApp> {
   FavoritesFeature? get _favoritesFeature =>
       widget.features.whereType<FavoritesFeature>().firstOrNull;
 
+  RatingFeature? get _ratingFeature =>
+      widget.features.whereType<RatingFeature>().firstOrNull;
+
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
 
@@ -167,6 +176,7 @@ class _DemoAppState extends State<DemoApp> {
       _cartFeature?.loadFor(event.session.userId);
       _ordersFeature?.loadFor(event.session.userId);
       _favoritesFeature?.loadFor(event.session.userId);
+      _ratingFeature?.loadFor(event.session.userId);
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil('/home', (_) => false);
     });
