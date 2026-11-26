@@ -1,0 +1,39 @@
+import '../entities/booking_availability.dart';
+import '../entities/confirmed_booking.dart';
+
+/// Booking flow persistence: availability plus confirmation
+/// (designs b4-b6).
+abstract interface class BookingFlowRepository {
+  /// Throws [BookingFlowException] with code not_found when the service
+  /// is unknown.
+  Future<BookingAvailability> availability(String serviceId);
+
+  /// Confirms the booking; the deposit payment is a recorded choice
+  /// only (stub). Throws [BookingFlowException] on taken slots (409)
+  /// or unknown days/slots (404).
+  Future<ConfirmedBooking> confirm(
+    String userId, {
+    required String serviceId,
+    required String packageName,
+    required String specialistName,
+    required String venueName,
+    required String dateId,
+    required String dateLabel,
+    required String timeLabel,
+    required int durationMin,
+    required int priceEgp,
+    required String paymentChoice,
+  });
+}
+
+/// Domain failure for the booking flow feature; [message] is
+/// user-presentable.
+final class BookingFlowException implements Exception {
+  const BookingFlowException(this.code, this.message);
+
+  final String code;
+  final String message;
+
+  @override
+  String toString() => 'BookingFlowException($code): $message';
+}

@@ -68,6 +68,8 @@ dependencies:
     path: ../features/store_support
   feature_booking_catalog:
     path: ../features/booking_catalog
+  feature_booking_flow:
+    path: ../features/booking_flow
   feature_catalog:
     path: ../features/catalog
   feature_notifications:

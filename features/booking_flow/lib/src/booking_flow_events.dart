@@ -1,0 +1,37 @@
+import 'package:app_core/app_core.dart';
+
+/// Emitted when a booking flow starts (the host heard
+/// BookingSlotSelectionRequested from the catalog — over the bus,
+/// never by import, rule 11).
+final class BookingFlowStarted extends AppEvent {
+  const BookingFlowStarted({required this.serviceId});
+
+  final String serviceId;
+}
+
+/// Emitted when the user confirms a slot (تأكيد الموعد, b5 -> b6).
+final class BookingSlotConfirmed extends AppEvent {
+  const BookingSlotConfirmed({
+    required this.serviceId,
+    required this.dateId,
+    required this.timeLabel,
+  });
+
+  final String serviceId;
+  final String dateId;
+  final String timeLabel;
+}
+
+/// Emitted when the backend confirms the booking (design b6). The
+/// حجوزاتي list picks it up on the bus, never by import.
+final class BookingConfirmed extends AppEvent {
+  const BookingConfirmed({
+    required this.bookingId,
+    required this.payNowEgp,
+    required this.paymentChoice,
+  });
+
+  final String bookingId;
+  final int payNowEgp;
+  final String paymentChoice;
+}

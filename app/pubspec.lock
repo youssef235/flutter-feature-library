@@ -125,6 +125,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_booking_flow:
+    dependency: "direct main"
+    description:
+      path: "../features/booking_flow"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_cart:
     dependency: "direct main"
     description:

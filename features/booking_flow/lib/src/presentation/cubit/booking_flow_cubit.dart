@@ -1,0 +1,158 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/entities/booking_availability.dart';
+import '../../domain/entities/confirmed_booking.dart';
+import '../../domain/repositories/booking_flow_repository.dart';
+import '../../booking_flow_events.dart';
+
+part 'booking_flow_state.dart';
+
+/// Coordinates the booking flow (designs b4-b6): load availability,
+/// pick a day, pick a slot, choose the payment, confirm. Pure UI +
+/// events (rule 12): the confirmed booking leaves as BookingConfirmed;
+/// the cubit never knows about حجوزاتي.
+final class BookingFlowCubit extends Cubit<BookingFlowState> {
+  BookingFlowCubit({
+    required BookingFlowRepository repository,
+    required EventBus eventBus,
+    this.defaultPaymentChoice = 'deposit',
+  })  : _repository = repository,
+        _eventBus = eventBus,
+        super(BookingFlowState(paymentChoice: defaultPaymentChoice));
+
+  final BookingFlowRepository _repository;
+  final EventBus _eventBus;
+
+  /// "deposit" when the config enables the deposit option, else "full".
+  final String defaultPaymentChoice;
+
+  /// Starts the flow for one service/package (the host heard
+  /// BookingSlotSelectionRequested from the catalog — over the bus,
+  /// never by import, rule 11). Preselects the design's default day
+  /// (الجمعة ٢٧).
+  Future<void> startFlow({
+    required String serviceId,
+    required String packageName,
+    required String specialistName,
+    required String venueName,
+    required int durationMin,
+    required int priceEgp,
+  }) async {
+    emit(BookingFlowState(
+        status: BookingFlowStatus.loading,
+        serviceId: serviceId,
+        packageName: packageName,
+        specialistName: specialistName,
+        venueName: venueName,
+        durationMin: durationMin,
+        priceEgp: priceEgp,
+        paymentChoice: defaultPaymentChoice));
+    try {
+      final availability = await _repository.availability(serviceId);
+      final day = availability.defaultDay;
+      emit(state.copyWith(
+          status: BookingFlowStatus.ready,
+          availability: availability,
+          selectedDateId: day.dateId));
+      _eventBus.emit(BookingFlowStarted(serviceId: serviceId));
+    } on BookingFlowException catch (e) {
+      emit(state.copyWith(
+          status: BookingFlowStatus.failure,
+          errorMessage: () => e.message));
+    }
+  }
+
+  BookingDay? get _selectedDay {
+    final days = state.availability?.days;
+    if (days == null) return null;
+    for (final d in days) {
+      if (d.dateId == state.selectedDateId) return d;
+    }
+    return null;
+  }
+
+  /// Picks a day on the calendar (design b4) or the strip (b5).
+  void selectDay(String dateId) {
+    final day = state.availability?.days
+        .where((d) => d.dateId == dateId)
+        .firstOrNull;
+    if (day == null || day.closed) return;
+    emit(state.copyWith(
+        selectedDateId: dateId, selectedTimeLabel: () => null));
+  }
+
+  /// Picks a slot on the open day (design b5); booked slots refuse.
+  void selectSlot(String timeLabel) {
+    final day = _selectedDay;
+    if (day == null) return;
+    final slot =
+        day.slots.where((s) => s.timeLabel == timeLabel).firstOrNull;
+    if (slot == null || !slot.available) return;
+    emit(state.copyWith(selectedTimeLabel: () => timeLabel));
+  }
+
+  /// The تأكيد الموعد CTA (b5 -> b6).
+  void confirmSlot() {
+    final day = _selectedDay;
+    final timeLabel = state.selectedTimeLabel;
+    if (day == null || timeLabel == null) return;
+    _eventBus.emit(BookingSlotConfirmed(
+        serviceId: state.serviceId,
+        dateId: day.dateId,
+        timeLabel: timeLabel));
+  }
+
+  /// Chooses ادفع عربون or ادفع كامل (design b6).
+  void choosePayment(String choice) {
+    if (choice != 'deposit' && choice != 'full') return;
+    emit(state.copyWith(paymentChoice: choice));
+  }
+
+  /// The design b6 display date label, e.g. الجمعة ٢٧ نوفمبر.
+  String? get selectedDateLabel {
+    final day = _selectedDay;
+    final availability = state.availability;
+    if (day == null || availability == null) return null;
+    final month = availability.monthLabel.split(' ').first;
+    return '${day.weekdayLabel} ${day.dayNum} $month';
+  }
+
+  /// The display deposit (٢٥٪ rounded) — the server recomputes it
+  /// authoritatively on confirm.
+  int get displayDepositEgp => (state.priceEgp * 0.25).round();
+
+  /// The ادفع العربون وأكد CTA (design b6). On success the confirmed
+  /// booking lands in state and BookingConfirmed leaves on the bus.
+  Future<void> confirm(String userId) async {
+    final day = _selectedDay;
+    final timeLabel = state.selectedTimeLabel;
+    final dateLabel = selectedDateLabel;
+    if (day == null || timeLabel == null || dateLabel == null) return;
+    emit(state.copyWith(confirming: true));
+    try {
+      final booking = await _repository.confirm(userId,
+          serviceId: state.serviceId,
+          packageName: state.packageName,
+          specialistName: state.specialistName,
+          venueName: state.venueName,
+          dateId: day.dateId,
+          dateLabel: dateLabel,
+          timeLabel: timeLabel,
+          durationMin: state.durationMin,
+          priceEgp: state.priceEgp,
+          paymentChoice: state.paymentChoice);
+      emit(state.copyWith(
+          confirming: false,
+          confirmed: booking,
+          status: BookingFlowStatus.confirmed));
+      _eventBus.emit(BookingConfirmed(
+          bookingId: booking.id,
+          payNowEgp: booking.payNowEgp,
+          paymentChoice: booking.paymentChoice));
+    } on BookingFlowException catch (e) {
+      emit(state.copyWith(
+          confirming: false, errorMessage: () => e.message));
+    }
+  }
+}

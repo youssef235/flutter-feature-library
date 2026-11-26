@@ -30,6 +30,7 @@ import 'package:feature_store_coupons/feature_store_coupons.dart';
 import 'package:feature_store_favorites/feature_store_favorites.dart';
 import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_booking_catalog/feature_booking_catalog.dart';
+import 'package:feature_booking_flow/feature_booking_flow.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_support/feature_support.dart';
@@ -153,6 +154,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: BookingCatalogFeature.new,
     manifestPath: '../features/booking_catalog/module.yaml',
     packageRoot: '../features/booking_catalog',
+  ),
+  MountedFeature(
+    create: BookingFlowFeature.new,
+    manifestPath: '../features/booking_flow/module.yaml',
+    packageRoot: '../features/booking_flow',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -776,6 +782,45 @@ void main() {
       );
       feature.cubit.requestSlotSelection();
       await requested;
+    });
+
+    test('booking flow composes: a catalog slot request starts the flow '
+        'and a confirmation reaches the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final catalog = BookingCatalogFeature()
+        ..init(_freshContext(eventBus));
+      final flow = BookingFlowFeature()..init(_freshContext(eventBus));
+
+      // Host wiring (rule 11): bus event -> flow entry point.
+      final sub = eventBus.on<BookingSlotSelectionRequested>().listen((e) {
+        flow.startFlow(
+            serviceId: e.serviceId,
+            packageName: e.packageName,
+            specialistName: 'كريم عادل',
+            venueName: 'صالون إليجانس',
+            durationMin: 45,
+            priceEgp: e.priceEgp);
+      });
+      addTearDown(sub.cancel);
+
+      await catalog.cubit.load();
+      await catalog.cubit.openService('bsvc-haircut');
+      final started = expectLater(
+        eventBus.on<BookingFlowStarted>(),
+        emits(isA<BookingFlowStarted>()),
+      );
+      catalog.cubit.requestSlotSelection();
+      await started;
+      expect(flow.cubit.state.selectedDateId, '2026-11-27');
+
+      flow.cubit.selectSlot('٦:٠٠');
+      final confirmed = expectLater(
+        eventBus.on<BookingConfirmed>(),
+        emits(isA<BookingConfirmed>()),
+      );
+      await flow.cubit.confirm('u1');
+      await confirmed;
     });
 
     test('store reviews compose through the catalog feature without '

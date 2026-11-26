@@ -664,3 +664,24 @@ StoreCouponsController) — see app-builder-backend PROGRESS.md.
 
 **Backend:** `bookingcatalog` module — see app-builder-backend
 PROGRESS.md.
+
+## Batch 23 (2026-11-26) — booking flow (b4-b6)
+
+**Flutter:** new `booking_flow` feature (designs bookings/b4-b6).
+- b4 اختار اليوم: نوفمبر ٢٠٢٦ month grid (past days dimmed, ٢٦-٢٩ open,
+  ٣٠ closed), اليوم المختار card (٦ فترات / أقرب موعد تاني السبت ٢٨),
+  closed-day note, CTA اختار الفترة — الجمعة ٢٧ نوفمبر.
+- b5 اختار الموعد: day strip, الصبح / بليل sections, محجوز slots
+  disabled, summary card, CTA تأكيد الموعد.
+- b6 تأكيد الحجز: details card, ادفع عربون ٣٠ ج / ادفع كامل ١٢٠ ج
+  (config `deposit_option_enabled`, rule 9), cancellation note, totals,
+  ادفع العربون وأكد → success pane. Client shows the ٢٥٪ preview; the
+  server owns the authoritative math.
+- Events: BookingFlowStarted, BookingSlotConfirmed, BookingConfirmed.
+  The flow never imports booking_catalog (rule 11): the host maps
+  BookingSlotSelectionRequested to `startFlow` (app/main.dart +
+  composition test).
+- Spring repository against /api/v1/bookings/**; fake mirrors the
+  seeded days. 14 feature tests; harness 233 → 244. Analyzer clean.
+
+**Backend:** `bookings` module — see app-builder-backend PROGRESS.md.

@@ -1,0 +1,79 @@
+part of 'booking_flow_cubit.dart';
+
+enum BookingFlowStatus { loading, ready, failure, confirmed }
+
+/// Immutable view model for the booking flow screens.
+final class BookingFlowState {
+  const BookingFlowState({
+    this.status = BookingFlowStatus.loading,
+    this.serviceId = '',
+    this.packageName = '',
+    this.specialistName = '',
+    this.venueName = '',
+    this.durationMin = 0,
+    this.priceEgp = 0,
+    this.availability,
+    this.selectedDateId,
+    this.selectedTimeLabel,
+    this.paymentChoice = 'deposit',
+    this.confirming = false,
+    this.confirmed,
+    this.errorMessage,
+  });
+
+  final BookingFlowStatus status;
+
+  // The package the flow was started with (from the catalog event).
+  final String serviceId;
+  final String packageName;
+  final String specialistName;
+  final String venueName;
+  final int durationMin;
+  final int priceEgp;
+
+  final BookingAvailability? availability;
+  final String? selectedDateId;
+  final String? selectedTimeLabel;
+
+  /// "deposit" (العربون, design default) or "full".
+  final String paymentChoice;
+  final bool confirming;
+  final ConfirmedBooking? confirmed;
+  final String? errorMessage;
+
+  BookingFlowState copyWith({
+    BookingFlowStatus? status,
+    String? serviceId,
+    String? packageName,
+    String? specialistName,
+    String? venueName,
+    int? durationMin,
+    int? priceEgp,
+    BookingAvailability? availability,
+    String? selectedDateId,
+    String? Function()? selectedTimeLabel,
+    String? paymentChoice,
+    bool? confirming,
+    ConfirmedBooking? confirmed,
+    String? Function()? errorMessage,
+  }) =>
+      BookingFlowState(
+        status: status ?? this.status,
+        serviceId: serviceId ?? this.serviceId,
+        packageName: packageName ?? this.packageName,
+        specialistName: specialistName ?? this.specialistName,
+        venueName: venueName ?? this.venueName,
+        durationMin: durationMin ?? this.durationMin,
+        priceEgp: priceEgp ?? this.priceEgp,
+        availability: availability ?? this.availability,
+        selectedDateId: selectedDateId ?? this.selectedDateId,
+        selectedTimeLabel: selectedTimeLabel != null
+            ? selectedTimeLabel()
+            : this.selectedTimeLabel,
+        paymentChoice: paymentChoice ?? this.paymentChoice,
+        confirming: confirming ?? this.confirming,
+        confirmed: confirmed ?? this.confirmed,
+        errorMessage:
+            errorMessage != null ? errorMessage() : this.errorMessage,
+      );
+}

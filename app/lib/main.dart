@@ -11,6 +11,7 @@ import 'package:feature_store_coupons/feature_store_coupons.dart';
 import 'package:feature_store_favorites/feature_store_favorites.dart';
 import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_booking_catalog/feature_booking_catalog.dart';
+import 'package:feature_booking_flow/feature_booking_flow.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_support/feature_support.dart';
@@ -50,6 +51,11 @@ Future<void> main() async {
     apiClient: apiClient,
   );
 
+  final bookingFlow = BookingFlowFeature(
+    repository: apiClient == null
+        ? null
+        : SpringBootBookingFlowRepository(apiClient: apiClient),
+  )..init(context);
   final features = <FeatureModule>[
     AuthFeature(
       repository: apiClient == null
@@ -156,7 +162,21 @@ Future<void> main() async {
           ? null
           : SpringBootBookingCatalogRepository(apiClient: apiClient),
     )..init(context),
+    bookingFlow,
   ];
+
+  // Host wiring (rule 11): the catalog's اختار الموعد request starts
+  // the flow over the bus; the two features never import each other.
+  // Specialist, venue and duration come from the design's b2 package.
+  eventBus.on<BookingSlotSelectionRequested>().listen((event) {
+    bookingFlow.startFlow(
+        serviceId: event.serviceId,
+        packageName: event.packageName,
+        specialistName: 'كريم عادل',
+        venueName: 'صالون إليجانس',
+        durationMin: 45,
+        priceEgp: event.priceEgp);
+  });
 
   runApp(DemoApp(
       eventBus: eventBus, features: features, apiClient: apiClient));
