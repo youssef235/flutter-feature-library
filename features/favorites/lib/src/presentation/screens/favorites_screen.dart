@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,9 +7,28 @@ import '../../favorites_config.dart';
 import '../cubit/favorites_cubit.dart';
 import '../cubit/favorites_state.dart';
 
-/// The favorites screen (design restaurant/r14): a count header and one
-/// card per dish with price, rating and "أضف للسلة". Arabic-first RTL,
-/// pure UI (rule 12).
+const Color _amber = Color(0xFFFBBF24);
+
+String _ar(String v) {
+  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return v.split('').map((c) {
+    final i = '0123456789'.indexOf(c);
+    return i < 0 ? c : d[i];
+  }).join();
+}
+
+IconData _glyph(String name) {
+  if (name.contains('برجر')) return Icons.lunch_dining;
+  if (name.contains('شاورما')) return Icons.kebab_dining;
+  if (name.contains('شيك') || name.contains('عصير')) {
+    return Icons.local_drink_outlined;
+  }
+  return Icons.restaurant;
+}
+
+/// The favorites screen (design restaurant/r14): a count header and a
+/// two-column grid of dish cards with price, rating and "أضف للسلة".
+/// Arabic-first RTL, pure UI (rule 12).
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key, required this.config});
 
@@ -16,40 +36,50 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('المفضلة'), centerTitle: true),
-        body: SafeArea(
-          child: BlocBuilder<FavoritesCubit, FavoritesState>(
-            builder: (context, state) {
-              if (state.status == FavoritesStatus.loading ||
-                  state.status == FavoritesStatus.initial) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (state.items.isEmpty) {
-                return const Center(
-                    child: Text('لسه مفيش أصناف في المفضلة'));
-              }
-              final cubit = context.read<FavoritesCubit>();
-              return ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Text('${state.items.length} أصناف',
-                      style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 8),
-                  for (final item in state.items)
-                    _FavoriteCard(
-                      item: item,
-                      ratingsVisible: config.ratingsVisible,
-                      onAddToCart: () => cubit.addToCart(item),
-                      onRemove: () => cubit.remove(item.itemId),
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
+    final tint = MidnightTint.amber;
+    return MidnightScaffold(
+      tint: tint,
+      child: BlocBuilder<FavoritesCubit, FavoritesState>(
+        builder: (context, state) {
+          Widget body;
+          if (state.status == FavoritesStatus.loading ||
+              state.status == FavoritesStatus.initial) {
+            body = const Center(child: CircularProgressIndicator());
+          } else if (state.items.isEmpty) {
+            body = const Center(
+                child: Text('لسه مفيش أصناف في المفضلة',
+                    style: TextStyle(color: Midnight.muted)));
+          } else {
+            final cubit = context.read<FavoritesCubit>();
+            body = GridView.count(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: .86,
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              children: [
+                for (final item in state.items)
+                  _FavoriteCard(
+                    item: item,
+                    ratingsVisible: config.ratingsVisible,
+                    onAddToCart: () => cubit.addToCart(item),
+                    onRemove: () => cubit.remove(item.itemId),
+                  ),
+              ],
+            );
+          }
+          return Column(children: [
+            MidnightAppBar(
+              title: 'المفضلة',
+              trailing: state.items.isEmpty
+                  ? null
+                  : Text('${_ar('${state.items.length}')} أصناف',
+                      style: const TextStyle(
+                          fontSize: 11, color: Midnight.muted)),
+            ),
+            Expanded(child: body),
+          ]);
+        },
       ),
     );
   }
@@ -70,39 +100,85 @@ class _FavoriteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(item.itemName, style: theme.titleMedium)),
-                IconButton(
-                  key: Key('favorites.remove.${item.itemId}'),
-                  icon: const Icon(Icons.favorite, size: 20),
-                  onPressed: onRemove,
-                ),
-              ],
-            ),
-            Text('${item.price.toStringAsFixed(0)} ج',
-                style: theme.bodyMedium),
-            if (ratingsVisible)
-              Text('★ ${item.rating}', style: theme.bodySmall),
-            const SizedBox(height: 8),
-            SizedBox(
+    return GlassCard(
+      radius: 18,
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Container(
               width: double.infinity,
-              child: FilledButton(
-                key: Key('favorites.addToCart.${item.itemId}'),
-                onPressed: onAddToCart,
-                child: const Text('أضف للسلة'),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2A1A0C),
+                borderRadius: BorderRadius.circular(13),
               ),
+              child: Stack(children: [
+                Center(
+                    child: Icon(_glyph(item.itemName),
+                        size: 40, color: _amber)),
+                PositionedDirectional(
+                  top: 6,
+                  start: 6,
+                  child: GestureDetector(
+                    key: Key('favorites.remove.${item.itemId}'),
+                    onTap: onRemove,
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: const Color(0xCC0F172A),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: const Icon(Icons.favorite,
+                          size: 15, color: _amber),
+                    ),
+                  ),
+                ),
+              ]),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 8),
+          Text(item.itemName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  color: Midnight.ink)),
+          const SizedBox(height: 6),
+          Row(children: [
+            Text('${_ar(item.price.round().toString())} ج',
+                style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: _amber)),
+            const Spacer(),
+            if (ratingsVisible)
+              Text('★ ${_ar('${item.rating}')}',
+                  style: const TextStyle(
+                      fontSize: 9.5, color: Midnight.muted)),
+          ]),
+          const SizedBox(height: 8),
+          GestureDetector(
+            key: Key('favorites.addToCart.${item.itemId}'),
+            onTap: onAddToCart,
+            child: Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(vertical: 11),
+              decoration: BoxDecoration(
+                color: Midnight.glass2,
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(color: Midnight.line),
+              ),
+              child: const Text('أضف للسلة',
+                  style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: Midnight.ink)),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +6,16 @@ import '../../domain/entities/order_rating.dart';
 import '../../rating_config.dart';
 import '../cubit/rating_cubit.dart';
 import '../cubit/rating_state.dart';
+
+const Color _amber = Color(0xFFFBBF24);
+
+String _ar(String v) {
+  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return v.split('').map((c) {
+    final i = '0123456789'.indexOf(c);
+    return i < 0 ? c : d[i];
+  }).join();
+}
 
 /// The rating screen (design restaurant/r13): food stars, quick tags,
 /// optional note, courier rating with tip presets, submit + skip.
@@ -17,116 +28,246 @@ class RatingScreen extends StatelessWidget {
   /// "تخطي" — the host navigates away.
   final VoidCallback onSkip;
 
+  Widget _chip(String label, bool selected, VoidCallback? onTap, Key key,
+      {double h = 14}) {
+    return GestureDetector(
+      key: key,
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: h, vertical: 13),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0x1FFBBF24) : Midnight.glass2,
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(
+              color: selected ? const Color(0x99FBBF24) : Midnight.line),
+        ),
+        child: Text(label,
+            style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                color: selected ? _amber : Midnight.ink)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('تقييم الطلب'),
-          centerTitle: true,
-          actions: [
-            TextButton(
-                key: const Key('rating.skip'),
-                onPressed: onSkip,
-                child: const Text('تخطي')),
-          ],
-        ),
-        body: SafeArea(
-          child: BlocBuilder<RatingCubit, RatingState>(
-            builder: (context, state) {
-              final ratingContext = state.context;
-              if (ratingContext == null) {
-                return const Center(child: Text('اختار طلب للتقييم'));
-              }
-              if (state.status == RatingStatus.submitted) {
-                return const Center(child: Text('شكرًا على تقييمك!'));
-              }
-              final cubit = context.read<RatingCubit>();
-              return ListView(
-                padding: const EdgeInsets.all(16),
+    final tint = MidnightTint.amber;
+    return BlocBuilder<RatingCubit, RatingState>(
+      builder: (context, state) {
+        final ratingContext = state.context;
+        final cubit = context.read<RatingCubit>();
+        Widget body;
+        if (ratingContext == null) {
+          body = const Center(
+              child: Text('اختار طلب للتقييم',
+                  style: TextStyle(color: Midnight.muted)));
+        } else if (state.status == RatingStatus.submitted) {
+          body = const Center(
+              child: Text('شكرًا على تقييمك!',
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: Midnight.ink)));
+        } else {
+          body = ListView(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+            children: [
+              Center(
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: const Color(0x33FBBF24),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0x66FBBF24)),
+                  ),
+                  child: const Icon(Icons.lunch_dining,
+                      size: 32, color: _amber),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text('عجبك الطلب من ${ratingContext.restaurantName}؟',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                      color: Midnight.ink)),
+              const SizedBox(height: 8),
+              Text(
+                  'طلب ${ratingContext.orderNumberLabel} — ${ratingContext.deliveredLabel}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 10.5, color: Midnight.muted)),
+              const SizedBox(height: 14),
+              _StarRow(
+                keyPrefix: 'rating.food',
+                selected: state.foodRating,
+                size: 38,
+                onSelected: cubit.setFoodRating,
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  Text('عجبك الطلب من ${ratingContext.restaurantName}؟',
-                      style: Theme.of(context).textTheme.titleMedium),
-                  Text(
-                      'طلب ${ratingContext.orderNumberLabel} — ${ratingContext.deliveredLabel}',
-                      style: Theme.of(context).textTheme.bodySmall),
-                  const SizedBox(height: 12),
-                  _StarRow(
-                    keyPrefix: 'rating.food',
-                    selected: state.foodRating,
-                    onSelected: cubit.setFoodRating,
+                  for (final tag in OrderRating.allowedTags)
+                    _chip(tag, state.tags.contains(tag),
+                        () => cubit.toggleTag(tag), Key('rating.tag.$tag')),
+                ],
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                key: const Key('rating.note'),
+                onChanged: cubit.setNote,
+                minLines: 3,
+                maxLines: 4,
+                style: const TextStyle(fontSize: 12, color: Midnight.ink),
+                decoration: InputDecoration(
+                  hintText: 'اكتب ملاحظتك (اختياري)...',
+                  hintStyle:
+                      const TextStyle(fontSize: 11, color: Midnight.muted),
+                  filled: true,
+                  fillColor: Midnight.glass,
+                  contentPadding: const EdgeInsets.all(16),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: const BorderSide(color: Midnight.line),
                   ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final tag in OrderRating.allowedTags)
-                        FilterChip(
-                          key: Key('rating.tag.$tag'),
-                          label: Text(tag),
-                          selected: state.tags.contains(tag),
-                          onSelected: (_) => cubit.toggleTag(tag),
-                        ),
-                    ],
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: const BorderSide(color: Midnight.line),
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    key: const Key('rating.note'),
-                    onChanged: cubit.setNote,
-                    decoration: const InputDecoration(
-                        hintText: 'اكتب ملاحظتك (اختياري)...'),
-                  ),
-                  if (ratingContext.courierName != null) ...[
-                    const SizedBox(height: 24),
-                    Text('تقييم الطيار',
-                        style: Theme.of(context).textTheme.titleSmall),
-                    Text(
-                        'م ${ratingContext.courierName} وصّل طلبك في ${ratingContext.deliveryMinutes} دقيقة',
-                        style: Theme.of(context).textTheme.bodyMedium),
+                ),
+              ),
+              if (ratingContext.courierName != null) ...[
+                const SizedBox(height: 20),
+                const Center(
+                  child: Text('تقييم الطيار',
+                      style: TextStyle(
+                          fontSize: 11, color: Midnight.muted)),
+                ),
+                const SizedBox(height: 12),
+                GlassCard(
+                  radius: 18,
+                  padding: const EdgeInsets.all(14),
+                  child: Row(children: [
+                    const CircleAvatar(
+                      radius: 22,
+                      backgroundColor: Color(0x33FBBF24),
+                      child: Icon(Icons.person, color: _amber),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('م ${ratingContext.courierName}',
+                              style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Midnight.ink)),
+                          const SizedBox(height: 3),
+                          Text(
+                              'وصّل طلبك في ${_ar('${ratingContext.deliveryMinutes}')} دقيقة',
+                              style: const TextStyle(
+                                  fontSize: 10, color: Midnight.muted)),
+                        ],
+                      ),
+                    ),
                     _StarRow(
                       keyPrefix: 'rating.courier',
                       selected: state.courierRating,
+                      size: 20,
                       onSelected: cubit.setCourierRating,
                     ),
-                    if (config.courierTipEnabled) ...[
-                      const SizedBox(height: 8),
-                      Text('إكرامية للطيار (اختياري)',
-                          style: Theme.of(context).textTheme.bodySmall),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          for (final tip in OrderRating.tipPresets)
-                            ChoiceChip(
-                              key: Key('rating.tip.${tip.toInt()}'),
-                              label: Text('${tip.toInt()} ج'),
-                              selected: state.tipAmount == tip,
-                              onSelected: (_) => cubit.setTip(tip),
-                            ),
-                          const ChoiceChip(
-                            key: Key('rating.tip.other'),
-                            label: Text('مبلغ آخر'),
-                            selected: false,
-                            onSelected: null,
-                          ),
-                        ],
+                  ]),
+                ),
+                if (config.courierTipEnabled) ...[
+                  const SizedBox(height: 16),
+                  const Text('إكرامية للطيار (اختياري)',
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: Midnight.ink)),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    for (final tip in OrderRating.tipPresets)
+                      Expanded(
+                        child: Padding(
+                          padding:
+                              const EdgeInsetsDirectional.only(end: 8),
+                          child: _tip('${_ar('${tip.toInt()}')} ج',
+                              state.tipAmount == tip,
+                              () => cubit.setTip(tip),
+                              Key('rating.tip.${tip.toInt()}'), tint),
+                        ),
                       ),
-                    ],
-                  ],
-                  const SizedBox(height: 24),
-                  FilledButton(
+                    Expanded(
+                      child: _tip('مبلغ آخر', false, null,
+                          const Key('rating.tip.other'), tint),
+                    ),
+                  ]),
+                ],
+              ],
+            ],
+          );
+        }
+        final canSend = ratingContext != null &&
+            state.status != RatingStatus.submitted;
+        return MidnightScaffold(
+          tint: tint,
+          bottom: !canSend
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  child: GradientButton(
                     key: const Key('rating.submit'),
+                    tint: tint,
+                    label: 'إرسال التقييم',
                     onPressed: state.canSubmit &&
                             state.status != RatingStatus.submitting
                         ? cubit.submit
                         : null,
-                    child: const Text('إرسال التقييم'),
                   ),
-                ],
-              );
-            },
-          ),
+                ),
+          child: Column(children: [
+            MidnightAppBar(
+              title: 'تقييم الطلب',
+              trailing: GestureDetector(
+                key: const Key('rating.skip'),
+                onTap: onSkip,
+                child: const Text('تخطي',
+                    style: TextStyle(fontSize: 11, color: Midnight.muted)),
+              ),
+            ),
+            Expanded(child: body),
+          ]),
+        );
+      },
+    );
+  }
+
+  Widget _tip(String label, bool selected, VoidCallback? onTap, Key key,
+      MidnightTint tint) {
+    return GestureDetector(
+      key: key,
+      onTap: onTap,
+      child: Container(
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(vertical: 15),
+        decoration: BoxDecoration(
+          gradient: selected ? tint.gradient : null,
+          color: selected ? null : Midnight.glass2,
+          borderRadius: BorderRadius.circular(13),
+          border: selected ? null : Border.all(color: Midnight.line),
         ),
+        child: Text(label,
+            style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: selected ? tint.ink : Midnight.ink)),
       ),
     );
   }
@@ -137,22 +278,30 @@ class _StarRow extends StatelessWidget {
     required this.keyPrefix,
     required this.selected,
     required this.onSelected,
+    required this.size,
   });
 
   final String keyPrefix;
   final int selected;
+  final double size;
   final ValueChanged<int> onSelected;
 
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        for (var star = 1; star <= 5; star++)
-          IconButton(
+        for (var star = 5; star >= 1; star--)
+          GestureDetector(
             key: Key('$keyPrefix.$star'),
-            icon: Icon(
-                star <= selected ? Icons.star : Icons.star_border),
-            onPressed: () => onSelected(star),
+            onTap: () => onSelected(star),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: size > 30 ? 6 : 2),
+              child: Icon(star <= selected ? Icons.star : Icons.star_border,
+                  size: size,
+                  color: star <= selected ? _amber : Midnight.muted),
+            ),
           ),
       ],
     );

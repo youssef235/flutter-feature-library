@@ -18,6 +18,9 @@ void main() {
   group('Rating screen (r13)', () {
     testWidgets('renders the full form: tags, note, courier, tip, submit',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = RatingCubit(
           repository: FakeRatingsRepository(), eventBus: EventBus());
       cubit.loadFor('u-1');
@@ -39,7 +42,7 @@ void main() {
       expect(find.text('وصل ساخن'), findsOneWidget);
       expect(find.text('اكتب ملاحظتك (اختياري)...'), findsOneWidget);
       expect(find.text('تقييم الطيار'), findsOneWidget);
-      expect(find.text('م محمد سامي وصّل طلبك في 27 دقيقة'), findsOneWidget);
+      expect(find.text('وصّل طلبك في ٢٧ دقيقة'), findsOneWidget);
       expect(find.text('إرسال التقييم'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('rating.skip')));
@@ -48,6 +51,9 @@ void main() {
 
     testWidgets('submit stays disabled until food and courier are rated',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = RatingCubit(
           repository: FakeRatingsRepository(), eventBus: EventBus());
       cubit.loadFor('u-1');
@@ -60,7 +66,7 @@ void main() {
         ),
       ));
 
-      final button = tester.widget<FilledButton>(
+      final button = tester.widget<GradientButton>(
           find.byKey(const Key('rating.submit')));
       expect(button.onPressed, isNull);
 
@@ -68,7 +74,7 @@ void main() {
       await tester.pump();
       expect(
           tester
-              .widget<FilledButton>(find.byKey(const Key('rating.submit')))
+              .widget<GradientButton>(find.byKey(const Key('rating.submit')))
               .onPressed,
           isNull);
 
@@ -76,12 +82,15 @@ void main() {
       await tester.pump();
       expect(
           tester
-              .widget<FilledButton>(find.byKey(const Key('rating.submit')))
+              .widget<GradientButton>(find.byKey(const Key('rating.submit')))
               .onPressed,
           isNotNull);
     });
 
     testWidgets('disabled tip config hides the tip picker', (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = RatingCubit(
           repository: FakeRatingsRepository(), eventBus: EventBus());
       cubit.loadFor('u-1');

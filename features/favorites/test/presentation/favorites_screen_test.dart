@@ -9,6 +9,9 @@ void main() {
   group('Favorites screen (r14)', () {
     testWidgets('renders the count, cards, prices, ratings and add buttons',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = FavoritesCubit(
           repository: FakeFavoritesRepository(), eventBus: EventBus());
       await cubit.loadFor('u-1');
@@ -21,14 +24,17 @@ void main() {
       ));
 
       expect(find.text('المفضلة'), findsOneWidget);
-      expect(find.text('6 أصناف'), findsOneWidget);
+      expect(find.text('٦ أصناف'), findsOneWidget);
       expect(find.text('برجر كلاسيك'), findsOneWidget);
-      expect(find.text('٨٥ ج'.contains('ج') ? '85 ج' : ''), findsOneWidget);
-      expect(find.text('★ 4.8'), findsOneWidget);
+      expect(find.text('٨٥ ج'), findsOneWidget);
+      expect(find.text('★ ٤.٨'), findsWidgets);
       expect(find.text('أضف للسلة'), findsWidgets);
     });
 
     testWidgets('hidden ratings config removes the stars', (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = FavoritesCubit(
           repository: FakeFavoritesRepository(), eventBus: EventBus());
       await cubit.loadFor('u-1');
@@ -41,10 +47,13 @@ void main() {
         ),
       ));
 
-      expect(find.text('★ 4.8'), findsNothing);
+      expect(find.text('★ ٤.٨'), findsNothing);
     });
 
     testWidgets('tapping أضف للسلة emits the cart event', (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final eventBus = EventBus();
       final cubit = FavoritesCubit(
           repository: FakeFavoritesRepository(), eventBus: eventBus);
