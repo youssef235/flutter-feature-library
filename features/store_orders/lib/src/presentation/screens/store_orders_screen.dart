@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_order.dart';
@@ -22,8 +23,22 @@ String formatPrice(num price) {
 }
 
 
+const Color _violet = Color(0xFFA78BFA);
+
+/// Product thumbnail icon from the catalog id (local, rule 11).
+IconData storeOrderProductIcon(String id) {
+  if (id.contains('watch')) return Icons.watch_outlined;
+  if (id.contains('buds') || id.contains('head')) return Icons.headphones;
+  if (id.contains('tee') || id.contains('shirt') || id.contains('hood')) {
+    return Icons.checkroom;
+  }
+  if (id.contains('bag')) return Icons.shopping_bag_outlined;
+  return Icons.snowshoeing;
+}
+
 /// The s11 orders screen: the طلباتي header, the tab chips
 /// (الكل / قيد التوصيل / اتسلمت / ملغية) and the order cards.
+/// Pure UI (rule 12).
 class StoreOrdersScreen extends StatelessWidget {
   const StoreOrdersScreen({
     super.key,
@@ -46,41 +61,56 @@ class StoreOrdersScreen extends StatelessWidget {
     final tabs = StoreOrdersTab.values
         .where((t) => showCanceledTab || t != StoreOrdersTab.canceled)
         .toList(growable: false);
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(centerTitle: true, title: const Text('طلباتي')),
-        body: BlocBuilder<StoreOrdersCubit, StoreOrdersState>(
-          builder: (context, state) {
-            final cubit = context.read<StoreOrdersCubit>();
-            return Column(
-              children: [
-                SizedBox(
-                  height: 44,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: tabs.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (context, i) {
-                      final tab = tabs[i];
-                      final selected = tab == state.tab;
-                      return ChoiceChip(
-                        label: Text(tab.arabicLabel),
-                        selected: selected,
-                        onSelected: (_) =>
-                            cubit.selectTab(userId, tab),
-                      );
-                    },
-                  ),
+    return BlocBuilder<StoreOrdersCubit, StoreOrdersState>(
+      builder: (context, state) {
+        final cubit = context.read<StoreOrdersCubit>();
+        return MidnightScaffold(
+          tint: MidnightTint.violet,
+          child: Column(
+            children: [
+              const MidnightAppBar(title: 'طلباتي'),
+              SizedBox(
+                height: 40,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: tabs.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, i) {
+                    final tab = tabs[i];
+                    final selected = tab == state.tab;
+                    return GestureDetector(
+                      onTap: () => cubit.selectTab(userId, tab),
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? const Color(0x2EA78BFA)
+                              : Midnight.glass2,
+                          borderRadius: BorderRadius.circular(13),
+                          border: Border.all(
+                              color: selected
+                                  ? const Color(0x80A78BFA)
+                                  : Midnight.line),
+                        ),
+                        child: Text(tab.arabicLabel,
+                            style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color:
+                                    selected ? Midnight.ink : Midnight.muted)),
+                      ),
+                    );
+                  },
                 ),
-                const SizedBox(height: 8),
-                Expanded(child: _body(context, state, cubit)),
-              ],
-            );
-          },
-        ),
-      ),
+              ),
+              const SizedBox(height: 12),
+              Expanded(child: _body(context, state, cubit)),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -91,13 +121,17 @@ class StoreOrdersScreen extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
     if (state.status == StoreOrdersStatus.failure) {
-      return Center(child: Text(state.errorMessage ?? 'حصل خطأ'));
+      return Center(
+          child: Text(state.errorMessage ?? 'حصل خطأ',
+              style: const TextStyle(color: Midnight.muted)));
     }
     if (state.orders.isEmpty) {
-      return const Center(child: Text('لسه مفيش طلبات هنا'));
+      return const Center(
+          child: Text('لسه مفيش طلبات هنا',
+              style: TextStyle(color: Midnight.muted)));
     }
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       itemCount: state.orders.length,
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, i) {
@@ -121,45 +155,59 @@ class _OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return GlassCard(
+      onTap: onTap,
+      radius: 18,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text('طلب #${order.number}',
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w800)),
-                  ),
-                  _StatusBadge(
-                      label: order.statusLabel,
-                      style: order.badgeStyle),
-                ],
+              Expanded(
+                child: Text('طلب #${order.number}',
+                    style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: Midnight.ink)),
               ),
-              const SizedBox(height: 6),
-              Text(order.etaLabel,
-                  style:
-                      const TextStyle(fontSize: 11, color: Colors.grey)),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(order.itemsSummary,
-                        style: const TextStyle(fontSize: 11)),
-                  ),
-                  Text(formatPrice(order.total),
-                      style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w900)),
-                ],
-              ),
+              _StatusBadge(label: order.statusLabel, style: order.badgeStyle),
             ],
           ),
-        ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              for (final id in order.productIds.take(3)) ...[
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1B1433),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(storeOrderProductIcon(id),
+                      size: 22, color: _violet),
+                ),
+                const SizedBox(width: 8),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Text(order.etaLabel,
+                    style: const TextStyle(
+                        fontSize: 10.5, color: Midnight.muted)),
+              ),
+              Text(formatPrice(order.total),
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: _violet)),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -174,19 +222,19 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (style) {
-      'way' => Colors.orange,
-      'prep' => Colors.blueGrey,
-      _ => Colors.green,
+      'way' => const Color(0xFF38BDF8),
+      'prep' => const Color(0xFFFBBF24),
+      _ => const Color(0xFF34D399),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        color: color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(label,
           style: TextStyle(
-              fontSize: 10, color: color, fontWeight: FontWeight.w700)),
+              fontSize: 9.5, color: color, fontWeight: FontWeight.w800)),
     );
   }
 }

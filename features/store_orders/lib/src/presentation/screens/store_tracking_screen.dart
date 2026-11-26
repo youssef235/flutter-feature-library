@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,74 +6,121 @@ import '../../domain/entities/store_order.dart';
 import '../cubit/store_orders_cubit.dart';
 import 'store_orders_screen.dart' show arabicDigits, formatPrice;
 
+const Color _violet = Color(0xFFA78BFA);
+
+IconData _lineIcon(StoreOrderLine l) {
+  final n = l.productId + l.name;
+  if (n.contains('watch') || n.contains('ساعة')) return Icons.watch_outlined;
+  if (n.contains('tee') || n.contains('تيشيرت')) return Icons.checkroom;
+  if (n.contains('buds') || n.contains('سماعة')) return Icons.headphones;
+  return Icons.snowshoeing;
+}
+
 /// The s12 tracking screen: courier + tracking number, the vertical
-/// timeline, the product lines and the totals block.
+/// timeline, the product lines and the totals block. Pure UI (rule 12).
 class StoreTrackingScreen extends StatelessWidget {
   const StoreTrackingScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(centerTitle: true, title: const Text('تتبع الطلب')),
-        body: BlocBuilder<StoreOrdersCubit, StoreOrdersState>(
-          builder: (context, state) {
-            if (state.detailStatus == StoreOrdersStatus.loading ||
-                state.detailStatus == StoreOrdersStatus.idle) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (state.detailStatus == StoreOrdersStatus.failure ||
-                state.detail == null) {
-              return Center(child: Text(state.errorMessage ?? 'حصل خطأ'));
-            }
-            final order = state.detail!;
-            return ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Text('طلب #${order.number}',
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                Text('شحنتك ${order.statusLabel}',
-                    style:
-                        const TextStyle(fontSize: 12, color: Colors.grey)),
-                if (order.courier.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.local_shipping_outlined),
-                      title: Text(
-                          '${order.courier} — رقم التتبع ${order.trackingNumber}',
-                          style: const TextStyle(fontSize: 12)),
-                      subtitle: Text(order.etaLabel,
-                          style: const TextStyle(fontSize: 11)),
-                    ),
+    return BlocBuilder<StoreOrdersCubit, StoreOrdersState>(
+      builder: (context, state) {
+        final order = state.detail;
+        final title = order == null ? 'تتبع الطلب' : 'طلب #${order.number}';
+        Widget body;
+        if (state.detailStatus == StoreOrdersStatus.loading ||
+            state.detailStatus == StoreOrdersStatus.idle) {
+          body = const Center(child: CircularProgressIndicator());
+        } else if (state.detailStatus == StoreOrdersStatus.failure ||
+            order == null) {
+          body = Center(
+              child: Text(state.errorMessage ?? 'حصل خطأ',
+                  style: const TextStyle(color: Midnight.muted)));
+        } else {
+          body = ListView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            children: [
+              if (order.courier.isNotEmpty)
+                GlassCard(
+                  radius: 18,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.local_shipping_outlined,
+                          color: _violet, size: 22),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('شحنتك ${order.statusLabel}',
+                                style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: Midnight.ink)),
+                            const SizedBox(height: 4),
+                            Text(
+                                '${order.courier} — رقم التتبع ${order.trackingNumber}',
+                                style: const TextStyle(
+                                    fontSize: 10, color: Midnight.muted)),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0x2EA78BFA),
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: Text(order.etaLabel,
+                            style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: Midnight.ink)),
+                      ),
+                    ],
                   ),
-                ],
-                if (order.steps.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  for (var i = 0; i < order.steps.length; i++)
-                    _StepTile(
-                      step: order.steps[i],
-                      last: i == order.steps.length - 1,
-                    ),
-                ],
-                if (order.lines.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  const Text('المنتجات',
-                      style: TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 6),
-                  for (final line in order.lines) _LineTile(line: line),
-                  const SizedBox(height: 10),
-                  _Totals(order: order),
-                ],
+                ),
+              if (order.steps.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                GlassCard(
+                  radius: 20,
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 6),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < order.steps.length; i++)
+                        _StepTile(
+                          step: order.steps[i],
+                          last: i == order.steps.length - 1,
+                        ),
+                    ],
+                  ),
+                ),
               ],
-            );
-          },
-        ),
-      ),
+              if (order.lines.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                GlassCard(
+                  radius: 20,
+                  child: Column(
+                    children: [
+                      for (final line in order.lines) _LineTile(line: line),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _Totals(order: order),
+              ],
+            ],
+          );
+        }
+        return MidnightScaffold(
+          tint: MidnightTint.violet,
+          child: Column(children: [
+            MidnightAppBar(title: title),
+            Expanded(child: body),
+          ]),
+        );
+      },
     );
   }
 }
@@ -85,49 +133,75 @@ class _StepTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color) = switch (step.state) {
-      StoreOrderStepState.done =>
-        (Icons.check_circle, Colors.green),
-      StoreOrderStepState.current =>
-        (Icons.radio_button_checked, Colors.orange),
-      StoreOrderStepState.pending =>
-        (Icons.radio_button_off, Colors.grey),
-    };
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Column(
-          children: [
-            Icon(icon, size: 20, color: color),
-            if (!last)
-              Container(width: 1.5, height: 34, color: Colors.grey[300]),
-          ],
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(step.title,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: step.state == StoreOrderStepState.pending
-                          ? Colors.grey
-                          : null)),
-              if (step.subtitle.isNotEmpty)
-                Text(step.subtitle,
-                    style:
-                        const TextStyle(fontSize: 11, color: Colors.grey)),
-              if (step.atLabel.isNotEmpty)
-                Text(step.atLabel,
-                    style:
-                        const TextStyle(fontSize: 10, color: Colors.grey)),
-              const SizedBox(height: 10),
-            ],
+    final done = step.state == StoreOrderStepState.done;
+    final current = step.state == StoreOrderStepState.current;
+    final pending = step.state == StoreOrderStepState.pending;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 24,
+            child: Column(
+              children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: done
+                        ? const Color(0xFF8B5CF6)
+                        : current
+                            ? const Color(0x33A78BFA)
+                            : const Color(0xFF232A40),
+                    border: current
+                        ? Border.all(color: _violet, width: 2)
+                        : null,
+                  ),
+                  child: done
+                      ? const Icon(Icons.check, size: 13, color: Colors.white)
+                      : null,
+                ),
+                if (!last)
+                  Expanded(
+                      child: Container(width: 2, color: Midnight.line)),
+              ],
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 14),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(step.title,
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: current
+                              ? _violet
+                              : pending
+                                  ? Midnight.label
+                                  : Midnight.ink)),
+                  if (step.subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(step.subtitle,
+                        style: const TextStyle(
+                            fontSize: 10, color: Midnight.muted)),
+                  ],
+                  if (step.atLabel.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(step.atLabel,
+                        style: const TextStyle(
+                            fontSize: 9.5, color: Midnight.muted)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -140,24 +214,41 @@ class _LineTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: const Color(0xFF1B1433),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(_lineIcon(line), size: 22, color: _violet),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(line.name, style: const TextStyle(fontSize: 12)),
+                Text(line.name,
+                    style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: Midnight.ink)),
+                const SizedBox(height: 3),
                 Text(
                     '${line.optionsLabel} ×${arabicDigits('${line.quantity}')}',
-                    style:
-                        const TextStyle(fontSize: 10, color: Colors.grey)),
+                    style: const TextStyle(
+                        fontSize: 10, color: Midnight.muted)),
               ],
             ),
           ),
           Text(formatPrice(line.lineTotal),
               style: const TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w700)),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: _violet)),
         ],
       ),
     );
@@ -171,36 +262,39 @@ class _Totals extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget row(String label, String value, {bool bold = false}) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
+    Widget row(String label, String value,
+            {bool bold = false, Color? color}) =>
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
           child: Row(
             children: [
               Expanded(
                   child: Text(label,
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: bold ? 14 : 12,
                           fontWeight:
-                              bold ? FontWeight.w800 : FontWeight.w400))),
+                              bold ? FontWeight.w800 : FontWeight.w500,
+                          color: bold ? Midnight.ink : Midnight.label))),
               Text(value,
                   style: TextStyle(
-                      fontSize: 12,
-                      fontWeight:
-                          bold ? FontWeight.w900 : FontWeight.w600)),
+                      fontSize: bold ? 15 : 12,
+                      fontWeight: FontWeight.w900,
+                      color: color ?? (bold ? _violet : Midnight.ink))),
             ],
           ),
         );
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            row('المجموع الفرعي', formatPrice(order.subtotal)),
-            row('خصم التخفيضات', '-${formatPrice(order.seasonDiscount)}'),
-            row('الشحن', formatPrice(order.shippingCost)),
-            const Divider(),
-            row('الإجمالي', formatPrice(order.total), bold: true),
-          ],
-        ),
+    return GlassCard(
+      radius: 20,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          row('المجموع الفرعي', formatPrice(order.subtotal)),
+          row('خصم التخفيضات', '-${formatPrice(order.seasonDiscount)}',
+              color: const Color(0xFF34D399)),
+          row('الشحن', formatPrice(order.shippingCost)),
+          const Divider(color: Midnight.line, height: 14),
+          row('الإجمالي', formatPrice(order.total), bold: true),
+        ],
       ),
     );
   }

@@ -26,6 +26,9 @@ void main() {
       );
 
   testWidgets('the orders screen renders the design list', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
     await pumpOrders(tester);
     await tester.pump();
@@ -37,9 +40,9 @@ void main() {
     expect(find.text('ملغية'), findsOneWidget);
     expect(find.textContaining('SH-2841'), findsOneWidget);
     expect(find.text('في الطريق'), findsOneWidget);
-    expect(find.text('٤ منتجات'), findsOneWidget);
+    expect(find.textContaining('٢٨ نوفمبر'), findsOneWidget);
     expect(find.textContaining('٤٬٢٩٢'), findsOneWidget);
-    expect(find.text('منتج واحد'), findsOneWidget);
+    expect(find.textContaining('منتج واحد'), findsOneWidget);
   });
 
   testWidgets('selecting a tab filters the cards', (tester) async {

@@ -17,3 +17,4 @@ export 'src/data/repositories/spring_boot_store_orders_repository.dart';
 export 'src/presentation/cubit/store_orders_cubit.dart';
 export 'src/presentation/screens/store_orders_screen.dart';
 export 'src/presentation/screens/store_tracking_screen.dart';
+export 'src/presentation/screens/store_order_confirmed_screen.dart';

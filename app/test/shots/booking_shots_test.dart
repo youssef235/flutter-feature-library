@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:app_core/app_core.dart';
 import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
+import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_booking_branches/feature_booking_branches.dart';
@@ -289,4 +290,40 @@ void main() {
       c.select(StorePaymentChoice.installments);
     });
   });
+
+  testWidgets('s11 orders', (tester) async {
+    final bus = EventBus();
+    final c = StoreOrdersCubit(
+        repository: FakeStoreOrdersRepository(), eventBus: bus);
+    await anyShot(tester, c, const StoreOrdersScreen(userId: 'u1'),
+        '/tmp/shots/s11.png', () => c.loadFor('u1'));
+  });
+
+  testWidgets('s12 tracking', (tester) async {
+    final bus = EventBus();
+    final c = StoreOrdersCubit(
+        repository: FakeStoreOrdersRepository(), eventBus: bus);
+    await anyShot(tester, c, const StoreTrackingScreen(), '/tmp/shots/s12.png',
+        () => c.openTracking('u1', 'SH-2841'));
+  });
+
+  testWidgets('s10 confirmed', (tester) async {
+    await shoot(
+      tester,
+      const MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: StoreOrderConfirmedScreen(
+              customerName: 'يوسف',
+              orderNumber: 'SH-2841',
+              itemCount: 4,
+              total: 4292,
+              etaLabel: 'السبت ٢٨ نوفمبر - الاثنين ٣٠',
+              courier: 'أرامكس',
+              onTrack: _noop,
+              onContinueShopping: _noop)),
+      const Size(390, 844),
+      '/tmp/shots/s10.png',
+    );
+  });
 }
+void _noop() {}
