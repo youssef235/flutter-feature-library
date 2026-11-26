@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,117 +33,216 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: BlocBuilder<BookingChatCubit, BookingChatState>(
-            builder: (context, s) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return MidnightScaffold(
+      tint: MidnightTint.sky,
+      child: SafeArea(
+        child: BlocBuilder<BookingChatCubit, BookingChatState>(
+          builder: (context, state) {
+            final cubit = context.read<BookingChatCubit>();
+            final t = state.thread;
+            if (state.status == BookingChatStatus.failure && t == null) {
+              return Center(
+                  child: Text(state.errorMessage ?? 'حصل خطأ',
+                      style: const TextStyle(color: Midnight.muted)));
+            }
+            if (t == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return Column(
               children: [
-                const Text('استفسار'),
-                if (s.thread != null)
-                  Text('${s.thread!.venueName} — ${s.thread!.status}',
-                      style: const TextStyle(fontSize: 11)),
-              ],
-            ),
-          ),
-        ),
-        body: SafeArea(
-          child: BlocBuilder<BookingChatCubit, BookingChatState>(
-            builder: (context, state) {
-              final cubit = context.read<BookingChatCubit>();
-              final t = state.thread;
-              if (state.status == BookingChatStatus.failure && t == null) {
-                return Center(child: Text(state.errorMessage ?? 'حصل خطأ'));
-              }
-              if (t == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              return Column(
-                children: [
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.all(12),
+                const MidnightAppBar(title: 'استفسار'),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                  child: GlassCard(
+                    radius: 18,
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
                       children: [
-                        const Center(child: Text('النهاردة')),
-                        for (final m in t.messages)
-                          Align(
-                            alignment: m.fromUser
-                                ? AlignmentDirectional.centerStart
-                                : AlignmentDirectional.centerEnd,
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                              color: const Color(0x2438BDF8),
+                              borderRadius: BorderRadius.circular(13)),
+                          child: const Icon(Icons.content_cut,
+                              size: 19, color: _sky),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(t.venueName,
+                                  style: const TextStyle(
+                                      color: Midnight.ink,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13)),
+                              const SizedBox(height: 4),
+                              Text(t.status,
+                                  style: const TextStyle(
+                                      color: Color(0xFF4ADE80),
+                                      fontSize: 10)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                    children: [
+                      const Center(
+                          child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text('النهاردة',
+                            style: TextStyle(
+                                fontSize: 9.5, color: Midnight.muted)),
+                      )),
+                      for (final m in t.messages)
+                        Align(
+                          alignment: m.fromUser
+                              ? AlignmentDirectional.centerStart
+                              : AlignmentDirectional.centerEnd,
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(vertical: 6),
+                            padding:
+                                const EdgeInsets.fromLTRB(14, 12, 14, 9),
+                            constraints: const BoxConstraints(maxWidth: 290),
+                            decoration: BoxDecoration(
+                              gradient:
+                                  m.fromUser ? MidnightTint.sky.gradient : null,
+                              color: m.fromUser ? null : Midnight.glass2,
+                              border: m.fromUser
+                                  ? null
+                                  : Border.all(color: Midnight.line),
+                              borderRadius: BorderRadiusDirectional.only(
+                                topStart: const Radius.circular(18),
+                                topEnd: const Radius.circular(18),
+                                bottomEnd: Radius.circular(m.fromUser ? 4 : 18),
+                                bottomStart:
+                                    Radius.circular(m.fromUser ? 18 : 4),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(m.text,
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        height: 1.7,
+                                        fontWeight: m.fromUser
+                                            ? FontWeight.w800
+                                            : FontWeight.w500,
+                                        color: m.fromUser
+                                            ? const Color(0xFF082F49)
+                                            : Midnight.ink)),
+                                const SizedBox(height: 4),
+                                Text(m.timeLabel,
+                                    style: TextStyle(
+                                        fontSize: 9,
+                                        color: m.fromUser
+                                            ? const Color(0x99082F49)
+                                            : Midnight.muted)),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (state.errorMessage != null)
+                  Text(state.errorMessage!,
+                      style: const TextStyle(color: Color(0xFFF87171))),
+                if (widget.config.quickRepliesEnabled)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final q in t.quickReplies)
+                          GestureDetector(
+                            onTap: () => _send(cubit, q),
                             child: Container(
-                              margin: const EdgeInsets.symmetric(vertical: 4),
-                              padding: const EdgeInsets.all(10),
-                              constraints: const BoxConstraints(maxWidth: 280),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 11),
                               decoration: BoxDecoration(
-                                color: m.fromUser
-                                    ? const Color(0xFF0F766E)
-                                    : const Color(0xFFF1F5F4),
+                                color: const Color(0x2438BDF8),
                                 borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                    color: _sky.withValues(alpha: .5)),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(m.text,
-                                      style: TextStyle(
-                                          color: m.fromUser
-                                              ? Colors.white
-                                              : Colors.black87)),
-                                  Text(m.timeLabel,
-                                      style: TextStyle(
-                                          fontSize: 10,
-                                          color: m.fromUser
-                                              ? Colors.white70
-                                              : Colors.grey)),
-                                ],
-                              ),
+                              child: Text(q,
+                                  style: const TextStyle(
+                                      color: _sky,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800)),
                             ),
                           ),
                       ],
                     ),
                   ),
-                  if (state.errorMessage != null)
-                    Text(state.errorMessage!,
-                        style: const TextStyle(color: Colors.red)),
-                  if (widget.config.quickRepliesEnabled)
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final q in t.quickReplies)
-                          ActionChip(
-                              label: Text(q), onPressed: () => _send(cubit, q)),
-                      ],
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _controller,
-                            onSubmitted: (v) => _send(cubit, v),
-                            decoration: const InputDecoration(
-                                hintText: 'اكتب استفسارك...',
-                                border: OutlineInputBorder()),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _controller,
+                          onSubmitted: (v) => _send(cubit, v),
+                          style: const TextStyle(
+                              color: Midnight.ink, fontSize: 12.5),
+                          decoration: InputDecoration(
+                            hintText: 'اكتب استفسارك...',
+                            hintStyle: const TextStyle(
+                                color: Midnight.muted, fontSize: 12),
+                            filled: true,
+                            fillColor: Midnight.glass,
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 18, vertical: 15),
+                            border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide:
+                                    const BorderSide(color: Midnight.line)),
+                            enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide:
+                                    const BorderSide(color: Midnight.line)),
+                            focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: const BorderSide(color: _sky)),
                           ),
                         ),
-                        IconButton(
-                          key: const Key('send_button'),
-                          onPressed: state.sending
-                              ? null
-                              : () => _send(cubit, _controller.text),
-                          icon: const Icon(Icons.send),
+                      ),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        key: const Key('send_button'),
+                        onTap: state.sending
+                            ? null
+                            : () => _send(cubit, _controller.text),
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            gradient: MidnightTint.sky.gradient,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Icon(Icons.send_outlined,
+                              size: 20, color: Color(0xFF082F49)),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              );
-            },
-          ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 }
+
+const Color _sky = Color(0xFF38BDF8);

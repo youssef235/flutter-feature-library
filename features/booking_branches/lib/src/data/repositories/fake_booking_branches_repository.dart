@@ -14,8 +14,8 @@ final class FakeBookingBranchesRepository implements BookingBranchesRepository {
           distanceKm: 1.2,
           closesAt: '١١ م',
           open: true,
-          mapX: 0.42,
-          mapY: 0.45),
+          mapX: 0.72,
+          mapY: 0.32),
       Branch(
           id: 'br-mohandessin',
           name: 'صالون إليجانس — فرع المهندسين',
@@ -23,8 +23,8 @@ final class FakeBookingBranchesRepository implements BookingBranchesRepository {
           distanceKm: 3.4,
           closesAt: '١٠ م',
           open: true,
-          mapX: 0.68,
-          mapY: 0.30),
+          mapX: 0.34,
+          mapY: 0.78),
     ];
   }
 }

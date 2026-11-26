@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,86 +20,183 @@ class BookingSearchScreen extends StatelessWidget {
     SearchSort.open: 'مفتوح دلوقتي',
   };
 
+  static IconData _icon(String category) {
+    if (category.contains('تدريب')) return Icons.fitness_center;
+    if (category.contains('تجميل') || category.contains('أسنان')) {
+      return Icons.medical_services_outlined;
+    }
+    if (category.contains('حلاقة')) return Icons.content_cut;
+    return Icons.spa_outlined;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('البحث')),
-        body: SafeArea(
-          child: BlocBuilder<BookingSearchCubit, BookingSearchState>(
-            builder: (context, state) {
-              final cubit = context.read<BookingSearchCubit>();
-              return ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  TextField(
-                    key: const Key('search_field'),
-                    controller: TextEditingController(text: state.query)
-                      ..selection = TextSelection.collapsed(
-                          offset: state.query.length),
-                    onSubmitted: cubit.searchFor,
-                    textInputAction: TextInputAction.search,
-                    decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.search),
-                        border: OutlineInputBorder()),
-                  ),
-                  if (state.status == BookingSearchStatus.ready)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text(
-                          '${arabicDigits('${state.venues.length}')} نتايج قريبة منك',
-                          style: const TextStyle(color: Colors.grey)),
-                    ),
-                  if (config.sortEnabled)
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final e in _sortLabels.entries)
-                          ChoiceChip(
-                            label: Text(e.value),
-                            selected: state.sort == e.key,
-                            onSelected: (_) => cubit.setSort(e.key),
-                          ),
-                      ],
-                    ),
-                  if (state.status == BookingSearchStatus.loading)
-                    const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(child: CircularProgressIndicator())),
-                  if (state.status == BookingSearchStatus.failure)
-                    Text(state.errorMessage ?? 'حصل خطأ',
-                        style: const TextStyle(color: Colors.red)),
-                  for (final v in state.venues)
-                    Card(
-                      child: ListTile(
-                        onTap: () => cubit.select(v),
-                        title: Text(v.name,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w800)),
-                        subtitle: Text(
-                            '${v.category} — ${ratingLabel(v.rating)} — ${distanceLabel(v.distanceM)}'),
-                        trailing: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
+    return MidnightScaffold(
+      tint: MidnightTint.sky,
+      child: SafeArea(
+        child: Column(
+          children: [
+            const MidnightAppBar(title: 'البحث'),
+            Expanded(
+              child: BlocBuilder<BookingSearchCubit, BookingSearchState>(
+                builder: (context, state) {
+                  final cubit = context.read<BookingSearchCubit>();
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Midnight.glass,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: _sky.withValues(alpha: .6)),
+                        ),
+                        child: Row(
                           children: [
-                            Text('من ${arabicDigits('${v.fromEgp}')} ج',
+                            const Icon(Icons.search, size: 18, color: _sky),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextField(
+                                key: const Key('search_field'),
+                                controller:
+                                    TextEditingController(text: state.query)
+                                      ..selection = TextSelection.collapsed(
+                                          offset: state.query.length),
+                                onSubmitted: cubit.searchFor,
+                                textInputAction: TextInputAction.search,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w700)),
-                            Text(v.availability,
-                                style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Color(0xFF0F766E))),
+                                    color: Midnight.ink,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700),
+                                decoration: InputDecoration(
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  filled: false,
+                                  hintText: 'ابحث عن صالون، عيادة، جيم...',
+                                  hintStyle: const TextStyle(
+                                      color: Midnight.muted, fontSize: 12),
+                                  helperText: state.status ==
+                                          BookingSearchStatus.ready
+                                      ? '${arabicDigits('${state.venues.length}')} نتايج قريبة منك'
+                                      : null,
+                                  helperStyle: const TextStyle(
+                                      color: Midnight.muted, fontSize: 10),
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                    ),
-                ],
-              );
-            },
-          ),
+                      const SizedBox(height: 14),
+                      if (config.sortEnabled)
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final e in _sortLabels.entries)
+                              GestureDetector(
+                                onTap: () => cubit.setSort(e.key),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: state.sort == e.key
+                                        ? const Color(0x2438BDF8)
+                                        : Midnight.glass2,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                        color: state.sort == e.key
+                                            ? _sky
+                                            : Midnight.line),
+                                  ),
+                                  child: Text(e.value,
+                                      style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                          color: state.sort == e.key
+                                              ? _sky
+                                              : Midnight.label)),
+                                ),
+                              ),
+                          ],
+                        ),
+                      const SizedBox(height: 12),
+                      if (state.status == BookingSearchStatus.loading)
+                        const Padding(
+                            padding: EdgeInsets.all(24),
+                            child: Center(child: CircularProgressIndicator())),
+                      if (state.status == BookingSearchStatus.failure)
+                        Text(state.errorMessage ?? 'حصل خطأ',
+                            style: const TextStyle(color: Color(0xFFF87171))),
+                      for (final v in state.venues)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 11),
+                          child: GlassCard(
+                            radius: 18,
+                            onTap: () => cubit.select(v),
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 46,
+                                  height: 46,
+                                  decoration: BoxDecoration(
+                                      color: const Color(0x2438BDF8),
+                                      borderRadius: BorderRadius.circular(14)),
+                                  child: Icon(_icon(v.category),
+                                      size: 22, color: _sky),
+                                ),
+                                const SizedBox(width: 13),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(v.name,
+                                          style: const TextStyle(
+                                              color: Midnight.ink,
+                                              fontWeight: FontWeight.w800,
+                                              fontSize: 14)),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                          '${v.category} — ${ratingLabel(v.rating)} — ${distanceLabel(v.distanceM)}',
+                                          style: const TextStyle(
+                                              color: Midnight.muted,
+                                              fontSize: 10)),
+                                    ],
+                                  ),
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text('من ${arabicDigits('${v.fromEgp}')} ج',
+                                        style: const TextStyle(
+                                            color: _sky,
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 12.5)),
+                                    const SizedBox(height: 10),
+                                    Text(v.availability,
+                                        style: const TextStyle(
+                                            fontSize: 9.5,
+                                            color: Midnight.muted)),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
+
+const Color _sky = Color(0xFF38BDF8);

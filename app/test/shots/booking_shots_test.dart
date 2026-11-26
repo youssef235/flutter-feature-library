@@ -2,7 +2,13 @@ import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:feature_booking_catalog/feature_booking_catalog.dart';
+import 'package:feature_booking_branches/feature_booking_branches.dart';
+import 'package:feature_booking_chat/feature_booking_chat.dart';
 import 'package:feature_booking_flow/feature_booking_flow.dart';
+import 'package:feature_booking_rating/feature_booking_rating.dart';
+import 'package:feature_booking_reminders/feature_booking_reminders.dart';
+import 'package:feature_booking_search/feature_booking_search.dart';
+import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -117,5 +123,105 @@ void main() {
       c.selectSlot('٦:٠٠');
       c.confirmSlot();
     });
+  });
+
+  Future<void> myShot(WidgetTester tester, Widget screen, String out,
+      Future<void> Function(MyBookingsCubit) prep) async {
+    final bus = EventBus();
+    final cubit = MyBookingsCubit(
+        repository: FakeMyBookingsRepository(), eventBus: bus);
+    await shoot(
+      tester,
+      MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: BlocProvider.value(value: cubit, child: screen)),
+      const Size(390, 844),
+      out,
+      before: () => prep(cubit),
+    );
+    await bus.dispose();
+  }
+
+  testWidgets('b7 my bookings', (tester) async {
+    await myShot(
+        tester,
+        const MyBookingsScreen(config: MyBookingsConfig(), userId: 'u1'),
+        '/tmp/shots/b7.png',
+        (c) => c.loadFor('u1'));
+  });
+  testWidgets('b8 detail', (tester) async {
+    await myShot(
+        tester,
+        const MyBookingDetailScreen(config: MyBookingsConfig(), userId: 'u1'),
+        '/tmp/shots/b8.png',
+        (c) => c.openDetail('u1', 'bk-1024'));
+  });
+
+  Future<void> anyShot<C extends StateStreamableSource<Object?>>(
+      WidgetTester tester, C cubit, Widget screen, String out,
+      Future<void> Function() prep) async {
+    await shoot(
+      tester,
+      MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: BlocProvider<C>.value(value: cubit, child: screen)),
+      const Size(390, 844),
+      out,
+      before: prep,
+    );
+  }
+
+  testWidgets('b9-b11 bo1 bo2 b10', (tester) async {
+    final bus = EventBus();
+    final rem = BookingRemindersCubit(
+        repository: FakeBookingRemindersRepository(), eventBus: bus);
+    await anyShot(
+        tester,
+        rem,
+        const BookingRemindersScreen(
+            config: BookingRemindersConfig(), userId: 'u1'),
+        '/tmp/shots/b9.png',
+        () => rem.loadFor('u1'));
+    final rate = BookingRatingCubit(
+        repository: FakeBookingRatingRepository(), eventBus: bus)
+      ..startReview(const ReviewTarget(
+          bookingId: 'bk-1',
+          title: 'إيه رأيك في حلاقة النهاردة؟',
+          subtitle: 'كريم عادل — صالون إليجانس — ٦:٠٠ م'));
+    rate.setStars(5);
+    rate.toggleTag('النضافة');
+    rate.toggleTag('الدقة في الميعاد');
+    rate.setTip(20);
+    await anyShot(
+        tester,
+        rate,
+        const BookingRatingScreen(
+            config: BookingRatingConfig(), userId: 'u1'),
+        '/tmp/shots/b10.png',
+        () async {});
+    final search = BookingSearchCubit(
+        repository: FakeBookingSearchRepository(), eventBus: bus);
+    await anyShot(
+        tester,
+        search,
+        const BookingSearchScreen(config: BookingSearchConfig()),
+        '/tmp/shots/b11.png',
+        () => search.searchFor('سبا'));
+    final br = BookingBranchesCubit(
+        repository: FakeBookingBranchesRepository(), eventBus: bus);
+    await anyShot(
+        tester,
+        br,
+        const BookingBranchesScreen(config: BookingBranchesConfig()),
+        '/tmp/shots/bo1.png',
+        () => br.load());
+    final chat = BookingChatCubit(
+        repository: FakeBookingChatRepository(), eventBus: bus);
+    await anyShot(
+        tester,
+        chat,
+        const BookingChatScreen(config: BookingChatConfig(), userId: 'u1'),
+        '/tmp/shots/bo2.png',
+        () => chat.loadFor('u1'));
   });
 }

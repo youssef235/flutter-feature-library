@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,62 +34,93 @@ class MyBookingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('حجوزاتي')),
-        body: SafeArea(
-          child: BlocBuilder<MyBookingsCubit, MyBookingsState>(
-            builder: (context, state) {
-              if (state.status == MyBookingsStatus.failure) {
-                return Center(child: Text(state.errorMessage ?? 'حصل خطأ'));
-              }
-              if (state.status != MyBookingsStatus.ready) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final cubit = context.read<MyBookingsCubit>();
-              return Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        for (final (tab, label) in _tabs)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(end: 8),
-                            child: ChoiceChip(
-                              label: Text(label),
-                              selected: state.tab == tab,
-                              onSelected: (_) => cubit.selectTab(tab),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: state.visible.isEmpty
-                        ? const Center(child: Text('مفيش حجوزات هنا'))
-                        : ListView(
-                            padding: const EdgeInsets.all(16),
-                            children: [
-                              for (final b in state.visible)
-                                _BookingCard(
-                                  booking: b,
-                                  config: config,
-                                  onTap: () => _open(context, b),
+    return MidnightScaffold(
+      tint: MidnightTint.sky,
+      child: SafeArea(
+        child: Column(
+          children: [
+            const MidnightAppBar(title: 'حجوزاتي'),
+            Expanded(
+              child: BlocBuilder<MyBookingsCubit, MyBookingsState>(
+                builder: (context, state) {
+                  if (state.status == MyBookingsStatus.failure) {
+                    return Center(
+                        child: Text(state.errorMessage ?? 'حصل خطأ',
+                            style: const TextStyle(color: Midnight.muted)));
+                  }
+                  if (state.status != MyBookingsStatus.ready) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final cubit = context.read<MyBookingsCubit>();
+                  return Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                        child: Row(
+                          children: [
+                            for (final (tab, label) in _tabs)
+                              Padding(
+                                padding:
+                                    const EdgeInsetsDirectional.only(end: 8),
+                                child: GestureDetector(
+                                  onTap: () => cubit.selectTab(tab),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 9),
+                                    decoration: BoxDecoration(
+                                      color: state.tab == tab
+                                          ? const Color(0x2438BDF8)
+                                          : Midnight.glass2,
+                                      borderRadius: BorderRadius.circular(13),
+                                      border: Border.all(
+                                          color: state.tab == tab
+                                              ? _sky
+                                              : Midnight.line),
+                                    ),
+                                    child: Text(label,
+                                        style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: state.tab == tab
+                                                ? _sky
+                                                : Midnight.muted)),
+                                  ),
                                 ),
-                            ],
-                          ),
-                  ),
-                ],
-              );
-            },
-          ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: state.visible.isEmpty
+                            ? const Center(
+                                child: Text('مفيش حجوزات هنا',
+                                    style: TextStyle(color: Midnight.muted)))
+                            : ListView(
+                                padding:
+                                    const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                                children: [
+                                  for (final b in state.visible)
+                                    _BookingCard(
+                                      booking: b,
+                                      config: config,
+                                      onTap: () => _open(context, b),
+                                    ),
+                                ],
+                              ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
+
+const Color _sky = Color(0xFF38BDF8);
 
 class _BookingCard extends StatelessWidget {
   const _BookingCard(
@@ -98,69 +130,110 @@ class _BookingCard extends StatelessWidget {
   final MyBookingsConfig config;
   final VoidCallback onTap;
 
+  static (Color, Color) _badge(String label) {
+    if (label.contains('اتلغى')) {
+      return (const Color(0xFFF87171), const Color(0x26F87171));
+    }
+    if (label.contains('اتعمل')) {
+      return (const Color(0xFF4ADE80), const Color(0x264ADE80));
+    }
+    return (_sky, const Color(0x2638BDF8));
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<MyBookingsCubit>();
-    return Card(
-      child: InkWell(
+    final (fg, bg) = _badge(booking.statusLabel);
+    Widget action(String label, VoidCallback onPressed, {bool accent = true}) =>
+        GestureDetector(
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 14),
+            child: Text(label,
+                style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    color: accent ? _sky : Midnight.muted)),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GestureDetector(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
+        child: GlassCard(
+          radius: 18,
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                        color: const Color(0x2438BDF8),
+                        borderRadius: BorderRadius.circular(14)),
+                    child: Icon(
+                        booking.title.contains('حلاقة')
+                            ? Icons.content_cut
+                            : Icons.calendar_month_outlined,
+                        size: 22,
+                        color: _sky),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Text(booking.title,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 14)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(booking.title,
+                            style: const TextStyle(
+                                color: Midnight.ink,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13.5)),
+                        const SizedBox(height: 5),
+                        Text(booking.whenLabel,
+                            style: const TextStyle(
+                                fontSize: 10, color: Midnight.muted)),
+                      ],
+                    ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F766E).withValues(alpha: 0.12),
+                      color: bg,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(booking.statusLabel,
-                        style: const TextStyle(
-                            fontSize: 11, fontWeight: FontWeight.w700)),
+                        style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            color: fg)),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(booking.whenLabel, style: const TextStyle(fontSize: 12)),
-              const SizedBox(height: 2),
-              Text(booking.venueName,
-                  style: const TextStyle(fontSize: 12, color: Colors.grey)),
-              if (booking.note != null) ...[
-                const SizedBox(height: 4),
-                Text(booking.note!, style: const TextStyle(fontSize: 12)),
-              ],
-              const SizedBox(height: 8),
-              if (booking.cancelable)
-                Row(
-                  children: [
-                    OutlinedButton(
-                      onPressed: () => cubit.requestReschedule(booking.id),
-                      child: const Text('إعادة جدولة'),
-                    ),
-                    if (config.cancelEnabled) ...[
-                      const SizedBox(width: 8),
-                      OutlinedButton(
-                        onPressed: onTap,
-                        child: const Text('إلغاء'),
-                      ),
-                    ],
-                  ],
-                )
-              else
-                OutlinedButton(
-                  onPressed: () => cubit.requestRebook(booking.id),
-                  child: const Text('احجز تاني'),
-                ),
+              const SizedBox(height: 12),
+              const Divider(height: 1, color: Midnight.line),
+              const SizedBox(height: 11),
+              Row(
+                children: [
+                  if (booking.cancelable) ...[
+                    action('إعادة جدولة',
+                        () => cubit.requestReschedule(booking.id)),
+                    if (config.cancelEnabled)
+                      action('إلغاء', onTap, accent: false),
+                  ] else
+                    action('احجز تاني', () => cubit.requestRebook(booking.id)),
+                  const Spacer(),
+                  Flexible(
+                    child: Text(booking.note ?? booking.venueName,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 10, color: Midnight.muted)),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

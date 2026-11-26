@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,121 +17,219 @@ class MyBookingDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('تفاصيل الحجز')),
-        body: SafeArea(
-          child: BlocBuilder<MyBookingsCubit, MyBookingsState>(
-            builder: (context, state) {
-              final b = state.detail;
-              if (state.detailStatus == MyBookingsStatus.failure) {
-                return Center(child: Text(state.errorMessage ?? 'حصل خطأ'));
-              }
-              if (state.detailStatus != MyBookingsStatus.ready || b == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final cubit = context.read<MyBookingsCubit>();
-              return ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Text(b.whenLabel,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w900, fontSize: 18)),
-                  const SizedBox(height: 4),
-                  Text('${b.title} — ${b.venueName}',
-                      style: const TextStyle(fontSize: 13)),
-                  if (b.cancelable && b.countdownHours != null) ...[
-                    const SizedBox(height: 12),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
+    return MidnightScaffold(
+      tint: MidnightTint.sky,
+      child: SafeArea(
+        child: Column(
+          children: [
+            const MidnightAppBar(title: 'تفاصيل الحجز'),
+            Expanded(
+              child: BlocBuilder<MyBookingsCubit, MyBookingsState>(
+                builder: (context, state) {
+                  final b = state.detail;
+                  if (state.detailStatus == MyBookingsStatus.failure) {
+                    return Center(
+                        child: Text(state.errorMessage ?? 'حصل خطأ',
+                            style: const TextStyle(color: Midnight.muted)));
+                  }
+                  if (state.detailStatus != MyBookingsStatus.ready ||
+                      b == null) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final cubit = context.read<MyBookingsCubit>();
+                  Widget pill(String label, VoidCallback? onTap,
+                          {Color fg = _sky, Color bg = const Color(0x1F38BDF8)}) =>
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: onTap,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: bg,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: fg.withValues(alpha: .4)),
+                            ),
+                            child: Text(label,
+                                style: TextStyle(
+                                    color: fg,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800)),
+                          ),
+                        ),
+                      );
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                    children: [
+                      GlassCard(
+                        radius: 18,
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                        child: Row(
                           children: [
-                            const Text('فاضل على ميعادك'),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${myBookingsDigits('${b.countdownHours}')} ساعة  '
-                              '${myBookingsDigits('${b.countdownMinutes ?? 0}')} دقيقة',
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w900, fontSize: 18),
+                            Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                  color: const Color(0x2438BDF8),
+                                  borderRadius: BorderRadius.circular(14)),
+                              child: const Icon(Icons.calendar_month_outlined,
+                                  size: 22, color: _sky),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(b.whenLabel,
+                                      style: const TextStyle(
+                                          color: Midnight.ink,
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 14)),
+                                  const SizedBox(height: 6),
+                                  Text('${b.title} — ${b.venueName}',
+                                      style: const TextStyle(
+                                          color: Midnight.muted,
+                                          fontSize: 10)),
+                                ],
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('التفاصيل',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 14)),
-                          const SizedBox(height: 8),
-                          _Line('رقم الحجز', '${b.number}#'),
-                          _Line('العربون المدفوع',
-                              myBookingsPrice(b.payNowEgp)),
-                          _Line('الباقي في الصالون',
-                              myBookingsPrice(b.remainingEgp)),
-                          if (b.address.isNotEmpty)
-                            _Line('العنوان', b.address),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (b.cancelable) ...[
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: () => cubit.requestReschedule(b.id),
-                            child: const Text('إعادة جدولة'),
+                      if (b.cancelable && b.countdownHours != null) ...[
+                        const SizedBox(height: 12),
+                        GlassCard(
+                          radius: 18,
+                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                          child: Column(
+                            children: [
+                              const Text('فاضل على ميعادك',
+                                  style: TextStyle(
+                                      color: Midnight.muted, fontSize: 10.5)),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  _CountBox(
+                                      value: myBookingsDigits(
+                                          '${b.countdownHours}'),
+                                      unit: 'ساعة'),
+                                  const SizedBox(width: 10),
+                                  _CountBox(
+                                      value: myBookingsDigits(
+                                          '${b.countdownMinutes ?? 0}'),
+                                      unit: 'دقيقة'),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        const Expanded(
-                          child: OutlinedButton(
-                              onPressed: null, child: Text('الاتجاهات')),
-                        ),
                       ],
-                    ),
-                    if (config.cancelEnabled) ...[
-                      const SizedBox(height: 8),
-                      OutlinedButton(
-                        onPressed: state.canceling
-                            ? null
-                            : () => cubit.cancel(userId, b.id),
-                        child: Text(
-                            state.canceling ? 'بنلغي...' : 'إلغاء الحجز'),
+                      const SizedBox(height: 20),
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 11),
+                        child: Text('التفاصيل',
+                            style: TextStyle(
+                                color: Midnight.ink,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14)),
                       ),
+                      GlassCard(
+                        radius: 17,
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                        child: Column(
+                          children: [
+                            _Line('رقم الحجز', '${b.number}#'),
+                            _Line('العربون المدفوع',
+                                myBookingsPrice(b.payNowEgp)),
+                            _Line('الباقي في الصالون',
+                                myBookingsPrice(b.remainingEgp)),
+                            if (b.address.isNotEmpty)
+                              _Line('العنوان', b.address),
+                          ],
+                        ),
+                      ),
+                      if (b.cancelable) ...[
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            pill('إعادة جدولة',
+                                () => cubit.requestReschedule(b.id)),
+                            const SizedBox(width: 9),
+                            pill('الاتجاهات', null),
+                            if (config.cancelEnabled) ...[
+                              const SizedBox(width: 9),
+                              pill(
+                                  state.canceling ? 'بنلغي...' : 'إلغاء الحجز',
+                                  state.canceling
+                                      ? null
+                                      : () => cubit.cancel(userId, b.id),
+                                  fg: const Color(0xFFF87171),
+                                  bg: const Color(0x14F87171)),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        const GlassCard(
+                          radius: 15,
+                          padding: EdgeInsets.all(14),
+                          child: Text(
+                            'الإلغاء مجاني لحد ٣ ساعات قبل الموعد والعربون بيرجع لمحفظتك خلال ٢٤ ساعة. بعد كده الإلغاء بيخصم العربون.',
+                            style: TextStyle(
+                                fontSize: 10.5,
+                                color: Midnight.label,
+                                height: 1.8),
+                          ),
+                        ),
+                      ] else if (b.note != null) ...[
+                        const SizedBox(height: 14),
+                        Text(b.note!,
+                            style: const TextStyle(color: Midnight.label)),
+                      ],
+                      if (state.errorMessage != null) ...[
+                        const SizedBox(height: 8),
+                        Text(state.errorMessage!,
+                            style: const TextStyle(color: Color(0xFFF87171))),
+                      ],
                     ],
-                    const SizedBox(height: 12),
-                    const Text(
-                      'الإلغاء مجاني لحد ٣ ساعات قبل الموعد والعربون بيرجع لمحفظتك خلال ٢٤ ساعة. بعد كده الإلغاء بيخصم العربون.',
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                  ] else if (b.note != null) ...[
-                    const SizedBox(height: 12),
-                    Text(b.note!),
-                  ],
-                  if (state.errorMessage != null) ...[
-                    const SizedBox(height: 8),
-                    Text(state.errorMessage!,
-                        style: const TextStyle(color: Colors.red)),
-                  ],
-                ],
-              );
-            },
-          ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+const Color _sky = Color(0xFF38BDF8);
+
+class _CountBox extends StatelessWidget {
+  const _CountBox({required this.value, required this.unit});
+
+  final String value;
+  final String unit;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 66,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+            color: Midnight.glass2,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Midnight.line)),
+        child: Column(
+          children: [
+            Text(value,
+                style: const TextStyle(
+                    color: _sky, fontSize: 21, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text(unit,
+                style: const TextStyle(color: Midnight.muted, fontSize: 9)),
+          ],
+        ),
+      );
 }
 
 class _Line extends StatelessWidget {
@@ -141,15 +240,17 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(
           children: [
             Text(label,
-                style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                style: const TextStyle(fontSize: 11.5, color: Midnight.muted)),
             const Spacer(),
             Text(value,
                 style: const TextStyle(
-                    fontSize: 12, fontWeight: FontWeight.w700)),
+                    fontSize: 11.5,
+                    color: Midnight.ink,
+                    fontWeight: FontWeight.w800)),
           ],
         ),
       );

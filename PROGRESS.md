@@ -768,3 +768,8 @@ branding, product quality bar, new screens designed by us).
   (1 Nov 2026 is a Sunday); the code keeps the correct calendar.
 - Not yet reworked to PNG: b7-b11, bo1, bo2 and the store/restaurant
   feature screens; they follow in the next polish batches.
+
+## Polish pass 2 (Midnight sky, matched to design PNGs)
+- my_bookings b7/b8, booking_reminders b9, booking_rating b10, booking_search b11, booking_branches bo1, booking_chat bo2 rebuilt on the Midnight kit (sky tint).
+- Render harness extended (app/test/shots); every screen checked side by side with its PNG.
+- Known: the star glyph in the search subtitle needs a fallback font in the test renderer only; the web build falls back automatically.

@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,80 +15,192 @@ class BookingRemindersScreen extends StatelessWidget {
   final BookingRemindersConfig config;
   final String userId;
 
+  static const _icons = {
+    'dayBefore': Icons.notifications_none,
+    'twoHours': Icons.schedule,
+    'travelAlert': Icons.place_outlined,
+  };
+
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('تذكيرات المواعيد')),
-        body: SafeArea(
-          child: BlocBuilder<BookingRemindersCubit, BookingRemindersState>(
-            builder: (context, state) {
-              final view = state.view;
-              if (state.status == BookingRemindersStatus.failure) {
-                return Center(child: Text(state.errorMessage ?? 'حصل خطأ'));
-              }
-              if (view == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final cubit = context.read<BookingRemindersCubit>();
-              final options = view.options
-                  .where((o) =>
-                      config.travelAlertEnabled || o.key != 'travelAlert')
-                  .toList();
-              return ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  for (final o in options)
-                    Card(
-                      child: SwitchListTile(
-                        value: o.enabled,
-                        onChanged: (v) => cubit.toggle(userId, o.key, v),
-                        title: Text(o.title,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 14)),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(o.channel,
-                                style: const TextStyle(fontSize: 12)),
-                            Text(o.description,
-                                style: const TextStyle(
-                                    fontSize: 11, color: Colors.grey)),
-                          ],
+    return MidnightScaffold(
+      tint: MidnightTint.sky,
+      child: SafeArea(
+        child: Column(
+          children: [
+            const MidnightAppBar(title: 'تذكيرات المواعيد'),
+            Expanded(
+              child: BlocBuilder<BookingRemindersCubit, BookingRemindersState>(
+                builder: (context, state) {
+                  final view = state.view;
+                  if (state.status == BookingRemindersStatus.failure) {
+                    return Center(
+                        child: Text(state.errorMessage ?? 'حصل خطأ',
+                            style: const TextStyle(color: Midnight.muted)));
+                  }
+                  if (view == null) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final cubit = context.read<BookingRemindersCubit>();
+                  final options = view.options
+                      .where((o) =>
+                          config.travelAlertEnabled || o.key != 'travelAlert')
+                      .toList();
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                    children: [
+                      for (final o in options)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: GlassCard(
+                            radius: 18,
+                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 38,
+                                      height: 38,
+                                      decoration: BoxDecoration(
+                                          color: const Color(0x2438BDF8),
+                                          borderRadius:
+                                              BorderRadius.circular(12)),
+                                      child: Icon(
+                                          _icons[o.key] ??
+                                              Icons.notifications_none,
+                                          size: 18,
+                                          color: _sky),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(o.title,
+                                              style: const TextStyle(
+                                                  color: Midnight.ink,
+                                                  fontWeight: FontWeight.w800,
+                                                  fontSize: 13.5)),
+                                          const SizedBox(height: 4),
+                                          Text(o.channel,
+                                              style: const TextStyle(
+                                                  fontSize: 10,
+                                                  color: Midnight.muted)),
+                                        ],
+                                      ),
+                                    ),
+                                    Directionality(
+                                      textDirection: TextDirection.ltr,
+                                      child: Transform.scale(
+                                        scale: .8,
+                                        child: Switch(
+                                          value: o.enabled,
+                                          onChanged: (v) =>
+                                              cubit.toggle(userId, o.key, v),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Text(o.description,
+                                    style: const TextStyle(
+                                        fontSize: 10.5,
+                                        color: Midnight.label,
+                                        height: 1.7)),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  if (state.upcoming.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    const Text('حجوزاتك الجاية',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 15)),
-                    const SizedBox(height: 8),
-                    for (final u in state.upcoming)
-                      Card(
-                        child: ListTile(
-                          title: Text(u.title,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w700, fontSize: 13)),
-                          subtitle: Text(u.whenLabel),
-                          trailing: Text(
-                              remindersCountLabel(view.enabledCount),
-                              style: const TextStyle(fontSize: 12)),
+                      if (state.upcoming.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 11),
+                          child: Text('حجوزاتك الجاية',
+                              style: TextStyle(
+                                  color: Midnight.ink,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14)),
                         ),
-                      ),
-                  ],
-                  if (state.errorMessage != null) ...[
-                    const SizedBox(height: 8),
-                    Text(state.errorMessage!,
-                        style: const TextStyle(color: Colors.red)),
-                  ],
-                ],
-              );
-            },
-          ),
+                        for (final u in state.upcoming)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 9),
+                            child: GlassCard(
+                              radius: 17,
+                              padding:
+                                  const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 42,
+                                    height: 42,
+                                    decoration: BoxDecoration(
+                                        color: const Color(0x2438BDF8),
+                                        borderRadius:
+                                            BorderRadius.circular(13)),
+                                    child: Icon(
+                                        u.title.contains('حلاقة')
+                                            ? Icons.content_cut
+                                            : Icons.calendar_month_outlined,
+                                        size: 20,
+                                        color: _sky),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(u.title,
+                                            style: const TextStyle(
+                                                color: Midnight.ink,
+                                                fontWeight: FontWeight.w800,
+                                                fontSize: 12.5)),
+                                        const SizedBox(height: 5),
+                                        Text(u.whenLabel,
+                                            style: const TextStyle(
+                                                fontSize: 9.5,
+                                                color: Midnight.muted)),
+                                      ],
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 9),
+                                    decoration: BoxDecoration(
+                                        color: const Color(0x2438BDF8),
+                                        borderRadius:
+                                            BorderRadius.circular(11)),
+                                    child: Text(
+                                        remindersCountLabel(view.enabledCount),
+                                        style: const TextStyle(
+                                            fontSize: 10.5,
+                                            color: _sky,
+                                            fontWeight: FontWeight.w800)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                      if (state.errorMessage != null) ...[
+                        const SizedBox(height: 8),
+                        Text(state.errorMessage!,
+                            style: const TextStyle(color: Color(0xFFF87171))),
+                      ],
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
+
+const Color _sky = Color(0xFF38BDF8);
