@@ -1,0 +1,177 @@
+import '../../domain/entities/store_cart.dart';
+import '../../domain/repositories/store_cart_repository.dart';
+
+/// Offline store cart seeded with the design s6's exact lines. Mirrors the
+/// backend's pricing: season discount from old prices, free shipping over
+/// the threshold, prices resolved from the catalog, never the client.
+final class FakeStoreCartRepository implements StoreCartRepository {
+  FakeStoreCartRepository({double freeShippingThreshold = 5000})
+      : _threshold = freeShippingThreshold;
+
+  final double _threshold;
+  final List<StoreCartEntry> _entries = [
+    const StoreCartEntry(
+        id: 'sce-1',
+        productId: 'sp-air-runner',
+        name: 'سنيكرز إير رانر',
+        sizeLabel: '٤٢',
+        colorLabel: 'بنفسجي ليلي',
+        unitPrice: 1499,
+        oldUnitPrice: 2200,
+        quantity: 1),
+    const StoreCartEntry(
+        id: 'sce-2',
+        productId: 'sp-oversize-tee',
+        name: 'تيشيرت أوفرسايز',
+        sizeLabel: 'L',
+        colorLabel: 'أسود',
+        unitPrice: 350,
+        oldUnitPrice: 500,
+        quantity: 2),
+    const StoreCartEntry(
+        id: 'sce-3',
+        productId: 'sp-luna-watch',
+        name: 'ساعة لونا كلاسيك',
+        sizeLabel: '',
+        colorLabel: 'فضي — حزام جلد',
+        unitPrice: 2899,
+        quantity: 1),
+  ];
+  var _nextId = 4;
+  var _orders = 1000;
+
+  /// Demo catalog prices so add() resolves server-side like the backend.
+  static const Map<String, ({String name, double price, double? old})>
+      _catalog = {
+    'sp-air-runner':
+        (name: 'سنيكرز إير رانر', price: 1499, old: 2200.0),
+    'sp-cloud-walk': (name: 'سنيكرز كلود ووك', price: 1899, old: null),
+    'sp-night-vapor':
+        (name: 'سنيكرز نايت فيبر', price: 2499, old: null),
+    'sp-trail-pro': (name: 'سنيكرز تريل برو', price: 2999, old: null),
+    'sp-flex-runner': (name: 'حذاء رياضي فليكس', price: 999, old: null),
+    'sp-oversize-tee':
+        (name: 'تيشيرت أوفرسايز', price: 350, old: 500.0),
+    'sp-luna-watch': (name: 'ساعة لونا كلاسيك', price: 2899, old: null),
+    'sp-pro-light-buds':
+        (name: 'سماعة برو لايت', price: 1999, old: null),
+  };
+
+  StoreCartView _view(ShippingMethod method) {
+    final subtotal = _entries.fold(0.0, (s, e) => s + e.lineTotal);
+    final discount = _entries.fold(0.0, (s, e) {
+      final old = e.oldUnitPrice;
+      return old == null || old <= e.unitPrice
+          ? s
+          : s + (old - e.unitPrice) * e.quantity;
+    });
+    final discounted = subtotal - discount;
+    final remaining =
+        _threshold <= 0 ? 0.0 : (discounted >= _threshold ? 0.0 : _threshold - discounted);
+    final shippingCost = remaining == 0 ? 0.0 : method.cost;
+    return StoreCartView(
+      entries: List.unmodifiable(_entries),
+      subtotal: subtotal,
+      seasonDiscount: discount,
+      shippingMethod: method,
+      shippingCost: shippingCost,
+      total: discounted + shippingCost,
+      freeShippingThreshold: _threshold,
+      remainingForFreeShipping: remaining,
+    );
+  }
+
+  @override
+  Future<StoreCartView> view(String userId, ShippingMethod shipping) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    return _view(shipping);
+  }
+
+  @override
+  Future<StoreCartView> add(
+    String userId, {
+    required String productId,
+    required int quantity,
+    String? sizeLabel,
+    String? colorLabel,
+    required ShippingMethod shipping,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final product = _catalog[productId];
+    if (product == null) {
+      throw const StoreCartException(
+          'product_not_found', 'المنتج ده مش موجود');
+    }
+    _entries.add(StoreCartEntry(
+      id: 'sce-${_nextId++}',
+      productId: productId,
+      name: product.name,
+      sizeLabel: sizeLabel ?? '',
+      colorLabel: colorLabel ?? '',
+      unitPrice: product.price,
+      oldUnitPrice: product.old,
+      quantity: quantity,
+    ));
+    return _view(shipping);
+  }
+
+  @override
+  Future<StoreCartView> changeQuantity(String userId, String entryId,
+      int quantity, ShippingMethod shipping) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final index = _entries.indexWhere((e) => e.id == entryId);
+    if (index < 0) {
+      throw const StoreCartException(
+          'entry_not_found', 'السطر ده مش موجود في السلة');
+    }
+    if (quantity <= 0) {
+      _entries.removeAt(index);
+    } else {
+      _entries[index] = _entries[index].copyWith(quantity: quantity);
+    }
+    return _view(shipping);
+  }
+
+  @override
+  Future<StoreCartView> remove(
+      String userId, String entryId, ShippingMethod shipping) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    _entries.removeWhere((e) => e.id == entryId);
+    return _view(shipping);
+  }
+
+  @override
+  Future<StoreCartView> clear(String userId, ShippingMethod shipping) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    _entries.clear();
+    return _view(shipping);
+  }
+
+  @override
+  Future<StoreCheckoutResult> checkout(
+    String userId, {
+    required String addressLabel,
+    required ShippingMethod shipping,
+    String? paymentLabel,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    if (addressLabel.trim().isEmpty) {
+      throw const StoreCartException(
+          'address_required', 'لازم تختار عنوان الشحن');
+    }
+    if (_entries.isEmpty) {
+      throw const StoreCartException('cart_empty', 'السلة فاضية');
+    }
+    final cart = _view(shipping);
+    final result = StoreCheckoutResult(
+      orderNumber: 'SO-${++_orders}',
+      itemCount: cart.itemCount,
+      total: cart.total,
+      shippingMethod: shipping,
+      addressLabel: addressLabel,
+      paymentLabel: paymentLabel ?? 'الدفع عند الاستلام',
+    );
+    _entries.clear();
+    return result;
+  }
+}

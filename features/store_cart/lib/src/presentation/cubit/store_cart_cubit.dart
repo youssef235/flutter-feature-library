@@ -1,0 +1,142 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/entities/store_cart.dart';
+import '../../domain/repositories/store_cart_repository.dart';
+import '../../store_cart_events.dart';
+
+part 'store_cart_state.dart';
+
+/// Coordinates the store cart and checkout (designs s6-s7). Pure UI +
+/// events (rule 12): catalog add-to-cart arrives as parameters via the
+/// host (which listens to StoreProductAddedToCart), and a placed order
+/// goes out as StoreOrderPlaced. This cubit never imports the catalog
+/// or orders features.
+final class StoreCartCubit extends Cubit<StoreCartState> {
+  StoreCartCubit({
+    required StoreCartRepository repository,
+    required EventBus eventBus,
+  })  : _repository = repository,
+        _eventBus = eventBus,
+        super(const StoreCartState());
+
+  final StoreCartRepository _repository;
+  final EventBus _eventBus;
+
+  ShippingMethod get _shipping =>
+      state.cart?.shippingMethod ?? ShippingMethod.aramex;
+
+  /// Entry point for hosts on sign-in: loads the user's cart.
+  Future<void> loadFor(String userId) async {
+    emit(state.copyWith(
+        status: StoreCartStatus.loading,
+        userId: userId,
+        lastOrder: () => null));
+    await _refresh(userId);
+  }
+
+  Future<void> _refresh(String userId) async {
+    try {
+      final cart = await _repository.view(userId, _shipping);
+      emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
+    } on StoreCartException catch (e) {
+      emit(state.copyWith(
+          status: StoreCartStatus.failure,
+          errorMessage: () => e.message));
+    }
+  }
+
+  /// The host calls this when a catalog feature emits its add-to-cart
+  /// event (rule 11 wiring lives in the host).
+  Future<void> addProduct({
+    required String productId,
+    required int quantity,
+    String? sizeLabel,
+    String? colorLabel,
+  }) async {
+    final userId = state.userId;
+    if (userId == null) return;
+    try {
+      final cart = await _repository.add(userId,
+          productId: productId,
+          quantity: quantity,
+          sizeLabel: sizeLabel,
+          colorLabel: colorLabel,
+          shipping: _shipping);
+      emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
+    } on StoreCartException catch (e) {
+      emit(state.copyWith(errorMessage: () => e.message));
+    }
+  }
+
+  Future<void> changeQuantity(String entryId, int quantity) async {
+    await _mutate((id) =>
+        _repository.changeQuantity(id, entryId, quantity, _shipping));
+  }
+
+  Future<void> remove(String entryId) async {
+    await _mutate((id) => _repository.remove(id, entryId, _shipping));
+  }
+
+  /// The s6 تفريغ action.
+  Future<void> clear() async {
+    await _mutate((id) => _repository.clear(id, _shipping));
+  }
+
+  Future<void> _mutate(
+      Future<StoreCartView> Function(String userId) call) async {
+    final userId = state.userId;
+    if (userId == null) return;
+    try {
+      final cart = await call(userId);
+      emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
+    } on StoreCartException catch (e) {
+      emit(state.copyWith(errorMessage: () => e.message));
+    }
+  }
+
+  /// The s7 shipping-option tap; re-prices through the backend.
+  Future<void> selectShipping(ShippingMethod method) async {
+    final userId = state.userId;
+    if (userId == null) return;
+    try {
+      final cart = await _repository.view(userId, method);
+      emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
+    } on StoreCartException catch (e) {
+      emit(state.copyWith(errorMessage: () => e.message));
+    }
+  }
+
+  void selectAddress(String label) =>
+      emit(state.copyWith(addressLabel: label));
+
+  void selectPayment(String label) =>
+      emit(state.copyWith(paymentLabel: label));
+
+  /// The s7 تأكيد الطلب tap: places the order and emits StoreOrderPlaced.
+  Future<void> confirmOrder() async {
+    final userId = state.userId;
+    if (userId == null || state.checkingOut) return;
+    emit(state.copyWith(checkingOut: true));
+    try {
+      final result = await _repository.checkout(userId,
+          addressLabel: state.addressLabel,
+          shipping: _shipping,
+          paymentLabel: state.paymentLabel);
+      emit(state.copyWith(
+          checkingOut: false,
+          lastOrder: () => result));
+      await _refresh(userId);
+      _eventBus.emit(StoreOrderPlaced(
+        orderNumber: result.orderNumber,
+        itemCount: result.itemCount,
+        total: result.total,
+        shippingLabel: result.shippingMethod.label,
+        addressLabel: result.addressLabel,
+      ));
+    } on StoreCartException catch (e) {
+      emit(state.copyWith(
+          checkingOut: false, errorMessage: () => e.message));
+    }
+  }
+}

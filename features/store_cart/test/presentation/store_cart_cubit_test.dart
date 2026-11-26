@@ -1,0 +1,83 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_store_cart/feature_store_cart.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late FakeStoreCartRepository repository;
+  late EventBus bus;
+  late StoreCartCubit cubit;
+
+  setUp(() {
+    repository = FakeStoreCartRepository();
+    bus = EventBus();
+    cubit = StoreCartCubit(repository: repository, eventBus: bus);
+  });
+
+  tearDown(() => cubit.close());
+
+  test('loads the design cart with its summary', () async {
+    await cubit.loadFor('u1');
+    final cart = cubit.state.cart!;
+    expect(cart.entries, hasLength(3));
+    expect(cart.itemCount, 4);
+    expect(cart.subtotal, 5098);
+    expect(cart.seasonDiscount, 1001);
+    expect(cart.shippingCost, 45);
+    expect(cart.total, 4142);
+    expect(cart.remainingForFreeShipping, 903);
+  });
+
+  test('the stepper re-prices and zero removes the line', () async {
+    await cubit.loadFor('u1');
+    await cubit.changeQuantity('sce-2', 3);
+    expect(cubit.state.cart!.itemCount, 5);
+    await cubit.changeQuantity('sce-2', 0);
+    expect(cubit.state.cart!.entries, hasLength(2));
+  });
+
+  test('selectShipping switches the courier and total', () async {
+    await cubit.loadFor('u1');
+    await cubit.selectShipping(ShippingMethod.bosta);
+    expect(cubit.state.cart!.shippingCost, 65);
+    await cubit.selectShipping(ShippingMethod.pickup);
+    expect(cubit.state.cart!.shippingCost, 0);
+    expect(cubit.state.cart!.total, 4097);
+  });
+
+  test('clear empties the cart', () async {
+    await cubit.loadFor('u1');
+    await cubit.clear();
+    expect(cubit.state.cart!.entries, isEmpty);
+  });
+
+  test('addProduct resolves the price server-side', () async {
+    await cubit.loadFor('u1');
+    await cubit.clear();
+    await cubit.addProduct(
+        productId: 'sp-air-runner', quantity: 2, sizeLabel: '٤٢');
+    final cart = cubit.state.cart!;
+    expect(cart.entries.single.unitPrice, 1499);
+    expect(cart.subtotal, 2998);
+  });
+
+  test('confirmOrder places the order, emits the bus event and clears',
+      () async {
+    await cubit.loadFor('u1');
+    final placed = expectLater(
+        bus.on<StoreOrderPlaced>(), emits(isA<StoreOrderPlaced>()));
+    await cubit.selectShipping(ShippingMethod.pickup);
+    await cubit.confirmOrder();
+    await placed;
+    expect(cubit.state.lastOrder!.orderNumber, startsWith('SO-'));
+    expect(cubit.state.lastOrder!.total, 4097);
+    expect(cubit.state.cart!.entries, isEmpty);
+  });
+
+  test('confirmOrder on an empty cart surfaces a friendly error', () async {
+    await cubit.loadFor('u1');
+    await cubit.clear();
+    await cubit.confirmOrder();
+    expect(cubit.state.lastOrder, isNull);
+    expect(cubit.state.errorMessage, 'السلة فاضية');
+  });
+}

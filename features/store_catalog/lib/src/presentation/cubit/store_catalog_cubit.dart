@@ -74,6 +74,47 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     }
   }
 
+  /// Opens the search screen (design s5): loads the trend chips.
+  Future<void> openSearch() async {
+    if (state.searchTrends.isNotEmpty) return;
+    try {
+      final trends = await _repository.searchTrends();
+      emit(state.copyWith(searchTrends: trends));
+    } on StoreCatalogException catch (e) {
+      emit(state.copyWith(
+          searchStatus: StoreCatalogStatus.failure,
+          errorMessage: () => e.message));
+    }
+  }
+
+  /// Runs a search (design s5); a blank query clears the results.
+  Future<void> search(String query,
+      {StoreSort sort = StoreSort.bestSelling}) async {
+    final needle = query.trim();
+    if (needle.isEmpty) {
+      emit(state.copyWith(
+          searchStatus: StoreCatalogStatus.ready,
+          searchQuery: '',
+          searchResults: const [],
+          searchSort: sort));
+      return;
+    }
+    emit(state.copyWith(
+        searchStatus: StoreCatalogStatus.loading,
+        searchQuery: needle,
+        searchSort: sort));
+    try {
+      final results = await _repository.search(needle, sort);
+      emit(state.copyWith(
+          searchStatus: StoreCatalogStatus.ready,
+          searchResults: results));
+    } on StoreCatalogException catch (e) {
+      emit(state.copyWith(
+          searchStatus: StoreCatalogStatus.failure,
+          errorMessage: () => e.message));
+    }
+  }
+
   /// The أضف للسلة tap: the cart module (later) picks the event up.
   void addToCart({
     required String sizeLabel,

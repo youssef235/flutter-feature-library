@@ -519,3 +519,37 @@ store ستايل هب).
   never overflow.
 
 **Backend:** new `store` module — see app-builder-backend PROGRESS.md.
+
+## Batch 17 — store search + store cart & checkout (designs s5-s7) — 2026-11-26
+
+**store_catalog gains s5 search:** `search(query, sort)` +
+`searchTrends()` on the repository (fake mirrors the backend's name/brand
+match and sorts), `StoreCatalogCubit.openSearch/search`, and the
+`StoreSearchScreen` (field, sort chips, ترند دلوقتي chips, نتائج مقترحة
+rows). 17 feature tests.
+
+**New feature: `features/store_cart`** (designs s6 cart / s7 checkout).
+- Entities: `StoreCartEntry` (size — color line), `ShippingMethod`
+  (aramex ٤٥ / Bosta ٦٥ / pickup مجانًا, with the backend's wire values),
+  `StoreCartView` summary bundle, `StoreCheckoutResult`.
+- `FakeStoreCartRepository` seeds the design's 3 lines (٥٬٠٩٨ subtotal,
+  ١٬٠٠١ season discount from old prices, ٩٠٣ left for free shipping) and
+  resolves add() prices from a demo catalog, never the client;
+  `SpringBootStoreCartRepository` on `/api/v1/store-cart/{userId}` (PUT
+  for the stepper, ApiClient has no PATCH).
+- `StoreCartCubit`: loadFor, addProduct (the host's entry point for
+  StoreProductAddedToCart), stepper/zero-removes, clear (تفريغ),
+  selectShipping re-pricing, confirmOrder → `StoreOrderPlaced` on the bus
+  (rule 11 — never imports catalog or orders).
+- Screens (Arabic-first RTL, rule 12): s6 with the free-shipping progress
+  bar and summary, s7 with address/shipping/payment cards, items recap
+  and تأكيد الطلب → confirmation. A real bug the tests caught: the
+  empty-cart branch shadowed the confirmation view after checkout.
+- Config (rule 9): `free_shipping_threshold` in `StoreCartConfig` +
+  module.yaml (`provides: store_cart`).
+- Host wiring in main.dart maps `StoreProductAddedToCart` onto the cart's
+  addProduct; the composition test proves catalog → cart → order-placed
+  end to end. 14 feature tests; 166 app tests; analyzer clean everywhere.
+
+**Backend:** store search endpoints + new `storecart` module — see
+app-builder-backend PROGRESS.md.

@@ -1,0 +1,67 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_store_cart/feature_store_cart.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  late EventBus eventBus;
+  late StoreCartCubit cubit;
+
+  setUp(() {
+    eventBus = EventBus();
+    cubit = StoreCartCubit(
+        repository: FakeStoreCartRepository(), eventBus: eventBus);
+  });
+
+  tearDown(() => eventBus.dispose());
+
+  testWidgets('the cart screen renders lines, progress and the total',
+      (tester) async {
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await tester.pumpWidget(MaterialApp(
+      home: BlocProvider.value(value: cubit, child: const StoreCartScreen()),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('سلة التسوق'), findsOneWidget);
+    expect(find.text('سنيكرز إير رانر'), findsOneWidget);
+    expect(find.textContaining('لشحن مجاني'), findsOneWidget);
+    expect(find.textContaining('٥٬٠٩٨'), findsOneWidget);
+    expect(find.textContaining('خصم تخفيضات الموسم'), findsOneWidget);
+    expect(find.textContaining('إتمام الشراء'), findsOneWidget);
+  });
+
+  testWidgets('the checkout screen confirms and shows the order number',
+      (tester) async {
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await tester.pumpWidget(MaterialApp(
+      home: BlocProvider.value(
+          value: cubit, child: const StoreCheckoutScreen()),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('عنوان الشحن'), findsOneWidget);
+    expect(find.text('شركة الشحن'), findsOneWidget);
+    expect(find.text('أرامكس'), findsOneWidget);
+    expect(find.text('Bosta'), findsOneWidget);
+    expect(find.text('استلام من الفرع'), findsOneWidget);
+    expect(find.text('طريقة الدفع'), findsOneWidget);
+
+    await tester.runAsync(() => cubit.confirmOrder());
+    // Flush the cubit's real-async stream deliveries into the tree.
+    // BlocBuilder rebuilds only on delivered stream events; the
+    // runAsync emissions land off the fake clock, so re-mount to read
+    // the settled state directly.
+    await tester.pumpWidget(MaterialApp(
+      home: BlocProvider.value(
+          value: cubit, child: const StoreCheckoutScreen()),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('تم تأكيد طلبك'), findsOneWidget);
+    expect(find.textContaining('SO-'), findsOneWidget);
+  });
+}

@@ -6,6 +6,7 @@ import 'package:feature_addresses/feature_addresses.dart';
 import 'package:feature_coupons/feature_coupons.dart';
 import 'package:feature_loyalty/feature_loyalty.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
+import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:feature_support/feature_support.dart';
 import 'package:feature_favorites/feature_favorites.dart';
 import 'package:feature_notifications/feature_notifications.dart';
@@ -114,6 +115,11 @@ Future<void> main() async {
           ? null
           : SpringBootStoreCatalogRepository(apiClient: apiClient),
     )..init(context),
+    StoreCartFeature(
+      repository: apiClient == null
+          ? null
+          : SpringBootStoreCartRepository(apiClient: apiClient),
+    )..init(context),
   ];
 
   runApp(DemoApp(
@@ -195,6 +201,9 @@ class _DemoAppState extends State<DemoApp> {
   StoreCatalogFeature? get _storeCatalogFeature =>
       widget.features.whereType<StoreCatalogFeature>().firstOrNull;
 
+  StoreCartFeature? get _storeCartFeature =>
+      widget.features.whereType<StoreCartFeature>().firstOrNull;
+
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
 
@@ -227,8 +236,20 @@ class _DemoAppState extends State<DemoApp> {
       _loyaltyFeature?.loadFor(event.session.userId);
       _supportFeature?.loadFor(event.session.userId);
       _storeCatalogFeature?.load();
+      _storeCartFeature?.loadFor(event.session.userId);
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil('/home', (_) => false);
+    });
+    // Host-level forwarding (rule 11): the store catalog never imports
+    // the store cart, so the host maps StoreProductAddedToCart onto the
+    // cart's incoming contract.
+    widget.eventBus.on<StoreProductAddedToCart>().listen((event) {
+      _storeCartFeature?.cubit.addProduct(
+        productId: event.productId,
+        quantity: event.quantity,
+        sizeLabel: event.sizeLabel,
+        colorLabel: event.colorLabel,
+      );
     });
     // Host-level forwarding: the cart never imports the catalog, so the
     // host maps DishAddedToCart onto the cart's incoming contract.

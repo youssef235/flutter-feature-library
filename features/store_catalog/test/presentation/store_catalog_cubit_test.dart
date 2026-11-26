@@ -62,4 +62,26 @@ void main() {
     cubit.addToCart(sizeLabel: '٤٢', colorLabel: 'بنفسجي ليلي', quantity: 2);
     await added;
   });
+
+  test('search finds the four sneakers and honors the sort', () async {
+    await cubit.search('سنيكرز');
+    expect(cubit.state.searchResults, hasLength(4));
+    expect(cubit.state.searchResults.first.soldCount,
+        greaterThanOrEqualTo(cubit.state.searchResults.last.soldCount));
+    await cubit.search('سنيكرز', sort: StoreSort.priceDesc);
+    expect(cubit.state.searchResults.first.price, 2999);
+  });
+
+  test('a blank search clears the results', () async {
+    await cubit.search('سنيكرز');
+    await cubit.search('  ');
+    expect(cubit.state.searchResults, isEmpty);
+    expect(cubit.state.searchQuery, '');
+  });
+
+  test('openSearch loads the trend chips once', () async {
+    await cubit.openSearch();
+    expect(cubit.state.searchTrends, hasLength(5));
+    expect(cubit.state.searchTrends.first, 'سنيكرز إير');
+  });
 }

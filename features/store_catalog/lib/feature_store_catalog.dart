@@ -1,4 +1,4 @@
-/// Store catalog feature module (designs store/s1-s4): the store home with
+/// Store catalog feature module (designs store/s1-s5): the store home with
 /// offer banner, category chips and flash sale, the categories directory,
 /// a sorted product listing, and the product detail with size/color
 /// selection. Compose by mounting `StoreCatalogFeature`; other features
@@ -19,3 +19,4 @@ export 'src/presentation/screens/store_home_screen.dart';
 export 'src/presentation/screens/store_categories_screen.dart';
 export 'src/presentation/screens/store_listing_screen.dart';
 export 'src/presentation/screens/store_product_screen.dart';
+export 'src/presentation/screens/store_search_screen.dart';

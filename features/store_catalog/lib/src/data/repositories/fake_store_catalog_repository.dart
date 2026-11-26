@@ -202,6 +202,37 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
   }
 
   @override
+  Future<List<StoreProduct>> search(String query, StoreSort sort) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final needle = query.trim();
+    if (needle.isEmpty) return const [];
+    final list = demoProducts
+        .where((p) => p.name.contains(needle) || p.brand.contains(needle))
+        .toList();
+    switch (sort) {
+      case StoreSort.bestSelling:
+        list.sort((a, b) => b.soldCount.compareTo(a.soldCount));
+      case StoreSort.priceDesc:
+        list.sort((a, b) => b.price.compareTo(a.price));
+      case StoreSort.newest:
+        list.sort((a, b) {
+          final byNew = (b.isNew ? 1 : 0).compareTo(a.isNew ? 1 : 0);
+          return byNew != 0 ? byNew : b.soldCount.compareTo(a.soldCount);
+        });
+    }
+    return List.unmodifiable(list);
+  }
+
+  @override
+  Future<List<String>> searchTrends() async => const [
+        'سنيكرز إير',
+        'جاكيت جلد',
+        'ساعات رجالي',
+        'شنط كروس',
+        'سماعات بلوتوث',
+      ];
+
+  @override
   Future<StoreProduct> product(String productId) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     return demoProducts.firstWhere((p) => p.id == productId,

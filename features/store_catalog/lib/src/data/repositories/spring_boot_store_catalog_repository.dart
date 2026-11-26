@@ -41,6 +41,30 @@ final class SpringBootStoreCatalogRepository
   }
 
   @override
+  Future<List<StoreProduct>> search(String query, StoreSort sort) async {
+    try {
+      final json = await _apiClient.getJson(
+          'store/search?q=${Uri.encodeQueryComponent(query)}'
+          '&sort=${sort.wire}');
+      return StoreProductListDto.fromJson(json).products;
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
+  Future<List<String>> searchTrends() async {
+    try {
+      final json = await _apiClient.getJson('store/search/trends');
+      return (json['trends'] as List<dynamic>? ?? const [])
+          .map((e) => e as String)
+          .toList(growable: false);
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
   Future<StoreProduct> product(String productId) async {
     try {
       final json = await _apiClient.getJson('store/products/$productId');

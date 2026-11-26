@@ -14,6 +14,11 @@ final class StoreCatalogState {
     this.listingSort = StoreSort.bestSelling,
     this.detailStatus = StoreCatalogStatus.loading,
     this.selectedProduct,
+    this.searchStatus = StoreCatalogStatus.ready,
+    this.searchQuery = '',
+    this.searchResults = const [],
+    this.searchTrends = const [],
+    this.searchSort = StoreSort.bestSelling,
     this.errorMessage,
   });
 
@@ -28,6 +33,12 @@ final class StoreCatalogState {
   final StoreCatalogStatus detailStatus;
   final StoreProduct? selectedProduct;
 
+  final StoreCatalogStatus searchStatus;
+  final String searchQuery;
+  final List<StoreProduct> searchResults;
+  final List<String> searchTrends;
+  final StoreSort searchSort;
+
   final String? errorMessage;
 
   StoreCatalogState copyWith({
@@ -39,6 +50,11 @@ final class StoreCatalogState {
     StoreSort? listingSort,
     StoreCatalogStatus? detailStatus,
     StoreProduct? selectedProduct,
+    StoreCatalogStatus? searchStatus,
+    String? searchQuery,
+    List<StoreProduct>? searchResults,
+    List<String>? searchTrends,
+    StoreSort? searchSort,
     String? Function()? errorMessage,
   }) =>
       StoreCatalogState(
@@ -50,6 +66,11 @@ final class StoreCatalogState {
         listingSort: listingSort ?? this.listingSort,
         detailStatus: detailStatus ?? this.detailStatus,
         selectedProduct: selectedProduct ?? this.selectedProduct,
+        searchStatus: searchStatus ?? this.searchStatus,
+        searchQuery: searchQuery ?? this.searchQuery,
+        searchResults: searchResults ?? this.searchResults,
+        searchTrends: searchTrends ?? this.searchTrends,
+        searchSort: searchSort ?? this.searchSort,
         errorMessage:
             errorMessage != null ? errorMessage() : this.errorMessage,
       );

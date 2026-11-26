@@ -25,6 +25,7 @@ import 'package:feature_addresses/feature_addresses.dart';
 import 'package:feature_coupons/feature_coupons.dart';
 import 'package:feature_loyalty/feature_loyalty.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
+import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:feature_support/feature_support.dart';
 import 'package:feature_rating/feature_rating.dart';
 import 'package:feature_profile/feature_profile.dart';
@@ -111,6 +112,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: StoreCatalogFeature.new,
     manifestPath: '../features/store_catalog/module.yaml',
     packageRoot: '../features/store_catalog',
+  ),
+  MountedFeature(
+    create: StoreCartFeature.new,
+    manifestPath: '../features/store_cart/module.yaml',
+    packageRoot: '../features/store_cart',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -446,6 +452,52 @@ void main() {
       storeCatalog.cubit.addToCart(
           sizeLabel: '٤٢', colorLabel: 'بنفسجي ليلي', quantity: 1);
       await added;
+    });
+
+    test('store cart composes: the host forwards add-to-cart and '
+        'checkout emits StoreOrderPlaced', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final context = _freshContext(eventBus);
+      final storeCatalog = StoreCatalogFeature()..init(context);
+      final storeCart = StoreCartFeature()..init(context);
+
+      // The exact wiring main.dart installs (rule 11): the catalog emits,
+      // the host forwards to the cart's incoming contract.
+      final sub = eventBus.on<StoreProductAddedToCart>().listen((event) {
+        storeCart.cubit.addProduct(
+          productId: event.productId,
+          quantity: event.quantity,
+          sizeLabel: event.sizeLabel,
+          colorLabel: event.colorLabel,
+        );
+      });
+      addTearDown(sub.cancel);
+
+      await storeCart.cubit.loadFor('u1');
+      await storeCart.cubit.clear();
+      await storeCatalog.cubit.load();
+      await storeCatalog.cubit.openProduct('sp-air-runner');
+      storeCatalog.cubit.addToCart(
+          sizeLabel: '٤٢', colorLabel: 'بنفسجي ليلي', quantity: 2);
+      // Let the forwarded call settle, then the cart holds the catalog's
+      // product with the server-resolved price.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      final cart = storeCart.cubit.state.cart!;
+      expect(cart.entries.single.productId, 'sp-air-runner');
+      expect(cart.entries.single.unitPrice, 1499);
+      expect(cart.subtotal, 2998);
+
+      final placed = expectLater(
+        eventBus.on<StoreOrderPlaced>(),
+        emits(isA<StoreOrderPlaced>()),
+      );
+      await storeCart.cubit.selectShipping(ShippingMethod.pickup);
+      await storeCart.cubit.confirmOrder();
+      await placed;
+      expect(storeCart.cubit.state.lastOrder!.orderNumber,
+          startsWith('SO-'));
+      expect(storeCart.cubit.state.cart!.entries, isEmpty);
     });
   });
 

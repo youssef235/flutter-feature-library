@@ -20,6 +20,12 @@ abstract interface class StoreCatalogRepository {
   Future<List<StoreProduct>> products(String categoryId, StoreSort sort);
 
   Future<StoreProduct> product(String productId);
+
+  /// Free-text search over name and brand (design s5), sorted.
+  Future<List<StoreProduct>> search(String query, StoreSort sort);
+
+  /// The s5 "ترند دلوقتي" chips.
+  Future<List<String>> searchTrends();
 }
 
 /// Domain failure for the store catalog; [message] is user-presentable.

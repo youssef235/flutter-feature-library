@@ -84,4 +84,27 @@ void main() {
     await added;
     expect(find.text('اتضاف للسلة'), findsOneWidget);
   });
+
+  testWidgets('the search screen shows trends, then matching results',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: BlocProvider.value(
+          value: cubit, child: const StoreSearchScreen()),
+    ));
+    await tester.runAsync(() => cubit.openSearch());
+    await tester.pump();
+    expect(find.text('البحث'), findsOneWidget);
+    expect(find.text('ترند دلوقتي'), findsOneWidget);
+    expect(find.text('سنيكرز إير'), findsOneWidget);
+
+    await tester.runAsync(() => cubit.search('سنيكرز'));
+    await tester.pumpWidget(MaterialApp(
+      home: BlocProvider.value(
+          value: cubit, child: const StoreSearchScreen()),
+    ));
+    await tester.pump();
+    expect(find.text('نتائج مقترحة'), findsOneWidget);
+    expect(find.text('سنيكرز إير رانر'), findsOneWidget);
+    expect(find.text('سنيكرز تريل برو'), findsOneWidget);
+  });
 }

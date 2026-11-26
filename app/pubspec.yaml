@@ -54,6 +54,8 @@ dependencies:
     path: ../features/support
   feature_store_catalog:
     path: ../features/store_catalog
+  feature_store_cart:
+    path: ../features/store_cart
   feature_catalog:
     path: ../features/catalog
   feature_notifications:
