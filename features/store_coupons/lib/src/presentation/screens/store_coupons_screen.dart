@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,63 +21,69 @@ class StoreCouponsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(centerTitle: true, title: const Text('الكوبونات')),
-        body: BlocBuilder<StoreCouponsCubit, StoreCouponsState>(
-          builder: (context, state) {
-            if (state.status == StoreCouponsStatus.loading ||
-                state.status == StoreCouponsStatus.idle) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (state.status == StoreCouponsStatus.failure) {
-              return Center(child: Text(state.errorMessage ?? 'حصل خطأ'));
-            }
-            final cubit = context.read<StoreCouponsCubit>();
-            return ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                const Text('متاحة ليك',
-                    style: TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                if (state.available.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Center(child: Text('مفيش كوبونات متاحة دلوقتي')),
-                  )
-                else
-                  for (final coupon in state.available)
-                    _CouponCard(
-                      coupon: coupon,
-                      using: state.usingCode == coupon.code,
-                      onUse: () => cubit.use(userId, coupon.code),
-                    ),
-                if (state.errorMessage != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(state.errorMessage!,
-                        style: const TextStyle(
-                            fontSize: 11, color: Colors.red)),
+    return BlocBuilder<StoreCouponsCubit, StoreCouponsState>(
+      builder: (context, state) {
+        Widget body;
+        if (state.status == StoreCouponsStatus.loading ||
+            state.status == StoreCouponsStatus.idle) {
+          body = const Center(child: CircularProgressIndicator());
+        } else if (state.status == StoreCouponsStatus.failure) {
+          body = Center(
+              child: Text(state.errorMessage ?? 'حصل خطأ',
+                  style: const TextStyle(color: Midnight.muted)));
+        } else {
+          final cubit = context.read<StoreCouponsCubit>();
+          const heading = TextStyle(
+              fontSize: 13, fontWeight: FontWeight.w800, color: Midnight.ink);
+          body = ListView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            children: [
+              const Text('متاحة ليك', style: heading),
+              const SizedBox(height: 10),
+              if (state.available.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(
+                      child: Text('مفيش كوبونات متاحة دلوقتي',
+                          style: TextStyle(color: Midnight.muted))),
+                )
+              else
+                for (final coupon in state.available)
+                  _CouponCard(
+                    coupon: coupon,
+                    using: state.usingCode == coupon.code,
+                    onUse: () => cubit.use(userId, coupon.code),
                   ),
-                if (historyEnabled && state.history.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  const Text('اتستخدمتها قبل كده',
-                      style: TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  for (final coupon in state.history)
-                    _CouponCard(coupon: coupon),
-                ],
+              if (state.errorMessage != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(state.errorMessage!,
+                      style: const TextStyle(
+                          fontSize: 11, color: Color(0xFFF87171))),
+                ),
+              if (historyEnabled && state.history.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                const Text('اتستخدمتها قبل كده', style: heading),
+                const SizedBox(height: 10),
+                for (final coupon in state.history)
+                  _CouponCard(coupon: coupon),
               ],
-            );
-          },
-        ),
-      ),
+            ],
+          );
+        }
+        return MidnightScaffold(
+          tint: MidnightTint.violet,
+          child: Column(children: [
+            const MidnightAppBar(title: 'الكوبونات'),
+            Expanded(child: body),
+          ]),
+        );
+      },
     );
   }
 }
+
+const Color _violet = Color(0xFFA78BFA);
 
 class _CouponCard extends StatelessWidget {
   const _CouponCard({required this.coupon, this.using = false, this.onUse});
@@ -85,64 +92,137 @@ class _CouponCard extends StatelessWidget {
   final bool using;
   final VoidCallback? onUse;
 
+  /// "٣٠٪ خصم" -> ("٣٠٪", "خصم"); "شحن مجاني" -> ("شحن", "مجاني").
+  (String, String) get _value {
+    final parts = coupon.title.split(' ');
+    if (parts.length < 2) return (coupon.title, '');
+    if (parts.first == 'شحن') return ('شحن', parts.sublist(1).join(' '));
+    return (parts.sublist(0, parts.length - 1).join(' '), parts.last);
+  }
+
   @override
   Widget build(BuildContext context) {
     final active = coupon.state == StoreCouponState.active;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(coupon.title,
-                      style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: active ? null : Colors.grey)),
-                  const SizedBox(height: 2),
-                  Text(coupon.terms,
-                      style: const TextStyle(
-                          fontSize: 10, color: Colors.grey)),
-                  const SizedBox(height: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.deepPurple),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(coupon.code,
+    final (big, small) = _value;
+    final headline =
+        coupon.headline.isNotEmpty ? coupon.headline : coupon.validityLabel;
+    return Opacity(
+      opacity: active ? 1 : .5,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(
+          color: Midnight.glass,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Midnight.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: IntrinsicHeight(
+          child: Row(
+            children: [
+              Container(
+                width: 92,
+                decoration: const BoxDecoration(
+                  color: Color(0x14A78BFA),
+                  border: BorderDirectional(
+                      end: BorderSide(color: Midnight.line)),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(big,
                         style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.deepPurple,
-                            letterSpacing: 1)),
-                  ),
-                ],
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: _violet)),
+                    if (small.isNotEmpty)
+                      Text(small,
+                          style: const TextStyle(
+                              fontSize: 10, color: Midnight.muted)),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            if (active)
-              using
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : FilledButton(
-                      onPressed: onUse,
-                      child: const Text('استخدام',
-                          style: TextStyle(fontSize: 12)),
-                    )
-            else
-              Text(coupon.state.arabicLabel,
-                  style: const TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey,
-                      fontWeight: FontWeight.w700)),
-          ],
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(headline,
+                          style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: Midnight.ink)),
+                      const SizedBox(height: 5),
+                      Text(coupon.terms,
+                          style: const TextStyle(
+                              fontSize: 10, color: Midnight.muted)),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 8),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                  color: const Color(0x66A78BFA)),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(coupon.code,
+                                style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: _violet,
+                                    letterSpacing: .3)),
+                          ))),
+                          const SizedBox(width: 8),
+                          if (active)
+                            using
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2))
+                                : GestureDetector(
+                                    onTap: onUse,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 16, vertical: 9),
+                                      decoration: BoxDecoration(
+                                        gradient:
+                                            MidnightTint.violet.gradient,
+                                        borderRadius:
+                                            BorderRadius.circular(10),
+                                      ),
+                                      child: Text('استخدام',
+                                          style: TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w800,
+                                              color:
+                                                  MidnightTint.violet.ink)),
+                                    ),
+                                  )
+                          else
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 9),
+                              decoration: BoxDecoration(
+                                color: Midnight.glass2,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(coupon.state.arabicLabel,
+                                  style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Midnight.muted)),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

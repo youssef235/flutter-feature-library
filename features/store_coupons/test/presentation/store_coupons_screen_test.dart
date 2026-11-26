@@ -24,25 +24,28 @@ void main() {
       ));
 
   testWidgets('the wallet renders both design sections', (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
     await pumpIt(tester);
     await tester.pump();
 
     expect(find.text('الكوبونات'), findsOneWidget);
     expect(find.text('متاحة ليك'), findsOneWidget);
-    expect(find.text('٣٠٪ خصم'), findsOneWidget);
+    expect(find.text('٣٠٪'), findsOneWidget);
     expect(find.text('SEASON30'), findsOneWidget);
-    expect(find.text('شحن مجاني'), findsOneWidget);
+    expect(find.text('مجاني'), findsOneWidget);
     expect(find.text('استخدام'), findsNWidgets(3));
-    // History sits below the fold: scroll to build it.
-    await tester.drag(find.byType(ListView), const Offset(0, -700));
-    await tester.pumpAndSettle();
     expect(find.text('اتستخدمتها قبل كده'), findsOneWidget);
     expect(find.text('منتهي'), findsOneWidget);
     expect(find.text('مستخدم'), findsOneWidget);
   });
 
   testWidgets('using a coupon removes its button', (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
     await pumpIt(tester);
     await tester.pump();

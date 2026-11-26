@@ -779,3 +779,4 @@ branding, product quality bar, new screens designed by us).
 - store_cart s6 cart + s7 checkout rebuilt (violet); checkout recap rows now show line totals as in the design. Sample season discount (1001 vs design 851) comes from fake catalog old prices, not UI.
 - store_payment s9 rebuilt (violet), method order matches design, Arabic digits. Pending store: s8 addresses (shared addresses feature, needs tint config), s10 confirm, s11-s13, so1-so3.
 - store_orders s11 orders, s12 tracking rebuilt on violet Midnight; new StoreOrderConfirmedScreen (s10, host-wired). Pending: s8, s13, so1-so3.
+- store_catalog s13 reviews, store_favorites so1, store_coupons so2 (+headline field), store_support so3 rebuilt on violet Midnight. Known: backend newest-review order is id-desc (sr-3 first) vs design order.

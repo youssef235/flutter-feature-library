@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,72 +17,108 @@ class StoreReviewsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(centerTitle: true, title: const Text('التقييمات')),
-        body: BlocBuilder<StoreReviewsCubit, StoreReviewsState>(
-          builder: (context, state) {
-            if (state.status == StoreReviewsStatus.loading ||
-                state.status == StoreReviewsStatus.idle) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (state.status == StoreReviewsStatus.failure) {
-              return Center(child: Text(state.errorMessage ?? 'حصل خطأ'));
-            }
-            final cubit = context.read<StoreReviewsCubit>();
-            return ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (state.summary != null)
-                  _Overview(summary: state.summary!),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 40,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      for (final filter in StoreReviewFilter.values)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: ChoiceChip(
-                            label: Text(filter.arabicLabel),
-                            selected: state.filter == filter,
-                            onSelected: (_) =>
-                                cubit.selectFilter(filter),
-                          ),
-                        ),
-                      for (final size in productSizes)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: FilterChip(
-                            label: Text('مقاس $size'),
-                            selected: state.sizeLabel == size,
-                            onSelected: (_) => cubit.toggleSize(size),
-                          ),
-                        ),
-                    ],
-                  ),
+    return BlocBuilder<StoreReviewsCubit, StoreReviewsState>(
+      builder: (context, state) {
+        final cubit = context.read<StoreReviewsCubit>();
+        Widget body;
+        if (state.status == StoreReviewsStatus.loading ||
+            state.status == StoreReviewsStatus.idle) {
+          body = const Center(child: CircularProgressIndicator());
+        } else if (state.status == StoreReviewsStatus.failure) {
+          body = Center(
+              child: Text(state.errorMessage ?? 'حصل خطأ',
+                  style: const TextStyle(color: Midnight.muted)));
+        } else {
+          body = ListView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            children: [
+              if (state.summary != null) _Overview(summary: state.summary!),
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 38,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    for (final filter in StoreReviewFilter.values)
+                      _Chip(
+                        label: filter.arabicLabel,
+                        selected: state.filter == filter,
+                        onTap: () => cubit.selectFilter(filter),
+                      ),
+                    for (final size in productSizes)
+                      _Chip(
+                        label: 'مقاس $size',
+                        selected: state.sizeLabel == size,
+                        onTap: () => cubit.toggleSize(size),
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 10),
-                if (state.reviews.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(
-                        child: Text('مفيش تقييمات مطابقة')),
-                  )
-                else
-                  for (final review in state.reviews)
-                    _ReviewCard(review: review),
-                const SizedBox(height: 10),
-                FilledButton.icon(
-                  onPressed: cubit.writeReview,
-                  icon: const Icon(Icons.rate_review_outlined),
-                  label: const Text('اكتب تقييمك'),
-                ),
-              ],
-            );
-          },
+              ),
+              const SizedBox(height: 12),
+              if (state.reviews.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(
+                      child: Text('مفيش تقييمات مطابقة',
+                          style: TextStyle(color: Midnight.muted))),
+                )
+              else
+                for (var i = 0; i < state.reviews.length; i++)
+                  _ReviewCard(review: state.reviews[i], index: i),
+            ],
+          );
+        }
+        return MidnightScaffold(
+          tint: MidnightTint.violet,
+          bottom: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+            child: GradientButton(
+              tint: MidnightTint.violet,
+              label: 'اكتب تقييمك',
+              onPressed: cubit.writeReview,
+            ),
+          ),
+          child: Column(children: [
+            const MidnightAppBar(title: 'التقييمات'),
+            Expanded(child: body),
+          ]),
+        );
+      },
+    );
+  }
+}
+
+const Color _violet = Color(0xFFA78BFA);
+const Color _gold = Color(0xFFFBBF24);
+
+class _Chip extends StatelessWidget {
+  const _Chip(
+      {required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0x2EA78BFA) : Midnight.glass2,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+                color: selected ? const Color(0x80A78BFA) : Midnight.line),
+          ),
+          child: Text(label,
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? Midnight.ink : Midnight.muted)),
         ),
       ),
     );
@@ -96,39 +133,40 @@ class _Overview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final averageText =
-        arabicDigits(summary.average.toStringAsFixed(1))
-            .replaceAll('.', '٫');
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            Column(
+        arabicDigits(summary.average.toStringAsFixed(1)).replaceAll('.', '٫');
+    return GlassCard(
+      radius: 20,
+      padding: const EdgeInsets.all(18),
+      child: Row(
+        children: [
+          Column(
+            children: [
+              Text(averageText,
+                  style: const TextStyle(
+                      fontSize: 34,
+                      fontWeight: FontWeight.w900,
+                      color: Midnight.ink)),
+              const SizedBox(height: 4),
+              _Stars(stars: summary.average.round(), size: 13),
+              const SizedBox(height: 4),
+              Text('${formatCount(summary.count)} تقييم',
+                  style: const TextStyle(
+                      fontSize: 9.5, color: Midnight.muted)),
+            ],
+          ),
+          const SizedBox(width: 22),
+          Expanded(
+            child: Column(
               children: [
-                Text(averageText,
-                    style: const TextStyle(
-                        fontSize: 26, fontWeight: FontWeight.w900)),
-                _Stars(stars: summary.average.round(), size: 16),
-                Text('${formatCount(summary.count)} تقييم',
-                    style:
-                        const TextStyle(fontSize: 10, color: Colors.grey)),
+                for (var star = 5; star >= 1; star--)
+                  _DistributionRow(
+                    star: star,
+                    fraction: summary.distribution[star] ?? 0.0,
+                  ),
               ],
             ),
-            const SizedBox(width: 18),
-            Expanded(
-              child: Column(
-                children: [
-                  for (var star = 5; star >= 1; star--)
-                    _DistributionRow(
-                      star: star,
-                      fraction:
-                          summary.distribution[star] ?? 0.0,
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -142,77 +180,113 @@ class _DistributionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Text(arabicDigits('$star'),
-            style: const TextStyle(fontSize: 10, color: Colors.grey)),
-        const SizedBox(width: 6),
-        Expanded(
-          child: LinearProgressIndicator(
-            value: fraction.clamp(0.0, 1.0),
-            minHeight: 5,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 10,
+            child: Text(arabicDigits('$star'),
+                style:
+                    const TextStyle(fontSize: 9.5, color: Midnight.muted)),
           ),
-        ),
-      ],
+          const SizedBox(width: 8),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: fraction.clamp(0.0, 1.0),
+                minHeight: 5,
+                backgroundColor: Midnight.glass2,
+                valueColor: const AlwaysStoppedAnimation(_violet),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _ReviewCard extends StatelessWidget {
-  const _ReviewCard({required this.review});
+  const _ReviewCard({required this.review, required this.index});
 
   final StoreReview review;
+  final int index;
+
+  static const _avatars = [
+    [Color(0xFFA78BFA), Color(0xFF7C3AED)],
+    [Color(0xFF22D3EE), Color(0xFF0EA5E9)],
+    [Color(0xFFFB923C), Color(0xFFF43F5E)],
+    [Color(0xFF34D399), Color(0xFF059669)],
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
+    final colors = _avatars[index % _avatars.length];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GlassCard(
+        radius: 18,
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  radius: 16,
-                  child: Text(review.author.isEmpty
-                      ? '؟'
-                      : review.author.characters.first),
+                Container(
+                  width: 38,
+                  height: 38,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(13),
+                    gradient: LinearGradient(colors: colors),
+                  ),
+                  child: Text(
+                      review.author.isEmpty
+                          ? '؟'
+                          : review.author.characters.first,
+                      style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF0B0F1C))),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(review.author,
                           style: const TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.w700)),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: Midnight.ink)),
+                      const SizedBox(height: 2),
                       Text('مقاس ${review.sizeLabel} — ${review.ago}',
                           style: const TextStyle(
-                              fontSize: 10, color: Colors.grey)),
+                              fontSize: 9.5, color: Midnight.muted)),
                     ],
                   ),
                 ),
-                _Stars(stars: review.stars, size: 13),
+                _Stars(stars: review.stars, size: 12),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(review.text, style: const TextStyle(fontSize: 12)),
-            const SizedBox(height: 6),
+            const SizedBox(height: 10),
+            Text(review.text,
+                style: const TextStyle(
+                    fontSize: 12, height: 1.7, color: Midnight.label)),
+            const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.thumb_up_alt_outlined, size: 13,
-                    color: Colors.grey),
-                const SizedBox(width: 4),
-                Text('${formatCount(review.helpfulCount)} مفيد',
+                Text('رد المتجر',
                     style:
-                        const TextStyle(fontSize: 10, color: Colors.grey)),
-                if (review.storeReply != null) ...[
-                  const SizedBox(width: 12),
-                  Text(review.storeReply!,
-                      style: const TextStyle(
-                          fontSize: 10, color: Colors.deepPurple)),
-                ],
+                        const TextStyle(fontSize: 9.5, color: Midnight.muted)),
+                const Spacer(),
+                Text('${formatCount(review.helpfulCount)} مفيد',
+                    style: const TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        color: _violet)),
               ],
             ),
           ],
@@ -237,7 +311,7 @@ class _Stars extends StatelessWidget {
           Icon(
             i <= stars ? Icons.star : Icons.star_border,
             size: size,
-            color: Colors.amber,
+            color: _gold,
           ),
       ],
     );

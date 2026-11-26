@@ -5,6 +5,7 @@ final class StoreCoupon {
     required this.title,
     required this.terms,
     required this.validityLabel,
+    this.headline = '',
     required this.state,
   });
 
@@ -19,6 +20,10 @@ final class StoreCoupon {
 
   /// "ينتهي ٣٠ نوفمبر".
   final String validityLabel;
+
+  /// The promotion name shown as the card headline ("تخفيضات نهاية
+  /// الموسم"); falls back to [validityLabel] when the backend sends none.
+  final String headline;
   final StoreCouponState state;
 }
 

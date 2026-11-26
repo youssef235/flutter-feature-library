@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:app_core/app_core.dart';
 import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
+import 'package:feature_store_favorites/feature_store_favorites.dart';
+import 'package:feature_store_coupons/feature_store_coupons.dart';
+import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
@@ -324,6 +327,42 @@ void main() {
       const Size(390, 844),
       '/tmp/shots/s10.png',
     );
+  });
+
+  testWidgets('s13 reviews', (tester) async {
+    final bus = EventBus();
+    final c = StoreReviewsCubit(
+        repository: FakeStoreCatalogRepository(), eventBus: bus);
+    await anyShot(tester, c, const StoreReviewsScreen(), '/tmp/shots/s13.png',
+        () => c.loadFor('sp-air-runner'));
+  });
+
+  testWidgets('so1 favorites', (tester) async {
+    final bus = EventBus();
+    final c = StoreFavoritesCubit(
+        repository: FakeStoreFavoritesRepository(), eventBus: bus);
+    await anyShot(tester, c, const StoreFavoritesScreen(userId: 'u1'),
+        '/tmp/shots/so1.png', () => c.loadFor('u1'));
+  });
+
+  testWidgets('so2 coupons', (tester) async {
+    final bus = EventBus();
+    final c = StoreCouponsCubit(
+        repository: FakeStoreCouponsRepository(), eventBus: bus);
+    await anyShot(tester, c, const StoreCouponsScreen(userId: 'u1'),
+        '/tmp/shots/so2.png', () => c.loadFor('u1'));
+  });
+
+  testWidgets('so3 support', (tester) async {
+    final bus = EventBus();
+    final c = StoreSupportCubit(
+        repository: FakeStoreSupportRepository(), eventBus: bus);
+    await anyShot(
+        tester,
+        c,
+        const StoreSupportScreen(config: StoreSupportConfig()),
+        '/tmp/shots/so3.png',
+        () => c.loadFor('u1'));
   });
 }
 void _noop() {}

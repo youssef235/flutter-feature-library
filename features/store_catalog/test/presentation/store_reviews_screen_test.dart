@@ -17,6 +17,9 @@ void main() {
   tearDown(() => eventBus.dispose());
 
   testWidgets('the reviews screen renders the design', (tester) async {
+    tester.view.physicalSize = const Size(700, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('sp-air-runner'));
     await tester.pumpWidget(MaterialApp(
       home: BlocProvider.value(
@@ -29,7 +32,7 @@ void main() {
     expect(find.text('الأحدث'), findsOneWidget);
     expect(find.text('الأعلى تقييم'), findsOneWidget);
     expect(find.text('بالصور'), findsOneWidget);
-    expect(find.text('مقاس ٤٢'), findsOneWidget);
+    expect(find.text('مقاس ٤٢'), findsWidgets);
     expect(find.text('محمد سامي'), findsWidgets);
     expect(find.text('سارة أحمد'), findsWidgets);
     expect(find.textContaining('مفيد'), findsWidgets);

@@ -12,6 +12,7 @@ final class StoreCouponDto {
         title: json['title'] as String? ?? '',
         terms: json['terms'] as String? ?? '',
         validityLabel: json['validityLabel'] as String? ?? '',
+        headline: json['headline'] as String? ?? '',
         state: StoreCouponState.parse(json['state'] as String?),
       ));
 }

@@ -8,27 +8,32 @@ final class FakeStoreCouponsRepository implements StoreCouponsRepository {
   final Map<String, StoreCoupon> _catalog = {
     'SEASON30': const StoreCoupon(
         code: 'SEASON30', title: '٣٠٪ خصم',
-        terms: 'تخفيضات نهاية الموسم على كل الأحذية — حد أقصى ٥٠٠ ج',
-        validityLabel: 'تخفيضات نهاية الموسم',
+        headline: 'تخفيضات نهاية الموسم',
+        terms: 'على كل الأحذية — حد أقصى ٥٠٠ ج',
+        validityLabel: 'ينتهي نهاية الموسم',
         state: StoreCouponState.active),
     'WELCOME100': const StoreCoupon(
         code: 'WELCOME100', title: '١٠٠ ج خصم',
-        terms: 'هدية أول طلب على طلبات فوق ٨٠٠ ج',
+        headline: 'هدية أول طلب',
+        terms: 'على طلبات فوق ٨٠٠ ج — ينتهي ٣٠ نوفمبر',
         validityLabel: 'ينتهي ٣٠ نوفمبر',
         state: StoreCouponState.active),
     'FREESHIP': const StoreCoupon(
         code: 'FREESHIP', title: 'شحن مجاني',
-        terms: 'شحن مجاني نهاية الأسبوع من الخميس للسبت — كل المحافظات',
+        headline: 'شحن مجاني نهاية الأسبوع',
+        terms: 'من الخميس للسبت — كل المحافظات',
         validityLabel: 'نهاية الأسبوع',
         state: StoreCouponState.active),
     'TECH20': const StoreCoupon(
         code: 'TECH20', title: '٢٠٪ خصم',
-        terms: 'خصم الإلكترونيات انتهى ١٥ نوفمبر',
+        headline: 'خصم الإلكترونيات',
+        terms: 'انتهى ١٥ نوفمبر',
         validityLabel: 'انتهى ١٥ نوفمبر',
         state: StoreCouponState.expired),
     'REF50': const StoreCoupon(
         code: 'REF50', title: '٥٠ ج خصم',
-        terms: 'مكافأة الإحالة',
+        headline: 'مكافأة الإحالة',
+        terms: 'استخدمت ٨ نوفمبر',
         validityLabel: 'اتستخدمت ٨ نوفمبر',
         state: StoreCouponState.used),
   };
