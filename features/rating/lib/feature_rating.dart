@@ -11,3 +11,4 @@ export 'src/data/repositories/fake_ratings_repository.dart';
 export 'src/data/repositories/spring_boot_ratings_repository.dart';
 export 'src/presentation/cubit/rating_cubit.dart';
 export 'src/presentation/cubit/rating_state.dart';
+export 'src/presentation/screens/rating_screen.dart';

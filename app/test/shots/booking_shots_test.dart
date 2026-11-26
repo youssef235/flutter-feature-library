@@ -8,6 +8,8 @@ import 'package:feature_store_coupons/feature_store_coupons.dart';
 import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_catalog/feature_catalog.dart' as rc;
 import 'package:feature_cart/feature_cart.dart' as rcart;
+import 'package:feature_rating/feature_rating.dart' as rr;
+import 'package:feature_favorites/feature_favorites.dart' as rf;
 import 'package:feature_orders/feature_orders.dart' as ro;
 import 'package:feature_addresses/feature_addresses.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
@@ -505,6 +507,37 @@ void main() {
       ));
       await c.confirm();
     });
+  });
+  testWidgets('r13 r14', (tester) async {
+    final rc1 = rr.RatingCubit(
+        repository: rr.FakeRatingsRepository(), eventBus: EventBus());
+    await anyShot(
+        tester,
+        rc1,
+        rr.RatingScreen(config: const rr.RatingConfig(), onSkip: () {}),
+        '/tmp/shots/r13.png', () async {
+      rc1.loadFor('u1');
+      rc1.startRating(const rr.RatingContext(
+        orderId: 1039,
+        restaurantName: 'مطعم الشرق',
+        orderNumberLabel: '#١٠٣٩',
+        deliveredLabel: 'اتسلّم أمس ٨:٤٠ م',
+        courierName: 'محمد سامي',
+        deliveryMinutes: 27,
+      ));
+      rc1.setFoodRating(4);
+      rc1.setCourierRating(5);
+      rc1.setTip(10);
+      rc1.toggleTag('الأكل طازج');
+    });
+    final fc = rf.FavoritesCubit(
+        repository: rf.FakeFavoritesRepository(), eventBus: EventBus());
+    await anyShot(
+        tester,
+        fc,
+        const rf.FavoritesScreen(config: rf.FavoritesConfig()),
+        '/tmp/shots/r14.png',
+        () => fc.loadFor('u1'));
   });
 }
 /// The delivered #١٠٤٣ from design r11, exact numbers and labels.

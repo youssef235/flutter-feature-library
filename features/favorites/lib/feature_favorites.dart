@@ -11,3 +11,4 @@ export 'src/data/repositories/fake_favorites_repository.dart';
 export 'src/data/repositories/spring_boot_favorites_repository.dart';
 export 'src/presentation/cubit/favorites_cubit.dart';
 export 'src/presentation/cubit/favorites_state.dart';
+export 'src/presentation/screens/favorites_screen.dart';

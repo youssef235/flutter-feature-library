@@ -783,3 +783,4 @@ branding, product quality bar, new screens designed by us).
 - addresses: s8 (violet, عناوين الشحن) and ro1 (amber) via tint/title params; store polish complete.
 - restaurant catalog r2 menu + r3 dish on amber Midnight (menu has optional cartBar/onSearch host hooks). Pending restaurant: r1 home, r4 search, r7 map, r8 payment (no feature code yet), cart r5, checkout r6, confirm r9, tracking r10, detail r11, orders r12, rating r13, favorites r14, ro2-ro4.
 - 2026-11-26 restaurant r5 cart + orders r6/r9-r12 rebuilt on Midnight amber (Arabic digits, tests green, analyze clean).
+- restaurant favorites r14 + rating r13 rebuilt on Midnight amber.
