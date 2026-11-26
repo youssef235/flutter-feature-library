@@ -1,0 +1,94 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/entities/store_product.dart';
+import '../../domain/repositories/store_catalog_repository.dart';
+import '../../store_catalog_events.dart';
+
+part 'store_catalog_state.dart';
+
+/// Coordinates the store catalog (designs s1-s4): the home bundle, one
+/// category's sorted listing, and the product detail. Pure UI + events
+/// (rule 12): add-to-cart goes out as StoreProductAddedToCart; the cubit
+/// never knows about the cart.
+final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
+  StoreCatalogCubit({
+    required StoreCatalogRepository repository,
+    required EventBus eventBus,
+  })  : _repository = repository,
+        _eventBus = eventBus,
+        super(const StoreCatalogState());
+
+  final StoreCatalogRepository _repository;
+  final EventBus _eventBus;
+
+  Future<void> load() async {
+    emit(state.copyWith(status: StoreCatalogStatus.loading));
+    try {
+      final home = await _repository.home();
+      emit(state.copyWith(status: StoreCatalogStatus.ready, home: home));
+    } on StoreCatalogException catch (e) {
+      emit(state.copyWith(
+          status: StoreCatalogStatus.failure,
+          errorMessage: () => e.message));
+    }
+  }
+
+  /// Loads one category's listing (design s3).
+  Future<void> openCategory(StoreCategory category,
+      {StoreSort sort = StoreSort.bestSelling}) async {
+    emit(state.copyWith(
+        listingStatus: StoreCatalogStatus.loading,
+        listingCategory: category,
+        listingSort: sort));
+    try {
+      final products = await _repository.products(category.id, sort);
+      emit(state.copyWith(
+          listingStatus: StoreCatalogStatus.ready,
+          listingProducts: products));
+    } on StoreCatalogException catch (e) {
+      emit(state.copyWith(
+          listingStatus: StoreCatalogStatus.failure,
+          errorMessage: () => e.message));
+    }
+  }
+
+  /// Re-sorts the open listing (design s3 sort chips).
+  Future<void> changeSort(StoreSort sort) async {
+    final category = state.listingCategory;
+    if (category == null) return;
+    await openCategory(category, sort: sort);
+  }
+
+  /// Loads one product's detail (design s4).
+  Future<void> openProduct(String productId) async {
+    emit(state.copyWith(detailStatus: StoreCatalogStatus.loading));
+    try {
+      final product = await _repository.product(productId);
+      emit(state.copyWith(
+          detailStatus: StoreCatalogStatus.ready, selectedProduct: product));
+    } on StoreCatalogException catch (e) {
+      emit(state.copyWith(
+          detailStatus: StoreCatalogStatus.failure,
+          errorMessage: () => e.message));
+    }
+  }
+
+  /// The أضف للسلة tap: the cart module (later) picks the event up.
+  void addToCart({
+    required String sizeLabel,
+    required String colorLabel,
+    required int quantity,
+  }) {
+    final product = state.selectedProduct;
+    if (product == null) return;
+    _eventBus.emit(StoreProductAddedToCart(
+      productId: product.id,
+      productName: product.name,
+      sizeLabel: sizeLabel,
+      colorLabel: colorLabel,
+      quantity: quantity,
+      unitPrice: product.price,
+    ));
+  }
+}

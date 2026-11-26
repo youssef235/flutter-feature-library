@@ -1,0 +1,211 @@
+import '../../domain/entities/store_product.dart';
+import '../../domain/repositories/store_catalog_repository.dart';
+
+/// Offline store catalog seeded with the design's exact products (s1-s4:
+/// ستايل هب). Mirrors the backend DemoStoreSeeder.
+final class FakeStoreCatalogRepository implements StoreCatalogRepository {
+  static const List<StoreCategory> demoCategories = [
+    StoreCategory(
+        id: 'scat-shoes',
+        name: 'أحذية',
+        subtitle: 'سنيكرز، رياضي، كلاسيك',
+        productCount: 124),
+    StoreCategory(
+        id: 'scat-clothes',
+        name: 'ملابس رجالي',
+        subtitle: 'تيشيرتات، قمصان، بناطيل',
+        productCount: 310),
+    StoreCategory(
+        id: 'scat-accessories',
+        name: 'إكسسوارات',
+        subtitle: 'ساعات، نظارات، أحزمة',
+        productCount: 86),
+    StoreCategory(
+        id: 'scat-bags',
+        name: 'شنط',
+        subtitle: 'يد، ظهر، كروس',
+        productCount: 54),
+    StoreCategory(
+        id: 'scat-electronics',
+        name: 'إلكترونيات',
+        subtitle: 'سماعات، شواحن، ساعات ذكية',
+        productCount: 97),
+    StoreCategory(
+        id: 'scat-mobiles',
+        name: 'موبايلات',
+        subtitle: 'أحدث الموديلات والإكسسوار',
+        productCount: 42),
+  ];
+
+  static const List<StoreProduct> demoProducts = [
+    StoreProduct(
+        id: 'sp-air-runner',
+        categoryId: 'scat-shoes',
+        name: 'سنيكرز إير رانر',
+        brand: 'نايك سبورت',
+        description:
+            'خامة ميش تسمح بالتهوية، نعل فوم مريح للمشي الطويل، ووزن خفيف '
+            '٢٦٠ جرام بس. مثالي للجري والاستخدام اليومي. ضمان سنة ضد عيوب '
+            'الصناعة وإرجاع مجاني خلال ١٤ يوم.',
+        price: 1499,
+        oldPrice: 2200,
+        discountPercent: 32,
+        rating: 4.7,
+        ratingCount: 1240,
+        soldCount: 320,
+        sizes: ['٤٠', '٤١', '٤٢', '٤٣', '٤٤', '٤٥'],
+        colors: ['بنفسجي ليلي']),
+    StoreProduct(
+        id: 'sp-cloud-walk',
+        categoryId: 'scat-shoes',
+        name: 'سنيكرز كلود ووك',
+        brand: 'نايك سبورت',
+        description: 'نعل سحابي مريح طول اليوم.',
+        price: 1899,
+        rating: 4.5,
+        ratingCount: 640,
+        soldCount: 210,
+        isNew: true,
+        sizes: ['٤٠', '٤١', '٤٢', '٤٣'],
+        colors: ['أبيض']),
+    StoreProduct(
+        id: 'sp-night-vapor',
+        categoryId: 'scat-shoes',
+        name: 'سنيكرز نايت فيبر',
+        brand: 'نايك سبورت',
+        description: 'خفيف وانسيابي للجري الليلي.',
+        price: 2499,
+        rating: 4.9,
+        ratingCount: 980,
+        soldCount: 180,
+        sizes: ['٤١', '٤٢', '٤٣', '٤٤'],
+        colors: ['أسود']),
+    StoreProduct(
+        id: 'sp-classic-leather',
+        categoryId: 'scat-shoes',
+        name: 'حذاء كلاسيك جلد',
+        brand: 'كلاسيك',
+        description: 'جلد طبيعي بخياطة يدوية.',
+        price: 1199,
+        oldPrice: 1600,
+        discountPercent: 25,
+        rating: 4.4,
+        ratingCount: 420,
+        soldCount: 95,
+        sizes: ['٤٠', '٤١', '٤٢', '٤٣', '٤٤'],
+        colors: ['بني']),
+    StoreProduct(
+        id: 'sp-trail-pro',
+        categoryId: 'scat-shoes',
+        name: 'سنيكرز تريل برو',
+        brand: 'تريل',
+        description: 'مصمم للطرق الوعرة والمشي الطويل.',
+        price: 2999,
+        rating: 4.8,
+        ratingCount: 510,
+        soldCount: 140,
+        sizes: ['٤٢', '٤٣', '٤٤', '٤٥'],
+        colors: ['رمادي']),
+    StoreProduct(
+        id: 'sp-flex-runner',
+        categoryId: 'scat-shoes',
+        name: 'حذاء رياضي فليكس',
+        brand: 'فليكس',
+        description: 'رياضي خفيف للاستخدام اليومي.',
+        price: 999,
+        rating: 4.3,
+        ratingCount: 260,
+        soldCount: 410,
+        sizes: ['٤٠', '٤١', '٤٢'],
+        colors: ['أزرق']),
+    StoreProduct(
+        id: 'sp-oversize-tee',
+        categoryId: 'scat-clothes',
+        name: 'تيشيرت أوفرسايز',
+        brand: 'ستايل هب',
+        description: 'قطن ١٠٠٪ بقصة واسعة.',
+        price: 350,
+        oldPrice: 500,
+        discountPercent: 30,
+        rating: 4.5,
+        ratingCount: 830,
+        soldCount: 620,
+        sizes: ['M', 'L', 'XL'],
+        colors: ['أسود', 'أبيض']),
+    StoreProduct(
+        id: 'sp-luna-watch',
+        categoryId: 'scat-accessories',
+        name: 'ساعة لونا كلاسيك',
+        brand: 'لونا',
+        description: 'ساعة أنيقة بسوار جلد.',
+        price: 2899,
+        rating: 4.9,
+        ratingCount: 350,
+        soldCount: 75,
+        isNew: true,
+        colors: ['بني', 'أسود']),
+    StoreProduct(
+        id: 'sp-pro-light-buds',
+        categoryId: 'scat-electronics',
+        name: 'سماعة برو لايت',
+        brand: 'برو',
+        description: 'عزل ضوضاء وبطارية ٣٠ ساعة.',
+        price: 1999,
+        rating: 4.8,
+        ratingCount: 1120,
+        soldCount: 260,
+        isNew: true,
+        colors: ['أبيض']),
+  ];
+
+  @override
+  Future<StoreHome> home() async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final flash = demoProducts
+        .where((p) => p.discountPercent != null)
+        .toList()
+      ..sort((a, b) => b.soldCount.compareTo(a.soldCount));
+    return StoreHome(
+      storeName: 'ستايل هب',
+      categories: demoCategories,
+      // The design's home flash row shows the two hottest discounted cards.
+      flashProducts: flash.take(2).toList(growable: false),
+      flashEndsAt: DateTime.now().add(const Duration(hours: 5)),
+      newProducts:
+          demoProducts.where((p) => p.isNew).toList(growable: false),
+    );
+  }
+
+  @override
+  Future<List<StoreProduct>> products(
+      String categoryId, StoreSort sort) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    if (demoCategories.every((c) => c.id != categoryId)) {
+      throw const StoreCatalogException(
+          'category_not_found', 'القسم ده مش موجود');
+    }
+    final list = demoProducts
+        .where((p) => p.categoryId == categoryId)
+        .toList();
+    switch (sort) {
+      case StoreSort.bestSelling:
+        list.sort((a, b) => b.soldCount.compareTo(a.soldCount));
+      case StoreSort.priceDesc:
+        list.sort((a, b) => b.price.compareTo(a.price));
+      case StoreSort.newest:
+        list.sort((a, b) {
+          final byNew = (b.isNew ? 1 : 0).compareTo(a.isNew ? 1 : 0);
+          return byNew != 0 ? byNew : b.soldCount.compareTo(a.soldCount);
+        });
+    }
+    return List.unmodifiable(list);
+  }
+
+  @override
+  Future<StoreProduct> product(String productId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    return demoProducts.firstWhere((p) => p.id == productId,
+        orElse: () => throw const StoreCatalogException(
+            'product_not_found', 'المنتج ده مش موجود'));
+  }
+}

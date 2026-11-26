@@ -1,0 +1,52 @@
+import 'package:app_core/app_core.dart';
+
+import '../../domain/entities/store_product.dart';
+import '../../domain/repositories/store_catalog_repository.dart';
+import '../dto/store_dto.dart';
+
+/// Store catalog repository against the platform backend
+/// (`/api/v1/store/...`).
+final class SpringBootStoreCatalogRepository
+    implements StoreCatalogRepository {
+  const SpringBootStoreCatalogRepository({required ApiClient apiClient})
+      : _apiClient = apiClient;
+
+  final ApiClient _apiClient;
+
+  StoreCatalogException _failure(ApiException e) => switch (e.statusCode) {
+        404 => const StoreCatalogException('not_found', 'ده مش موجود'),
+        _ => StoreCatalogException('server', e.message),
+      };
+
+  @override
+  Future<StoreHome> home() async {
+    try {
+      final json = await _apiClient.getJson('store/home');
+      return StoreHomeDto.fromJson(json).home;
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
+  Future<List<StoreProduct>> products(
+      String categoryId, StoreSort sort) async {
+    try {
+      final json = await _apiClient.getJson(
+          'store/categories/$categoryId/products?sort=${sort.wire}');
+      return StoreProductListDto.fromJson(json).products;
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
+  Future<StoreProduct> product(String productId) async {
+    try {
+      final json = await _apiClient.getJson('store/products/$productId');
+      return StoreProductDto.fromJson(json).product;
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+}

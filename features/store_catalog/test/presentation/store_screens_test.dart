@@ -1,0 +1,87 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_store_catalog/feature_store_catalog.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  late EventBus eventBus;
+  late StoreCatalogCubit cubit;
+
+  setUp(() {
+    eventBus = EventBus();
+    cubit = StoreCatalogCubit(
+        repository: FakeStoreCatalogRepository(), eventBus: eventBus);
+  });
+
+  tearDown(() => eventBus.dispose());
+
+  testWidgets('the home screen renders the design: store name, offer, '
+      'chips, flash, new arrivals', (tester) async {
+    await tester.runAsync(() => cubit.load());
+    await tester.pumpWidget(MaterialApp(
+      home: BlocProvider.value(
+          value: cubit,
+          child: const StoreHomeScreen(config: StoreCatalogConfig())),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('ستايل هب'), findsOneWidget);
+    expect(find.text('تخفيضات نهاية الموسم'), findsOneWidget);
+    expect(find.text('دوّر على منتج أو ماركة...'), findsOneWidget);
+    expect(find.text('عروض الفلاش'), findsOneWidget);
+    expect(find.text('وصل حديثًا'), findsOneWidget);
+    expect(find.text('سنيكرز إير رانر'), findsOneWidget);
+    expect(find.textContaining('١٬٤٩٩'), findsWidgets);
+  });
+
+  testWidgets('flash_sale_enabled: no hides the flash section',
+      (tester) async {
+    await tester.runAsync(() => cubit.load());
+    await tester.pumpWidget(MaterialApp(
+      home: BlocProvider.value(
+          value: cubit,
+          child: const StoreHomeScreen(
+              config: StoreCatalogConfig(flashSaleEnabled: false))),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('عروض الفلاش'), findsNothing);
+    expect(find.text('وصل حديثًا'), findsOneWidget);
+  });
+
+  testWidgets('the product screen selects size and adds to cart, emitting '
+      'the bus event', (tester) async {
+    await tester.runAsync(() => cubit.openProduct('sp-air-runner'));
+    final added = expectLater(
+      eventBus.on<StoreProductAddedToCart>(),
+      emits(isA<StoreProductAddedToCart>()),
+    );
+    await tester.pumpWidget(MaterialApp(
+      home: BlocProvider.value(
+          value: cubit, child: const StoreProductScreen()),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('تفاصيل المنتج'), findsOneWidget);
+    expect(find.text('سنيكرز إير رانر'), findsOneWidget);
+    expect(find.textContaining('١٬٢٤٠ تقييم'), findsOneWidget);
+    expect(find.text('المقاس EU — اختر مقاسك'), findsOneWidget);
+    expect(find.text('بنفسجي ليلي'), findsOneWidget);
+
+    await tester.tap(find.text('٤٣'));
+    await tester.pump();
+    await tester.scrollUntilVisible(
+        find.textContaining('أضف للسلة'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.textContaining('أضف للسلة'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await added;
+    expect(find.text('اتضاف للسلة'), findsOneWidget);
+  });
+}

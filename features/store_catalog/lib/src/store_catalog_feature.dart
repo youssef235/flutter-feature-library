@@ -1,0 +1,64 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'store_catalog_config.dart';
+import 'domain/repositories/store_catalog_repository.dart';
+import 'data/repositories/fake_store_catalog_repository.dart';
+import 'presentation/cubit/store_catalog_cubit.dart';
+import 'presentation/screens/store_home_screen.dart';
+
+/// The `store_catalog` feature module: the store template's catalog
+/// (designs store/s1-s4), ready to drop into any host app.
+///
+/// Inject [SpringBootStoreCatalogRepository] to run against the platform
+/// backend; the default [FakeStoreCatalogRepository] keeps the feature
+/// fully usable offline.
+///
+/// Mount-time behavior is set through [StoreCatalogConfig] (rule 9), never
+/// by editing feature code.
+final class StoreCatalogFeature extends FeatureModule {
+  StoreCatalogFeature({
+    StoreCatalogRepository? repository,
+    this.config = const StoreCatalogConfig(),
+  }) : _repositoryOverride = repository;
+
+  static const String homeRoute = '/store';
+
+  /// The mounted configuration; defaults match module.yaml.
+  final StoreCatalogConfig config;
+
+  final StoreCatalogRepository? _repositoryOverride;
+  late final StoreCatalogRepository _repository;
+  late final StoreCatalogCubit _cubit;
+
+  /// The live cubit, available after [init].
+  StoreCatalogCubit get cubit => _cubit;
+
+  @override
+  String get id => 'store_catalog';
+
+  @override
+  String get title => 'Store Catalog';
+
+  @override
+  String get initialRoute => homeRoute;
+
+  @override
+  void init(FeatureContext context) {
+    _repository = _repositoryOverride ?? FakeStoreCatalogRepository();
+    _cubit = StoreCatalogCubit(
+        repository: _repository, eventBus: context.eventBus);
+  }
+
+  /// Entry point for hosts: loads the store home.
+  void load() => _cubit.load();
+
+  @override
+  Map<String, WidgetBuilder> get routes => {
+        homeRoute: (context) => BlocProvider.value(
+              value: _cubit,
+              child: StoreHomeScreen(config: config),
+            ),
+      };
+}

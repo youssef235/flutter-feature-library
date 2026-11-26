@@ -1,0 +1,34 @@
+import '../entities/store_product.dart';
+
+/// Listing sort options (design s3), wire values of the backend StoreSort.
+enum StoreSort {
+  bestSelling('best_selling', 'الأكثر مبيعًا'),
+  priceDesc('price_desc', 'السعر ↓'),
+  newest('newest', 'الأحدث');
+
+  const StoreSort(this.wire, this.arabicLabel);
+
+  final String wire;
+  final String arabicLabel;
+}
+
+/// Read-only store catalog (the demo store ستايل هب).
+abstract interface class StoreCatalogRepository {
+  Future<StoreHome> home();
+
+  /// One category's products, sorted.
+  Future<List<StoreProduct>> products(String categoryId, StoreSort sort);
+
+  Future<StoreProduct> product(String productId);
+}
+
+/// Domain failure for the store catalog; [message] is user-presentable.
+final class StoreCatalogException implements Exception {
+  const StoreCatalogException(this.code, this.message);
+
+  final String code;
+  final String message;
+
+  @override
+  String toString() => 'StoreCatalogException($code): $message';
+}

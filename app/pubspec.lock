@@ -188,6 +188,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_store_catalog:
+    dependency: "direct main"
+    description:
+      path: "../features/store_catalog"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_support:
     dependency: "direct main"
     description:

@@ -488,3 +488,34 @@ have no tap target at all (not just a refusal).
 **Backend:** new `support` module — see app-builder-backend PROGRESS.md.
 
 Last restaurant design (ro4); the SCREEN_MAP restaurant set is complete.
+
+## Batch 16 — store catalog (designs store/s1-s4) — 2026-11-26
+
+**Feature:** `features/store_catalog` — the store template's catalog (demo
+store ستايل هب).
+- Entities: `StoreCategory` (6 departments with design counts),
+  `StoreProduct` (price, strikethrough old price, discountPercent badge,
+  rating, counts, sizes, colors), `StoreHome` bundle; `StoreSort` enum
+  (best_selling / price_desc / newest) with the backend's wire values.
+- `FakeStoreCatalogRepository` seeds the designs' exact 9 products and
+  mirrors the backend's flash (top 2 discounted by sales) and sort rules;
+  `SpringBootStoreCatalogRepository` on `/api/v1/store/...` (camelCase DTOs).
+- One `StoreCatalogCubit` carries home + open listing + open detail.
+- Screens (Arabic-first RTL, rule 12): s1 home (store header + bell,
+  search bar, season-offer banner, category chips, عروض الفلاش with
+  countdown chips, وصل حديثًا grid), s2 categories directory, s3 listing
+  with sort chips and filters affordance, s4 product detail (EU size chips,
+  color chips, quantity stepper, أضف للسلة with live total). The template's
+  bottom nav belongs to the host shell, not this feature.
+- Composition (rule 11): `StoreProductAddedToCart` on the bus from the
+  detail screen; the catalog never imports cart.
+- Config from day one (rule 9): `flash_sale_enabled` (yes/no) in
+  `StoreCatalogConfig` + module.yaml (`provides: store_catalog`).
+- Tests: 13 feature (3 dto + 2 config + 5 cubit + 3 screen) + harness
+  composition test; 155 app tests total; analyzer clean on feature + app.
+- Test-debug note: `Future.delayed` fakes must be awaited via
+  `tester.runAsync` inside testWidgets (FakeAsync never fires them), and
+  the card's price row is one ellipsizing Text.rich so narrow flash cards
+  never overflow.
+
+**Backend:** new `store` module — see app-builder-backend PROGRESS.md.

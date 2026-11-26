@@ -1,0 +1,60 @@
+import 'package:feature_store_catalog/feature_store_catalog.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Map<String, dynamic> _product() => {
+      'id': 'sp-air-runner',
+      'categoryId': 'scat-shoes',
+      'name': 'سنيكرز إير رانر',
+      'brand': 'نايك سبورت',
+      'description': 'وصف',
+      'price': 1499.0,
+      'oldPrice': 2200.0,
+      'discountPercent': 32,
+      'rating': 4.7,
+      'ratingCount': 1240,
+      'soldCount': 320,
+      'isNew': false,
+      'sizes': ['٤٠', '٤١'],
+      'colors': ['بنفسجي ليلي'],
+    };
+
+void main() {
+  test('product DTO parses the backend wire shape', () {
+    final p = StoreProductDto.fromJson(_product()).product;
+    expect(p.id, 'sp-air-runner');
+    expect(p.price, 1499);
+    expect(p.oldPrice, 2200);
+    expect(p.discountPercent, 32);
+    expect(p.sizes, ['٤٠', '٤١']);
+    expect(p.isNew, isFalse);
+  });
+
+  test('home DTO parses the full bundle', () {
+    final home = StoreHomeDto.fromJson({
+      'storeName': 'ستايل هب',
+      'categories': [
+        {'id': 'scat-shoes', 'name': 'أحذية', 'subtitle': 'سنيكرز', 'productCount': 124},
+      ],
+      'flashProducts': [_product()],
+      'flashEndsAt': '2026-11-27T00:00:00Z',
+      'newProducts': [],
+    }).home;
+    expect(home.storeName, 'ستايل هب');
+    expect(home.categories.single.productCount, 124);
+    expect(home.flashProducts.single.id, 'sp-air-runner');
+    expect(home.newProducts, isEmpty);
+  });
+
+  test('missing optional fields default safely', () {
+    final p = StoreProductDto.fromJson({
+      'id': 'x',
+      'categoryId': 'c',
+      'name': 'ن',
+      'price': 100,
+      'rating': 4.0,
+    }).product;
+    expect(p.oldPrice, isNull);
+    expect(p.discountPercent, isNull);
+    expect(p.sizes, isEmpty);
+  });
+}

@@ -24,6 +24,7 @@ import 'package:feature_orders/feature_orders.dart';
 import 'package:feature_addresses/feature_addresses.dart';
 import 'package:feature_coupons/feature_coupons.dart';
 import 'package:feature_loyalty/feature_loyalty.dart';
+import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_support/feature_support.dart';
 import 'package:feature_rating/feature_rating.dart';
 import 'package:feature_profile/feature_profile.dart';
@@ -105,6 +106,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: SupportFeature.new,
     manifestPath: '../features/support/module.yaml',
     packageRoot: '../features/support',
+  ),
+  MountedFeature(
+    create: StoreCatalogFeature.new,
+    manifestPath: '../features/store_catalog/module.yaml',
+    packageRoot: '../features/store_catalog',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -420,6 +426,26 @@ void main() {
       expect(support.cubit.state.messages.last.sender,
           SupportSender.agent);
       await sent;
+    });
+
+    test('store catalog composes: add-to-cart emits '
+        'StoreProductAddedToCart on the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final context = _freshContext(eventBus);
+      final storeCatalog = StoreCatalogFeature()..init(context);
+
+      await storeCatalog.cubit.load();
+      await storeCatalog.cubit.openProduct('sp-air-runner');
+
+      final added = expectLater(
+        eventBus.on<StoreProductAddedToCart>(),
+        emits(isA<StoreProductAddedToCart>()),
+      );
+
+      storeCatalog.cubit.addToCart(
+          sizeLabel: '٤٢', colorLabel: 'بنفسجي ليلي', quantity: 1);
+      await added;
     });
   });
 
