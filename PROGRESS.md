@@ -773,3 +773,4 @@ branding, product quality bar, new screens designed by us).
 - my_bookings b7/b8, booking_reminders b9, booking_rating b10, booking_search b11, booking_branches bo1, booking_chat bo2 rebuilt on the Midnight kit (sky tint).
 - Render harness extended (app/test/shots); every screen checked side by side with its PNG.
 - Known: the star glyph in the search subtitle needs a fallback font in the test renderer only; the web build falls back automatically.
+- store_catalog s1 home + product card rebuilt on Midnight violet tint (MidnightTint.violet). Next: s2-s5, s6-s13 store screens, then restaurant/wallet/admin.

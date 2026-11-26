@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:feature_booking_catalog/feature_booking_catalog.dart';
+import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_booking_branches/feature_booking_branches.dart';
 import 'package:feature_booking_chat/feature_booking_chat.dart';
 import 'package:feature_booking_flow/feature_booking_flow.dart';
@@ -223,5 +224,17 @@ void main() {
         const BookingChatScreen(config: BookingChatConfig(), userId: 'u1'),
         '/tmp/shots/bo2.png',
         () => chat.loadFor('u1'));
+  });
+
+  testWidgets('s1 store home', (tester) async {
+    final bus = EventBus();
+    final c = StoreCatalogCubit(
+        repository: FakeStoreCatalogRepository(), eventBus: bus);
+    await anyShot(
+        tester,
+        c,
+        const StoreHomeScreen(config: StoreCatalogConfig()),
+        '/tmp/shots/s1.png',
+        () => c.load());
   });
 }

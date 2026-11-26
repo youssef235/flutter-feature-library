@@ -45,6 +45,14 @@ final class MidnightTint {
       ink: Color(0xFF082F49),
       glow: Color(0xFF075985));
 
+  /// Store tint (violet), design/store.
+  static const violet = MidnightTint(
+      acc: Color(0xFFA78BFA),
+      acc2: Color(0xFF8B5CF6),
+      ink: Color(0xFF1E1040),
+      glow: Color(0xFF5B34B8),
+      glow2: Color(0xFF3A2273));
+
   final Color acc;
   final Color acc2;
   final Color ink;

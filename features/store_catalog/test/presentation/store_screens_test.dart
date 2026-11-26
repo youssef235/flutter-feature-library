@@ -19,6 +19,9 @@ void main() {
   testWidgets('the home screen renders the design: store name, offer, '
       'chips, flash, new arrivals', (tester) async {
     await tester.runAsync(() => cubit.load());
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       home: BlocProvider.value(
           value: cubit,

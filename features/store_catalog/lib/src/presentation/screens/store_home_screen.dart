@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,191 +38,231 @@ class StoreHomeScreen extends StatelessWidget {
     ));
   }
 
+  static IconData _catIcon(String id) {
+    if (id.contains('shoes')) return Icons.snowshoeing;
+    if (id.contains('clothes')) return Icons.checkroom;
+    if (id.contains('accessor')) return Icons.watch_outlined;
+    if (id.contains('bags')) return Icons.shopping_bag_outlined;
+    return Icons.smartphone;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        body: SafeArea(
-          child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
-            builder: (context, state) {
-              final home = state.home;
-              if (home == null) {
-                if (state.status == StoreCatalogStatus.failure) {
-                  return Center(
-                      child: Text(state.errorMessage ?? 'حصل خطأ'));
-                }
-                return const Center(child: CircularProgressIndicator());
-              }
-              return ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+    return MidnightScaffold(
+      tint: MidnightTint.violet,
+      child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
+        builder: (context, state) {
+          final home = state.home;
+          if (home == null) {
+            if (state.status == StoreCatalogStatus.failure) {
+              return Center(
+                  child: Text(state.errorMessage ?? 'حصل خطأ',
+                      style: const TextStyle(color: Midnight.muted)));
+            }
+            return const Center(child: CircularProgressIndicator());
+          }
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(home.storeName,
-                            style: const TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.w900)),
-                      ),
-                      IconButton(
-                        onPressed: () {},
-                        icon: const Badge(
-                            smallSize: 7,
-                            child: Icon(Icons.notifications_outlined)),
-                      ),
-                    ],
+                  Expanded(
+                    child: Text(home.storeName,
+                        style: const TextStyle(
+                            color: Midnight.ink,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900)),
                   ),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () {},
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 13, vertical: 11),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerHighest
-                            .withValues(alpha: 0.4),
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                        color: Midnight.glass2,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                            color: Theme.of(context).dividerColor),
-                      ),
-                      child: Row(
+                        border: Border.all(color: Midnight.line)),
+                    child: const Badge(
+                        smallSize: 7,
+                        backgroundColor: _violet,
+                        child: Icon(Icons.notifications_outlined,
+                            size: 20, color: Midnight.ink)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              GlassCard(
+                radius: 17,
+                onTap: () {},
+                padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+                child: Row(
+                  children: [
+                    const Icon(Icons.search, size: 18, color: Midnight.muted),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Text('دوّر على منتج أو ماركة...',
+                          style: TextStyle(
+                              fontSize: 12.5, color: Midnight.muted)),
+                    ),
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                          gradient: MidnightTint.violet.gradient,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: const Icon(Icons.tune,
+                          size: 16, color: Color(0xFF1E1040)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [Color(0x59A78BFA), Color(0x1F8B5CF6)]),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0x4DA78BFA)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.search, size: 18),
-                          const SizedBox(width: 9),
-                          Text('دوّر على منتج أو ماركة...',
+                          const Text('تخفيضات نهاية الموسم',
                               style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.color)),
+                                  color: Midnight.ink,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w900)),
+                          const SizedBox(height: 8),
+                          const Text('لحد ٥٠٪ على تشكيلة الشتا',
+                              style: TextStyle(
+                                  fontSize: 11, color: Midnight.label)),
+                          const SizedBox(height: 14),
+                          GestureDetector(
+                            onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                    builder: (_) => BlocProvider.value(
+                                        value:
+                                            context.read<StoreCatalogCubit>(),
+                                        child:
+                                            const StoreCategoriesScreen()))),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 10),
+                              decoration: BoxDecoration(
+                                  gradient: MidnightTint.violet.gradient,
+                                  borderRadius: BorderRadius.circular(11)),
+                              child: const Text('تسوّق دلوقتي',
+                                  style: TextStyle(
+                                      color: Color(0xFF1E1040),
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800)),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(15),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [
-                        Colors.deepPurple.withValues(alpha: 0.35),
-                        Colors.deepPurple.withValues(alpha: 0.15),
-                      ]),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                          color: Colors.deepPurple.withValues(alpha: 0.4)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('تخفيضات نهاية الموسم',
-                            style: TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w900)),
-                        const SizedBox(height: 4),
-                        const Text('لحد ٥٠٪ على تشكيلة الشتا',
-                            style: TextStyle(fontSize: 11)),
-                        const SizedBox(height: 8),
-                        FilledButton.tonal(
-                          onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                  builder: (_) => BlocProvider.value(
-                                      value: context
-                                          .read<StoreCatalogCubit>(),
-                                      child:
-                                          const StoreCategoriesScreen()))),
-                          child: const Text('تسوّق دلوقتي',
-                              style: TextStyle(fontSize: 10.5)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    height: 64,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        for (final c in home.categories.take(4))
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: ActionChip(
-                              label: Text(c.name,
-                                  style: const TextStyle(fontSize: 10)),
-                              onPressed: () => _openListing(context, c),
+                    const Icon(Icons.lock_outline,
+                        size: 54, color: _violet),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 78,
+                child: Row(
+                  children: [
+                    for (final c in home.categories.take(4))
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: GestureDetector(
+                            onTap: () => _openListing(context, c),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Midnight.glass2,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: Midnight.line),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(_catIcon(c.id),
+                                      size: 17, color: Midnight.label),
+                                  const SizedBox(height: 8),
+                                  Text(c.name,
+                                      style: const TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                          color: Midnight.ink)),
+                                ],
+                              ),
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                  if (config.flashSaleEnabled) ...[
-                    Row(
-                      children: [
-                        const Text('عروض الفلاش',
-                            style: TextStyle(
-                                fontSize: 13, fontWeight: FontWeight.w800)),
-                        const Spacer(),
-                        _Countdown(endsAt: home.flashEndsAt),
-                      ],
-                    ),
-                    const SizedBox(height: 9),
-                    SizedBox(
-                      height: 150,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: home.flashProducts.length,
-                        separatorBuilder: (_, __) =>
-                            const SizedBox(width: 10),
-                        itemBuilder: (context, i) => SizedBox(
-                          width: 150,
-                          child: StoreProductCard(
-                            product: home.flashProducts[i],
-                            onTap: () => _openProduct(
-                                context, home.flashProducts[i].id),
-                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
                   ],
-                  Row(
-                    children: [
-                      const Text('وصل حديثًا',
-                          style: TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w800)),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: () {},
-                        child: const Text('عرض الكل',
-                            style: TextStyle(fontSize: 10.5)),
-                      ),
-                    ],
-                  ),
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 0.95,
-                    children: [
-                      for (final p in home.newProducts)
-                        StoreProductCard(
-                            product: p,
-                            onTap: () => _openProduct(context, p.id)),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
+                ),
+              ),
+              const SizedBox(height: 20),
+              if (config.flashSaleEnabled) ...[
+                Row(
+                  children: [
+                    const Text('عروض الفلاش',
+                        style: TextStyle(
+                            color: Midnight.ink,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800)),
+                    const SizedBox(width: 12),
+                    _Countdown(endsAt: home.flashEndsAt),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _grid(context, home.flashProducts),
+                const SizedBox(height: 18),
+              ],
+              Row(
+                children: [
+                  const Text('وصل حديثًا',
+                      style: TextStyle(
+                          color: Midnight.ink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800)),
+                  const Spacer(),
+                  const Text('عرض الكل',
+                      style: TextStyle(
+                          fontSize: 10.5,
+                          color: _violet,
+                          fontWeight: FontWeight.w700)),
                 ],
-              );
-            },
-          ),
-        ),
+              ),
+              const SizedBox(height: 12),
+              _grid(context, home.newProducts),
+            ],
+          );
+        },
       ),
     );
   }
+
+  Widget _grid(BuildContext context, List<StoreProduct> products) => GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 1.04,
+        children: [
+          for (final p in products)
+            StoreProductCard(product: p, onTap: () => _openProduct(context, p.id)),
+        ],
+      );
 }
+
+const Color _violet = Color(0xFFA78BFA);
 
 /// The flash countdown chips (٠٤ : ٥٩ : ٣٢), computed at build time.
 class _Countdown extends StatelessWidget {
@@ -247,18 +288,16 @@ class _Countdown extends StatelessWidget {
             padding:
                 const EdgeInsets.symmetric(horizontal: 6, vertical: 3.5),
             decoration: BoxDecoration(
-              color: Theme.of(context)
-                  .colorScheme
-                  .surfaceContainerHighest,
+              color: Midnight.glass2,
               borderRadius: BorderRadius.circular(7),
               border:
-                  Border.all(color: Theme.of(context).dividerColor),
+                  Border.all(color: Midnight.line),
             ),
             child: Text(parts[i],
                 style: const TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.w800,
-                    color: Colors.deepPurple)),
+                    color: _violet)),
           ),
         ],
       ],
