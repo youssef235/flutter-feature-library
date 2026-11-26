@@ -15,6 +15,8 @@ class HomeScreen extends StatelessWidget {
 
   static const Map<String, String> _arabicTitles = {
     'auth': 'الحسابات وتسجيل الدخول',
+    'profile': 'الملف الشخصي',
+    'settings': 'الإعدادات',
   };
 
   @override
@@ -80,10 +82,13 @@ class HomeScreen extends StatelessWidget {
             for (final feature in features)
               Card(
                 child: ListTile(
+                  key: Key('home.feature.${feature.id}'),
                   leading: const Icon(Icons.extension),
                   title: Text(_arabicTitles[feature.id] ?? feature.title),
                   subtitle: Text(feature.id),
                   trailing: const Chip(label: Text('متاحة')),
+                  onTap: () => Navigator.of(context)
+                      .pushNamed(feature.initialRoute),
                 ),
               ),
           ],

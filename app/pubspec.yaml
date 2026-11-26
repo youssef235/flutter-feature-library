@@ -36,6 +36,8 @@ dependencies:
     path: ../features/auth
   feature_profile:
     path: ../features/profile
+  feature_settings:
+    path: ../features/settings
   material_ui: ^1.1.0
   shared_preferences: ^2.3.0
   flutter_bloc: ^9.0.0

@@ -241,3 +241,15 @@ The `auth` feature's declared configuration contract is implemented, closing the
 - Login and register screens adapt to the mode: identifier field label/keyboard/validation (email format, E.164-ish phone, username >= 3), namePassword registration drops the separate name field (username doubles as display name), social mode replaces the form with the social section, `socialLogin: true` surfaces it alongside the form. Social taps announce the state honestly ("coming soon") - no fake OAuth.
 - Repository contract generalized from `email` to `identifier`; the wire to Spring Boot is unchanged (`email` key, documented in SpringBootAuthRepository - non-email modes are Fake-only until backend endpoints exist). Fake normalizes emails case-insensitively, other identifiers pass through trimmed.
 - Tests: 67 green across core/auth/profile/app (auth 14 -> 23: config parsing, per-mode widget tests). Analyzer clean everywhere.
+
+## 2026-11-26 07:26 - Batch 3 Flutter side: feature_settings
+
+Third feature module, config-real from day one:
+
+- `features/settings/` full data/domain/presentation: `UserSettings` + `AppThemeMode`, `SettingsRepository` contract, `UserSettingsDto` (camelCase wire), `FakeSettingsRepository` (KeyValueStore-backed, `_simulateLatency` zero-latency short-circuit like profile's - FakeAsync zones never fire timers), `SpringBootSettingsRepository` (`GET/PUT /api/v1/settings/{userId}`), `SettingsCubit`/`SettingsState`, `SettingsScreen` + pure-UI section widgets.
+- `SettingsConfig` implements module.yaml configuration from day one (languages en_ar/en_only, theme_picker, notifications_toggle), with `fromMap` parsing + rejection of undeclared values - same discipline as AuthConfig.
+- Composition: provides `user_settings`, requires nothing; host calls `loadFor(userId)` on sign-in; emits `SettingsUpdated`, which the demo host now applies live (themeMode + locale on MaterialApp) - the first host reaction to a feature event beyond navigation.
+- Registered in the composition harness (one line) and mounted in the demo app; home feature tiles are now tappable into each feature's initial route and carry Arabic titles.
+- Tests: 85 green across core/auth/profile/settings/app (settings 18: config parsing, per-user persistence, cubit event emission, config-shaped screen tests). Analyzer clean everywhere.
+
+Backend half (Spring Boot settings module) is next, per rule 11.

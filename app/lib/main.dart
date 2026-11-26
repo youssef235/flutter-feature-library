@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_profile/feature_profile.dart';
+import 'package:feature_settings/feature_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,6 +36,7 @@ Future<void> main() async {
             ),
     )..init(context),
     ProfileFeature()..init(context),
+    SettingsFeature()..init(context),
   ];
 
   runApp(DemoApp(eventBus: eventBus, features: features));
@@ -74,6 +76,12 @@ class _DemoAppState extends State<DemoApp> {
   ProfileFeature? get _profileFeature =>
       widget.features.whereType<ProfileFeature>().firstOrNull;
 
+  SettingsFeature? get _settingsFeature =>
+      widget.features.whereType<SettingsFeature>().firstOrNull;
+
+  ThemeMode _themeMode = ThemeMode.system;
+  Locale? _locale;
+
   @override
   void initState() {
     super.initState();
@@ -87,6 +95,7 @@ class _DemoAppState extends State<DemoApp> {
         email: event.session.email,
         displayName: event.session.displayName,
       ));
+      _settingsFeature?.loadFor(event.session.userId);
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil('/home', (_) => false);
     });
@@ -94,6 +103,18 @@ class _DemoAppState extends State<DemoApp> {
       _profileFeature?.onUserSignedOut();
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil(AuthFeature.loginRoute, (_) => false);
+    });
+    // Host-level application of preference changes: the settings feature
+    // emits; the host applies theme and locale to the whole app.
+    widget.eventBus.on<SettingsUpdated>().listen((event) {
+      setState(() {
+        _themeMode = switch (event.settings.themeMode) {
+          AppThemeMode.system => ThemeMode.system,
+          AppThemeMode.light => ThemeMode.light,
+          AppThemeMode.dark => ThemeMode.dark,
+        };
+        _locale = Locale(event.settings.language);
+      });
     });
   }
 
@@ -104,6 +125,8 @@ class _DemoAppState extends State<DemoApp> {
       navigatorKey: _navigatorKey,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      themeMode: _themeMode,
+      locale: _locale,
       initialRoute: AuthFeature.loginRoute,
       routes: {
         for (final feature in widget.features) ...feature.routes,
