@@ -13,6 +13,34 @@ features/auth/   feature_auth - login & registration (first feature)
 app/             demo_app - host app that composes the features
 ```
 
+## Standing rules (read first)
+
+**Every work session on this repo starts here: read this file and
+PROGRESS.md fully before any change or new feature, verify the planned work
+conflicts with nothing in them, then work.** This is the unbreakable first
+step - it is how the project stays consistent even when whoever works on it
+has zero prior context.
+
+1. **Clean Architecture is the core standard.** Every feature is internally
+   layered (`data/`, `logic/`, `screens/`, `widgets/` under `lib/src/`) and
+   documented in its own README.
+2. **State management: Bloc/Cubit** - Cubit where a full Bloc is overkill.
+3. **Backend pairing: Spring Boot.** Data layers are designed against the
+   platform's Spring Boot REST API: DTOs isolated from domain models, Spring
+   error shapes surfaced, tokens handled through the core `ApiClient`.
+4. **Composability is the hard rule** - the contract below is never broken.
+5. **Accuracy over speed.** One or two precise features a day beat five
+   sloppy ones; the daily target is quality-gated, not quota-gated.
+6. **Conflict-watch before every push:** version conflicts, feature-to-feature
+   composition conflicts, backend integration conflicts. Every new feature is
+   composition-tested in the demo app mounted with the existing features.
+7. **Rules apply retroactively** - anything already pushed that breaks a rule
+   gets fixed in the next batch.
+8. **Production grade.** Real projects get built on this library. Deep
+   self-review (edge cases, races, error paths) and tests before each push,
+   as if an external senior review will follow.
+9. **PROGRESS.md is updated with every push.**
+
 ## The composability contract
 
 Three rules keep every feature independently composable:
