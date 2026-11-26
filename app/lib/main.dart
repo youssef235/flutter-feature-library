@@ -51,7 +51,8 @@ Future<void> main() async {
   // One shared client per host: features never build their own, and the
   // host stamps the signed-in user's bearer token on it (see below).
   final apiClient =
-      _apiBaseUrl.isEmpty ? null : HttpApiClient(baseUrl: _apiBaseUrl);
+      _apiBaseUrl.isEmpty ? null : HttpApiClient(
+              baseUrl: '${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/v1/');
   final context = FeatureContext(
     eventBus: eventBus,
     storage: SharedPreferencesStore(preferences),
@@ -330,6 +331,7 @@ class _BannaAppState extends State<BannaApp> {
     super.initState();
     // Host-level routing driven by feature events: the auth feature never
     // knows what comes after login.
+    // Registered last in initState (see restoreSavedSession below).
     widget.eventBus.on<UserSignedIn>().listen((event) {
       // The backend verifies this JWT on every feature call; the host
       // stamps it on the shared client so features never handle tokens.
@@ -440,6 +442,12 @@ class _BannaAppState extends State<BannaApp> {
         };
         _locale = Locale(event.settings.language);
       });
+    });
+    // Keep the user signed in across reloads: once every listener above is
+    // registered and the navigator exists, restore the saved session.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      widget.features.whereType<AuthFeature>().firstOrNull
+          ?.restoreSavedSession();
     });
   }
 

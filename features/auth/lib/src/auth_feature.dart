@@ -36,6 +36,10 @@ final class AuthFeature extends FeatureModule {
   /// The live cubit, available after [init].
   AuthCubit get cubit => _cubit;
 
+  /// Restores the session saved on this device (host calls it once its
+  /// event listeners are in place). False when nobody was signed in.
+  Future<bool> restoreSavedSession() => _cubit.restoreSaved();
+
   @override
   String get id => 'auth';
 
@@ -51,7 +55,10 @@ final class AuthFeature extends FeatureModule {
     // host-provided storage so they survive restarts and page reloads.
     _repository = _repositoryOverride ??
         FakeAuthRepository(store: context.storage);
-    _cubit = AuthCubit(repository: _repository, eventBus: context.eventBus);
+    _cubit = AuthCubit(
+        repository: _repository,
+        eventBus: context.eventBus,
+        store: context.storage);
   }
 
   @override

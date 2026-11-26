@@ -387,7 +387,7 @@ class _AppsGrid extends StatelessWidget {
     );
     final all = [...cards, newCard];
     if (!wide) {
-      return Column(children: [
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (var i = 0; i < all.length; i++) ...[
           if (i > 0) const SizedBox(height: 16),
           all[i],
