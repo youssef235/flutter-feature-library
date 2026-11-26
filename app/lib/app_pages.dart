@@ -1,0 +1,853 @@
+import 'package:app_core/app_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'apps_store.dart';
+import 'components_screen.dart';
+
+const MidnightTint _tint = MidnightTint.platform;
+
+IconData templateIcon(String id) => switch (id) {
+      'restaurant' => Icons.restaurant_menu,
+      'store' => Icons.layers_outlined,
+      'bookings' => Icons.event_available,
+      _ => Icons.add_box_outlined,
+    };
+
+String _arabicDigits(Object n) {
+  const d = '٠١٢٣٤٥٦٧٨٩';
+  return n.toString().split('').map((c) {
+    final i = int.tryParse(c);
+    return i == null ? c : d[i];
+  }).join();
+}
+
+String timeLabel(int ms) {
+  final diff = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(ms));
+  if (diff.inSeconds < 60) return 'الآن';
+  if (diff.inMinutes < 60) return 'منذ ${_arabicDigits(diff.inMinutes)} دقيقة';
+  if (diff.inHours < 24) return 'منذ ${_arabicDigits(diff.inHours)} ساعة';
+  return 'منذ ${_arabicDigits(diff.inDays)} يوم';
+}
+
+/// Shared frame of the inner pages: brand, back link, title, body.
+class _PageFrame extends StatelessWidget {
+  const _PageFrame({required this.title, this.subtitle, required this.children});
+
+  final String title;
+  final String? subtitle;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final pad = wide ? 48.0 : 20.0;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: MidnightScaffold(
+        tint: _tint,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(pad, 18, pad, 40),
+              children: [
+                Row(children: [
+                  const PlatformBrand(),
+                  const Spacer(),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: Text('→ رجوع',
+                          style:
+                              TextStyle(color: Midnight.muted, fontSize: 14)),
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: 24),
+                Text(title,
+                    style: const TextStyle(
+                        color: Midnight.ink,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800)),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(subtitle!,
+                      style: const TextStyle(
+                          color: Midnight.muted, fontSize: 13)),
+                ],
+                const SizedBox(height: 20),
+                ...children,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void _toast(BuildContext context, String msg) {
+  ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+      content: Directionality(
+          textDirection: TextDirection.rtl, child: Text(msg))));
+}
+
+// ───────────────────────── templates ─────────────────────────
+
+class TemplatesPage extends StatelessWidget {
+  const TemplatesPage({super.key, required this.features, required this.store});
+
+  final List<FeatureModule> features;
+  final AppsStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    return _PageFrame(
+      title: 'القوالب',
+      subtitle: 'اختار قالب جاهز وابدأ تطبيقك في أقل من دقيقة',
+      children: [
+        for (final t in AppTemplate.all) ...[
+          _TemplateCard(
+            template: t,
+            onTap: () => Navigator.of(context).push(PageRouteBuilder(
+                pageBuilder: (_, _, _) => NewAppWizard(
+                    features: features, store: store, initial: t),
+                transitionDuration: Duration.zero)),
+          ),
+          const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
+}
+
+class _TemplateCard extends StatelessWidget {
+  const _TemplateCard(
+      {required this.template, required this.onTap, this.selected = false});
+
+  final AppTemplate template;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Color(template.colorValue);
+    return GlassCard(
+      radius: 18,
+      padding: const EdgeInsets.all(16),
+      onTap: onTap,
+      borderColor: selected ? const Color(0xFF2DD4BF) : null,
+      child: Row(children: [
+        Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+              color: color.withValues(alpha: .18),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: color.withValues(alpha: .4))),
+          child: Icon(templateIcon(template.id), color: color),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(template.title,
+                style: const TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text(template.blurb,
+                style: const TextStyle(color: Midnight.muted, fontSize: 12)),
+            const SizedBox(height: 6),
+            Text('${_arabicDigits(template.screens)} شاشة · '
+                '${_arabicDigits(template.components.length)} مكوّنات',
+                style: TextStyle(color: color, fontSize: 11.5)),
+          ]),
+        ),
+        Icon(selected ? Icons.check_circle : Icons.chevron_left,
+            color: selected ? const Color(0xFF2DD4BF) : Midnight.muted),
+      ]),
+    );
+  }
+}
+
+// ───────────────────────── wizard ─────────────────────────
+
+class NewAppWizard extends StatefulWidget {
+  const NewAppWizard(
+      {super.key, required this.features, required this.store, this.initial});
+
+  final List<FeatureModule> features;
+  final AppsStore store;
+  final AppTemplate? initial;
+
+  @override
+  State<NewAppWizard> createState() => _NewAppWizardState();
+}
+
+class _NewAppWizardState extends State<NewAppWizard> {
+  late int _step = widget.initial == null ? 0 : 1;
+  late AppTemplate? _template = widget.initial;
+  late final TextEditingController _name =
+      TextEditingController(text: widget.initial == null ? '' : '');
+  late final Set<String> _components = {...?widget.initial?.components};
+  String? _error;
+
+  static const _steps = ['القالب', 'الاسم', 'المكوّنات', 'المراجعة'];
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _pick(AppTemplate t) => setState(() {
+        _template = t;
+        _components
+          ..clear()
+          ..addAll(t.components);
+        _error = null;
+      });
+
+  void _next() {
+    if (_step == 0 && _template == null) {
+      setState(() => _error = 'اختار قالب الأول');
+      return;
+    }
+    if (_step == 1 && _name.text.trim().length < 2) {
+      setState(() => _error = 'اكتب اسم التطبيق (حرفين على الأقل)');
+      return;
+    }
+    if (_step == 2 && _components.isEmpty) {
+      setState(() => _error = 'اختار مكوّن واحد على الأقل');
+      return;
+    }
+    if (_step == 3) {
+      final app = widget.store.create(
+          name: _name.text,
+          template: _template!,
+          components: _components.toList());
+      Navigator.of(context).pushReplacement(PageRouteBuilder(
+          pageBuilder: (_, _, _) => AppDetailsPage(
+              features: widget.features, store: widget.store, appId: app.id),
+          transitionDuration: Duration.zero));
+      return;
+    }
+    setState(() {
+      _step++;
+      _error = null;
+    });
+  }
+
+  void _back() {
+    if (_step == 0 || (widget.initial != null && _step == 1)) {
+      Navigator.of(context).maybePop();
+    } else {
+      setState(() {
+        _step--;
+        _error = null;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _PageFrame(
+      title: 'تطبيق جديد',
+      subtitle: 'الخطوة ${_arabicDigits(_step + 1)} من ٤ · ${_steps[_step]}',
+      children: [
+        Row(children: [
+          for (var i = 0; i < 4; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(
+              child: Container(
+                height: 5,
+                decoration: BoxDecoration(
+                  gradient: i <= _step ? _tint.gradient : null,
+                  color: i <= _step ? null : const Color(0x14FFFFFF),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
+          ],
+        ]),
+        const SizedBox(height: 20),
+        _body(),
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          Text(_error!,
+              style: const TextStyle(color: Color(0xFFF87171), fontSize: 13)),
+        ],
+        const SizedBox(height: 20),
+        Row(children: [
+          Expanded(
+              flex: 2,
+              child: GradientButton(
+                  tint: _tint,
+                  label: _step == 3 ? 'ابدأ البناء' : 'التالي',
+                  onPressed: _next)),
+          const SizedBox(width: 10),
+          Expanded(
+              child: GradientButton(
+                  ghost: true, label: 'رجوع', onPressed: _back)),
+        ]),
+      ],
+    );
+  }
+
+  Widget _body() {
+    switch (_step) {
+      case 0:
+        return Column(children: [
+          for (final t in AppTemplate.all) ...[
+            _TemplateCard(
+                template: t,
+                selected: _template?.id == t.id,
+                onTap: () => _pick(t)),
+            const SizedBox(height: 10),
+          ],
+        ]);
+      case 1:
+        return GlassCard(
+          radius: 18,
+          padding: const EdgeInsets.all(18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('اسم تطبيقك',
+                style: TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _name,
+              autofocus: true,
+              style: const TextStyle(color: Midnight.ink, fontSize: 16),
+              onChanged: (_) => setState(() => _error = null),
+              onSubmitted: (_) => _next(),
+              decoration: InputDecoration(
+                hintText: 'مثال: مطعم الشرق',
+                hintStyle: const TextStyle(color: Midnight.muted),
+                filled: true,
+                fillColor: Midnight.glass2,
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(13),
+                    borderSide: const BorderSide(color: Midnight.line)),
+                enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(13),
+                    borderSide: const BorderSide(color: Midnight.line)),
+                focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(13),
+                    borderSide: const BorderSide(color: Color(0xFF2DD4BF))),
+              ),
+            ),
+          ]),
+        );
+      case 2:
+        return GlassCard(
+          radius: 18,
+          padding: const EdgeInsets.all(18),
+          child: _ComponentPicker(
+              features: widget.features,
+              selected: _components,
+              onChanged: () => setState(() => _error = null)),
+        );
+      default:
+        final t = _template!;
+        return GlassCard(
+          radius: 18,
+          padding: const EdgeInsets.all(18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _kv('الاسم', _name.text.trim()),
+            _kv('القالب', t.title),
+            _kv('المكوّنات', '${_arabicDigits(_components.length)} مكوّن'),
+            _kv('الشاشات', '${_arabicDigits(t.screens)} شاشة تقريبًا'),
+          ]),
+        );
+    }
+  }
+
+  Widget _kv(String k, String v) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(children: [
+          Text(k, style: const TextStyle(color: Midnight.muted, fontSize: 13)),
+          const Spacer(),
+          Text(v,
+              style: const TextStyle(
+                  color: Midnight.ink,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700)),
+        ]),
+      );
+}
+
+class _ComponentPicker extends StatelessWidget {
+  const _ComponentPicker(
+      {required this.features, required this.selected, required this.onChanged});
+
+  final List<FeatureModule> features;
+  final Set<String> selected;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return StatefulBuilder(
+      builder: (context, setState) => Wrap(
+        spacing: 9,
+        runSpacing: 9,
+        children: [
+          for (final f in features)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                setState(() {
+                  if (!selected.remove(f.id)) selected.add(f.id);
+                });
+                onChanged();
+              },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  gradient: selected.contains(f.id) ? _tint.gradient : null,
+                  color: selected.contains(f.id) ? null : Midnight.glass2,
+                  borderRadius: BorderRadius.circular(12),
+                  border: selected.contains(f.id)
+                      ? null
+                      : Border.all(color: Midnight.line),
+                ),
+                child: Text(ComponentsScreen.titleOf(f),
+                    style: TextStyle(
+                        color: selected.contains(f.id)
+                            ? _tint.ink
+                            : Midnight.ink,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ───────────────────────── details / dashboard ─────────────────────────
+
+class AppDetailsPage extends StatelessWidget {
+  const AppDetailsPage({
+    super.key,
+    required this.features,
+    required this.store,
+    required this.appId,
+    this.dashboard = false,
+  });
+
+  final List<FeatureModule> features;
+  final AppsStore store;
+  final String appId;
+  final bool dashboard;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final app = store.byId(appId);
+        if (app == null) {
+          return const _PageFrame(title: 'التطبيق غير موجود', children: []);
+        }
+        final now = DateTime.now();
+        final progress = app.progressAt(now);
+        final ready = progress >= 1;
+        final t = app.template;
+        final color = Color(t.colorValue);
+        final byId = {for (final f in features) f.id: f};
+        return _PageFrame(
+          title: app.name,
+          subtitle: '${t.kind} · أندرويد',
+          children: [
+            GlassCard(
+              radius: 20,
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                            color: color.withValues(alpha: .2),
+                            borderRadius: BorderRadius.circular(16),
+                            border:
+                                Border.all(color: color.withValues(alpha: .4))),
+                        child: Icon(templateIcon(t.id), color: color, size: 24),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                          child: Text(ready ? '● جاهز للتحميل' : '● قيد البناء',
+                              style: TextStyle(
+                                  color: ready
+                                      ? const Color(0xFF2DD4BF)
+                                      : const Color(0xFFFBBF24),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800))),
+                    ]),
+                    if (!ready) ...[
+                      const SizedBox(height: 16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(99),
+                        child: SizedBox(
+                          height: 8,
+                          child: Stack(children: [
+                            const Positioned.fill(
+                                child: ColoredBox(color: Color(0x12FFFFFF))),
+                            Positioned.fill(
+                              child: FractionallySizedBox(
+                                alignment: AlignmentDirectional.centerStart,
+                                widthFactor: progress,
+                                child: const DecoratedBox(
+                                    decoration: BoxDecoration(
+                                        gradient: LinearGradient(colors: [
+                                  Color(0xFFFBBF24),
+                                  Color(0xFFF97316)
+                                ]))),
+                              ),
+                            ),
+                          ]),
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                          '${_arabicDigits((progress * 100).round())}٪ — جاري التجميع والاختبار…',
+                          style: const TextStyle(
+                              color: Color(0xFFFBBF24), fontSize: 12)),
+                    ],
+                    const SizedBox(height: 16),
+                    Wrap(spacing: 18, runSpacing: 6, children: [
+                      _meta('الإصدار ١٫٠٫٠'),
+                      _meta('${_arabicDigits(t.screens)} شاشة'),
+                      _meta('${_arabicDigits(app.components.length)} مكوّنات'),
+                      _meta('أُنشئ ${timeLabel(app.createdAt)}'),
+                    ]),
+                  ]),
+            ),
+            const SizedBox(height: 14),
+            Row(children: [
+              Expanded(
+                child: GradientButton(
+                  tint: _tint,
+                  label: 'معاينة التطبيق',
+                  onPressed: () {
+                    final f = byId[t.previewFeature] ??
+                        app.components.map((c) => byId[c]).nonNulls.firstOrNull;
+                    if (f == null) {
+                      _toast(context, 'مفيش معاينة لهذا القالب');
+                      return;
+                    }
+                    Navigator.of(context).pushNamed(f.initialRoute);
+                  },
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: GradientButton(
+                  ghost: true,
+                  label: ready ? 'تحميل APK' : 'APK بعد اكتمال البناء',
+                  onPressed: ready ? () => _apkSheet(context, app) : null,
+                ),
+              ),
+            ]),
+            const SizedBox(height: 22),
+            const Text('المكوّنات المركّبة',
+                style: TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 10),
+            GlassCard(
+              radius: 18,
+              padding: const EdgeInsets.all(16),
+              child: Wrap(spacing: 9, runSpacing: 9, children: [
+                for (final c in app.components)
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      final f = byId[c];
+                      if (f != null) {
+                        Navigator.of(context).pushNamed(f.initialRoute);
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 13, vertical: 9),
+                      decoration: BoxDecoration(
+                          color: Midnight.glass2,
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(color: Midnight.line)),
+                      child: Text(
+                          byId[c] == null ? c : ComponentsScreen.titleOf(byId[c]!),
+                          style: const TextStyle(
+                              color: Midnight.ink,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                child: GradientButton(
+                  ghost: true,
+                  label: 'تعديل المكوّنات',
+                  onPressed: () => Navigator.of(context).push(
+                      PageRouteBuilder(
+                          pageBuilder: (_, _, _) => EditComponentsPage(
+                              features: features, store: store, appId: appId),
+                          transitionDuration: Duration.zero)),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: GradientButton(
+                  ghost: true,
+                  label: 'إعادة التسمية',
+                  onPressed: () => _renameDialog(context, app),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 22),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _deleteDialog(context, app),
+              child: const Padding(
+                padding: EdgeInsets.all(10),
+                child: Center(
+                  child: Text('حذف التطبيق',
+                      style: TextStyle(
+                          color: Color(0xFFF87171),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _meta(String s) =>
+      Text(s, style: const TextStyle(color: Midnight.muted, fontSize: 12));
+
+  void _apkSheet(BuildContext context, AppProject app) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF140F24),
+      builder: (_) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('تحميل ${app.name}',
+                    style: const TextStyle(
+                        color: Midnight.ink,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 10),
+                const Text(
+                    'ملف الـ APK بيتولّد من خدمة البناء السحابية. الخدمة دي لسه مش موصولة بالمنصة، فالتحميل هيتفعّل أول ما تتوصل. معاينة التطبيق شغالة دلوقتي من زر «معاينة التطبيق».',
+                    style: TextStyle(color: Midnight.muted, fontSize: 13.5, height: 1.6)),
+                const SizedBox(height: 16),
+                Builder(
+                    builder: (c) => GradientButton(
+                        tint: _tint,
+                        label: 'تمام',
+                        onPressed: () => Navigator.of(c).pop())),
+              ]),
+        ),
+      ),
+    );
+  }
+
+  void _renameDialog(BuildContext context, AppProject app) {
+    final ctrl = TextEditingController(text: app.name);
+    showDialog<void>(
+      context: context,
+      builder: (dctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: const Color(0xFF140F24),
+          title: const Text('إعادة التسمية',
+              style: TextStyle(color: Midnight.ink, fontSize: 16)),
+          content: TextField(
+              controller: ctrl,
+              autofocus: true,
+              style: const TextStyle(color: Midnight.ink)),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.of(dctx).pop(),
+                child: const Text('إلغاء')),
+            TextButton(
+                onPressed: () {
+                  store.rename(app.id, ctrl.text);
+                  Navigator.of(dctx).pop();
+                },
+                child: const Text('حفظ')),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _deleteDialog(BuildContext context, AppProject app) {
+    showDialog<void>(
+      context: context,
+      builder: (dctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: const Color(0xFF140F24),
+          title: Text('حذف «${app.name}»؟',
+              style: const TextStyle(color: Midnight.ink, fontSize: 16)),
+          content: const Text('هيتشال من قائمة تطبيقاتك.',
+              style: TextStyle(color: Midnight.muted)),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.of(dctx).pop(),
+                child: const Text('إلغاء')),
+            TextButton(
+                onPressed: () {
+                  Navigator.of(dctx).pop();
+                  Navigator.of(context).pop();
+                  store.remove(app.id);
+                },
+                child: const Text('حذف')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class EditComponentsPage extends StatefulWidget {
+  const EditComponentsPage(
+      {super.key,
+      required this.features,
+      required this.store,
+      required this.appId});
+
+  final List<FeatureModule> features;
+  final AppsStore store;
+  final String appId;
+
+  @override
+  State<EditComponentsPage> createState() => _EditComponentsPageState();
+}
+
+class _EditComponentsPageState extends State<EditComponentsPage> {
+  late final Set<String> _sel = {...widget.store.byId(widget.appId)!.components};
+
+  @override
+  Widget build(BuildContext context) {
+    return _PageFrame(
+      title: 'تعديل المكوّنات',
+      subtitle: 'اضغط على المكوّن لإضافته أو إزالته',
+      children: [
+        GlassCard(
+            radius: 18,
+            padding: const EdgeInsets.all(18),
+            child: _ComponentPicker(
+                features: widget.features,
+                selected: _sel,
+                onChanged: () {})),
+        const SizedBox(height: 16),
+        GradientButton(
+            tint: _tint,
+            label: 'حفظ التعديلات',
+            onPressed: () {
+              if (_sel.isEmpty) return;
+              widget.store.setComponents(widget.appId, _sel.toList());
+              Navigator.of(context).pop();
+            }),
+      ],
+    );
+  }
+}
+
+// ───────────────────────── help ─────────────────────────
+
+class HelpPage extends StatelessWidget {
+  const HelpPage({super.key});
+
+  static const _faq = [
+    ('إزاي أبدأ تطبيق جديد؟',
+        'اضغط «+ تطبيق جديد»، اختار قالب، اكتب الاسم، حدّد المكوّنات وراجع. البناء بيبدأ فورًا وتتابعه من صفحة التطبيق.'),
+    ('إيه هي المكوّنات؟',
+        'كل مكوّن ميزة جاهزة ومختبرة (سلة، دفع، حجز…). بتركّبها في تطبيقك وبتتجرّب من صفحة «المكوّنات».'),
+    ('أقدر أعدّل تطبيق بعد ما يتبني؟',
+        'أيوه. من صفحة التطبيق اختار «تعديل المكوّنات» أو «إعادة التسمية».'),
+    ('إمتى أنزّل ملف الـ APK؟',
+        'لما يكتمل البناء يظهر زر «تحميل APK». توليد الملف من خدمة البناء السحابية لسه بيتوصل بالمنصة.'),
+    ('بياناتي محفوظة فين؟',
+        'تطبيقاتك محفوظة على جهازك دلوقتي. حسابك وبيانات التطبيقات التجريبية بتتخزن على السيرفر.'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return _PageFrame(
+      title: 'المساعدة',
+      subtitle: 'إجابات سريعة على أكتر الأسئلة',
+      children: [
+        for (final q in _faq) ...[
+          _Faq(q.$1, q.$2),
+          const SizedBox(height: 10),
+        ],
+      ],
+    );
+  }
+}
+
+class _Faq extends StatefulWidget {
+  const _Faq(this.q, this.a);
+
+  final String q;
+  final String a;
+
+  @override
+  State<_Faq> createState() => _FaqState();
+}
+
+class _FaqState extends State<_Faq> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) => GlassCard(
+        radius: 16,
+        padding: const EdgeInsets.all(16),
+        onTap: () => setState(() => _open = !_open),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(
+                child: Text(widget.q,
+                    style: const TextStyle(
+                        color: Midnight.ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700))),
+            Icon(_open ? Icons.expand_less : Icons.expand_more,
+                color: Midnight.muted),
+          ]),
+          if (_open) ...[
+            const SizedBox(height: 10),
+            Text(widget.a,
+                style: const TextStyle(
+                    color: Midnight.muted, fontSize: 13, height: 1.6)),
+          ],
+        ]),
+      );
+}

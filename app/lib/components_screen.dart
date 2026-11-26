@@ -41,6 +41,8 @@ class ComponentsScreen extends StatelessWidget {
     'support': 'الدعم',
   };
 
+  static String titleOf(FeatureModule f) => _arabicTitles[f.id] ?? f.title;
+
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;

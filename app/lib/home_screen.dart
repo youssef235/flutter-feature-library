@@ -3,19 +3,56 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_pages.dart';
+import 'apps_store.dart';
+
 const MidnightTint _tint = MidnightTint.platform;
 
 /// "تطبيقاتي" dashboard of بَنّاء, built from design/platform/09-myapps.
 ///
 /// Host code: it reads the signed-in session from the auth feature's public
 /// cubit and lists every composed feature module as a component.
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.features});
+class HomeScreen extends StatefulWidget {
+  HomeScreen({super.key, required this.features, AppsStore? store})
+      : store = store ?? AppsStore.instance;
 
   final List<FeatureModule> features;
+  final AppsStore store;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+void _push(BuildContext context, Widget page) =>
+    Navigator.of(context).push(PageRouteBuilder<void>(
+        pageBuilder: (_, _, _) => page,
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero));
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    widget.store.load();
+  }
+
+  void _newApp() => _push(context,
+      NewAppWizard(features: widget.features, store: widget.store));
+  void _templates() => _push(context,
+      TemplatesPage(features: widget.features, store: widget.store));
+  void _help() => _push(context, const HelpPage());
+  void _components() => Navigator.of(context).pushNamed('/components');
+  void _details(AppProject a, {bool dashboard = false}) => _push(
+      context,
+      AppDetailsPage(
+          features: widget.features,
+          store: widget.store,
+          appId: a.id,
+          dashboard: dashboard));
 
   @override
   Widget build(BuildContext context) {
+    final features = widget.features;
     final auth = features.whereType<AuthFeature>().firstOrNull;
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final pad = wide ? 48.0 : 20.0;
@@ -31,19 +68,39 @@ class HomeScreen extends StatelessWidget {
               ? session!.displayName
               : (session?.email ?? '');
           final first = name.split(' ').first;
-          return ListView(
-            padding: EdgeInsets.fromLTRB(pad, 18, pad, 32),
-            children: [
-              _NavBar(name: name, wide: wide, onSignOut: auth?.cubit.signOut),
-              const SizedBox(height: 28),
-              _PageHead(first: first, wide: wide),
-              const SizedBox(height: 20),
-              _Stats(wide: wide),
-              const SizedBox(height: 22),
-              _AppsGrid(wide: wide),
-              const SizedBox(height: 20),
-              const _Activity(),
-            ],
+          return ListenableBuilder(
+            listenable: widget.store,
+            builder: (context, _) => ListView(
+              padding: EdgeInsets.fromLTRB(pad, 18, pad, 32),
+              children: [
+                _NavBar(
+                    name: name,
+                    wide: wide,
+                    onSignOut: auth?.cubit.signOut,
+                    onTemplates: _templates,
+                    onComponents: _components,
+                    onHelp: _help),
+                const SizedBox(height: 28),
+                _PageHead(first: first, wide: wide, onNew: _newApp),
+                if (!wide) ...[
+                  const SizedBox(height: 14),
+                  _QuickLinks(
+                      onTemplates: _templates,
+                      onComponents: _components,
+                      onHelp: _help),
+                ],
+                const SizedBox(height: 20),
+                _Stats(wide: wide, store: widget.store),
+                const SizedBox(height: 22),
+                _AppsGrid(
+                    wide: wide,
+                    store: widget.store,
+                    onNew: _newApp,
+                    onDetails: _details),
+                const SizedBox(height: 20),
+                _Activity(store: widget.store),
+              ],
+            ),
           );
         },
       ),
@@ -52,11 +109,21 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _NavBar extends StatelessWidget {
-  const _NavBar({required this.name, required this.wide, this.onSignOut});
+  const _NavBar({
+    required this.name,
+    required this.wide,
+    this.onSignOut,
+    required this.onTemplates,
+    required this.onComponents,
+    required this.onHelp,
+  });
 
   final String name;
   final bool wide;
   final VoidCallback? onSignOut;
+  final VoidCallback onTemplates;
+  final VoidCallback onComponents;
+  final VoidCallback onHelp;
 
   @override
   Widget build(BuildContext context) {
@@ -67,9 +134,9 @@ class _NavBar extends StatelessWidget {
         if (wide) ...[
           const Spacer(),
           const _NavLink('تطبيقاتي', active: true),
-          const _NavLink('القوالب'),
-          const _NavLink('المكوّنات', route: '/components'),
-          const _NavLink('المساعدة'),
+          _NavLink('القوالب', onTap: onTemplates),
+          _NavLink('المكوّنات', onTap: onComponents),
+          _NavLink('المساعدة', onTap: onHelp),
         ],
         const Spacer(),
         GestureDetector(
@@ -98,19 +165,18 @@ class _NavBar extends StatelessWidget {
 }
 
 class _NavLink extends StatelessWidget {
-  const _NavLink(this.label, {this.active = false, this.route});
+  const _NavLink(this.label, {this.active = false, this.onTap});
 
   final String label;
   final bool active;
-  final String? route;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: route == null
-            ? null
-            : () => Navigator.of(context).pushNamed(route!),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
         child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
         child: Text(label,
             style: TextStyle(
                 color: active ? Midnight.ink : Midnight.muted,
@@ -119,11 +185,54 @@ class _NavLink extends StatelessWidget {
       ));
 }
 
+class _QuickLinks extends StatelessWidget {
+  const _QuickLinks(
+      {required this.onTemplates,
+      required this.onComponents,
+      required this.onHelp});
+
+  final VoidCallback onTemplates;
+  final VoidCallback onComponents;
+  final VoidCallback onHelp;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget chip(String l, VoidCallback f) => Expanded(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: f,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 11),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                  color: Midnight.glass2,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Midnight.line)),
+              child: Text(l,
+                  style: const TextStyle(
+                      color: Midnight.ink,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700)),
+            ),
+          ),
+        );
+    return Row(children: [
+      chip('القوالب', onTemplates),
+      const SizedBox(width: 8),
+      chip('المكوّنات', onComponents),
+      const SizedBox(width: 8),
+      chip('المساعدة', onHelp),
+    ]);
+  }
+}
+
 class _PageHead extends StatelessWidget {
-  const _PageHead({required this.first, required this.wide});
+  const _PageHead(
+      {required this.first, required this.wide, required this.onNew});
 
   final String first;
   final bool wide;
+  final VoidCallback onNew;
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +253,7 @@ class _PageHead extends StatelessWidget {
     final button = SizedBox(
       width: 160,
       child: GradientButton(
-          tint: _tint, label: '+ تطبيق جديد', onPressed: () {}),
+          tint: _tint, label: '+ تطبيق جديد', onPressed: onNew),
     );
     if (!wide) {
       return Column(
@@ -156,19 +265,24 @@ class _PageHead extends StatelessWidget {
 }
 
 class _Stats extends StatelessWidget {
-  const _Stats({required this.wide});
+  const _Stats({required this.wide, required this.store});
 
   final bool wide;
+  final AppsStore store;
 
-  static const _items = [
-    ('٢', 'تطبيقات', true),
-    ('١', 'جاهز للتحميل', false),
-    ('٣', 'بناءات منفّذة', false),
-    ('٩', 'مكوّنات مستخدمة', false),
-  ];
+  static String _d(int n) {
+    const d = '٠١٢٣٤٥٦٧٨٩';
+    return '$n'.split('').map((c) => d[int.parse(c)]).join();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final items = [
+      (_d(store.apps.length), 'تطبيقات', true),
+      (_d(store.readyCount), 'جاهز للتحميل', false),
+      (_d(store.buildsCount), 'بناءات منفّذة', false),
+      (_d(store.componentsUsed), 'مكوّنات مستخدمة', false),
+    ];
     Widget tile((String, String, bool) s) => GlassCard(
           radius: 18,
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -194,9 +308,9 @@ class _Stats extends StatelessWidget {
         );
     if (wide) {
       return Row(children: [
-        for (var i = 0; i < _items.length; i++) ...[
+        for (var i = 0; i < items.length; i++) ...[
           if (i > 0) const SizedBox(width: 16),
-          Expanded(child: tile(_items[i])),
+          Expanded(child: tile(items[i])),
         ],
       ]);
     }
@@ -204,9 +318,9 @@ class _Stats extends StatelessWidget {
       for (var r = 0; r < 2; r++) ...[
         if (r > 0) const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: tile(_items[r * 2])),
+          Expanded(child: tile(items[r * 2])),
           const SizedBox(width: 12),
-          Expanded(child: tile(_items[r * 2 + 1])),
+          Expanded(child: tile(items[r * 2 + 1])),
         ]),
       ],
     ]);
@@ -214,119 +328,116 @@ class _Stats extends StatelessWidget {
 }
 
 class _AppsGrid extends StatelessWidget {
-  const _AppsGrid({required this.wide});
+  const _AppsGrid(
+      {required this.wide,
+      required this.store,
+      required this.onNew,
+      required this.onDetails});
 
   final bool wide;
+  final AppsStore store;
+  final VoidCallback onNew;
+  final void Function(AppProject, {bool dashboard}) onDetails;
 
   @override
   Widget build(BuildContext context) {
-    const readyCard = _AppCard(
-      name: 'مطعم الشرق',
-      type: 'مطعم وتوصيل · أندرويد',
-      badge: '● جاهز',
-      ready: true,
-      iconColor: Color(0xFFFB923C),
-      icon: Icons.restaurant_menu,
-      meta: ['الإصدار ١٫٠٫٠', 'آخر بناء: اليوم ٤:٥٨ ص', '٢٦ شاشة'],
-      actions: ['تحميل APK', 'لوحة التحكم', 'التفاصيل'],
-    );
-    const buildingCard = _AppCard(
-      name: 'متجر برج التقنية',
-      type: 'متجر إلكتروني · أندرويد',
-      badge: '● قيد البناء',
-      ready: false,
-      iconColor: Color(0xFF8B5CF6),
-      icon: Icons.layers_outlined,
-      meta: ['الإصدار ١٫٠٫٠', 'بدأ منذ دقيقتين', '٢٤ شاشة'],
-      actions: ['متابعة البناء', 'التفاصيل'],
-      progress: .64,
-    );
-    final newCard = Container(
-      constraints: const BoxConstraints(minHeight: 190),
-      decoration: BoxDecoration(
-        color: const Color(0x05FFFFFF),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x33FFFFFF), width: 1.5),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-                color: Midnight.glass2,
-                borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: Midnight.line)),
-            child: const Text('+',
-                style: TextStyle(color: Midnight.ink, fontSize: 22)),
-          ),
-          const SizedBox(height: 10),
-          const Text('ابنِ تطبيقًا جديدًا',
-              style: TextStyle(
-                  color: Midnight.muted,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700)),
-          const SizedBox(height: 10),
-          const Text('من قالب جاهز في ٤ خطوات',
-              style: TextStyle(color: Midnight.muted, fontSize: 11)),
-        ],
+    final cards = [
+      for (final a in store.apps)
+        _AppCard(
+            app: a,
+            onDetails: () => onDetails(a),
+            onDashboard: () => onDetails(a, dashboard: true)),
+    ];
+    final newCard = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onNew,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 150),
+        decoration: BoxDecoration(
+          color: const Color(0x05FFFFFF),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0x33FFFFFF), width: 1.5),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                  color: Midnight.glass2,
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: Midnight.line)),
+              child: const Text('+',
+                  style: TextStyle(color: Midnight.ink, fontSize: 22)),
+            ),
+            const SizedBox(height: 10),
+            const Text('ابنِ تطبيقًا جديدًا',
+                style: TextStyle(
+                    color: Midnight.muted,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            const Text('من قالب جاهز في ٤ خطوات',
+                style: TextStyle(color: Midnight.muted, fontSize: 11)),
+          ],
+        ),
       ),
     );
+    final all = [...cards, newCard];
     if (!wide) {
       return Column(children: [
-        readyCard,
-        const SizedBox(height: 16),
-        buildingCard,
-        const SizedBox(height: 16),
-        newCard,
+        for (var i = 0; i < all.length; i++) ...[
+          if (i > 0) const SizedBox(height: 16),
+          all[i],
+        ],
       ]);
     }
-    // RTL: the first child sits on the right, as in the design.
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Expanded(child: readyCard),
-        const SizedBox(width: 18),
-        const Expanded(child: buildingCard),
-        const SizedBox(width: 18),
-        Expanded(child: newCard),
+    // Rows of three; RTL places the first child on the right.
+    return Column(children: [
+      for (var i = 0; i < all.length; i += 3) ...[
+        if (i > 0) const SizedBox(height: 18),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (var j = 0; j < 3; j++) ...[
+            if (j > 0) const SizedBox(width: 18),
+            Expanded(child: i + j < all.length ? all[i + j] : const SizedBox()),
+          ],
+        ]),
       ],
-    );
+    ]);
   }
 }
 
 class _AppCard extends StatelessWidget {
-  const _AppCard({
-    required this.name,
-    required this.type,
-    required this.badge,
-    required this.ready,
-    required this.iconColor,
-    required this.icon,
-    required this.meta,
-    required this.actions,
-    this.progress,
-  });
+  const _AppCard(
+      {required this.app, required this.onDetails, required this.onDashboard});
 
-  final String name;
-  final String type;
-  final String badge;
-  final bool ready;
-  final Color iconColor;
-  final IconData icon;
-  final List<String> meta;
-  final List<String> actions;
-  final double? progress;
+  final AppProject app;
+  final VoidCallback onDetails;
+  final VoidCallback onDashboard;
 
   @override
   Widget build(BuildContext context) {
+    final t = app.template;
+    final progress = app.progressAt(DateTime.now());
+    final ready = progress >= 1;
+    final iconColor = Color(t.colorValue);
+    final badge = ready ? '● جاهز' : '● قيد البناء';
     final badgeColor =
         ready ? const Color(0xFF2DD4BF) : const Color(0xFFFBBF24);
+    final actions = ready
+        ? [
+            ('تفاصيل وتحميل', true, onDetails),
+            ('لوحة التحكم', false, onDashboard),
+          ]
+        : [
+            ('متابعة البناء', false, onDetails),
+          ];
     return GlassCard(
       radius: 20,
       padding: const EdgeInsets.all(18),
+      onTap: onDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -347,20 +458,20 @@ class _AppCard extends StatelessWidget {
                   border:
                       Border.all(color: iconColor.withValues(alpha: .35)),
                 ),
-                child: Icon(icon, size: 22, color: iconColor),
+                child: Icon(templateIcon(t.id), size: 22, color: iconColor),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name,
+                    Text(app.name,
                         style: const TextStyle(
                             color: Midnight.ink,
                             fontSize: 15.5,
                             fontWeight: FontWeight.w800)),
                     const SizedBox(height: 3),
-                    Text(type,
+                    Text('${t.kind} · أندرويد',
                         style: const TextStyle(
                             color: Midnight.muted, fontSize: 11)),
                   ],
@@ -387,14 +498,18 @@ class _AppCard extends StatelessWidget {
           Wrap(
             spacing: 14,
             children: [
-              for (final m in meta)
+              for (final m in [
+                'الإصدار ١٫٠٫٠',
+                timeLabel(app.createdAt),
+                '${app.components.length} مكوّنات',
+              ])
                 Text(m,
                     style: const TextStyle(
                         color: Midnight.muted, fontSize: 11)),
             ],
           ),
           const SizedBox(height: 14),
-          if (progress != null) ...[
+          if (!ready) ...[
             ClipRRect(
               borderRadius: BorderRadius.circular(999),
               child: SizedBox(
@@ -418,16 +533,15 @@ class _AppCard extends StatelessWidget {
                 ]),
               ),
             ),
-            const SizedBox(height: 6),
-            const Text('٦٤٪ — الاختبارات الآلية جارية…',
-                style: TextStyle(color: Color(0xFFFBBF24), fontSize: 10.5)),
             const SizedBox(height: 13),
           ],
           Row(
             children: [
               for (var i = 0; i < actions.length; i++) ...[
                 if (i > 0) const SizedBox(width: 9),
-                Expanded(child: _MiniButton(actions[i], primary: ready && i == 0)),
+                Expanded(
+                    child: _MiniButton(actions[i].$1,
+                        primary: actions[i].$2, onTap: actions[i].$3)),
               ],
             ],
           ),
@@ -438,43 +552,47 @@ class _AppCard extends StatelessWidget {
 }
 
 class _MiniButton extends StatelessWidget {
-  const _MiniButton(this.label, {required this.primary});
+  const _MiniButton(this.label, {required this.primary, required this.onTap});
 
   final String label;
   final bool primary;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: primary ? _tint.gradient : null,
-          color: primary ? null : Midnight.glass2,
-          borderRadius: BorderRadius.circular(11),
-          border: primary ? null : Border.all(color: Midnight.line),
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            gradient: primary ? _tint.gradient : null,
+            color: primary ? null : Midnight.glass2,
+            borderRadius: BorderRadius.circular(11),
+            border: primary ? null : Border.all(color: Midnight.line),
+          ),
+          child: Text(label,
+              style: TextStyle(
+                  color: primary ? _tint.ink : Midnight.ink,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700)),
         ),
-        child: Text(label,
-            style: TextStyle(
-                color: primary ? _tint.ink : Midnight.ink,
-                fontSize: 12,
-                fontWeight: FontWeight.w700)),
       );
 }
 
 class _Activity extends StatelessWidget {
-  const _Activity();
+  const _Activity({required this.store});
 
-  static const _rows = [
-    ('اكتمل بناء «مطعم الشرق» — الإصدار ١٫٠٫٠ جاهز للتحميل', 'اليوم ٤:٥٨ ص',
-        Color(0xFF2DD4BF)),
-    ('بدأ بناء «متجر برج التقنية» — الاختبارات الآلية جارية', 'اليوم ٤:٥٦ ص',
-        Color(0xFFFBBF24)),
-    ('أُضيف مكوّن «دردشة الدعم» إلى مشروع مطعم الشرق', 'أمس ١١:٣٤ م',
-        Color(0xFF8B5CF6)),
-  ];
+  final AppsStore store;
 
   @override
   Widget build(BuildContext context) {
+    final rows = store.activity.take(6).toList();
+    Color dot(String k) => switch (k) {
+          'ready' => const Color(0xFF2DD4BF),
+          'building' => const Color(0xFFFBBF24),
+          _ => const Color(0xFF8B5CF6),
+        };
     return GlassCard(
       radius: 20,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
@@ -487,11 +605,17 @@ class _Activity extends StatelessWidget {
                   fontSize: 14.5,
                   fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
-          for (var i = 0; i < _rows.length; i++)
+          if (rows.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text('لسه مفيش نشاط. ابدأ بتطبيق جديد.',
+                  style: TextStyle(color: Midnight.muted, fontSize: 12.5)),
+            ),
+          for (var i = 0; i < rows.length; i++)
             Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                  border: i == _rows.length - 1
+                  border: i == rows.length - 1
                       ? null
                       : const Border(
                           bottom: BorderSide(color: Color(0x0DFFFFFF)))),
@@ -501,14 +625,14 @@ class _Activity extends StatelessWidget {
                       width: 8,
                       height: 8,
                       decoration: BoxDecoration(
-                          shape: BoxShape.circle, color: _rows[i].$3)),
+                          shape: BoxShape.circle, color: dot(rows[i].kind))),
                   const SizedBox(width: 11),
                   Expanded(
-                    child: Text(_rows[i].$1,
+                    child: Text(rows[i].text,
                         style: const TextStyle(
                             color: Midnight.ink, fontSize: 12.5)),
                   ),
-                  Text(_rows[i].$2,
+                  Text(timeLabel(rows[i].at),
                       style: const TextStyle(
                           color: Midnight.muted, fontSize: 10.5)),
                 ],
