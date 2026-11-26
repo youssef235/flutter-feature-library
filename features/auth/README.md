@@ -10,7 +10,7 @@ lib/
   feature_auth.dart        PUBLIC API - the only file a host may import
   src/
     data/                  repository implementations, DTOs
-      repositories/fake_auth_repository.dart      in-memory default (demo@app.dev / password123)
+      repositories/fake_auth_repository.dart      in-memory default (user@banna.app / password123)
       repositories/spring_boot_auth_repository.dart  production impl against the Spring Boot API
       dto/auth_session_dto.dart      wire format, isolated from the domain entity
     domain/                entities + repository contracts (pure Dart, no Flutter)
@@ -48,7 +48,7 @@ Navigation after sign-in belongs to the host: listen to
 `POST /api/v1/auth/login` and `/register`, bodies `{email, password}` /
 `{displayName, email, password}`, response
 `{userId, email, displayName, token}`, Spring error body `{"message": ...}`
-surfaced to the user. `FakeAuthRepository` keeps demos and tests
+surfaced to the user. `FakeAuthRepository` keeps previews and tests
 backend-free.
 
 ## Tests

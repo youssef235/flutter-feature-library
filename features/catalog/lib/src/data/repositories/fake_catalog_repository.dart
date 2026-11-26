@@ -1,19 +1,19 @@
 import '../../domain/entities/menu.dart';
 import '../../domain/repositories/catalog_repository.dart';
 
-/// Offline catalog seeded with the exact Arabic demo menu from the
+/// Offline catalog seeded with the exact Arabic sample menu from the
 /// designs (restaurant/r2-menu, r3-dish): the same content the backend's
-/// DemoCatalogSeeder serves. Zero-latency fakes keep the composition
+/// the backend seeder serves. Zero-latency fakes keep the composition
 /// harness deterministic.
 final class FakeCatalogRepository implements CatalogRepository {
   const FakeCatalogRepository();
 
-  /// The demo restaurant id, shared with the backend seeder.
-  static const String demoRestaurantId = 'rest-sharq';
+  /// The sample restaurant id, shared with the backend seeder.
+  static const String sampleRestaurantId = 'rest-sharq';
 
   static const menu = RestaurantMenu(
     restaurant: Restaurant(
-      id: demoRestaurantId,
+      id: sampleRestaurantId,
       name: 'مطعم الشرق',
       cuisines: 'برجر وشاورما',
       rating: 4.7,
@@ -86,7 +86,7 @@ final class FakeCatalogRepository implements CatalogRepository {
 
   @override
   Future<RestaurantMenu> menuOf(String restaurantId) {
-    if (restaurantId != demoRestaurantId) {
+    if (restaurantId != sampleRestaurantId) {
       throw const CatalogException(
           'restaurant_not_found', 'المطعم ده مش موجود.');
     }

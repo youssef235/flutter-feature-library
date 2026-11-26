@@ -14,7 +14,7 @@ final class AuthException implements Exception {
 /// The contract mirrors the platform's Spring Boot backend
 /// (`POST /api/v1/auth/login` and `/register`), so
 /// [SpringBootAuthRepository] is the production implementation and
-/// [FakeAuthRepository] keeps demos and tests backend-free. A host injects
+/// [FakeAuthRepository] keeps previews and tests backend-free. A host injects
 /// either into `AuthFeature` without touching UI or logic code.
 ///
 /// `identifier` is whatever the mounted `AuthConfig.identifierMode` asks

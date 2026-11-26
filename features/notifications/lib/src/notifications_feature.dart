@@ -13,7 +13,7 @@ import 'presentation/screens/notifications_screen.dart';
 ///
 /// Inject [SpringBootNotificationsRepository] to run against the platform
 /// backend; the default [FakeNotificationsRepository] keeps the feature
-/// fully usable offline with seeded Arabic demo content.
+/// fully usable offline with seeded Arabic sample content.
 ///
 /// Mount-time behavior is set through [NotificationConfig] (rule 9):
 /// grouping and the mark-all action, never by editing feature code.

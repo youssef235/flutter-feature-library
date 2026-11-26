@@ -1,7 +1,7 @@
 import '../../domain/entities/coupon.dart';
 import '../../domain/repositories/coupons_repository.dart';
 
-/// In-memory default: demos and tests run without a backend. Mirrors the
+/// In-memory default: previews and tests run without a backend. Mirrors the
 /// design catalog (ro2) and the server rules: a coupon is used exactly
 /// once, expired codes refuse.
 final class FakeCouponsRepository implements CouponsRepository {

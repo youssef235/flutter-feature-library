@@ -7,7 +7,7 @@ import '../../domain/repositories/cart_repository.dart';
 final class FakeCartRepository implements CartRepository {
   FakeCartRepository();
 
-  static const demoCoupon = Coupon(code: 'SHARQ25', percentOff: 25);
+  static const sampleCoupon = Coupon(code: 'SHARQ25', percentOff: 25);
 
   final Map<String, List<CartEntry>> _entries = {};
   final Map<String, Coupon?> _coupons = {};
@@ -28,8 +28,8 @@ final class FakeCartRepository implements CartRepository {
 
   @override
   Future<Coupon> validateCoupon(String userId, String code) {
-    if (code.trim().toUpperCase() == demoCoupon.code) {
-      return Future.value(demoCoupon);
+    if (code.trim().toUpperCase() == sampleCoupon.code) {
+      return Future.value(sampleCoupon);
     }
     throw const CartException('coupon_unknown', 'كود الخصم ده مش صحيح.');
   }

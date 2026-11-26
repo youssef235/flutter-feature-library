@@ -27,7 +27,7 @@ void main() {
 
   test('openCategory sorts best-selling by default, changeSort re-sorts',
       () async {
-    final shoes = FakeStoreCatalogRepository.demoCategories.first;
+    final shoes = FakeStoreCatalogRepository.sampleCategories.first;
     await cubit.openCategory(shoes);
     expect(cubit.state.listingProducts.first.id, 'sp-flex-runner');
 

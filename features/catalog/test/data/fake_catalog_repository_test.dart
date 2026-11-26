@@ -7,7 +7,7 @@ void main() {
 
     test('serves the seeded design menu', () async {
       final menu =
-          await repository.menuOf(FakeCatalogRepository.demoRestaurantId);
+          await repository.menuOf(FakeCatalogRepository.sampleRestaurantId);
 
       expect(menu.restaurant.name, 'مطعم الشرق');
       expect(menu.categories, hasLength(6));

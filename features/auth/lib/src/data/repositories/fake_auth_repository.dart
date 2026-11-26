@@ -5,12 +5,12 @@ import 'package:app_core/app_core.dart';
 import '../../domain/entities/auth_session.dart';
 import '../../domain/repositories/auth_repository.dart';
 
-/// In-memory repository for demos, previews and tests.
+/// In-memory repository for previews, previews and tests.
 ///
-/// Seeds one account: `demo@app.dev` / `password123`.
+/// Seeds one account: `user@banna.app` / `password123`.
 ///
 /// When [store] is provided, registered accounts are persisted there so a
-/// demo survives an app restart or browser reload; without it the accounts
+/// sample state survives an app restart or browser reload; without it the accounts
 /// live only for the process lifetime.
 final class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({
@@ -27,9 +27,9 @@ final class FakeAuthRepository implements AuthRepository {
   final KeyValueStore? _store;
 
   final Map<String, _FakeUser> _users = {
-    'demo@app.dev': const _FakeUser(
-      id: 'u-demo',
-      displayName: 'Demo User',
+    'user@banna.app': const _FakeUser(
+      id: 'u-guest',
+      displayName: 'مستخدم بَنّاء',
       password: 'password123',
     ),
   };
@@ -48,7 +48,7 @@ final class FakeAuthRepository implements AuthRepository {
         );
       }
     } on FormatException {
-      // Corrupted demo data: start fresh rather than crash the demo.
+      // Corrupted sample data: start fresh rather than crash the app.
     }
   }
 

@@ -413,7 +413,7 @@ void main() {
                 child: GradientButton(
                     label: 'عرض السلة — ٣ أصناف (٢٤٥ ج)', onPressed: () {}))),
         '/tmp/shots/r2.png',
-        () => c.load(rc.FakeCatalogRepository.demoRestaurantId));
+        () => c.load(rc.FakeCatalogRepository.sampleRestaurantId));
   });
 
   testWidgets('r3 dish', (tester) async {
@@ -422,7 +422,7 @@ void main() {
         repository: const rc.FakeCatalogRepository(), eventBus: bus);
     await anyShot(tester, c, rc.DishDetailScreen(onAdded: () {}),
         '/tmp/shots/r3.png', () async {
-      await c.load(rc.FakeCatalogRepository.demoRestaurantId);
+      await c.load(rc.FakeCatalogRepository.sampleRestaurantId);
       c.openItem('item-classic-burger');
       c.selectSize('size-m');
       c.toggleExtra('extra-cheese');

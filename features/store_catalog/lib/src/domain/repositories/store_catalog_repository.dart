@@ -13,7 +13,7 @@ enum StoreSort {
   final String arabicLabel;
 }
 
-/// Read-only store catalog (the demo store ستايل هب).
+/// Read-only store catalog (the sample store ستايل هب).
 abstract interface class StoreCatalogRepository {
   Future<StoreHome> home();
 

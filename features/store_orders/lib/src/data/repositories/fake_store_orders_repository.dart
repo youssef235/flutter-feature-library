@@ -1,8 +1,8 @@
 import '../../domain/entities/store_order.dart';
 import '../../domain/repositories/store_orders_repository.dart';
 
-/// Offline store orders seeded with the designs s11/s12 demo data — the
-/// same four orders the backend's DemoStoreOrdersSeeder serves.
+/// Offline store orders seeded with the designs s11/s12 sample data — the
+/// same four orders the backend's the backend seeder serves.
 final class FakeStoreOrdersRepository implements StoreOrdersRepository {
   final List<StoreOrder> _orders = const [
     StoreOrder(

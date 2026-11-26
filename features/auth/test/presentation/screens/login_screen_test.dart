@@ -44,7 +44,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(harness());
-    await tester.enterText(find.byKey(const Key('auth.identifier')), 'demo@app.dev');
+    await tester.enterText(find.byKey(const Key('auth.identifier')), 'user@banna.app');
     await tester.enterText(
         find.byKey(const Key('auth.password')), 'bad-password');
     await tester.tap(find.byKey(const Key('auth.submit')));
@@ -59,13 +59,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(harness());
-    await tester.enterText(find.byKey(const Key('auth.identifier')), 'demo@app.dev');
+    await tester.enterText(find.byKey(const Key('auth.identifier')), 'user@banna.app');
     await tester.enterText(
         find.byKey(const Key('auth.password')), 'password123');
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pumpAndSettle();
 
     expect(cubit.state, isA<AuthSignedIn>());
-    expect((cubit.state as AuthSignedIn).session.email, 'demo@app.dev');
+    expect((cubit.state as AuthSignedIn).session.email, 'user@banna.app');
   });
 }

@@ -14,7 +14,7 @@ final class SettingsException implements Exception {
 /// The contract mirrors the platform's Spring Boot backend
 /// (`GET/PUT /api/v1/settings/{userId}`), so
 /// [SpringBootSettingsRepository] is the production implementation and
-/// [FakeSettingsRepository] keeps demos and tests backend-free.
+/// [FakeSettingsRepository] keeps previews and tests backend-free.
 abstract interface class SettingsRepository {
   /// Returns the user's saved settings, or [UserSettings.defaults] when
   /// they never saved any.

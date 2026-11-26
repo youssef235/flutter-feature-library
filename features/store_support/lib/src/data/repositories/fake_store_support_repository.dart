@@ -4,7 +4,7 @@ import '../../domain/repositories/store_support_repository.dart';
 /// Offline store support conversation seeded with the design's exact
 /// chat (so3: ريهام من دعم ستايل هب عن شحنة الطلب SH-2841). Sends append
 /// the user message and a canned agent reply; the keyword replies are
-/// store-flavored (شحنة/إرجاع/دفع/عنوان) for the offline demo.
+/// store-flavored (شحنة/إرجاع/دفع/عنوان) for the offline preview.
 final class FakeStoreSupportRepository implements StoreSupportRepository {
   final Map<String, List<StoreSupportMessage>> _threads = {};
 
@@ -53,7 +53,7 @@ final class FakeStoreSupportRepository implements StoreSupportRepository {
     return StoreSupportSendOutcome(message: message, reply: reply);
   }
 
-  /// Store-flavored canned replies for the offline demo, keyed on the
+  /// Store-flavored canned replies for the offline preview, keyed on the
   /// quick-reply topics (design so3).
   static String cannedReplyFor(String body) {
     if (body.contains('شحنة') || body.contains('تتبع')) {

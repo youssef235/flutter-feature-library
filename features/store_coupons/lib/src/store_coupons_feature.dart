@@ -19,7 +19,7 @@ final class StoreCouponsFeature extends FeatureModule {
   StoreCouponsFeature({
     StoreCouponsRepository? repository,
     this.config = const StoreCouponsConfig(),
-    this.userId = 'demo-user',
+    this.userId = 'guest-user',
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/store-coupons';

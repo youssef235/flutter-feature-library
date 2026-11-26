@@ -3,9 +3,9 @@ import '../../domain/entities/store_review.dart';
 import '../../domain/repositories/store_catalog_repository.dart';
 
 /// Offline store catalog seeded with the design's exact products (s1-s4:
-/// ستايل هب). Mirrors the backend DemoStoreSeeder.
+/// ستايل هب). Mirrors the backend the backend seeder.
 final class FakeStoreCatalogRepository implements StoreCatalogRepository {
-  static const List<StoreCategory> demoCategories = [
+  static const List<StoreCategory> sampleCategories = [
     StoreCategory(
         id: 'scat-shoes',
         name: 'أحذية',
@@ -38,7 +38,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
         productCount: 42),
   ];
 
-  static const List<StoreProduct> demoProducts = [
+  static const List<StoreProduct> sampleProducts = [
     StoreProduct(
         id: 'sp-air-runner',
         categoryId: 'scat-shoes',
@@ -162,18 +162,18 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
   @override
   Future<StoreHome> home() async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    final flash = demoProducts
+    final flash = sampleProducts
         .where((p) => p.discountPercent != null)
         .toList()
       ..sort((a, b) => b.soldCount.compareTo(a.soldCount));
     return StoreHome(
       storeName: 'ستايل هب',
-      categories: demoCategories,
+      categories: sampleCategories,
       // The design's home flash row shows the two hottest discounted cards.
       flashProducts: flash.take(2).toList(growable: false),
       flashEndsAt: DateTime.now().add(const Duration(hours: 5)),
       newProducts:
-          demoProducts.where((p) => p.isNew).toList(growable: false),
+          sampleProducts.where((p) => p.isNew).toList(growable: false),
     );
   }
 
@@ -181,11 +181,11 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
   Future<List<StoreProduct>> products(
       String categoryId, StoreSort sort) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    if (demoCategories.every((c) => c.id != categoryId)) {
+    if (sampleCategories.every((c) => c.id != categoryId)) {
       throw const StoreCatalogException(
           'category_not_found', 'القسم ده مش موجود');
     }
-    final list = demoProducts
+    final list = sampleProducts
         .where((p) => p.categoryId == categoryId)
         .toList();
     switch (sort) {
@@ -207,7 +207,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     final needle = query.trim();
     if (needle.isEmpty) return const [];
-    final list = demoProducts
+    final list = sampleProducts
         .where((p) => p.name.contains(needle) || p.brand.contains(needle))
         .toList();
     switch (sort) {
@@ -236,13 +236,13 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
   @override
   Future<StoreProduct> product(String productId) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    return demoProducts.firstWhere((p) => p.id == productId,
+    return sampleProducts.firstWhere((p) => p.id == productId,
         orElse: () => throw const StoreCatalogException(
             'product_not_found', 'المنتج ده مش موجود'));
   }
 
   /// The design s13's three review cards on the air-runner.
-  static const List<StoreReview> _demoReviews = [
+  static const List<StoreReview> _sampleReviews = [
     StoreReview(
         id: 'sr-1', author: 'محمد سامي', sizeLabel: '٤٢', stars: 5,
         text: 'الخامة ممتازة والمقاس مظبوط بالضبط. الشحن وصل قبل المعاد '
@@ -296,7 +296,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     await product(productId); // 404 on unknown products, like the backend
     if (productId != 'sp-air-runner') return const [];
-    var list = _demoReviews.where((r) =>
+    var list = _sampleReviews.where((r) =>
         sizeLabel == null || sizeLabel.isEmpty || r.sizeLabel == sizeLabel);
     if (filter == 'with_photos') list = list.where((r) => r.hasPhoto);
     final sorted = list.toList();

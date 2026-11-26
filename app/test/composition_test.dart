@@ -47,7 +47,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
-/// One feature mounted by the demo host, paired with its manifest location.
+/// One feature mounted by the host app, paired with its manifest location.
 ///
 /// [manifestPath] and [packageRoot] are relative to `app/`, the working
 /// directory of `flutter test` runs for this package.
@@ -63,7 +63,7 @@ final class MountedFeature {
   final String packageRoot;
 }
 
-/// The composition under test. Every feature the demo app ships with,
+/// The composition under test. Every feature the host app ships with,
 /// exactly as `app/lib/main.dart` mounts them.
 const List<MountedFeature> _mountedFeatures = [
   MountedFeature(
@@ -264,7 +264,7 @@ void main() {
     });
 
     test('the combined route table the host receives is well-formed', () {
-      // Mirrors how DemoApp merges feature routes into MaterialApp.
+      // Mirrors how BannaApp merges feature routes into MaterialApp.
       final combined = <String, WidgetBuilder?>{};
       for (final entry in _mountedFeatures) {
         final feature = entry.create()..init(_freshContext(EventBus()));
@@ -283,7 +283,7 @@ void main() {
       final auth = AuthFeature()..init(_freshContext(eventBus));
 
       // The host subscribes before any feature emits - this is the exact
-      // channel the demo app uses to swap screens after login.
+      // channel the host app uses to swap screens after login.
       final signedIn = expectLater(
         eventBus.on<UserSignedIn>(),
         emits(isA<UserSignedIn>()),
@@ -726,7 +726,7 @@ void main() {
 
       await feature.cubit.loadFor('u1');
       expect(feature.cubit.state.orders, hasLength(4),
-          reason: 'the fake repository demos the designs s11 orders');
+          reason: 'the fake repository mirrors the designs s11 orders');
 
       final viewed = expectLater(
         eventBus.on<StoreOrderTrackingViewed>(),
@@ -745,7 +745,7 @@ void main() {
 
       await feature.cubit.loadFor('u1');
       expect(feature.cubit.state.favorites, hasLength(6),
-          reason: 'the fake repository demos the design so1 grid');
+          reason: 'the fake repository mirrors the design so1 grid');
 
       final opened = expectLater(
         eventBus.on<StoreFavoriteProductOpened>(),
@@ -763,7 +763,7 @@ void main() {
 
       await feature.cubit.loadFor('u1');
       expect(feature.cubit.state.available, hasLength(3),
-          reason: 'the fake repository demos the design so2 wallet');
+          reason: 'the fake repository mirrors the design so2 wallet');
 
       final used = expectLater(
         eventBus.on<StoreCouponUsed>(),
@@ -782,7 +782,7 @@ void main() {
 
       await feature.cubit.loadFor('u1');
       expect(feature.cubit.state.messages, hasLength(4),
-          reason: 'the fake repository demos the design so3 transcript');
+          reason: 'the fake repository mirrors the design so3 transcript');
 
       final sent = expectLater(
         eventBus.on<StoreSupportMessageSent>(),
@@ -803,7 +803,7 @@ void main() {
 
       await feature.cubit.load();
       expect(feature.cubit.state.home!.featuredSpecialists, hasLength(3),
-          reason: 'the fake repository demos the design b1 sections');
+          reason: 'the fake repository mirrors the design b1 sections');
 
       final opened = expectLater(
         eventBus.on<BookingServiceOpened>(),
@@ -865,15 +865,15 @@ void main() {
       addTearDown(eventBus.dispose);
       final mine = MyBookingsFeature()..init(_freshContext(eventBus));
 
-      await mine.cubit.loadFor('demo-user');
+      await mine.cubit.loadFor('guest-user');
       expect(mine.cubit.state.countOf(MyBookingsTab.upcoming), 2,
-          reason: 'the fake repository demos the design b7 cards');
+          reason: 'the fake repository mirrors the design b7 cards');
 
       final canceled = expectLater(
         eventBus.on<MyBookingCanceled>(),
         emits(isA<MyBookingCanceled>()),
       );
-      await mine.cubit.cancel('demo-user', 'bk-1024');
+      await mine.cubit.cancel('guest-user', 'bk-1024');
       await canceled;
       expect(mine.cubit.state.countOf(MyBookingsTab.canceled), 2);
     });
@@ -893,18 +893,18 @@ void main() {
         ]);
       });
 
-      await mine.cubit.loadFor('demo-user');
+      await mine.cubit.loadFor('guest-user');
       await Future<void>.delayed(Duration.zero);
       expect(reminders.cubit.state.upcoming, hasLength(2));
 
-      await reminders.cubit.loadFor('demo-user');
+      await reminders.cubit.loadFor('guest-user');
       expect(reminders.cubit.state.view!.enabledCount, 3);
 
       rating.startReview(const ReviewTarget(
           bookingId: 'bk-0990', title: 't', subtitle: 's'));
       final submitted = expectLater(eventBus.on<BookingReviewSubmitted>(),
           emits(isA<BookingReviewSubmitted>()));
-      await rating.cubit.submit('demo-user');
+      await rating.cubit.submit('guest-user');
       await submitted;
     });
 
@@ -928,8 +928,8 @@ void main() {
       branches.cubit.requestBooking();
       await book;
 
-      await chat.cubit.loadFor('demo-user');
-      await chat.cubit.send('demo-user', 'حجز مجموعة');
+      await chat.cubit.loadFor('guest-user');
+      await chat.cubit.send('guest-user', 'حجز مجموعة');
       expect(chat.cubit.state.thread!.messages, hasLength(4));
     });
 
@@ -941,7 +941,7 @@ void main() {
 
       await feature.reviewsCubit.loadFor('sp-air-runner');
       expect(feature.reviewsCubit.state.reviews, hasLength(3),
-          reason: 'the fake repository demos the design s13 cards');
+          reason: 'the fake repository mirrors the design s13 cards');
 
       final requested = expectLater(
         eventBus.on<StoreReviewWriteRequested>(),

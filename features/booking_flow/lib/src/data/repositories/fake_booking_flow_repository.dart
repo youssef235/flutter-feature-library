@@ -5,7 +5,7 @@ import '../../domain/repositories/booking_flow_repository.dart';
 /// Offline booking flow seeded with the design's exact availability
 /// (b4-b5: خميس ٢٦ .. اثنين ٣٠, الجمعة ٢٧ has the design's ٩ slots).
 /// Confirms locally with the same deposit math as the backend
-/// (٢٥٪ rounded). Mirrors DemoBookingsSeeder.
+/// (٢٥٪ rounded). Mirrors the backend seeder.
 final class FakeBookingFlowRepository implements BookingFlowRepository {
   static const _delay = Duration(milliseconds: 50);
 

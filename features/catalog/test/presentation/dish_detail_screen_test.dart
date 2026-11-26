@@ -14,7 +14,7 @@ void main() {
       final eventBus = EventBus();
       final cubit = CatalogCubit(
           repository: const FakeCatalogRepository(), eventBus: eventBus);
-      await cubit.load(FakeCatalogRepository.demoRestaurantId);
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
       cubit.openItem('item-classic-burger');
       final events = <DishAddedToCart>[];
       final sub = eventBus.on<DishAddedToCart>().listen(events.add);

@@ -14,7 +14,7 @@ void main() {
     });
 
     test('load fills the menu and selects the first category', () async {
-      await cubit.load(FakeCatalogRepository.demoRestaurantId);
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
 
       expect(cubit.state.status, CatalogStatus.ready);
       expect(cubit.state.selectedCategoryId, 'cat-burger');
@@ -22,7 +22,7 @@ void main() {
     });
 
     test('selectCategory filters the visible items', () async {
-      await cubit.load(FakeCatalogRepository.demoRestaurantId);
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
 
       cubit.selectCategory('cat-drinks');
 
@@ -30,7 +30,7 @@ void main() {
     });
 
     test('openItem pre-picks the first size', () async {
-      await cubit.load(FakeCatalogRepository.demoRestaurantId);
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
 
       cubit.openItem('item-classic-burger');
 
@@ -39,7 +39,7 @@ void main() {
     });
 
     test('size, extras and quantity drive the total', () async {
-      await cubit.load(FakeCatalogRepository.demoRestaurantId);
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
       cubit.openItem('item-classic-burger');
 
       cubit.selectSize('size-l'); // 110
@@ -52,7 +52,7 @@ void main() {
     });
 
     test('quantity never drops below 1', () async {
-      await cubit.load(FakeCatalogRepository.demoRestaurantId);
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
       cubit.openItem('item-classic-burger');
 
       cubit.setQuantity(0);
@@ -61,7 +61,7 @@ void main() {
     });
 
     test('addToCart emits DishAddedToCart and closes the detail', () async {
-      await cubit.load(FakeCatalogRepository.demoRestaurantId);
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
       cubit.openItem('item-classic-burger');
       cubit.toggleExtra('extra-cheese');
       final events = <DishAddedToCart>[];

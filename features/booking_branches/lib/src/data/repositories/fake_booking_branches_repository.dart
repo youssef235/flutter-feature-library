@@ -1,7 +1,7 @@
 import '../../domain/entities/branch.dart';
 import '../../domain/repositories/booking_branches_repository.dart';
 
-/// Offline branches mirroring the backend demo data.
+/// Offline branches mirroring the backend sample data.
 final class FakeBookingBranchesRepository implements BookingBranchesRepository {
   @override
   Future<List<Branch>> list() async {

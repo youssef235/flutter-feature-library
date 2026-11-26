@@ -52,8 +52,8 @@ final class CatalogFeature extends FeatureModule {
     _cubit = CatalogCubit(repository: _repository, eventBus: context.eventBus);
   }
 
-  /// Entry point for hosts: loads a restaurant's menu. The demo uses
-  /// [FakeCatalogRepository.demoRestaurantId].
+  /// Entry point for hosts: loads a restaurant's menu. The app uses
+  /// [FakeCatalogRepository.sampleRestaurantId].
   Future<void> loadRestaurant(String restaurantId) => _cubit.load(restaurantId);
 
   @override

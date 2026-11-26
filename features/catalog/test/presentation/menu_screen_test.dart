@@ -10,7 +10,7 @@ void main() {
         (tester) async {
       final cubit = CatalogCubit(
           repository: const FakeCatalogRepository(), eventBus: EventBus());
-      await cubit.load(FakeCatalogRepository.demoRestaurantId);
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
       final tapped = <String>[];
 
       await tester.pumpWidget(MaterialApp(

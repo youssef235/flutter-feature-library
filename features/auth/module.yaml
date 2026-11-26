@@ -12,7 +12,7 @@ module:
     - core
 
   # Features this module is known to compose with. Empty until a second
-  # feature lands and composition is proven in the demo app (rule 6).
+  # feature lands and composition is proven in the host app (rule 6).
   compatible_with: []
 
   # Features this module must never be mounted with.

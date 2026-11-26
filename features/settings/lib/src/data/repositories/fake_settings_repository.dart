@@ -6,9 +6,9 @@ import '../../domain/entities/user_settings.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../dto/user_settings_dto.dart';
 
-/// In-memory repository for demos, previews and tests.
+/// In-memory repository for previews, previews and tests.
 ///
-/// When [store] is provided, settings persist per user so a demo survives
+/// When [store] is provided, settings persist per user so an app survives
 /// an app restart or browser reload; without it they live only for the
 /// process lifetime.
 final class FakeSettingsRepository implements SettingsRepository {
@@ -26,7 +26,7 @@ final class FakeSettingsRepository implements SettingsRepository {
   final KeyValueStore? _store;
   final Map<String, UserSettings> _byUser = {};
 
-  /// Test/demo seam: the next [saveSettings] call fails once with a
+  /// Test/offline seam: the next [saveSettings] call fails once with a
   /// [SettingsException], letting error paths be exercised.
   bool failNextSave = false;
 
@@ -40,7 +40,7 @@ final class FakeSettingsRepository implements SettingsRepository {
             entry.value as Map<String, dynamic>).toDomain();
       }
     } on FormatException {
-      // Corrupted demo data: start fresh rather than crash the demo.
+      // Corrupted sample data: start fresh rather than crash the app.
     }
   }
 

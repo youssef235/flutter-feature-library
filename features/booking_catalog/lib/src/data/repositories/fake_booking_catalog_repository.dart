@@ -6,7 +6,7 @@ import '../../domain/entities/booking_venue.dart';
 import '../../domain/repositories/booking_catalog_repository.dart';
 
 /// Offline booking catalog seeded with the design's exact data
-/// (b1-b3). Mirrors the backend's DemoBookingSeeder so the feature is
+/// (b1-b3). Mirrors the backend's the backend seeder so the feature is
 /// fully usable offline.
 final class FakeBookingCatalogRepository
     implements BookingCatalogRepository {

@@ -16,7 +16,7 @@ final class BookingRemindersFeature extends FeatureModule {
   BookingRemindersFeature({
     BookingRemindersRepository? repository,
     this.config = const BookingRemindersConfig(),
-    this.userId = 'demo-user',
+    this.userId = 'guest-user',
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/booking-reminders';

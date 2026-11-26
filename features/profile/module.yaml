@@ -12,7 +12,7 @@ module:
     - core
 
   # Features this module is proven to compose with. Mounted and
-  # composition-tested with auth in the demo app (batch 2).
+  # composition-tested with auth in the host app (batch 2).
   compatible_with:
     - auth
 

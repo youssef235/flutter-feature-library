@@ -22,7 +22,7 @@ final class StoreSupportFeature extends FeatureModule {
   StoreSupportFeature({
     StoreSupportRepository? repository,
     this.config = const StoreSupportConfig(),
-    this.userId = 'demo-user',
+    this.userId = 'guest-user',
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/store-support';

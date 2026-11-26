@@ -21,7 +21,7 @@ final class StoreOrdersFeature extends FeatureModule {
   StoreOrdersFeature({
     StoreOrdersRepository? repository,
     this.config = const StoreOrdersConfig(),
-    this.userId = 'demo-user',
+    this.userId = 'guest-user',
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/store-orders';

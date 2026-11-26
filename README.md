@@ -18,12 +18,12 @@ features/cart/           feature_cart - cart with customization merging, coupons
 features/orders/         feature_orders - checkout, confirmation, detail, tracking & history
 features/favorites/      feature_favorites - favorite dishes with add-to-cart
 features/rating/         feature_rating - order & courier rating with tags and tip
-app/             demo_app - host app that composes the features
+app/             banna_app - host app that composes the features
 ```
 
 ## Live
 
-- **Web demo:** https://app-builder-demo.netlify.app (Netlify, rebuilt from
+- **Web build:** https://app-builder-demo.netlify.app (Netlify, rebuilt from
   `main` on every push via `netlify.toml`, pointed at the live API)
 - **Backend API:** https://app-builder-backend-8b270.containers.snapdeploy.app
   (SnapDeploy free tier - sleeps when idle, first visit wakes it in ~60-90s)
@@ -54,7 +54,7 @@ has zero prior context.
    sloppy ones; the daily target is quality-gated, not quota-gated.
 6. **Conflict-watch before every push:** version conflicts, feature-to-feature
    composition conflicts, backend integration conflicts. Every new feature is
-   composition-tested in the demo app mounted with the existing features.
+   composition-tested in the host app mounted with the existing features.
 7. **Rules apply retroactively** - anything already pushed that breaks a rule
    gets fixed in the next batch.
 8. **Production grade.** Real projects get built on this library. Deep
@@ -135,7 +135,7 @@ Three rules keep every feature independently composable:
    management, screens, widgets). Data layers are designed against the
    platform's Spring Boot REST API.
 5. **Composition is tested, not assumed.** A feature is only done when the
-   demo app mounts it alongside the existing features and every test passes.
+   host app mounts it alongside the existing features and every test passes.
    Accuracy over speed: one or two precise features beat five sloppy ones.
 
 ## Module manifest (adopted guidance, 26 Nov 2026)
@@ -179,7 +179,7 @@ Standards:
 
 Builds are reproducible: a build never pulls "latest". Library releases are
 tagged, and the platform records a lockfile per build - every module and
-package version used. Inside this repo today: the demo app pins feature
+package version used. Inside this repo today: the host app pins feature
 packages by path, and manifest versions move only with reviewed pushes.
 
 ## Platform direction (future scope - adopted guidance, 26 Nov 2026)

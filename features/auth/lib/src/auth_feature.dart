@@ -47,7 +47,7 @@ final class AuthFeature extends FeatureModule {
 
   @override
   void init(FeatureContext context) {
-    // Without an override, the demo repository persists accounts into the
+    // Without an override, the app repository persists accounts into the
     // host-provided storage so they survive restarts and page reloads.
     _repository = _repositoryOverride ??
         FakeAuthRepository(store: context.storage);

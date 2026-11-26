@@ -40,7 +40,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
   var _nextId = 4;
   var _orders = 1000;
 
-  /// Demo catalog prices so add() resolves server-side like the backend.
+  /// Sample catalog prices so add() resolves server-side like the backend.
   static const Map<String, ({String name, double price, double? old})>
       _catalog = {
     'sp-air-runner':

@@ -19,7 +19,7 @@ final class StoreFavoritesFeature extends FeatureModule {
   StoreFavoritesFeature({
     StoreFavoritesRepository? repository,
     this.config = const StoreFavoritesConfig(),
-    this.userId = 'demo-user',
+    this.userId = 'guest-user',
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/store-favorites';

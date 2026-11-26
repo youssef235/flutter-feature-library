@@ -8,7 +8,7 @@ the signed-in user, composable into any host app.
 - `domain/` - `UserSettings` entity (+ `AppThemeMode`), `SettingsRepository`
   contract, `SettingsException`. Pure Dart, no Flutter, no Spring.
 - `data/` - `UserSettingsDto` (the camelCase wire shape),
-  `FakeSettingsRepository` (KeyValueStore-backed demo persistence),
+  `FakeSettingsRepository` (KeyValueStore-backed sample persistence),
   `SpringBootSettingsRepository` (`GET/PUT /api/v1/settings/{userId}`).
 - `presentation/` - `SettingsCubit`/`SettingsState`, `SettingsScreen` and
   pure-UI section widgets (rule 12: zero logic in widgets).

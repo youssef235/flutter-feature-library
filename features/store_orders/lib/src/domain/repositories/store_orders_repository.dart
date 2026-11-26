@@ -1,6 +1,6 @@
 import '../entities/store_order.dart';
 
-/// Store order history + tracking (the demo store ستايل هب).
+/// Store order history + tracking (the sample store ستايل هب).
 abstract interface class StoreOrdersRepository {
   /// The s11 list; [tab] is a StoreOrdersTab wire value ("all" for
   /// everything).

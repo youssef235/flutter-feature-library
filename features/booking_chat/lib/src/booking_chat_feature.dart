@@ -14,7 +14,7 @@ final class BookingChatFeature extends FeatureModule {
   BookingChatFeature({
     BookingChatRepository? repository,
     this.config = const BookingChatConfig(),
-    this.userId = 'demo-user',
+    this.userId = 'guest-user',
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/booking-chat';

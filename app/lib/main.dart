@@ -35,10 +35,10 @@ import 'home_screen.dart';
 
 /// Backend base URL, injected at build time:
 /// `flutter build web --dart-define API_BASE_URL=https://host`.
-/// Empty means the demo runs against the in-memory fake repository.
+/// Empty means the app runs against the in-memory fake repository.
 const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
-/// Demo host app: proves the features compose.
+/// Host app: proves the features compose.
 ///
 /// Everything below is host code - it owns the event bus, storage and
 /// navigation, and wires feature modules together without any feature
@@ -239,11 +239,11 @@ Future<void> main() async {
         priceEgp: event.priceEgp);
   });
 
-  runApp(DemoApp(
+  runApp(BannaApp(
       eventBus: eventBus, features: features, apiClient: apiClient));
 }
 
-/// Key-value storage backed by the device's persistent preferences, so demo
+/// Key-value storage backed by the device's persistent preferences, so sample
 /// data (like registered accounts) survives restarts and page reloads.
 final class SharedPreferencesStore implements KeyValueStore {
   SharedPreferencesStore(this._preferences);
@@ -261,8 +261,8 @@ final class SharedPreferencesStore implements KeyValueStore {
   Future<void> delete(String key) => _preferences.remove(key);
 }
 
-class DemoApp extends StatefulWidget {
-  const DemoApp(
+class BannaApp extends StatefulWidget {
+  const BannaApp(
       {super.key,
       required this.eventBus,
       required this.features,
@@ -273,10 +273,10 @@ class DemoApp extends StatefulWidget {
   final HttpApiClient? apiClient;
 
   @override
-  State<DemoApp> createState() => _DemoAppState();
+  State<BannaApp> createState() => _BannaAppState();
 }
 
-class _DemoAppState extends State<DemoApp> {
+class _BannaAppState extends State<BannaApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
 
   ProfileFeature? get _profileFeature =>
@@ -344,7 +344,7 @@ class _DemoAppState extends State<DemoApp> {
       _settingsFeature?.loadFor(event.session.userId);
       _notificationsFeature?.loadFor(event.session.userId);
       _catalogFeature
-          ?.loadRestaurant(FakeCatalogRepository.demoRestaurantId);
+          ?.loadRestaurant(FakeCatalogRepository.sampleRestaurantId);
       _cartFeature?.loadFor(event.session.userId);
       _ordersFeature?.loadFor(event.session.userId);
       _favoritesFeature?.loadFor(event.session.userId);

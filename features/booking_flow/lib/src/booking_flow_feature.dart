@@ -21,7 +21,7 @@ final class BookingFlowFeature extends FeatureModule {
   BookingFlowFeature({
     BookingFlowRepository? repository,
     this.config = const BookingFlowConfig(),
-    this.userId = 'demo-user',
+    this.userId = 'guest-user',
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/booking-flow';

@@ -16,7 +16,7 @@ final class MyBookingsFeature extends FeatureModule {
   MyBookingsFeature({
     MyBookingsRepository? repository,
     this.config = const MyBookingsConfig(),
-    this.userId = 'demo-user',
+    this.userId = 'guest-user',
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/my-bookings';

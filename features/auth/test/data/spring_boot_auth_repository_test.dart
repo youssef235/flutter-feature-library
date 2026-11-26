@@ -20,8 +20,8 @@ void main() {
             return http.Response(
               jsonEncode({
                 'userId': 'u-7',
-                'email': 'demo@app.dev',
-                'displayName': 'Demo User',
+                'email': 'user@banna.app',
+                'displayName': 'Banna User',
                 'token': 'jwt-123',
               }),
               200,
@@ -31,10 +31,10 @@ void main() {
       );
 
       final session =
-          await repo.signIn(identifier: ' Demo@App.dev ', password: 'password123');
+          await repo.signIn(identifier: ' user@banna.app ', password: 'password123');
 
       expect(seen?.path, '/api/v1/auth/login');
-      expect(jsonDecode(seenBody!), {'email': 'demo@app.dev', 'password': 'password123'});
+      expect(jsonDecode(seenBody!), {'email': 'user@banna.app', 'password': 'password123'});
       expect(session.userId, 'u-7');
       expect(session.token, 'jwt-123');
     });
@@ -45,10 +45,10 @@ void main() {
         apiClient: HttpApiClient(
           baseUrl: 'https://api.example.com/',
           client: MockClient((request) async => http.Response(
-              jsonEncode({'userId': 'u-7', 'email': 'demo@app.dev'}), 200)),
+              jsonEncode({'userId': 'u-7', 'email': 'user@banna.app'}), 200)),
         ),
       );
-      expect(() => repo.signIn(identifier: 'demo@app.dev', password: 'password123'),
+      expect(() => repo.signIn(identifier: 'user@banna.app', password: 'password123'),
           throwsA(isA<FormatException>()));
     });
 

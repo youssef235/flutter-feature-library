@@ -1,12 +1,12 @@
 import '../../domain/entities/loyalty_account.dart';
 import '../../domain/repositories/loyalty_repository.dart';
 
-/// In-memory default: demos and tests run without a backend. Seeds the
+/// In-memory default: previews and tests run without a backend. Seeds the
 /// design's wallet (٧٢٠ نقطة، ذهبية) and mirrors the server rules: locked
 /// rewards refuse, redeeming deducts once and records the movement.
 final class FakeLoyaltyRepository implements LoyaltyRepository {
-  final Map<String, int> _points = {'u-1': 720, 'demo': 720};
-  final Map<String, int> _lifetime = {'u-1': 720, 'demo': 720};
+  final Map<String, int> _points = {'u-1': 720, 'guest': 720};
+  final Map<String, int> _lifetime = {'u-1': 720, 'guest': 720};
   final Map<String, List<LoyaltyHistoryEntry>> _history = {};
 
   static const List<LoyaltyReward> catalog = [

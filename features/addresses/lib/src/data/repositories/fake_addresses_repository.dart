@@ -1,7 +1,7 @@
 import '../../domain/entities/saved_address.dart';
 import '../../domain/repositories/addresses_repository.dart';
 
-/// In-memory default: demos and tests run without a backend. Mirrors the
+/// In-memory default: previews and tests run without a backend. Mirrors the
 /// server rules: first address becomes default, deleting the default
 /// promotes the newest remaining address.
 final class FakeAddressesRepository implements AddressesRepository {

@@ -1,6 +1,6 @@
 /// Simple key/value persistence contract shared by features.
 ///
-/// The host app picks the implementation (in-memory for demos and tests,
+/// The host app picks the implementation (in-memory for previews and tests,
 /// SharedPreferences / secure storage adapters later) and hands it to each
 /// feature through `FeatureContext`.
 abstract interface class KeyValueStore {
@@ -9,7 +9,7 @@ abstract interface class KeyValueStore {
   Future<void> delete(String key);
 }
 
-/// Volatile in-memory store. Default for demos and tests.
+/// Volatile in-memory store. Default for previews and tests.
 final class InMemoryKeyValueStore implements KeyValueStore {
   final Map<String, String> _values = <String, String>{};
 

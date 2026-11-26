@@ -15,7 +15,7 @@ final class NotificationsException implements Exception {
 /// (`GET /api/v1/notifications/{userId}` and
 /// `POST /api/v1/notifications/{userId}/read-all`), so
 /// [SpringBootNotificationsRepository] is the production implementation
-/// and [FakeNotificationsRepository] keeps demos and tests backend-free.
+/// and [FakeNotificationsRepository] keeps previews and tests backend-free.
 abstract interface class NotificationsRepository {
   /// The user's inbox, newest first.
   Future<List<AppNotification>> fetchNotifications(String userId);

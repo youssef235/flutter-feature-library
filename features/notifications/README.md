@@ -9,7 +9,7 @@ any host app. Arabic-first RTL UI per the design
 - `domain/` - `AppNotification` entity, `NotificationsRepository` contract,
   `NotificationsException`. Pure Dart, no Flutter, no Spring.
 - `data/` - `AppNotificationDto` (camelCase wire + envelope parsing),
-  `FakeNotificationsRepository` (seeded Arabic demo inbox, read state
+  `FakeNotificationsRepository` (seeded Arabic sample inbox, read state
   persisted via KeyValueStore, zero-latency short-circuit for widget
   tests), `SpringBootNotificationsRepository`
   (`GET /api/v1/notifications/{userId}`,

@@ -3,7 +3,7 @@ import '../../domain/repositories/store_coupons_repository.dart';
 
 /// Offline store coupons seeded with the design so2's wallet:
 /// SEASON30 / WELCOME100 / FREESHIP available, TECH20 expired, REF50
-/// used. Mirrors the backend's STORE_CATALOG + REF50 demo seeding.
+/// used. Mirrors the backend's STORE_CATALOG + REF50 seeding.
 final class FakeStoreCouponsRepository implements StoreCouponsRepository {
   final Map<String, StoreCoupon> _catalog = {
     'SEASON30': const StoreCoupon(

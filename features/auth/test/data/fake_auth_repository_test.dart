@@ -6,17 +6,17 @@ void main() {
   group('FakeAuthRepository', () {
     final repo = FakeAuthRepository(latency: const Duration(milliseconds: 1));
 
-    test('signs in the seeded demo account', () async {
+    test('signs in the seeded sample account', () async {
       final session =
-          await repo.signIn(identifier: 'demo@app.dev', password: 'password123');
-      expect(session.userId, 'u-demo');
-      expect(session.email, 'demo@app.dev');
+          await repo.signIn(identifier: 'user@banna.app', password: 'password123');
+      expect(session.userId, 'u-guest');
+      expect(session.email, 'user@banna.app');
       expect(session.token, isNotEmpty);
     });
 
     test('rejects wrong credentials with a user-safe message', () {
       expect(
-        () => repo.signIn(identifier: 'demo@app.dev', password: 'wrong-pass'),
+        () => repo.signIn(identifier: 'user@banna.app', password: 'wrong-pass'),
         throwsA(isA<AuthException>()
             .having((e) => e.message, 'message', contains('Wrong credentials'))),
       );
@@ -39,7 +39,7 @@ void main() {
       );
     });
 
-    group('demo-mode regressions', () {
+    group('offline-mode regressions', () {
     test('a freshly registered account can sign in immediately', () async {
       final repo =
           FakeAuthRepository(latency: const Duration(milliseconds: 1));

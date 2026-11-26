@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('FakeNotificationsRepository', () {
-    test('seeds a realistic inbox for demos', () async {
+    test('seeds a realistic inbox for previews', () async {
       final repo = FakeNotificationsRepository(latency: Duration.zero);
 
       final items = await repo.fetchNotifications('u-1');

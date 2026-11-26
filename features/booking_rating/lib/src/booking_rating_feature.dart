@@ -16,7 +16,7 @@ final class BookingRatingFeature extends FeatureModule {
   BookingRatingFeature({
     BookingRatingRepository? repository,
     this.config = const BookingRatingConfig(),
-    this.userId = 'demo-user',
+    this.userId = 'guest-user',
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/booking-rating';

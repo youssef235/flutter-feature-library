@@ -3,10 +3,10 @@ import 'package:app_core/app_core.dart';
 import '../../domain/entities/app_notification.dart';
 import '../../domain/repositories/notifications_repository.dart';
 
-/// In-memory repository for demos, previews and tests.
+/// In-memory repository for previews, previews and tests.
 ///
 /// Seeds a small Arabic inbox per user (matching the design's sample
-/// content) so the demo shows a realistic screen; read state persists in
+/// content) so the app shows a realistic screen; read state persists in
 /// [store] when provided.
 final class FakeNotificationsRepository implements NotificationsRepository {
   FakeNotificationsRepository({
@@ -46,7 +46,7 @@ final class FakeNotificationsRepository implements NotificationsRepository {
     await _store?.write(_storeKey, _readIds.join(','));
   }
 
-  /// Demo content, built relative to the current day so the day grouping
+  /// Sample content, built relative to the current day so the day grouping
   /// (today / yesterday) always renders. Times are display-only.
   List<AppNotification> _seed() {
     final now = _clock();

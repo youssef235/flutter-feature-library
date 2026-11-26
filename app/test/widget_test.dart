@@ -1,18 +1,18 @@
-import 'package:demo_app/main.dart';
+import 'package:banna_app/main.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  DemoApp buildApp() {
+  BannaApp buildApp() {
     final eventBus = EventBus();
     final context = FeatureContext(
       eventBus: eventBus,
       storage: InMemoryKeyValueStore(),
     );
     final features = <FeatureModule>[AuthFeature()..init(context)];
-    return DemoApp(eventBus: eventBus, features: features);
+    return BannaApp(eventBus: eventBus, features: features);
   }
 
   testWidgets('composes the auth feature: login flow reaches the home screen',
@@ -27,7 +27,7 @@ void main() {
     expect(find.text('أهلًا بعودتك'), findsOneWidget);
 
     await tester.enterText(
-        find.byKey(const Key('auth.identifier')), 'demo@app.dev');
+        find.byKey(const Key('auth.identifier')), 'user@banna.app');
     await tester.enterText(
         find.byKey(const Key('auth.password')), 'password123');
     await tester.tap(find.byKey(const Key('auth.submit')));

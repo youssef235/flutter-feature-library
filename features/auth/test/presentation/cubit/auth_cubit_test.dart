@@ -27,12 +27,12 @@ void main() {
       AuthSession? session;
       final busSub = bus.on<UserSignedIn>().listen((e) => session = e.session);
 
-      await cubit.signIn('demo@app.dev', 'password123');
+      await cubit.signIn('user@banna.app', 'password123');
       await Future<void>.delayed(Duration.zero);
 
       expect(states, [AuthSubmitting, AuthSignedIn]);
-      expect((cubit.state as AuthSignedIn).session.email, 'demo@app.dev');
-      expect(session?.email, 'demo@app.dev');
+      expect((cubit.state as AuthSignedIn).session.email, 'user@banna.app');
+      expect(session?.email, 'user@banna.app');
       await sub.cancel();
       await busSub.cancel();
     });
@@ -42,7 +42,7 @@ void main() {
       String? failure;
       final busSub = bus.on<AuthFailed>().listen((e) => failure = e.message);
 
-      await cubit.signIn('demo@app.dev', 'bad-password');
+      await cubit.signIn('user@banna.app', 'bad-password');
       await Future<void>.delayed(Duration.zero);
 
       final state = cubit.state as AuthSignedOut;
@@ -52,7 +52,7 @@ void main() {
     });
 
     test('signOut clears the session and emits UserSignedOut', () async {
-      await cubit.signIn('demo@app.dev', 'password123');
+      await cubit.signIn('user@banna.app', 'password123');
       var signedOut = false;
       final busSub = bus.on<UserSignedOut>().listen((_) => signedOut = true);
 
