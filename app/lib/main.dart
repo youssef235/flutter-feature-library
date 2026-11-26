@@ -51,9 +51,11 @@ Future<void> main() async {
   final eventBus = EventBus();
   // One shared client per host: features never build their own, and the
   // host stamps the signed-in user's bearer token on it (see below).
-  final apiClient =
-      _apiBaseUrl.isEmpty ? null : HttpApiClient(
-              baseUrl: '${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/v1/');
+  final apiClient = _apiBaseUrl.isEmpty
+      ? null
+      : HttpApiClient(
+          baseUrl: '${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/v1/',
+        );
   final context = FeatureContext(
     eventBus: eventBus,
     storage: SharedPreferencesStore(preferences),
@@ -216,7 +218,7 @@ Future<void> main() async {
   eventBus.on<MyBookingsLoaded>().listen((event) {
     bookingReminders.cubit.setUpcoming([
       for (final u in event.upcoming)
-        UpcomingReminder(title: u.title, whenLabel: u.whenLabel)
+        UpcomingReminder(title: u.title, whenLabel: u.whenLabel),
     ]);
   });
   bookingReminders.loadFor(bookingReminders.userId);
@@ -233,16 +235,18 @@ Future<void> main() async {
   // Specialist, venue and duration come from the design's b2 package.
   eventBus.on<BookingSlotSelectionRequested>().listen((event) {
     bookingFlow.startFlow(
-        serviceId: event.serviceId,
-        packageName: event.packageName,
-        specialistName: 'كريم عادل',
-        venueName: 'صالون إليجانس',
-        durationMin: 45,
-        priceEgp: event.priceEgp);
+      serviceId: event.serviceId,
+      packageName: event.packageName,
+      specialistName: 'كريم عادل',
+      venueName: 'صالون إليجانس',
+      durationMin: 45,
+      priceEgp: event.priceEgp,
+    );
   });
 
-  runApp(BannaApp(
-      eventBus: eventBus, features: features, apiClient: apiClient));
+  runApp(
+    BannaApp(eventBus: eventBus, features: features, apiClient: apiClient),
+  );
 }
 
 /// Key-value storage backed by the device's persistent preferences, so sample
@@ -264,11 +268,12 @@ final class SharedPreferencesStore implements KeyValueStore {
 }
 
 class BannaApp extends StatefulWidget {
-  const BannaApp(
-      {super.key,
-      required this.eventBus,
-      required this.features,
-      this.apiClient});
+  const BannaApp({
+    super.key,
+    required this.eventBus,
+    required this.features,
+    this.apiClient,
+  });
 
   final EventBus eventBus;
   final List<FeatureModule> features;
@@ -323,7 +328,6 @@ class _BannaAppState extends State<BannaApp> {
   StoreCartFeature? get _storeCartFeature =>
       widget.features.whereType<StoreCartFeature>().firstOrNull;
 
-
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
 
@@ -339,15 +343,16 @@ class _BannaAppState extends State<BannaApp> {
       widget.apiClient?.bearerToken = event.session.token;
       // Host-level forwarding: the profile feature never imports the auth
       // feature, so the host maps the session onto its incoming contract.
-      _profileFeature?.onUserSignedIn(UserIdentity(
-        userId: event.session.userId,
-        email: event.session.email,
-        displayName: event.session.displayName,
-      ));
+      _profileFeature?.onUserSignedIn(
+        UserIdentity(
+          userId: event.session.userId,
+          email: event.session.email,
+          displayName: event.session.displayName,
+        ),
+      );
       _settingsFeature?.loadFor(event.session.userId);
       _notificationsFeature?.loadFor(event.session.userId);
-      _catalogFeature
-          ?.loadRestaurant(FakeCatalogRepository.sampleRestaurantId);
+      _catalogFeature?.loadRestaurant(FakeCatalogRepository.sampleRestaurantId);
       _cartFeature?.loadFor(event.session.userId);
       _ordersFeature?.loadFor(event.session.userId);
       _favoritesFeature?.loadFor(event.session.userId);
@@ -358,8 +363,10 @@ class _BannaAppState extends State<BannaApp> {
       _supportFeature?.loadFor(event.session.userId);
       _storeCatalogFeature?.load();
       _storeCartFeature?.loadFor(event.session.userId);
-      _navigatorKey.currentState
-          ?.pushNamedAndRemoveUntil('/home', (_) => false);
+      _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+        '/home',
+        (_) => false,
+      );
     });
     // Host-level forwarding (rule 11): the store catalog never imports
     // the store cart, so the host maps StoreProductAddedToCart onto the
@@ -390,24 +397,26 @@ class _BannaAppState extends State<BannaApp> {
     widget.eventBus.on<CheckoutRequested>().listen((event) {
       final cart = _cartFeature?.cubit.state.cart;
       if (cart == null || cart.isEmpty) return;
-      _ordersFeature?.onCheckoutRequested(CheckoutCart(
-        restaurantName: 'مطعم الشرق',
-        lines: [
-          for (final entry in cart.entries)
-            OrderLine(
-              itemName: entry.itemName,
-              quantity: entry.quantity,
-              customization: entry.customizationSummary.isEmpty
-                  ? null
-                  : entry.customizationSummary,
-              unitPrice: entry.unitPrice,
-            ),
-        ],
-        subtotal: cart.subtotal,
-        couponCode: cart.coupon?.code,
-        discount: cart.discount,
-        serviceFee: cart.serviceFee,
-      ));
+      _ordersFeature?.onCheckoutRequested(
+        CheckoutCart(
+          restaurantName: 'مطعم الشرق',
+          lines: [
+            for (final entry in cart.entries)
+              OrderLine(
+                itemName: entry.itemName,
+                quantity: entry.quantity,
+                customization: entry.customizationSummary.isEmpty
+                    ? null
+                    : entry.customizationSummary,
+                unitPrice: entry.unitPrice,
+              ),
+          ],
+          subtotal: cart.subtotal,
+          couponCode: cart.coupon?.code,
+          discount: cart.discount,
+          serviceFee: cart.serviceFee,
+        ),
+      );
       _navigatorKey.currentState?.pushNamed(OrdersFeature.checkoutRoute);
     });
     // Host-level forwarding: favorites never imports the cart, so its
@@ -429,8 +438,10 @@ class _BannaAppState extends State<BannaApp> {
     widget.eventBus.on<UserSignedOut>().listen((event) {
       widget.apiClient?.bearerToken = null;
       _profileFeature?.onUserSignedOut();
-      _navigatorKey.currentState
-          ?.pushNamedAndRemoveUntil(AuthFeature.loginRoute, (_) => false);
+      _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+        AuthFeature.loginRoute,
+        (_) => false,
+      );
     });
     // Host-level application of preference changes: the settings feature
     // emits; the host applies theme and locale to the whole app.
@@ -447,7 +458,9 @@ class _BannaAppState extends State<BannaApp> {
     // Keep the user signed in across reloads: once every listener above is
     // registered and the navigator exists, restore the saved session.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      widget.features.whereType<AuthFeature>().firstOrNull
+      widget.features
+          .whereType<AuthFeature>()
+          .firstOrNull
           ?.restoreSavedSession();
     });
   }
@@ -480,8 +493,9 @@ class _BannaAppState extends State<BannaApp> {
         store.load();
       }
     });
-    final booking =
-        widget.features.whereType<BookingCatalogFeature>().firstOrNull;
+    final booking = widget.features
+        .whereType<BookingCatalogFeature>()
+        .firstOrNull;
     wrap(booking, () {
       final s = booking!.cubit.state.status;
       if (s != BookingCatalogStatus.ready) {
@@ -510,10 +524,11 @@ class _BannaAppState extends State<BannaApp> {
         for (final feature in widget.features) ...feature.routes,
         ..._ensureLoadedRoutes(),
         '/home': (_) => BuildConfig.isGenerated
-            ? ComponentsScreen(features: _enabled)
+            ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
             : HomeScreen(features: widget.features),
-        '/components': (_) => ComponentsScreen(
-            features: BuildConfig.isGenerated ? _enabled : widget.features),
+        '/components': (_) => BuildConfig.isGenerated
+            ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
+            : ComponentsScreen(features: widget.features),
       },
     );
   }

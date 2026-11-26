@@ -6,9 +6,12 @@ const MidnightTint _tint = MidnightTint.platform;
 /// "المكوّنات" page of بَنّاء: every composed feature module, each opening
 /// its own entry screen. Host code, reached from the home navigation.
 class ComponentsScreen extends StatelessWidget {
-  const ComponentsScreen({super.key, required this.features});
+  const ComponentsScreen({super.key, required this.features, this.appName});
 
   final List<FeatureModule> features;
+
+  /// Set in generated apps: replaces the platform branding with the app's own.
+  final String? appName;
 
   static const Map<String, String> _arabicTitles = {
     'auth': 'الحسابات وتسجيل الدخول',
@@ -54,25 +57,37 @@ class ComponentsScreen extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.fromLTRB(pad, 18, pad, 32),
           children: [
-            Row(children: [
-              const PlatformBrand(),
-              const Spacer(),
-              GestureDetector(
-                key: const Key('components.back'),
-                onTap: () => Navigator.of(context).maybePop(),
-                child: const Text('← تطبيقاتي',
-                    style: TextStyle(color: Midnight.muted, fontSize: 13.5)),
+            if (appName == null)
+              Row(
+                children: [
+                  const PlatformBrand(),
+                  const Spacer(),
+                  GestureDetector(
+                    key: const Key('components.back'),
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: const Text(
+                      '← تطبيقاتي',
+                      style: TextStyle(color: Midnight.muted, fontSize: 13.5),
+                    ),
+                  ),
+                ],
               ),
-            ]),
-            const SizedBox(height: 28),
-            const Text('المكوّنات',
-                style: TextStyle(
-                    color: Midnight.ink,
-                    fontSize: 27,
-                    fontWeight: FontWeight.w800)),
+            SizedBox(height: appName == null ? 28 : 36),
+            Text(
+              appName ?? 'المكوّنات',
+              style: const TextStyle(
+                color: Midnight.ink,
+                fontSize: 27,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 4),
-            const Text('كل مكوّن جاهز يتركّب في تطبيقك — افتح أي واحد لتجربته',
-                style: TextStyle(color: Midnight.muted, fontSize: 13)),
+            Text(
+              appName == null
+                  ? 'كل مكوّن جاهز يتركّب في تطبيقك — افتح أي واحد لتجربته'
+                  : 'اختر القسم اللي تريده',
+              style: const TextStyle(color: Midnight.muted, fontSize: 13),
+            ),
             const SizedBox(height: 20),
             GlassCard(
               radius: 20,
@@ -88,16 +103,22 @@ class ComponentsScreen extends StatelessWidget {
                           Navigator.of(context).pushNamed(f.initialRoute),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 9),
+                          horizontal: 14,
+                          vertical: 9,
+                        ),
                         decoration: BoxDecoration(
-                            color: Midnight.glass2,
-                            borderRadius: BorderRadius.circular(11),
-                            border: Border.all(color: Midnight.line)),
-                        child: Text(_arabicTitles[f.id] ?? f.title,
-                            style: const TextStyle(
-                                color: Midnight.ink,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700)),
+                          color: Midnight.glass2,
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(color: Midnight.line),
+                        ),
+                        child: Text(
+                          _arabicTitles[f.id] ?? f.title,
+                          style: const TextStyle(
+                            color: Midnight.ink,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                 ],
