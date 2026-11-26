@@ -15,12 +15,13 @@ import 'presentation/screens/register_screen.dart';
 /// the default [FakeAuthRepository] keeps the feature fully usable offline.
 final class AuthFeature extends FeatureModule {
   AuthFeature({AuthRepository? repository})
-      : _repository = repository ?? FakeAuthRepository();
+      : _repositoryOverride = repository;
 
   static const String loginRoute = '/auth/login';
   static const String registerRoute = '/auth/register';
 
-  final AuthRepository _repository;
+  final AuthRepository? _repositoryOverride;
+  late final AuthRepository _repository;
   late final AuthCubit _cubit;
 
   /// The live cubit, available after [init].
@@ -37,6 +38,10 @@ final class AuthFeature extends FeatureModule {
 
   @override
   void init(FeatureContext context) {
+    // Without an override, the demo repository persists accounts into the
+    // host-provided storage so they survive restarts and page reloads.
+    _repository = _repositoryOverride ??
+        FakeAuthRepository(store: context.storage);
     _cubit = AuthCubit(repository: _repository, eventBus: context.eventBus);
   }
 

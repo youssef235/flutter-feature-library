@@ -1,14 +1,31 @@
-import '../../domain/repositories/auth_repository.dart';
+import 'dart:convert';
+
+import 'package:app_core/app_core.dart';
+
 import '../../domain/entities/auth_session.dart';
+import '../../domain/repositories/auth_repository.dart';
 
 /// In-memory repository for demos, previews and tests.
 ///
 /// Seeds one account: `demo@app.dev` / `password123`.
+///
+/// When [store] is provided, registered accounts are persisted there so a
+/// demo survives an app restart or browser reload; without it the accounts
+/// live only for the process lifetime.
 final class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({Duration latency = const Duration(milliseconds: 600)})
-      : _latency = latency;
+  FakeAuthRepository({
+    Duration latency = const Duration(milliseconds: 600),
+    KeyValueStore? store,
+  })  : _latency = latency,
+        _store = store {
+    _restore();
+  }
+
+  static const String _storeKey = 'feature_auth.fake_users.v1';
 
   final Duration _latency;
+  final KeyValueStore? _store;
+
   final Map<String, _FakeUser> _users = {
     'demo@app.dev': const _FakeUser(
       id: 'u-demo',
@@ -16,6 +33,38 @@ final class FakeAuthRepository implements AuthRepository {
       password: 'password123',
     ),
   };
+
+  void _restore() {
+    final raw = _store?.read(_storeKey);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      for (final entry in decoded.entries) {
+        final value = entry.value as Map<String, dynamic>;
+        _users[entry.key] = _FakeUser(
+          id: value['id'] as String,
+          displayName: value['displayName'] as String,
+          password: value['password'] as String,
+        );
+      }
+    } on FormatException {
+      // Corrupted demo data: start fresh rather than crash the demo.
+    }
+  }
+
+  Future<void> _persist() async {
+    final store = _store;
+    if (store == null) return;
+    final encoded = jsonEncode({
+      for (final entry in _users.entries)
+        entry.key: {
+          'id': entry.value.id,
+          'displayName': entry.value.displayName,
+          'password': entry.value.password,
+        },
+    });
+    await store.write(_storeKey, encoded);
+  }
 
   @override
   Future<AuthSession> signIn({
@@ -52,6 +101,7 @@ final class FakeAuthRepository implements AuthRepository {
     final id = 'u-${_users.length + 1}';
     _users[key] =
         _FakeUser(id: id, displayName: displayName.trim(), password: password);
+    await _persist();
     return AuthSession(
       userId: id,
       email: key,

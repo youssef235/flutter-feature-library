@@ -1,7 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
-import 'package:feature_auth/src/presentation/cubit/auth_cubit.dart';
-import 'package:feature_auth/src/presentation/cubit/auth_state.dart';
 import 'package:feature_auth/src/presentation/screens/login_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';

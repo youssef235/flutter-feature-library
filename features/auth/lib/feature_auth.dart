@@ -20,6 +20,8 @@ library;
 
 export 'src/auth_events.dart';
 export 'src/auth_feature.dart';
+export 'src/presentation/cubit/auth_cubit.dart';
+export 'src/presentation/cubit/auth_state.dart';
 export 'src/data/repositories/fake_auth_repository.dart';
 export 'src/data/repositories/spring_boot_auth_repository.dart';
 export 'src/domain/entities/auth_session.dart';

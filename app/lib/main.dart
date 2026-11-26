@@ -1,22 +1,28 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'home_screen.dart';
+
+/// Backend base URL, injected at build time:
+/// `flutter build web --dart-define API_BASE_URL=https://host`.
+/// Empty means the demo runs against the in-memory fake repository.
+const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
 /// Demo host app: proves the features compose.
 ///
 /// Everything below is host code - it owns the event bus, storage and
 /// navigation, and wires feature modules together without any feature
 /// importing another feature.
-/// Backend base URL, injected at build time:
-/// `flutter build web --dart-define API_BASE_URL=https://host`.
-/// Empty means the demo runs against the in-memory fake repository.
-const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final preferences = await SharedPreferences.getInstance();
 
-void main() {
   final eventBus = EventBus();
   final context = FeatureContext(
     eventBus: eventBus,
-    storage: InMemoryKeyValueStore(),
+    storage: SharedPreferencesStore(preferences),
   );
 
   final features = <FeatureModule>[
@@ -30,6 +36,24 @@ void main() {
   ];
 
   runApp(DemoApp(eventBus: eventBus, features: features));
+}
+
+/// Key-value storage backed by the device's persistent preferences, so demo
+/// data (like registered accounts) survives restarts and page reloads.
+final class SharedPreferencesStore implements KeyValueStore {
+  SharedPreferencesStore(this._preferences);
+
+  final SharedPreferences _preferences;
+
+  @override
+  String? read(String key) => _preferences.getString(key);
+
+  @override
+  Future<void> write(String key, String value) =>
+      _preferences.setString(key, value);
+
+  @override
+  Future<void> delete(String key) => _preferences.remove(key);
 }
 
 class DemoApp extends StatefulWidget {
@@ -51,7 +75,8 @@ class _DemoAppState extends State<DemoApp> {
     // Host-level routing driven by feature events: the auth feature never
     // knows what comes after login.
     widget.eventBus.on<UserSignedIn>().listen((event) {
-      _navigatorKey.currentState?.pushReplacementNamed('/home');
+      _navigatorKey.currentState
+          ?.pushNamedAndRemoveUntil('/home', (_) => false);
     });
     widget.eventBus.on<UserSignedOut>().listen((event) {
       _navigatorKey.currentState
@@ -69,29 +94,8 @@ class _DemoAppState extends State<DemoApp> {
       initialRoute: AuthFeature.loginRoute,
       routes: {
         for (final feature in widget.features) ...feature.routes,
-        '/home': (_) => const HomeScreen(),
+        '/home': (_) => HomeScreen(features: widget.features),
       },
-    );
-  }
-}
-
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Demo Home')),
-      body: const Center(
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.lg),
-          child: Text(
-            'Signed in. This screen is host-app code - it replaced the auth '
-            'feature after UserSignedIn arrived on the shared event bus.',
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ),
     );
   }
 }

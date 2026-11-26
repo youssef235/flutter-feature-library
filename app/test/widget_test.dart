@@ -5,16 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('composes the auth feature: login flow reaches the home screen',
-      (tester) async {
+  DemoApp buildApp() {
     final eventBus = EventBus();
     final context = FeatureContext(
       eventBus: eventBus,
       storage: InMemoryKeyValueStore(),
     );
     final features = <FeatureModule>[AuthFeature()..init(context)];
+    return DemoApp(eventBus: eventBus, features: features);
+  }
 
-    await tester.pumpWidget(DemoApp(eventBus: eventBus, features: features));
+  testWidgets('composes the auth feature: login flow reaches the home screen',
+      (tester) async {
+    await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
     // Starts on the auth feature's login screen.
@@ -27,7 +30,46 @@ void main() {
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pumpAndSettle();
 
-    // The host reacted to UserSignedIn and swapped in its own screen.
-    expect(find.text('Demo Home'), findsOneWidget);
+    // The host reacted to UserSignedIn and swapped in its Arabic home screen.
+    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.byKey(const Key('home.signOut')), findsOneWidget);
+  });
+
+  testWidgets(
+      'regression: registering lands on home, and the account can sign in '
+      'after signing out', (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    // Go to the register screen and create an account.
+    await tester.tap(find.byKey(const Key('auth.toRegister')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('auth.name')), 'Youssef');
+    await tester.enterText(
+        find.byKey(const Key('auth.email')), 'youssef@example.com');
+    await tester.enterText(
+        find.byKey(const Key('auth.password')), 'password123');
+    await tester.enterText(
+        find.byKey(const Key('auth.confirm')), 'password123');
+    await tester.tap(find.byKey(const Key('auth.submit')));
+    await tester.pumpAndSettle();
+
+    // Regression check: success must land on home, never back on login.
+    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.text('Welcome back'), findsNothing);
+
+    // Sign out, then sign in with the account created moments ago.
+    await tester.tap(find.byKey(const Key('home.signOut')));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+
+    await tester.enterText(
+        find.byKey(const Key('auth.email')), 'youssef@example.com');
+    await tester.enterText(
+        find.byKey(const Key('auth.password')), 'password123');
+    await tester.tap(find.byKey(const Key('auth.submit')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('الرئيسية'), findsOneWidget);
   });
 }

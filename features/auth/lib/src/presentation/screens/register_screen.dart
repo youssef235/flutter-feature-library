@@ -32,11 +32,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final cubit = context.read<AuthCubit>();
-    await cubit.register(_name.text, _email.text, _password.text);
-    if (cubit.state is AuthSignedIn && mounted) {
-      Navigator.of(context).pop();
-    }
+    // Navigation on success belongs to the host: it listens for
+    // `UserSignedIn` on the event bus and replaces the whole stack. The
+    // screen must not pop itself - whether the host's listener runs before
+    // or after this await resumes, a pop here could remove the wrong route.
+    await context
+        .read<AuthCubit>()
+        .register(_name.text, _email.text, _password.text);
   }
 
   @override
