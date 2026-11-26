@@ -1,0 +1,54 @@
+# Module manifest - the machine-readable contract the platform's
+# composition engine resolves builds from. Spec lives in the repo README
+# ("Module manifest" section).
+module:
+  id: booking_search
+  name: Booking Search
+  version: 0.1.0
+  category: template
+
+  dependencies:
+    - core
+
+  compatible_with:
+    - auth
+    - profile
+    - settings
+    - notifications
+    - catalog
+    - cart
+    - orders
+    - favorites
+    - rating
+    - addresses
+    - coupons
+    - loyalty
+    - support
+    - store_catalog
+    - store_cart
+    - store_payment
+    - store_orders
+    - store_favorites
+    - store_coupons
+    - store_support
+    - booking_catalog
+    - booking_flow
+    - my_bookings
+    - booking_reminders
+
+  conflicts: []
+
+  provides:
+    - booking_search
+
+  requires: []
+
+  files:
+    - lib/
+
+  # Declared configuration contract (standing rule 9): typed options
+  # passed at mount time, never by editing code.
+  configuration:
+    search_sort_enabled:
+      options: ['yes', 'no']
+      default: 'yes'

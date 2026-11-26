@@ -722,3 +722,24 @@ PROGRESS.md.
 
 **Backend:** `bookingreminders` and `bookingreviews` modules, see
 app-builder-backend PROGRESS.md.
+
+## Batch 26 - booking_search (b11) + booking_branches (bo1) + booking_chat (bo2)
+
+- `booking_search`: البحث with query, "N نتايج قريبة منك", the four sort
+  chips (الأقرب / الأعلى تقييم / الأرخص / مفتوح دلوقتي) and the venue
+  cards. Config `search_sort_enabled`. Event: BookingSearchVenueSelected.
+  Entry point `searchFor`.
+- `booking_branches`: الفروع على الخريطة with numbered pins (pure-UI canvas),
+  the selected branch card, احجز في الفرع ده and الاتجاهات. Config
+  `directions_enabled`. Events: BookingBranchBookRequested,
+  BookingBranchDirectionsRequested (the host owns the booking flow and the
+  maps launcher, rule 11). A real map widget is a host concern.
+- `booking_chat`: استفسار thread with the venue, quick-reply chips,
+  input. Config `quick_replies_enabled`. Event: BookingChatMessageSent.
+  Entry point `loadFor`.
+- Harness 276 → 307, analyzer clean. Booking scenario (b1-b11, bo1, bo2)
+  is now complete.
+- Not yet: wallet (22), تعليم (23), admin (15).
+
+**Backend:** `bookingsearch`, `bookingbranches`, `bookingchat` modules, see
+app-builder-backend PROGRESS.md.

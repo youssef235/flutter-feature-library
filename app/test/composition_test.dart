@@ -32,6 +32,9 @@ import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_booking_flow/feature_booking_flow.dart';
 import 'package:feature_booking_rating/feature_booking_rating.dart';
+import 'package:feature_booking_branches/feature_booking_branches.dart';
+import 'package:feature_booking_chat/feature_booking_chat.dart';
+import 'package:feature_booking_search/feature_booking_search.dart';
 import 'package:feature_booking_reminders/feature_booking_reminders.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
@@ -177,6 +180,21 @@ const List<MountedFeature> _mountedFeatures = [
     create: BookingRatingFeature.new,
     manifestPath: '../features/booking_rating/module.yaml',
     packageRoot: '../features/booking_rating',
+  ),
+  MountedFeature(
+    create: BookingSearchFeature.new,
+    manifestPath: '../features/booking_search/module.yaml',
+    packageRoot: '../features/booking_search',
+  ),
+  MountedFeature(
+    create: BookingBranchesFeature.new,
+    manifestPath: '../features/booking_branches/module.yaml',
+    packageRoot: '../features/booking_branches',
+  ),
+  MountedFeature(
+    create: BookingChatFeature.new,
+    manifestPath: '../features/booking_chat/module.yaml',
+    packageRoot: '../features/booking_chat',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -888,6 +906,31 @@ void main() {
           emits(isA<BookingReviewSubmitted>()));
       await rating.cubit.submit('demo-user');
       await submitted;
+    });
+
+    test('search, branches and chat compose on one bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final search = BookingSearchFeature()..init(_freshContext(eventBus));
+      final branches = BookingBranchesFeature()..init(_freshContext(eventBus));
+      final chat = BookingChatFeature()..init(_freshContext(eventBus));
+
+      await search.searchFor('سبا');
+      expect(search.cubit.state.venues, hasLength(5));
+      final picked = expectLater(eventBus.on<BookingSearchVenueSelected>(),
+          emits(isA<BookingSearchVenueSelected>()));
+      search.cubit.select(search.cubit.state.venues.first);
+      await picked;
+
+      await branches.cubit.load();
+      final book = expectLater(eventBus.on<BookingBranchBookRequested>(),
+          emits(isA<BookingBranchBookRequested>()));
+      branches.cubit.requestBooking();
+      await book;
+
+      await chat.cubit.loadFor('demo-user');
+      await chat.cubit.send('demo-user', 'حجز مجموعة');
+      expect(chat.cubit.state.thread!.messages, hasLength(4));
     });
 
     test('store reviews compose through the catalog feature without '

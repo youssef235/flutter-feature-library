@@ -1,0 +1,23 @@
+import '../../domain/entities/search_venue.dart';
+
+/// camelCase mirror of the backend search response.
+final class SearchDto {
+  const SearchDto._();
+
+  static SearchResults fromJson(Map<String, dynamic> json) => SearchResults(
+        query: (json['query'] as String?) ?? '',
+        venues: (json['results'] as List<dynamic>).map((e) {
+          final m = e as Map<String, dynamic>;
+          return SearchVenue(
+            id: m['id'] as String,
+            name: m['name'] as String,
+            category: m['category'] as String,
+            rating: (m['rating'] as num).toDouble(),
+            distanceM: (m['distanceM'] as num).toInt(),
+            fromEgp: (m['fromEgp'] as num).toInt(),
+            availability: m['availability'] as String,
+            openNow: m['openNow'] as bool,
+          );
+        }).toList(growable: false),
+      );
+}

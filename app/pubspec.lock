@@ -118,10 +118,24 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_booking_branches:
+    dependency: "direct main"
+    description:
+      path: "../features/booking_branches"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_booking_catalog:
     dependency: "direct main"
     description:
       path: "../features/booking_catalog"
+      relative: true
+    source: path
+    version: "0.1.0"
+  feature_booking_chat:
+    dependency: "direct main"
+    description:
+      path: "../features/booking_chat"
       relative: true
     source: path
     version: "0.1.0"
@@ -143,6 +157,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../features/booking_reminders"
+      relative: true
+    source: path
+    version: "0.1.0"
+  feature_booking_search:
+    dependency: "direct main"
+    description:
+      path: "../features/booking_search"
       relative: true
     source: path
     version: "0.1.0"

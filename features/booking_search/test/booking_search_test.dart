@@ -1,0 +1,93 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_booking_search/feature_booking_search.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  late EventBus eventBus;
+  late BookingSearchCubit cubit;
+
+  setUp(() {
+    eventBus = EventBus();
+    cubit = BookingSearchCubit(
+        repository: FakeBookingSearchRepository(), eventBus: eventBus);
+  });
+
+  tearDown(() => eventBus.dispose());
+
+  test('config defaults and fromMap', () {
+    expect(const BookingSearchConfig().sortEnabled, isTrue);
+    expect(
+        BookingSearchConfig.fromMap(const {'search_sort_enabled': 'no'})
+            .sortEnabled,
+        isFalse);
+    expect(() => BookingSearchConfig.fromMap(const {'search_sort_enabled': 'x'}),
+        throwsArgumentError);
+  });
+
+  test('DTO maps the backend shape and labels use Arabic digits', () {
+    final r = SearchDto.fromJson({
+      'query': 'سبا',
+      'results': [
+        {
+          'id': 'v',
+          'name': 'n',
+          'category': 'c',
+          'rating': 4.8,
+          'distanceM': 1400,
+          'fromEgp': 450,
+          'availability': 'بكرة',
+          'openNow': false
+        }
+      ]
+    });
+    expect(r.venues.single.fromEgp, 450);
+    expect(distanceLabel(800), '٨٠٠ م');
+    expect(distanceLabel(1400), '١٫٤ كم');
+    expect(ratingLabel(4.8), '★ ٤٫٨');
+  });
+
+  test('sorting reorders and open filters', () async {
+    await cubit.searchFor('سبا');
+    expect(cubit.state.venues, hasLength(5));
+    expect(cubit.state.venues.first.name, 'سبا سيرين');
+    await cubit.setSort(SearchSort.rating);
+    expect(cubit.state.venues.first.name, 'مركز النيل الطبي');
+    await cubit.setSort(SearchSort.cheapest);
+    expect(cubit.state.venues.first.name, 'جيم باور زون');
+    await cubit.setSort(SearchSort.open);
+    expect(cubit.state.venues, hasLength(3));
+  });
+
+  test('selecting a venue emits the event', () async {
+    await cubit.searchFor('سبا');
+    final e = expectLater(eventBus.on<BookingSearchVenueSelected>(),
+        emits(isA<BookingSearchVenueSelected>()
+            .having((x) => x.venueName, 'name', 'سبا سيرين')));
+    cubit.select(cubit.state.venues.first);
+    await e;
+  });
+
+  testWidgets('b11 shows the count, chips and cards', (tester) async {
+    await tester.runAsync(() => cubit.searchFor('سبا'));
+    await tester.pumpWidget(MaterialApp(
+        home: BlocProvider.value(
+            value: cubit,
+            child: const BookingSearchScreen(config: BookingSearchConfig()))));
+    await tester.pump();
+    expect(find.text('٥ نتايج قريبة منك'), findsOneWidget);
+    expect(find.text('الأعلى تقييم'), findsOneWidget);
+    expect(find.text('سبا سيرين'), findsOneWidget);
+    expect(find.text('من ٤٥٠ ج'), findsOneWidget);
+  });
+
+  testWidgets('sort off hides the chips', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+        home: BlocProvider.value(
+            value: cubit,
+            child: const BookingSearchScreen(
+                config: BookingSearchConfig(sortEnabled: false)))));
+    expect(find.text('الأقرب'), findsNothing);
+  });
+}

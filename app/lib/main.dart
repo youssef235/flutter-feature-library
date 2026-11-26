@@ -13,6 +13,9 @@ import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_booking_flow/feature_booking_flow.dart';
 import 'package:feature_booking_rating/feature_booking_rating.dart';
+import 'package:feature_booking_branches/feature_booking_branches.dart';
+import 'package:feature_booking_chat/feature_booking_chat.dart';
+import 'package:feature_booking_search/feature_booking_search.dart';
 import 'package:feature_booking_reminders/feature_booking_reminders.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
@@ -73,6 +76,21 @@ Future<void> main() async {
     repository: apiClient == null
         ? null
         : SpringBootBookingRatingRepository(apiClient: apiClient),
+  )..init(context);
+  final bookingSearch = BookingSearchFeature(
+    repository: apiClient == null
+        ? null
+        : SpringBootBookingSearchRepository(apiClient: apiClient),
+  )..init(context);
+  final bookingBranches = BookingBranchesFeature(
+    repository: apiClient == null
+        ? null
+        : SpringBootBookingBranchesRepository(apiClient: apiClient),
+  )..init(context);
+  final bookingChat = BookingChatFeature(
+    repository: apiClient == null
+        ? null
+        : SpringBootBookingChatRepository(apiClient: apiClient),
   )..init(context);
   final features = <FeatureModule>[
     AuthFeature(
@@ -184,6 +202,9 @@ Future<void> main() async {
     myBookings,
     bookingReminders,
     bookingRating,
+    bookingSearch,
+    bookingBranches,
+    bookingChat,
   ];
 
   // Host wiring (rule 11): the loaded upcoming bookings feed the
@@ -195,6 +216,8 @@ Future<void> main() async {
     ]);
   });
   bookingReminders.loadFor(bookingReminders.userId);
+  bookingBranches.load();
+  bookingChat.loadFor(bookingChat.userId);
 
   // Host wiring (rule 11): a confirmed booking refreshes حجوزاتي.
   eventBus.on<BookingConfirmed>().listen((_) {
