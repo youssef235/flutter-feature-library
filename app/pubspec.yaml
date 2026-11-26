@@ -60,6 +60,8 @@ dependencies:
     path: ../features/store_payment
   feature_store_orders:
     path: ../features/store_orders
+  feature_store_favorites:
+    path: ../features/store_favorites
   feature_catalog:
     path: ../features/catalog
   feature_notifications:

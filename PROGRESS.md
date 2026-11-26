@@ -605,3 +605,18 @@ store/s12 tracking) + s13 reviews inside `store_catalog`.
 
 **Backend:** `storeorders` module + reviews in `store` — see
 app-builder-backend PROGRESS.md.
+
+## Batch 20 (2026-11-26) — served OpenAPI/Swagger UI + store favorites (so1)
+
+**Flutter:** new `store_favorites` feature (design store/so1).
+- المفضلة grid: 2-column product cards (name/brand/price) with the
+  count line (٦ منتجات), heart-to-remove, card tap →
+  StoreFavoriteProductOpened. Config (rule 9): grid_columns.
+- Spring repository composes the generic favorites endpoints with the
+  store product endpoint over the wire — never a feature import
+  (rule 11); a favorite whose product left the catalog is skipped.
+- 8 feature tests; harness 189 → 200 (mount contract + store favorites
+  composition group). Analyzer clean.
+
+**Backend:** springdoc (served OpenAPI spec + Swagger UI) — see
+app-builder-backend PROGRESS.md, batch 20.

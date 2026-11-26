@@ -1,0 +1,48 @@
+# Module manifest - the machine-readable contract the platform's
+# composition engine resolves builds from. Spec lives in the repo README
+# ("Module manifest" section).
+module:
+  id: store_favorites
+  name: Store Favorites
+  version: 0.1.0
+  category: template
+
+  dependencies:
+    - core
+
+  compatible_with:
+    - auth
+    - profile
+    - settings
+    - notifications
+    - catalog
+    - cart
+    - orders
+    - favorites
+    - rating
+    - addresses
+    - coupons
+    - loyalty
+    - support
+    - store_catalog
+    - store_cart
+    - store_payment
+    - store_orders
+
+  conflicts: []
+
+  provides:
+    - store_favorites
+
+  requires: []
+
+  files:
+    - lib/
+
+  # Declared configuration contract (standing rule 9): typed options
+    # passed at mount time, never by editing code. Implemented by
+  # StoreFavoritesConfig from day one.
+  configuration:
+    grid_columns:
+      options: ['2', '3']
+      default: '2'

@@ -26,6 +26,7 @@ import 'package:feature_coupons/feature_coupons.dart';
 import 'package:feature_loyalty/feature_loyalty.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
+import 'package:feature_store_favorites/feature_store_favorites.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_support/feature_support.dart';
@@ -129,6 +130,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: StoreOrdersFeature.new,
     manifestPath: '../features/store_orders/module.yaml',
     packageRoot: '../features/store_orders',
+  ),
+  MountedFeature(
+    create: StoreFavoritesFeature.new,
+    manifestPath: '../features/store_favorites/module.yaml',
+    packageRoot: '../features/store_favorites',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -669,6 +675,24 @@ void main() {
       await feature.cubit.openTracking('u1', 'SH-2841');
       await viewed;
       expect(feature.cubit.state.detail?.steps, hasLength(5));
+    });
+
+    test('store favorites compose: the grid loads and a card tap '
+        'reaches the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final feature = StoreFavoritesFeature()..init(_freshContext(eventBus));
+
+      await feature.cubit.loadFor('u1');
+      expect(feature.cubit.state.favorites, hasLength(6),
+          reason: 'the fake repository demos the design so1 grid');
+
+      final opened = expectLater(
+        eventBus.on<StoreFavoriteProductOpened>(),
+        emits(isA<StoreFavoriteProductOpened>()),
+      );
+      feature.cubit.openProduct('sp-air-runner');
+      await opened;
     });
 
     test('store reviews compose through the catalog feature without '
