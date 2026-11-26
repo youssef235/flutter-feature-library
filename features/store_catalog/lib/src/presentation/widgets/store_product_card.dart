@@ -20,6 +20,16 @@ IconData storeProductIcon(StoreProduct p) {
   return Icons.shopping_bag_outlined;
 }
 
+String storeCategoryName(String id) {
+  if (id.contains('shoes')) return 'أحذية';
+  if (id.contains('clothes')) return 'ملابس';
+  if (id.contains('accessor')) return 'إكسسوارات';
+  if (id.contains('bags')) return 'شنط';
+  if (id.contains('electronics')) return 'إلكترونيات';
+  if (id.contains('mobile')) return 'موبايلات';
+  return id;
+}
+
 IconData storeCategoryIcon(String id) {
   if (id.contains('shoes')) return Icons.snowshoeing;
   if (id.contains('clothes')) return Icons.checkroom;

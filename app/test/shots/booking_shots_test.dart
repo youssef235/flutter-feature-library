@@ -252,4 +252,16 @@ void main() {
       await c2.openCategory(c2.state.home!.categories.first);
     });
   });
+
+  testWidgets('s4 s5 store', (tester) async {
+    final bus = EventBus();
+    final c = StoreCatalogCubit(
+        repository: FakeStoreCatalogRepository(), eventBus: bus);
+    await anyShot(tester, c, const StoreProductScreen(), '/tmp/shots/s4.png',
+        () => c.openProduct('sp-air-runner'));
+    final c2 = StoreCatalogCubit(
+        repository: FakeStoreCatalogRepository(), eventBus: bus);
+    await anyShot(tester, c2, const StoreSearchScreen(), '/tmp/shots/s5.png',
+        () async {});
+  });
 }
