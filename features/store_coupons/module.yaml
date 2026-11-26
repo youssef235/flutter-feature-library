@@ -1,0 +1,49 @@
+# Module manifest - the machine-readable contract the platform's
+# composition engine resolves builds from. Spec lives in the repo README
+# ("Module manifest" section).
+module:
+  id: store_coupons
+  name: Store Coupons
+  version: 0.1.0
+  category: template
+
+  dependencies:
+    - core
+
+  compatible_with:
+    - auth
+    - profile
+    - settings
+    - notifications
+    - catalog
+    - cart
+    - orders
+    - favorites
+    - rating
+    - addresses
+    - coupons
+    - loyalty
+    - support
+    - store_catalog
+    - store_cart
+    - store_payment
+    - store_orders
+    - store_favorites
+
+  conflicts: []
+
+  provides:
+    - store_coupons
+
+  requires: []
+
+  files:
+    - lib/
+
+  # Declared configuration contract (standing rule 9): typed options
+  # passed at mount time, never by editing code. Implemented by
+  # StoreCouponsConfig from day one.
+  configuration:
+    history_enabled:
+      options: ['yes', 'no']
+      default: 'yes'

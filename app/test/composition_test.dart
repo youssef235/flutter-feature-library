@@ -26,7 +26,9 @@ import 'package:feature_coupons/feature_coupons.dart';
 import 'package:feature_loyalty/feature_loyalty.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
+import 'package:feature_store_coupons/feature_store_coupons.dart';
 import 'package:feature_store_favorites/feature_store_favorites.dart';
+import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_support/feature_support.dart';
@@ -135,6 +137,16 @@ const List<MountedFeature> _mountedFeatures = [
     create: StoreFavoritesFeature.new,
     manifestPath: '../features/store_favorites/module.yaml',
     packageRoot: '../features/store_favorites',
+  ),
+  MountedFeature(
+    create: StoreCouponsFeature.new,
+    manifestPath: '../features/store_coupons/module.yaml',
+    packageRoot: '../features/store_coupons',
+  ),
+  MountedFeature(
+    create: StoreSupportFeature.new,
+    manifestPath: '../features/store_support/module.yaml',
+    packageRoot: '../features/store_support',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -693,6 +705,45 @@ void main() {
       );
       feature.cubit.openProduct('sp-air-runner');
       await opened;
+    });
+
+    test('store coupons compose: the wallet loads and using a coupon '
+        'reaches the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final feature = StoreCouponsFeature()..init(_freshContext(eventBus));
+
+      await feature.cubit.loadFor('u1');
+      expect(feature.cubit.state.available, hasLength(3),
+          reason: 'the fake repository demos the design so2 wallet');
+
+      final used = expectLater(
+        eventBus.on<StoreCouponUsed>(),
+        emits(isA<StoreCouponUsed>()),
+      );
+      await feature.cubit.use('u1', 'FREESHIP');
+      await used;
+      expect(feature.cubit.state.history.first.code, 'FREESHIP');
+    });
+
+    test('store support composes: the chat loads and a sent message '
+        'reaches the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final feature = StoreSupportFeature()..init(_freshContext(eventBus));
+
+      await feature.cubit.loadFor('u1');
+      expect(feature.cubit.state.messages, hasLength(4),
+          reason: 'the fake repository demos the design so3 transcript');
+
+      final sent = expectLater(
+        eventBus.on<StoreSupportMessageSent>(),
+        emits(isA<StoreSupportMessageSent>()),
+      );
+      final ok = await feature.cubit.send('تتبع طلبي');
+      await sent;
+      expect(ok, isTrue);
+      expect(feature.cubit.state.messages, hasLength(6));
     });
 
     test('store reviews compose through the catalog feature without '

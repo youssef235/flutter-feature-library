@@ -620,3 +620,26 @@ app-builder-backend PROGRESS.md.
 
 **Backend:** springdoc (served OpenAPI spec + Swagger UI) — see
 app-builder-backend PROGRESS.md, batch 20.
+
+## Batch 21 (2026-11-26) — store coupons (so2) + store support (so3)
+
+**Flutter:** new `store_coupons` and `store_support` features (designs
+store/so2, store/so3).
+- `store_coupons`: الكوبونات wallet — متاحة ليك cards (code chip,
+  title/terms/validity, استخدام) + اتستخدمتها قبل كده history with
+  مستخدم/منتهي chips. Using a coupon moves its card to history and
+  emits StoreCouponUsed (rule 11). Config (rule 9): history_enabled.
+- `store_support`: الدعم الفني chat with ريهام — فريق الدعم (presence
+  line متاحة الآن — بترد في دقايق), النهاردة chip, the SH-2841 design
+  transcript, quick-reply chips (تتبع طلبي / إرجاع منتج / مشكلة في
+  الدفع / تغيير العنوان), composer. Sends emit StoreSupportMessageSent.
+  Config (rule 9): quick_replies_enabled.
+- Both reuse the generic platform backends over the wire (store-coupons
+  gets the design wallet from the backend STORE_CATALOG; store support
+  reuses /api/v1/support/**) — never a feature import.
+- 8 store_coupons + 11 store_support tests; harness 200 → 222 (mount
+  contracts + store coupons/store support composition groups).
+  Analyzer clean everywhere.
+
+**Backend:** `coupons` module store wallet (Coupon.STORE_CATALOG,
+StoreCouponsController) — see app-builder-backend PROGRESS.md.

@@ -202,6 +202,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_store_coupons:
+    dependency: "direct main"
+    description:
+      path: "../features/store_coupons"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_store_favorites:
     dependency: "direct main"
     description:
@@ -220,6 +227,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../features/store_payment"
+      relative: true
+    source: path
+    version: "0.1.0"
+  feature_store_support:
+    dependency: "direct main"
+    description:
+      path: "../features/store_support"
       relative: true
     source: path
     version: "0.1.0"

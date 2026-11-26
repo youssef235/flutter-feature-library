@@ -62,6 +62,10 @@ dependencies:
     path: ../features/store_orders
   feature_store_favorites:
     path: ../features/store_favorites
+  feature_store_coupons:
+    path: ../features/store_coupons
+  feature_store_support:
+    path: ../features/store_support
   feature_catalog:
     path: ../features/catalog
   feature_notifications:
