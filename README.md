@@ -74,6 +74,12 @@ has zero prior context.
     layer. A widget found holding logic is refactored in the next batch
     (rule 7).
 
+## Screen map
+
+SCREEN_MAP.md is the living master inventory of every screen in the project:
+the platform (builder web app), the generated app per template, and the
+generated admin dashboard. Update it with every new feature or template.
+
 ## The composability contract
 
 Three rules keep every feature independently composable:

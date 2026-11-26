@@ -180,3 +180,13 @@ design per the client's wishes - edits must touch ONLY the app's design
 layer, never data/domain/state. Recorded as README standing rule 12 and
 applied to all generated code from this date: widgets render Cubit state and
 forward events only; theming isolated per feature.
+
+## 2026-11-26 - SCREEN_MAP.md: complete project screen inventory
+
+Youssef asked for the full screen/UI map of the whole project, current and
+future, detailed per feature, including the newly defined generated-app
+admin dashboard feature (every generated app ships with a web admin
+dashboard). Recorded as SCREEN_MAP.md: 20 platform screens (14 launch + 6
+future), 21-26 screens per generated-app template across the 5 templates,
+and 15 admin dashboard screens - 151 logical screens total, built once as
+composable modules and themed per template.
