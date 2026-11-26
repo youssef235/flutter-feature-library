@@ -7,6 +7,8 @@ import 'package:feature_store_favorites/feature_store_favorites.dart';
 import 'package:feature_store_coupons/feature_store_coupons.dart';
 import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_catalog/feature_catalog.dart' as rc;
+import 'package:feature_cart/feature_cart.dart' as rcart;
+import 'package:feature_orders/feature_orders.dart' as ro;
 import 'package:feature_addresses/feature_addresses.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
@@ -423,5 +425,154 @@ void main() {
       c.setQuantity(2);
     });
   });
+
+  testWidgets('r5 cart', (tester) async {
+    final c = rcart.CartCubit(
+        repository: rcart.FakeCartRepository(), eventBus: EventBus());
+    await anyShot(
+        tester,
+        c,
+        rcart.CartScreen(onAddMore: () {}, onCheckout: () {}),
+        '/tmp/shots/r5.png', () async {
+      await c.loadFor('u1');
+      await c.addDish(
+          itemId: 'i1', itemName: 'برجر كلاسيك', sizeLabel: 'وسط',
+          extraLabels: const ['جبنة زيادة'], quantity: 2, unitPrice: 125);
+      await c.addDish(
+          itemId: 'i3', itemName: 'ميلك شيك لوتس', quantity: 1, unitPrice: 60);
+    });
+  });
+
+  testWidgets('r6 r9 r10 r11 r12', (tester) async {
+    ro.OrdersCubit mk() => ro.OrdersCubit(
+        repository: ro.FakeOrdersRepository(), eventBus: EventBus());
+    var c = mk();
+    await anyShot(tester, c, const ro.CheckoutScreen(), '/tmp/shots/r6.png',
+        () async {
+      await c.loadFor('u1');
+      c.beginCheckout(const ro.CheckoutCart(
+        restaurantName: 'مطعم الشرق',
+        lines: [ro.OrderLine(itemName: 'برجر كلاسيك', quantity: 2)],
+        subtotal: 250,
+        serviceFee: 5,
+      ));
+    });
+    c = mk();
+    await anyShot(
+        tester, c, ro.OrderConfirmScreen(onBackHome: () {}, onTrack: () {}),
+        '/tmp/shots/r9.png', () async {
+      await c.loadFor('u1');
+      c.beginCheckout(const ro.CheckoutCart(
+        restaurantName: 'مطعم الشرق',
+        lines: [ro.OrderLine(itemName: 'برجر كلاسيك', quantity: 2)],
+        subtotal: 250,
+        serviceFee: 5,
+      ));
+      await c.confirm();
+    });
+    c = mk();
+    await anyShot(tester, c, const ro.OrderTrackingScreen(),
+        '/tmp/shots/r10.png', () async {
+      await c.loadFor('u1');
+      c.selectOrder(_onTheWayOrder());
+    });
+    c = mk();
+    await anyShot(
+        tester,
+        c,
+        ro.OrderDetailScreen(
+            onTrack: () {}, onReorder: (_) {}, onHelp: (_) {}),
+        '/tmp/shots/r11.png', () async {
+      await c.loadFor('u1');
+      c.selectOrder(_deliveredOrder());
+    });
+    c = mk();
+    await anyShot(
+        tester,
+        c,
+        ro.OrdersScreen(
+            onOpenOrder: (_) {},
+            onTrack: (_) {},
+            onReorder: (_) {},
+            onRate: (_) {}),
+        '/tmp/shots/r12.png', () async {
+      await c.loadFor('u1');
+      c.beginCheckout(const ro.CheckoutCart(
+        restaurantName: 'مطعم الشرق',
+        lines: [ro.OrderLine(itemName: 'برجر كلاسيك', quantity: 2)],
+        subtotal: 250,
+        serviceFee: 5,
+      ));
+      await c.confirm();
+    });
+  });
 }
+/// The delivered #١٠٤٣ from design r11, exact numbers and labels.
+ro.Order _deliveredOrder() => ro.Order(
+      id: 1043,
+      restaurantName: 'مطعم الشرق',
+      lines: [
+        ro.OrderLine(
+            itemName: 'برجر كلاسيك',
+            quantity: 2,
+            customization: 'وسط + جبنة زيادة + بيكون',
+            unitPrice: 125),
+        ro.OrderLine(
+            itemName: 'شاورما عربي',
+            quantity: 1,
+            customization: 'ثومية زيادة',
+            unitPrice: 70),
+        ro.OrderLine(
+            itemName: 'ميلك شيك لوتس',
+            quantity: 1,
+            customization: 'كريمة زيادة',
+            unitPrice: 60),
+      ],
+      status: ro.OrderStatus.delivered,
+      subtotal: 380,
+      discount: 95,
+      deliveryFee: 15,
+      serviceFee: 5,
+      total: 305,
+      couponCode: 'SHARQ25',
+      paymentLabel: 'فيزا تنتهي بـ ٤٢١٠',
+      addressLabel: 'المنزل — ١٢ شارع التحرير، الدقي الدور ٣، شقة ٧',
+      placedAt: DateTime.utc(2026, 11, 24, 20, 27),
+      placedLabel: 'الثلاثاء ٢٤ نوفمبر، ١٠:٢٧ م',
+    );
+
+
+/// The on-the-way order from design r10.
+ro.Order _onTheWayOrder() => ro.Order(
+      id: 1044,
+      restaurantName: 'مطعم الشرق',
+      lines: const [ro.OrderLine(itemName: 'برجر كلاسيك', quantity: 1)],
+      status: ro.OrderStatus.onTheWay,
+      total: 140,
+      paymentLabel: 'فيزا ٤٢١٠',
+      addressLabel: 'المنزل',
+      placedAt: DateTime.utc(2026, 11, 26, 19, 58),
+      placedLabel: 'الثلاثاء ٢٤ نوفمبر، ٩:٥٨ م',
+      steps: const [
+        ro.TrackingStep(
+            label: 'تم تأكيد الطلب',
+            timeLabel: '٩:٥٨ م',
+            state: ro.TrackingStepState.done),
+        ro.TrackingStep(
+            label: 'جاري التحضير',
+            timeLabel: '١٠:٠٤ م',
+            state: ro.TrackingStepState.done),
+        ro.TrackingStep(
+            label: 'الطيار في الطريق',
+            timeLabel: '١٠:١٣ م',
+            state: ro.TrackingStepState.current),
+        ro.TrackingStep(
+            label: 'تم التسليم',
+            timeLabel: 'متوقع ١٠:٢٥ م',
+            state: ro.TrackingStepState.upcoming),
+      ],
+      courier: const ro.Courier(
+          name: 'محمد سامي', rating: 4.9, vehicleLabel: 'دراجة نارية رقم ٤٥٢١'),
+    );
+
 void _noop() {}
