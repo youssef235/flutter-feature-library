@@ -13,6 +13,10 @@ features/auth/   feature_auth - login & registration (first feature)
 app/             demo_app - host app that composes the features
 ```
 
+Backend: [app-builder-backend](https://github.com/youssef235/app-builder-backend)
+- the Spring Boot parallel track (rule 11). Every feature's server side
+lives there, tested against the contract its Flutter feature declares.
+
 ## Standing rules (read first)
 
 **Every work session on this repo starts here: read this file and

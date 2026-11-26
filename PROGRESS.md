@@ -92,14 +92,22 @@ the same day). Adopted as guidance; the standing rules above are unchanged.
   workers/queues, billing, hosting, secrets management, marketplace, iOS
   pipeline.
 
+- **26 Nov - auth backend (rule 11, retroactive):**
+  [app-builder-backend](https://github.com/youssef235/app-builder-backend)
+  created; auth module mirrors feature_auth with the same
+  data/domain/presentation discipline: pure domain (User, UserRepository
+  contract, AuthService, ports), JPA/BCrypt/JJWT adapters in data,
+  controller + DTOs + {"message": ...} error handler in presentation.
+  Contract: POST /api/v1/auth/register (201) and /login (200) matching
+  AuthSessionDto. 14 backend tests green (domain unit + MockMvc contract).
+  Live frontend+backend integration test still queued - needs a deployed
+  instance or local run alongside the demo app.
+
 ## Next batches (in order)
 
 Per rule 11 every batch now ships the feature's Spring Boot backend too,
 tested together with the Flutter side.
 
-0. Auth backend (retroactive, rule 11): auth's Flutter side landed Day 1;
-   its Spring Boot backend is the first backend work - repo created when
-   started.
 1. Profile - view/edit user profile; consumes UserSignedIn, first cross-feature
    event consumer. Ships with its `module.yaml` from day one.
 2. Settings - theme mode, locale, about; persists through KeyValueStore.
