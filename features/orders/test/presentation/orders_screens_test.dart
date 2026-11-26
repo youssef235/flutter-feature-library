@@ -20,6 +20,9 @@ void main() {
   group('Orders screens', () {
     testWidgets('checkout renders sections and reprices on speed change',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = OrdersCubit(
           repository: FakeOrdersRepository(), eventBus: EventBus());
       await cubit.loadFor('u-1');
@@ -31,15 +34,18 @@ void main() {
 
       expect(find.text('إتمام الطلب'), findsOneWidget);
       expect(find.text('سرعة التوصيل'), findsOneWidget);
-      expect(find.text('تأكيد الطلب — 270 ج'), findsOneWidget);
+      expect(find.text('تأكيد الطلب — ٢٧٠ ج'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('orders.speed.pickup')));
       await tester.pump();
 
-      expect(find.text('تأكيد الطلب — 255 ج'), findsOneWidget);
+      expect(find.text('تأكيد الطلب — ٢٥٥ ج'), findsOneWidget);
     });
 
     testWidgets('confirm screen shows the placed order', (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = OrdersCubit(
           repository: FakeOrdersRepository(), eventBus: EventBus());
       await cubit.loadFor('u-1');
@@ -63,6 +69,9 @@ void main() {
 
     testWidgets('orders screen splits ongoing and past into tabs',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = OrdersCubit(
           repository: FakeOrdersRepository(), eventBus: EventBus());
       await cubit.loadFor('u-1');
@@ -88,6 +97,9 @@ void main() {
 
     testWidgets('tapping a card reports it for host navigation',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = OrdersCubit(
           repository: FakeOrdersRepository(), eventBus: EventBus());
       await cubit.loadFor('u-1');
@@ -181,6 +193,9 @@ void registerDetailTrackingTests() {
   group('Order detail + tracking screens (r11 / r10)', () {
     testWidgets('detail shows items, totals breakdown, address and payment',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = OrdersCubit(
           repository: FakeOrdersRepository(), eventBus: EventBus());
       await cubit.loadFor('u-1');
@@ -198,13 +213,13 @@ void registerDetailTrackingTests() {
       expect(
           find.text('مطعم الشرق — الثلاثاء ٢٤ نوفمبر، ١٠:٢٧ م'),
           findsOneWidget);
-      expect(find.text('الأصناف (4)'), findsOneWidget);
+      expect(find.text('الأصناف (٤)'), findsOneWidget);
       expect(find.text('وسط + جبنة زيادة + بيكون'), findsOneWidget);
       expect(find.text('المجموع الفرعي'), findsOneWidget);
       expect(find.text('الخصم (SHARQ25)'), findsOneWidget);
       expect(find.text('التوصيل + الخدمة'), findsOneWidget);
       expect(find.text('الإجمالي المدفوع'), findsOneWidget);
-      expect(find.text('305 ج'), findsOneWidget);
+      expect(find.text('٣٠٥ ج'), findsOneWidget);
       expect(find.text('المنزل — ١٢ شارع التحرير، الدقي الدور ٣، شقة ٧'),
           findsOneWidget);
       expect(find.text('فيزا تنتهي بـ ٤٢١٠'), findsOneWidget);
@@ -215,6 +230,9 @@ void registerDetailTrackingTests() {
 
     testWidgets('tracking shows the courier card and the step timeline',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = OrdersCubit(
           repository: FakeOrdersRepository(), eventBus: EventBus());
       await cubit.loadFor('u-1');
@@ -229,7 +247,7 @@ void registerDetailTrackingTests() {
 
       expect(find.text('الطيار في الطريق إليك'), findsOneWidget);
       expect(find.text('محمد سامي'), findsOneWidget);
-      expect(find.text('دراجة نارية رقم ٤٥٢١'), findsOneWidget);
+      expect(find.textContaining('دراجة نارية رقم ٤٥٢١'), findsOneWidget);
       expect(find.text('تم تأكيد الطلب'), findsOneWidget);
       expect(find.text('جاري التحضير'), findsOneWidget);
       expect(find.text('الطيار في الطريق'), findsOneWidget);
@@ -238,6 +256,9 @@ void registerDetailTrackingTests() {
 
     testWidgets('an ongoing order offers tracking from its detail',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final cubit = OrdersCubit(
           repository: FakeOrdersRepository(), eventBus: EventBus());
       await cubit.loadFor('u-1');

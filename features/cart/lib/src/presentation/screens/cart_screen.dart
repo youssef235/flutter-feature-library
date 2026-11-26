@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +6,7 @@ import '../../cart_config.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
 import '../widgets/cart_entry_tile.dart';
+import '../widgets/cart_format.dart';
 import '../widgets/cart_summary.dart';
 import '../widgets/coupon_field.dart';
 
@@ -29,82 +31,87 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('السلة'),
-          centerTitle: true,
-          actions: [
-            BlocSelector<CartCubit, CartState, bool>(
-              selector: (state) => !state.cart.isEmpty,
-              builder: (context, hasEntries) => hasEntries
-                  ? TextButton(
-                      key: const Key('cart.clear'),
-                      onPressed: () => context.read<CartCubit>().clearAll(),
-                      child: const Text('تفريغ'),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ],
-        ),
-        body: SafeArea(
-          child: BlocBuilder<CartCubit, CartState>(
-            builder: (context, state) {
-              if (state.status == CartStatus.loading ||
-                  state.status == CartStatus.initial) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (state.cart.isEmpty) {
-                return const Center(child: Text('سلتك فاضية لسه'));
-              }
-              final cart = state.cart;
-              return ListView(
-                children: [
-                  for (var i = 0; i < cart.entries.length; i++)
-                    CartEntryTile(
-                      entry: cart.entries[i],
-                      onQuantityChanged: (q) =>
-                          context.read<CartCubit>().setQuantity(i, q),
-                    ),
-                  if (config.couponsEnabled)
-                    CouponField(
-                      errorText: state.couponError,
-                      onApply: (code) =>
-                          context.read<CartCubit>().applyCoupon(code),
-                    ),
-                  CartSummary(cart: cart, config: config),
-                  TextButton(
-                    key: const Key('cart.addMore'),
-                    onPressed: onAddMore,
-                    child: const Text('إضافة المزيد من المنيو'),
-                  ),
-                  const SizedBox(height: 80),
-                ],
-              );
-            },
-          ),
-        ),
-        bottomNavigationBar: BlocBuilder<CartCubit, CartState>(
-          builder: (context, state) {
-            if (state.cart.isEmpty) return const SizedBox.shrink();
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: FilledButton(
-                  key: const Key('cart.checkout'),
-                  onPressed: () {
-                    context.read<CartCubit>().checkout();
-                    onCheckout();
-                  },
-                  child: Text(
-                      'إتمام الطلب — ${state.cart.total.toStringAsFixed(0)} ج'),
+    final tint = MidnightTint.amber;
+    return BlocBuilder<CartCubit, CartState>(
+      builder: (context, state) {
+        final hasEntries = !state.cart.isEmpty;
+        Widget body;
+        if (state.status == CartStatus.loading ||
+            state.status == CartStatus.initial) {
+          body = const Center(child: CircularProgressIndicator());
+        } else if (!hasEntries) {
+          body = const Center(
+              child: Text('سلتك فاضية لسه',
+                  style: TextStyle(color: Midnight.muted)));
+        } else {
+          final cart = state.cart;
+          body = ListView(
+            padding: const EdgeInsets.only(bottom: 16),
+            children: [
+              for (var i = 0; i < cart.entries.length; i++)
+                CartEntryTile(
+                  entry: cart.entries[i],
+                  onQuantityChanged: (q) =>
+                      context.read<CartCubit>().setQuantity(i, q),
                 ),
-              ),
-            );
-          },
-        ),
-      ),
+              if (config.couponsEnabled)
+                CouponField(
+                  errorText: state.couponError,
+                  onApply: (code) =>
+                      context.read<CartCubit>().applyCoupon(code),
+                ),
+              CartSummary(cart: cart, config: config),
+            ],
+          );
+        }
+        return MidnightScaffold(
+          tint: tint,
+          bottom: !hasEntries
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    GradientButton(
+                      key: const Key('cart.checkout'),
+                      tint: tint,
+                      label:
+                          'إتمام الطلب — ${cartPrice(state.cart.total)}',
+                      onPressed: () {
+                        context.read<CartCubit>().checkout();
+                        onCheckout();
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    KeyedSubtree(
+                      key: const Key('cart.addMore'),
+                      child: GradientButton(
+                        tint: tint,
+                        ghost: true,
+                        label: 'إضافة المزيد من المنيو',
+                        onPressed: onAddMore,
+                      ),
+                    ),
+                  ]),
+                ),
+          child: Column(children: [
+            MidnightAppBar(
+              title: 'السلة',
+              trailing: !hasEntries
+                  ? null
+                  : GestureDetector(
+                      key: const Key('cart.clear'),
+                      onTap: () => context.read<CartCubit>().clearAll(),
+                      child: const Text('تفريغ',
+                          style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFFF87171))),
+                    ),
+            ),
+            Expanded(child: body),
+          ]),
+        );
+      },
     );
   }
 }

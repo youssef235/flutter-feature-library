@@ -1,7 +1,9 @@
+import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../cart_config.dart';
 import '../../domain/entities/cart.dart';
+import 'cart_format.dart';
 
 /// The totals card (design r5): subtotal, discount, delivery, service
 /// fee, total. Pure UI (rule 12) - every number comes from [Cart].
@@ -13,19 +15,23 @@ class CartSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.all(16),
-      child: Padding(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+      child: GlassCard(
+        radius: 18,
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _Row('المجموع الفرعي', cart.subtotal),
+            _Row('المجموع الفرعي', cartPrice(cart.subtotal)),
             if (cart.coupon != null)
-              _Row('الخصم (${cart.coupon!.code})', -cart.discount),
-            _Row('التوصيل', cart.deliveryFee),
-            if (config.serviceFee > 0) _Row('رسوم الخدمة', cart.serviceFee),
-            const Divider(),
-            _Row('الإجمالي', cart.total, bold: true),
+              _Row('الخصم (${cart.coupon!.code})',
+                  '-${cartPrice(cart.discount)}',
+                  color: const Color(0xFF34D399)),
+            _Row('التوصيل', cartPrice(cart.deliveryFee)),
+            if (config.serviceFee > 0)
+              _Row('رسوم الخدمة', cartPrice(cart.serviceFee)),
+            const Divider(color: Midnight.line, height: 16),
+            _Row('الإجمالي', cartPrice(cart.total), bold: true),
           ],
         ),
       ),
@@ -34,23 +40,32 @@ class CartSummary extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row(this.label, this.amount, {this.bold = false});
+  const _Row(this.label, this.value, {this.bold = false, this.color});
 
   final String label;
-  final double amount;
+  final String value;
   final bool bold;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final style =
-        bold ? Theme.of(context).textTheme.titleMedium : Theme.of(context).textTheme.bodyMedium;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: style),
-          Text('${amount.toStringAsFixed(0)} ج', style: style),
+          Expanded(
+            child: Text(label,
+                style: TextStyle(
+                    fontSize: bold ? 14 : 12,
+                    fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+                    color: bold ? Midnight.ink : Midnight.label)),
+          ),
+          Text(value,
+              style: TextStyle(
+                  fontSize: bold ? 15 : 12,
+                  fontWeight: FontWeight.w900,
+                  color: color ??
+                      (bold ? const Color(0xFFFBBF24) : Midnight.ink))),
         ],
       ),
     );

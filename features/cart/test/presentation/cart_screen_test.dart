@@ -18,6 +18,9 @@ void main() {
       await cubit.addDish(
           itemId: 'i3', itemName: 'ميلك شيك لوتس', quantity: 1, unitPrice: 60);
 
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(MaterialApp(
         home: BlocProvider.value(
           value: cubit,
@@ -30,8 +33,8 @@ void main() {
       expect(find.text('برجر كلاسيك'), findsOneWidget);
       expect(find.text('وسط + جبنة زيادة'), findsOneWidget);
       expect(find.text('المجموع الفرعي'), findsOneWidget);
-      expect(find.text('310 ج'), findsWidgets);
-      expect(find.text('إتمام الطلب — 330 ج'), findsOneWidget);
+      expect(find.text('٣١٠ ج'), findsWidgets);
+      expect(find.text('إتمام الطلب — ٣٣٠ ج'), findsOneWidget);
 
       await tester.enterText(
           find.byKey(const Key('cart.coupon.field')), 'FAKE50');
@@ -44,7 +47,7 @@ void main() {
       await tester.tap(find.byKey(const Key('cart.coupon.apply')));
       await tester.pump();
       expect(find.text('الخصم (SHARQ25)'), findsOneWidget);
-      expect(find.text('إتمام الطلب — 252 ج'), findsOneWidget);
+      expect(find.text('إتمام الطلب — ٢٥٢ ج'), findsOneWidget);
     });
 
     testWidgets('empty cart shows the empty state', (tester) async {

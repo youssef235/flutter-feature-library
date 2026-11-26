@@ -1,223 +1,203 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/order.dart';
 import '../cubit/orders_cubit.dart';
 import '../cubit/orders_state.dart';
+import '../widgets/checkout_sections.dart';
+import '../widgets/orders_format.dart';
 
-/// The order detail screen (design restaurant/r11): status, items with
-/// customization, the paid-totals card, address and payment. Arabic-first
-/// RTL, pure UI (rule 12) - every number and label comes from the domain.
+/// The order detail screen (design restaurant/r11): header, items,
+/// paid totals, address and payment, actions. Arabic-first RTL, pure UI
+/// (rule 12). The host wires [onTrack], [onReorder] and [onHelp]
+/// (rule 11); an action without a callback is not drawn.
 class OrderDetailScreen extends StatelessWidget {
-  const OrderDetailScreen({super.key, required this.onTrack});
+  const OrderDetailScreen({
+    super.key,
+    required this.onTrack,
+    this.onReorder,
+    this.onHelp,
+  });
 
   /// Host navigation to the tracking screen for an ongoing order.
   final VoidCallback onTrack;
+  final ValueChanged<Order>? onReorder;
+  final ValueChanged<Order>? onHelp;
+
+  Widget _place(IconData icon, String title, String? sub) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: GlassCard(
+          radius: 16,
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            Icon(icon, color: ordersAmber),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: Midnight.ink)),
+                  if (sub != null) ...[
+                    const SizedBox(height: 3),
+                    Text(sub,
+                        style: const TextStyle(
+                            fontSize: 10, color: Midnight.muted)),
+                  ],
+                ],
+              ),
+            ),
+          ]),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('تفاصيل الطلب'), centerTitle: true),
-        body: SafeArea(
-          child: BlocBuilder<OrdersCubit, OrdersState>(
-            builder: (context, state) {
-              final order = state.selected;
-              if (order == null) {
-                return const Center(child: Text('اختار طلب من السجل'));
-              }
-              return ListView(
+    final tint = MidnightTint.amber;
+    return BlocBuilder<OrdersCubit, OrdersState>(
+      builder: (context, state) {
+        final order = state.selected;
+        Widget body;
+        if (order == null) {
+          body = const Center(
+              child: Text('اختار طلب من السجل',
+                  style: TextStyle(color: Midnight.muted)));
+        } else {
+          body = ListView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            children: [
+              GlassCard(
+                radius: 18,
                 padding: const EdgeInsets.all(16),
-                children: [
-                  _Header(order: order),
-                  const SizedBox(height: 16),
-                  _ItemsCard(order: order),
-                  _TotalsCard(order: order),
-                  _PlaceCard(order: order),
-                  if (order.status.isOngoing)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: FilledButton(
-                        key: const Key('orders.track'),
-                        onPressed: onTrack,
-                        child: const Text('تتبع الطلب'),
-                      ),
-                    ),
-                  // Reorder and support land with their own features
-                  // (ro4-support and the reorder composition event); the
-                  // buttons from the design stay disabled until then.
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Row(
+                child: Row(children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: null,
-                            child: const Text('إعادة الطلب'),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: null,
-                            child: const Text('مساعدة'),
-                          ),
-                        ),
+                        Text('طلب ${order.orderNumber}',
+                            style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                                color: Midnight.ink)),
+                        const SizedBox(height: 5),
+                        Text('${order.restaurantName} — ${order.placedLabel}',
+                            style: const TextStyle(
+                                fontSize: 10.5, color: Midnight.muted)),
                       ],
                     ),
                   ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.order});
-
-  final Order order;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text('طلب ${order.orderNumber}',
-                  style: theme.headlineSmall),
-            ),
-            Text(order.status.arabicLabel, style: theme.labelLarge),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text('${order.restaurantName} — ${order.placedLabel}',
-            style: theme.bodyMedium),
-      ],
-    );
-  }
-}
-
-class _ItemsCard extends StatelessWidget {
-  const _ItemsCard({required this.order});
-
-  final Order order;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('الأصناف (${order.itemCount})',
-                style: theme.titleSmall),
-            const SizedBox(height: 8),
-            for (final line in order.lines)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(line.label, style: theme.bodyMedium),
-                          if (line.customization != null)
-                            Text(line.customization!,
-                                style: theme.bodySmall),
-                        ],
+                  StatusPill(status: order.status),
+                ]),
+              ),
+              const SizedBox(height: 14),
+              OrdersHeading('الأصناف (${ordersDigits('${order.itemCount}')})'),
+              GlassCard(
+                radius: 18,
+                padding: const EdgeInsets.all(14),
+                child: Column(children: [
+                  for (final line in order.lines)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(children: [
+                        OrderGlyph(
+                            icon: orderLineIcon(line.itemName), size: 42),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(line.label,
+                                  style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Midnight.ink)),
+                              if (line.customization != null)
+                                Text(line.customization!,
+                                    style: const TextStyle(
+                                        fontSize: 10,
+                                        color: Midnight.muted)),
+                            ],
+                          ),
+                        ),
+                        Text(ordersPrice(line.lineTotal),
+                            style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                                color: Midnight.ink)),
+                      ]),
+                    ),
+                ]),
+              ),
+              const SizedBox(height: 12),
+              OrderTotalsCard(order: order),
+              const SizedBox(height: 12),
+              _place(Icons.location_on, order.addressLabel, null),
+              _place(Icons.credit_card, order.paymentLabel,
+                  order.status == OrderStatus.delivered
+                      ? 'تم الدفع بنجاح'
+                      : null),
+              if (order.notes != null)
+                _place(Icons.notes, 'ملاحظات: ${order.notes}', null),
+              const SizedBox(height: 6),
+              if (order.status.isOngoing) ...[
+                GradientButton(
+                  key: const Key('orders.track'),
+                  tint: tint,
+                  label: 'تتبع الطلب',
+                  onPressed: onTrack,
+                ),
+                const SizedBox(height: 10),
+              ],
+              Row(children: [
+                if (onReorder != null)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 10),
+                      child: GradientButton(
+                        key: const Key('orders.reorder'),
+                        tint: tint,
+                        label: 'إعادة الطلب',
+                        onPressed: () => onReorder!(order),
                       ),
                     ),
-                    Text('${line.lineTotal.toStringAsFixed(0)} ج',
-                        style: theme.bodyMedium),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TotalsCard extends StatelessWidget {
-  const _TotalsCard({required this.order});
-
-  final Order order;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            _row(theme, 'المجموع الفرعي', order.subtotal),
-            if (order.couponCode != null)
-              _row(theme, 'الخصم (${order.couponCode})', -order.discount),
-            _row(theme, 'التوصيل + الخدمة', order.deliveryAndService),
-            const Divider(),
-            _row(theme, 'الإجمالي المدفوع', order.total, bold: true),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _row(TextTheme theme, String label, double amount,
-      {bool bold = false}) {
-    final style = bold ? theme.titleMedium : theme.bodyMedium;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: style),
-          Text('${amount.toStringAsFixed(0)} ج', style: style),
-        ],
-      ),
-    );
-  }
-}
-
-class _PlaceCard extends StatelessWidget {
-  const _PlaceCard({required this.order});
-
-  final Order order;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(order.addressLabel, style: theme.bodyMedium),
-            const SizedBox(height: 8),
-            Text(order.paymentLabel, style: theme.bodyMedium),
-            if (order.status == OrderStatus.delivered)
-              Text('تم الدفع بنجاح', style: theme.bodySmall),
-            if (order.notes != null) ...[
-              const SizedBox(height: 8),
-              Text('ملاحظات: ${order.notes}', style: theme.bodySmall),
+                  ),
+                if (onHelp != null)
+                  Expanded(
+                    child: GestureDetector(
+                      key: const Key('orders.help'),
+                      onTap: () => onHelp!(order),
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        decoration: BoxDecoration(
+                          color: Midnight.glass2,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Midnight.line),
+                        ),
+                        child: const Text('مساعدة',
+                            style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: Midnight.ink)),
+                      ),
+                    ),
+                  ),
+              ]),
             ],
-          ],
-        ),
-      ),
+          );
+        }
+        return MidnightScaffold(
+          tint: tint,
+          child: Column(children: [
+            const MidnightAppBar(title: 'تفاصيل الطلب'),
+            Expanded(child: body),
+          ]),
+        );
+      },
     );
   }
 }
