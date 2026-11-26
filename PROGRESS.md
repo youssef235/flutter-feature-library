@@ -26,7 +26,12 @@ feature follows.
 8. **Production grade.** Real future projects will be built on this library.
    Deep self-review (edge cases, races, error paths) and tests BEFORE each
    push, as if an external senior review will follow.
-9. The composability contract from README.md always applies: features depend
+9. **Composition + configuration.** Every feature exposes a declared, typed
+   configuration contract passed at mount time, so each assembled app
+   customizes it without touching code (auth: email / phone / name+password /
+   social; payments: online / cash / both). Options documented in the
+   feature README.
+10. The composability contract from README.md always applies: features depend
    on `app_core` only, never on each other; one public barrel per feature.
 
 ## Done
@@ -57,3 +62,8 @@ feature follows.
 
 - None open. State management confirmed: Bloc/Cubit. feature_auth restructure
   completed the same day.
+
+## Retroactive work queued
+
+- feature_auth configuration contract (AuthConfig: identifier mode, optional
+  social login) - lands with batch 2 per the retroactive-application rule.

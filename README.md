@@ -39,7 +39,13 @@ has zero prior context.
 8. **Production grade.** Real projects get built on this library. Deep
    self-review (edge cases, races, error paths) and tests before each push,
    as if an external senior review will follow.
-9. **PROGRESS.md is updated with every push.**
+9. **Every feature has a declared configuration contract.** Composition plus
+   configuration: each feature exposes a typed config object passed at mount
+   time (`AuthFeature(config: ...)`) so every assembled app customizes it
+   without touching code - e.g. auth by email, phone, name+password only, or
+   social login; payments online, cash only, or both. The options are
+   documented in the feature's README.
+10. **PROGRESS.md is updated with every push.**
 
 ## The composability contract
 
