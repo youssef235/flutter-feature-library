@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
@@ -54,6 +55,11 @@ Future<void> main() async {
           ? null
           : SpringBootNotificationsRepository(apiClient: apiClient),
     )..init(context),
+    CatalogFeature(
+      repository: apiClient == null
+          ? null
+          : SpringBootCatalogRepository(apiClient: apiClient),
+    )..init(context),
   ];
 
   runApp(DemoApp(
@@ -105,6 +111,9 @@ class _DemoAppState extends State<DemoApp> {
   NotificationsFeature? get _notificationsFeature =>
       widget.features.whereType<NotificationsFeature>().firstOrNull;
 
+  CatalogFeature? get _catalogFeature =>
+      widget.features.whereType<CatalogFeature>().firstOrNull;
+
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
 
@@ -126,6 +135,8 @@ class _DemoAppState extends State<DemoApp> {
       ));
       _settingsFeature?.loadFor(event.session.userId);
       _notificationsFeature?.loadFor(event.session.userId);
+      _catalogFeature
+          ?.loadRestaurant(FakeCatalogRepository.demoRestaurantId);
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil('/home', (_) => false);
     });

@@ -1,0 +1,99 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../catalog_events.dart';
+import '../../domain/entities/dish_selection.dart';
+import '../../domain/repositories/catalog_repository.dart';
+import 'catalog_state.dart';
+
+/// Menu browsing and dish customization: loads a restaurant's menu,
+/// filters by category, and holds the open dish's selection. Emits
+/// [DishAddedToCart] on confirm so the cart feature can pick it up
+/// without the catalog importing it.
+final class CatalogCubit extends Cubit<CatalogState> {
+  CatalogCubit({
+    required CatalogRepository repository,
+    required EventBus eventBus,
+  })  : _repository = repository,
+        _eventBus = eventBus,
+        super(const CatalogState());
+
+  final CatalogRepository _repository;
+  final EventBus _eventBus;
+
+  /// Loads the menu and selects the first category.
+  Future<void> load(String restaurantId) async {
+    emit(state.copyWith(status: CatalogStatus.loading));
+    try {
+      final menu = await _repository.menuOf(restaurantId);
+      emit(state.copyWith(
+        status: CatalogStatus.ready,
+        menu: menu,
+        selectedCategoryId:
+            menu.categories.isEmpty ? null : menu.categories.first.id,
+      ));
+    } on CatalogException catch (e) {
+      emit(state.copyWith(
+          status: CatalogStatus.failure, errorMessage: e.message));
+    }
+  }
+
+  void selectCategory(String categoryId) =>
+      emit(state.copyWith(selectedCategoryId: categoryId));
+
+  /// Opens the dish detail for [itemId] with a fresh selection.
+  void openItem(String itemId) {
+    final menu = state.menu;
+    if (menu == null) return;
+    final item = menu.items.where((i) => i.id == itemId).firstOrNull;
+    if (item == null) return;
+    emit(state.copyWith(selection: () => DishSelection.of(item)));
+  }
+
+  void selectSize(String sizeId) {
+    final selection = state.selection;
+    if (selection == null) return;
+    emit(state.copyWith(selection: () => selection.withSize(sizeId)));
+  }
+
+  void toggleExtra(String extraId) {
+    final selection = state.selection;
+    if (selection == null) return;
+    emit(state.copyWith(
+        selection: () => selection.withExtraToggled(extraId)));
+  }
+
+  void setQuantity(int quantity) {
+    final selection = state.selection;
+    if (selection == null) return;
+    emit(state.copyWith(
+        selection: () => selection.withQuantity(quantity)));
+  }
+
+  /// Confirms the current selection: emits [DishAddedToCart] and returns
+  /// to the menu. No-op without a valid selection.
+  void addToCart() {
+    final selection = state.selection;
+    if (selection == null || !selection.canAddToCart) return;
+    final item = selection.item;
+    _eventBus.emit(DishAddedToCart(
+      itemId: item.id,
+      itemName: item.name,
+      sizeLabel: selection.sizeId == null
+          ? null
+          : item.sizes
+              .firstWhere((size) => size.id == selection.sizeId)
+              .label,
+      extraLabels: [
+        for (final extra in item.extras)
+          if (selection.extraIds.contains(extra.id)) extra.label,
+      ],
+      quantity: selection.quantity,
+      totalPrice: selection.totalPrice,
+    ));
+    emit(state.copyWith(selection: () => null));
+  }
+
+  /// Leaves the dish detail without adding.
+  void closeDetail() => emit(state.copyWith(selection: () => null));
+}

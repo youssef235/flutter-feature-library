@@ -274,3 +274,15 @@ Backend half (Spring Boot notifications module) is next, per rule 11.
 - Core +2 tests (header attached when set, absent when signed out): 108 Flutter tests green total, analyzer clean everywhere.
 
 Backend counterpart: same-batch commit on app-builder-backend verifies the JWT per request and guards feature routes by ownership.
+
+## 2026-11-26 09:05 - Batch 6: catalog feature (menu browsing + dish customization)
+
+First template feature (restaurant designs r2-menu / r3-dish), Flutter side:
+
+- `features/catalog`: domain `Restaurant/MenuCategory/MenuItem/SizeOption/ExtraOption/RestaurantMenu` + `DishSelection` (size required-when-present, extras, quantity, all price math in the domain - widgets never compute); `CatalogRepository` + `CatalogException`; `CatalogCubit` (load, category filter, open/customize, confirm); `DishAddedToCart` event for the future cart feature (composition by events, no imports).
+- Screens: menu (restaurant header, category tabs, dish cards) + dish detail (sizes إجباري, extras اختياري, quantity, live-total add bar) - Arabic RTL, pure UI (rule 12), material_ui widgets, RadioGroup for sizes.
+- `CatalogConfig` from day one (ratings/calories visible|hidden); module.yaml declares it; composition harness mounts it (one line).
+- Fakes seed the exact design menu (مطعم الشرق, 5 dishes); demo app mounts the feature and loads it on sign-in.
+- 17 new tests: 125 Flutter total green, analyzer clean everywhere.
+
+Backend counterpart in app-builder-backend (same batch): `catalog` module serves `GET /api/v1/catalog/restaurants/{id}/menu` with the same seed data.

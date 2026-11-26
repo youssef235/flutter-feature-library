@@ -111,6 +111,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_catalog:
+    dependency: "direct main"
+    description:
+      path: "../features/catalog"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_notifications:
     dependency: "direct main"
     description:

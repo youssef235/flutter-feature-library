@@ -10,6 +10,10 @@ own and snaps into any host app that speaks the contract below.
 ```
 core/            app_core - shared foundation every feature builds on
 features/auth/   feature_auth - login & registration (first feature)
+features/profile/        feature_profile - the signed-in user's profile
+features/settings/       feature_settings - theme/language/notifications prefs
+features/notifications/  feature_notifications - the notification inbox
+features/catalog/        feature_catalog - restaurant/store menu + dish customization
 app/             demo_app - host app that composes the features
 ```
 

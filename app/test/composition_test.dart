@@ -16,6 +16,7 @@ import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
@@ -56,6 +57,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: NotificationsFeature.new,
     manifestPath: '../features/notifications/module.yaml',
     packageRoot: '../features/notifications',
+  ),
+  MountedFeature(
+    create: CatalogFeature.new,
+    manifestPath: '../features/catalog/module.yaml',
+    packageRoot: '../features/catalog',
   ),
   MountedFeature(
     create: SettingsFeature.new,

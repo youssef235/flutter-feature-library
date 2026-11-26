@@ -1,0 +1,38 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_catalog/feature_catalog.dart';
+import 'package:feature_catalog/src/presentation/screens/menu_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('MenuScreen', () {
+    testWidgets('renders the header and category items, forwards taps',
+        (tester) async {
+      final cubit = CatalogCubit(
+          repository: const FakeCatalogRepository(), eventBus: EventBus());
+      await cubit.load(FakeCatalogRepository.demoRestaurantId);
+      final tapped = <String>[];
+
+      await tester.pumpWidget(MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: MenuScreen(onItemTap: tapped.add),
+        ),
+      ));
+
+      expect(find.text('مطعم الشرق'), findsWidgets);
+      expect(find.text('برجر كلاسيك'), findsOneWidget);
+      expect(find.text('دبل تشيز برجر'), findsOneWidget);
+      expect(find.text('ميلك شيك لوتس'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('catalog.category.cat-drinks')));
+      await tester.pump();
+      expect(find.text('ميلك شيك لوتس'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('catalog.item.item-lotus-shake')));
+      expect(tapped, ['item-lotus-shake']);
+      expect(cubit.state.selection!.item.id, 'item-lotus-shake');
+    });
+  });
+}

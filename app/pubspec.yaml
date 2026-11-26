@@ -36,6 +36,8 @@ dependencies:
     path: ../features/auth
   feature_profile:
     path: ../features/profile
+  feature_catalog:
+    path: ../features/catalog
   feature_notifications:
     path: ../features/notifications
   feature_settings:
