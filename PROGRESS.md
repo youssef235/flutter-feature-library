@@ -774,3 +774,4 @@ branding, product quality bar, new screens designed by us).
 - Render harness extended (app/test/shots); every screen checked side by side with its PNG.
 - Known: the star glyph in the search subtitle needs a fallback font in the test renderer only; the web build falls back automatically.
 - store_catalog s1 home + product card rebuilt on Midnight violet tint (MidnightTint.violet). Next: s2-s5, s6-s13 store screens, then restaurant/wallet/admin.
+- store_catalog s2 categories + s3 listing rebuilt (violet). Remaining store: s4 product, s5 search, s6-s13 cart/checkout/addresses/payment/confirm/orders/tracking/reviews, so1-so3.

@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,61 +15,49 @@ class StoreListingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(centerTitle: true, title:
-            BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
-          builder: (context, state) {
-            final c = state.listingCategory;
-            return Text(c == null
-                ? 'المنتجات'
-                : '${c.name} · ${formatCount(c.productCount)} منتج');
-          },
-        )),
-        body: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
-          builder: (context, state) {
-            if (state.listingStatus == StoreCatalogStatus.loading) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (state.listingStatus == StoreCatalogStatus.failure) {
-              return Center(child: Text(state.errorMessage ?? 'حصل خطأ'));
-            }
-            final cubit = context.read<StoreCatalogCubit>();
-            return Column(
+    return MidnightScaffold(
+      tint: MidnightTint.violet,
+      child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
+        builder: (context, state) {
+          final c = state.listingCategory;
+          final cubit = context.read<StoreCatalogCubit>();
+          Widget body;
+          if (state.listingStatus == StoreCatalogStatus.loading) {
+            body = const Center(child: CircularProgressIndicator());
+          } else if (state.listingStatus == StoreCatalogStatus.failure) {
+            body = Center(
+                child: Text(state.errorMessage ?? 'حصل خطأ',
+                    style: const TextStyle(color: Midnight.muted)));
+          } else {
+            body = Column(
               children: [
                 SizedBox(
-                  height: 46,
+                  height: 44,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
                     children: [
                       for (final sort in StoreSort.values)
                         Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: ChoiceChip(
-                            label: Text(sort.arabicLabel,
-                                style: const TextStyle(fontSize: 11)),
-                            selected: state.listingSort == sort,
-                            onSelected: (_) => cubit.changeSort(sort),
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: GestureDetector(
+                            onTap: () => cubit.changeSort(sort),
+                            child: _SortChip(
+                                label: sort.arabicLabel,
+                                on: state.listingSort == sort),
                           ),
                         ),
-                      ActionChip(
-                        avatar: const Icon(Icons.tune, size: 15),
-                        label: const Text('فلاتر',
-                            style: TextStyle(fontSize: 11)),
-                        onPressed: () {},
-                      ),
+                      const _SortChip(label: 'فلاتر', on: false, icon: Icons.tune),
                     ],
                   ),
                 ),
                 Expanded(
                   child: GridView.count(
                     crossAxisCount: 2,
-                    padding: const EdgeInsets.all(16),
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 0.95,
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 1.04,
                     children: [
                       for (final p in state.listingProducts)
                         StoreProductCard(
@@ -88,9 +77,52 @@ class StoreListingScreen extends StatelessWidget {
                 ),
               ],
             );
-          },
-        ),
+          }
+          return Column(
+            children: [
+              MidnightAppBar(
+                title: c?.name ?? 'المنتجات',
+                trailing: c == null
+                    ? null
+                    : Text('${formatCount(c.productCount)} منتج',
+                        style: const TextStyle(
+                            fontSize: 10.5, color: Midnight.muted)),
+              ),
+              Expanded(child: body),
+            ],
+          );
+        },
       ),
     );
   }
+}
+
+class _SortChip extends StatelessWidget {
+  const _SortChip({required this.label, required this.on, this.icon});
+  final String label;
+  final bool on;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: on ? const Color(0x2EA78BFA) : Midnight.glass2,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+              color: on ? const Color(0xFFA78BFA) : Midnight.line),
+        ),
+        child: Row(children: [
+          if (icon != null) ...[
+            Icon(icon, size: 13, color: Midnight.label),
+            const SizedBox(width: 5),
+          ],
+          Text(label,
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: on ? const Color(0xFFC4B5FD) : Midnight.label)),
+        ]),
+      );
 }

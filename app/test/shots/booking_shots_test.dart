@@ -237,4 +237,19 @@ void main() {
         '/tmp/shots/s1.png',
         () => c.load());
   });
+
+  testWidgets('s2 s3 store', (tester) async {
+    final bus = EventBus();
+    final c = StoreCatalogCubit(
+        repository: FakeStoreCatalogRepository(), eventBus: bus);
+    await anyShot(tester, c, const StoreCategoriesScreen(),
+        '/tmp/shots/s2.png', () => c.load());
+    final c2 = StoreCatalogCubit(
+        repository: FakeStoreCatalogRepository(), eventBus: bus);
+    await anyShot(tester, c2, const StoreListingScreen(), '/tmp/shots/s3.png',
+        () async {
+      await c2.load();
+      await c2.openCategory(c2.state.home!.categories.first);
+    });
+  });
 }

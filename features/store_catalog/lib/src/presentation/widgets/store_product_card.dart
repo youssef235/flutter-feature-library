@@ -20,6 +20,15 @@ IconData storeProductIcon(StoreProduct p) {
   return Icons.shopping_bag_outlined;
 }
 
+IconData storeCategoryIcon(String id) {
+  if (id.contains('shoes')) return Icons.snowshoeing;
+  if (id.contains('clothes')) return Icons.checkroom;
+  if (id.contains('accessor')) return Icons.watch_outlined;
+  if (id.contains('bags')) return Icons.shopping_bag_outlined;
+  if (id.contains('electronics')) return Icons.headphones;
+  return Icons.smartphone;
+}
+
 /// The designs' product card (s1 grid / s3 listing). Pure UI (rule 12).
 class StoreProductCard extends StatelessWidget {
   const StoreProductCard({super.key, required this.product, this.onTap});

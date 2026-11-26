@@ -1,9 +1,11 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_product.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
+import '../widgets/store_product_card.dart';
 import 'store_listing_screen.dart';
 
 /// The categories directory (design s2): الأقسام, the season-offer strip,
@@ -22,67 +24,125 @@ class StoreCategoriesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('الأقسام'), centerTitle: true),
-        body: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
-          builder: (context, state) {
-            final home = state.home;
-            if (home == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      Colors.deepPurple.withValues(alpha: 0.35),
-                      Colors.deepPurple.withValues(alpha: 0.15),
-                    ]),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('تخفيضات نهاية الموسم',
-                          style: TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w900)),
-                      SizedBox(height: 4),
-                      Text('لحد ٥٠٪ على ٢٤٠ منتج',
-                          style: TextStyle(fontSize: 11)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                for (final c in home.categories)
-                  Card(
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor:
-                            Colors.deepPurple.withValues(alpha: 0.15),
-                        child: const Icon(Icons.category_outlined,
-                            color: Colors.deepPurple, size: 20),
+    return MidnightScaffold(
+      tint: MidnightTint.violet,
+      child: Column(
+        children: [
+          const MidnightAppBar(title: 'الأقسام'),
+          Expanded(
+            child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
+              builder: (context, state) {
+                final home = state.home;
+                if (home == null) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                            begin: Alignment.topRight,
+                            end: Alignment.bottomLeft,
+                            colors: [Color(0x59A78BFA), Color(0x1F8B5CF6)]),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0x4DA78BFA)),
                       ),
-                      title: Text(c.name,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 13)),
-                      subtitle: Text(c.subtitle,
-                          style: const TextStyle(fontSize: 11)),
-                      trailing: Text(
-                          '${formatCount(c.productCount)} منتج',
-                          style: const TextStyle(
-                              fontSize: 11, color: Colors.deepPurple)),
-                      onTap: () => _open(context, c),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('تخفيضات نهاية الموسم',
+                                    style: TextStyle(
+                                        color: Midnight.ink,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w900)),
+                                const SizedBox(height: 8),
+                                const Text('لحد ٥٠٪ على ٢٤٠ منتج',
+                                    style: TextStyle(
+                                        fontSize: 10.5,
+                                        color: Midnight.label)),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 10),
+                            decoration: BoxDecoration(
+                                gradient: MidnightTint.violet.gradient,
+                                borderRadius: BorderRadius.circular(11)),
+                            child: const Text('تسوّق',
+                                style: TextStyle(
+                                    color: Color(0xFF1E1040),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800)),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
-            );
-          },
-        ),
+                    const SizedBox(height: 14),
+                    GridView.count(
+                      crossAxisCount: 2,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: .94,
+                      children: [
+                        for (final c in home.categories)
+                          GlassCard(
+                            radius: 20,
+                            onTap: () => _open(context, c),
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  height: 58,
+                                  width: double.infinity,
+                                  decoration: BoxDecoration(
+                                      color: const Color(0x14A78BFA),
+                                      borderRadius:
+                                          BorderRadius.circular(14)),
+                                  child: Icon(storeCategoryIcon(c.id),
+                                      size: 30, color: _violet),
+                                ),
+                                const SizedBox(height: 14),
+                                Text(c.name,
+                                    style: const TextStyle(
+                                        color: Midnight.ink,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 8),
+                                Text(c.subtitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        fontSize: 9.5,
+                                        color: Midnight.muted)),
+                                const Spacer(),
+                                Text('${formatCount(c.productCount)} منتج',
+                                    style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                        color: _violet)),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
 }
+
+const Color _violet = Color(0xFFA78BFA);
