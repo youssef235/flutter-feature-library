@@ -787,3 +787,7 @@ branding, product quality bar, new screens designed by us).
 - restaurant coupons ro2 on Midnight amber.
 - restaurant loyalty ro3 + support ro4 on Midnight amber; shots ro2-ro4, r13, r14.
 - 'demo' wording removed from Flutter repo code/comments/identifiers (package banna_app, BannaApp, sample* ids, guest-user). Remaining on purpose: README rule line + the deployed Netlify URL. All 29 packages tests green; app composition 307 tests green.
+
+## 2026-11-27 hardening + APK pipeline
+- Previews fixed (API base `/api/v1/`), session persistence, per-user apps, template-scoped picker (da4b13c, pushed).
+- APK pipeline: `.github/workflows/build-apk.yml` (workflow_dispatch: build_id, app_id, app_name, template, features, api_base_url), `tools/gen_app.sh` (package id + label), `app/lib/build_config.dart` (BANNA_* dart-defines; generated app shows only enabled features). Release tag `apk-<build_id>`, debug signing in v1.

@@ -1,0 +1,28 @@
+import 'apps_store.dart';
+
+/// Values baked in by the APK pipeline (`--dart-define`). Empty in the
+/// platform (builder) app, set in every generated app.
+class BuildConfig {
+  const BuildConfig._();
+
+  static const appId = String.fromEnvironment('BANNA_APP_ID');
+  static const appName = String.fromEnvironment('BANNA_APP_NAME');
+  static const template = String.fromEnvironment('BANNA_TEMPLATE');
+  static const _features = String.fromEnvironment('BANNA_FEATURES');
+
+  static bool get isGenerated => template.isNotEmpty;
+
+  static String get title => appName.isNotEmpty ? appName : 'بَنّاء';
+
+  /// Enabled feature ids: the explicit list, else the template defaults.
+  static Set<String> get enabledFeatures {
+    final explicit = _features
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toSet();
+    if (explicit.isNotEmpty) return explicit;
+    final t = AppTemplate.all.where((t) => t.id == template);
+    return t.isEmpty ? <String>{} : t.first.components.toSet();
+  }
+}

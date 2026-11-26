@@ -31,6 +31,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'components_screen.dart';
+import 'build_config.dart';
 import 'home_screen.dart';
 
 /// Backend base URL, injected at build time:
@@ -490,10 +491,15 @@ class _BannaAppState extends State<BannaApp> {
     return out;
   }
 
+  List<FeatureModule> get _enabled {
+    final ids = BuildConfig.enabledFeatures;
+    return widget.features.where((f) => ids.contains(f.id)).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'بَنّاء',
+      title: BuildConfig.title,
       navigatorKey: _navigatorKey,
       theme: Midnight.theme(MidnightTint.platform),
       darkTheme: Midnight.theme(MidnightTint.platform),
@@ -503,8 +509,11 @@ class _BannaAppState extends State<BannaApp> {
       routes: {
         for (final feature in widget.features) ...feature.routes,
         ..._ensureLoadedRoutes(),
-        '/home': (_) => HomeScreen(features: widget.features),
-        '/components': (_) => ComponentsScreen(features: widget.features),
+        '/home': (_) => BuildConfig.isGenerated
+            ? ComponentsScreen(features: _enabled)
+            : HomeScreen(features: widget.features),
+        '/components': (_) => ComponentsScreen(
+            features: BuildConfig.isGenerated ? _enabled : widget.features),
       },
     );
   }
