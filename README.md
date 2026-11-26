@@ -48,6 +48,16 @@ has zero prior context.
    social login; payments online, cash only, or both. The options are
    documented in the feature's README.
 10. **PROGRESS.md is updated with every push.**
+11. **The backend is a parallel track** (Youssef, 26 Nov 2026). A feature is
+    not done when its Flutter side is done: it also gets its Spring Boot
+    backend in the separate backend repo (same standards: Clean
+    Architecture, tests, documented API contract), and frontend and backend
+    are tested together. Time between feature batches goes to integration
+    testing: composing finished features together, backend+frontend
+    integration, swapping screens and trying different module combinations,
+    with pass/fail results recorded. Feature order: the core features every
+    app needs first, then specialized ones (services, analytics, delivery,
+    finance...).
 
 ## The composability contract
 

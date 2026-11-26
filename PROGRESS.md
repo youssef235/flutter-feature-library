@@ -36,6 +36,19 @@ feature follows.
    feature README.
 10. The composability contract from README.md always applies: features depend
    on `app_core` only, never on each other; one public barrel per feature.
+11. **The backend is a parallel track** (Youssef, 26 Nov 2026). A feature is
+   not done when its Flutter side is done: it also gets its Spring Boot
+   backend in the separate backend repo (same standards), and frontend and
+   backend are tested together. Time between feature batches goes to
+   integration testing: composing finished features, backend+frontend
+   integration, swapping screens and module combinations, recording
+   pass/fail. Feature order: core features every app needs first, then
+   specialized (services, analytics, delivery, finance...).
+
+Reinforcement (Youssef, 26 Nov 2026): top priority is accuracy and clean
+code to international clean-code standards; the goal is a product worthy of
+real-world use and global-market release. Strengthens rules 4 and 8 -
+no rule change.
 
 ## Done
 
@@ -81,6 +94,12 @@ the same day). Adopted as guidance; the standing rules above are unchanged.
 
 ## Next batches (in order)
 
+Per rule 11 every batch now ships the feature's Spring Boot backend too,
+tested together with the Flutter side.
+
+0. Auth backend (retroactive, rule 11): auth's Flutter side landed Day 1;
+   its Spring Boot backend is the first backend work - repo created when
+   started.
 1. Profile - view/edit user profile; consumes UserSignedIn, first cross-feature
    event consumer. Ships with its `module.yaml` from day one.
 2. Settings - theme mode, locale, about; persists through KeyValueStore.
