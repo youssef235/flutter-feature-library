@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,8 +8,10 @@ import '../cubit/booking_flow_cubit.dart';
 import '../widgets/flow_format.dart';
 import 'booking_slots_screen.dart';
 
+const Color _sky = Color(0xFF38BDF8);
+
 /// The calendar step (design b4): the month grid with the open days
-/// marked, the اليوم المختار info card and the اختار الفترة CTA.
+/// marked, the اليوم المختار info cards and the اختار الفترة CTA.
 /// Arabic-first RTL, pure UI (rule 12).
 class BookingCalendarScreen extends StatelessWidget {
   const BookingCalendarScreen(
@@ -19,73 +22,80 @@ class BookingCalendarScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('اختار اليوم')),
-        body: SafeArea(
-          child: BlocBuilder<BookingFlowCubit, BookingFlowState>(
-            builder: (context, state) {
-              final availability = state.availability;
-              if (state.status != BookingFlowStatus.ready ||
-                  availability == null) {
-                if (state.status == BookingFlowStatus.failure) {
-                  return Center(
-                      child: Text(state.errorMessage ?? 'حصل خطأ'));
-                }
-                return const Center(child: CircularProgressIndicator());
-              }
-              return ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  _MonthGrid(availability: availability, state: state),
-                  const SizedBox(height: 12),
-                  _SelectedDayCard(
-                      availability: availability, state: state),
-                  const SizedBox(height: 8),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.event_busy, size: 18),
-                          const SizedBox(width: 8),
-                          Expanded(
-                              child: Text(availability.closedNote,
-                                  style:
-                                      const TextStyle(fontSize: 12))),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-        bottomNavigationBar:
-            BlocBuilder<BookingFlowCubit, BookingFlowState>(
-          builder: (context, state) {
-            final cubit = context.read<BookingFlowCubit>();
-            final label = cubit.selectedDateLabel;
-            if (state.status != BookingFlowStatus.ready || label == null) {
-              return const SizedBox.shrink();
-            }
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: FilledButton(
-                  onPressed: () =>
-                      Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => BlocProvider.value(
-                        value: cubit,
-                        child: BookingSlotsScreen(config: config, userId: userId)),
-                  )),
-                  child: Text('اختار الفترة — $label'),
-                ),
+    return MidnightScaffold(
+      tint: MidnightTint.sky,
+      bottom: BlocBuilder<BookingFlowCubit, BookingFlowState>(
+        builder: (context, state) {
+          final cubit = context.read<BookingFlowCubit>();
+          final label = cubit.selectedDateLabel;
+          if (state.status != BookingFlowStatus.ready || label == null) {
+            return const SizedBox.shrink();
+          }
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+              child: GradientButton(
+                tint: MidnightTint.sky,
+                label: 'اختار الفترة — $label',
+                onPressed: () =>
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => BlocProvider.value(
+                      value: cubit,
+                      child:
+                          BookingSlotsScreen(config: config, userId: userId)),
+                )),
               ),
-            );
-          },
+            ),
+          );
+        },
+      ),
+      child: SafeArea(
+        child: Column(
+          children: [
+            const MidnightAppBar(title: 'اختار اليوم'),
+            Expanded(
+              child: BlocBuilder<BookingFlowCubit, BookingFlowState>(
+                builder: (context, state) {
+                  final availability = state.availability;
+                  if (state.status != BookingFlowStatus.ready ||
+                      availability == null) {
+                    if (state.status == BookingFlowStatus.failure) {
+                      return Center(
+                          child: Text(state.errorMessage ?? 'حصل خطأ',
+                              style: const TextStyle(color: Midnight.muted)));
+                    }
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                    children: [
+                      _MonthGrid(availability: availability, state: state),
+                      const SizedBox(height: 12),
+                      _SelectedDayCard(
+                          availability: availability, state: state),
+                      const SizedBox(height: 12),
+                      GlassCard(
+                        radius: 15,
+                        padding: const EdgeInsets.all(13),
+                        child: Row(
+                          children: [
+                            Expanded(
+                                child: Text(availability.closedNote,
+                                    style: const TextStyle(
+                                        color: Midnight.label,
+                                        fontSize: 11))),
+                            const SizedBox(width: 8),
+                            const Icon(Icons.schedule,
+                                size: 16, color: _sky),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -116,39 +126,57 @@ class _MonthGrid extends StatelessWidget {
           onTap: () => cubit.selectDay(byDayNum[d]!.dateId),
         ),
     ];
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(availability.monthLabel,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 15)),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                for (final w in availability.weekdays)
-                  Expanded(
-                    child: Center(
-                      child: Text(w,
-                          style: const TextStyle(
-                              fontSize: 10, color: Colors.grey)),
-                    ),
+    Widget navBtn(IconData icon) => Container(
+          width: 28,
+          height: 28,
+          margin: const EdgeInsetsDirectional.only(start: 6),
+          decoration: BoxDecoration(
+              color: Midnight.glass2,
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: Midnight.line)),
+          child: Icon(icon, size: 15, color: Midnight.ink),
+        );
+    return GlassCard(
+      radius: 20,
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(availability.monthLabel,
+                  style: const TextStyle(
+                      color: Midnight.ink,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900)),
+              const Spacer(),
+              navBtn(Icons.chevron_right),
+              navBtn(Icons.chevron_left),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              for (final w in availability.weekdays)
+                Expanded(
+                  child: Center(
+                    child: Text(w,
+                        style: const TextStyle(
+                            fontSize: 9.5, color: Midnight.muted)),
                   ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            GridView.count(
-              crossAxisCount: 7,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 4,
-              crossAxisSpacing: 4,
-              children: cells,
-            ),
-          ],
-        ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          GridView.count(
+            crossAxisCount: 7,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 6,
+            crossAxisSpacing: 6,
+            children: cells,
+          ),
+        ],
       ),
     );
   }
@@ -161,6 +189,7 @@ class _MonthGrid extends StatelessWidget {
     }).join();
   }
 }
+
 
 class _DayCell extends StatelessWidget {
   const _DayCell({
@@ -182,34 +211,41 @@ class _DayCell extends StatelessWidget {
     final closed = day?.closed ?? false;
     final enabled = !past && day != null && !closed;
     final label = flowArabicDigits('$dayNum');
-    return AspectRatio(
-      aspectRatio: 1,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          decoration: BoxDecoration(
-            color: selected
-                ? const Color(0xFF0F766E)
-                : enabled
-                    ? const Color(0xFF0F766E).withValues(alpha: 0.08)
-                    : null,
-            borderRadius: BorderRadius.circular(10),
-            border: enabled
-                ? Border.all(
-                    color: const Color(0xFF0F766E).withValues(alpha: 0.35))
-                : null,
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight:
-                    selected ? FontWeight.w900 : FontWeight.w600,
-                color: selected ? Colors.white : null,
-                decoration: closed ? TextDecoration.lineThrough : null,
-              ),
+    return GestureDetector(
+      onTap: enabled ? onTap : null,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: selected ? MidnightTint.sky.gradient : null,
+          color: selected
+              ? null
+              : enabled
+                  ? Midnight.glass2
+                  : null,
+          borderRadius: BorderRadius.circular(12),
+          border: enabled && !selected
+              ? Border.all(color: Midnight.line)
+              : null,
+          boxShadow: selected
+              ? const [
+                  BoxShadow(
+                      color: Color(0x6638BDF8),
+                      blurRadius: 14,
+                      offset: Offset(0, 4))
+                ]
+              : null,
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
+              color: selected
+                  ? const Color(0xFF082F49)
+                  : enabled
+                      ? Midnight.ink
+                      : const Color(0xFF4A5470),
+              decoration: closed ? TextDecoration.lineThrough : null,
             ),
           ),
         ),
@@ -238,42 +274,28 @@ class _SelectedDayCard extends StatelessWidget {
         .skip(selectedIndex + 1)
         .where((d) => !d.closed && d.availableCount > 0)
         .firstOrNull;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('اليوم المختار',
-                style: TextStyle(fontSize: 12, color: Colors.grey)),
-            const SizedBox(height: 4),
-            Text('${selected.weekdayLabel} ${selected.dayNum}',
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 16)),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _InfoTile(
-                    title: 'الفترات المتاحة',
-                    value:
-                        '${flowArabicDigits('${selected.availableCount}')} فترات',
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _InfoTile(
-                    title: 'أقرب موعد تاني',
-                    value: next == null
-                        ? '—'
-                        : '${next.weekdayLabel} ${next.dayNum}',
-                  ),
-                ),
-              ],
-            ),
-          ],
+    return Row(
+      children: [
+        Expanded(
+          child: _InfoTile(
+              title: 'اليوم المختار',
+              value: '${selected.weekdayLabel} ${selected.dayNum}'),
         ),
-      ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: _InfoTile(
+            title: 'الفترات المتاحة',
+            value: '${flowArabicDigits('${selected.availableCount}')} فترات',
+          ),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: _InfoTile(
+            title: 'أقرب موعد تاني',
+            value: next == null ? '—' : '${next.weekdayLabel} ${next.dayNum}',
+          ),
+        ),
+      ],
     );
   }
 }
@@ -286,21 +308,19 @@ class _InfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0F766E).withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(10),
-      ),
+    return GlassCard(
+      radius: 15,
+      padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
       child: Column(
         children: [
           Text(title,
-              style:
-                  const TextStyle(fontSize: 11, color: Colors.grey)),
-          const SizedBox(height: 4),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Midnight.muted, fontSize: 9)),
+          const SizedBox(height: 6),
           Text(value,
+              textAlign: TextAlign.center,
               style: const TextStyle(
-                  fontWeight: FontWeight.w800, fontSize: 14)),
+                  color: _sky, fontSize: 13, fontWeight: FontWeight.w900)),
         ],
       ),
     );

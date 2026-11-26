@@ -30,6 +30,7 @@ import 'package:feature_settings/feature_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'components_screen.dart';
 import 'home_screen.dart';
 
 /// Backend base URL, injected at build time:
@@ -94,6 +95,7 @@ Future<void> main() async {
   )..init(context);
   final features = <FeatureModule>[
     AuthFeature(
+      config: const AuthConfig(socialLogin: true),
       repository: apiClient == null
           ? null
           : SpringBootAuthRepository(apiClient: apiClient),
@@ -444,16 +446,17 @@ class _DemoAppState extends State<DemoApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Feature Library Demo',
+      title: 'بَنّاء',
       navigatorKey: _navigatorKey,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: _themeMode,
+      theme: Midnight.theme(MidnightTint.platform),
+      darkTheme: Midnight.theme(MidnightTint.platform),
+      themeMode: _themeMode == ThemeMode.light ? ThemeMode.dark : _themeMode,
       locale: _locale,
       initialRoute: AuthFeature.loginRoute,
       routes: {
         for (final feature in widget.features) ...feature.routes,
         '/home': (_) => HomeScreen(features: widget.features),
+        '/components': (_) => ComponentsScreen(features: widget.features),
       },
     );
   }

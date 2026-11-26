@@ -96,6 +96,20 @@ has zero prior context.
     senior reviewer would flag for architecture or cleanliness does not
     merge; it gets rewritten in the same batch.
 
+14. **Design PNGs are the source of truth** (Youssef, 26 Nov 2026). Every
+    screen and feature implementation follows the design PNGs in `design/`,
+    not text descriptions of them. Match them exactly (colors, spacing,
+    shadows, icons, typography) with no dilution. Screenshots of the result
+    are compared to the PNG before anything is shown or deployed.
+15. **This is the real, market-ready product (منصة بَنّاء), not a demo.** No
+    "demo" branding anywhere on screens, titles or copy; the product name is
+    بَنّاء. The quality bar is production everywhere: visuals, copy, flows.
+16. **Screens without a design reference** are designed by us: modern,
+    eye-catching, very easy UX - the bar is "easier than FlutterFlow", with
+    a beautiful drag-and-drop feel. A new design is shown for approval
+    before it is treated as final.
+17. **Nothing goes live without the user's approval** of the screenshots.
+
 ## Screen map
 
 SCREEN_MAP.md is the living master inventory of every screen in the project:

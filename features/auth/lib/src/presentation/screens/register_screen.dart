@@ -24,14 +24,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _name = TextEditingController();
   final _identifier = TextEditingController();
   final _password = TextEditingController();
-  final _confirm = TextEditingController();
+  late IdentifierMode _mode = widget.config.identifierMode;
+
+  bool get _canSwitchMode =>
+      widget.config.identifierMode == IdentifierMode.email ||
+      widget.config.identifierMode == IdentifierMode.phone;
 
   @override
   void dispose() {
     _name.dispose();
     _identifier.dispose();
     _password.dispose();
-    _confirm.dispose();
     super.dispose();
   }
 
@@ -41,7 +44,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     // `UserSignedIn` on the event bus and replaces the whole stack. The
     // screen must not pop itself - whether the host's listener runs before
     // or after this await resumes, a pop here could remove the wrong route.
-    final name = widget.config.identifierMode == IdentifierMode.namePassword
+    final name = _mode == IdentifierMode.namePassword
         ? _identifier.text
         : _name.text;
     await context
@@ -51,76 +54,97 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Create account')),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: BlocBuilder<AuthCubit, AuthState>(
-                builder: (context, state) {
-                  final submitting = state is AuthSubmitting;
-                  final error =
-                      state is AuthSignedOut ? state.errorMessage : null;
-                  final namePasswordMode = widget.config.identifierMode ==
-                      IdentifierMode.namePassword;
-                  return Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (!namePasswordMode) ...[
-                          TextFormField(
-                            key: const Key('auth.name'),
-                            controller: _name,
-                            decoration:
-                                const InputDecoration(labelText: 'Full name'),
-                            validator: (value) =>
-                                (value?.trim().isEmpty ?? true)
-                                    ? 'Name is required'
-                                    : null,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                        ],
-                        AuthIdentifierField(
-                          mode: widget.config.identifierMode,
-                          controller: _identifier,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        AuthPasswordField(
-                          fieldKey: const Key('auth.password'),
-                          controller: _password,
-                          validator: (value) =>
-                              (value ?? '').length < 8
-                                  ? 'At least 8 characters'
-                                  : null,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        AuthPasswordField(
-                          fieldKey: const Key('auth.confirm'),
-                          controller: _confirm,
-                          labelText: 'Confirm password',
-                          validator: (value) => value != _password.text
-                              ? 'Passwords do not match'
-                              : null,
-                        ),
-                        if (error != null) AuthErrorBanner(message: error),
-                        const SizedBox(height: AppSpacing.lg),
-                        AuthSubmitButton(
-                          label: 'Register',
-                          submitting: submitting,
-                          onPressed: _submit,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+    final namePasswordMode = _mode == IdentifierMode.namePassword;
+    return AuthShell(
+      switchKey: const Key('auth.toLogin'),
+      switchPrompt: 'عندك حساب؟',
+      switchAction: 'سجّل الدخول',
+      onSwitch: () => Navigator.of(context).maybePop(),
+      notes: const [
+        (Icons.shield_outlined, 'بياناتك مشفّرة'),
+        (Icons.schedule, 'أول تطبيق خلال دقائق'),
+        (Icons.check, 'بدون بطاقة ائتمان'),
+      ],
+      child: BlocBuilder<AuthCubit, AuthState>(
+        builder: (context, state) {
+          final submitting = state is AuthSubmitting;
+          final error = state is AuthSignedOut ? state.errorMessage : null;
+          return Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AuthHeading(
+                    title: 'أنشئ حسابك',
+                    gradientWord: 'مجانًا',
+                    subtitle:
+                        'دقيقة واحدة وتبدأ تبني أول تطبيق — بدون بطاقة ائتمان'),
+                if (_canSwitchMode) ...[
+                  GlassSegmented(
+ roomy: true,
+                    labels: const ['بالإيميل', 'بالموبايل'],
+                    index: _mode == IdentifierMode.email ? 0 : 1,
+                    onChanged: (i) => setState(() => _mode =
+                        i == 0 ? IdentifierMode.email : IdentifierMode.phone),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (!namePasswordMode)
+                  GlassField(
+ roomy: true,
+                    fieldKey: const Key('auth.name'),
+                    label: 'الاسم',
+                    hint: 'يوسف نادر',
+                    icon: Icons.person_outline,
+                    controller: _name,
+                    validator: (value) => (value?.trim().isEmpty ?? true)
+                        ? 'الاسم مطلوب'
+                        : null,
+                  ),
+                AuthIdentifierField(mode: _mode, controller: _identifier),
+                AuthPasswordField(
+                  fieldKey: const Key('auth.password'),
+                  controller: _password,
+                  validator: (value) => (value ?? '').length < 8
+                      ? '٨ حروف على الأقل'
+                      : null,
+                ),
+                if (error != null) AuthErrorBanner(message: error),
+                AuthSubmitButton(
+                  label: 'إنشاء الحساب وبدء البناء ←',
+                  submitting: submitting,
+                  onPressed: _submit,
+                ),
+                if (widget.config.socialLogin)
+                  SocialSignInSection(
+                      onPressed: () => ScaffoldMessenger.of(context)
+                          .showSnackBar(const SnackBar(
+                              content: Text(
+                                  'الدخول بالحسابات الاجتماعية قريبًا.')))),
+                const SizedBox(height: 14),
+                const Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: 'بإنشاء الحساب أنت توافق على '),
+                    TextSpan(
+                        text: 'شروط الاستخدام',
+                        style: TextStyle(
+                            color: Midnight.label,
+                            fontWeight: FontWeight.w600)),
+                    TextSpan(text: ' و'),
+                    TextSpan(
+                        text: 'سياسة الخصوصية',
+                        style: TextStyle(
+                            color: Midnight.label,
+                            fontWeight: FontWeight.w600)),
+                  ]),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      color: Midnight.muted, fontSize: 10.5, height: 1.8),
+                ),
+              ],
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

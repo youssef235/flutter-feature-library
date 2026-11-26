@@ -743,3 +743,28 @@ app-builder-backend PROGRESS.md.
 
 **Backend:** `bookingsearch`, `bookingbranches`, `bookingchat` modules, see
 app-builder-backend PROGRESS.md.
+
+## Polish batch - design fidelity (26 Nov 2026)
+
+Cause: screens were built from text descriptions, not from the design PNGs.
+Fixed under README rules 14-17 (PNG is the source of truth, no "demo"
+branding, product quality bar, new screens designed by us).
+
+- core: new `Midnight` design kit (`midnight.dart`): scaffold with glows,
+  glass cards, gradient buttons, fields, segmented control, app bar, brand
+  mark; tints `platform` (teal to violet), `sky` (bookings), `amber`.
+  Noto Sans Arabic bundled in the host.
+- auth: login and signup rebuilt to design/platform/07-login and
+  06-signup (Arabic, centered glass card, social buttons, trust notes);
+  confirm-password removed, as in the design.
+- host: home rebuilt to 09-myapps (nav, stats, app cards, activity); the
+  composed feature list moved to its own `/components` page; all "Demo"
+  text removed, app title is بَنّاء.
+- booking_catalog b1-b3 and booking_flow b4-b6 rebuilt with the sky tint
+  against design/bookings PNGs. Old teal 0F766E removed from these screens.
+- `app/test/shots` renders screens to PNG for side-by-side comparison
+  (`SHOTS=1 flutter test test/shots`).
+- Known design note: b4 draws November 2026 starting one weekday late
+  (1 Nov 2026 is a Sunday); the code keeps the correct calendar.
+- Not yet reworked to PNG: b7-b11, bo1, bo2 and the store/restaurant
+  feature screens; they follow in the next polish batches.

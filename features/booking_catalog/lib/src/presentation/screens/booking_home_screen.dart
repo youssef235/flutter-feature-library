@@ -1,8 +1,10 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../booking_catalog_config.dart';
 import '../../domain/entities/booking_home.dart';
+import '../../domain/entities/booking_venue.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 import 'booking_service_screen.dart';
@@ -36,128 +38,293 @@ class BookingHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        body: SafeArea(
-          child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
-            builder: (context, state) {
-              if (state.status != BookingCatalogStatus.ready ||
-                  state.home == null) {
-                if (state.status == BookingCatalogStatus.failure) {
-                  return Center(
-                      child: Text(state.errorMessage ?? 'حصل خطأ'));
-                }
-                return const Center(child: CircularProgressIndicator());
+    return MidnightScaffold(
+      tint: MidnightTint.sky,
+      bottom: const _HomeNavBar(),
+      child: SafeArea(
+        child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
+          builder: (context, state) {
+            if (state.status != BookingCatalogStatus.ready ||
+                state.home == null) {
+              if (state.status == BookingCatalogStatus.failure) {
+                return Center(
+                    child: Text(state.errorMessage ?? 'حصل خطأ',
+                        style: const TextStyle(color: Midnight.muted)));
               }
-              final home = state.home!;
-              return ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  const _GreetingHeader(),
-                  const SizedBox(height: 12),
-                  const TextField(
-                    decoration: InputDecoration(
-                      hintText: 'دور على خدمة أو أخصائي...',
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                  ),
-                  if (config.promoEnabled) ...[
-                    const SizedBox(height: 12),
-                    _PromoBanner(promo: home.promo),
-                  ],
-                  const SizedBox(height: 16),
-                  const Text('التخصصات',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 15)),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    height: 38,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.only(left: 8),
-                          child: Chip(
-                            label: Text('الكل'),
-                            backgroundColor: Colors.teal,
-                            labelStyle: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                        for (final s in home.specialties)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: Chip(label: Text(s.name)),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text('أخصائيين مميزين',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 15)),
-                  const SizedBox(height: 8),
-                  for (final s in home.featuredSpecialists)
-                    Card(
-                      child: ListTile(
-                        onTap: () => _openSpecialist(context, s.id),
-                        leading: CircleAvatar(
-                          backgroundColor: Colors.teal,
-                          child: Text(s.initial,
-                              style:
-                                  const TextStyle(color: Colors.white)),
-                        ),
-                        title: Text(s.name,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13)),
-                        subtitle: Text(
-                            '${s.title} ★ ${bookingArabicRating(s.rating)}',
-                            style: const TextStyle(fontSize: 11)),
-                      ),
-                    ),
-                  const SizedBox(height: 8),
-                  const Text('قريب منك',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 15)),
-                  const SizedBox(height: 8),
-                  for (final v in home.nearbyVenues)
-                    Card(
-                      child: ListTile(
-                        onTap: () => v.id == 'bvn-elegance'
-                            ? _openService(context)
-                            : context
-                                .read<BookingCatalogCubit>()
-                                .openVenue(v.id),
-                        leading: const CircleAvatar(
-                          backgroundColor: Colors.teal,
-                          child: Icon(Icons.storefront,
-                              color: Colors.white, size: 18),
-                        ),
-                        title: Text(v.name,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13)),
-                        subtitle: Text(
-                          '${v.tags} — ${bookingArabicDistance(v.distanceKm)}\n'
-                          'من ${bookingArabicPrice(v.priceFrom)} · ${v.nextSlotLabel}',
-                          style: const TextStyle(
-                              fontSize: 11, height: 1.5),
-                        ),
-                        isThreeLine: true,
-                      ),
-                    ),
+              return const Center(child: CircularProgressIndicator());
+            }
+            final home = state.home!;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              children: [
+                const _GreetingHeader(),
+                const SizedBox(height: 14),
+                const _SearchBar(),
+                if (config.promoEnabled) ...[
+                  const SizedBox(height: 14),
+                  _PromoBanner(promo: home.promo),
                 ],
-              );
-            },
-          ),
+                const SizedBox(height: 16),
+                const _SectionTitle('التخصصات'),
+                Row(
+                  children: [
+                    for (var i = 0; i < home.specialties.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 9),
+                      Expanded(
+                          child: _SpecialtyTile(name: home.specialties[i].name)),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const _SectionTitle('أخصائيين مميزين'),
+                SizedBox(
+                  height: 112,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (var i = 0; i < home.featuredSpecialists.length; i++)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 9),
+                          child: GestureDetector(
+                            onTap: () => _openSpecialist(
+                                context, home.featuredSpecialists[i].id),
+                            child: _SpecialistCard(
+                                specialist: home.featuredSpecialists[i],
+                                index: i),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const _SectionTitle('قريب منك'),
+                for (final v in home.nearbyVenues)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 9),
+                    child: GestureDetector(
+                      onTap: () => v.id == 'bvn-elegance'
+                          ? _openService(context)
+                          : context.read<BookingCatalogCubit>().openVenue(v.id),
+                      child: _VenueRow(venue: v),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
-        bottomNavigationBar: const _HomeNavBar(),
       ),
     );
   }
+}
+
+const Color _sky = Color(0xFF38BDF8);
+const Color _skyInk = Color(0xFF082F49);
+
+const List<List<Color>> _avatarPalette = [
+  [Color(0xFF38BDF8), Color(0xFF0EA5E9)],
+  [Color(0xFFF0ABFC), Color(0xFFC026D3)],
+  [Color(0xFF86EFAC), Color(0xFF16A34A)],
+];
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 9),
+        child: Row(
+          children: [
+            Text(title,
+                style: const TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800)),
+            const Spacer(),
+            const Text('الكل',
+                style: TextStyle(
+                    color: _sky, fontSize: 10.5, fontWeight: FontWeight.w700)),
+          ],
+        ),
+      );
+}
+
+class _SearchBar extends StatelessWidget {
+  const _SearchBar();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+        decoration: BoxDecoration(
+            color: Midnight.glass2,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Midnight.line)),
+        child: const Row(
+          children: [
+            Icon(Icons.search, size: 16, color: Midnight.muted),
+            SizedBox(width: 8),
+            Text('دور على خدمة أو أخصائي...',
+                style: TextStyle(color: Midnight.muted, fontSize: 12)),
+          ],
+        ),
+      );
+}
+
+class _SpecialtyTile extends StatelessWidget {
+  const _SpecialtyTile({required this.name});
+
+  final String name;
+
+  static IconData _icon(String name) => switch (name) {
+        'حلاقة' => Icons.content_cut,
+        'أسنان' => Icons.mood,
+        'سبا' => Icons.spa,
+        'تدريب' => Icons.fitness_center,
+        _ => Icons.category_outlined,
+      };
+
+  @override
+  Widget build(BuildContext context) => GlassCard(
+        radius: 17,
+        padding: const EdgeInsets.fromLTRB(4, 11, 4, 9),
+        child: Column(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              margin: const EdgeInsets.only(bottom: 6),
+              decoration: BoxDecoration(
+                  color: Midnight.glass2,
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: Midnight.line)),
+              child: Icon(_icon(name), size: 24, color: _sky),
+            ),
+            Text(name,
+                style: const TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700)),
+          ],
+        ),
+      );
+}
+
+class _SpecialistCard extends StatelessWidget {
+  const _SpecialistCard({required this.specialist, required this.index});
+
+  final SpecialistCard specialist;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = _avatarPalette[index % _avatarPalette.length];
+    return SizedBox(
+      width: 118,
+      child: GlassCard(
+        radius: 17,
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              margin: const EdgeInsets.only(bottom: 7),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: colors)),
+              child: Text(specialist.initial,
+                  style: const TextStyle(
+                      color: _skyInk,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900)),
+            ),
+            Text(specialist.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 3),
+            Text.rich(
+              TextSpan(children: [
+                TextSpan(text: '${specialist.title} '),
+                const WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Icon(Icons.star_rounded,
+                        size: 10, color: Color(0xFFFBBF24))),
+                TextSpan(
+                    text: ' ${bookingArabicRating(specialist.rating)}'),
+              ]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Midnight.muted, fontSize: 9),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _VenueRow extends StatelessWidget {
+  const _VenueRow({required this.venue});
+
+  final BookingVenue venue;
+
+  @override
+  Widget build(BuildContext context) => GlassCard(
+        radius: 17,
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        child: Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                  color: const Color(0x2438BDF8),
+                  borderRadius: BorderRadius.circular(14)),
+              child: const Icon(Icons.storefront, size: 22, color: _sky),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(venue.name,
+                      style: const TextStyle(
+                          color: Midnight.ink,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 3),
+                  Text(
+                      '${venue.tags} — ${bookingArabicDistance(venue.distanceKm)}',
+                      style: const TextStyle(
+                          color: Midnight.muted, fontSize: 9.5)),
+                ],
+              ),
+            ),
+            Column(
+              children: [
+                Text('من ${bookingArabicPrice(venue.priceFrom)}',
+                    style: const TextStyle(
+                        color: _sky,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 2),
+                Text(venue.nextSlotLabel,
+                    style: const TextStyle(
+                        color: Midnight.muted, fontSize: 8.5)),
+              ],
+            ),
+          ],
+        ),
+      );
 }
 
 /// The greeting header (design b1): avatar ي, صباح الخير يا يوسف,
@@ -166,28 +333,36 @@ class _GreetingHeader extends StatelessWidget {
   const _GreetingHeader();
 
   @override
-  Widget build(BuildContext context) {
-    return const Row(
-      children: [
-        CircleAvatar(
-          backgroundColor: Colors.teal,
-          child: Text('ي', style: TextStyle(color: Colors.white)),
-        ),
-        SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('صباح الخير يا يوسف',
-                style: TextStyle(fontSize: 12, color: Colors.grey)),
-            SizedBox(height: 2),
-            Text('محتاج تحجز إيه النهاردة؟',
-                style:
-                    TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-          ],
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Row(
+        children: [
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('صباح الخير يا يوسف',
+                    style: TextStyle(color: Midnight.muted, fontSize: 11)),
+                SizedBox(height: 2),
+                Text('محتاج تحجز إيه النهاردة؟',
+                    style: TextStyle(
+                        color: Midnight.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900)),
+              ],
+            ),
+          ),
+          Container(
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+                gradient: MidnightTint.sky.gradient,
+                borderRadius: BorderRadius.circular(15)),
+            child: const Text('ي',
+                style: TextStyle(
+                    color: _skyInk, fontSize: 16, fontWeight: FontWeight.w900)),
+          ),
+        ],
+      );
 }
 
 /// The promo banner (design b1): خصم ٢٥٪ على أول حجز + احجز دلوقتي.
@@ -197,57 +372,83 @@ class _PromoBanner extends StatelessWidget {
   final BookingPromo promo;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.teal.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.teal.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(promo.title,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 14)),
-                const SizedBox(height: 4),
-                Text(promo.subtitle,
-                    style:
-                        const TextStyle(fontSize: 11, height: 1.5)),
-              ],
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(15, 14, 15, 14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: const LinearGradient(
+              begin: Alignment.centerRight,
+              end: Alignment.centerLeft,
+              colors: [Color(0x520EA5E9), Color(0x1F38BDF8)]),
+          border: Border.all(color: const Color(0x6638BDF8)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(promo.title,
+                style: const TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w900)),
+            const SizedBox(height: 5),
+            Text(promo.subtitle,
+                style: const TextStyle(color: Midnight.label, fontSize: 10.5)),
+            const SizedBox(height: 9),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              decoration: BoxDecoration(
+                  gradient: MidnightTint.sky.gradient,
+                  borderRadius: BorderRadius.circular(10)),
+              child: Text(promo.cta,
+                  style: const TextStyle(
+                      color: _skyInk,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800)),
             ),
-          ),
-          FilledButton(
-            onPressed: () {},
-            style: FilledButton.styleFrom(backgroundColor: Colors.teal),
-            child: Text(promo.cta,
-                style: const TextStyle(fontSize: 12)),
-          ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+      );
 }
 
 /// The design's bottom nav with الرئيسية active (pure UI, rule 12).
 class _HomeNavBar extends StatelessWidget {
   const _HomeNavBar();
 
+  static const _items = [
+    (Icons.home_rounded, 'الرئيسية'),
+    (Icons.calendar_month_outlined, 'حجوزاتي'),
+    (Icons.person_outline, 'حسابي'),
+  ];
+
   @override
-  Widget build(BuildContext context) {
-    return NavigationBar(
-      selectedIndex: 0,
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.home), label: 'الرئيسية'),
-        NavigationDestination(
-            icon: Icon(Icons.calendar_month), label: 'حجوزاتي'),
-        NavigationDestination(
-            icon: Icon(Icons.person_outline), label: 'حسابي'),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: GlassCard(
+            radius: 17,
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
+            child: Row(
+              children: [
+                for (var i = 0; i < _items.length; i++)
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(_items[i].$1,
+                            size: 20, color: i == 0 ? _sky : Midnight.muted),
+                        const SizedBox(height: 3),
+                        Text(_items[i].$2,
+                            style: TextStyle(
+                                color: i == 0 ? _sky : Midnight.muted,
+                                fontSize: 8.5,
+                                fontWeight:
+                                    i == 0 ? FontWeight.w800 : FontWeight.w400)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
 }

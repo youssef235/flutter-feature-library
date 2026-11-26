@@ -28,15 +28,21 @@ void main() {
       );
 
   testWidgets('shows validation errors for empty fields', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(harness());
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pump();
 
-    expect(find.text('Email is required'), findsOneWidget);
-    expect(find.text('Password is required'), findsOneWidget);
+    expect(find.text('الإيميل مطلوب'), findsOneWidget);
+    expect(find.text('كلمة المرور مطلوبة'), findsOneWidget);
   });
 
   testWidgets('shows the backend error on wrong credentials', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(harness());
     await tester.enterText(find.byKey(const Key('auth.identifier')), 'demo@app.dev');
     await tester.enterText(
@@ -49,6 +55,9 @@ void main() {
   });
 
   testWidgets('reaches signed-in state on a successful login', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(harness());
     await tester.enterText(find.byKey(const Key('auth.identifier')), 'demo@app.dev');
     await tester.enterText(

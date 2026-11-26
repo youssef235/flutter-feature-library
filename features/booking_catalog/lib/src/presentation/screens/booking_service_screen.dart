@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,7 +6,9 @@ import '../../domain/entities/booking_service_detail.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 
-/// The service detail (design b2): title block, stats, the selectable
+const Color _sky = Color(0xFF38BDF8);
+
+/// The service detail (design b2): hero, title block, stats, the selectable
 /// package cards, the description, and the يبدأ من + اختار الموعد
 /// footer. Arabic-first RTL, pure UI (rule 12).
 class BookingServiceScreen extends StatelessWidget {
@@ -13,72 +16,177 @@ class BookingServiceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(automaticallyImplyLeading: true),
-        body: SafeArea(
-          child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
-            builder: (context, state) {
-              final service = state.service;
-              if (state.serviceStatus != BookingCatalogStatus.ready ||
-                  service == null) {
-                if (state.serviceStatus == BookingCatalogStatus.failure) {
-                  return Center(
-                      child: Text(state.errorMessage ?? 'حصل خطأ'));
-                }
-                return const Center(child: CircularProgressIndicator());
-              }
-              return ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Text(service.title,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 18)),
-                  const SizedBox(height: 4),
-                  Text('${service.venueName} — ${service.area}',
-                      style: const TextStyle(
-                          fontSize: 12, color: Colors.grey)),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 4,
-                    children: [
-                      Text(
-                          '★ ${bookingArabicRating(service.rating)} '
-                          '(${bookingArabicDigits('${service.reviewCount}')} تقييم)',
-                          style: const TextStyle(fontSize: 12)),
-                      Text(
-                          'المدة: ${bookingArabicDuration(service.durationMin)}',
-                          style: const TextStyle(fontSize: 12)),
-                      Text(
-                          'يبعد ${bookingArabicDistance(service.distanceKm)}',
-                          style: const TextStyle(fontSize: 12)),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  const Text('اختار الباقة',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 15)),
-                  const SizedBox(height: 8),
-                  for (var i = 0; i < service.packages.length; i++)
-                    _PackageCard(
-                      bookingPackage: service.packages[i],
-                      selected: state.selectedPackageIndex == i,
-                      onTap: () => context
-                          .read<BookingCatalogCubit>()
-                          .selectPackage(i),
+    return MidnightScaffold(
+      tint: MidnightTint.sky,
+      bottom: const _ServiceFooter(),
+      child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
+        builder: (context, state) {
+          final service = state.service;
+          if (state.serviceStatus != BookingCatalogStatus.ready ||
+              service == null) {
+            if (state.serviceStatus == BookingCatalogStatus.failure) {
+              return Center(
+                  child: Text(state.errorMessage ?? 'حصل خطأ',
+                      style: const TextStyle(color: Midnight.muted)));
+            }
+            return const Center(child: CircularProgressIndicator());
+          }
+          return ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              const _Hero(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(service.title,
+                        style: const TextStyle(
+                            color: Midnight.ink,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 10),
+                    Text('${service.venueName} — ${service.area}',
+                        style: const TextStyle(
+                            color: _sky,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 14,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text.rich(
+                          TextSpan(children: [
+                            const WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Icon(Icons.star_rounded,
+                                    size: 12, color: Color(0xFFFBBF24))),
+                            TextSpan(
+                                text:
+                                    ' ${bookingArabicRating(service.rating)} '),
+                            TextSpan(
+                                text:
+                                    '(${bookingArabicDigits('${service.reviewCount}')} تقييم)',
+                                style:
+                                    const TextStyle(color: Midnight.muted)),
+                          ]),
+                          style: const TextStyle(
+                              color: Midnight.ink, fontSize: 11),
+                        ),
+                        Text.rich(
+                          TextSpan(children: [
+                            const TextSpan(
+                                text: 'المدة: ',
+                                style: TextStyle(color: Midnight.muted)),
+                            TextSpan(
+                                text: bookingArabicDuration(
+                                    service.durationMin),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w800)),
+                          ]),
+                          style: const TextStyle(
+                              color: Midnight.ink, fontSize: 11),
+                        ),
+                        Text.rich(
+                          TextSpan(children: [
+                            const TextSpan(
+                                text: 'يبعد ',
+                                style: TextStyle(color: Midnight.muted)),
+                            TextSpan(
+                                text: bookingArabicDistance(
+                                    service.distanceKm),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w800)),
+                          ]),
+                          style: const TextStyle(
+                              color: Midnight.ink, fontSize: 11),
+                        ),
+                      ],
                     ),
-                  const SizedBox(height: 12),
-                  Text(service.description,
-                      style: const TextStyle(fontSize: 12, height: 1.7)),
-                  const SizedBox(height: 72),
-                ],
-              );
-            },
+                    const SizedBox(height: 20),
+                    const Text('اختار الباقة',
+                        style: TextStyle(
+                            color: Midnight.ink,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 11),
+                    for (var i = 0; i < service.packages.length; i++)
+                      _PackageCard(
+                        bookingPackage: service.packages[i],
+                        selected: state.selectedPackageIndex == i,
+                        onTap: () => context
+                            .read<BookingCatalogCubit>()
+                            .selectPackage(i),
+                      ),
+                    const SizedBox(height: 6),
+                    GlassCard(
+                      radius: 17,
+                      padding: const EdgeInsets.all(15),
+                      child: Text(service.description,
+                          style: const TextStyle(
+                              color: Midnight.label,
+                              fontSize: 11.5,
+                              height: 1.8)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Hero block: sky gradient panel with the service glyph and the
+/// back / favourite buttons.
+class _Hero extends StatelessWidget {
+  const _Hero();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget roundBtn(IconData icon, VoidCallback? onTap) => GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+                color: const Color(0x14FFFFFF),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: Midnight.line)),
+            child: Icon(icon, size: 18, color: Midnight.ink),
           ),
+        );
+    return Container(
+      height: 255,
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+        gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF0C3B5C), Color(0xFF0A1A30)]),
+        border: Border(bottom: BorderSide(color: Midnight.line)),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Stack(
+          children: [
+            const Center(
+                child: Icon(Icons.content_cut, size: 92, color: _sky)),
+            Positioned(
+                top: 14,
+                right: 20,
+                child: roundBtn(Icons.chevron_right,
+                    () => Navigator.of(context).maybePop())),
+            Positioned(
+                top: 14,
+                left: 20,
+                child: roundBtn(Icons.favorite_border, null)),
+          ],
         ),
-        bottomSheet: const _ServiceFooter(),
       ),
     );
   }
@@ -98,27 +206,61 @@ class _PackageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-            color: selected ? Colors.teal : Theme.of(context).dividerColor,
-            width: selected ? 2 : 1),
-      ),
-      child: ListTile(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GestureDetector(
         onTap: onTap,
-        title: Text(bookingPackage.name,
-            style: const TextStyle(
-                fontWeight: FontWeight.w700, fontSize: 13)),
-        subtitle: Text(
-            '${bookingPackage.description} — ${bookingArabicDuration(bookingPackage.durationMin)}',
-            style: const TextStyle(fontSize: 11)),
-        trailing: Text(
-            bookingArabicPrice(bookingPackage.priceEgp),
-            style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 14,
-                color: Colors.teal)),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0x1F38BDF8) : Midnight.glass,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(
+                color: selected ? _sky : Midnight.line,
+                width: selected ? 1.4 : 1),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 22,
+                height: 22,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                        color: selected ? _sky : Midnight.muted, width: 2)),
+                child: selected
+                    ? Container(
+                        width: 10,
+                        height: 10,
+                        decoration: const BoxDecoration(
+                            shape: BoxShape.circle, color: _sky))
+                    : null,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(bookingPackage.name,
+                        style: const TextStyle(
+                            color: Midnight.ink,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text(
+                        '${bookingPackage.description} — ${bookingArabicDuration(bookingPackage.durationMin)}',
+                        style: const TextStyle(
+                            color: Midnight.muted, fontSize: 9.5)),
+                  ],
+                ),
+              ),
+              Text(bookingArabicPrice(bookingPackage.priceEgp),
+                  style: const TextStyle(
+                      color: _sky, fontSize: 14, fontWeight: FontWeight.w800)),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -138,38 +280,37 @@ class _ServiceFooter extends StatelessWidget {
         final price = index >= 0
             ? service.packages[index].priceEgp
             : service.priceFrom;
-        return Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border(
-                top: BorderSide(color: Theme.of(context).dividerColor)),
-          ),
-          child: Row(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('يبدأ من',
-                      style:
-                          TextStyle(fontSize: 10, color: Colors.grey)),
-                  Text(bookingArabicPrice(price),
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 16)),
-                ],
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => context
-                      .read<BookingCatalogCubit>()
-                      .requestSlotSelection(),
-                  style: FilledButton.styleFrom(
-                      backgroundColor: Colors.teal),
-                  child: const Text('اختار الموعد'),
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+            child: Row(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('يبدأ من',
+                        style:
+                            TextStyle(color: Midnight.muted, fontSize: 9.5)),
+                    Text(bookingArabicPrice(price),
+                        style: const TextStyle(
+                            color: Midnight.ink,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900)),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(width: 16),
+                Expanded(
+                  child: GradientButton(
+                    tint: MidnightTint.sky,
+                    label: 'اختار الموعد',
+                    onPressed: () => context
+                        .read<BookingCatalogCubit>()
+                        .requestSlotSelection(),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

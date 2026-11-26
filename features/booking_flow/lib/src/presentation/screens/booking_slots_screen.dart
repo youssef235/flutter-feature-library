@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +7,9 @@ import '../../domain/entities/booking_availability.dart';
 import '../cubit/booking_flow_cubit.dart';
 import '../widgets/flow_format.dart';
 import 'booking_confirm_screen.dart';
+
+const Color _sky = Color(0xFF38BDF8);
+const Color _skyInk = Color(0xFF082F49);
 
 /// The slot step (design b5): the day strip, the الصبح / بليل slot
 /// sections with محجوز slots disabled, the selection summary card and
@@ -19,114 +23,118 @@ class BookingSlotsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('اختار الموعد')),
-        body: SafeArea(
-          child: BlocBuilder<BookingFlowCubit, BookingFlowState>(
-            builder: (context, state) {
-              final availability = state.availability;
-              if (availability == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final day = availability.days
-                  .where((d) => d.dateId == state.selectedDateId)
-                  .firstOrNull;
-              return ListView(
-                padding: const EdgeInsets.all(16),
+    return MidnightScaffold(
+      tint: MidnightTint.sky,
+      bottom: BlocBuilder<BookingFlowCubit, BookingFlowState>(
+        builder: (context, state) {
+          final cubit = context.read<BookingFlowCubit>();
+          final timeLabel = state.selectedTimeLabel;
+          final dateLabel = cubit.selectedDateLabel;
+          if (timeLabel == null || dateLabel == null) {
+            return const SizedBox.shrink();
+          }
+          final day = state.availability?.days
+              .where((d) => d.dateId == state.selectedDateId)
+              .firstOrNull;
+          final period = day?.slots
+              .where((s) => s.timeLabel == timeLabel)
+              .firstOrNull
+              ?.period;
+          final periodLabel = period == 'morning' ? 'صباحًا' : 'مساءً';
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  _DayStrip(
-                      availability: availability, state: state),
-                  const SizedBox(height: 12),
-                  if (day != null) ...[
-                    _SlotSection(
-                        title: 'الصبح',
-                        period: 'morning',
-                        day: day,
-                        state: state),
-                    const SizedBox(height: 12),
-                    _SlotSection(
-                        title: 'بليل',
-                        period: 'night',
-                        day: day,
-                        state: state),
-                  ],
-                ],
-              );
-            },
-          ),
-        ),
-        bottomNavigationBar:
-            BlocBuilder<BookingFlowCubit, BookingFlowState>(
-          builder: (context, state) {
-            final cubit = context.read<BookingFlowCubit>();
-            final timeLabel = state.selectedTimeLabel;
-            final dateLabel = cubit.selectedDateLabel;
-            if (timeLabel == null || dateLabel == null) {
-              return const SizedBox.shrink();
-            }
-            final day = state.availability?.days
-                .where((d) => d.dateId == state.selectedDateId)
-                .firstOrNull;
-            final period = day?.slots
-                .where((s) => s.timeLabel == timeLabel)
-                .firstOrNull
-                ?.period;
-            final periodLabel =
-                period == 'morning' ? 'صباحًا' : 'مساءً';
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                                '${state.packageName} — ${state.specialistName}',
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 14)),
-                            const SizedBox(height: 4),
-                            Text(
-                                '$dateLabel — $timeLabel $periodLabel — ${flowArabicDuration(state.durationMin)}',
-                                style: const TextStyle(fontSize: 12)),
-                            const SizedBox(height: 4),
-                            Text(flowArabicPrice(state.priceEgp),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 14,
-                                    color: Color(0xFF0F766E))),
-                          ],
+                  GlassCard(
+                    radius: 17,
+                    padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                  '${state.packageName} — ${state.specialistName}',
+                                  style: const TextStyle(
+                                      color: Midnight.ink,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13)),
+                              const SizedBox(height: 6),
+                              Text(
+                                  '$dateLabel — $timeLabel $periodLabel — ${flowArabicDuration(state.durationMin)}',
+                                  style: const TextStyle(
+                                      color: Midnight.muted, fontSize: 9.5)),
+                            ],
+                          ),
                         ),
-                      ),
+                        Text(flowArabicPrice(state.priceEgp),
+                            style: const TextStyle(
+                                color: _sky,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 14)),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () {
-                          cubit.confirmSlot();
-                          Navigator.of(context)
-                              .push(MaterialPageRoute<void>(
-                            builder: (_) => BlocProvider.value(
-                                value: cubit,
-                                child: BookingConfirmScreen(config: config, userId: userId)),
-                          ));
-                        },
-                        child: const Text('تأكيد الموعد'),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 12),
+                  GradientButton(
+                    tint: MidnightTint.sky,
+                    label: 'تأكيد الموعد',
+                    onPressed: () {
+                      cubit.confirmSlot();
+                      Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => BlocProvider.value(
+                            value: cubit,
+                            child: BookingConfirmScreen(
+                                config: config, userId: userId)),
+                      ));
+                    },
+                  ),
+                ],
               ),
-            );
-          },
+            ),
+          );
+        },
+      ),
+      child: SafeArea(
+        child: Column(
+          children: [
+            const MidnightAppBar(title: 'اختار الموعد'),
+            Expanded(
+              child: BlocBuilder<BookingFlowCubit, BookingFlowState>(
+                builder: (context, state) {
+                  final availability = state.availability;
+                  if (availability == null) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final day = availability.days
+                      .where((d) => d.dateId == state.selectedDateId)
+                      .firstOrNull;
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                    children: [
+                      _DayStrip(availability: availability, state: state),
+                      const SizedBox(height: 18),
+                      if (day != null) ...[
+                        _SlotSection(
+                            title: 'الصبح',
+                            period: 'morning',
+                            day: day,
+                            state: state),
+                        _SlotSection(
+                            title: 'بليل',
+                            period: 'night',
+                            day: day,
+                            state: state),
+                      ],
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -143,51 +151,51 @@ class _DayStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<BookingFlowCubit>();
     return SizedBox(
-      height: 64,
+      height: 70,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
           for (final day in availability.days)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
-              child: InkWell(
-                onTap: day.closed
-                    ? null
-                    : () => cubit.selectDay(day.dateId),
-                borderRadius: BorderRadius.circular(12),
+              child: GestureDetector(
+                onTap: day.closed ? null : () => cubit.selectDay(day.dateId),
                 child: Container(
-                  width: 56,
+                  width: 54,
                   decoration: BoxDecoration(
-                    color: day.dateId == state.selectedDateId
-                        ? const Color(0xFF0F766E)
+                    gradient: day.dateId == state.selectedDateId
+                        ? MidnightTint.sky.gradient
                         : null,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                        color: const Color(0xFF0F766E)
-                            .withValues(alpha: 0.35)),
+                    color: day.dateId == state.selectedDateId
+                        ? null
+                        : Midnight.glass,
+                    borderRadius: BorderRadius.circular(15),
+                    border: day.dateId == state.selectedDateId
+                        ? null
+                        : Border.all(color: Midnight.line),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(day.weekdayLabel,
                           style: TextStyle(
-                              fontSize: 10,
-                              color: day.dateId ==
-                                      state.selectedDateId
-                                  ? Colors.white70
-                                  : Colors.grey,
+                              fontSize: 9.5,
+                              color: day.dateId == state.selectedDateId
+                                  ? _skyInk
+                                  : Midnight.muted,
                               decoration: day.closed
                                   ? TextDecoration.lineThrough
                                   : null)),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(day.dayNum,
                           style: TextStyle(
                               fontWeight: FontWeight.w900,
                               fontSize: 16,
-                              color: day.dateId ==
-                                      state.selectedDateId
-                                  ? Colors.white
-                                  : null,
+                              color: day.dateId == state.selectedDateId
+                                  ? _skyInk
+                                  : day.closed
+                                      ? const Color(0xFF4A5470)
+                                      : Midnight.ink,
                               decoration: day.closed
                                   ? TextDecoration.lineThrough
                                   : null)),
@@ -218,46 +226,105 @@ class _SlotSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<BookingFlowCubit>();
-    final slots =
-        day.slots.where((s) => s.period == period).toList();
+    final slots = day.slots.where((s) => s.period == period).toList();
     if (slots.isEmpty) return const SizedBox.shrink();
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final rows = <Widget>[];
+    for (var i = 0; i < slots.length; i += 3) {
+      final chunk = slots.skip(i).take(3).toList();
+      rows.add(Padding(
+        padding: const EdgeInsets.only(bottom: 9),
+        child: Row(
           children: [
-            Text(title,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 14)),
-            const SizedBox(height: 8),
-            for (final slot in slots)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                onTap: slot.available
-                    ? () => cubit.selectSlot(slot.timeLabel)
-                    : null,
-                leading: Icon(
-                  slot.timeLabel == state.selectedTimeLabel
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_off,
-                  color: slot.available
-                      ? const Color(0xFF0F766E)
-                      : Colors.grey,
-                ),
-                title: Text(slot.timeLabel,
-                    style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: slot.available ? null : Colors.grey)),
-                trailing: Text(
-                  slot.available ? 'متاح' : 'محجوز',
-                  style: TextStyle(
-                      fontSize: 12,
-                      color:
-                          slot.available ? Colors.green : Colors.red),
-                ),
+            for (var c = 0; c < 3; c++) ...[
+              if (c > 0) const SizedBox(width: 9),
+              Expanded(
+                child: c < chunk.length
+                    ? _SlotTile(
+                        slot: chunk[c],
+                        selected: chunk[c].timeLabel == state.selectedTimeLabel,
+                        onTap: () => cubit.selectSlot(chunk[c].timeLabel),
+                      )
+                    : const SizedBox.shrink(),
               ),
+            ],
+          ],
+        ),
+      ));
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 11),
+            child: Text(title,
+                style: const TextStyle(
+                    color: Midnight.ink,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14)),
+          ),
+          ...rows,
+        ],
+      ),
+    );
+  }
+}
+
+class _SlotTile extends StatelessWidget {
+  const _SlotTile(
+      {required this.slot, required this.selected, required this.onTap});
+
+  final BookingSlot slot;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final booked = !slot.available;
+    return GestureDetector(
+      onTap: booked ? null : onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 15),
+        decoration: BoxDecoration(
+          gradient: selected ? MidnightTint.sky.gradient : null,
+          color: selected
+              ? null
+              : booked
+                  ? const Color(0x08FFFFFF)
+                  : Midnight.glass,
+          borderRadius: BorderRadius.circular(15),
+          border: selected ? null : Border.all(color: Midnight.line),
+          boxShadow: selected
+              ? const [
+                  BoxShadow(
+                      color: Color(0x5938BDF8),
+                      blurRadius: 14,
+                      offset: Offset(0, 4))
+                ]
+              : null,
+        ),
+        child: Column(
+          children: [
+            Text(slot.timeLabel,
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    color: selected
+                        ? _skyInk
+                        : booked
+                            ? const Color(0xFF4A5470)
+                            : Midnight.ink,
+                    decoration: booked ? TextDecoration.lineThrough : null)),
+            const SizedBox(height: 5),
+            Text(booked ? 'محجوز' : 'متاح',
+                style: TextStyle(
+                    fontSize: 9,
+                    color: selected
+                        ? _skyInk
+                        : booked
+                            ? const Color(0xFF4A5470)
+                            : Midnight.muted)),
           ],
         ),
       ),

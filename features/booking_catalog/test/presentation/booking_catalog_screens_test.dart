@@ -82,6 +82,9 @@ void main() {
 
   testWidgets('the specialist profile renders stats, services and '
       'reviews', (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.openSpecialist('bsp-karem'));
     await tester.pumpWidget(host(const BookingSpecialistScreen()));
     await tester.pump();

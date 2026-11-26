@@ -17,11 +17,14 @@ void main() {
 
   testWidgets('composes the auth feature: login flow reaches the home screen',
       (tester) async {
+    tester.view.physicalSize = const Size(1400, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
     // Starts on the auth feature's login screen.
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('أهلًا بعودتك'), findsOneWidget);
 
     await tester.enterText(
         find.byKey(const Key('auth.identifier')), 'demo@app.dev');
@@ -31,13 +34,16 @@ void main() {
     await tester.pumpAndSettle();
 
     // The host reacted to UserSignedIn and swapped in its Arabic home screen.
-    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.text('تطبيقاتي'), findsWidgets);
     expect(find.byKey(const Key('home.signOut')), findsOneWidget);
   });
 
   testWidgets(
       'regression: registering lands on home, and the account can sign in '
       'after signing out', (tester) async {
+    tester.view.physicalSize = const Size(1400, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
@@ -49,19 +55,17 @@ void main() {
         find.byKey(const Key('auth.identifier')), 'youssef@example.com');
     await tester.enterText(
         find.byKey(const Key('auth.password')), 'password123');
-    await tester.enterText(
-        find.byKey(const Key('auth.confirm')), 'password123');
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pumpAndSettle();
 
     // Regression check: success must land on home, never back on login.
-    expect(find.text('الرئيسية'), findsOneWidget);
-    expect(find.text('Welcome back'), findsNothing);
+    expect(find.text('تطبيقاتي'), findsWidgets);
+    expect(find.text('أهلًا بعودتك'), findsNothing);
 
     // Sign out, then sign in with the account created moments ago.
     await tester.tap(find.byKey(const Key('home.signOut')));
     await tester.pumpAndSettle();
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('أهلًا بعودتك'), findsOneWidget);
 
     await tester.enterText(
         find.byKey(const Key('auth.identifier')), 'youssef@example.com');
@@ -70,6 +74,6 @@ void main() {
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pumpAndSettle();
 
-    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.text('تطبيقاتي'), findsWidgets);
   });
 }

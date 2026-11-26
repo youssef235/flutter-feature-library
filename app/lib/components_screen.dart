@@ -1,0 +1,109 @@
+import 'package:app_core/app_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+const MidnightTint _tint = MidnightTint.platform;
+
+/// "المكوّنات" page of بَنّاء: every composed feature module, each opening
+/// its own entry screen. Host code, reached from the home navigation.
+class ComponentsScreen extends StatelessWidget {
+  const ComponentsScreen({super.key, required this.features});
+
+  final List<FeatureModule> features;
+
+  static const Map<String, String> _arabicTitles = {
+    'auth': 'الحسابات وتسجيل الدخول',
+    'profile': 'الملف الشخصي',
+    'settings': 'الإعدادات',
+    'notifications': 'الإشعارات',
+    'addresses': 'العناوين',
+    'booking_branches': 'فروع الحجز',
+    'booking_catalog': 'كتالوج الحجوزات',
+    'booking_chat': 'دردشة الحجز',
+    'booking_flow': 'خطوات الحجز',
+    'booking_rating': 'تقييم الحجز',
+    'booking_reminders': 'تذكيرات الحجز',
+    'booking_search': 'بحث الحجوزات',
+    'cart': 'السلة',
+    'catalog': 'قائمة الطعام',
+    'coupons': 'الكوبونات',
+    'favorites': 'المفضلة',
+    'loyalty': 'نقاط الولاء',
+    'my_bookings': 'حجوزاتي',
+    'orders': 'الطلبات',
+    'rating': 'التقييم',
+    'store_cart': 'سلة المتجر',
+    'store_catalog': 'كتالوج المتجر',
+    'store_coupons': 'كوبونات المتجر',
+    'store_favorites': 'مفضلة المتجر',
+    'store_orders': 'طلبات المتجر',
+    'store_payment': 'الدفع',
+    'store_support': 'دعم المتجر',
+    'support': 'الدعم',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final pad = wide ? 48.0 : 20.0;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: MidnightScaffold(
+        tint: _tint,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(pad, 18, pad, 32),
+          children: [
+            Row(children: [
+              const PlatformBrand(),
+              const Spacer(),
+              GestureDetector(
+                key: const Key('components.back'),
+                onTap: () => Navigator.of(context).maybePop(),
+                child: const Text('← تطبيقاتي',
+                    style: TextStyle(color: Midnight.muted, fontSize: 13.5)),
+              ),
+            ]),
+            const SizedBox(height: 28),
+            const Text('المكوّنات',
+                style: TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 27,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            const Text('كل مكوّن جاهز يتركّب في تطبيقك — افتح أي واحد لتجربته',
+                style: TextStyle(color: Midnight.muted, fontSize: 13)),
+            const SizedBox(height: 20),
+            GlassCard(
+              radius: 20,
+              padding: const EdgeInsets.all(20),
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final f in features)
+                    GestureDetector(
+                      key: Key('home.feature.${f.id}'),
+                      onTap: () =>
+                          Navigator.of(context).pushNamed(f.initialRoute),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 9),
+                        decoration: BoxDecoration(
+                            color: Midnight.glass2,
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(color: Midnight.line)),
+                        child: Text(_arabicTitles[f.id] ?? f.title,
+                            style: const TextStyle(
+                                color: Midnight.ink,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

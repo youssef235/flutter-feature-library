@@ -3,6 +3,156 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../auth_config.dart';
 
+/// Platform tint shared by the auth screens (design/platform 06/07).
+const MidnightTint authTint = MidnightTint.platform;
+
+/// Page frame of design/platform 06-signup and 07-login: brand on the
+/// right, the switch link on the left, one centered glass card, and the
+/// trust notes at the bottom on wide screens.
+class AuthShell extends StatelessWidget {
+  const AuthShell({
+    super.key,
+    required this.child,
+    required this.switchPrompt,
+    required this.switchAction,
+    required this.onSwitch,
+    this.notes = const [],
+    this.switchKey,
+  });
+
+  final Widget child;
+  final String switchPrompt;
+  final String switchAction;
+  final VoidCallback onSwitch;
+  final List<(IconData, String)> notes;
+  final Key? switchKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final hPad = wide ? 56.0 : 20.0;
+    return MidnightScaffold(
+      tint: authTint,
+      child: Stack(
+        children: [
+          Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(hPad, 22, hPad, 0),
+                child: Row(
+                  children: [
+                    const PlatformBrand(),
+                    const Spacer(),
+                    GestureDetector(
+                      key: switchKey,
+                      onTap: onSwitch,
+                      child: Text.rich(
+                        TextSpan(children: [
+                          TextSpan(
+                              text: '$switchPrompt ',
+                              style: const TextStyle(color: Midnight.muted)),
+                          TextSpan(
+                              text: switchAction,
+                              style: TextStyle(
+                                  color: authTint.acc,
+                                  fontWeight: FontWeight.w700)),
+                        ]),
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(16, 16, 16, wide ? 60 : 24),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 432),
+                      child: GlassCard(
+                        radius: 26,
+                        padding:
+                            const EdgeInsets.fromLTRB(38, 34, 38, 30),
+                        color: const Color(0x0DFFFFFF),
+                        child: child,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (wide && notes.isNotEmpty)
+            Positioned(
+              bottom: 26,
+              right: 56,
+              child: Row(
+                children: [
+                  for (final n in notes) ...[
+                    Icon(n.$1, size: 14, color: authTint.acc),
+                    const SizedBox(width: 6),
+                    Text(n.$2,
+                        style: const TextStyle(
+                            color: Midnight.muted, fontSize: 11.5)),
+                    const SizedBox(width: 18),
+                  ],
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Card title: bold line with one gradient word, then the subtitle.
+class AuthHeading extends StatelessWidget {
+  const AuthHeading(
+      {super.key, required this.title, this.gradientWord, required this.subtitle});
+
+  final String title;
+  final String? gradientWord;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(
+        color: Midnight.ink, fontSize: 27, fontWeight: FontWeight.w800);
+    return Column(
+      children: [
+        Container(
+          width: 54,
+          height: 54,
+          margin: const EdgeInsets.only(bottom: 14),
+          decoration: BoxDecoration(
+            gradient: authTint.gradient,
+            borderRadius: BorderRadius.circular(17),
+            boxShadow: [
+              BoxShadow(
+                  color: authTint.acc.withValues(alpha: .3), blurRadius: 24)
+            ],
+          ),
+          child: Icon(Icons.terminal, size: 26, color: authTint.ink),
+        ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          children: [
+            Text(title, style: style),
+            if (gradientWord != null)
+              GradientText(gradientWord!, tint: authTint, style: style),
+          ],
+        ),
+        const SizedBox(height: 7),
+        Text(subtitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Midnight.muted, fontSize: 13.5)),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+}
+
 /// The identifier field both auth screens collect, shaped by the mounted
 /// [IdentifierMode]: label, keyboard and validation follow the config, so
 /// a host switches modes without touching feature code.
@@ -20,30 +170,54 @@ class AuthIdentifierField extends StatelessWidget {
     final v = value?.trim() ?? '';
     return switch (mode) {
       IdentifierMode.email => v.isEmpty
-          ? 'Email is required'
-          : (!v.contains('@') ? 'Enter a valid email' : null),
+          ? 'الإيميل مطلوب'
+          : (!v.contains('@') ? 'اكتب إيميل صحيح' : null),
       IdentifierMode.phone => !RegExp(r'^\+?[0-9]{7,15}$').hasMatch(v)
-          ? 'Enter a valid phone number'
+          ? 'اكتب رقم موبايل صحيح'
           : null,
       IdentifierMode.namePassword =>
-        v.length < 3 ? 'At least 3 characters' : null,
+        v.length < 3 ? '٣ حروف على الأقل' : null,
       IdentifierMode.social => null,
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final (String label, TextInputType keyboard) = switch (mode) {
-      IdentifierMode.email => ('Email', TextInputType.emailAddress),
-      IdentifierMode.phone => ('Phone number', TextInputType.phone),
-      IdentifierMode.namePassword => ('Username', TextInputType.text),
-      IdentifierMode.social => ('Identifier', TextInputType.text),
+    final (String label, TextInputType keyboard, String hint, IconData icon) =
+        switch (mode) {
+      IdentifierMode.email => (
+          'الإيميل',
+          TextInputType.emailAddress,
+          'name@email.com',
+          Icons.mail_outline
+        ),
+      IdentifierMode.phone => (
+          'رقم الموبايل',
+          TextInputType.phone,
+          '01012345678',
+          Icons.phone_outlined
+        ),
+      IdentifierMode.namePassword => (
+          'اسم المستخدم',
+          TextInputType.text,
+          'username',
+          Icons.person_outline
+        ),
+      IdentifierMode.social => (
+          'المعرّف',
+          TextInputType.text,
+          '',
+          Icons.person_outline
+        ),
     };
-    return TextFormField(
-      key: const Key('auth.identifier'),
+    return GlassField(
+ roomy: true,
+      fieldKey: const Key('auth.identifier'),
+      label: label,
+      hint: hint,
+      icon: icon,
       controller: controller,
       keyboardType: keyboard,
-      decoration: InputDecoration(labelText: label),
       validator: (value) => validate(mode, value),
     );
   }
@@ -55,7 +229,7 @@ class AuthPasswordField extends StatefulWidget {
     super.key,
     required this.fieldKey,
     required this.controller,
-    this.labelText = 'Password',
+    this.labelText = 'كلمة المرور',
     this.validator,
   });
 
@@ -65,8 +239,8 @@ class AuthPasswordField extends StatefulWidget {
   final String? Function(String?)? validator;
 
   static String? validatePassword(String? value) {
-    if ((value ?? '').isEmpty) return 'Password is required';
-    if ((value ?? '').length < 8) return 'At least 8 characters';
+    if ((value ?? '').isEmpty) return 'كلمة المرور مطلوبة';
+    if ((value ?? '').length < 8) return '٨ حروف على الأقل';
     return null;
   }
 
@@ -79,23 +253,26 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      key: widget.fieldKey,
+    return GlassField(
+ roomy: true,
+      fieldKey: widget.fieldKey,
+      label: widget.labelText,
+      hint: '••••••••••',
+      icon: Icons.lock_outline,
       controller: widget.controller,
-      obscureText: _obscure,
-      decoration: InputDecoration(
-        labelText: widget.labelText,
-        suffixIcon: IconButton(
-          icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
-          onPressed: () => setState(() => _obscure = !_obscure),
-        ),
+      obscure: _obscure,
+      trailing: IconButton(
+        icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            size: 18, color: Midnight.muted),
+        onPressed: () => setState(() => _obscure = !_obscure),
       ),
       validator: widget.validator ?? AuthPasswordField.validatePassword,
     );
   }
 }
 
-/// Full-width submit button that shows a spinner while [submitting].
+/// Full-width gradient submit button that shows a spinner while
+/// [submitting].
 class AuthSubmitButton extends StatelessWidget {
   const AuthSubmitButton({
     super.key,
@@ -110,23 +287,25 @@ class AuthSubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton(
-      key: const Key('auth.submit'),
-      onPressed: submitting ? null : onPressed,
-      child: submitting
-          ? const SizedBox(
-              height: 20,
-              width: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : Text(label),
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: KeyedSubtree(
+        key: const Key('auth.submit'),
+        child: GradientButton(
+ roomy: true,
+          tint: authTint,
+          label: label,
+          loading: submitting,
+          onPressed: submitting ? null : onPressed,
+        ),
+      ),
     );
   }
 }
 
-/// Social sign-in buttons. Shown only when the mounted config enables
-/// social login; wiring them to a provider is a backend milestone, so for
-/// now [onPressed] receives the tap and the screen explains the state.
+/// Google / Apple buttons under "أو تابع بـ". Shown only when the mounted
+/// config enables social login; wiring them to a provider is a backend
+/// milestone, so [onPressed] receives the tap and the screen explains it.
 class SocialSignInSection extends StatelessWidget {
   const SocialSignInSection({super.key, required this.onPressed});
 
@@ -136,20 +315,36 @@ class SocialSignInSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       key: const Key('auth.socialSection'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OutlinedButton.icon(
-          key: const Key('auth.social.google'),
-          onPressed: onPressed,
-          icon: const Icon(Icons.g_mobiledata),
-          label: const Text('Continue with Google'),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        OutlinedButton.icon(
-          key: const Key('auth.social.apple'),
-          onPressed: onPressed,
-          icon: const Icon(Icons.apple),
-          label: const Text('Continue with Apple'),
+        const OrDivider('أو تابع بـ'),
+        Row(
+          children: [
+            Expanded(
+              child: KeyedSubtree(
+                key: const Key('auth.social.google'),
+                child: SocialButton(
+                  label: 'Google',
+                  onTap: onPressed,
+                  icon: const Text('G',
+                      style: TextStyle(
+                          color: Color(0xFF4285F4),
+                          fontWeight: FontWeight.w900,
+                          fontSize: 16)),
+                ),
+              ),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: KeyedSubtree(
+                key: const Key('auth.social.apple'),
+                child: SocialButton(
+                  label: 'Apple',
+                  onTap: onPressed,
+                  icon: const Icon(Icons.apple, size: 18, color: Midnight.ink),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -165,11 +360,12 @@ class AuthErrorBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
+      padding: const EdgeInsets.only(top: 4, bottom: 6),
       child: Text(
         message,
         key: const Key('auth.error'),
-        style: const TextStyle(color: AppColors.error),
+        textAlign: TextAlign.start,
+        style: const TextStyle(color: Color(0xFFF87171), fontSize: 12.5),
       ),
     );
   }
