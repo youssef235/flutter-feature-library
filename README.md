@@ -68,6 +68,76 @@ Three rules keep every feature independently composable:
    demo app mounts it alongside the existing features and every test passes.
    Accuracy over speed: one or two precise features beat five sloppy ones.
 
+## Module manifest (adopted guidance, 26 Nov 2026)
+
+Every feature ships a `module.yaml` at its package root - a machine-readable
+manifest. It is the contract the platform's composition engine will resolve
+builds from, and the human-readable statement of what the feature needs and
+provides.
+
+```yaml
+module:
+  id: auth
+  name: Authentication
+  version: 0.1.0
+  category: core
+  dependencies: [core]          # packages it builds on (app_core is "core")
+  compatible_with: []           # features proven to compose with it
+  conflicts: []                 # features it must never be mounted with
+  provides: [user_identity, auth_service]
+  requires: []                  # capabilities another module must supply
+  files: [lib/]                 # paths the composition engine mounts
+  configuration:                # typed config passed at mount time (rule 9)
+    identifier_mode:
+      options: [email, phone, name_password, social]
+      default: email
+```
+
+Standards:
+
+- Every new feature ships its manifest from day one; existing features get
+  theirs retroactively (tracked in PROGRESS.md).
+- `version` is semver, bumped with every behavior change. The manifest is
+  the source of truth for what a build resolved.
+- A `requires` entry must be satisfiable from another module's `provides`.
+  Unresolvable selections are composition errors, caught before build time.
+- Dependency resolution is declared, never improvised during assembly: a
+  missing dependency is auto-added, requested from the user, or served by a
+  declared degraded mode (e.g. guest mode) - and the manifest says which.
+
+## Version locking (adopted guidance, 26 Nov 2026)
+
+Builds are reproducible: a build never pulls "latest". Library releases are
+tagged, and the platform records a lockfile per build - every module and
+package version used. Inside this repo today: the demo app pins feature
+packages by path, and manifest versions move only with reviewed pushes.
+
+## Platform direction (future scope - adopted guidance, 26 Nov 2026)
+
+Recorded direction, not current library scope. From the strategy
+consultation Youssef shared on 26 Nov 2026:
+
+- **Phased roadmap:** (1) core platform - module registry, manifests,
+  dependency resolver, project generator, APK build; (2) first app
+  templates (e-commerce, restaurant, booking) on top of the shared modules;
+  (3) user experience - theming editor, module picker, smart configuration,
+  preview, build history; (4) delivery - APK/AAB + source download,
+  generated backend when needed, docs, automated tests; (5) expansion -
+  advanced developer mode, iOS, custom modules, marketplace, agency
+  workspace, AI-assisted generation.
+- **The composition/integration engine** (module registry, dependency
+  resolver, code generator, schema/migration manager, compatibility tests)
+  is platform-side and gets built with the platform backend. This repo
+  feeds it manifests and pinned versions.
+- **Build orchestration** (queue, isolated Docker workers), billing tiers,
+  hosting, secrets management and store signing are platform scope,
+  recorded here as future direction only.
+- **Honest competitive positioning:** not "a new FlutterFlow". The pitch:
+  turn a business idea into a production-ready app from tested, reusable
+  modules - customize it, generate it, own the source code. We compete on
+  speed, simplicity and the finished result for non-developers and repeated
+  business apps; free-form visual editing stays FlutterFlow's edge.
+
 ## Composing features in a host app
 
 ```dart
@@ -98,7 +168,8 @@ MaterialApp(
 4. Declare incoming/outgoing events in the barrel file's doc comment.
 5. Add tests (`flutter test` must pass in the feature directory) and a
    feature README.
-6. Wire it into `app/` to prove it composes.
+6. Ship its `module.yaml` manifest (see the Module manifest section).
+7. Wire it into `app/` to prove it composes.
 
 ## Development
 
@@ -114,4 +185,5 @@ cd app && flutter pub get && flutter test && flutter run
 |---|---|---|
 | Authentication (login / register) | `feature_auth` | done |
 
-See PROGRESS.md for the live tracker of done work and the next batches.
+See PROGRESS.md for the live tracker of done work, adopted guidance and
+the next batches.

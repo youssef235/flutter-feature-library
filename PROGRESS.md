@@ -47,10 +47,34 @@ feature follows.
   `{"message": ...}` error bodies. 20 tests green across the three packages,
   analyzer clean.
 
+## Adopted guidance (26 Nov 2026)
+
+From a strategy consultation Youssef shared (ChatGPT conversation, applied
+the same day). Adopted as guidance; the standing rules above are unchanged.
+
+- **Module Manifest spec adopted.** Every feature ships a `module.yaml`
+  (id, version, dependencies, compatible_with, conflicts, provides,
+  requires, files, configuration). `feature_auth`'s manifest landed in the
+  same push; every new feature ships one from day one.
+- **Version locking adopted as policy.** Builds resolve pinned versions and
+  record a per-build lockfile; "latest" is never pulled.
+- **Composition-engine expectations recorded.** Dependency resolution is
+  declared in manifests and decided before build time (auto-add / ask the
+  user / declared degraded mode), never improvised during assembly.
+- **Phased platform roadmap recorded** in README: core platform (registry,
+  manifests, resolver, generator, APK build) then app templates, then UX,
+  then delivery, then expansion.
+- **Honest competitive positioning recorded:** compete on speed, simplicity
+  and the finished result plus source-code ownership - not on visual-editing
+  breadth (FlutterFlow's edge).
+- **Platform-level advice recorded as future direction only:** build
+  workers/queues, billing, hosting, secrets management, marketplace, iOS
+  pipeline.
+
 ## Next batches (in order)
 
 1. Profile - view/edit user profile; consumes UserSignedIn, first cross-feature
-   event consumer.
+   event consumer. Ships with its `module.yaml` from day one.
 2. Settings - theme mode, locale, about; persists through KeyValueStore.
 3. Onboarding - multi-page intro with skip, completion flag in storage.
 4. Notifications - local notifications shell behind an interface.
@@ -67,3 +91,6 @@ feature follows.
 
 - feature_auth configuration contract (AuthConfig: identifier mode, optional
   social login) - lands with batch 2 per the retroactive-application rule.
+  Its `module.yaml` already declares the target configuration options.
+- feature_auth `compatible_with` in `module.yaml` fills in as features land
+  and composition is proven in the demo app.
