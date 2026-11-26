@@ -1,0 +1,44 @@
+# Module manifest - the machine-readable contract the platform's
+# composition engine resolves builds from. Spec lives in the repo README
+# ("Module manifest" section).
+module:
+  id: profile
+  name: Profile
+  version: 0.1.0
+  category: core
+
+  # Packages this module builds on. app_core is "core".
+  dependencies:
+    - core
+
+  # Features this module is proven to compose with. Mounted and
+  # composition-tested with auth in the demo app (batch 2).
+  compatible_with:
+    - auth
+
+  # Features this module must never be mounted with.
+  conflicts: []
+
+  # Capabilities other modules may rely on via their own `requires`.
+  provides:
+    - user_profile
+
+  # Capabilities another module must supply. Profile needs to know who
+  # signed in; the host forwards the auth feature's UserSignedIn event
+  # into ProfileFeature.onUserSignedIn (declared in the barrel file).
+  requires:
+    - user_identity
+
+  # Paths the composition engine copies/mounts.
+  files:
+    - lib/
+
+  # Declared configuration contract (standing rule 9): typed options
+  # passed at mount time, never by editing code.
+  configuration:
+    editable_fields:
+      options: [name_only, name_and_phone, full]
+      default: full
+    avatar:
+      options: [enabled, disabled]
+      default: enabled

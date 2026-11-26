@@ -16,6 +16,7 @@ import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_profile/feature_profile.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
@@ -43,6 +44,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: AuthFeature.new,
     manifestPath: '../features/auth/module.yaml',
     packageRoot: '../features/auth',
+  ),
+  MountedFeature(
+    create: ProfileFeature.new,
+    manifestPath: '../features/profile/module.yaml',
+    packageRoot: '../features/profile',
   ),
 ];
 

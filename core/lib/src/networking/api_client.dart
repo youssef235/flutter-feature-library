@@ -20,6 +20,8 @@ abstract interface class ApiClient {
       {Map<String, String>? headers});
   Future<Map<String, dynamic>> postJson(String path,
       {Object? body, Map<String, String>? headers});
+  Future<Map<String, dynamic>> putJson(String path,
+      {Object? body, Map<String, String>? headers});
 }
 
 /// `package:http` backed implementation. Features receive whichever
@@ -43,6 +45,17 @@ final class HttpApiClient implements ApiClient {
   Future<Map<String, dynamic>> postJson(String path,
       {Object? body, Map<String, String>? headers}) async {
     final response = await _client.post(
+      _resolve(path),
+      headers: {'content-type': 'application/json', ...?headers},
+      body: jsonEncode(body ?? const <String, dynamic>{}),
+    );
+    return _decode(response);
+  }
+
+  @override
+  Future<Map<String, dynamic>> putJson(String path,
+      {Object? body, Map<String, String>? headers}) async {
+    final response = await _client.put(
       _resolve(path),
       headers: {'content-type': 'application/json', ...?headers},
       body: jsonEncode(body ?? const <String, dynamic>{}),

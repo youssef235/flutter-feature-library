@@ -111,6 +111,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_profile:
+    dependency: "direct main"
+    description:
+      path: "../features/profile"
+      relative: true
+    source: path
+    version: "0.1.0"
   ffi:
     dependency: transitive
     description:

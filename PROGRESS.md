@@ -88,6 +88,19 @@ no rule change.
   the harness with one line. 39 tests green across core/auth/app, analyzer
   clean.
 
+- **26 Nov - batch 2, profile feature (Flutter side):** `feature_profile`
+  lands - view/edit profile with strict data/domain/presentation layering,
+  ProfileCubit, pure-UI screens (rule 12), typed config in its
+  `module.yaml` (editable_fields, avatar), and the first cross-feature
+  event consumption: the demo host maps `UserSignedIn` onto the profile
+  feature's declared incoming contract (`onUserSignedIn(UserIdentity)`),
+  proving features compose without importing each other. Core's ApiClient
+  gained `putJson` for profile updates. Composition harness now covers two
+  mounted features (auth + profile) - profile's `requires: user_identity`
+  resolves against auth's `provides`. 46 tests green across
+  core/auth/profile/app, analyzer clean everywhere. The Spring Boot
+  profile module (rule 11) and the AuthConfig retrofit are queued next.
+
 ## Adopted guidance (26 Nov 2026)
 
 From a strategy consultation Youssef shared (ChatGPT conversation, applied

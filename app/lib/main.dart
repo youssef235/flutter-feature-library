@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_profile/feature_profile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,6 +34,7 @@ Future<void> main() async {
               apiClient: HttpApiClient(baseUrl: _apiBaseUrl),
             ),
     )..init(context),
+    ProfileFeature()..init(context),
   ];
 
   runApp(DemoApp(eventBus: eventBus, features: features));
@@ -69,16 +71,27 @@ class DemoApp extends StatefulWidget {
 class _DemoAppState extends State<DemoApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
 
+  ProfileFeature? get _profileFeature =>
+      widget.features.whereType<ProfileFeature>().firstOrNull;
+
   @override
   void initState() {
     super.initState();
     // Host-level routing driven by feature events: the auth feature never
     // knows what comes after login.
     widget.eventBus.on<UserSignedIn>().listen((event) {
+      // Host-level forwarding: the profile feature never imports the auth
+      // feature, so the host maps the session onto its incoming contract.
+      _profileFeature?.onUserSignedIn(UserIdentity(
+        userId: event.session.userId,
+        email: event.session.email,
+        displayName: event.session.displayName,
+      ));
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil('/home', (_) => false);
     });
     widget.eventBus.on<UserSignedOut>().listen((event) {
+      _profileFeature?.onUserSignedOut();
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil(AuthFeature.loginRoute, (_) => false);
     });

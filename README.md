@@ -225,6 +225,7 @@ cd app && flutter pub get && flutter test && flutter run
 | Feature | Package | Status |
 |---|---|---|
 | Authentication (login / register) | `feature_auth` | done |
+| Profile (view / edit) | `feature_profile` | Flutter side done; Spring Boot backend queued |
 
 See PROGRESS.md for the live tracker of done work, adopted guidance and
 the next batches.
