@@ -785,3 +785,4 @@ branding, product quality bar, new screens designed by us).
 - 2026-11-26 restaurant r5 cart + orders r6/r9-r12 rebuilt on Midnight amber (Arabic digits, tests green, analyze clean).
 - restaurant favorites r14 + rating r13 rebuilt on Midnight amber.
 - restaurant coupons ro2 on Midnight amber.
+- restaurant loyalty ro3 + support ro4 on Midnight amber; shots ro2-ro4, r13, r14.

@@ -26,6 +26,9 @@ void main() {
 
   testWidgets('renders the design: header, day chip, seeded bubbles, '
       'quick replies, composer', (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(cubit));
     await tester.pumpAndSettle();
 
@@ -41,6 +44,9 @@ void main() {
 
   testWidgets('tapping a quick reply sends it and shows the reply bubble',
       (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(cubit));
     await tester.pumpAndSettle();
 
@@ -56,6 +62,9 @@ void main() {
   });
 
   testWidgets('typing in the composer sends on submit', (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(cubit));
     await tester.pumpAndSettle();
 
@@ -72,6 +81,9 @@ void main() {
   });
 
   testWidgets('quick_replies_enabled: no hides the chips', (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
     await tester.pumpWidget(
         _app(cubit, config: const SupportConfig(quickRepliesEnabled: false)));
     await tester.pumpAndSettle();

@@ -8,6 +8,8 @@ import 'package:feature_store_coupons/feature_store_coupons.dart';
 import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_catalog/feature_catalog.dart' as rc;
 import 'package:feature_cart/feature_cart.dart' as rcart;
+import 'package:feature_loyalty/feature_loyalty.dart' as rl;
+import 'package:feature_support/feature_support.dart' as rs;
 import 'package:feature_coupons/feature_coupons.dart' as rco;
 import 'package:feature_rating/feature_rating.dart' as rr;
 import 'package:feature_favorites/feature_favorites.dart' as rf;
@@ -546,6 +548,18 @@ void main() {
     await anyShot(tester, cc,
         const rco.CouponsScreen(config: rco.CouponsConfig()),
         '/tmp/shots/ro2.png', () => cc.loadFor('u1'));
+  });
+  testWidgets('ro3 ro4', (tester) async {
+    final lc = rl.LoyaltyCubit(
+        repository: rl.FakeLoyaltyRepository(), eventBus: EventBus());
+    await anyShot(tester, lc,
+        const rl.LoyaltyScreen(config: rl.LoyaltyConfig()),
+        '/tmp/shots/ro3.png', () => lc.loadFor('u1'));
+    final sc = rs.SupportCubit(
+        repository: rs.FakeSupportRepository(), eventBus: EventBus());
+    await anyShot(tester, sc,
+        const rs.SupportScreen(config: rs.SupportConfig()),
+        '/tmp/shots/ro4.png', () => sc.loadFor('u1'));
   });
 }
 /// The delivered #١٠٤٣ from design r11, exact numbers and labels.

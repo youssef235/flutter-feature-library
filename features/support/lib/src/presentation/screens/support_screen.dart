@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,7 +15,7 @@ String _arabicDigits(String value) {
   }).join();
 }
 
-/// ١٠:١٥ م style clock, like the design's bubble timestamps.
+/// ٧:٠٢ م style clock, like the design's bubble timestamps.
 String _arabicTime(DateTime at) {
   final hour12 = at.hour % 12 == 0 ? 12 : at.hour % 12;
   final minute = at.minute.toString().padLeft(2, '0');
@@ -25,9 +26,10 @@ String _arabicTime(DateTime at) {
 /// The design's quick-reply chips (ro4).
 const quickReplies = ['وين طلبي؟', 'مشكلة في الدفع', 'تعديل الطلب', 'إلغاء'];
 
-/// The support chat screen (design restaurant/ro4): agent header with
-/// presence, day chip, in/out bubbles with Arabic timestamps, quick
-/// replies, and a composer. Arabic-first RTL, pure UI (rule 12).
+/// The store support chat screen (design store/so3): the ريهام header
+/// with presence, the النهاردة chip, in/out bubbles with Arabic
+/// timestamps, quick replies, and a composer. Arabic-first RTL, pure UI
+/// (rule 12).
 class SupportScreen extends StatefulWidget {
   const SupportScreen({super.key, required this.config});
 
@@ -54,124 +56,115 @@ class _SupportScreenState extends State<SupportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              const _AgentHeader(),
-              Expanded(
-                child: BlocBuilder<SupportCubit, SupportState>(
-                  builder: (context, state) {
-                    if (state.status == SupportStatus.loading &&
-                        state.messages.isEmpty) {
-                      return const Center(
-                          child: CircularProgressIndicator());
-                    }
-                    if (state.status == SupportStatus.failure &&
-                        state.messages.isEmpty) {
-                      return Center(
-                          child: Text(state.errorMessage ?? 'حصل خطأ'));
-                    }
-                    return ListView(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
-                      children: [
-                        const Center(
-                          child: Chip(
-                            label: Text('اليوم',
-                                style: TextStyle(fontSize: 11)),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        ),
-                        for (final m in state.messages)
-                          _MessageBubble(message: m),
-                      ],
-                    );
-                  },
+    return MidnightScaffold(
+      tint: MidnightTint.amber,
+      child: Column(
+        children: [
+          const SizedBox(height: 12),
+          const _AgentHeader(),
+          Expanded(
+            child: BlocBuilder<SupportCubit, SupportState>(
+              builder: (context, state) {
+                if (state.status == SupportStatus.loading &&
+                    state.messages.isEmpty) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (state.status == SupportStatus.failure &&
+                    state.messages.isEmpty) {
+                  return Center(
+                      child: Text(state.errorMessage ?? 'حصل خطأ',
+                          style: const TextStyle(color: Midnight.muted)));
+                }
+                return ListView(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  children: [
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 6),
+                        child: Text('اليوم',
+                            style: TextStyle(
+                                fontSize: 10, color: Midnight.muted)),
+                      ),
+                    ),
+                    for (final m in state.messages)
+                      _MessageBubble(message: m),
+                  ],
+                );
+              },
+            ),
+          ),
+          if (widget.config.quickRepliesEnabled)
+            SizedBox(
+              height: 44,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                itemCount: quickReplies.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 6),
+                itemBuilder: (context, i) => GestureDetector(
+                  onTap: () => _send(quickReplies[i]),
+                  child: Container(
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: Midnight.glass2,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0x66FBBF24)),
+                    ),
+                    child: Text(quickReplies[i],
+                        style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFFBBF24))),
+                  ),
                 ),
               ),
-              if (widget.config.quickRepliesEnabled)
-                SizedBox(
-                  height: 44,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: quickReplies.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (context, i) => ActionChip(
-                      label: Text(quickReplies[i],
-                          style: const TextStyle(fontSize: 12)),
-                      onPressed: () => _send(quickReplies[i]),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _composer,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: _send,
+                    style: const TextStyle(
+                        fontSize: 12, color: Midnight.ink),
+                    decoration: InputDecoration(
+                      hintText: 'اكتب رسالتك...',
+                      hintStyle: const TextStyle(
+                          fontSize: 12, color: Midnight.muted),
+                      filled: true,
+                      fillColor: Midnight.glass,
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 16),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(15),
+                        borderSide: const BorderSide(color: Midnight.line),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(15),
+                        borderSide: const BorderSide(color: Midnight.line),
+                      ),
                     ),
                   ),
                 ),
-              const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _composer,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: _send,
-                        decoration: const InputDecoration(
-                          hintText: 'اكتب رسالتك...',
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                      ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () => _send(_composer.text),
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      gradient: MidnightTint.amber.gradient,
+                      borderRadius: BorderRadius.circular(15),
                     ),
-                    const SizedBox(width: 8),
-                    IconButton.filled(
-                      icon: const Icon(Icons.send),
-                      onPressed: () => _send(_composer.text),
-                    ),
-                  ],
+                    child: Icon(Icons.send,
+                        size: 18, color: MidnightTint.amber.ink),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The agent header (ro4): avatar, دعم مطعم الشرق, and the green
-/// presence line متصل الآن — بيرد خلال دقيقة.
-class _AgentHeader extends StatelessWidget {
-  const _AgentHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        border: Border(
-            bottom: BorderSide(color: Theme.of(context).dividerColor)),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: Colors.orange.withValues(alpha: 0.15),
-            child: const Icon(Icons.headset_mic,
-                color: Colors.orange, size: 18),
-          ),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('دعم مطعم الشرق',
-                    style:
-                        TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-                SizedBox(height: 2),
-                Text('متصل الآن — بيرد خلال دقيقة',
-                    style: TextStyle(fontSize: 10, color: Colors.green)),
               ],
             ),
           ),
@@ -181,8 +174,56 @@ class _AgentHeader extends StatelessWidget {
   }
 }
 
-/// One chat bubble (ro4): agent bubbles hug the start edge on glass, user
-/// bubbles hug the end edge on the orange gradient with ✓✓.
+/// The agent header (ro4): دعم مطعم الشرق, and the
+/// presence line متصل الآن — بيرد خلال دقيقة.
+class _AgentHeader extends StatelessWidget {
+  const _AgentHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      child: GlassCard(
+        radius: 18,
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: MidnightTint.amber.gradient,
+              ),
+              child: Icon(Icons.headset_mic,
+                  size: 18, color: MidnightTint.amber.ink),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('دعم مطعم الشرق',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          color: Midnight.ink)),
+                  SizedBox(height: 3),
+                  Text('متصل الآن — بيرد خلال دقيقة',
+                      style:
+                          TextStyle(fontSize: 10, color: Color(0xFF34D399))),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One chat bubble (ro4): agent bubbles hug the start edge, user
+/// bubbles hug the end edge on the amber gradient.
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({required this.message});
 
@@ -191,44 +232,48 @@ class _MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isUser = message.isFromUser;
+    final fg = Midnight.ink;
     final bubble = Container(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.78),
       decoration: BoxDecoration(
-        color: isUser
-            ? Colors.orange.withValues(alpha: 0.22)
-            : Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(16),
-          topRight: const Radius.circular(16),
-          bottomLeft: Radius.circular(isUser ? 16 : 5),
-          bottomRight: Radius.circular(isUser ? 5 : 16),
+        color: isUser ? const Color(0x38FBBF24) : Midnight.glass,
+        borderRadius: BorderRadiusDirectional.only(
+          topStart: const Radius.circular(16),
+          topEnd: const Radius.circular(16),
+          bottomStart: Radius.circular(isUser ? 16 : 4),
+          bottomEnd: Radius.circular(isUser ? 4 : 16),
         ),
         border: Border.all(
-          color: isUser
-              ? Colors.orange.withValues(alpha: 0.35)
-              : Theme.of(context).dividerColor,
-        ),
+            color: isUser ? const Color(0x59FBBF24) : Midnight.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(message.body,
-              style: const TextStyle(fontSize: 13, height: 1.6)),
+              style: TextStyle(
+                  fontSize: 12.5,
+                  height: 1.6,
+                  fontWeight: FontWeight.w500,
+                  color: fg)),
           const SizedBox(height: 4),
           Text(
-            isUser ? '${_arabicTime(message.at)} ✓✓' : _arabicTime(message.at),
+            isUser
+                ? '${_arabicTime(message.at)} ✓✓'
+                : _arabicTime(message.at),
             style: TextStyle(
                 fontSize: 9,
-                color: Theme.of(context).textTheme.bodySmall?.color),
+                color: Midnight.muted),
           ),
         ],
       ),
     );
     return Align(
-      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: isUser
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
       child: bubble,
     );
   }
