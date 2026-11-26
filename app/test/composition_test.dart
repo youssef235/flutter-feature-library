@@ -1,0 +1,269 @@
+/// Composition integration harness - the library's #1 quality gate.
+///
+/// Standing rule 5 (composability contract): "Composition is tested, not
+/// assumed." Youssef's overnight directive (26 Nov 2026) makes these tests
+/// the first priority of the implementation phase: they prove that feature
+/// modules mount together in one host app, that their route tables and ids
+/// never collide, that cross-feature communication flows through the shared
+/// EventBus, and that every feature's `module.yaml` manifest stays
+/// resolvable by the future composition engine.
+///
+/// Adding a feature to the harness is one line in [_mountedFeatures] - the
+/// same line the host app adds to its feature list.
+library;
+
+import 'dart:io';
+
+import 'package:app_core/app_core.dart';
+import 'package:feature_auth/feature_auth.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yaml/yaml.dart';
+
+/// One feature mounted by the demo host, paired with its manifest location.
+///
+/// [manifestPath] and [packageRoot] are relative to `app/`, the working
+/// directory of `flutter test` runs for this package.
+final class MountedFeature {
+  const MountedFeature({
+    required this.create,
+    required this.manifestPath,
+    required this.packageRoot,
+  });
+
+  final FeatureModule Function() create;
+  final String manifestPath;
+  final String packageRoot;
+}
+
+/// The composition under test. Every feature the demo app ships with,
+/// exactly as `app/lib/main.dart` mounts them.
+const List<MountedFeature> _mountedFeatures = [
+  MountedFeature(
+    create: AuthFeature.new,
+    manifestPath: '../features/auth/module.yaml',
+    packageRoot: '../features/auth',
+  ),
+];
+
+/// Builds a fresh host context per test: no shared state can leak between
+/// mounts, exactly like a cold app start.
+FeatureContext _freshContext(EventBus eventBus) => FeatureContext(
+      eventBus: eventBus,
+      storage: InMemoryKeyValueStore(),
+    );
+
+void main() {
+  group('mount contract', () {
+    for (final entry in _mountedFeatures) {
+      test('${entry.create().title} inits against a fresh FeatureContext',
+          () {
+        final feature = entry.create();
+        feature.init(_freshContext(EventBus()));
+
+        expect(feature.id, isNotEmpty);
+        expect(feature.title, isNotEmpty);
+      });
+
+      test('${entry.create().title} declares a valid route table', () {
+        final feature = entry.create()..init(_freshContext(EventBus()));
+
+        expect(feature.routes, isNotEmpty,
+            reason: 'a mounted feature must contribute at least one route');
+        expect(feature.routes.keys, contains(feature.initialRoute),
+            reason: 'initialRoute must be one of the declared routes');
+        for (final path in feature.routes.keys) {
+          expect(path, startsWith('/'),
+              reason: 'route paths must be absolute, got "$path"');
+        }
+      });
+    }
+  });
+
+  group('cross-feature composition', () {
+    test('feature ids are unique across the mounted set', () {
+      final ids = _mountedFeatures.map((entry) => entry.create().id).toList();
+      expect(ids.toSet(), hasLength(ids.length),
+          reason: 'duplicate feature id in the mounted set: $ids');
+    });
+
+    test('route paths never collide across features', () {
+      final seen = <String, String>{};
+      for (final entry in _mountedFeatures) {
+        final feature = entry.create()..init(_freshContext(EventBus()));
+        for (final path in feature.routes.keys) {
+          final owner = seen[path];
+          expect(owner, isNull,
+              reason: 'route "$path" is contributed by both '
+                  '"$owner" and "${feature.id}"');
+          seen[path] = feature.id;
+        }
+      }
+    });
+
+    test('the combined route table the host receives is well-formed', () {
+      // Mirrors how DemoApp merges feature routes into MaterialApp.
+      final combined = <String, WidgetBuilder?>{};
+      for (final entry in _mountedFeatures) {
+        final feature = entry.create()..init(_freshContext(EventBus()));
+        combined.addAll(
+            feature.routes.map((path, builder) => MapEntry(path, builder)));
+      }
+      expect(combined.values, everyElement(isNotNull));
+    });
+  });
+
+  group('event channel', () {
+    test('auth events reach host subscribers on the shared EventBus',
+        () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final auth = AuthFeature()..init(_freshContext(eventBus));
+
+      // The host subscribes before any feature emits - this is the exact
+      // channel the demo app uses to swap screens after login.
+      final signedIn = expectLater(
+        eventBus.on<UserSignedIn>(),
+        emits(isA<UserSignedIn>()),
+      );
+
+      await auth.cubit.register('Test User', 'test@example.com', 'secret123');
+      await signedIn;
+    });
+
+    test('failed auth surfaces as AuthFailed, never as a silent state',
+        () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final auth = AuthFeature()..init(_freshContext(eventBus));
+
+      final failed = expectLater(
+        eventBus.on<AuthFailed>(),
+        emits(isA<AuthFailed>()),
+      );
+
+      // No account was registered, so this sign-in must fail loudly on the
+      // bus - hosts and analytics features rely on that contract.
+      await auth.cubit.signIn('ghost@example.com', 'secret123');
+      await failed;
+    });
+  });
+
+  group('module.yaml conformance', () {
+    const requiredKeys = [
+      'id',
+      'name',
+      'version',
+      'category',
+      'dependencies',
+      'compatible_with',
+      'conflicts',
+      'provides',
+      'requires',
+      'files',
+      'configuration',
+    ];
+
+    for (final entry in _mountedFeatures) {
+      final feature = entry.create()..init(_freshContext(EventBus()));
+
+      late final YamlMap manifest;
+      setUpAll(() {
+        final file = File(entry.manifestPath);
+        expect(file.existsSync(), isTrue,
+            reason: 'every feature ships its module.yaml (README spec)');
+        manifest = loadYaml(file.readAsStringSync())['module'] as YamlMap;
+      });
+
+      test('${feature.id}: declares every required key', () {
+        for (final key in requiredKeys) {
+          expect(manifest.containsKey(key), isTrue,
+              reason: 'module.yaml of "${feature.id}" is missing "$key"');
+        }
+      });
+
+      test('${feature.id}: manifest id matches the module code id', () {
+        expect(manifest['id'], feature.id,
+            reason: 'manifest id and FeatureModule.id must never drift');
+      });
+
+      test('${feature.id}: version is semver', () {
+        expect(manifest['version'].toString(),
+            matches(RegExp(r'^\d+\.\d+\.\d+$')),
+            reason: 'the manifest is the source of truth for resolved '
+                'builds, so versions must be strict semver');
+      });
+
+      test('${feature.id}: dependencies resolve within the mounted set', () {
+        final mountedIds = {
+          'core',
+          ..._mountedFeatures.map((entry) => entry.create().id),
+        };
+        final dependencies =
+            (manifest['dependencies'] as YamlList).map((d) => d.toString());
+        for (final dependency in dependencies) {
+          expect(mountedIds, contains(dependency),
+              reason: '"${feature.id}" depends on "$dependency", which is '
+                  'not mounted - a missing dependency is a composition '
+                  'error caught here, not at build time');
+        }
+      });
+
+      test('${feature.id}: every required capability is provided', () {
+        final provided = <String>{};
+        for (final other in _mountedFeatures) {
+          final otherManifest = loadYaml(
+                  File(other.manifestPath).readAsStringSync())['module']
+              as YamlMap;
+          provided.addAll(
+              (otherManifest['provides'] as YamlList).map((p) => p.toString()));
+        }
+        final requires =
+            (manifest['requires'] as YamlList).map((r) => r.toString());
+        for (final requirement in requires) {
+          expect(provided, contains(requirement),
+              reason: '"${feature.id}" requires "$requirement" but no '
+                  'mounted feature provides it');
+        }
+      });
+
+      test('${feature.id}: no conflict pair is mounted together', () {
+        final conflicts =
+            (manifest['conflicts'] as YamlList).map((c) => c.toString());
+        final mountedIds =
+            _mountedFeatures.map((entry) => entry.create().id).toSet();
+        for (final conflict in conflicts) {
+          expect(mountedIds, isNot(contains(conflict)),
+              reason: '"${feature.id}" declares a conflict with '
+                  '"$conflict", yet both are mounted');
+        }
+      });
+
+      test('${feature.id}: configuration defaults are valid options', () {
+        final configuration = manifest['configuration'] as YamlMap;
+        expect(configuration, isNotEmpty,
+            reason: 'rule 9: every feature exposes a typed config contract');
+        for (final entry_ in configuration.entries) {
+          final option = entry_.value as YamlMap;
+          final options =
+              (option['options'] as YamlList).map((o) => o.toString()).toList();
+          expect(options, isNotEmpty,
+              reason: 'config "${entry_.key}" must declare its options');
+          expect(options, contains(option['default']?.toString()),
+              reason: 'default of config "${entry_.key}" must be one of '
+                  'its declared options: $options');
+        }
+      });
+
+      test('${feature.id}: declared files exist on disk', () {
+        final files = (manifest['files'] as YamlList).map((f) => f.toString());
+        for (final path in files) {
+          final resolved = Directory('${entry.packageRoot}/$path');
+          expect(resolved.existsSync(), isTrue,
+              reason: 'manifest of "${feature.id}" mounts "$path", which '
+                  'does not exist under ${entry.packageRoot}');
+        }
+      });
+    }
+  });
+}

@@ -68,6 +68,26 @@ no rule change.
   Youssef's voice note the same day; applied retroactively per rule 6.
   21 tests green, analyzer clean.
 
+- **26 Nov - overnight design phase (complete, launch scope):** the whole
+  project designed in the approved midnight-glass system and archived under
+  `design/` as the official visual reference for implementation - platform
+  12, shared-core 8, restaurant 18, store 16, bookings 13, wallet 14
+  (incl. mandatory PIN/biometric), education 15, admin dashboard 15
+  (desktop web, indigo). 111 physical renders cover every launch-scope
+  screen of SCREEN_MAP.md (the 8 future-flagged platform screens stay
+  deferred); per-template indexes live in `design/README.md`. (Recorded
+  retroactively per rule 10; the design pushes landed through the night.)
+- **26 Nov - composition integration harness (user's #1 priority):**
+  `app/test/composition_test.dart` proves the composition contract with 15
+  tests across four gates: mount contract (init, routes, initialRoute),
+  cross-feature composition (unique ids, no route collisions, combined
+  route table), the EventBus channel (UserSignedIn/AuthFailed reach host
+  subscribers), and module.yaml conformance (required keys, id/version,
+  resolvable dependencies, satisfiable requires, no mounted conflicts,
+  valid configuration defaults, files on disk). Every future feature joins
+  the harness with one line. 39 tests green across core/auth/app, analyzer
+  clean.
+
 ## Adopted guidance (26 Nov 2026)
 
 From a strategy consultation Youssef shared (ChatGPT conversation, applied
