@@ -18,6 +18,9 @@ void main() {
 
   testWidgets('the cart screen renders lines, progress and the total',
       (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
     await tester.pumpWidget(MaterialApp(
       home: BlocProvider.value(value: cubit, child: const StoreCartScreen()),
@@ -35,6 +38,9 @@ void main() {
 
   testWidgets('the checkout screen confirms and shows the order number',
       (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
     await tester.pumpWidget(MaterialApp(
       home: BlocProvider.value(

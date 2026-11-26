@@ -776,3 +776,4 @@ branding, product quality bar, new screens designed by us).
 - store_catalog s1 home + product card rebuilt on Midnight violet tint (MidnightTint.violet). Next: s2-s5, s6-s13 store screens, then restaurant/wallet/admin.
 - store_catalog s2 categories + s3 listing rebuilt (violet). Remaining store: s4 product, s5 search, s6-s13 cart/checkout/addresses/payment/confirm/orders/tracking/reviews, so1-so3.
 - store_catalog s4 product + s5 search rebuilt (violet); fixed raw category id shown on product page. Remaining store: s6-s13, so1-so3.
+- store_cart s6 cart + s7 checkout rebuilt (violet); checkout recap rows now show line totals as in the design. Sample season discount (1001 vs design 851) comes from fake catalog old prices, not UI.
