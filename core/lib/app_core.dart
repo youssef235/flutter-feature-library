@@ -1,0 +1,14 @@
+/// Shared foundation for every feature package in this repo.
+///
+/// Features may depend on `app_core` and nothing else outside their own
+/// package. Cross-feature communication happens exclusively through the
+/// contracts declared here: [EventBus] events and [FeatureModule] routes.
+library;
+
+export 'src/theme/app_colors.dart';
+export 'src/theme/app_spacing.dart';
+export 'src/theme/app_theme.dart';
+export 'src/networking/api_client.dart';
+export 'src/storage/key_value_store.dart';
+export 'src/events/event_bus.dart';
+export 'src/navigation/feature_module.dart';

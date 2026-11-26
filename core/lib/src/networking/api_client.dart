@@ -1,0 +1,63 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+/// Failure returned by an [ApiClient] call.
+final class ApiException implements Exception {
+  const ApiException(this.message, {this.statusCode});
+
+  final String message;
+  final int? statusCode;
+
+  @override
+  String toString() =>
+      'ApiException(statusCode: $statusCode, message: $message)';
+}
+
+/// Networking contract for features that talk to a backend.
+abstract interface class ApiClient {
+  Future<Map<String, dynamic>> getJson(String path,
+      {Map<String, String>? headers});
+  Future<Map<String, dynamic>> postJson(String path,
+      {Object? body, Map<String, String>? headers});
+}
+
+/// `package:http` backed implementation. Features receive whichever
+/// implementation the host configures; they never construct their own.
+final class HttpApiClient implements ApiClient {
+  HttpApiClient({required String baseUrl, http.Client? client})
+      : _baseUri = Uri.parse(baseUrl),
+        _client = client ?? http.Client();
+
+  final Uri _baseUri;
+  final http.Client _client;
+
+  @override
+  Future<Map<String, dynamic>> getJson(String path,
+      {Map<String, String>? headers}) async {
+    final response = await _client.get(_resolve(path), headers: headers);
+    return _decode(response);
+  }
+
+  @override
+  Future<Map<String, dynamic>> postJson(String path,
+      {Object? body, Map<String, String>? headers}) async {
+    final response = await _client.post(
+      _resolve(path),
+      headers: {'content-type': 'application/json', ...?headers},
+      body: jsonEncode(body ?? const <String, dynamic>{}),
+    );
+    return _decode(response);
+  }
+
+  Uri _resolve(String path) => _baseUri.resolve(path);
+
+  Map<String, dynamic> _decode(http.Response response) {
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('Request failed', statusCode: response.statusCode);
+    }
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map<String, dynamic>) return decoded;
+    throw const ApiException('Expected a JSON object response');
+  }
+}
