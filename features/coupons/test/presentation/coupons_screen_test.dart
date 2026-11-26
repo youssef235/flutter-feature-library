@@ -23,6 +23,9 @@ void main() {
   group('Coupons screen (ro2)', () {
     testWidgets('renders both sections, codes, and the progress card',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await _pumpScreen(tester);
       expect(find.text('الكوبونات والعروض'), findsOneWidget);
       expect(find.text('صالحة للاستخدام (٣)'), findsOneWidget);
@@ -41,6 +44,9 @@ void main() {
 
     testWidgets('استخدام moves the coupon to the expired section',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await _pumpScreen(tester);
       await tester.tap(find.byKey(const Key('coupons.use.SWEET2')));
       await tester.pumpAndSettle();
@@ -52,6 +58,9 @@ void main() {
 
     testWidgets('progress_visible=no hides the progress card',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await _pumpScreen(tester,
           config: const CouponsConfig(progressVisible: false));
       expect(find.text('قريب من كوبون جديد!'), findsNothing);

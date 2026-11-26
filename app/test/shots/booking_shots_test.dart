@@ -8,6 +8,7 @@ import 'package:feature_store_coupons/feature_store_coupons.dart';
 import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_catalog/feature_catalog.dart' as rc;
 import 'package:feature_cart/feature_cart.dart' as rcart;
+import 'package:feature_coupons/feature_coupons.dart' as rco;
 import 'package:feature_rating/feature_rating.dart' as rr;
 import 'package:feature_favorites/feature_favorites.dart' as rf;
 import 'package:feature_orders/feature_orders.dart' as ro;
@@ -538,6 +539,13 @@ void main() {
         const rf.FavoritesScreen(config: rf.FavoritesConfig()),
         '/tmp/shots/r14.png',
         () => fc.loadFor('u1'));
+  });
+  testWidgets('ro2', (tester) async {
+    final cc = rco.CouponsCubit(
+        repository: rco.FakeCouponsRepository(), eventBus: EventBus());
+    await anyShot(tester, cc,
+        const rco.CouponsScreen(config: rco.CouponsConfig()),
+        '/tmp/shots/ro2.png', () => cc.loadFor('u1'));
   });
 }
 /// The delivered #١٠٤٣ from design r11, exact numbers and labels.

@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,56 +26,59 @@ class CouponsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-            title: const Text('الكوبونات والعروض'), centerTitle: true),
-        body: SafeArea(
-          child: BlocBuilder<CouponsCubit, CouponsState>(
-            builder: (context, state) {
-              if (state.status == CouponsStatus.loading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final cubit = context.read<CouponsCubit>();
-              return ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Text('صالحة للاستخدام (${_arabicDigits(state.active.length)})',
-                      style: Theme.of(context).textTheme.titleSmall),
+    final tint = MidnightTint.amber;
+    return MidnightScaffold(
+      tint: tint,
+      child: BlocBuilder<CouponsCubit, CouponsState>(
+        builder: (context, state) {
+          Widget body;
+          if (state.status == CouponsStatus.loading) {
+            body = const Center(child: CircularProgressIndicator());
+          } else {
+            final cubit = context.read<CouponsCubit>();
+            const heading = TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Midnight.ink);
+            body = ListView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              children: [
+                Text('صالحة للاستخدام (${_arabicDigits(state.active.length)})',
+                    style: heading),
+                const SizedBox(height: 10),
+                for (final coupon in state.active)
+                  _CouponCard(
+                      coupon: coupon, onUse: () => cubit.use(coupon.code)),
+                if (state.expired.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  for (final coupon in state.active)
-                    _CouponCard(
-                        coupon: coupon,
-                        onUse: () => cubit.use(coupon.code)),
-                  if (state.expired.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Text('منتهية',
-                        style:
-                            Theme.of(context).textTheme.titleSmall?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant)),
-                    const SizedBox(height: 8),
-                    for (final coupon in state.expired)
-                      _CouponCard(coupon: coupon),
-                  ],
-                  if (config.progressVisible && state.progress != null)
-                    _ProgressCard(progress: state.progress!),
-                  if (state.status == CouponsStatus.failure &&
-                      state.errorMessage != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Text(state.errorMessage!,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: Theme.of(context).colorScheme.error)),
-                    ),
+                  const Text('منتهية',
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: Midnight.muted)),
+                  const SizedBox(height: 10),
+                  for (final coupon in state.expired)
+                    _CouponCard(coupon: coupon),
                 ],
-              );
-            },
-          ),
-        ),
+                if (config.progressVisible && state.progress != null)
+                  _ProgressCard(progress: state.progress!),
+                if (state.status == CouponsStatus.failure &&
+                    state.errorMessage != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(state.errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: 11, color: Color(0xFFF87171))),
+                  ),
+              ],
+            );
+          }
+          return Column(children: [
+            const MidnightAppBar(title: 'الكوبونات والعروض'),
+            Expanded(child: body),
+          ]);
+        },
       ),
     );
   }
@@ -88,63 +92,82 @@ class _CouponCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final tint = MidnightTint.amber;
     final off = !coupon.isActive;
     return Opacity(
-      opacity: off ? 0.55 : 1,
-      child: Card(
-        margin: const EdgeInsets.only(bottom: 12),
+      opacity: off ? .5 : 1,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(
+          color: Midnight.glass,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Midnight.line),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(coupon.title,
-                          style: theme.textTheme.titleSmall),
-                      const SizedBox(height: 4),
-                      Text(coupon.terms,
-                          style: theme.textTheme.bodySmall),
-                      const SizedBox(height: 6),
-                      Text(coupon.validityLabel,
-                          style: theme.textTheme.labelSmall),
-                    ],
-                  ),
-                ),
-              ),
-              Container(
-                width: 88,
-                decoration: BoxDecoration(
-                  color: off
-                      ? theme.colorScheme.surfaceContainerHighest
-                      : theme.colorScheme.primaryContainer,
-                  borderRadius: const BorderRadius.horizontal(
-                      // Trailing edge in RTL: the panel sits on the left.
-                      left: Radius.circular(12)),
-                ),
+          child: Row(children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(coupon.code,
-                        style: theme.textTheme.labelLarge,
-                        textDirection: TextDirection.ltr),
-                    if (!off && onUse != null) ...[
-                      const SizedBox(height: 6),
-                      FilledButton.tonal(
-                        key: Key('coupons.use.${coupon.code}'),
-                        onPressed: onUse,
-                        child: const Text('استخدام'),
-                      ),
-                    ],
+                    Text(coupon.title,
+                        style: const TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w900,
+                            color: Midnight.ink)),
+                    const SizedBox(height: 7),
+                    Text(coupon.terms,
+                        style: const TextStyle(
+                            fontSize: 10, color: Midnight.muted)),
+                    const SizedBox(height: 8),
+                    Text(coupon.validityLabel,
+                        style: const TextStyle(
+                            fontSize: 9.5, color: Midnight.muted)),
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+            Container(
+              width: 96,
+              decoration: BoxDecoration(
+                gradient: off ? null : tint.gradient,
+                color: off ? Midnight.glass2 : null,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(coupon.code,
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w900,
+                          color: off ? Midnight.muted : tint.ink)),
+                  if (!off && onUse != null) ...[
+                    const SizedBox(height: 8),
+                    GestureDetector(
+                      key: Key('coupons.use.${coupon.code}'),
+                      onTap: onUse,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: tint.ink.withValues(alpha: .35),
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Text('استخدام',
+                            style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                color: tint.ink)),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ]),
         ),
       ),
     );
@@ -158,25 +181,39 @@ class _ProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('قريب من كوبون جديد!',
-                style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            Text(
-                'اطلب ${_arabicDigits(progress.ordersRemaining)} ${progress.ordersRemaining == 1 ? 'مرة' : 'مرات'} كمان واكسب ${progress.rewardTitle}',
-                style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-                key: const Key('coupons.progress'),
-                value: progress.fraction),
-          ],
-        ),
+    const green = Color(0xFF34D399);
+    return Container(
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: green.withValues(alpha: .07),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: green.withValues(alpha: .45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('قريب من كوبون جديد!',
+              style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w900,
+                  color: Midnight.ink)),
+          const SizedBox(height: 8),
+          Text(
+              'اطلب ${_arabicDigits(progress.ordersRemaining)} ${progress.ordersRemaining == 1 ? 'مرة' : 'مرات'} كمان واكسب ${progress.rewardTitle}',
+              style: const TextStyle(fontSize: 10.5, color: Midnight.label)),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+              key: const Key('coupons.progress'),
+              value: progress.fraction,
+              minHeight: 6,
+              backgroundColor: Midnight.glass2,
+              valueColor: const AlwaysStoppedAnimation(green),
+            ),
+          ),
+        ],
       ),
     );
   }
