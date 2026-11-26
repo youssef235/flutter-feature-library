@@ -5,6 +5,7 @@ import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_addresses/feature_addresses.dart';
 import 'package:feature_coupons/feature_coupons.dart';
 import 'package:feature_loyalty/feature_loyalty.dart';
+import 'package:feature_support/feature_support.dart';
 import 'package:feature_favorites/feature_favorites.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_orders/feature_orders.dart';
@@ -102,6 +103,11 @@ Future<void> main() async {
           ? null
           : SpringBootLoyaltyRepository(apiClient: apiClient),
     )..init(context),
+    SupportFeature(
+      repository: apiClient == null
+          ? null
+          : SpringBootSupportRepository(apiClient: apiClient),
+    )..init(context),
   ];
 
   runApp(DemoApp(
@@ -177,6 +183,9 @@ class _DemoAppState extends State<DemoApp> {
   LoyaltyFeature? get _loyaltyFeature =>
       widget.features.whereType<LoyaltyFeature>().firstOrNull;
 
+  SupportFeature? get _supportFeature =>
+      widget.features.whereType<SupportFeature>().firstOrNull;
+
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
 
@@ -207,6 +216,7 @@ class _DemoAppState extends State<DemoApp> {
       _addressesFeature?.loadFor(event.session.userId);
       _couponsFeature?.loadFor(event.session.userId);
       _loyaltyFeature?.loadFor(event.session.userId);
+      _supportFeature?.loadFor(event.session.userId);
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil('/home', (_) => false);
     });

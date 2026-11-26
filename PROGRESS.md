@@ -462,3 +462,29 @@ Self-review notes: redeeming deducts spendable points but never lifetime,
 so tiers only move up; the confirm dialog closes before the async redeem
 finishes and the failure path leaves the balance untouched; locked rows
 have no tap target at all (not just a refusal).
+
+## Batch 15 — support chat (design restaurant/ro4) — 2026-11-26
+
+**Feature:** `features/support` — conversation with the restaurant's support agent.
+- Entities: `SupportMessage` (sender user/agent, body, timestamp); repository
+  contract returns oldest-first conversations; `send` returns the stored user
+  bubble plus the server's canned agent reply in one outcome.
+- `FakeSupportRepository` seeds the design's exact transcript (سارة من الدعم,
+  الطلب #١٠٤٣) and mirrors the backend's keyword replies.
+- `SpringBootSupportRepository` on `/api/v1/support/{userId}/messages`
+  (camelCase DTOs, sender USER/AGENT).
+- Screen ro4: agent header with presence line, day chip اليوم, in/out bubbles
+  with Arabic-Indic timestamps (١٠:١٥ م) and ✓✓ on user bubbles, quick-reply
+  chips (وين طلبي؟ / مشكلة في الدفع / تعديل الطلب / إلغاء), composer with
+  send-on-submit.
+- Config from day one (rule 9): `quick_replies_enabled` (yes/no) in
+  `SupportConfig` + module.yaml (`provides: support_chat`).
+- Composition (rule 11): `SupportMessageSent` on the bus after server
+  confirmation; the feature imports nothing from other features.
+- Harness: MountedFeature entry + composition test (send emits the bus event).
+- Tests: 15 feature (4 dto + 3 config + 4 cubit + 4 screen) + 12 harness
+  composition; 144 app tests total; analyzer clean on feature + app.
+
+**Backend:** new `support` module — see app-builder-backend PROGRESS.md.
+
+Last restaurant design (ro4); the SCREEN_MAP restaurant set is complete.

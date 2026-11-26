@@ -188,6 +188,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_support:
+    dependency: "direct main"
+    description:
+      path: "../features/support"
+      relative: true
+    source: path
+    version: "0.1.0"
   ffi:
     dependency: transitive
     description:

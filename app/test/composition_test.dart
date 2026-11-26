@@ -24,6 +24,7 @@ import 'package:feature_orders/feature_orders.dart';
 import 'package:feature_addresses/feature_addresses.dart';
 import 'package:feature_coupons/feature_coupons.dart';
 import 'package:feature_loyalty/feature_loyalty.dart';
+import 'package:feature_support/feature_support.dart';
 import 'package:feature_rating/feature_rating.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
@@ -99,6 +100,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: LoyaltyFeature.new,
     manifestPath: '../features/loyalty/module.yaml',
     packageRoot: '../features/loyalty',
+  ),
+  MountedFeature(
+    create: SupportFeature.new,
+    manifestPath: '../features/support/module.yaml',
+    packageRoot: '../features/support',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -394,6 +400,26 @@ void main() {
       expect(await loyalty.cubit.redeem('DISCOUNT25'), isTrue);
       expect(loyalty.cubit.state.account!.points, 220);
       await redeemed;
+    });
+
+    test('support composes: sending a message emits SupportMessageSent '
+        'on the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final context = _freshContext(eventBus);
+      final support = SupportFeature()..init(context);
+
+      await support.cubit.loadFor('u1');
+
+      final sent = expectLater(
+        eventBus.on<SupportMessageSent>(),
+        emits(isA<SupportMessageSent>()),
+      );
+
+      expect(await support.cubit.send('وين طلبي؟'), isTrue);
+      expect(support.cubit.state.messages.last.sender,
+          SupportSender.agent);
+      await sent;
     });
   });
 

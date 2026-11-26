@@ -50,6 +50,8 @@ dependencies:
     path: ../features/coupons
   feature_loyalty:
     path: ../features/loyalty
+  feature_support:
+    path: ../features/support
   feature_catalog:
     path: ../features/catalog
   feature_notifications:
