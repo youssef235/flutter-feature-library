@@ -62,6 +62,17 @@ has zero prior context.
     with pass/fail results recorded. Feature order: the core features every
     app needs first, then specialized ones (services, analytics, delivery,
     finance...).
+12. **Presentation is pure UI - zero logic (Youssef, 26 Nov 2026).** Screens
+    and widgets are completely separated from any logic: no business rules,
+    no API calls, no data formatting or derivation, and no direct service or
+    repository access anywhere in the widget tree. A widget only renders the
+    state its Cubit emits and forwards user events back to it, and all
+    colors/typography/spacing live in one isolated theme layer per feature.
+    Reason: a future option will send design files to an AI plugged into the
+    system to improve each app's design per the client's wishes, and those
+    edits must touch ONLY the app's design layer without touching any other
+    layer. A widget found holding logic is refactored in the next batch
+    (rule 7).
 
 ## The composability contract
 

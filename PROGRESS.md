@@ -170,3 +170,13 @@ private server later; $0 spend approved.
 
 Every feature batch now also ships to the live site: the Pages workflow is
 automatic on push; the backend redeploys via SnapDeploy deploy-on-push.
+
+## 2026-11-26 - Standing rule 12: presentation purity (design-AI ready)
+
+Youssef's directive (WhatsApp, ~04:50 EET): UI and widgets must be
+completely separated from any logic, because the platform will later offer
+sending design files to an AI inside the system that improves each app's
+design per the client's wishes - edits must touch ONLY the app's design
+layer, never data/domain/state. Recorded as README standing rule 12 and
+applied to all generated code from this date: widgets render Cubit state and
+forward events only; theming isolated per feature.
