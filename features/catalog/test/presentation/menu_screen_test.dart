@@ -1,6 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_catalog/feature_catalog.dart';
-import 'package:feature_catalog/src/presentation/screens/menu_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
