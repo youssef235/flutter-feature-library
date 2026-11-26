@@ -341,3 +341,24 @@ Backend counterpart in app-builder-backend (same batch): `favorites` module, JWT
 - 219 Flutter tests green total (rating +11), backend 95 green, analyzer clean everywhere.
 
 Backend counterpart in app-builder-backend (same batch): `ratings` module, JWT + ownership-guarded.
+
+## 2026-11-26 12:35 - Deployed live: backend on SnapDeploy, web demo on Netlify
+
+- **Backend live:** https://app-builder-backend-8b270.containers.snapdeploy.app
+  (container `app-builder-backend-8b270`, deployment 62aa0bd8). Verified from
+  outside: `GET /api/v1/health` 200, register 201 + login 200 against Neon.
+  Auto-deploy-on-push is ON: every push to `main` redeploys. First build
+  failed (sandboxed builder cannot untar - see 12:00 entry); the
+  official-maven-image Dockerfile built clean.
+- **Web demo live:** https://app-builder-demo.netlify.app - moved off GitHub
+  Pages because the repo is private (Pages needs a public repo on the free
+  plan). `netlify.toml` builds the Flutter web demo from source on every
+  push to main with `--dart-define API_BASE_URL=<backend URL>`; the site is
+  public. `.github/workflows/deploy-web.yml` is removed - superseded.
+- **CORS:** `ALLOWED_ORIGINS` on SnapDeploy now carries the Netlify origin,
+  the old github.io origin and localhost:8080 (exact-origin matching, no
+  patterns). Env edits there apply by zero-downtime rolling restart and do
+  not consume deploy quota.
+- Free-tier reality stands: the backend sleeps after ~15 min idle and a
+  browser visit wakes it in ~60-90s. Always-On is $12/mo on SnapDeploy;
+  ClawCloud Run remains the alternative if its DNS recovers.

@@ -21,6 +21,13 @@ features/rating/         feature_rating - order & courier rating with tags and t
 app/             demo_app - host app that composes the features
 ```
 
+## Live
+
+- **Web demo:** https://app-builder-demo.netlify.app (Netlify, rebuilt from
+  `main` on every push via `netlify.toml`, pointed at the live API)
+- **Backend API:** https://app-builder-backend-8b270.containers.snapdeploy.app
+  (SnapDeploy free tier - sleeps when idle, first visit wakes it in ~60-90s)
+
 Backend: [app-builder-backend](https://github.com/youssef235/app-builder-backend)
 - the Spring Boot parallel track (rule 11). Every feature's server side
 lives there, tested against the contract its Flutter feature declares.
