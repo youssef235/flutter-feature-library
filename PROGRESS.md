@@ -286,3 +286,14 @@ First template feature (restaurant designs r2-menu / r3-dish), Flutter side:
 - 17 new tests: 125 Flutter total green, analyzer clean everywhere.
 
 Backend counterpart in app-builder-backend (same batch): `catalog` module serves `GET /api/v1/catalog/restaurants/{id}/menu` with the same seed data.
+
+## 2026-11-26 09:22 - Batch 7: cart feature (design r5-cart)
+
+- `features/cart`: domain `CartEntry` (merge by customization signature: item + size + extras; summary line "وسط + جبنة زيادة"), `Coupon`, `Cart` (subtotal/discount/delivery/service/total - all math in the domain); `CartRepository` per-user; `CartCubit` with an explicit incoming contract `addDish` the host forwards catalog events onto (features never import each other - verified again here); `CheckoutRequested` outgoing event for the future checkout feature.
+- Cart screen per design r5: entries with steppers, تفريغ action, promo field with inline rejection, totals card (discount row only with a coupon), checkout bar with live total, empty state. Pure UI, material_ui.
+- `CartConfig` from day one (coupons enabled/disabled, service_fee charged/free); module.yaml declares it; harness mounts it.
+- Core ApiClient gained `deleteJson` (204-safe) for the clear endpoint.
+- Demo app: cart mounted, `DishAddedToCart` forwarded host-side, `loadFor` on sign-in.
+- 179 Flutter tests green total (cart +14, harness +10 gates), analyzer clean everywhere.
+
+Backend counterpart in app-builder-backend (same batch): `cart` module, JWT + ownership-guarded.

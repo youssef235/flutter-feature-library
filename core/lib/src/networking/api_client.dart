@@ -22,6 +22,10 @@ abstract interface class ApiClient {
       {Object? body, Map<String, String>? headers});
   Future<Map<String, dynamic>> putJson(String path,
       {Object? body, Map<String, String>? headers});
+
+  /// 204/empty bodies decode to an empty map.
+  Future<Map<String, dynamic>> deleteJson(String path,
+      {Map<String, String>? headers});
 }
 
 /// `package:http` backed implementation. Features receive whichever
@@ -66,6 +70,17 @@ final class HttpApiClient implements ApiClient {
       headers: _headers({'content-type': 'application/json', ...?headers}),
       body: jsonEncode(body ?? const <String, dynamic>{}),
     );
+    return _decode(response);
+  }
+
+  @override
+  Future<Map<String, dynamic>> deleteJson(String path,
+      {Map<String, String>? headers}) async {
+    final response =
+        await _client.delete(_resolve(path), headers: _headers(headers));
+    if (response.statusCode == 204 || response.body.isEmpty) {
+      return const <String, dynamic>{};
+    }
     return _decode(response);
   }
 

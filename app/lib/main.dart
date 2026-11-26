@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_cart/feature_cart.dart';
 import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_profile/feature_profile.dart';
@@ -60,6 +61,11 @@ Future<void> main() async {
           ? null
           : SpringBootCatalogRepository(apiClient: apiClient),
     )..init(context),
+    CartFeature(
+      repository: apiClient == null
+          ? null
+          : SpringBootCartRepository(apiClient: apiClient),
+    )..init(context),
   ];
 
   runApp(DemoApp(
@@ -114,6 +120,9 @@ class _DemoAppState extends State<DemoApp> {
   CatalogFeature? get _catalogFeature =>
       widget.features.whereType<CatalogFeature>().firstOrNull;
 
+  CartFeature? get _cartFeature =>
+      widget.features.whereType<CartFeature>().firstOrNull;
+
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
 
@@ -137,8 +146,21 @@ class _DemoAppState extends State<DemoApp> {
       _notificationsFeature?.loadFor(event.session.userId);
       _catalogFeature
           ?.loadRestaurant(FakeCatalogRepository.demoRestaurantId);
+      _cartFeature?.loadFor(event.session.userId);
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil('/home', (_) => false);
+    });
+    // Host-level forwarding: the cart never imports the catalog, so the
+    // host maps DishAddedToCart onto the cart's incoming contract.
+    widget.eventBus.on<DishAddedToCart>().listen((event) {
+      _cartFeature?.onDishAdded(
+        itemId: event.itemId,
+        itemName: event.itemName,
+        sizeLabel: event.sizeLabel,
+        extraLabels: event.extraLabels,
+        quantity: event.quantity,
+        unitPrice: event.totalPrice / event.quantity,
+      );
     });
     widget.eventBus.on<UserSignedOut>().listen((event) {
       widget.apiClient?.bearerToken = null;
