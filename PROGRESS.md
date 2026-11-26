@@ -129,3 +129,44 @@ tested together with the Flutter side.
   Its `module.yaml` already declares the target configuration options.
 - feature_auth `compatible_with` in `module.yaml` fills in as features land
   and composition is proven in the demo app.
+
+---
+
+## 2026-11-26 - Web deployment pipeline (rule: platform goes to the web)
+
+User directive (WhatsApp VN, 3:34 AM): the platform goes to the web now; every
+feature added appears on the live site directly; free hosting that does NOT
+disconnect from inactivity; backend on a free server (or GitHub-based) until a
+private server later; $0 spend approved.
+
+### Deploy stack (decided 2026-11-26, evidence-based)
+
+- **Web demo: GitHub Pages** (https://youssef235.github.io/flutter-feature-library/)
+  via `.github/workflows/deploy-web.yml`. Every push to main rebuilds and
+  publishes. Free forever, never sleeps, no card, same GitHub account.
+  The build reads the `BACKEND_URL` repository variable: empty = in-memory
+  fake repository (demo works offline); set = live Spring Boot API.
+- **Backend: SnapDeploy free tier** (no card, GitHub SSO) - pending deploy
+  quota reset (~11:30 EET 2026-11-26). Free-tier reality (verified on their
+  docs 2026-11-26): sleeps after ~15 min without traffic; only a browser
+  visit to the container URL wakes it (~60s); scripts/cron cannot wake it;
+  100 container-hours/month shared, 10 deploys/day. Honest consequence:
+  at $0 the backend is wake-on-demand, not always-on. True always-on at $0
+  requires a card on Render (kept warm by cron pings) or a $5+/mo plan.
+- **Database: Neon Postgres free tier** (Frankfurt). Autosuspends when idle,
+  wakes in under a second on the first query.
+
+### Hosts evaluated and rejected on 2026-11-26 (all checked live)
+
+- Render free: mandatory add-card wall even on the $0 plan.
+- Hugging Face Spaces: Docker hosting requires paid PRO.
+- ClawCloud Run ($5/mo gift credit, no card, no sleep): platform DNS
+  unreachable at evaluation time (NXDOMAIN); revisit when it recovers.
+- Back4app Containers free: container and URL expire 60 minutes after deploy.
+- SnapDeploy Always-On ($12/mo), Koyeb ($29 card hold), Fly/Oracle/Northflank
+  (card required): violate the $0/no-card constraint.
+
+### Daily flow change
+
+Every feature batch now also ships to the live site: the Pages workflow is
+automatic on push; the backend redeploys via SnapDeploy deploy-on-push.
