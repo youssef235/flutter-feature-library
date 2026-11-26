@@ -1,0 +1,77 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/entities/my_booking.dart';
+import '../../domain/repositories/my_bookings_repository.dart';
+import '../../my_bookings_events.dart';
+
+part 'my_bookings_state.dart';
+
+/// Coordinates حجوزاتي (b7) and the detail (b8). Pure UI + events
+/// (rule 12): reschedule and rebook leave as events for the host.
+final class MyBookingsCubit extends Cubit<MyBookingsState> {
+  MyBookingsCubit(
+      {required MyBookingsRepository repository, required EventBus eventBus})
+      : _repository = repository,
+        _eventBus = eventBus,
+        super(const MyBookingsState());
+
+  final MyBookingsRepository _repository;
+  final EventBus _eventBus;
+
+  Future<void> loadFor(String userId) async {
+    emit(state.copyWith(status: MyBookingsStatus.loading));
+    try {
+      final items = await _repository.list(userId);
+      emit(state.copyWith(
+          status: MyBookingsStatus.ready,
+          bookings: items,
+          errorMessage: () => null));
+    } on MyBookingsException catch (e) {
+      emit(state.copyWith(
+          status: MyBookingsStatus.failure, errorMessage: () => e.message));
+    }
+  }
+
+  void selectTab(MyBookingsTab tab) => emit(state.copyWith(tab: tab));
+
+  Future<void> openDetail(String userId, String bookingId) async {
+    emit(state.copyWith(detailStatus: MyBookingsStatus.loading));
+    try {
+      final booking = await _repository.detail(userId, bookingId);
+      emit(state.copyWith(
+          detail: booking,
+          detailStatus: MyBookingsStatus.ready,
+          errorMessage: () => null));
+      _eventBus.emit(MyBookingOpened(bookingId: bookingId));
+    } on MyBookingsException catch (e) {
+      emit(state.copyWith(
+          detailStatus: MyBookingsStatus.failure,
+          errorMessage: () => e.message));
+    }
+  }
+
+  /// إلغاء الحجز: cancels on the server, then refreshes the list.
+  Future<void> cancel(String userId, String bookingId) async {
+    emit(state.copyWith(canceling: true));
+    try {
+      final canceled = await _repository.cancel(userId, bookingId);
+      final items = await _repository.list(userId);
+      emit(state.copyWith(
+          canceling: false,
+          detail: canceled,
+          bookings: items,
+          errorMessage: () => null));
+      _eventBus.emit(MyBookingCanceled(bookingId: bookingId));
+    } on MyBookingsException catch (e) {
+      emit(state.copyWith(
+          canceling: false, errorMessage: () => e.message));
+    }
+  }
+
+  void requestReschedule(String bookingId) =>
+      _eventBus.emit(MyBookingRescheduleRequested(bookingId: bookingId));
+
+  void requestRebook(String bookingId) =>
+      _eventBus.emit(MyBookingRebookRequested(bookingId: bookingId));
+}

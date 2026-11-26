@@ -1,0 +1,30 @@
+import '../../domain/entities/my_booking.dart';
+
+/// camelCase mirror of the backend BookingResponse.
+final class MyBookingDto {
+  const MyBookingDto({required this.booking});
+
+  final MyBooking booking;
+
+  factory MyBookingDto.fromJson(Map<String, dynamic> json) {
+    final period = json['period'] as String;
+    final suffix = period == 'morning' ? 'ص' : 'م';
+    final status = json['status'] as String;
+    return MyBookingDto(
+      booking: MyBooking(
+        id: json['id'] as String,
+        number: json['number'] as String,
+        serviceName: json['serviceName'] as String,
+        specialistName: json['specialistName'] as String,
+        venueName: json['venueName'] as String,
+        whenLabel:
+            '${json['dateLabel']} — ${json['timeLabel']} $suffix',
+        status: status,
+        payNowEgp: (json['payNowEgp'] as num).toInt(),
+        remainingEgp: (json['remainingEgp'] as num).toInt(),
+        address: json['address'] as String? ?? '',
+        note: status == 'canceled' ? 'اتلغى — العربون رجع' : null,
+      ),
+    );
+  }
+}

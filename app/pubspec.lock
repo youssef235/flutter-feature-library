@@ -167,6 +167,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_my_bookings:
+    dependency: "direct main"
+    description:
+      path: "../features/my_bookings"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_notifications:
     dependency: "direct main"
     description:

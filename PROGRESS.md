@@ -685,3 +685,21 @@ PROGRESS.md.
   seeded days. 14 feature tests; harness 233 → 244. Analyzer clean.
 
 **Backend:** `bookings` module — see app-builder-backend PROGRESS.md.
+
+## Batch 24 (2026-11-26) — my bookings (b7-b8)
+
+**Flutter:** new `my_bookings` feature (designs bookings/b7-b8).
+- b7 حجوزاتي: قادمة / سابقة / ملغية tabs, booking cards with status
+  chip, إعادة جدولة / إلغاء on upcoming, احجز تاني on past/canceled.
+- b8 تفاصيل الحجز: countdown, رقم الحجز, العربون المدفوع / الباقي,
+  العنوان, إعادة جدولة, إلغاء الحجز, free-cancellation note.
+- Config `cancel_enabled` (rule 9). Events: MyBookingOpened,
+  MyBookingCanceled, MyBookingRescheduleRequested,
+  MyBookingRebookRequested. The host refreshes the list on
+  BookingConfirmed (app/main.dart); no cross-feature imports (rule 11).
+- Spring repository against /api/v1/bookings/**; fake mirrors the four
+  design bookings. 11 feature tests; harness 244 → 255. Analyzer clean.
+- Not yet: b9 reminders, b10 rating, b11 search, bo1 map, bo2 chat.
+
+**Backend:** `bookings` module extended — see app-builder-backend
+PROGRESS.md.

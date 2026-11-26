@@ -31,6 +31,7 @@ import 'package:feature_store_favorites/feature_store_favorites.dart';
 import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_booking_flow/feature_booking_flow.dart';
+import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_support/feature_support.dart';
@@ -159,6 +160,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: BookingFlowFeature.new,
     manifestPath: '../features/booking_flow/module.yaml',
     packageRoot: '../features/booking_flow',
+  ),
+  MountedFeature(
+    create: MyBookingsFeature.new,
+    manifestPath: '../features/my_bookings/module.yaml',
+    packageRoot: '../features/my_bookings',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -821,6 +827,25 @@ void main() {
       );
       await flow.cubit.confirm('u1');
       await confirmed;
+    });
+
+    test('my bookings composes: the list loads, a confirmed booking '
+        'reaches the bus and cancel moves a booking', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final mine = MyBookingsFeature()..init(_freshContext(eventBus));
+
+      await mine.cubit.loadFor('demo-user');
+      expect(mine.cubit.state.countOf(MyBookingsTab.upcoming), 2,
+          reason: 'the fake repository demos the design b7 cards');
+
+      final canceled = expectLater(
+        eventBus.on<MyBookingCanceled>(),
+        emits(isA<MyBookingCanceled>()),
+      );
+      await mine.cubit.cancel('demo-user', 'bk-1024');
+      await canceled;
+      expect(mine.cubit.state.countOf(MyBookingsTab.canceled), 2);
     });
 
     test('store reviews compose through the catalog feature without '
