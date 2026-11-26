@@ -19,7 +19,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         home: HomeScreen(features: features, store: store)));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(store.apps.length, 2);
+    expect(store.apps, isEmpty, reason: 'a new account starts empty');
 
     await tester.tap(find.text('+ تطبيق جديد'));
     await tester.pumpAndSettle();
@@ -35,19 +35,47 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ابدأ البناء'));
     await tester.pumpAndSettle();
-    expect(store.apps.length, 3);
+    expect(store.apps.length, 1);
     expect(find.text('تطبيقي الجديد'), findsWidgets);
     expect(find.text('● قيد البناء'), findsOneWidget);
 
     await tester.tap(find.text('→ رجوع'));
     await tester.pumpAndSettle();
-    expect(find.text('٣'), findsWidgets);
+    expect(find.text('١'), findsWidgets);
 
     await tester.tap(find.text('المساعدة').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('إزاي أبدأ تطبيق جديد؟'));
     await tester.pump();
     expect(find.textContaining('اختار قالب'), findsOneWidget);
+    store.dispose();
+  });
+
+  test('component picker is scoped to the template', () {
+    expect(AppTemplate.restaurant.allows('cart'), isTrue);
+    expect(AppTemplate.restaurant.allows('store_cart'), isFalse);
+    expect(AppTemplate.restaurant.allows('booking_flow'), isFalse);
+    expect(AppTemplate.store.allows('store_orders'), isTrue);
+    expect(AppTemplate.store.allows('orders'), isFalse);
+    expect(AppTemplate.bookings.allows('my_bookings'), isTrue);
+    expect(AppTemplate.bookings.allows('catalog'), isFalse);
+    for (final t in AppTemplate.all) {
+      expect(t.allows('auth'), isTrue);
+    }
+  });
+
+  test('each user sees only their own apps', () async {
+    final store = AppsStore.memory();
+    store.bindUser('user-a');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    store.create(
+        name: 'تطبيق أ',
+        template: AppTemplate.store,
+        components: AppTemplate.store.components);
+    expect(store.apps.length, 1);
+    store.bindUser('user-b');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(store.apps, isEmpty);
     store.dispose();
   });
 }

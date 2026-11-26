@@ -106,6 +106,14 @@ class AppTemplate {
 
   static const all = [restaurant, store, bookings, blank];
 
+  /// Platform basics every template may use.
+  static const core = ['auth', 'profile', 'settings', 'notifications'];
+
+  /// Whether [featureId] belongs to this template. The blank template is
+  /// the custom one and may use anything.
+  bool allows(String featureId) =>
+      id == 'blank' || core.contains(featureId) || components.contains(featureId);
+
   static AppTemplate byId(String id) =>
       all.firstWhere((t) => t.id == id, orElse: () => blank);
 }
@@ -185,7 +193,9 @@ class AppsStore extends ChangeNotifier {
   /// For tests: a fresh store with no persistence.
   factory AppsStore.memory() => (AppsStore._().._persist = false);
 
-  static const _key = 'banna.apps.v1';
+  static const _keyBase = 'banna.apps.v2';
+  String? _userId;
+  String get _key => '$_keyBase.${_userId ?? 'anonymous'}';
 
   bool _persist = true;
   bool _loaded = false;
@@ -211,6 +221,18 @@ class AppsStore extends ChangeNotifier {
   int get componentsUsed =>
       _apps.expand((a) => a.components).toSet().length;
 
+  /// Switches the store to [userId]'s own apps. A new account starts empty.
+  void bindUser(String? userId) {
+    if (_loaded && userId == _userId) return;
+    if (userId == null && _userId == null && _loaded) return;
+    _userId = userId;
+    _loaded = false;
+    _apps.clear();
+    _activity.clear();
+    _lastReadyCount = -1;
+    Future.microtask(load);
+  }
+
   Future<void> load() async {
     if (_loaded) return;
     if (_persist) {
@@ -226,37 +248,10 @@ class AppsStore extends ChangeNotifier {
         }
       } catch (_) {}
     }
-    if (_apps.isEmpty) _seed();
     _loaded = true;
     _lastReadyCount = readyCount;
     _startTicker();
     notifyListeners();
-  }
-
-  void _seed() {
-    final now = DateTime.now().millisecondsSinceEpoch;
-    _apps.add(AppProject(
-      id: 'seed-restaurant',
-      name: 'مطعم الشرق',
-      templateId: 'restaurant',
-      components: List.of(AppTemplate.restaurant.components),
-      createdAt: now - 3600000,
-      fixedReady: true,
-    ));
-    _apps.add(AppProject(
-      id: 'seed-store',
-      name: 'متجر برج التقنية',
-      templateId: 'store',
-      components: List.of(AppTemplate.store.components),
-      createdAt: now - 26000,
-      buildSeconds: 40,
-    ));
-    _activity
-      ..add(ActivityEntry('اكتمل بناء «مطعم الشرق» وهو جاهز للتحميل',
-          now - 3600000, 'ready'))
-      ..add(ActivityEntry(
-          'بدأ بناء «متجر برج التقنية»', now - 26000, 'building'));
-    _save();
   }
 
   void _startTicker() {

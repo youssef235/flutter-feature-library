@@ -33,7 +33,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    widget.store.load();
   }
 
   void _newApp() => _push(context,
@@ -68,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ? session!.displayName
               : (session?.email ?? '');
           final first = name.split(' ').first;
+          widget.store.bindUser(session?.userId);
           return ListenableBuilder(
             listenable: widget.store,
             builder: (context, _) => ListView(

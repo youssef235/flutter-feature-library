@@ -351,6 +351,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           padding: const EdgeInsets.all(18),
           child: _ComponentPicker(
               features: widget.features,
+              template: _template!,
               selected: _components,
               onChanged: () => setState(() => _error = null)),
         );
@@ -385,9 +386,13 @@ class _NewAppWizardState extends State<NewAppWizard> {
 
 class _ComponentPicker extends StatelessWidget {
   const _ComponentPicker(
-      {required this.features, required this.selected, required this.onChanged});
+      {required this.features,
+      required this.template,
+      required this.selected,
+      required this.onChanged});
 
   final List<FeatureModule> features;
+  final AppTemplate template;
   final Set<String> selected;
   final VoidCallback onChanged;
 
@@ -398,7 +403,7 @@ class _ComponentPicker extends StatelessWidget {
         spacing: 9,
         runSpacing: 9,
         children: [
-          for (final f in features)
+          for (final f in features.where((f) => template.allows(f.id)))
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {
@@ -764,6 +769,7 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
             padding: const EdgeInsets.all(18),
             child: _ComponentPicker(
                 features: widget.features,
+                template: widget.store.byId(widget.appId)!.template,
                 selected: _sel,
                 onChanged: () {})),
         const SizedBox(height: 16),
