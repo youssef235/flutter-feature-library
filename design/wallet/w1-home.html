@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#2dd4bf;--acc-2:#14b8a6;--acc-grad:linear-gradient(135deg,#2dd4bf,#14b8a6);--acc-soft:rgba(45,212,191,.14);--acc-ink:#042f2e;}
+.glow.a{background:#0f766e;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(20,184,166,.35);}
+
+.bal { margin:6px 20px 12px; padding:16px 16px 14px; border-radius:22px; background:linear-gradient(130deg,rgba(20,184,166,.35),rgba(45,212,191,.1)); border:1px solid rgba(45,212,191,.4); position:relative; z-index:3; overflow:hidden; }
+.bal .a { font-size:10.5px; color:#d3d9ea; }
+.bal .v { font-size:29px; font-weight:900; margin-top:5px; }
+.bal .v small { font-size:14px; color:var(--acc); font-weight:800; }
+.bal .id { font-size:9.5px; color:#c7cde0; margin-top:7px; display:flex; align-items:center; gap:6px; }
+.acts { display:flex; gap:9px; padding:0 20px 12px; position:relative; z-index:3; }
+.ac { flex:1; text-align:center; padding:11px 4px 9px; }
+.ac .ic { width:42px; height:42px; margin:0 auto 6px; border-radius:14px; background:var(--acc-soft); border:1px solid rgba(45,212,191,.35); display:flex; align-items:center; justify-content:center; }
+.ac span { font-size:10px; font-weight:700; }
+.sec-t { display:flex; align-items:center; padding:2px 20px 9px; position:relative; z-index:3; }
+.sec-t .t { font-size:14px; font-weight:800; }
+.sec-t .m { margin-right:auto; font-size:10.5px; color:var(--acc); font-weight:700; }
+.tx { margin:0 20px 8px; padding:10px 12px; display:flex; gap:11px; align-items:center; position:relative; z-index:3; }
+.tx .ic { width:40px; height:40px; border-radius:13px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.tx .ic.in { background:rgba(74,222,128,.13); }
+.tx .ic.out { background:rgba(248,113,113,.12); }
+.tx .tx2 { flex:1; }
+.tx .n { font-size:12px; font-weight:800; }
+.tx .d { font-size:9.5px; color:var(--muted); margin-top:2px; }
+.tx .a { font-size:12px; font-weight:800; }
+.tx .a.in { color:#4ade80; }
+.tx .a.out { color:#f87171; }
+.bnav { margin-top:auto; display:flex; margin:0 16px 12px; padding:7px 5px; position:relative; z-index:3; }
+.bn { flex:1; text-align:center; font-size:8.5px; color:var(--muted); padding-top:3px; }
+.bn .ic { height:20px; display:flex; align-items:center; justify-content:center; }
+.bn.on { color:var(--acc); font-weight:800; }
+.bn.fab { flex:0 0 auto; width:46px; height:46px; margin:-18px 6px 0; border-radius:16px; background:var(--acc-grad); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(20,184,166,.4); }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><span class="t">محفظتي</span><span style="margin-right:auto;width:38px;height:38px;border-radius:13px;background:var(--glass-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 00-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21a2 2 0 004 0" stroke="#eef2fb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+<div class="bal"><div class="a">الرصيد المتاح</div><div class="v">١٢٬٤٥٠ <small>ج.م</small></div><div class="id"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="2.5" stroke="#c7cde0" stroke-width="1.6"/><path d="M9 5V3h10v11h-2" stroke="#c7cde0" stroke-width="1.6" stroke-linejoin="round"/></svg>رقم المحفظة: ٠١١٢٢١١٨٧٧٩</div></div>
+<div class="acts">
+<div class="ac m-card"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 5v10M8 11l4 4 4-4M4 19h16" stroke="#2dd4bf" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></div><span>شحن</span></div><div class="ac m-card"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="#2dd4bf" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></div><span>تحويل</span></div><div class="ac m-card"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M4 7h5v5H4zM15 7h5v5h-5zM4 15h5v5H4zM15 15h5v5h-5z" stroke="#2dd4bf" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></div><span>استلام</span></div><div class="ac m-card"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 9h18M3 15h18M7 3v18M17 3v18" stroke="#2dd4bf" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></div><span>فواتير</span></div>
+</div>
+<div class="sec-t"><span class="t">آخر العمليات</span><span class="m">الكل</span></div>
+<div class="tx m-card"><div class="ic in"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M19 12l-7 7-7-7" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx2"><div class="n">شحن رصيد — فودافون كاش</div><div class="d">النهاردة ٢:١٥ م</div></div><span class="a in">+٢٬٠٠٠ ج</span></div>
+<div class="tx m-card"><div class="ic out"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx2"><div class="n">تحويل لمحمد سامي</div><div class="d">أمبارح ٨:٤٠ م</div></div><span class="a out">-٥٠٠ ج</span></div>
+<div class="tx m-card"><div class="ic out"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx2"><div class="n">فاتورة كهربا — شمال القاهرة</div><div class="d">٢٤ نوفمبر</div></div><span class="a out">-٣٢٠ ج</span></div>
+<div class="tx m-card"><div class="ic in"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M19 12l-7 7-7-7" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx2"><div class="n">استلام من سارة أحمد</div><div class="d">٢٣ نوفمبر</div></div><span class="a in">+٧٥٠ ج</span></div>
+<div class="bnav m-card">
+<div class="bn on"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-8 9 8v9a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>الرئيسية</div>
+<div class="bn"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>العمليات</div>
+<div class="bn fab"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="#042f2e" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="#042f2e" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="#042f2e" stroke-width="2"/><path d="M14 14h3v3h3v4h-6z" stroke="#042f2e" stroke-width="2" stroke-linejoin="round"/></svg></div>
+<div class="bn"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 7h18a1 1 0 011 1v11a1 1 0 01-1 1H3a1 1 0 01-1-1V8a1 1 0 011-1zM2 7l2-4h16l2 4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>الكروت</div>
+<div class="bn"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c0-3.3 3.6-5 8-5s8 1.7 8 5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>حسابي</div>
+</div>
+
+</div>
+</body></html>

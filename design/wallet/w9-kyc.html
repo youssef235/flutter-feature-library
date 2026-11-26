@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#2dd4bf;--acc-2:#14b8a6;--acc-grad:linear-gradient(135deg,#2dd4bf,#14b8a6);--acc-soft:rgba(45,212,191,.14);--acc-ink:#042f2e;}
+.glow.a{background:#0f766e;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(20,184,166,.35);}
+
+.step { display:flex; align-items:center; justify-content:center; gap:5px; padding:8px 0 10px; position:relative; z-index:3; }
+.step span { font-size:9.5px; color:var(--muted); font-weight:700; }
+.step span.on { color:var(--acc); }
+.step i { width:14px; height:2px; background:var(--line); border-radius:2px; }
+.step i.done { background:var(--acc); }
+.up { margin:4px 20px 10px; padding:22px 14px; text-align:center; border:1.5px dashed rgba(45,212,191,.45); border-radius:18px; background:var(--acc-soft); position:relative; z-index:3; }
+.up .ic { width:46px; height:46px; margin:0 auto 8px; border-radius:14px; background:var(--acc-grad); display:flex; align-items:center; justify-content:center; }
+.up .t { font-size:12.5px; font-weight:800; }
+.up .d { font-size:9.5px; color:var(--muted); margin-top:4px; line-height:1.7; }
+.tips { margin:2px 20px 10px; padding:11px 13px; position:relative; z-index:3; }
+.tips .t { font-size:11px; font-weight:800; margin-bottom:7px; }
+.tips .r { display:flex; gap:7px; align-items:center; font-size:10px; color:#c7cde0; margin-bottom:5px; }
+.tips .r:last-child { margin-bottom:0; }
+.tips .r svg { flex-shrink:0; }
+.why { margin:0 20px 10px; padding:10px 13px; font-size:9.5px; color:#c7cde0; line-height:1.8; position:relative; z-index:3; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">تفعيل الحساب الكامل</span></div>
+<div class="step"><span>البيانات</span><i class="done"></i><span>البطاقة</span><i></i><span class="on">الوجه</span></div>
+<div class="up"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="3" stroke="#042f2e" stroke-width="1.8"/><circle cx="12" cy="12" r="3.5" stroke="#042f2e" stroke-width="1.8"/></svg></div><div class="t">صوّر سيلفي واضحة لوجهك</div><div class="d">هنقارنها بصورة البطاقة اللي رفعتها — بنتأكد إنك انت صاحب الحساب</div></div>
+<div class="tips m-card"><div class="t">عشان تتقبل من أول مرة:</div>
+<div class="r"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M4 12l6 6L20 6" stroke="#4ade80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>نور كويس على وشك، من غير ظل</div>
+<div class="r"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M4 12l6 6L20 6" stroke="#4ade80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>من غير نظارة شمس أو كاب</div>
+<div class="r"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M4 12l6 6L20 6" stroke="#4ade80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>شاشة الموبايل قدام وشك على طول</div></div>
+<div class="why m-card">ليه بنطلب ده؟ عشان نرفع حدود محفظتك من ١٠٬٠٠٠ لـ ١٠٠٬٠٠٠ ج شهريًا ونحميك من انتحال الحساب. بياناتك متشفرة ومش بتتشارك مع حد.</div>
+<div style="position:relative;z-index:3;margin:auto 20px 14px" class="m-btn pri">افتح الكاميرا</div>
+
+</div>
+</body></html>

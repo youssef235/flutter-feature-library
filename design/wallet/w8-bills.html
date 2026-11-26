@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#2dd4bf;--acc-2:#14b8a6;--acc-grad:linear-gradient(135deg,#2dd4bf,#14b8a6);--acc-soft:rgba(45,212,191,.14);--acc-ink:#042f2e;}
+.glow.a{background:#0f766e;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(20,184,166,.35);}
+
+.cats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:6px 20px 13px; position:relative; z-index:3; }
+.cat { text-align:center; padding:11px 4px 9px; }
+.cat .ic { width:38px; height:38px; margin:0 auto 6px; border-radius:12px; background:var(--glass-2); display:flex; align-items:center; justify-content:center; }
+.cat span { font-size:9px; color:#c7cde0; font-weight:700; }
+.cat.on { border-color:rgba(45,212,191,.55); background:var(--acc-soft); }
+.cat.on .ic { background:var(--acc-grad); }
+.inp { margin:0 20px 9px; padding:11px 13px; position:relative; z-index:3; }
+.inp .a { font-size:9.5px; color:var(--muted); margin-bottom:4px; }
+.inp .v { font-size:13px; font-weight:800; letter-spacing:1px; direction:ltr; text-align:right; }
+.fnd { margin:2px 20px 10px; padding:12px 13px; position:relative; z-index:3; border-color:rgba(45,212,191,.55); background:var(--acc-soft); }
+.fnd .row { display:flex; font-size:11px; color:#c7cde0; margin-bottom:5px; }
+.fnd .row:last-child { margin-bottom:0; }
+.fnd .row span:last-child { margin-right:auto; font-weight:800; }
+.fnd .row.due span:last-child { color:var(--acc); font-size:13px; }
+.save { margin:0 20px 10px; padding:10px 13px; display:flex; align-items:center; gap:9px; font-size:11px; font-weight:700; position:relative; z-index:3; }
+.save .cb { width:17px; height:17px; border-radius:5px; background:var(--acc-grad); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">سداد الفواتير</span></div>
+<div class="cats">
+<div class="cat on m-card"><div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="#042f2e" stroke-width="1.8" stroke-linejoin="round"/></svg></div><span>كهربا</span></div>
+<div class="cat m-card"><div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round"/></svg></div><span>مياه</span></div>
+<div class="cat m-card"><div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M7 8h10M7 13h10M7 18h10" stroke="#2dd4bf" stroke-width="1.6" stroke-linecap="round"/></svg></div><span>غاز</span></div>
+<div class="cat m-card"><div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#2dd4bf" stroke-width="1.6"/><path d="M12 7v5l3 3" stroke="#2dd4bf" stroke-width="1.6" stroke-linecap="round"/></svg></div><span>نت</span></div>
+</div>
+<div class="inp m-card"><div class="a">رقم العداد / الاشتراك</div><div class="v">0100 2345 6789</div></div>
+<div class="fnd m-card">
+<div class="row"><span>الاسم</span><span>يوسف نادر محمود</span></div>
+<div class="row"><span>شركة الكهرباء</span><span>شمال القاهرة</span></div>
+<div class="row"><span>الفترة</span><span>أكتوبر ٢٠٢٦</span></div>
+<div class="row due"><span>المستحق</span><span>٣٢٠ ج</span></div>
+</div>
+<div class="save m-card"><span class="cb"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M4 12l6 6L20 6" stroke="#042f2e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>احفظ الرقم عشان أسدد بسرعة الشهر الجاي</div>
+<div style="position:relative;z-index:3;margin:auto 20px 14px" class="m-btn pri">ادفع ٣٢٠ ج من المحفظة</div>
+
+</div>
+</body></html>

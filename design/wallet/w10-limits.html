@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#2dd4bf;--acc-2:#14b8a6;--acc-grad:linear-gradient(135deg,#2dd4bf,#14b8a6);--acc-soft:rgba(45,212,191,.14);--acc-ink:#042f2e;}
+.glow.a{background:#0f766e;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(20,184,166,.35);}
+
+.ring-w { text-align:center; padding:14px 0 8px; position:relative; z-index:3; }
+.ring { width:150px; height:150px; margin:0 auto; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:conic-gradient(var(--acc) 0 62%, rgba(255,255,255,.09) 62% 100%); position:relative; }
+.ring::after { content:""; position:absolute; inset:9px; border-radius:50%; background:#0b1022; }
+.ring .in { position:relative; z-index:2; }
+.ring .p { font-size:24px; font-weight:900; color:var(--acc); }
+.ring .a { font-size:9px; color:var(--muted); margin-top:3px; }
+.ring .b { font-size:10.5px; font-weight:800; margin-top:2px; }
+.card { margin:6px 20px 9px; padding:11px 13px; position:relative; z-index:3; }
+.lr { margin-bottom:11px; }
+.lr:last-child { margin-bottom:0; }
+.lr .t { display:flex; font-size:11px; font-weight:700; margin-bottom:6px; }
+.lr .t span:last-child { margin-right:auto; color:var(--muted); font-weight:600; font-size:10px; }
+.lr .bar { height:7px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden; }
+.lr .bar i { display:block; height:100%; border-radius:4px; background:var(--acc-grad); }
+.up { margin:0 20px 10px; padding:12px 13px; display:flex; gap:11px; align-items:center; position:relative; z-index:3; border-color:rgba(45,212,191,.5); background:var(--acc-soft); }
+.up .tx { flex:1; font-size:11px; font-weight:800; line-height:1.7; }
+.up .tx small { display:block; font-size:9px; color:#c7cde0; font-weight:500; margin-top:2px; }
+.up .b { font-size:10px; font-weight:800; color:var(--acc-ink); background:var(--acc-grad); padding:8px 13px; border-radius:10px; flex-shrink:0; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">حدود المحفظة</span></div>
+<div class="ring-w"><div class="ring"><div class="in"><div class="p">٦٢٪</div><div class="a">من حدك الشهري</div><div class="b">٦٬٢٠٠ من ١٠٬٠٠٠ ج</div></div></div></div>
+<div class="card m-card">
+<div class="lr"><div class="t"><span>تحويلات شهرية</span><span>٤٬١٠٠ من ١٠٬٠٠٠ ج</span></div><div class="bar"><i style="width:41%"></i></div></div>
+<div class="lr"><div class="t"><span>سداد فواتير ومدفوعات</span><span>١٬٦٥٠ من ٥٬٠٠٠ ج</span></div><div class="bar"><i style="width:33%"></i></div></div>
+<div class="lr"><div class="t"><span>الحد اليومي للعمليات</span><span>٤٥٠ من ٣٬٠٠٠ ج</span></div><div class="bar"><i style="width:15%"></i></div></div>
+</div>
+<div class="up m-card"><div class="tx">ارفع حدودك لـ ١٠٠٬٠٠٠ ج شهريًا<small>فعّل حسابك بالكامل — البطاقة والسيلفي — في دقيقتين</small></div><span class="b">فعّل دلوقتي</span></div>
+
+</div>
+</body></html>

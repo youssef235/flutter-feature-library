@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#2dd4bf;--acc-2:#14b8a6;--acc-grad:linear-gradient(135deg,#2dd4bf,#14b8a6);--acc-soft:rgba(45,212,191,.14);--acc-ink:#042f2e;}
+.glow.a{background:#0f766e;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(20,184,166,.35);}
+
+.to { margin:6px 20px 10px; padding:12px; display:flex; gap:11px; align-items:center; position:relative; z-index:3; }
+.to .av { width:44px; height:44px; border-radius:50%; background:var(--acc-grad); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:900; color:var(--acc-ink); flex-shrink:0; }
+.to .tx { flex:1; }
+.to .n { font-size:13px; font-weight:800; }
+.to .d { font-size:9.5px; color:var(--muted); margin-top:3px; }
+.to .ch { font-size:10px; color:var(--acc); font-weight:800; }
+.amt { margin:0 20px 10px; padding:15px; text-align:center; position:relative; z-index:3; }
+.amt .a { font-size:10px; color:var(--muted); }
+.amt .v { font-size:29px; font-weight:900; margin-top:4px; color:var(--acc); }
+.amt .max { display:inline-block; margin-top:7px; font-size:9.5px; color:var(--acc); background:var(--acc-soft); padding:4px 11px; border-radius:8px; font-weight:700; }
+.note { margin:0 20px 10px; padding:11px 13px; position:relative; z-index:3; }
+.note .ph { font-size:11px; color:var(--muted); }
+.fee { margin:0 20px 10px; padding:10px 13px; position:relative; z-index:3; }
+.fr { display:flex; font-size:11px; color:#c7cde0; margin-bottom:5px; }
+.fr:last-child { margin-bottom:0; }
+.fr span:last-child { margin-right:auto; font-weight:700; }
+.fr .ok { color:#4ade80; font-weight:800; }
+.fr.tot { border-top:1px solid var(--line); padding-top:7px; font-size:12.5px; font-weight:800; color:var(--ink); }
+.fr.tot span:last-child { color:var(--acc); }
+.rc { padding:2px 20px 8px; font-size:12.5px; font-weight:800; position:relative; z-index:3; }
+.ppl { display:flex; gap:9px; padding:0 20px 10px; position:relative; z-index:3; }
+.pp { width:60px; text-align:center; flex-shrink:0; }
+.pp .av { width:44px; height:44px; margin:0 auto 5px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:900; color:#fff; }
+.pp span { font-size:8.5px; color:var(--muted); }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">تحويل أموال</span></div>
+<div class="to m-card"><span class="av">م</span><div class="tx"><div class="n">محمد سامي</div><div class="d">٠١٠٦٥٤٣٢١٨٧ — محفظة Payme</div></div><span class="ch">تغيير</span></div>
+<div class="amt m-card"><div class="a">المبلغ</div><div class="v">٥٠٠ ج</div><span class="max">المتاح: ١٢٬٤٥٠ ج</span></div>
+<div class="note m-card"><span class="ph">سبب التحويل (اختياري)...</span></div>
+<div class="fee m-card">
+<div class="fr"><span>المبلغ</span><span>٥٠٠ ج</span></div>
+<div class="fr"><span>رسوم التحويل</span><span class="ok">مجانًا</span></div>
+<div class="fr tot"><span>هيتخصم</span><span>٥٠٠ ج</span></div>
+</div>
+<div class="rc">تحويلات سريعة</div>
+<div class="ppl">
+<div class="pp"><span class="av" style="background:linear-gradient(135deg,#38bdf8,#2563eb)">م</span><span>محمد</span></div>
+<div class="pp"><span class="av" style="background:linear-gradient(135deg,#f0abfc,#c026d3)">س</span><span>سارة</span></div>
+<div class="pp"><span class="av" style="background:linear-gradient(135deg,#86efac,#16a34a)">ع</span><span>عمر</span></div>
+<div class="pp"><span class="av" style="background:linear-gradient(135deg,#fda4af,#e11d48)">ن</span><span>ندى</span></div>
+<div class="pp"><span class="av" style="background:linear-gradient(135deg,#fcd34d,#d97706)">ك</span><span>كريم</span></div>
+</div>
+<div style="position:relative;z-index:3;margin:auto 20px 14px" class="m-btn pri">حوّل ٥٠٠ ج</div>
+
+</div>
+</body></html>
