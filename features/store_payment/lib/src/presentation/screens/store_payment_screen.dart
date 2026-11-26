@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,9 +27,11 @@ String _monthsLabel(int months) => switch (months) {
       _ => '${_digits('$months')} شهر',
     };
 
+const Color _violet = Color(0xFFA78BFA);
+
 /// The s9 payment screen: total header, method radios (saved card, COD,
 /// wallet, تقسيط), installment chips, the ادفع button and the security
-/// line.
+/// line. Pure UI (rule 12).
 class StorePaymentScreen extends StatelessWidget {
   const StorePaymentScreen({super.key, this.installmentsEnabled = true});
 
@@ -37,141 +40,214 @@ class StorePaymentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(centerTitle: true, title: const Text('الدفع')),
-        body: BlocBuilder<StorePaymentCubit, StorePaymentState>(
-          builder: (context, state) {
-            if (state.status == StorePaymentStatus.loading) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (state.status == StorePaymentStatus.failure) {
-              return Center(child: Text(state.errorMessage ?? 'حصل خطأ'));
-            }
-            final cubit = context.read<StorePaymentCubit>();
-            if (state.completed) {
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.check_circle_outline, size: 56),
-                    const SizedBox(height: 12),
-                    const Text('تم الدفع بنجاح',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 6),
-                    Text(state.selectedLabel),
-                    if (state.selectedMonths != null)
-                      Text('تقسيط على ${_monthsLabel(state.selectedMonths!)}'),
-                  ],
-                ),
-              );
-            }
-            return ListView(
-              padding: const EdgeInsets.all(16),
+    return BlocBuilder<StorePaymentCubit, StorePaymentState>(
+      builder: (context, state) {
+        final cubit = context.read<StorePaymentCubit>();
+        if (state.status == StorePaymentStatus.loading ||
+            state.status == StorePaymentStatus.failure ||
+            state.completed) {
+          return MidnightScaffold(
+            tint: MidnightTint.violet,
+            child: Center(
+              child: state.status == StorePaymentStatus.loading
+                  ? const CircularProgressIndicator()
+                  : state.status == StorePaymentStatus.failure
+                      ? Text(state.errorMessage ?? 'حصل خطأ',
+                          style: const TextStyle(color: Midnight.muted))
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.check_circle_outline,
+                                size: 56, color: _violet),
+                            const SizedBox(height: 12),
+                            const Text('تم الدفع بنجاح',
+                                style: TextStyle(
+                                    color: Midnight.ink,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 6),
+                            Text(state.selectedLabel,
+                                style:
+                                    const TextStyle(color: Midnight.label)),
+                            if (state.selectedMonths != null)
+                              Text(
+                                  'تقسيط على ${_monthsLabel(state.selectedMonths!)}',
+                                  style: const TextStyle(
+                                      color: Midnight.label)),
+                          ],
+                        ),
+            ),
+          );
+        }
+        return MidnightScaffold(
+          tint: MidnightTint.violet,
+          bottom: Container(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Card(
-                  child: ListTile(
-                    title: const Text('إجمالي الطلب',
-                        style: TextStyle(fontSize: 10, color: Colors.grey)),
-                    subtitle: Text(_price(state.total),
-                        style: const TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w900)),
-                    trailing: TextButton(
-                      onPressed: () {},
-                      child: const Text('تفاصيل الفاتورة',
-                          style: TextStyle(fontSize: 10)),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                for (final method in state.methods)
-                  _MethodTile(
-                    title: method.title,
-                    subtitle: method.subtitle,
-                    icon: method.kind == StorePaymentKind.card
-                        ? Icons.credit_card
-                        : Icons.account_balance_wallet_outlined,
-                    selected: state.choice == StorePaymentChoice.savedCard &&
-                        method == state.methods.first,
-                    onTap: () =>
-                        cubit.select(StorePaymentChoice.savedCard),
-                  ),
-                _MethodTile(
-                  title: 'الدفع عند الاستلام',
-                  subtitle: 'كاش أو بطاقة للمندوب',
-                  icon: Icons.payments_outlined,
-                  selected:
-                      state.choice == StorePaymentChoice.cashOnDelivery,
-                  onTap: () =>
-                      cubit.select(StorePaymentChoice.cashOnDelivery),
-                ),
-                if (installmentsEnabled) ...[
-                  _MethodTile(
-                    title: 'تقسيط',
-                    subtitle: 'valU / سهولة — بدون مقدم',
-                    icon: Icons.calendar_month_outlined,
-                    selected:
-                        state.choice == StorePaymentChoice.installments,
-                    onTap: () =>
-                        cubit.select(StorePaymentChoice.installments),
-                  ),
-                  if (state.choice == StorePaymentChoice.installments &&
-                      state.plans.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 9),
-                      child: Row(
-                        children: [
-                          for (final plan in state.plans)
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 7),
-                                child: ChoiceChip(
-                                  selected:
-                                      state.selectedMonths == plan.months,
-                                  onSelected: (_) => cubit
-                                      .selectInstallment(plan.months),
-                                  label: Column(
-                                    children: [
-                                      Text(_monthsLabel(plan.months),
-                                          style: const TextStyle(
-                                              fontSize: 9.5)),
-                                      Text(_price(plan.monthlyAmount),
-                                          style: const TextStyle(
-                                              fontSize: 11,
-                                              fontWeight:
-                                                  FontWeight.w800)),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-                const SizedBox(height: 10),
-                FilledButton(
+                GradientButton(
+                  tint: MidnightTint.violet,
+                  label:
+                      state.paying ? 'جارٍ الدفع…' : 'ادفع ${_price(state.total)}',
                   onPressed: state.paying ? null : () => cubit.pay(),
-                  child: Text(
-                      state.paying ? 'جارٍ الدفع…' : 'ادفع ${_price(state.total)}'),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.lock_outline, size: 13, color: Colors.grey),
+                    Icon(Icons.lock_outline, size: 12, color: Midnight.muted),
                     SizedBox(width: 6),
                     Text('الدفع مشفر وآمن بالكامل',
-                        style: TextStyle(fontSize: 9.5, color: Colors.grey)),
+                        style:
+                            TextStyle(fontSize: 9.5, color: Midnight.muted)),
                   ],
                 ),
               ],
-            );
-          },
-        ),
-      ),
+            ),
+          ),
+          child: Column(
+            children: [
+              const MidnightAppBar(title: 'الدفع'),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                  children: [
+                    GlassCard(
+                      radius: 20,
+                      padding: const EdgeInsets.all(18),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('إجمالي الطلب',
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        color: Midnight.muted)),
+                                const SizedBox(height: 8),
+                                Text(_price(state.total),
+                                    style: const TextStyle(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w900,
+                                        color: _violet)),
+                              ],
+                            ),
+                          ),
+                          const Text('تفاصيل الفاتورة',
+                              style: TextStyle(
+                                  fontSize: 10,
+                                  color: Midnight.muted,
+                                  decoration: TextDecoration.underline)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    for (final method in state.methods
+                        .where((m) => m.kind == StorePaymentKind.card))
+                      _MethodTile(
+                        title: _digits(method.title),
+                        subtitle: _digits(method.subtitle),
+                        icon: method.kind == StorePaymentKind.card
+                            ? Icons.credit_card
+                            : Icons.account_balance_wallet_outlined,
+                        selected:
+                            state.choice == StorePaymentChoice.savedCard &&
+                                method == state.methods.first,
+                        onTap: () =>
+                            cubit.select(StorePaymentChoice.savedCard),
+                      ),
+                    _MethodTile(
+                      title: 'الدفع عند الاستلام',
+                      subtitle: 'كاش أو بطاقة للمندوب',
+                      icon: Icons.more_horiz,
+                      selected:
+                          state.choice == StorePaymentChoice.cashOnDelivery,
+                      onTap: () =>
+                          cubit.select(StorePaymentChoice.cashOnDelivery),
+                    ),
+                    for (final method in state.methods
+                        .where((m) => m.kind != StorePaymentKind.card))
+                      _MethodTile(
+                        title: _digits(method.title),
+                        subtitle: _digits(method.subtitle),
+                        icon: method.kind == StorePaymentKind.card
+                            ? Icons.credit_card
+                            : Icons.account_balance_wallet_outlined,
+                        selected:
+                            state.choice == StorePaymentChoice.savedCard &&
+                                method == state.methods.first,
+                        onTap: () =>
+                            cubit.select(StorePaymentChoice.savedCard),
+                      ),
+                    if (installmentsEnabled) ...[
+                      _MethodTile(
+                        title: 'تقسيط',
+                        subtitle: 'valU / سهولة — بدون مقدم',
+                        icon: Icons.schedule,
+                        selected:
+                            state.choice == StorePaymentChoice.installments,
+                        onTap: () =>
+                            cubit.select(StorePaymentChoice.installments),
+                      ),
+                      if (state.choice == StorePaymentChoice.installments &&
+                          state.plans.isNotEmpty)
+                        Row(
+                          children: [
+                            for (final plan in state.plans)
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                      end: 8),
+                                  child: GestureDetector(
+                                    onTap: () => cubit
+                                        .selectInstallment(plan.months),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 14),
+                                      decoration: BoxDecoration(
+                                        color: state.selectedMonths ==
+                                                plan.months
+                                            ? const Color(0x1FA78BFA)
+                                            : Midnight.glass,
+                                        borderRadius:
+                                            BorderRadius.circular(14),
+                                        border: Border.all(
+                                            color: state.selectedMonths ==
+                                                    plan.months
+                                                ? _violet
+                                                : Midnight.line),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Text(_monthsLabel(plan.months),
+                                              style: const TextStyle(
+                                                  fontSize: 9.5,
+                                                  color: Midnight.label)),
+                                          const SizedBox(height: 8),
+                                          Text(_price(plan.monthlyAmount),
+                                              style: const TextStyle(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w900,
+                                                  color: _violet)),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -193,19 +269,63 @@ class _MethodTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: selected
-          ? Theme.of(context).colorScheme.primaryContainer
-          : null,
-      child: ListTile(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassCard(
+        radius: 18,
         onTap: onTap,
-        leading: Icon(icon),
-        title: Text(title,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-        subtitle: Text(subtitle, style: const TextStyle(fontSize: 9.5)),
-        trailing: Icon(selected
-            ? Icons.radio_button_checked
-            : Icons.radio_button_off),
+        color: selected ? const Color(0x1FA78BFA) : null,
+        borderColor: selected ? _violet : null,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                  color: selected
+                      ? const Color(0x2EA78BFA)
+                      : Midnight.glass2,
+                  borderRadius: BorderRadius.circular(13)),
+              child: Icon(icon,
+                  size: 19, color: selected ? _violet : Midnight.label),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: const TextStyle(
+                          color: Midnight.ink,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 6),
+                  Text(subtitle,
+                      style: const TextStyle(
+                          fontSize: 9.5, color: Midnight.muted)),
+                ],
+              ),
+            ),
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                    color: selected ? _violet : Midnight.muted, width: 1.6),
+              ),
+              child: selected
+                  ? Center(
+                      child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(
+                              color: _violet, shape: BoxShape.circle)))
+                  : null,
+            ),
+          ],
+        ),
       ),
     );
   }

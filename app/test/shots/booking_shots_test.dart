@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:app_core/app_core.dart';
 import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
+import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_booking_branches/feature_booking_branches.dart';
 import 'package:feature_booking_chat/feature_booking_chat.dart';
@@ -276,5 +277,16 @@ void main() {
         repository: FakeStoreCartRepository(), eventBus: bus);
     await anyShot(tester, c2, const StoreCheckoutScreen(),
         '/tmp/shots/s7.png', () => c2.loadFor('u1'));
+  });
+
+  testWidgets('s9 payment', (tester) async {
+    final bus = EventBus();
+    final c = StorePaymentCubit(
+        repository: FakeStorePaymentRepository(), eventBus: bus);
+    await anyShot(tester, c, const StorePaymentScreen(), '/tmp/shots/s9.png',
+        () async {
+      await c.loadFor('u1', total: 4292);
+      c.select(StorePaymentChoice.installments);
+    });
   });
 }

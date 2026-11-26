@@ -18,6 +18,9 @@ void main() {
 
   testWidgets('the payment screen renders the design and pays',
       (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1', total: 4292));
     await tester.pumpWidget(MaterialApp(
       home: BlocProvider.value(
