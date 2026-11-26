@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#c084fc;--acc-2:#a855f7;--acc-grad:linear-gradient(135deg,#c084fc,#a855f7);--acc-soft:rgba(192,132,252,.14);--acc-ink:#2e1065;}
+.glow.a{background:#7e22ce;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(168,85,247,.35);}
+
+.greet { padding:8px 20px 3px; position:relative; z-index:3; }
+.greet .h { font-size:18px; font-weight:900; }
+.greet .s { font-size:11px; color:var(--muted); margin-top:3px; }
+.srch { margin:10px 20px 12px; padding:11px 13px; display:flex; gap:9px; align-items:center; position:relative; z-index:3; }
+.srch .ph { font-size:11px; color:var(--muted); }
+.cont { margin:0 20px 12px; padding:13px; position:relative; z-index:3; border-color:rgba(192,132,252,.5); background:linear-gradient(135deg,rgba(192,132,252,.13),var(--glass)); }
+.cont .a { font-size:9px; color:var(--acc); font-weight:800; }
+.cont .t { font-size:13px; font-weight:800; margin-top:5px; }
+.cont .d { font-size:9.5px; color:var(--muted); margin-top:4px; }
+.cont .bar { height:6px; border-radius:4px; background:rgba(255,255,255,.09); margin-top:9px; overflow:hidden; }
+.cont .bar i { display:block; width:64%; height:100%; background:var(--acc-grad); border-radius:4px; }
+.cont .p { font-size:9px; color:var(--muted); margin-top:5px; }
+.sec { display:flex; align-items:baseline; padding:3px 20px 9px; position:relative; z-index:3; }
+.sec .t { font-size:13.5px; font-weight:800; }
+.sec .m { margin-right:auto; font-size:10px; color:var(--acc); font-weight:700; }
+.chips { display:flex; gap:7px; padding:0 20px 11px; overflow:hidden; position:relative; z-index:3; }
+.chips span { padding:8px 13px; border-radius:11px; background:var(--glass-2); border:1px solid var(--line); font-size:10.5px; font-weight:700; color:var(--muted); flex-shrink:0; }
+.chips span.on { background:var(--acc-grad); color:var(--acc-ink); border-color:transparent; }
+.crs { display:flex; gap:10px; padding:0 20px 10px; position:relative; z-index:3; }
+.cr { width:170px; flex-shrink:0; overflow:hidden; }
+.cr .thumb { border-radius:14px 14px 0 0; display:flex; align-items:center; justify-content:center; position:relative; }
+.cr .thumb .time { position:absolute; bottom:7px; left:7px; font-size:8.5px; font-weight:700; background:rgba(0,0,0,.55); padding:3px 8px; border-radius:7px; color:#fff; }
+.cr .tx { padding:9px 11px 11px; }
+.cr .t { font-size:11.5px; font-weight:800; line-height:1.5; }
+.cr .i { font-size:9px; color:var(--muted); margin-top:3px; }
+.cr .row { display:flex; align-items:center; margin-top:6px; }
+.cr .rt { font-size:9.5px; font-weight:800; color:#fbbf24; display:flex; align-items:center; gap:3px; }
+.cr .pr { margin-right:auto; font-size:11px; font-weight:900; color:var(--acc); }
+.nav { position:absolute; bottom:0; right:0; left:0; height:70px; background:rgba(11,16,34,.92); backdrop-filter:blur(18px); border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-around; z-index:5; padding-bottom:12px; }
+.nav .ni { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:8.5px; color:var(--muted); font-weight:700; }
+.nav .ni.on { color:var(--acc); }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="greet"><div class="h">صباح الفل يا يوسف</div><div class="s">كمّل من حيث وقفت</div></div>
+<div class="srch m-card"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#c084fc" stroke-width="1.8"/><path d="M20 20l-3-3" stroke="#c084fc" stroke-width="1.8" stroke-linecap="round"/></svg><span class="ph">دور على كورس أو مهارة...</span></div>
+<div class="cont m-card"><div class="a">بتكمّل دلوقتي</div><div class="t">Flutter من الصفر للاحتراف</div><div class="d">الدرس ١٤: إدارة الحالة بـ Bloc — فاضل ١٢ دقيقة</div><div class="bar"><i></i></div><div class="p">٦٤٪ من الكورس خلص</div></div>
+<div class="sec"><span class="t">التصنيفات</span><span class="m">كل التصنيفات</span></div>
+<div class="chips"><span class="on">برمجة</span><span>تصميم</span><span>تسويق</span><span>لغات</span><span>أعمال</span></div>
+<div class="sec"><span class="t">الأكثر اشتراكًا</span><span class="m">عرض الكل</span></div>
+<div class="crs">
+<div class="cr m-card"><div class="thumb" style="height:95px;background:linear-gradient(135deg,#4c1d95,#7c3aed)"><span class="time">١٢ س ٤٠ د</span></div><div class="tx"><div class="t">Flutter من الصفر للاحتراف</div><div class="i">أ. أحمد الشاذلي</div><div class="row"><span class="rt"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3 6.6 7 .8-5.2 4.8L18.2 21 12 17.4 5.8 21l1.4-6.8L2 9.4l7-.8z"/></svg> ٤.٩</span><span class="pr">٤٥٠ ج</span></div></div></div>
+<div class="cr m-card"><div class="thumb" style="height:95px;background:linear-gradient(135deg,#701a75,#c026d3)"><span class="time">٩ س ١٥ د</span></div><div class="tx"><div class="t">UI/UX للموبايل بالعربي</div><div class="i">أ. منى السيد</div><div class="row"><span class="rt"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3 6.6 7 .8-5.2 4.8L18.2 21 12 17.4 5.8 21l1.4-6.8L2 9.4l7-.8z"/></svg> ٤.٨</span><span class="pr">٣٨٠ ج</span></div></div></div>
+</div>
+<div class="nav"><div class="ni on"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M3 10l9-7 9 7v10a2 2 0 01-2 2h-4v-7h-6v7H5a2 2 0 01-2-2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>الرئيسية</span></div><div class="ni"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 7h7M8 11h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>تعلّمي</span></div><div class="ni"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" stroke="currentColor" stroke-width="1.7"/></svg><span>استكشاف</span></div><div class="ni"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>حسابي</span></div></div>
+
+</div>
+</body></html>

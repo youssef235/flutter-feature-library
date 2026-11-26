@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#c084fc;--acc-2:#a855f7;--acc-grad:linear-gradient(135deg,#c084fc,#a855f7);--acc-soft:rgba(192,132,252,.14);--acc-ink:#2e1065;}
+.glow.a{background:#7e22ce;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(168,85,247,.35);}
+
+.vid { height:220px; margin:0; position:relative; z-index:3; background:linear-gradient(135deg,#1e1b4b,#312e81); display:flex; align-items:center; justify-content:center; }
+.vid .play { width:60px; height:60px; border-radius:50%; background:var(--acc-grad); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(168,85,247,.5); }
+.vid .bar { position:absolute; bottom:0; right:0; left:0; padding:8px 14px 10px; background:linear-gradient(transparent,rgba(0,0,0,.55)); }
+.vid .tr { height:4px; border-radius:3px; background:rgba(255,255,255,.25); overflow:hidden; }
+.vid .tr i { display:block; width:38%; height:100%; background:var(--acc-grad); border-radius:3px; }
+.vid .tm { display:flex; justify-content:space-between; font-size:8.5px; color:#e5e7eb; margin-top:5px; direction:ltr; }
+.lt { padding:11px 20px 3px; position:relative; z-index:3; }
+.lt .t { font-size:14.5px; font-weight:900; }
+.lt .d { font-size:9.5px; color:var(--muted); margin-top:4px; }
+.tools { display:flex; gap:8px; margin:10px 20px 11px; position:relative; z-index:3; }
+.tl { flex:1; text-align:center; padding:10px 4px; font-size:10px; font-weight:700; border-radius:12px; background:var(--glass-2); border:1px solid var(--line); }
+.tl.on { border-color:rgba(192,132,252,.5); background:var(--acc-soft); color:var(--acc); }
+.sec { padding:2px 20px 8px; font-size:13px; font-weight:800; position:relative; z-index:3; }
+.ls { margin:0 20px 8px; padding:11px 12px; display:flex; align-items:center; gap:10px; position:relative; z-index:3; }
+.ls .st2 { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ls.done .st2 { background:rgba(74,222,128,.15); }
+.ls.now { border-color:rgba(192,132,252,.55); background:var(--acc-soft); }
+.ls.now .st2 { background:var(--acc-grad); }
+.ls.lock .st2 { background:var(--glass-2); }
+.ls .tx { flex:1; }
+.ls .t { font-size:11.5px; font-weight:700; }
+.ls .d { font-size:9px; color:var(--muted); margin-top:2px; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar" style="position:absolute;z-index:6"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t"></span></div>
+<div class="vid"><div class="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="#2e1065"><path d="M8 5v14l11-7z"/></svg></div><div class="bar"><div class="tr"><i></i></div><div class="tm"><span>04:32</span><span>12:10</span></div></div></div>
+<div class="lt"><div class="t">١٤ — إدارة الحالة بـ Bloc: المفهوم الأساسي</div><div class="d">القسم الرابع — Flutter من الصفر للاحتراف</div></div>
+<div class="tools"><span class="tl on">ملاحظاتي</span><span class="tl">تحميل للمشاهدة</span><span class="tl">سرعة ١.٠x</span><span class="tl">مشاركة</span></div>
+<div class="sec">دروس القسم الرابع</div>
+<div class="ls done m-card"><span class="st2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M4 12l6 6L20 6" stroke="#4ade80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="tx"><div class="t">١٢ — ليه إدارة الحالة مهمة؟</div><div class="d">٩ دقائق — خلص</div></div></div>
+<div class="ls now m-card"><span class="st2"><svg width="11" height="11" viewBox="0 0 24 24" fill="#2e1065"><path d="M8 5v14l11-7z"/></svg></span><div class="tx"><div class="t">١٤ — Bloc: المفهوم الأساسي</div><div class="d">١٢ دقيقة — بتشغل دلوقتي</div></div></div>
+<div class="ls lock m-card"><span class="st2"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="3" stroke="#8b93ad" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#8b93ad" stroke-width="2"/></svg></span><div class="tx"><div class="t">١٥ — Cubit vs Bloc: امتى تستخدم إيه</div><div class="d">١١ دقيقة</div></div></div>
+<div class="ls lock m-card"><span class="st2"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="3" stroke="#8b93ad" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#8b93ad" stroke-width="2"/></svg></span><div class="tx"><div class="t">١٦ — تطبيق عملي: شاشة تسجيل دخول</div><div class="d">١٨ دقيقة</div></div></div>
+<div style="position:relative;z-index:3;margin:auto 20px 14px" class="m-btn pri">الدرس التالي</div>
+
+</div>
+</body></html>

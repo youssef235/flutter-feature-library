@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#c084fc;--acc-2:#a855f7;--acc-grad:linear-gradient(135deg,#c084fc,#a855f7);--acc-soft:rgba(192,132,252,.14);--acc-ink:#2e1065;}
+.glow.a{background:#7e22ce;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(168,85,247,.35);}
+
+.crs { margin:6px 20px 11px; padding:11px; display:flex; gap:11px; position:relative; z-index:3; }
+.crs .th { width:78px; height:62px; border-radius:11px; flex-shrink:0; background:linear-gradient(135deg,#4c1d95,#7c3aed); }
+.crs .tx { flex:1; }
+.crs .t { font-size:12px; font-weight:800; line-height:1.6; }
+.crs .d { font-size:9px; color:var(--muted); margin-top:4px; }
+.promo { margin:0 20px 10px; padding:11px 13px; display:flex; align-items:center; gap:9px; position:relative; z-index:3; }
+.promo .ph { font-size:11px; color:var(--muted); flex:1; }
+.promo .b { font-size:10px; font-weight:800; color:var(--acc); background:var(--acc-soft); padding:7px 13px; border-radius:9px; }
+.prc { margin:0 20px 10px; padding:11px 13px; position:relative; z-index:3; }
+.pr { display:flex; font-size:11px; color:#c7cde0; margin-bottom:6px; }
+.pr:last-child { margin-bottom:0; }
+.pr span:last-child { margin-right:auto; font-weight:700; }
+.pr .off { color:#4ade80; font-weight:800; }
+.pr.tot { border-top:1px solid var(--line); padding-top:8px; font-size:13px; font-weight:900; color:var(--ink); }
+.pr.tot span:last-child { color:var(--acc); }
+.sec { padding:2px 20px 8px; font-size:12.5px; font-weight:800; position:relative; z-index:3; }
+.pm { display:flex; align-items:center; gap:11px; margin:0 20px 8px; padding:12px; position:relative; z-index:3; }
+.pm .rd { width:19px; height:19px; border-radius:50%; border:1.8px solid rgba(255,255,255,.28); flex-shrink:0; position:relative; }
+.pm.on { border-color:rgba(192,132,252,.55); background:var(--acc-soft); }
+.pm.on .rd { border-color:var(--acc); }
+.pm.on .rd::after { content:""; position:absolute; inset:4px; border-radius:50%; background:var(--acc-grad); }
+.pm .ic { width:36px; height:36px; border-radius:11px; background:var(--glass-2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.pm .tx { flex:1; font-size:12px; font-weight:700; }
+.pm .tx small { display:block; font-size:9px; color:var(--muted); font-weight:500; margin-top:2px; }
+.gu { margin:0 20px 10px; padding:9px 12px; font-size:9.5px; color:#c7cde0; text-align:center; position:relative; z-index:3; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">إتمام الشراء</span></div>
+<div class="crs m-card"><div class="th"></div><div class="tx"><div class="t">Flutter من الصفر للاحتراف</div><div class="d">أ. أحمد الشاذلي — ٨٦ درس — وصول مدى الحياة</div></div></div>
+<div class="promo m-card"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-5 9 5-9 5-9-5zM3 9v6l9 5 9-5V9" stroke="#c084fc" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="ph">عندك كود خصم؟</span><span class="b">تطبيق</span></div>
+<div class="prc m-card">
+<div class="pr"><span>سعر الكورس</span><span>٩٠٠ ج</span></div>
+<div class="pr"><span>خصم الموسم</span><span class="off">-٤٥٠ ج (٥٠٪)</span></div>
+<div class="pr tot"><span>الإجمالي</span><span>٤٥٠ ج</span></div>
+</div>
+<div class="sec">طريقة الدفع</div>
+<div class="pm m-card on"><span class="rd"></span><div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="3" stroke="#c084fc" stroke-width="1.7"/><path d="M3 10h18M16 15h2" stroke="#c084fc" stroke-width="1.7" stroke-linecap="round"/></svg></div><div class="tx">محفظة Payme<small>الرصيد: ١٢٬٤٥٠ ج — الأسرع</small></div></div>
+<div class="pm m-card"><span class="rd"></span><div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="#c084fc" stroke-width="1.7"/><path d="M2 10h20" stroke="#c084fc" stroke-width="1.7"/></svg></div><div class="tx">بطاقة بنكية<small>فيزا / ماستركارد / ميزة</small></div></div>
+<div class="pm m-card"><span class="rd"></span><div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#c084fc" stroke-width="1.7"/><path d="M8 12h8M12 8v8" stroke="#c084fc" stroke-width="1.7" stroke-linecap="round"/></svg></div><div class="tx">فوري / أمان<small>ادفع كاش في أقرب منفذ</small></div></div>
+<div class="gu m-card">ضمان استرداد كامل خلال ١٤ يوم لو الكورس معجبكش</div>
+<div style="position:relative;z-index:3;margin:auto 20px 14px" class="m-btn pri">ادفع ٤٥٠ ج وابدأ التعلم</div>
+
+</div>
+</body></html>

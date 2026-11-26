@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#c084fc;--acc-2:#a855f7;--acc-grad:linear-gradient(135deg,#c084fc,#a855f7);--acc-soft:rgba(192,132,252,.14);--acc-ink:#2e1065;}
+.glow.a{background:#7e22ce;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(168,85,247,.35);}
+
+.hero { height:190px; margin:0 0 12px; position:relative; z-index:3; background:linear-gradient(135deg,#4c1d95,#7c3aed); display:flex; align-items:center; justify-content:center; }
+.hero .play { width:56px; height:56px; border-radius:50%; background:rgba(255,255,255,.16); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.3); }
+.hero .pv { position:absolute; bottom:10px; right:12px; font-size:9px; font-weight:700; background:rgba(0,0,0,.5); padding:4px 10px; border-radius:8px; color:#fff; }
+.ttl { padding:0 20px; position:relative; z-index:3; }
+.ttl .t { font-size:17px; font-weight:900; line-height:1.6; }
+.ttl .i { font-size:10.5px; color:var(--acc); font-weight:700; margin-top:5px; }
+.stats { display:flex; gap:8px; margin:11px 20px 12px; position:relative; z-index:3; }
+.st { flex:1; text-align:center; padding:9px 4px; }
+.st .b { font-size:13px; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; }
+.st .a { font-size:8.5px; color:var(--muted); margin-top:3px; }
+.sec { padding:2px 20px 9px; font-size:13px; font-weight:800; position:relative:3; position:relative; z-index:3; }
+.about { margin:0 20px 12px; padding:11px 13px; font-size:10.5px; color:#c7cde0; line-height:1.9; position:relative; z-index:3; }
+.curr { margin:0 20px 11px; padding:5px 13px; position:relative; z-index:3; }
+.cu { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+.cu:last-child { border-bottom:0; }
+.cu .num { width:26px; height:26px; border-radius:9px; background:var(--acc-soft); color:var(--acc); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.cu .tx { flex:1; }
+.cu .t { font-size:11.5px; font-weight:700; }
+.cu .d { font-size:9px; color:var(--muted); margin-top:2px; }
+.cu .lk { flex-shrink:0; }
+.cu .free { font-size:8.5px; font-weight:800; color:#4ade80; background:rgba(74,222,128,.12); padding:3px 8px; border-radius:7px; flex-shrink:0; }
+.prc { display:flex; align-items:center; gap:11px; margin:0 20px 11px; padding:12px 13px; position:relative; z-index:3; }
+.prc .p { font-size:19px; font-weight:900; color:var(--acc); }
+.prc .o { font-size:11px; color:var(--muted); text-decoration:line-through; }
+.prc .off { font-size:9px; font-weight:800; color:#4ade80; background:rgba(74,222,128,.12); padding:4px 9px; border-radius:8px; }
+.prc .gu { margin-right:auto; font-size:9px; color:var(--muted); }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar" style="position:absolute;z-index:6"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t"></span></div>
+<div class="hero"><div class="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div><span class="pv">شاهد مقدمة مجانية — ٣ دقائق</span></div>
+<div class="ttl"><div class="t">Flutter من الصفر للاحتراف — ابني تطبيقات حقيقية</div><div class="i">أ. أحمد الشاذلي — مهندس تطبيقات سابق بجوجل</div></div>
+<div class="stats"><div class="st m-card"><div class="b"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3 6.6 7 .8-5.2 4.8L18.2 21 12 17.4 5.8 21l1.4-6.8L2 9.4l7-.8z"/></svg> ٤.٩</div><div class="a">٢٬٣٤٠ تقييم</div></div><div class="st m-card"><div class="b">١٢٬٥٠٠</div><div class="a">طالب</div></div><div class="st m-card"><div class="b">١٢ ساعة</div><div class="a">٨٦ درس</div></div></div>
+<div class="sec">هتتعلم إيه؟</div>
+<div class="about m-card">أساسيات Dart وFlutter من الصفر، بناء واجهات احترافية، إدارة الحالة بـ Bloc، ربط API حقيقي، ونشر تطبيقك على المتاجر — بمشروعين كاملين بتنفذهم بنفسك.</div>
+<div class="sec">المنهج — ٨ أقسام</div>
+<div class="curr m-card">
+<div class="cu"><span class="num">١</span><div class="tx"><div class="t">مقدمة وتجهيز بيئة العمل</div><div class="d">٦ دروس — ٤٥ دقيقة</div></div><span class="free">مجاني</span></div>
+<div class="cu"><span class="num">٢</span><div class="tx"><div class="t">أساسيات Dart</div><div class="d">١٢ درس — ساعتان</div></div><svg width="12" height="12" viewBox="0 0 24 24" fill="#c084fc"><path d="M8 5v14l11-7z"/></svg></div>
+<div class="cu"><span class="num">٣</span><div class="tx"><div class="t">بناء الواجهات والويدجتس</div><div class="d">١٤ درس — ساعتان ونصف</div></div><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="3" stroke="#8b93ad" stroke-width="1.7"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#8b93ad" stroke-width="1.7"/></svg></div>
+<div class="cu"><span class="num">٤</span><div class="tx"><div class="t">إدارة الحالة بـ Bloc</div><div class="d">١١ درس — ساعة و٤٠ د</div></div><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="3" stroke="#8b93ad" stroke-width="1.7"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#8b93ad" stroke-width="1.7"/></svg></div>
+<div class="cu"><span class="num">٥</span><div class="tx"><div class="t">مشروع: تطبيق متجر كامل</div><div class="d">١٨ درس — ٣ ساعات</div></div><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="3" stroke="#8b93ad" stroke-width="1.7"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#8b93ad" stroke-width="1.7"/></svg></div>
+</div>
+<div class="prc m-card"><span class="p">٤٥٠ ج</span><span class="o">٩٠٠ ج</span><span class="off">خصم ٥٠٪</span><span class="gu">ضمان استرداد ١٤ يوم</span></div>
+<div style="position:relative;z-index:3;margin:auto 20px 14px" class="m-btn pri">اشترك في الكورس — ٤٥٠ ج</div>
+
+</div>
+</body></html>

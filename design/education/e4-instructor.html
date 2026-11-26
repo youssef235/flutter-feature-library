@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#c084fc;--acc-2:#a855f7;--acc-grad:linear-gradient(135deg,#c084fc,#a855f7);--acc-soft:rgba(192,132,252,.14);--acc-ink:#2e1065;}
+.glow.a{background:#7e22ce;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(168,85,247,.35);}
+
+.prof { text-align:center; padding:10px 20px 13px; position:relative; z-index:3; }
+.prof .av { width:84px; height:84px; margin:0 auto 10px; border-radius:50%; background:var(--acc-grad); display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:900; color:var(--acc-ink); border:3px solid rgba(192,132,252,.35); }
+.prof .n { font-size:17px; font-weight:900; }
+.prof .t { font-size:10.5px; color:var(--muted); margin-top:4px; }
+.prof .flw { display:inline-block; margin-top:10px; font-size:11px; font-weight:800; color:var(--acc-ink); background:var(--acc-grad); padding:8px 20px; border-radius:11px; }
+.stats { display:flex; gap:8px; margin:0 20px 12px; position:relative; z-index:3; }
+.st { flex:1; text-align:center; padding:10px 4px; }
+.st .b { font-size:14px; font-weight:900; }
+.st .a { font-size:8.5px; color:var(--muted); margin-top:3px; }
+.sec { padding:2px 20px 9px; font-size:13px; font-weight:800; position:relative; z-index:3; }
+.bio { margin:0 20px 12px; padding:11px 13px; font-size:10.5px; color:#c7cde0; line-height:1.9; position:relative; z-index:3; }
+.cr { margin:0 20px 9px; padding:11px; display:flex; gap:11px; position:relative; z-index:3; }
+.cr .th { width:78px; height:58px; border-radius:11px; flex-shrink:0; }
+.cr .tx { flex:1; }
+.cr .t { font-size:11.5px; font-weight:800; line-height:1.5; }
+.cr .row { display:flex; align-items:center; margin-top:6px; }
+.cr .rt { font-size:9.5px; font-weight:800; color:#fbbf24; display:flex; gap:3px; align-items:center; }
+.cr .pr { margin-right:auto; font-size:11px; font-weight:900; color:var(--acc); }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">المدرّس</span></div>
+<div class="prof"><div class="av">أ</div><div class="n">أحمد الشاذلي</div><div class="t">مهندس تطبيقات موبايل — ١٠ سنين خبرة — سابق بجوجل</div><span class="flw">متابعة</span></div>
+<div class="stats"><div class="st m-card"><div class="b">٤٥٬٢٠٠</div><div class="a">طالب</div></div><div class="st m-card"><div class="b">٦</div><div class="a">كورسات</div></div><div class="st m-card"><div class="b">٤.٩</div><div class="a">متوسط التقييم</div></div></div>
+<div class="sec">نبذة</div>
+<div class="bio m-card">مهندس برمجيات متخصص في تطبيقات الموبايل من ٢٠١٤. اشتغل على تطبيقات بملايين المستخدمين في جوجل وشركات ناشئة، وبيدرّس Flutter بالعربي بأسلوب عملي: كل مفهوم بيتطبق على مشروع حقيقي.</div>
+<div class="sec">كورساته</div>
+<div class="cr m-card"><div class="th" style="background:linear-gradient(135deg,#4c1d95,#7c3aed)"></div><div class="tx"><div class="t">Flutter من الصفر للاحتراف</div><div class="row"><span class="rt"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3 6.6 7 .8-5.2 4.8L18.2 21 12 17.4 5.8 21l1.4-6.8L2 9.4l7-.8z"/></svg> ٤.٩ (٢٬٣٤٠)</span><span class="pr">٤٥٠ ج</span></div></div></div>
+<div class="cr m-card"><div class="th" style="background:linear-gradient(135deg,#155e75,#0891b2)"></div><div class="tx"><div class="t">Dart المتقدم — Clean Architecture</div><div class="row"><span class="rt"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3 6.6 7 .8-5.2 4.8L18.2 21 12 17.4 5.8 21l1.4-6.8L2 9.4l7-.8z"/></svg> ٤.٨ (٩٨٠)</span><span class="pr">٣٢٠ ج</span></div></div></div>
+<div class="cr m-card"><div class="th" style="background:linear-gradient(135deg,#7c2d12,#ea580c)"></div><div class="tx"><div class="t">النشر على المتاجر خطوة بخطوة</div><div class="row"><span class="rt"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3 6.6 7 .8-5.2 4.8L18.2 21 12 17.4 5.8 21l1.4-6.8L2 9.4l7-.8z"/></svg> ٤.٧ (٦٤٠)</span><span class="pr">١٨٠ ج</span></div></div></div>
+
+</div>
+</body></html>
