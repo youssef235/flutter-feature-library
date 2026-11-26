@@ -9,6 +9,9 @@ void main() {
   group('DishDetailScreen', () {
     testWidgets('customization updates the live total and adds to cart',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final eventBus = EventBus();
       final cubit = CatalogCubit(
           repository: const FakeCatalogRepository(), eventBus: eventBus);
@@ -28,7 +31,7 @@ void main() {
       expect(find.text('تفاصيل الطبق'), findsOneWidget);
       expect(find.text('إجباري'), findsOneWidget);
       expect(find.text('اختياري'), findsOneWidget);
-      expect(find.text('إضافة للسلة — 85 ج'), findsOneWidget);
+      expect(find.text('إضافة للسلة — ٨٥ ج'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('catalog.size.size-l')));
       await tester.pump();
@@ -37,7 +40,7 @@ void main() {
       await tester.tap(find.byKey(const Key('catalog.quantity.plus')));
       await tester.pump();
 
-      expect(find.text('إضافة للسلة — 256 ج'), findsOneWidget);
+      expect(find.text('إضافة للسلة — ٢٥٦ ج'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('catalog.addToCart')));
       await tester.pump();

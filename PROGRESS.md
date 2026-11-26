@@ -781,3 +781,4 @@ branding, product quality bar, new screens designed by us).
 - store_orders s11 orders, s12 tracking rebuilt on violet Midnight; new StoreOrderConfirmedScreen (s10, host-wired). Pending: s8, s13, so1-so3.
 - store_catalog s13 reviews, store_favorites so1, store_coupons so2 (+headline field), store_support so3 rebuilt on violet Midnight. Known: backend newest-review order is id-desc (sr-3 first) vs design order.
 - addresses: s8 (violet, عناوين الشحن) and ro1 (amber) via tint/title params; store polish complete.
+- restaurant catalog r2 menu + r3 dish on amber Midnight (menu has optional cartBar/onSearch host hooks). Pending restaurant: r1 home, r4 search, r7 map, r8 payment (no feature code yet), cart r5, checkout r6, confirm r9, tracking r10, detail r11, orders r12, rating r13, favorites r14, ro2-ro4.

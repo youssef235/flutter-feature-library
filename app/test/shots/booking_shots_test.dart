@@ -6,6 +6,7 @@ import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:feature_store_favorites/feature_store_favorites.dart';
 import 'package:feature_store_coupons/feature_store_coupons.dart';
 import 'package:feature_store_support/feature_store_support.dart';
+import 'package:feature_catalog/feature_catalog.dart' as rc;
 import 'package:feature_addresses/feature_addresses.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
@@ -389,5 +390,38 @@ void main() {
       });
     });
   }
+
+  testWidgets('r2 menu', (tester) async {
+    final bus = EventBus();
+    final c = rc.CatalogCubit(
+        repository: const rc.FakeCatalogRepository(), eventBus: bus);
+    await anyShot(
+        tester,
+        c,
+        rc.MenuScreen(
+            onItemTap: (_) {},
+            onSearch: () {},
+            cartBar: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+                child: GradientButton(
+                    label: 'عرض السلة — ٣ أصناف (٢٤٥ ج)', onPressed: () {}))),
+        '/tmp/shots/r2.png',
+        () => c.load(rc.FakeCatalogRepository.demoRestaurantId));
+  });
+
+  testWidgets('r3 dish', (tester) async {
+    final bus = EventBus();
+    final c = rc.CatalogCubit(
+        repository: const rc.FakeCatalogRepository(), eventBus: bus);
+    await anyShot(tester, c, rc.DishDetailScreen(onAdded: () {}),
+        '/tmp/shots/r3.png', () async {
+      await c.load(rc.FakeCatalogRepository.demoRestaurantId);
+      c.openItem('item-classic-burger');
+      c.selectSize('size-m');
+      c.toggleExtra('extra-cheese');
+      c.toggleExtra('extra-bacon');
+      c.setQuantity(2);
+    });
+  });
 }
 void _noop() {}

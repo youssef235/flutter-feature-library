@@ -1,9 +1,11 @@
+import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/menu.dart';
+import 'catalog_format.dart';
 
-/// One dish row in the menu list (design r2): name, optional badge,
-/// description, price. Pure UI (rule 12).
+/// One dish row in the menu list (design r2): glyph tile, name, optional
+/// badge, description, price and the + button. Pure UI (rule 12).
 class MenuItemCard extends StatelessWidget {
   const MenuItemCard({super.key, required this.item, required this.onTap});
 
@@ -12,34 +14,76 @@ class MenuItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: InkWell(
+    final tint = MidnightTint.amber;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+      child: GlassCard(
         key: Key('catalog.item.${item.id}'),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        radius: 18,
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DishGlyph(categoryId: item.categoryId, size: 62),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: Text(item.name, style: theme.textTheme.titleMedium)),
-                  if (item.badge != null)
-                    Text(item.badge!, style: theme.textTheme.labelSmall),
+                  Row(children: [
+                    Flexible(
+                      child: Text(item.name,
+                          style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: Midnight.ink)),
+                    ),
+                    if (item.badge != null) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0x26FBBF24),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(item.badge!,
+                            style: TextStyle(
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w800,
+                                color: tint.acc)),
+                      ),
+                    ],
+                  ]),
+                  const SizedBox(height: 4),
+                  Text(item.description,
+                      style: const TextStyle(
+                          fontSize: 10, height: 1.5, color: Midnight.muted),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        gradient: tint.gradient,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Icon(Icons.add, size: 17, color: tint.ink),
+                    ),
+                    const Spacer(),
+                    Text(catalogPrice(item.price),
+                        style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w900,
+                            color: tint.acc)),
+                  ]),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(item.description,
-                  style: theme.textTheme.bodySmall,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 8),
-              Text('${item.price.toStringAsFixed(0)} ج',
-                  style: theme.textTheme.titleSmall),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

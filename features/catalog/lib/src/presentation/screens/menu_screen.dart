@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../catalog_config.dart';
 import '../cubit/catalog_cubit.dart';
@@ -16,6 +17,8 @@ class MenuScreen extends StatelessWidget {
     super.key,
     this.config = const CatalogConfig(),
     required this.onItemTap,
+    this.onSearch,
+    this.cartBar,
   });
 
   final CatalogConfig config;
@@ -24,60 +27,86 @@ class MenuScreen extends StatelessWidget {
   /// already open when this fires.
   final ValueChanged<String> onItemTap;
 
+  /// Host hook for the search button (shown only when provided).
+  final VoidCallback? onSearch;
+
+  /// Pinned cart summary bar ("عرض السلة — ٣ أصناف"), built by the host
+  /// from the cart feature's events (features never import each other,
+  /// rule 11).
+  final Widget? cartBar;
+
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: BlocSelector<CatalogCubit, CatalogState, String>(
-            selector: (state) => state.menu?.restaurant.name ?? '',
-            builder: (context, name) => Text(name),
-          ),
-          centerTitle: true,
-        ),
-        body: SafeArea(
-          child: BlocBuilder<CatalogCubit, CatalogState>(
-            builder: (context, state) {
-              return switch (state.status) {
-                CatalogStatus.initial ||
-                CatalogStatus.loading =>
-                  const Center(child: CircularProgressIndicator()),
-                CatalogStatus.failure => Center(
-                    child: Text(state.errorMessage ?? 'حصلت مشكلة')),
-                CatalogStatus.ready => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      RestaurantHeader(
-                          restaurant: state.menu!.restaurant,
-                          showRating: config.showRatings),
-                      CategoryTabs(
-                        categories: state.menu!.categories,
-                        selectedId: state.selectedCategoryId,
-                        onSelected: (id) =>
-                            context.read<CatalogCubit>().selectCategory(id),
-                      ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: ListView(
-                          children: [
-                            for (final item in state.visibleItems)
-                              MenuItemCard(
-                                item: item,
-                                onTap: () {
-                                  context.read<CatalogCubit>().openItem(item.id);
-                                  onItemTap(item.id);
-                                },
-                              ),
-                          ],
+    return MidnightScaffold(
+      tint: MidnightTint.amber,
+      bottom: cartBar,
+      child: BlocBuilder<CatalogCubit, CatalogState>(
+        builder: (context, state) {
+          final name = state.menu?.restaurant.name ?? '';
+          return Column(
+            children: [
+              MidnightAppBar(
+                title: name,
+                trailing: onSearch == null
+                    ? null
+                    : GestureDetector(
+                        onTap: onSearch,
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                              color: Midnight.glass2,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Midnight.line)),
+                          child: const Icon(Icons.search,
+                              size: 18, color: Midnight.ink),
                         ),
                       ),
-                    ],
-                  ),
-              };
-            },
-          ),
-        ),
+              ),
+              Expanded(
+                child: switch (state.status) {
+                  CatalogStatus.initial ||
+                  CatalogStatus.loading =>
+                    const Center(child: CircularProgressIndicator()),
+                  CatalogStatus.failure => Center(
+                      child: Text(state.errorMessage ?? 'حصلت مشكلة',
+                          style: const TextStyle(color: Midnight.muted))),
+                  CatalogStatus.ready => Column(
+                      children: [
+                        RestaurantHeader(
+                            restaurant: state.menu!.restaurant,
+                            showRating: config.showRatings),
+                        CategoryTabs(
+                          categories: state.menu!.categories,
+                          selectedId: state.selectedCategoryId,
+                          onSelected: (id) =>
+                              context.read<CatalogCubit>().selectCategory(id),
+                        ),
+                        const SizedBox(height: 8),
+                        Expanded(
+                          child: ListView(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            children: [
+                              for (final item in state.visibleItems)
+                                MenuItemCard(
+                                  item: item,
+                                  onTap: () {
+                                    context
+                                        .read<CatalogCubit>()
+                                        .openItem(item.id);
+                                    onItemTap(item.id);
+                                  },
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                },
+              ),
+            ],
+          );
+        },
       ),
     );
   }
