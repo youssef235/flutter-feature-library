@@ -16,6 +16,7 @@ import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter/widgets.dart';
@@ -50,6 +51,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: ProfileFeature.new,
     manifestPath: '../features/profile/module.yaml',
     packageRoot: '../features/profile',
+  ),
+  MountedFeature(
+    create: NotificationsFeature.new,
+    manifestPath: '../features/notifications/module.yaml',
+    packageRoot: '../features/notifications',
   ),
   MountedFeature(
     create: SettingsFeature.new,

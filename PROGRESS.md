@@ -253,3 +253,16 @@ Third feature module, config-real from day one:
 - Tests: 85 green across core/auth/profile/settings/app (settings 18: config parsing, per-user persistence, cubit event emission, config-shaped screen tests). Analyzer clean everywhere.
 
 Backend half (Spring Boot settings module) is next, per rule 11.
+
+## 2026-11-26 08:10 - Batch 4 Flutter side: feature_notifications
+
+Fourth feature module, design-grounded (shared-core/core-7):
+
+- `features/notifications/` full data/domain/presentation: `AppNotification`, `NotificationsRepository` contract (fetch + markAllRead), `AppNotificationDto` (camelCase + `{"notifications": [...]}` envelope), `FakeNotificationsRepository` (seeded Arabic demo inbox with today/yesterday buckets, read state persisted, zero-latency short-circuit), `SpringBootNotificationsRepository` (`GET /api/v1/notifications/{userId}`, `POST .../read-all`).
+- `NotificationConfig` real from day one: `grouping: by_day|flat`, `mark_all_button: enabled|disabled`, `fromMap` parsing + rejection.
+- Arabic RTL inbox per the design: اليوم/أمس/day sections, unread dots, relative times (قبل ٥ د / قبل ٣ س / أمس), "قراءة الكل" only when unread exists and the config enables it, empty state.
+- Emits `UnreadNotificationsChanged(count)` for host badges; host calls `loadFor(userId)` on sign-in (settings pattern). The cubit owns the current user id - no ids through the UI layer.
+- Registered in the composition harness + mounted in the demo app.
+- Tests: 106 green across core/auth/profile/settings/notifications/app (notifications 21: config, DTO round-trip + malformed rejection, fake persistence, cubit events, config-shaped screen tests, display-helper units). Analyzer clean everywhere.
+
+Backend half (Spring Boot notifications module) is next, per rule 11.

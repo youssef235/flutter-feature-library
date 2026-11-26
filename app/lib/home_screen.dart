@@ -17,6 +17,7 @@ class HomeScreen extends StatelessWidget {
     'auth': 'الحسابات وتسجيل الدخول',
     'profile': 'الملف الشخصي',
     'settings': 'الإعدادات',
+    'notifications': 'الإشعارات',
   };
 
   @override

@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,6 +38,7 @@ Future<void> main() async {
     )..init(context),
     ProfileFeature()..init(context),
     SettingsFeature()..init(context),
+    NotificationsFeature()..init(context),
   ];
 
   runApp(DemoApp(eventBus: eventBus, features: features));
@@ -79,6 +81,9 @@ class _DemoAppState extends State<DemoApp> {
   SettingsFeature? get _settingsFeature =>
       widget.features.whereType<SettingsFeature>().firstOrNull;
 
+  NotificationsFeature? get _notificationsFeature =>
+      widget.features.whereType<NotificationsFeature>().firstOrNull;
+
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
 
@@ -96,6 +101,7 @@ class _DemoAppState extends State<DemoApp> {
         displayName: event.session.displayName,
       ));
       _settingsFeature?.loadFor(event.session.userId);
+      _notificationsFeature?.loadFor(event.session.userId);
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil('/home', (_) => false);
     });

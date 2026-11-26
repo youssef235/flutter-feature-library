@@ -36,6 +36,8 @@ dependencies:
     path: ../features/auth
   feature_profile:
     path: ../features/profile
+  feature_notifications:
+    path: ../features/notifications
   feature_settings:
     path: ../features/settings
   material_ui: ^1.1.0
