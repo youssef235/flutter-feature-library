@@ -223,3 +223,11 @@ dashboard). Recorded as SCREEN_MAP.md: 20 platform screens (14 launch + 6
 future), 21-26 screens per generated-app template across the 5 templates,
 and 15 admin dashboard screens - 151 logical screens total, built once as
 composable modules and themed per template.
+
+## 2026-11-26 07:00 - Backend contract alignment (camelCase) + profile backend live in app-builder-backend
+
+- `UserProfileDto` wire keys switched from snake_case to camelCase (`displayName`, `avatarUrl`) to match the platform convention set by `AuthSessionDto`. All future DTOs on both sides are camelCase.
+- Spring Boot profile module landed in app-builder-backend (`d3f0850`): `GET/PUT /api/v1/profiles/{id}`, seed-from-identity via auth's `UserRepository.findById`, 404/400 `{"message"}` errors, 24 backend tests green including MockMvc contract tests that mirror the Flutter DTO shape.
+- feature_profile is now the first module complete under rule 11: Flutter feature + Spring Boot module, both tested against the same contract.
+
+Known debt (both repos): JWTs are issued at login but not verified per-request yet; security filter is the next hardening task.

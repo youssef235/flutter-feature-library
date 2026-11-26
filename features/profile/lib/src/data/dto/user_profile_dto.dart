@@ -3,6 +3,12 @@ import '../../domain/entities/user_profile.dart';
 /// Wire shape of a profile as the Spring Boot API exchanges it
 /// (GET/PUT `/api/v1/profiles/{id}`). Isolated from the domain entity so
 /// backend renames never leak past the data layer (standing rule 3).
+///
+/// Follows the platform's camelCase wire convention (see AuthSessionDto):
+/// ```json
+/// {"id": "u-1", "displayName": "A", "email": "a@b.c",
+///  "phone": "01...", "bio": "...", "avatarUrl": "https://..."}
+/// ```
 final class UserProfileDto {
   const UserProfileDto({
     required this.id,
@@ -23,20 +29,20 @@ final class UserProfileDto {
   factory UserProfileDto.fromJson(Map<String, dynamic> json) =>
       UserProfileDto(
         id: json['id'] as String,
-        displayName: json['display_name'] as String,
+        displayName: json['displayName'] as String,
         email: json['email'] as String,
         phone: json['phone'] as String?,
         bio: json['bio'] as String?,
-        avatarUrl: json['avatar_url'] as String?,
+        avatarUrl: json['avatarUrl'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
         'id': id,
-        'display_name': displayName,
+        'displayName': displayName,
         'email': email,
         if (phone != null) 'phone': phone,
         if (bio != null) 'bio': bio,
-        if (avatarUrl != null) 'avatar_url': avatarUrl,
+        if (avatarUrl != null) 'avatarUrl': avatarUrl,
       };
 
   UserProfile toEntity() => UserProfile(
