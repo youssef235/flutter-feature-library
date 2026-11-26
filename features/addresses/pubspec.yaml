@@ -1,0 +1,23 @@
+name: feature_addresses
+description: Saved addresses feature module - list, add, edit, delete and default address (design restaurant/ro1), composable into any host app.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  app_core:
+    path: ../../core
+  material_ui: ^1.1.0
+  flutter_bloc: ^9.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  http: ^1.2.0
+  flutter_lints: ^5.0.0
+
+flutter: null

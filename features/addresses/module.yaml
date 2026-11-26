@@ -1,0 +1,46 @@
+# Module manifest - the machine-readable contract the platform's
+# composition engine resolves builds from. Spec lives in the repo README
+# ("Module manifest" section).
+module:
+  id: addresses
+  name: Addresses
+  version: 0.1.0
+  category: template
+
+  # Packages this module builds on. app_core is "core".
+  dependencies:
+    - core
+
+  # Features this module is proven to compose with.
+  compatible_with:
+    - auth
+    - profile
+    - settings
+    - notifications
+    - catalog
+    - cart
+    - orders
+    - favorites
+    - rating
+
+  # Features this module must never be mounted with.
+  conflicts: []
+
+  # Capabilities other modules may rely on via their own `requires`.
+  provides:
+    - saved_addresses
+
+  # Capabilities another module must supply.
+  requires: []
+
+  # Paths the composition engine copies/mounts.
+  files:
+    - lib/
+
+  # Declared configuration contract (standing rule 9): typed options
+  # passed at mount time, never by editing code. Implemented by
+  # AddressesConfig from day one.
+  configuration:
+    max_addresses:
+      options: ['5', '10', unlimited]
+      default: unlimited

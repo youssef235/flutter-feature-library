@@ -44,6 +44,8 @@ dependencies:
     path: ../features/favorites
   feature_rating:
     path: ../features/rating
+  feature_addresses:
+    path: ../features/addresses
   feature_catalog:
     path: ../features/catalog
   feature_notifications:

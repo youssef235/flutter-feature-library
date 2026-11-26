@@ -362,3 +362,38 @@ Backend counterpart in app-builder-backend (same batch): `ratings` module, JWT +
 - Free-tier reality stands: the backend sleeps after ~15 min idle and a
   browser visit wakes it in ~60-90s. Always-On is $12/mo on SnapDeploy;
   ClawCloud Run remains the alternative if its DNS recovers.
+
+## 2026-11-26 13:10 - Batch 12: addresses feature (design ro1)
+
+Eleventh feature module, first of the restaurant optional set (SCREEN_MAP
+اختيارية): العناوين المحفوظة.
+
+- `features/addresses` (Clean Architecture, rule 1): domain `SavedAddress`
+  entity + `AddressesRepository` contract + `AddressesException`; data
+  `AddressDto` (camelCase, server owns id/isDefault),
+  `FakeAddressesRepository` (mirrors the server default rules),
+  `SpringBootAddressesRepository` (ApiClient, `/api/v1/addresses/{userId}`);
+  presentation `AddressesCubit` (loadFor / add / edit / remove /
+  makeDefault, configured cap check with an Arabic message) + ro1 screen:
+  RTL cards with label, الافتراضي badge, تعديل/حذف with confirm dialog,
+  "+ إضافة عنوان جديد" with a validated label+details dialog.
+- Rule 9 from day one: `AddressesConfig` (`max_addresses`: 5 / 10 /
+  unlimited, default unlimited) + module.yaml `configuration` block;
+  `provides: saved_addresses`, compatible_with all ten shipped features.
+- Composition (rule 11): the feature imports no other feature;
+  `DefaultAddressChanged` on the bus carries default switches for a future
+  checkout wiring (also emitted for the first-address auto-default and the
+  delete-promotion).
+- Host wiring: app/pubspec dep, instantiation next to the other features,
+  `loadFor` on `UserSignedIn`, composition test (add → default → bus event)
+  + automatic module.yaml conformance coverage.
+
+Tests: 236 total Flutter tests green (16 feature: config parsing, dto,
+cubit default rules incl. cap and delete-promotion, four widget flows;
++1 harness composition test). `flutter analyze` clean on feature + app.
+Backend: 111 tests green (see app-builder-backend PROGRESS).
+
+Self-review notes: cap check happens before submit so a full list never
+calls the server; delete-promotion event only fires when the deleted card
+was the default; the spring repo maps 404 to Arabic not_found; the dialog
+save stays disabled until both fields are non-blank.

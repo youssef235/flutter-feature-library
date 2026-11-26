@@ -21,6 +21,7 @@ import 'package:feature_favorites/feature_favorites.dart';
 import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_orders/feature_orders.dart';
+import 'package:feature_addresses/feature_addresses.dart';
 import 'package:feature_rating/feature_rating.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
@@ -81,6 +82,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: RatingFeature.new,
     manifestPath: '../features/rating/module.yaml',
     packageRoot: '../features/rating',
+  ),
+  MountedFeature(
+    create: AddressesFeature.new,
+    manifestPath: '../features/addresses/module.yaml',
+    packageRoot: '../features/addresses',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -317,6 +323,27 @@ void main() {
       await rating.cubit.submit();
 
       await rated;
+    });
+
+    test('addresses composes: the first address becomes default and '
+        'DefaultAddressChanged reaches the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final context = _freshContext(eventBus);
+      final addresses = AddressesFeature()..init(context);
+
+      addresses.loadFor('u1');
+
+      final changed = expectLater(
+        eventBus.on<DefaultAddressChanged>(),
+        emits(isA<DefaultAddressChanged>()),
+      );
+
+      await addresses.cubit.add('المنزل', '١٢ شارع التحرير');
+
+      expect(addresses.cubit.state.addresses, hasLength(1));
+      expect(addresses.cubit.state.defaultAddress?.label, 'المنزل');
+      await changed;
     });
   });
 
