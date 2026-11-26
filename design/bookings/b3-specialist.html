@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#38bdf8;--acc-2:#0ea5e9;--acc-grad:linear-gradient(135deg,#38bdf8,#0ea5e9);--acc-soft:rgba(56,189,248,.14);--acc-ink:#082f49;}
+.glow.a{background:#075985;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(14,165,233,.35);}
+
+.pf { text-align:center; padding:16px 20px 6px; position:relative; z-index:3; }
+.pf .av { width:78px; height:78px; margin:0 auto 10px; border-radius:50%; background:var(--acc-grad); display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:900; color:var(--acc-ink); box-shadow:0 0 34px rgba(14,165,233,.4); }
+.pf h1 { font-size:17px; font-weight:900; }
+.pf .r { font-size:10.5px; color:var(--acc); font-weight:700; margin-top:4px; }
+.stats { display:flex; margin:12px 20px 11px; padding:11px 6px; position:relative; z-index:3; }
+.st { flex:1; text-align:center; }
+.st .n { font-size:14px; font-weight:900; }
+.st .l { font-size:8.5px; color:var(--muted); margin-top:3px; }
+.st + .st { border-right:1px solid var(--line); }
+.sec-t { display:flex; align-items:center; padding:2px 20px 8px; position:relative; z-index:3; }
+.sec-t .t { font-size:13px; font-weight:800; }
+.sec-t .m { margin-right:auto; font-size:10px; color:var(--acc); font-weight:700; }
+.svcs { padding:0 20px 10px; position:relative; z-index:3; }
+.sv { display:flex; align-items:center; gap:10px; padding:9px 11px; margin-bottom:7px; border-radius:13px; background:var(--glass); border:1px solid var(--line); }
+.sv .tx { flex:1; font-size:11.5px; font-weight:700; }
+.sv .tx .s { display:block; font-size:9px; color:var(--muted); font-weight:500; margin-top:2px; }
+.sv .p { font-size:11.5px; font-weight:800; color:var(--acc); }
+.rv { margin:0 20px 8px; padding:10px 12px; position:relative; z-index:3; }
+.rv .hd { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
+.rv .av2 { width:26px; height:26px; border-radius:50%; background:var(--acc-grad); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:900; color:var(--acc-ink); }
+.rv .nm { flex:1; font-size:11px; font-weight:800; }
+.rv .st2 { color:#fbbf24; font-size:9.5px; }
+.rv p { font-size:10.5px; color:#c7cde0; line-height:1.8; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">ملف الأخصائي</span></div>
+<div class="pf"><span class="av">أ</span><h1>أ. كريم عادل</h1><div class="r">حلاقة رجالي — صالون إليجانس</div></div>
+<div class="stats m-card"><div class="st"><div class="n">٤٫٩</div><div class="l">التقييم</div></div><div class="st"><div class="n">٨ سنين</div><div class="l">خبرة</div></div><div class="st"><div class="n">٢٫٤K</div><div class="l">حجز</div></div><div class="st"><div class="n">٩٨٪</div><div class="l">التزام</div></div></div>
+<div class="sec-t"><span class="t">خدماته</span></div>
+<div class="svcs">
+<div class="sv"><div class="tx">حلاقة + ذقن<span class="s">٤٥ دقيقة</span></div><span class="p">١٢٠ ج</span></div>
+<div class="sv"><div class="tx">الباقة الكاملة<span class="s">٧٥ دقيقة</span></div><span class="p">٢٠٠ ج</span></div>
+</div>
+<div class="sec-t"><span class="t">آخر التقييمات</span><span class="m">الكل (٣٢٠)</span></div>
+<div class="rv m-card"><div class="hd"><span class="av2">م</span><span class="nm">محمد هشام</span><span class="st2">★★★★★</span></div><p>أحسن حلاق في المنطقة، بينضف مكينته قدامك وبياخد وقته معاك. بقالي سنة بحجز معاه.</p></div>
+<div class="rv m-card"><div class="hd"><span class="av2" style="background:linear-gradient(135deg,#86efac,#16a34a)">ط</span><span class="nm">طارق فؤاد</span><span class="st2">★★★★★</span></div><p>دقته في المواعيد ممتازة، والقصة طلعت زي ما اتفقنا بالظبط.</p></div>
+<div style="position:relative;z-index:3;margin:auto 20px 14px" class="m-btn pri">احجز مع كريم</div>
+
+</div>
+</body></html>

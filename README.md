@@ -73,6 +73,13 @@ has zero prior context.
     edits must touch ONLY the app's design layer without touching any other
     layer. A widget found holding logic is refactored in the next batch
     (rule 7).
+13. **Architecture and code cleanliness are a hard bar, frontend and backend
+    (Youssef, 26 Nov 2026).** Same weight as composition testing. Clean
+    layering, clear naming, strict separation of concerns, no shortcuts
+    taken for speed. If a shortcut is the price of shipping, do not ship:
+    slow down and write it clean (rule 5 applies). Code that an external
+    senior reviewer would flag for architecture or cleanliness does not
+    merge; it gets rewritten in the same batch.
 
 ## Screen map
 

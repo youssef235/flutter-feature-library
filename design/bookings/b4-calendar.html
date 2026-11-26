@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#38bdf8;--acc-2:#0ea5e9;--acc-grad:linear-gradient(135deg,#38bdf8,#0ea5e9);--acc-soft:rgba(56,189,248,.14);--acc-ink:#082f49;}
+.glow.a{background:#075985;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(14,165,233,.35);}
+
+.cal { margin:6px 20px 10px; padding:13px 13px 9px; position:relative; z-index:3; }
+.cal .hd { display:flex; align-items:center; margin-bottom:11px; }
+.cal .hd .t { font-size:13.5px; font-weight:900; }
+.cal .hd .ar { margin-right:auto; display:flex; gap:7px; }
+.cal .hd .ar span { width:26px; height:26px; border-radius:9px; background:var(--glass-2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; }
+.cal .wk { display:grid; grid-template-columns:repeat(7,1fr); font-size:9px; color:var(--muted); text-align:center; margin-bottom:7px; }
+.cal .days { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+.dy { aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:700; border-radius:11px; color:#c7cde0; }
+.dy.off { opacity:.25; }
+.dy.av { background:var(--glass-2); border:1px solid var(--line); }
+.dy.on { background:var(--acc-grad); color:var(--acc-ink); font-weight:900; box-shadow:0 4px 14px rgba(14,165,233,.4); }
+.dy.full { text-decoration:line-through; opacity:.4; }
+.info { display:flex; gap:8px; margin:0 20px 10px; position:relative; z-index:3; }
+.in { flex:1; padding:9px; text-align:center; }
+.in .a { font-size:9px; color:var(--muted); }
+.in .b { font-size:12px; font-weight:800; margin-top:3px; color:var(--acc); }
+.note { margin:0 20px 10px; padding:9px 12px; font-size:10.5px; color:#c7cde0; display:flex; gap:8px; align-items:center; position:relative; z-index:3; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">اختار اليوم</span></div>
+<div class="cal m-card"><div class="hd"><span class="t">نوفمبر ٢٠٢٦</span><span class="ar"><span><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#8d97b4" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="#8d97b4" stroke-width="2.4" stroke-linecap="round"/></svg></span></span></div>
+<div class="wk"><span>أحد</span><span>اثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span><span>سبت</span></div>
+<div class="days"><span class="dy off"></span><span class="dy off">1</span><span class="dy off">2</span><span class="dy off">3</span><span class="dy off">4</span><span class="dy off">5</span><span class="dy off">6</span><span class="dy off">7</span><span class="dy off">8</span><span class="dy off">9</span><span class="dy off">10</span><span class="dy off">11</span><span class="dy off">12</span><span class="dy off">13</span><span class="dy off">14</span><span class="dy off">15</span><span class="dy off">16</span><span class="dy off">17</span><span class="dy off">18</span><span class="dy off">19</span><span class="dy off">20</span><span class="dy off">21</span><span class="dy off">22</span><span class="dy off">23</span><span class="dy off">24</span><span class="dy off">25</span><span class="dy av">26</span><span class="dy on">27</span><span class="dy av">28</span><span class="dy av">29</span><span class="dy full">30</span></div></div>
+<div class="info"><div class="in m-card"><div class="a">اليوم المختار</div><div class="b">الجمعة ٢٧</div></div><div class="in m-card"><div class="a">الفترات المتاحة</div><div class="b">٦ فترات</div></div><div class="in m-card"><div class="a">أقرب موعد تاني</div><div class="b">السبت ٢٨</div></div></div>
+<div class="note m-card"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="1.7"/><path d="M12 8v5l3 2" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round"/></svg>يوم السبت ٣٠ الصالون مقفول — إجازة أسبوعية</div>
+<div style="position:relative;z-index:3;margin:auto 20px 14px" class="m-btn pri">اختار الفترة — الجمعة ٢٧ نوفمبر</div>
+
+</div>
+</body></html>

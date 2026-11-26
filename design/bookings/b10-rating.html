@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#38bdf8;--acc-2:#0ea5e9;--acc-grad:linear-gradient(135deg,#38bdf8,#0ea5e9);--acc-soft:rgba(56,189,248,.14);--acc-ink:#082f49;}
+.glow.a{background:#075985;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(14,165,233,.35);}
+
+.hero { text-align:center; padding:22px 20px 6px; position:relative; z-index:3; }
+.hero .ic { width:64px; height:64px; margin:0 auto 12px; border-radius:22px; background:linear-gradient(140deg,#0b2a3f,#071a2a); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; }
+.hero h1 { font-size:17px; font-weight:900; }
+.hero p { font-size:11px; color:var(--muted); margin-top:6px; }
+.stars { display:flex; justify-content:center; gap:9px; padding:14px 0 4px; position:relative; z-index:3; }
+.stars span { font-size:33px; color:rgba(255,255,255,.18); }
+.stars span.on { color:#fbbf24; text-shadow:0 0 18px rgba(251,191,36,.45); }
+.tags { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; padding:8px 26px 10px; position:relative; z-index:3; }
+.tags span { font-size:10.5px; font-weight:700; padding:7px 12px; border-radius:9px; background:var(--glass-2); border:1px solid var(--line); color:#c7cde0; }
+.tags span.on { background:var(--acc-soft); color:var(--acc); border-color:rgba(56,189,248,.5); }
+.ta { margin:0 20px 10px; padding:11px 13px; position:relative; z-index:3; }
+.ta .ph { font-size:11px; color:var(--muted); }
+.tip { margin:0 20px 10px; padding:11px 13px; display:flex; align-items:center; gap:8px; position:relative; z-index:3; }
+.tip .t { flex:1; font-size:11.5px; font-weight:800; }
+.tip .opts { display:flex; gap:6px; }
+.tip .opts span { font-size:10px; font-weight:800; padding:6px 10px; border-radius:8px; background:var(--glass-2); border:1px solid var(--line); color:#c7cde0; }
+.tip .opts span.on { background:var(--acc-grad); color:var(--acc-ink); border-color:transparent; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="hero"><div class="ic"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="14" cy="14" r="6" fill="none" stroke="#38bdf8" stroke-width="3.4"/><circle cx="14" cy="38" r="6" fill="none" stroke="#38bdf8" stroke-width="3.4"/><path d="M18.5 18L42 38M18.5 34L42 14" stroke="#0ea5e9" stroke-width="3.6" stroke-linecap="round"/><circle cx="29" cy="26" r="2.2" fill="#e0f2fe"/></svg></div><h1>إيه رأيك في حلاقة النهاردة؟</h1><p>كريم عادل — صالون إليجانس — ٦:٠٠ م</p></div>
+<div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span></div>
+<div class="tags"><span class="on">النضافة</span><span class="on">الدقة في الميعاد</span><span>السعر</span><span>المعاملة</span><span>جودة القصة</span></div>
+<div class="ta m-card"><span class="ph">ضيف تعليقك (اختياري)...</span></div>
+<div class="tip m-card"><div class="t">عايز تسيب بقشيش؟</div><div class="opts"><span>١٠ ج</span><span class="on">٢٠ ج</span><span>٣٠ ج</span><span>لأ</span></div></div>
+<div style="position:relative;z-index:3;margin:auto 20px 8px" class="m-btn pri">إرسال التقييم</div>
+<div style="position:relative;z-index:3;margin:0 20px 14px;text-align:center;font-size:10.5px;color:var(--muted)">تخطي دلوقتي</div>
+
+</div>
+</body></html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#38bdf8;--acc-2:#0ea5e9;--acc-grad:linear-gradient(135deg,#38bdf8,#0ea5e9);--acc-soft:rgba(56,189,248,.14);--acc-ink:#082f49;}
+.glow.a{background:#075985;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(14,165,233,.35);}
+
+.day-s { display:flex; gap:7px; padding:2px 20px 12px; overflow:hidden; position:relative; z-index:3; }
+.ds { flex-shrink:0; width:52px; padding:9px 0; text-align:center; border-radius:13px; background:var(--glass-2); border:1px solid var(--line); }
+.ds .d { font-size:9px; color:var(--muted); }
+.ds .n { font-size:13px; font-weight:800; margin-top:3px; }
+.ds.on { background:var(--acc-grad); border-color:transparent; }
+.ds.on .d, .ds.on .n { color:var(--acc-ink); }
+.sec-t { padding:2px 20px 9px; font-size:13px; font-weight:800; position:relative; z-index:3; }
+.slots { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:0 20px 10px; position:relative; z-index:3; }
+.sl { padding:11px 4px; text-align:center; border-radius:12px; background:var(--glass-2); border:1px solid var(--line); font-size:12px; font-weight:800; }
+.sl .s { display:block; font-size:8px; color:var(--muted); font-weight:600; margin-top:3px; }
+.sl.on { background:var(--acc-grad); border-color:transparent; color:var(--acc-ink); }
+.sl.on .s { color:var(--acc-ink); opacity:.75; }
+.sl.busy { opacity:.35; text-decoration:line-through; }
+.sum { margin:0 20px 10px; padding:11px 13px; display:flex; align-items:center; gap:10px; position:relative; z-index:3; }
+.sum .tx { flex:1; }
+.sum .t { font-size:12px; font-weight:800; }
+.sum .s { font-size:9.5px; color:var(--muted); margin-top:3px; }
+.sum .p { font-size:13px; font-weight:900; color:var(--acc); }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">اختار الموعد</span></div>
+<div class="day-s">
+<div class="ds"><div class="d">خميس</div><div class="n">٢٦</div></div>
+<div class="ds on"><div class="d">جمعة</div><div class="n">٢٧</div></div>
+<div class="ds"><div class="d">سبت</div><div class="n">٢٨</div></div>
+<div class="ds"><div class="d">أحد</div><div class="n">٢٩</div></div>
+<div class="ds"><div class="d">اثنين</div><div class="n">٣٠</div></div>
+</div>
+<div class="sec-t">الصبح</div>
+<div class="slots">
+<span class="sl busy">١٠:٠٠<span class="s">محجوز</span></span>
+<span class="sl">١١:٠٠<span class="s">متاح</span></span>
+<span class="sl">١٢:٠٠<span class="s">متاح</span></span>
+</div>
+<div class="sec-t">بليل</div>
+<div class="slots">
+<span class="sl">٤:٠٠<span class="s">متاح</span></span>
+<span class="sl busy">٥:٠٠<span class="s">محجوز</span></span>
+<span class="sl on">٦:٠٠<span class="s">متاح</span></span>
+<span class="sl">٧:٠٠<span class="s">متاح</span></span>
+<span class="sl busy">٨:٠٠<span class="s">محجوز</span></span>
+<span class="sl">٩:٠٠<span class="s">متاح</span></span>
+</div>
+<div class="sum m-card"><div class="tx"><div class="t">حلاقة + ذقن — كريم عادل</div><div class="s">الجمعة ٢٧ نوفمبر — ٦:٠٠ مساءً — ٤٥ دقيقة</div></div><span class="p">١٢٠ ج</span></div>
+<div style="position:relative;z-index:3;margin:auto 20px 14px" class="m-btn pri">تأكيد الموعد</div>
+
+</div>
+</body></html>
