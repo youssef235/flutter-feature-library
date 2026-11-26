@@ -2,12 +2,16 @@ import '../entities/order.dart';
 
 /// Per-user order persistence.
 abstract interface class OrdersRepository {
-  /// Places an order; the server assigns the number, status and time.
+  /// Places an order. Lines carry unit prices; the fees go as-is and the
+  /// server computes subtotal and total - a client total is never sent.
   Future<Order> place({
     required String userId,
     required String restaurantName,
     required List<OrderLine> lines,
-    required double total,
+    required double discount,
+    required double deliveryFee,
+    required double serviceFee,
+    String? couponCode,
     required String paymentLabel,
     required String addressLabel,
     String? notes,

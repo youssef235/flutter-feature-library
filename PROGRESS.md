@@ -309,3 +309,12 @@ Backend counterpart in app-builder-backend (same batch): `cart` module, JWT + ow
 - 192 Flutter tests green total (orders +13, harness +11 gates incl. the flow test), analyzer clean everywhere.
 
 Backend counterpart in app-builder-backend (same batch): `orders` module, JWT + ownership-guarded.
+
+## 2026-11-26 10:35 - Batch 9: order detail + live tracking (designs r11 / r10)
+
+- Contract upgrade (both sides, same batch): order lines now carry `customization` + `unitPrice`; the request sends `discount`/`deliveryFee`/`serviceFee`/`couponCode` and the server computes subtotal and total - a client-sent total no longer exists in the contract (proved by a test that asserts 276 = 320 - 64 + 15 + 5 without any client total).
+- Backend: `TrackingStep` timeline derived from status + placedAt (offsets 0/6/15/27 min from design r10, "متوقع" on the pending delivery step), `Courier` while ON_THE_WAY (محمد سامي ★٤.٩ دراجة نارية رقم ٤٥٢١), `ArabicTime` labels (٩:٥٨ م / الثلاثاء ٢٤ نوفمبر، ١٠:٢٧ م), Arabic-Indic order numbers (#١٠٤٣). Cancelled orders return no timeline.
+- Flutter: `OrderLine.customization/unitPrice/lineTotal`, `Order.subtotal/discount/deliveryFee/serviceFee/couponCode/placedLabel/steps/courier`, `deliveryAndService` grouping; DTO mirrors the new envelope field-for-field; order numbers render in Arabic-Indic digits.
+- Screens: order detail r11 (items with customization + line prices, totals card المجموع الفرعي/الخصم/التوصيل + الخدمة/الإجمالي المدفوع, address + payment, track CTA only for ongoing orders) and tracking r10 (courier card + 4-step timeline with done/current/upcoming). Order cards navigate to detail; إعادة الطلب/مساعدة render disabled until their features land (ro4-support, reorder event).
+- Host mapping upgraded: cart entries forward `customizationSummary` + `unitPrice` into the checkout snapshot, so placed orders carry real prices end-to-end.
+- 197 Flutter tests green total (orders +5 incl. dto timeline/courier parse, detail, tracking, card-tap navigation), backend 75 green, analyzer clean everywhere.

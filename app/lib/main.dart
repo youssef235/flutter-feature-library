@@ -182,7 +182,14 @@ class _DemoAppState extends State<DemoApp> {
         restaurantName: 'مطعم الشرق',
         lines: [
           for (final entry in cart.entries)
-            OrderLine(itemName: entry.itemName, quantity: entry.quantity),
+            OrderLine(
+              itemName: entry.itemName,
+              quantity: entry.quantity,
+              customization: entry.customizationSummary.isEmpty
+                  ? null
+                  : entry.customizationSummary,
+              unitPrice: entry.unitPrice,
+            ),
         ],
         subtotal: cart.subtotal,
         couponCode: cart.coupon?.code,

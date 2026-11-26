@@ -9,7 +9,10 @@ import '../widgets/checkout_sections.dart';
 /// The orders screen (design restaurant/r12): جارية / سابقة tabs with
 /// order cards. Arabic-first RTL, pure UI (rule 12).
 class OrdersScreen extends StatelessWidget {
-  const OrdersScreen({super.key});
+  const OrdersScreen({super.key, required this.onOpenOrder});
+
+  /// Host navigation to the order detail screen.
+  final ValueChanged<Order> onOpenOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +37,8 @@ class OrdersScreen extends StatelessWidget {
                 }
                 return TabBarView(
                   children: [
-                    _OrderList(orders: state.ongoing),
-                    _OrderList(orders: state.past),
+                    _OrderList(orders: state.ongoing, onOpen: onOpenOrder),
+                    _OrderList(orders: state.past, onOpen: onOpenOrder),
                   ],
                 );
               },
@@ -48,9 +51,10 @@ class OrdersScreen extends StatelessWidget {
 }
 
 class _OrderList extends StatelessWidget {
-  const _OrderList({required this.orders});
+  const _OrderList({required this.orders, required this.onOpen});
 
   final List<Order> orders;
+  final ValueChanged<Order> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +62,10 @@ class _OrderList extends StatelessWidget {
       return const Center(child: Text('مفيش طلبات هنا لسه'));
     }
     return ListView(
-      children: [for (final order in orders) OrderCard(order: order)],
+      children: [
+        for (final order in orders)
+          OrderCard(order: order, onTap: () => onOpen(order)),
+      ],
     );
   }
 }

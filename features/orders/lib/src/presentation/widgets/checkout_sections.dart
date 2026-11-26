@@ -100,16 +100,19 @@ class CheckoutSummary extends StatelessWidget {
 
 /// One order card in the history list (design r12). Pure UI (rule 12).
 class OrderCard extends StatelessWidget {
-  const OrderCard({super.key, required this.order});
+  const OrderCard({super.key, required this.order, this.onTap});
 
   final Order order;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Padding(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,6 +133,7 @@ class OrderCard extends StatelessWidget {
             Text('${order.total.toStringAsFixed(0)} ج',
                 style: theme.textTheme.titleSmall),
           ],
+        ),
         ),
       ),
     );

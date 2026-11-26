@@ -5,8 +5,21 @@ import 'package:flutter_test/flutter_test.dart';
 CheckoutCart sampleCart() => const CheckoutCart(
       restaurantName: 'مطعم الشرق',
       lines: [
-        OrderLine(itemName: 'برجر كلاسيك', quantity: 2),
-        OrderLine(itemName: 'شاورما عربي', quantity: 1),
+        OrderLine(
+            itemName: 'برجر كلاسيك',
+            quantity: 2,
+            customization: 'وسط + جبنة زيادة + بيكون',
+            unitPrice: 125),
+        OrderLine(
+            itemName: 'شاورما عربي',
+            quantity: 1,
+            customization: 'ثومية زيادة',
+            unitPrice: 70),
+        OrderLine(
+            itemName: 'ميلك شيك لوتس',
+            quantity: 1,
+            customization: 'كريمة زيادة',
+            unitPrice: 60),
       ],
       subtotal: 380,
       couponCode: 'SHARQ25',
@@ -57,8 +70,10 @@ void main() {
 
       expect(cubit.state.status, OrdersStatus.placed);
       final order = cubit.state.lastPlaced!;
-      expect(order.orderNumber, '#1043');
+      expect(order.orderNumber, '#١٠٤٣');
       expect(order.status, OrderStatus.confirmed);
+      expect(order.subtotal, 380);
+      expect(order.discount, 95);
       expect(order.total, 305);
       expect(order.notes, 'من غير مخلل');
       expect(cubit.state.orders.first, order);

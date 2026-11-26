@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/checkout.dart';
+import '../../domain/entities/order.dart';
 import '../../domain/repositories/orders_repository.dart';
 import '../../orders_events.dart';
 import 'orders_state.dart';
@@ -36,6 +37,11 @@ final class OrdersCubit extends Cubit<OrdersState> {
     }
   }
 
+  /// Selects the order the detail and tracking screens render.
+  void selectOrder(Order order) {
+    emit(state.copyWith(selected: () => order));
+  }
+
   /// Incoming contract: opens checkout for the forwarded cart snapshot.
   void beginCheckout(CheckoutCart cart) {
     emit(state.copyWith(
@@ -66,7 +72,10 @@ final class OrdersCubit extends Cubit<OrdersState> {
         userId: userId,
         restaurantName: draft.cart.restaurantName,
         lines: draft.cart.lines,
-        total: draft.total,
+        discount: draft.cart.discount,
+        deliveryFee: draft.speed.fee,
+        serviceFee: draft.cart.serviceFee,
+        couponCode: draft.cart.couponCode,
         paymentLabel: draft.paymentLabel,
         addressLabel: draft.addressLabel,
         notes: draft.notes.isEmpty ? null : draft.notes,

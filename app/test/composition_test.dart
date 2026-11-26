@@ -211,7 +211,13 @@ void main() {
           lines: [
             for (final entry in snapshot.entries)
               OrderLine(
-                  itemName: entry.itemName, quantity: entry.quantity),
+                itemName: entry.itemName,
+                quantity: entry.quantity,
+                customization: entry.customizationSummary.isEmpty
+                    ? null
+                    : entry.customizationSummary,
+                unitPrice: entry.unitPrice,
+              ),
           ],
           subtotal: snapshot.subtotal,
           discount: snapshot.discount,
@@ -230,7 +236,7 @@ void main() {
       final draft = orders.cubit.state.draft;
       expect(draft, isNotNull);
       expect(draft!.cart.lines, [
-        const OrderLine(itemName: 'طبق تجريبي', quantity: 2),
+        const OrderLine(itemName: 'طبق تجريبي', quantity: 2, unitPrice: 50),
       ]);
       expect(draft.cart.subtotal, 100);
 

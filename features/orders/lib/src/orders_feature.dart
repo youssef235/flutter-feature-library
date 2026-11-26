@@ -9,6 +9,8 @@ import 'domain/entities/checkout.dart';
 import 'presentation/cubit/orders_cubit.dart';
 import 'presentation/screens/checkout_screen.dart';
 import 'presentation/screens/order_confirm_screen.dart';
+import 'presentation/screens/order_detail_screen.dart';
+import 'presentation/screens/order_tracking_screen.dart';
 import 'presentation/screens/orders_screen.dart';
 
 /// The `orders` feature module: checkout, confirmation and order
@@ -29,6 +31,8 @@ final class OrdersFeature extends FeatureModule {
   static const String checkoutRoute = '/orders/checkout';
   static const String confirmRoute = '/orders/confirm';
   static const String ordersRoute = '/orders';
+  static const String detailRoute = '/orders/detail';
+  static const String trackingRoute = '/orders/tracking';
 
   /// The mounted configuration; defaults match module.yaml.
   final OrdersConfig config;
@@ -73,7 +77,23 @@ final class OrdersFeature extends FeatureModule {
                     .pushNamedAndRemoveUntil('/', (_) => false),
               ),
             ),
-        ordersRoute: (_) =>
-            BlocProvider.value(value: _cubit, child: const OrdersScreen()),
+        ordersRoute: (context) => BlocProvider.value(
+              value: _cubit,
+              child: OrdersScreen(
+                onOpenOrder: (order) {
+                  _cubit.selectOrder(order);
+                  Navigator.of(context).pushNamed(detailRoute);
+                },
+              ),
+            ),
+        detailRoute: (context) => BlocProvider.value(
+              value: _cubit,
+              child: OrderDetailScreen(
+                onTrack: () =>
+                    Navigator.of(context).pushNamed(trackingRoute),
+              ),
+            ),
+        trackingRoute: (_) => BlocProvider.value(
+            value: _cubit, child: const OrderTrackingScreen()),
       };
 }

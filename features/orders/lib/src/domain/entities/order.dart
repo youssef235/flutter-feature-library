@@ -1,9 +1,20 @@
-/// One dish line on an order: "برجر كلاسيك ×٢".
+/// One dish line on an order: "برجر كلاسيك ×٢ وسط + جبنة زيادة".
 final class OrderLine {
-  const OrderLine({required this.itemName, required this.quantity});
+  const OrderLine({
+    required this.itemName,
+    required this.quantity,
+    this.customization,
+    this.unitPrice = 0,
+  });
 
   final String itemName;
   final int quantity;
+
+  /// The customization summary from the cart: "وسط + جبنة زيادة + بيكون".
+  final String? customization;
+  final double unitPrice;
+
+  double get lineTotal => unitPrice * quantity;
 
   String get label =>
       quantity > 1 ? '$itemName ×$quantity' : itemName;
@@ -12,10 +23,13 @@ final class OrderLine {
   bool operator ==(Object other) =>
       other is OrderLine &&
       other.itemName == itemName &&
-      other.quantity == quantity;
+      other.quantity == quantity &&
+      other.customization == customization &&
+      other.unitPrice == unitPrice;
 
   @override
-  int get hashCode => Object.hash(itemName, quantity);
+  int get hashCode =>
+      Object.hash(itemName, quantity, customization, unitPrice);
 }
 
 /// Lifecycle shown on the orders screen: جارية then سابقة.
@@ -39,32 +53,117 @@ enum OrderStatus {
       };
 }
 
-/// A placed order. The server owns the number, status and timestamps.
+/// One row of the tracking timeline (design r10).
+enum TrackingStepState { done, current, upcoming }
+
+final class TrackingStep {
+  const TrackingStep({
+    required this.label,
+    required this.timeLabel,
+    required this.state,
+  });
+
+  final String label;
+  final String timeLabel;
+  final TrackingStepState state;
+
+  static TrackingStepState parseState(String value) => switch (value) {
+        'DONE' => TrackingStepState.done,
+        'CURRENT' => TrackingStepState.current,
+        'UPCOMING' => TrackingStepState.upcoming,
+        _ => throw ArgumentError.value(value, 'state', 'Unknown step state.'),
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is TrackingStep &&
+      other.label == label &&
+      other.timeLabel == timeLabel &&
+      other.state == state;
+
+  @override
+  int get hashCode => Object.hash(label, timeLabel, state);
+}
+
+/// The courier card on the tracking screen (design r10).
+final class Courier {
+  const Courier({
+    required this.name,
+    required this.rating,
+    required this.vehicleLabel,
+  });
+
+  final String name;
+  final double rating;
+  final String vehicleLabel;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Courier &&
+      other.name == name &&
+      other.rating == rating &&
+      other.vehicleLabel == vehicleLabel;
+
+  @override
+  int get hashCode => Object.hash(name, rating, vehicleLabel);
+}
+
+/// A placed order. The server owns the number, status, timestamps and
+/// every total; labels arrive ready to render (rule 12).
 final class Order {
   const Order({
     required this.id,
     required this.restaurantName,
     required this.lines,
     required this.status,
+    this.subtotal = 0,
+    this.discount = 0,
+    this.deliveryFee = 0,
+    this.serviceFee = 0,
     required this.total,
+    this.couponCode,
     required this.paymentLabel,
     required this.addressLabel,
     this.notes,
     required this.placedAt,
+    this.placedLabel = '',
+    this.steps = const [],
+    this.courier,
   });
 
   final int id;
   final String restaurantName;
   final List<OrderLine> lines;
   final OrderStatus status;
+  final double subtotal;
+  final double discount;
+  final double deliveryFee;
+  final double serviceFee;
   final double total;
+  final String? couponCode;
   final String paymentLabel;
   final String addressLabel;
   final String? notes;
   final DateTime placedAt;
 
-  /// Display form from the designs: #١٠٤٣.
-  String get orderNumber => '#$id';
+  /// "الثلاثاء ٢٤ نوفمبر، ١٠:٢٧ م" from the server.
+  final String placedLabel;
+
+  /// The r10 timeline; empty for a cancelled order.
+  final List<TrackingStep> steps;
+
+  /// Present only while the courier is on the way.
+  final Courier? courier;
+
+  static const _arabicDigits =
+      ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+  /// Display form from the designs: #١٠٤٣ (Arabic-Indic digits).
+  String get orderNumber =>
+      '#${'$id'.split('').map((c) => _arabicDigits[int.parse(c)]).join()}';
+
+  /// Delivery and service grouped like the design's totals card.
+  double get deliveryAndService => deliveryFee + serviceFee;
 
   int get itemCount => lines.fold(0, (sum, line) => sum + line.quantity);
 

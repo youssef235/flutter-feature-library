@@ -10,6 +10,7 @@ final class OrdersState {
     this.draft,
     this.lastPlaced,
     this.orders = const [],
+    this.selected,
     this.errorMessage,
   });
 
@@ -24,6 +25,9 @@ final class OrdersState {
   /// Order history, newest first.
   final List<Order> orders;
 
+  /// The order the detail and tracking screens render.
+  final Order? selected;
+
   final String? errorMessage;
 
   List<Order> get ongoing =>
@@ -37,6 +41,7 @@ final class OrdersState {
     CheckoutDraft? Function()? draft,
     Order? lastPlaced,
     List<Order>? orders,
+    Order? Function()? selected,
     String? errorMessage,
   }) =>
       OrdersState(
@@ -44,6 +49,7 @@ final class OrdersState {
         draft: draft == null ? this.draft : draft(),
         lastPlaced: lastPlaced ?? this.lastPlaced,
         orders: orders ?? this.orders,
+        selected: selected == null ? this.selected : selected(),
         errorMessage: errorMessage,
       );
 }
