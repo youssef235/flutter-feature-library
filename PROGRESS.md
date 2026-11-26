@@ -397,3 +397,36 @@ Self-review notes: cap check happens before submit so a full list never
 calls the server; delete-promotion event only fires when the deleted card
 was the default; the spring repo maps 404 to Arabic not_found; the dialog
 save stays disabled until both fields are non-blank.
+
+## 2026-11-26 13:35 - Batch 13: coupons feature (design ro2)
+
+Twelfth feature module: الكوبونات والعروض.
+
+- `features/coupons` (Clean Architecture, rule 1): domain `Coupon` +
+  `CouponProgress` entities + `CouponsRepository` contract (+`CouponWallet`)
+  + `CouponsException`; data `CouponDto`/`CouponWalletDto` (camelCase,
+  server owns state), `FakeCouponsRepository` (mirrors the design catalog
+  and one-shot-use rule), `SpringBootCouponsRepository`
+  (`/api/v1/coupons/{userId}`, 404/409/410 mapped to Arabic messages);
+  presentation `CouponsCubit` (loadFor / use) + ro2 screen: RTL coupon
+  cards with code panel + استخدام, صالحة للاستخدام (٣) and منتهية sections
+  (faded, no button), and the "قريب من كوبون جديد!" card with a progress
+  bar. Counters render in Arabic-Indic digits like the design.
+- Rule 9 from day one: `CouponsConfig` (`progress_visible`: yes/no,
+  default yes) + module.yaml `configuration` block;
+  `provides: coupon_wallet`, compatible_with all eleven shipped features.
+- Composition (rule 11): `CouponUsed` on the bus when the server confirms
+  a use — checkout can listen without any import.
+- Host wiring: app/pubspec dep, instantiation, `loadFor` on `UserSignedIn`,
+  composition test (use → CouponUsed on the bus) + automatic module.yaml
+  conformance coverage.
+
+Tests: 261 total Flutter tests green (14 feature: config parsing, dto +
+wallet dto, cubit wallet/use/refusals, three widget flows; +11 harness:
+composition test + conformance). `flutter analyze` clean on feature + app.
+Backend: 123 tests green (see app-builder-backend PROGRESS).
+
+Self-review notes: the expired list keeps catalog order (server contract,
+pinned by a MockMvc test); استخدام is one-shot and the failure path keeps
+the list intact; the progress bar fraction is zero-safe when the backend
+sends no progress block.

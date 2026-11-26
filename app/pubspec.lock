@@ -132,6 +132,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_coupons:
+    dependency: "direct main"
+    description:
+      path: "../features/coupons"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_favorites:
     dependency: "direct main"
     description:

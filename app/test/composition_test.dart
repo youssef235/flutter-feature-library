@@ -22,6 +22,7 @@ import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_orders/feature_orders.dart';
 import 'package:feature_addresses/feature_addresses.dart';
+import 'package:feature_coupons/feature_coupons.dart';
 import 'package:feature_rating/feature_rating.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
@@ -87,6 +88,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: AddressesFeature.new,
     manifestPath: '../features/addresses/module.yaml',
     packageRoot: '../features/addresses',
+  ),
+  MountedFeature(
+    create: CouponsFeature.new,
+    manifestPath: '../features/coupons/module.yaml',
+    packageRoot: '../features/coupons',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -344,6 +350,25 @@ void main() {
       expect(addresses.cubit.state.addresses, hasLength(1));
       expect(addresses.cubit.state.defaultAddress?.label, 'المنزل');
       await changed;
+    });
+
+    test('coupons composes: using a coupon emits CouponUsed on the bus',
+        () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final context = _freshContext(eventBus);
+      final coupons = CouponsFeature()..init(context);
+
+      coupons.loadFor('u1');
+
+      final used = expectLater(
+        eventBus.on<CouponUsed>(),
+        emits(isA<CouponUsed>()),
+      );
+
+      expect(await coupons.cubit.use('SHARQ25'), isTrue);
+      expect(coupons.cubit.state.active, hasLength(2));
+      await used;
     });
   });
 
