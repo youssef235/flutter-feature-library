@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,10 @@ String _arabicDigits(num value) {
 /// The loyalty screen (design restaurant/ro3: نقاط الولاء): hero balance
 /// with tier badge, next-tier progress, the rewards list (استبدل نقاطك)
 /// with locked rows, and آخر الحركات. Arabic-first RTL, pure UI (rule 12).
+const Color _amber = Color(0xFFFBBF24);
+const TextStyle _heading = TextStyle(
+    fontSize: 14, fontWeight: FontWeight.w800, color: Midnight.ink);
+
 class LoyaltyScreen extends StatelessWidget {
   const LoyaltyScreen({super.key, required this.config});
 
@@ -24,63 +29,60 @@ class LoyaltyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar:
-            AppBar(title: const Text('نقاط الولاء'), centerTitle: true),
-        body: SafeArea(
-          child: BlocBuilder<LoyaltyCubit, LoyaltyState>(
-            builder: (context, state) {
-              if (state.status == LoyaltyStatus.loading ||
-                  state.account == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final cubit = context.read<LoyaltyCubit>();
-              final account = state.account!;
-              return ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  _HeroCard(account: account),
-                  const SizedBox(height: 10),
-                  if (account.nextTierLabel != null)
-                    _TierProgressCard(account: account),
-                  const SizedBox(height: 10),
-                  Text('استبدل نقاطك',
-                      style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 8),
-                  for (final reward in state.rewards)
-                    _RewardRow(
-                      reward: reward,
-                      enabled: config.redeemEnabled && !reward.locked,
-                      onRedeem: () => showDialog<void>(
-                        context: context,
-                        builder: (_) => BlocProvider.value(
-                          value: cubit,
-                          child: _RedeemDialog(reward: reward),
-                        ),
+    return MidnightScaffold(
+      tint: MidnightTint.amber,
+      child: BlocBuilder<LoyaltyCubit, LoyaltyState>(
+        builder: (context, state) {
+          Widget body;
+          if (state.status == LoyaltyStatus.loading ||
+              state.account == null) {
+            body = const Center(child: CircularProgressIndicator());
+          } else {
+            final cubit = context.read<LoyaltyCubit>();
+            final account = state.account!;
+            body = ListView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              children: [
+                _HeroCard(account: account),
+                const SizedBox(height: 12),
+                if (account.nextTierLabel != null)
+                  _TierProgressCard(account: account),
+                const SizedBox(height: 18),
+                const Text('استبدل نقاطك', style: _heading),
+                const SizedBox(height: 10),
+                for (final reward in state.rewards)
+                  _RewardRow(
+                    reward: reward,
+                    enabled: config.redeemEnabled && !reward.locked,
+                    onRedeem: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => BlocProvider.value(
+                        value: cubit,
+                        child: _RedeemDialog(reward: reward),
                       ),
                     ),
-                  const SizedBox(height: 8),
-                  Text('آخر الحركات',
-                      style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 6),
-                  for (final entry in state.history)
-                    _HistoryRow(entry: entry),
-                  if (state.status == LoyaltyStatus.failure &&
-                      state.errorMessage != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Text(state.errorMessage!,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: Theme.of(context).colorScheme.error)),
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
+                  ),
+                const SizedBox(height: 14),
+                const Text('آخر الحركات', style: _heading),
+                const SizedBox(height: 10),
+                for (final entry in state.history) _HistoryRow(entry: entry),
+                if (state.status == LoyaltyStatus.failure &&
+                    state.errorMessage != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(state.errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: 11, color: Color(0xFFF87171))),
+                  ),
+              ],
+            );
+          }
+          return Column(children: [
+            const MidnightAppBar(title: 'نقاط الولاء'),
+            Expanded(child: body),
+          ]);
+        },
       ),
     );
   }
@@ -93,25 +95,47 @@ class _HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        child: Column(
-          children: [
-            Text(_arabicDigits(account.points),
-                key: const Key('loyalty.points'),
-                style: theme.textTheme.headlineMedium
-                    ?.copyWith(fontWeight: FontWeight.w900)),
-            Text('نقطة متاحة', style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
-            Chip(
-              avatar: const Icon(Icons.star, size: 14),
-              label: Text(account.tierLabel,
-                  style: theme.textTheme.labelSmall),
-            ),
-          ],
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 28),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x40FBBF24), Color(0x0DFBBF24)],
         ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0x55FBBF24)),
+      ),
+      child: Column(
+        children: [
+          Text(_arabicDigits(account.points),
+              key: const Key('loyalty.points'),
+              style: const TextStyle(
+                  fontSize: 52,
+                  fontWeight: FontWeight.w900,
+                  color: _amber)),
+          const SizedBox(height: 6),
+          const Text('نقطة متاحة',
+              style: TextStyle(fontSize: 11.5, color: Midnight.muted)),
+          const SizedBox(height: 14),
+          Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+            decoration: BoxDecoration(
+              color: const Color(0x26FBBF24),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.star, size: 14, color: _amber),
+              const SizedBox(width: 6),
+              Text(account.tierLabel,
+                  style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: _amber)),
+            ]),
+          ),
+        ],
       ),
     );
   }
@@ -124,27 +148,36 @@ class _TierProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-                'باقي ${_arabicDigits(account.pointsToNextTier)} نقطة للمستوى ${account.nextTierLabel!.replaceFirst('العضوية ', '')}',
-                style: theme.textTheme.labelLarge),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-                key: const Key('loyalty.tierProgress'),
-                value: account.tierProgress),
-            if (account.nextTierPerks != null) ...[
-              const SizedBox(height: 6),
-              Text(account.nextTierPerks!,
-                  style: theme.textTheme.labelSmall),
-            ],
+    return GlassCard(
+      radius: 18,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+              'باقي ${_arabicDigits(account.pointsToNextTier)} نقطة للمستوى ${account.nextTierLabel!.replaceFirst('العضوية ', '')}',
+              style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  color: Midnight.ink)),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              key: const Key('loyalty.tierProgress'),
+              value: account.tierProgress,
+              minHeight: 8,
+              backgroundColor: Midnight.glass2,
+              valueColor: const AlwaysStoppedAnimation(_amber),
+            ),
+          ),
+          if (account.nextTierPerks != null) ...[
+            const SizedBox(height: 10),
+            Text(account.nextTierPerks!,
+                style: const TextStyle(
+                    fontSize: 10, color: Midnight.muted)),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -160,23 +193,54 @@ class _RewardRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Opacity(
-      opacity: reward.locked ? 0.55 : 1,
-      child: Card(
-        margin: const EdgeInsets.only(bottom: 8),
-        child: ListTile(
+      opacity: reward.locked ? .5 : 1,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: GlassCard(
           key: Key('loyalty.reward.${reward.id}'),
-          leading: Icon(
-              reward.locked ? Icons.lock_outline : Icons.card_giftcard),
-          title: Text(reward.title, style: theme.textTheme.titleSmall),
-          subtitle: Text(reward.subtitle),
-          trailing: reward.locked
-              ? Text('مقفلة',
-                  style: theme.textTheme.labelSmall)
-              : Text('${_arabicDigits(reward.cost)} نقطة',
-                  style: theme.textTheme.labelLarge),
           onTap: enabled ? onRedeem : null,
+          radius: 16,
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0x26FBBF24),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                  reward.locked ? Icons.lock_outline : Icons.card_giftcard,
+                  size: 20,
+                  color: _amber),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(reward.title,
+                      style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: Midnight.ink)),
+                  const SizedBox(height: 4),
+                  Text(reward.subtitle,
+                      style: const TextStyle(
+                          fontSize: 10, color: Midnight.muted)),
+                ],
+              ),
+            ),
+            Text(
+                reward.locked
+                    ? 'مقفلة'
+                    : '${_arabicDigits(reward.cost)} نقطة',
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    color: reward.locked ? Midnight.muted : _amber)),
+          ]),
         ),
       ),
     );
@@ -190,24 +254,31 @@ class _HistoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final positive = entry.pointsDelta >= 0;
     final delta =
         '${positive ? '+' : '-'}${_arabicDigits(entry.pointsDelta.abs())}';
-    return Card(
-      margin: const EdgeInsets.only(bottom: 6),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          children: [
-            Expanded(
-                child: Text(entry.label,
-                    style: theme.textTheme.bodySmall)),
-            Text(delta,
-                style: theme.textTheme.labelLarge?.copyWith(
-                    color: positive ? Colors.green : Colors.red)),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GlassCard(
+        radius: 14,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(children: [
+          Expanded(
+            child: Text(entry.label,
+                style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: Midnight.ink)),
+          ),
+          Text(delta,
+              textDirection: TextDirection.ltr,
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: positive
+                      ? const Color(0xFF34D399)
+                      : const Color(0xFFF87171))),
+        ]),
       ),
     );
   }

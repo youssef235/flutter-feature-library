@@ -23,6 +23,9 @@ void main() {
   group('Loyalty screen (ro3)', () {
     testWidgets('renders hero, tier progress, rewards and history',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await _pumpScreen(tester);
       expect(find.text('نقاط الولاء'), findsOneWidget);
       expect(find.byKey(const Key('loyalty.points')), findsOneWidget);
@@ -44,6 +47,9 @@ void main() {
 
     testWidgets('redeem flow: confirm dialog deducts and updates the hero',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await _pumpScreen(tester);
       await tester.tap(find.byKey(const Key('loyalty.reward.DISCOUNT25')));
       await tester.pumpAndSettle();
@@ -59,6 +65,9 @@ void main() {
     });
 
     testWidgets('redeem_enabled=no makes reward rows inert', (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await _pumpScreen(tester,
           config: const LoyaltyConfig(redeemEnabled: false));
       await tester.tap(find.byKey(const Key('loyalty.reward.DISCOUNT25')));
@@ -67,6 +76,9 @@ void main() {
     });
 
     testWidgets('the locked row never opens the dialog', (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await _pumpScreen(tester);
       await tester.tap(find.byKey(const Key('loyalty.reward.FREE_MEAL')));
       await tester.pumpAndSettle();
