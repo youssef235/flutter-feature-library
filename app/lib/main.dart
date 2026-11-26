@@ -23,25 +23,41 @@ Future<void> main() async {
   final preferences = await SharedPreferences.getInstance();
 
   final eventBus = EventBus();
+  // One shared client per host: features never build their own, and the
+  // host stamps the signed-in user's bearer token on it (see below).
+  final apiClient =
+      _apiBaseUrl.isEmpty ? null : HttpApiClient(baseUrl: _apiBaseUrl);
   final context = FeatureContext(
     eventBus: eventBus,
     storage: SharedPreferencesStore(preferences),
+    apiClient: apiClient,
   );
 
   final features = <FeatureModule>[
     AuthFeature(
-      repository: _apiBaseUrl.isEmpty
+      repository: apiClient == null
           ? null
-          : SpringBootAuthRepository(
-              apiClient: HttpApiClient(baseUrl: _apiBaseUrl),
-            ),
+          : SpringBootAuthRepository(apiClient: apiClient),
     )..init(context),
-    ProfileFeature()..init(context),
-    SettingsFeature()..init(context),
-    NotificationsFeature()..init(context),
+    ProfileFeature(
+      repository: apiClient == null
+          ? null
+          : SpringBootProfileRepository(apiClient: apiClient),
+    )..init(context),
+    SettingsFeature(
+      repository: apiClient == null
+          ? null
+          : SpringBootSettingsRepository(apiClient: apiClient),
+    )..init(context),
+    NotificationsFeature(
+      repository: apiClient == null
+          ? null
+          : SpringBootNotificationsRepository(apiClient: apiClient),
+    )..init(context),
   ];
 
-  runApp(DemoApp(eventBus: eventBus, features: features));
+  runApp(DemoApp(
+      eventBus: eventBus, features: features, apiClient: apiClient));
 }
 
 /// Key-value storage backed by the device's persistent preferences, so demo
@@ -63,10 +79,15 @@ final class SharedPreferencesStore implements KeyValueStore {
 }
 
 class DemoApp extends StatefulWidget {
-  const DemoApp({super.key, required this.eventBus, required this.features});
+  const DemoApp(
+      {super.key,
+      required this.eventBus,
+      required this.features,
+      this.apiClient});
 
   final EventBus eventBus;
   final List<FeatureModule> features;
+  final HttpApiClient? apiClient;
 
   @override
   State<DemoApp> createState() => _DemoAppState();
@@ -93,6 +114,9 @@ class _DemoAppState extends State<DemoApp> {
     // Host-level routing driven by feature events: the auth feature never
     // knows what comes after login.
     widget.eventBus.on<UserSignedIn>().listen((event) {
+      // The backend verifies this JWT on every feature call; the host
+      // stamps it on the shared client so features never handle tokens.
+      widget.apiClient?.bearerToken = event.session.token;
       // Host-level forwarding: the profile feature never imports the auth
       // feature, so the host maps the session onto its incoming contract.
       _profileFeature?.onUserSignedIn(UserIdentity(
@@ -106,6 +130,7 @@ class _DemoAppState extends State<DemoApp> {
           ?.pushNamedAndRemoveUntil('/home', (_) => false);
     });
     widget.eventBus.on<UserSignedOut>().listen((event) {
+      widget.apiClient?.bearerToken = null;
       _profileFeature?.onUserSignedOut();
       _navigatorKey.currentState
           ?.pushNamedAndRemoveUntil(AuthFeature.loginRoute, (_) => false);

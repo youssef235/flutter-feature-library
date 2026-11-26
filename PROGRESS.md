@@ -266,3 +266,11 @@ Fourth feature module, design-grounded (shared-core/core-7):
 - Tests: 106 green across core/auth/profile/settings/notifications/app (notifications 21: config, DTO round-trip + malformed rejection, fake persistence, cubit events, config-shaped screen tests, display-helper units). Analyzer clean everywhere.
 
 Backend half (Spring Boot notifications module) is next, per rule 11.
+
+## 2026-11-26 08:15 - Batch 5: bearer token wiring for the shared ApiClient
+
+- `HttpApiClient.bearerToken`: the host sets it from the auth session on `UserSignedIn` and clears it on `UserSignedOut`; every request then carries `Authorization: Bearer <jwt>`. Features never see or handle tokens.
+- Demo host: one shared `HttpApiClient` flows into `FeatureContext` and every feature's Spring Boot repository, so all features call the backend as the signed-in user.
+- Core +2 tests (header attached when set, absent when signed out): 108 Flutter tests green total, analyzer clean everywhere.
+
+Backend counterpart: same-batch commit on app-builder-backend verifies the JWT per request and guards feature routes by ownership.

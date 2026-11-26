@@ -34,10 +34,16 @@ final class HttpApiClient implements ApiClient {
   final Uri _baseUri;
   final http.Client _client;
 
+  /// Bearer token of the signed-in user, attached to every request as an
+  /// `Authorization` header. The host sets it from the auth session on
+  /// sign-in and clears it on sign-out; features never touch it.
+  String? bearerToken;
+
   @override
   Future<Map<String, dynamic>> getJson(String path,
       {Map<String, String>? headers}) async {
-    final response = await _client.get(_resolve(path), headers: headers);
+    final response =
+        await _client.get(_resolve(path), headers: _headers(headers));
     return _decode(response);
   }
 
@@ -46,7 +52,7 @@ final class HttpApiClient implements ApiClient {
       {Object? body, Map<String, String>? headers}) async {
     final response = await _client.post(
       _resolve(path),
-      headers: {'content-type': 'application/json', ...?headers},
+      headers: _headers({'content-type': 'application/json', ...?headers}),
       body: jsonEncode(body ?? const <String, dynamic>{}),
     );
     return _decode(response);
@@ -57,13 +63,19 @@ final class HttpApiClient implements ApiClient {
       {Object? body, Map<String, String>? headers}) async {
     final response = await _client.put(
       _resolve(path),
-      headers: {'content-type': 'application/json', ...?headers},
+      headers: _headers({'content-type': 'application/json', ...?headers}),
       body: jsonEncode(body ?? const <String, dynamic>{}),
     );
     return _decode(response);
   }
 
   Uri _resolve(String path) => _baseUri.resolve(path);
+
+  Map<String, String> _headers(Map<String, String>? headers) {
+    final token = bearerToken;
+    if (token == null) return headers ?? const <String, String>{};
+    return {'authorization': 'Bearer $token', ...?headers};
+  }
 
   Map<String, dynamic> _decode(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
