@@ -1,0 +1,52 @@
+name: Deploy web demo
+
+# Every push to main rebuilds the Flutter web demo and publishes it to
+# GitHub Pages. The backend base URL comes from the BACKEND_URL repository
+# variable: when it is empty the demo builds against the in-memory fake
+# repository so it works fully offline; once the backend is live, setting
+# BACKEND_URL switches the next build to the real API with no code change.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build web demo
+        working-directory: app
+        run: |
+          flutter pub get
+          if [ -n "${{ vars.BACKEND_URL }}" ]; then
+            flutter build web --release --base-href /flutter-feature-library/ \
+              --dart-define API_BASE_URL=${{ vars.BACKEND_URL }}
+          else
+            flutter build web --release --base-href /flutter-feature-library/
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/build/web
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

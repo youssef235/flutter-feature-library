@@ -7,6 +7,11 @@ import 'package:material_ui/material_ui.dart';
 /// Everything below is host code - it owns the event bus, storage and
 /// navigation, and wires feature modules together without any feature
 /// importing another feature.
+/// Backend base URL, injected at build time:
+/// `flutter build web --dart-define API_BASE_URL=https://host`.
+/// Empty means the demo runs against the in-memory fake repository.
+const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
+
 void main() {
   final eventBus = EventBus();
   final context = FeatureContext(
@@ -15,7 +20,13 @@ void main() {
   );
 
   final features = <FeatureModule>[
-    AuthFeature()..init(context),
+    AuthFeature(
+      repository: _apiBaseUrl.isEmpty
+          ? null
+          : SpringBootAuthRepository(
+              apiClient: HttpApiClient(baseUrl: _apiBaseUrl),
+            ),
+    )..init(context),
   ];
 
   runApp(DemoApp(eventBus: eventBus, features: features));
