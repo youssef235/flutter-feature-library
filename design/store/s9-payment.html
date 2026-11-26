@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#a78bfa;--acc-2:#8b5cf6;--acc-grad:linear-gradient(135deg,#a78bfa,#8b5cf6);--acc-soft:rgba(167,139,250,.14);--acc-ink:#1e1040;}
+.glow.a{background:#4c1d95;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(139,92,246,.35);}
+
+.tot { margin:0 20px 12px; padding:13px 15px; display:flex; align-items:center; position:relative; z-index:3; }
+.tot .tx .a { font-size:10px; color:var(--muted); }
+.tot .tx .b { font-size:17px; font-weight:900; color:var(--acc); margin-top:2px; }
+.tot .d { margin-right:auto; font-size:10px; color:var(--muted); text-decoration:underline; }
+.pm { display:flex; align-items:center; gap:11px; margin:0 20px 9px; padding:12px; position:relative; z-index:3; }
+.pm .rd { width:20px; height:20px; border-radius:50%; border:1.8px solid rgba(255,255,255,.28); flex-shrink:0; position:relative; }
+.pm.on .rd { border-color:var(--acc); }
+.pm.on .rd::after { content:""; position:absolute; inset:4px; border-radius:50%; background:var(--acc-grad); }
+.pm.on { border-color:rgba(167,139,250,.55); background:var(--acc-soft); }
+.pm .ic { width:36px; height:36px; border-radius:11px; background:var(--glass-2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.pm .tx { flex:1; font-size:12px; font-weight:700; }
+.pm .tx .s { display:block; font-size:9.5px; color:var(--muted); margin-top:2px; font-weight:500; }
+.inst { display:flex; gap:7px; margin:2px 20px 9px; position:relative; z-index:3; }
+.ins { flex:1; text-align:center; padding:8px 4px; border-radius:11px; background:var(--glass-2); border:1px solid var(--line); font-size:9.5px; font-weight:700; }
+.ins b { display:block; font-size:11px; margin-top:2px; color:var(--acc); }
+.sec { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:10px; padding-bottom:16px; position:relative; z-index:3; font-size:9.5px; color:var(--muted); }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">الدفع</span></div>
+<div class="tot m-card"><div class="tx"><div class="a">إجمالي الطلب</div><div class="b">٤٬٢٩٢ ج</div></div><span class="d">تفاصيل الفاتورة</span></div>
+<div class="pm m-card on"><span class="rd"></span><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="#a78bfa" stroke-width="1.7"/><path d="M2 10h20" stroke="#a78bfa" stroke-width="1.7"/><rect x="5" y="14" width="5" height="2" rx="1" fill="#a78bfa"/></svg></div><div class="tx">البطاقة المنتهية بـ ٤٢١٠<span class="s">فيزا — تنتهي ٠٩/٢٨</span></div></div>
+<div class="pm m-card"><span class="rd"></span><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="12" rx="2.5" stroke="#eef2fb" stroke-width="1.6"/><circle cx="8" cy="12" r="1.6" fill="#eef2fb"/><circle cx="13" cy="12" r="1.6" fill="#eef2fb"/><circle cx="18" cy="12" r="1.6" fill="#eef2fb"/></svg></div><div class="tx">الدفع عند الاستلام<span class="s">كاش أو بطاقة للمندوب</span></div></div>
+<div class="pm m-card"><span class="rd"></span><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" stroke="#eef2fb" stroke-width="1.6"/><path d="M8 12h8M12 8v8" stroke="#eef2fb" stroke-width="1.6" stroke-linecap="round"/></svg></div><div class="tx">محفظة إلكترونية<span class="s">فودافون كاش / انستاباي</span></div></div>
+<div class="pm m-card"><span class="rd"></span><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#eef2fb" stroke-width="1.6"/><path d="M12 7v5l3 3" stroke="#eef2fb" stroke-width="1.6" stroke-linecap="round"/></svg></div><div class="tx">تقسيط<span class="s">valU / سهولة — بدون مقدم</span></div></div>
+<div class="inst"><span class="ins">٣ شهور<b>١٬٤٦٣ ج</b></span><span class="ins">٦ شهور<b>٧٥٣ ج</b></span><span class="ins">١٢ شهر<b>٣٩٥ ج</b></span></div>
+<div style="margin-top:auto;position:relative;z-index:3"><div style="margin:12px 20px 6px" class="m-btn pri">ادفع ٤٬٢٩٢ ج</div>
+<div class="sec"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2.5" stroke="#8d97b4" stroke-width="1.7"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#8d97b4" stroke-width="1.7"/></svg>الدفع مشفر وآمن بالكامل</div></div>
+
+</div>
+</body></html>

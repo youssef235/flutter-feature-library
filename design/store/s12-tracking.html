@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#a78bfa;--acc-2:#8b5cf6;--acc-grad:linear-gradient(135deg,#a78bfa,#8b5cf6);--acc-soft:rgba(167,139,250,.14);--acc-ink:#1e1040;}
+.glow.a{background:#4c1d95;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(139,92,246,.35);}
+
+.stat { margin:0 20px 10px; padding:11px 13px; display:flex; align-items:center; gap:10px; position:relative; z-index:3; }
+.stat .tx { flex:1; }
+.stat .t { font-size:12px; font-weight:800; }
+.stat .s { font-size:9.5px; color:var(--muted); margin-top:3px; }
+.stat .b { font-size:9.5px; font-weight:800; color:var(--acc); background:var(--acc-soft); padding:6px 11px; border-radius:9px; }
+.tl { margin:2px 20px 10px; padding:13px 15px 5px; position:relative; z-index:3; }
+.st { display:flex; gap:11px; position:relative; padding-bottom:15px; }
+.st:last-child { padding-bottom:9px; }
+.st::before { content:""; position:absolute; right:9px; top:22px; bottom:-2px; width:2px; background:var(--line); }
+.st:last-child::before { display:none; }
+.st .dot { width:20px; height:20px; border-radius:50%; flex-shrink:0; background:var(--glass-2); border:1.5px solid var(--line); position:relative; z-index:2; }
+.st.done .dot { background:var(--acc-grad); border-color:transparent; }
+.st.done .dot::after { content:""; position:absolute; inset:5px; border-radius:50%; background:var(--acc-ink); opacity:0; }
+.st.done .dot svg { position:absolute; inset:4px; }
+.st .tx .t { font-size:11.5px; font-weight:800; }
+.st .tx .d { font-size:9px; color:var(--muted); margin-top:2px; }
+.st.now .tx .t { color:var(--acc); }
+.prods { margin:0 20px 10px; padding:10px 12px; position:relative; z-index:3; }
+.pr { display:flex; align-items:center; gap:9px; margin-bottom:8px; }
+.pr:last-child { margin-bottom:0; }
+.pr .tile { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.pr .tx { flex:1; font-size:11px; font-weight:700; }
+.pr .tx .s { display:block; font-size:9px; color:var(--muted); margin-top:2px; font-weight:500; }
+.pr .p { font-size:11px; font-weight:800; color:var(--acc); }
+.sum { margin:0 20px 10px; padding:10px 14px; position:relative; z-index:3; }
+.sr { display:flex; font-size:11px; color:#c7cde0; margin-bottom:5px; }
+.sr span:last-child { margin-right:auto; font-weight:700; }
+.sr.tot { border-top:1px solid var(--line); padding-top:7px; margin:0; font-size:12.5px; font-weight:800; color:var(--ink); }
+.sr.tot span:last-child { color:var(--acc); }
+.sr .free { color:#4ade80; font-weight:800; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">طلب SH-2841#</span></div>
+<div class="stat m-card"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" stroke="#a78bfa" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.8" stroke="#a78bfa" stroke-width="1.6"/><circle cx="17" cy="18" r="1.8" stroke="#a78bfa" stroke-width="1.6"/></svg><div class="tx"><div class="t">شحنتك في الطريق</div><div class="s">أرامكس — رقم التتبع ٤٤٧٨٢١٩٣٠</div></div><span class="b">التوصيل ٢٨ نوفمبر</span></div>
+<div class="tl m-card">
+<div class="st done"><span class="dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 12.5l4 4 8-9" stroke="#1e1040" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="tx"><div class="t">اتأكد الطلب</div><div class="d">النهاردة ١٠:٢٤ ص</div></div></div>
+<div class="st done"><span class="dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 12.5l4 4 8-9" stroke="#1e1040" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="tx"><div class="t">اتجهز واتسلم للشحن</div><div class="d">النهاردة ٢:١٠ م</div></div></div>
+<div class="st now"><span class="dot" style="border-color:var(--acc);box-shadow:0 0 12px rgba(167,139,250,.5)"></span><div class="tx"><div class="t">في الطريق إليك</div><div class="d">وصل مركز توزيع الجيزة — ٦:٤٥ م</div></div></div>
+<div class="st"><span class="dot"></span><div class="tx"><div class="t">خرج للتوصيل</div><div class="d">المندوب هيتصل بيك قبل الوصول</div></div></div>
+<div class="st"><span class="dot"></span><div class="tx"><div class="t">اتسلم</div><div class="d">متوقع ٢٨ نوفمبر</div></div></div>
+</div>
+<div class="prods m-card">
+<div class="pr"><div class="tile" style="background:linear-gradient(140deg,#2a1d47,#17102a)"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M8 32c0-2 1-8 3-13 1-2 4-2 5 0 1.5 3 4 5 7 5l13 3c3 .7 4 3 4 5v2H8z" fill="#8b5cf6"/><path d="M8 36h32v3a3 3 0 01-3 3H11a3 3 0 01-3-3z" fill="#ede9fe"/><path d="M18 20l3 3M23 22l3 3" stroke="#ede9fe" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="30" r="1.6" fill="#ede9fe"/></svg></div><div class="tx">سنيكرز إير رانر<span class="s">مقاس ٤٢ — بنفسجي ×١</span></div><span class="p">١٬٤٩٩ ج</span></div>
+<div class="pr"><div class="tile" style="background:linear-gradient(140deg,#1d1533,#120c20)"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M19 8l-9 6 4 7 4-2v21h16V19l4 2 4-7-9-6a7 7 0 01-14 0z" fill="#a78bfa"/><path d="M19 8a7 7 0 0014 0" fill="#8b5cf6"/><path d="M22 26h8M22 31h8" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" opacity=".5"/></svg></div><div class="tx">تيشيرت أوفرسايز<span class="s">مقاس L — أسود ×٢</span></div><span class="p">٧٠٠ ج</span></div>
+<div class="pr"><div class="tile" style="background:linear-gradient(140deg,#251a42,#140e26)"><svg width="52" height="52" viewBox="0 0 52 52"><rect x="20" y="4" width="12" height="10" rx="3" fill="#7c3aed"/><rect x="20" y="38" width="12" height="10" rx="3" fill="#7c3aed"/><circle cx="26" cy="26" r="13" fill="#a78bfa"/><circle cx="26" cy="26" r="9.5" fill="#1e1040"/><path d="M26 20v6l4.5 3" stroke="#a78bfa" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></div><div class="tx">ساعة لونا كلاسيك<span class="s">فضي — جلد ×١</span></div><span class="p">٢٬٨٩٩ ج</span></div>
+</div>
+<div class="sum m-card">
+<div class="sr"><span>المجموع الفرعي</span><span>٥٬٠٩٨ ج</span></div>
+<div class="sr"><span>خصم التخفيضات</span><span class="free">-٨٥١ ج</span></div>
+<div class="sr"><span>الشحن</span><span>٤٥ ج</span></div>
+<div class="sr tot"><span>الإجمالي</span><span>٤٬٢٩٢ ج</span></div>
+</div>
+
+</div>
+</body></html>

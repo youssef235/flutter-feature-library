@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#a78bfa;--acc-2:#8b5cf6;--acc-grad:linear-gradient(135deg,#a78bfa,#8b5cf6);--acc-soft:rgba(167,139,250,.14);--acc-ink:#1e1040;}
+.glow.a{background:#4c1d95;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(139,92,246,.35);}
+
+.chips { display:flex; gap:7px; padding:0 20px 11px; position:relative; z-index:3; }
+.chip { padding:7px 11px; border-radius:10px; background:var(--glass-2); border:1px solid var(--line); font-size:10px; font-weight:700; display:flex; align-items:center; gap:5px; }
+.chip.on { background:var(--acc-soft); border-color:rgba(167,139,250,.5); color:var(--acc); }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 20px; position:relative; z-index:3; }
+.pr { border-radius:16px; background:var(--glass); border:1px solid var(--line); padding:9px; position:relative; }
+.pr .tile { height:64px; border-radius:11px; display:flex; align-items:center; justify-content:center; margin-bottom:7px; }
+.pr .bdg { position:absolute; top:15px; right:15px; font-size:8px; font-weight:800; padding:3px 7px; border-radius:6px; z-index:2; }
+.pr .bdg.sale { background:#ef4444; color:#fff; }
+.pr .bdg.new { background:var(--acc-grad); color:var(--acc-ink); }
+.pr .hv { position:absolute; top:15px; left:15px; width:25px; height:25px; border-radius:9px; background:rgba(11,15,28,.6); display:flex; align-items:center; justify-content:center; z-index:2; }
+.pr .n { font-size:11px; font-weight:800; }
+.pr .r { display:flex; align-items:center; gap:6px; margin-top:5px; }
+.pr .p { font-size:11px; font-weight:800; color:var(--acc); }
+.pr .old { font-size:9px; color:var(--muted); text-decoration:line-through; }
+.pr .rt { font-size:9.5px; color:var(--muted); margin-right:auto; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">أحذية</span><span style="margin-right:auto;font-size:10.5px;color:var(--muted)">١٢٤ منتج</span></div>
+<div class="chips"><span class="chip on">الأكثر مبيعًا</span><span class="chip">السعر ↓</span><span class="chip">الأحدث</span><span class="chip">عرض الكل</span><span class="chip">فلاتر <svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M7 12h10M10 18h4" stroke="#eef2fb" stroke-width="2.2" stroke-linecap="round"/></svg></span></div>
+<div class="grid">
+<div class="pr"><span class="bdg sale">-٣٢٪</span><div class="hv"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 21s-8-4.7-8-10a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 11c0 5.3-8 10-8 10z" stroke="#a78bfa" stroke-width="1.8"/></svg></div><div class="tile" style="background:linear-gradient(140deg,#2a1d47,#17102a)"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M8 32c0-2 1-8 3-13 1-2 4-2 5 0 1.5 3 4 5 7 5l13 3c3 .7 4 3 4 5v2H8z" fill="#8b5cf6"/><path d="M8 36h32v3a3 3 0 01-3 3H11a3 3 0 01-3-3z" fill="#ede9fe"/><path d="M18 20l3 3M23 22l3 3" stroke="#ede9fe" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="30" r="1.6" fill="#ede9fe"/></svg></div><div class="n">سنيكرز إير رانر</div><div class="r"><span class="p">١٬٤٩٩ ج</span><span class="old">٢٬٢٠٠ ج</span><span class="rt">★ ٤.٧</span></div></div>
+<div class="pr"><span class="bdg new">جديد</span><div class="hv"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 21s-8-4.7-8-10a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 11c0 5.3-8 10-8 10z" stroke="#a78bfa" stroke-width="1.8"/></svg></div><div class="tile" style="background:linear-gradient(140deg,#1d1533,#120c20)"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M8 32c0-2 1-8 3-13 1-2 4-2 5 0 1.5 3 4 5 7 5l13 3c3 .7 4 3 4 5v2H8z" fill="#8b5cf6"/><path d="M8 36h32v3a3 3 0 01-3 3H11a3 3 0 01-3-3z" fill="#ede9fe"/><path d="M18 20l3 3M23 22l3 3" stroke="#ede9fe" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="30" r="1.6" fill="#ede9fe"/></svg></div><div class="n">سنيكرز كلود ووك</div><div class="r"><span class="p">١٬٨٩٩ ج</span><span class="rt">★ ٤.٥</span></div></div>
+<div class="pr"><div class="hv"><svg width="11" height="11" viewBox="0 0 24 24" fill="#a78bfa"><path d="M12 21s-8-4.7-8-10a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 11c0 5.3-8 10-8 10z"/></svg></div><div class="tile" style="background:linear-gradient(140deg,#251a42,#140e26)"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M8 32c0-2 1-8 3-13 1-2 4-2 5 0 1.5 3 4 5 7 5l13 3c3 .7 4 3 4 5v2H8z" fill="#8b5cf6"/><path d="M8 36h32v3a3 3 0 01-3 3H11a3 3 0 01-3-3z" fill="#ede9fe"/><path d="M18 20l3 3M23 22l3 3" stroke="#ede9fe" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="30" r="1.6" fill="#ede9fe"/></svg></div><div class="n">سنيكرز نايت فيبر</div><div class="r"><span class="p">٢٬٤٩٩ ج</span><span class="rt">★ ٤.٩</span></div></div>
+<div class="pr"><span class="bdg sale">-٢٥٪</span><div class="hv"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 21s-8-4.7-8-10a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 11c0 5.3-8 10-8 10z" stroke="#a78bfa" stroke-width="1.8"/></svg></div><div class="tile" style="background:linear-gradient(140deg,#20173a,#110c1e)"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M8 32c0-2 1-8 3-13 1-2 4-2 5 0 1.5 3 4 5 7 5l13 3c3 .7 4 3 4 5v2H8z" fill="#8b5cf6"/><path d="M8 36h32v3a3 3 0 01-3 3H11a3 3 0 01-3-3z" fill="#ede9fe"/><path d="M18 20l3 3M23 22l3 3" stroke="#ede9fe" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="30" r="1.6" fill="#ede9fe"/></svg></div><div class="n">حذاء كلاسيك جلد</div><div class="r"><span class="p">١٬١٩٩ ج</span><span class="old">١٬٦٠٠ ج</span><span class="rt">★ ٤.٤</span></div></div>
+<div class="pr"><div class="hv"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 21s-8-4.7-8-10a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 11c0 5.3-8 10-8 10z" stroke="#a78bfa" stroke-width="1.8"/></svg></div><div class="tile" style="background:linear-gradient(140deg,#281c45,#150e26)"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M8 32c0-2 1-8 3-13 1-2 4-2 5 0 1.5 3 4 5 7 5l13 3c3 .7 4 3 4 5v2H8z" fill="#8b5cf6"/><path d="M8 36h32v3a3 3 0 01-3 3H11a3 3 0 01-3-3z" fill="#ede9fe"/><path d="M18 20l3 3M23 22l3 3" stroke="#ede9fe" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="30" r="1.6" fill="#ede9fe"/></svg></div><div class="n">سنيكرز تريل برو</div><div class="r"><span class="p">٢٬٩٩٩ ج</span><span class="rt">★ ٤.٨</span></div></div>
+<div class="pr"><div class="hv"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 21s-8-4.7-8-10a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 11c0 5.3-8 10-8 10z" stroke="#a78bfa" stroke-width="1.8"/></svg></div><div class="tile" style="background:linear-gradient(140deg,#1c1332,#0f0a1c)"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M8 32c0-2 1-8 3-13 1-2 4-2 5 0 1.5 3 4 5 7 5l13 3c3 .7 4 3 4 5v2H8z" fill="#8b5cf6"/><path d="M8 36h32v3a3 3 0 01-3 3H11a3 3 0 01-3-3z" fill="#ede9fe"/><path d="M18 20l3 3M23 22l3 3" stroke="#ede9fe" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="30" r="1.6" fill="#ede9fe"/></svg></div><div class="n">حذاء رياضي فليكس</div><div class="r"><span class="p">٩٩٩ ج</span><span class="rt">★ ٤.٣</span></div></div>
+</div>
+
+</div>
+</body></html>

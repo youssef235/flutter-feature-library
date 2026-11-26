@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#a78bfa;--acc-2:#8b5cf6;--acc-grad:linear-gradient(135deg,#a78bfa,#8b5cf6);--acc-soft:rgba(167,139,250,.14);--acc-ink:#1e1040;}
+.glow.a{background:#4c1d95;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(139,92,246,.35);}
+
+.chips { display:flex; gap:7px; padding:0 20px 11px; position:relative; z-index:3; }
+.chip { padding:6px 10px; border-radius:10px; background:var(--glass-2); border:1px solid var(--line); font-size:10px; font-weight:700; }
+.chip.on { background:var(--acc-soft); border-color:rgba(167,139,250,.5); color:var(--acc); }
+.tr { display:flex; flex-wrap:wrap; gap:7px; padding:0 20px 12px; position:relative; z-index:3; }
+.tg { padding:7px 12px; border-radius:10px; background:var(--glass-2); border:1px solid var(--line); font-size:10.5px; font-weight:700; display:flex; align-items:center; gap:6px; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 20px; position:relative; z-index:3; }
+.g { border-radius:16px; background:var(--glass); border:1px solid var(--line); padding:10px; }
+.g .tile { height:62px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
+.g .n { font-size:11px; font-weight:800; }
+.g .r { display:flex; align-items:center; gap:6px; margin-top:5px; }
+.g .p { font-size:11px; font-weight:800; color:var(--acc); }
+.g .rt { font-size:9.5px; color:var(--muted); margin-right:auto; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">البحث</span></div>
+<div style="display:flex;align-items:center;gap:9px;margin:0 20px 12px;background:var(--glass-2);border:1px solid rgba(167,139,250,.4);border-radius:14px;padding:11px 13px;font-size:12.5px;position:relative;z-index:3"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#a78bfa" stroke-width="1.8"/><path d="M20 20l-3.5-3.5" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"/></svg>سنيكرز<span style="margin-right:auto;font-size:11px;color:var(--muted)">٤٨ نتيجة</span></div>
+<div class="chips"><span class="chip on">الأكثر مبيعًا</span><span class="chip">الأرخص</span><span class="chip">خصم</span><span class="chip">جديد</span><span class="chip">ماركات</span></div>
+<div style="padding:0 20px 8px;font-size:12.5px;font-weight:800;position:relative;z-index:3">ترند دلوقتي</div>
+<div class="tr"><span class="tg"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h6l-1 8 9-12h-6z" stroke="#a78bfa" stroke-width="1.8" stroke-linejoin="round"/></svg>سنيكرز إير</span><span class="tg">جاكيت جلد</span><span class="tg">ساعات رجالي</span><span class="tg">شنط كروس</span><span class="tg">سماعات بلوتوث</span></div>
+<div style="padding:0 20px 8px;font-size:12.5px;font-weight:800;position:relative;z-index:3">نتائج مقترحة</div>
+<div class="grid">
+<div class="g"><div class="tile" style="background:linear-gradient(140deg,#2a1d47,#17102a)"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M8 32c0-2 1-8 3-13 1-2 4-2 5 0 1.5 3 4 5 7 5l13 3c3 .7 4 3 4 5v2H8z" fill="#8b5cf6"/><path d="M8 36h32v3a3 3 0 01-3 3H11a3 3 0 01-3-3z" fill="#ede9fe"/><path d="M18 20l3 3M23 22l3 3" stroke="#ede9fe" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="30" r="1.6" fill="#ede9fe"/></svg></div><div class="n">سنيكرز إير رانر</div><div class="r"><span class="p">١٬٤٩٩ ج</span><span class="rt">★ ٤.٧</span></div></div>
+<div class="g"><div class="tile" style="background:linear-gradient(140deg,#1d1533,#120c20)"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M8 32c0-2 1-8 3-13 1-2 4-2 5 0 1.5 3 4 5 7 5l13 3c3 .7 4 3 4 5v2H8z" fill="#8b5cf6"/><path d="M8 36h32v3a3 3 0 01-3 3H11a3 3 0 01-3-3z" fill="#ede9fe"/><path d="M18 20l3 3M23 22l3 3" stroke="#ede9fe" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="30" r="1.6" fill="#ede9fe"/></svg></div><div class="n">سنيكرز كلود ووك</div><div class="r"><span class="p">١٬٨٩٩ ج</span><span class="rt">★ ٤.٥</span></div></div>
+<div class="g"><div class="tile" style="background:linear-gradient(140deg,#251a42,#140e26)"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M8 32c0-2 1-8 3-13 1-2 4-2 5 0 1.5 3 4 5 7 5l13 3c3 .7 4 3 4 5v2H8z" fill="#8b5cf6"/><path d="M8 36h32v3a3 3 0 01-3 3H11a3 3 0 01-3-3z" fill="#ede9fe"/><path d="M18 20l3 3M23 22l3 3" stroke="#ede9fe" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="30" r="1.6" fill="#ede9fe"/></svg></div><div class="n">سنيكرز نايت فيبر</div><div class="r"><span class="p">٢٬٤٩٩ ج</span><span class="rt">★ ٤.٩</span></div></div>
+<div class="g"><div class="tile" style="background:linear-gradient(140deg,#20173a,#110c1e)"><svg width="52" height="52" viewBox="0 0 52 52"><path d="M8 32c0-2 1-8 3-13 1-2 4-2 5 0 1.5 3 4 5 7 5l13 3c3 .7 4 3 4 5v2H8z" fill="#8b5cf6"/><path d="M8 36h32v3a3 3 0 01-3 3H11a3 3 0 01-3-3z" fill="#ede9fe"/><path d="M18 20l3 3M23 22l3 3" stroke="#ede9fe" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="30" r="1.6" fill="#ede9fe"/></svg></div><div class="n">سنيكرز تريل برو</div><div class="r"><span class="p">٢٬٩٩٩ ج</span><span class="rt">★ ٤.٨</span></div></div>
+</div>
+
+</div>
+</body></html>

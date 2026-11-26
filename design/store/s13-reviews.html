@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#a78bfa;--acc-2:#8b5cf6;--acc-grad:linear-gradient(135deg,#a78bfa,#8b5cf6);--acc-soft:rgba(167,139,250,.14);--acc-ink:#1e1040;}
+.glow.a{background:#4c1d95;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(139,92,246,.35);}
+
+.ov { margin:0 20px 10px; padding:12px 14px; display:flex; gap:14px; align-items:center; position:relative; z-index:3; }
+.ov .big { text-align:center; }
+.ov .big .n { font-size:28px; font-weight:900; }
+.ov .big .st { color:#fbbf24; font-size:11px; margin:3px 0; }
+.ov .big .c { font-size:9px; color:var(--muted); }
+.ov .bars { flex:1; }
+.br { display:flex; align-items:center; gap:7px; font-size:9.5px; color:var(--muted); margin-bottom:5px; }
+.br:last-child { margin-bottom:0; }
+.br .bar { flex:1; height:5px; border-radius:3px; background:rgba(255,255,255,.09); overflow:hidden; }
+.br .bar i { display:block; height:100%; background:var(--acc-grad); border-radius:3px; }
+.tabs { display:flex; gap:6px; margin:2px 20px 10px; position:relative; z-index:3; }
+.tb { padding:7px 12px; border-radius:9px; font-size:10.5px; font-weight:700; background:var(--glass-2); border:1px solid var(--line); color:var(--muted); }
+.tb.on { background:var(--acc-soft); color:var(--acc); border-color:rgba(167,139,250,.5); }
+.rv { margin:0 20px 9px; padding:11px 13px; position:relative; z-index:3; }
+.rv .hd { display:flex; align-items:center; gap:9px; margin-bottom:7px; }
+.rv .av { width:32px; height:32px; border-radius:50%; background:var(--acc-grad); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; color:var(--acc-ink); flex-shrink:0; }
+.rv .nm { flex:1; font-size:11.5px; font-weight:800; }
+.rv .nm .d { display:block; font-size:9px; color:var(--muted); font-weight:500; margin-top:2px; }
+.rv .st { color:#fbbf24; font-size:10px; }
+.rv p { font-size:11px; color:#c7cde0; line-height:1.9; }
+.rv .ft { display:flex; gap:12px; margin-top:8px; font-size:9.5px; color:var(--muted); }
+.rv .ft b { color:var(--acc); font-weight:700; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">التقييمات</span></div>
+<div class="ov m-card"><div class="big"><div class="n">٤٫٧</div><div class="st">★★★★★</div><div class="c">١٬٢٤٠ تقييم</div></div><div class="bars">
+<div class="br"><span>٥</span><span class="bar"><i style="width:82%"></i></span></div>
+<div class="br"><span>٤</span><span class="bar"><i style="width:12%"></i></span></div>
+<div class="br"><span>٣</span><span class="bar"><i style="width:4%"></i></span></div>
+<div class="br"><span>٢</span><span class="bar"><i style="width:1%"></i></span></div>
+<div class="br"><span>١</span><span class="bar"><i style="width:1%"></i></span></div>
+</div></div>
+<div class="tabs"><span class="tb on">الأحدث</span><span class="tb">الأعلى تقييم</span><span class="tb">بالصور</span><span class="tb">مقاس ٤٢</span></div>
+<div class="rv m-card"><div class="hd"><span class="av">م</span><div class="nm">محمد سامي<div class="d">مقاس ٤٢ — منذ يومين</div></div><span class="st">★★★★★</span></div><p>الخامة ممتازة والمقاس مظبوط بالضبط. الشحن وصل قبل المعاد بيوم. تجربة شراء سلسة جدًا.</p><div class="ft"><span><b>١٢</b> مفيد</span><span>رد المتجر</span></div></div>
+<div class="rv m-card"><div class="hd"><span class="av" style="background:linear-gradient(135deg,#38bdf8,#2dd4bf)">س</span><div class="nm">سارة أحمد<div class="d">مقاس ٤١ — منذ أسبوع</div></div><span class="st">★★★★☆</span></div><p>شكلهم أحلى من الصور بجد. نجمة ناقصة بس عشان العلبة وصلت مضغوطة شوية، بس المنتج نفسه سليم.</p><div class="ft"><span><b>٨</b> مفيد</span><span>رد المتجر</span></div></div>
+<div class="rv m-card"><div class="hd"><span class="av" style="background:linear-gradient(135deg,#fb7185,#f97316)">ع</span><div class="nm">عمر خالد<div class="d">مقاس ٤٣ — منذ أسبوعين</div></div><span class="st">★★★★★</span></div><p>تالت مرة أشتري من نفس الماركة. الجلد ناعم والخياطة نضيفة. يستاهل السعر.</p><div class="ft"><span><b>٥</b> مفيد</span><span>رد المتجر</span></div></div>
+<div style="position:relative;z-index:3;margin:6px 20px 14px" class="m-btn pri">اكتب تقييمك</div>
+
+</div>
+</body></html>

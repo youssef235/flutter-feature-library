@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="mobile.css">
+<style>
+:root{--acc:#a78bfa;--acc-2:#8b5cf6;--acc-grad:linear-gradient(135deg,#a78bfa,#8b5cf6);--acc-soft:rgba(167,139,250,.14);--acc-ink:#1e1040;}
+.glow.a{background:#4c1d95;}
+.m-btn.pri{box-shadow:0 8px 26px rgba(139,92,246,.35);}
+
+.sec-t { padding:2px 20px 8px; font-size:13px; font-weight:800; position:relative; z-index:3; }
+.addr { margin:0 20px 10px; padding:11px 12px; display:flex; gap:11px; align-items:center; position:relative; z-index:3; }
+.addr .ic { width:42px; height:42px; border-radius:13px; background:var(--acc-soft); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.addr .tx { flex:1; }
+.addr .n { font-size:12.5px; font-weight:800; }
+.addr .d { font-size:10px; color:var(--muted); margin-top:3px; }
+.addr .ch { font-size:10px; color:var(--acc); font-weight:800; }
+.dopt { display:flex; gap:8px; margin:0 20px 10px; position:relative; z-index:3; }
+.do { flex:1; padding:10px; border-radius:13px; background:var(--glass); border:1px solid var(--line); text-align:center; }
+.do.on { border-color:rgba(167,139,250,.55); background:var(--acc-soft); }
+.do .t { font-size:11px; font-weight:800; }
+.do .s { font-size:9px; color:var(--muted); margin-top:3px; }
+.do .p { font-size:10.5px; font-weight:800; color:var(--acc); margin-top:4px; }
+.pay { margin:0 20px 10px; padding:11px 12px; display:flex; gap:10px; align-items:center; position:relative; z-index:3; }
+.pay .tx { flex:1; font-size:12px; font-weight:700; }
+.pay .tx .s { display:block; font-size:9.5px; color:var(--muted); margin-top:2px; }
+.pay .ch { font-size:10px; color:var(--acc); font-weight:800; }
+.items { margin:0 20px 10px; padding:10px 12px; position:relative; z-index:3; }
+.it { display:flex; align-items:center; gap:9px; font-size:11px; color:#c7cde0; margin-bottom:6px; }
+.it:last-child { margin-bottom:0; }
+.it span:last-child { margin-right:auto; font-weight:700; }
+.sum { margin:0 20px; padding:10px 14px; position:relative; z-index:3; }
+.sr { display:flex; font-size:11px; color:#c7cde0; margin-bottom:5px; }
+.sr span:last-child { margin-right:auto; font-weight:700; }
+.sr.tot { border-top:1px solid var(--line); padding-top:7px; margin:0; font-size:13px; font-weight:800; color:var(--ink); }
+.sr.tot span:last-child { color:var(--acc); }
+.sr .free { color:#4ade80; font-weight:800; }
+</style></head>
+<body>
+<div class="shell">
+<div class="glow a"></div><div class="glow v"></div>
+<div class="m-status"><span>٩:٤١</span><span class="icons"><svg width="15" height="11" viewBox="0 0 18 12" fill="#c7cde0"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="11" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#c7cde0" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="#c7cde0"/><path d="M23 4v4c1-.3 1.5-1 1.5-2s-.5-1.7-1.5-2z" fill="#c7cde0" opacity=".5"/></svg></span></div>
+
+<div class="m-appbar"><div class="m-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#eef2fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="t">إتمام الشراء</span></div>
+<div class="sec-t">عنوان الشحن</div>
+<div class="addr m-card"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-8 9 8v9a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="#a78bfa" stroke-width="1.7" stroke-linejoin="round"/></svg></div><div class="tx"><div class="n">المنزل</div><div class="d">١٢ شارع التحرير، الدور ٣، شقة ٧ — الدقي، الجيزة</div></div><span class="ch">تغيير</span></div>
+<div class="sec-t">شركة الشحن</div>
+<div class="dopt"><div class="do on"><div class="t">أرامكس</div><div class="s">٢-٣ أيام</div><div class="p">٤٥ ج</div></div><div class="do"><div class="t">Bosta</div><div class="s">١-٢ يوم</div><div class="p">٦٥ ج</div></div><div class="do"><div class="t">استلام من الفرع</div><div class="s">نفس اليوم</div><div class="p" style="color:#4ade80">مجانًا</div></div></div>
+<div class="sec-t">طريقة الدفع</div>
+<div class="pay m-card"><svg width="26" height="18" viewBox="0 0 30 20"><rect width="30" height="20" rx="3.5" fill="#2b2f45"/><rect x="3" y="4.5" width="7" height="5" rx="1" fill="#a78bfa"/><rect x="3" y="13" width="12" height="2.4" rx="1.2" fill="#8d97b4"/></svg><div class="tx">البطاقة المنتهية بـ ٤٢١٠<span class="s">فيزا — تنتهي ٠٩/٢٨</span></div><span class="ch">تغيير</span></div>
+<div class="sec-t">المنتجات (٤)</div>
+<div class="items m-card">
+<div class="it"><span>سنيكرز إير رانر ×١</span><span>١٬٤٩٩ ج</span></div>
+<div class="it"><span>تيشيرت أوفرسايز ×٢</span><span>٧٠٠ ج</span></div>
+<div class="it"><span>ساعة لونا كلاسيك ×١</span><span>٢٬٨٩٩ ج</span></div>
+</div>
+<div class="sum m-card">
+<div class="sr"><span>المجموع الفرعي</span><span>٥٬٠٩٨ ج</span></div>
+<div class="sr"><span>خصم تخفيضات الموسم</span><span class="free">-٨٥١ ج</span></div>
+<div class="sr"><span>الشحن (أرامكس)</span><span>٤٥ ج</span></div>
+<div class="sr tot"><span>الإجمالي</span><span>٤٬٢٩٢ ج</span></div>
+</div>
+<div style="position:relative;z-index:3;margin:10px 20px 12px" class="m-btn pri">تأكيد الطلب — ٤٬٢٩٢ ج</div>
+
+</div>
+</body></html>
