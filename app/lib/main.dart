@@ -12,6 +12,8 @@ import 'package:feature_store_favorites/feature_store_favorites.dart';
 import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_booking_flow/feature_booking_flow.dart';
+import 'package:feature_booking_rating/feature_booking_rating.dart';
+import 'package:feature_booking_reminders/feature_booking_reminders.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
@@ -61,6 +63,16 @@ Future<void> main() async {
     repository: apiClient == null
         ? null
         : SpringBootMyBookingsRepository(apiClient: apiClient),
+  )..init(context);
+  final bookingReminders = BookingRemindersFeature(
+    repository: apiClient == null
+        ? null
+        : SpringBootBookingRemindersRepository(apiClient: apiClient),
+  )..init(context);
+  final bookingRating = BookingRatingFeature(
+    repository: apiClient == null
+        ? null
+        : SpringBootBookingRatingRepository(apiClient: apiClient),
   )..init(context);
   final features = <FeatureModule>[
     AuthFeature(
@@ -170,7 +182,19 @@ Future<void> main() async {
     )..init(context),
     bookingFlow,
     myBookings,
+    bookingReminders,
+    bookingRating,
   ];
+
+  // Host wiring (rule 11): the loaded upcoming bookings feed the
+  // reminders screen; reminder settings load with the app.
+  eventBus.on<MyBookingsLoaded>().listen((event) {
+    bookingReminders.cubit.setUpcoming([
+      for (final u in event.upcoming)
+        UpcomingReminder(title: u.title, whenLabel: u.whenLabel)
+    ]);
+  });
+  bookingReminders.loadFor(bookingReminders.userId);
 
   // Host wiring (rule 11): a confirmed booking refreshes حجوزاتي.
   eventBus.on<BookingConfirmed>().listen((_) {

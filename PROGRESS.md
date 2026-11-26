@@ -703,3 +703,22 @@ PROGRESS.md.
 
 **Backend:** `bookings` module extended — see app-builder-backend
 PROGRESS.md.
+
+## Batch 25 - booking_reminders (b9) + booking_rating (b10)
+
+- `booking_reminders`: تذكيرات المواعيد with the three server-owned
+  cards (قبل بيوم, قبل بساعتين, وقت التحرك), switches saved via PUT,
+  حجوزاتك الجاية with the enabled-count label. Config
+  `travel_alert_enabled`. Event: BookingRemindersChanged. The host feeds
+  the upcoming list from the new `MyBookingsLoaded` event (rule 11).
+- `booking_rating`: star rating (default 5), five criteria chips,
+  optional comment, tip choices ١٠/٢٠/٣٠/لأ, إرسال التقييم, تخطي دلوقتي.
+  Config `tips_enabled`. Events: BookingReviewSubmitted,
+  BookingReviewSkipped. Entry point `startReview`. Tip is recorded only,
+  no real charge.
+- my_bookings now emits MyBookingsLoaded. Harness 255 → 276, analyzer
+  clean.
+- Not yet: b11 search, bo1 map, bo2 chat.
+
+**Backend:** `bookingreminders` and `bookingreviews` modules, see
+app-builder-backend PROGRESS.md.

@@ -31,6 +31,8 @@ import 'package:feature_store_favorites/feature_store_favorites.dart';
 import 'package:feature_store_support/feature_store_support.dart';
 import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_booking_flow/feature_booking_flow.dart';
+import 'package:feature_booking_rating/feature_booking_rating.dart';
+import 'package:feature_booking_reminders/feature_booking_reminders.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
@@ -165,6 +167,16 @@ const List<MountedFeature> _mountedFeatures = [
     create: MyBookingsFeature.new,
     manifestPath: '../features/my_bookings/module.yaml',
     packageRoot: '../features/my_bookings',
+  ),
+  MountedFeature(
+    create: BookingRemindersFeature.new,
+    manifestPath: '../features/booking_reminders/module.yaml',
+    packageRoot: '../features/booking_reminders',
+  ),
+  MountedFeature(
+    create: BookingRatingFeature.new,
+    manifestPath: '../features/booking_rating/module.yaml',
+    packageRoot: '../features/booking_rating',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -846,6 +858,36 @@ void main() {
       await mine.cubit.cancel('demo-user', 'bk-1024');
       await canceled;
       expect(mine.cubit.state.countOf(MyBookingsTab.canceled), 2);
+    });
+
+    test('reminders and rating compose: the host feeds upcoming bookings '
+        'and a review reaches the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final mine = MyBookingsFeature()..init(_freshContext(eventBus));
+      final reminders = BookingRemindersFeature()
+        ..init(_freshContext(eventBus));
+      final rating = BookingRatingFeature()..init(_freshContext(eventBus));
+      eventBus.on<MyBookingsLoaded>().listen((e) {
+        reminders.cubit.setUpcoming([
+          for (final u in e.upcoming)
+            UpcomingReminder(title: u.title, whenLabel: u.whenLabel)
+        ]);
+      });
+
+      await mine.cubit.loadFor('demo-user');
+      await Future<void>.delayed(Duration.zero);
+      expect(reminders.cubit.state.upcoming, hasLength(2));
+
+      await reminders.cubit.loadFor('demo-user');
+      expect(reminders.cubit.state.view!.enabledCount, 3);
+
+      rating.startReview(const ReviewTarget(
+          bookingId: 'bk-0990', title: 't', subtitle: 's'));
+      final submitted = expectLater(eventBus.on<BookingReviewSubmitted>(),
+          emits(isA<BookingReviewSubmitted>()));
+      await rating.cubit.submit('demo-user');
+      await submitted;
     });
 
     test('store reviews compose through the catalog feature without '

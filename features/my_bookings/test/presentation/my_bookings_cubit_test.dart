@@ -57,4 +57,13 @@ void main() {
     cubit.requestRebook('bk-0990');
     await b;
   });
+
+  test('loading emits the upcoming bookings for the host', () async {
+    final loaded = expectLater(
+        eventBus.on<MyBookingsLoaded>(),
+        emits(isA<MyBookingsLoaded>()
+            .having((e) => e.upcoming.length, 'upcoming', 2)));
+    await cubit.loadFor('u1');
+    await loaded;
+  });
 }

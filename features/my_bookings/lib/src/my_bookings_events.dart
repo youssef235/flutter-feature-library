@@ -28,3 +28,20 @@ final class MyBookingRebookRequested extends AppEvent {
 
   final String bookingId;
 }
+
+/// One upcoming booking in a [MyBookingsLoaded] payload (plain strings,
+/// so listeners never need this feature's types).
+final class UpcomingBookingSummary {
+  const UpcomingBookingSummary({required this.title, required this.whenLabel});
+
+  final String title;
+  final String whenLabel;
+}
+
+/// Emitted after the list loaded; carries the upcoming bookings so the
+/// host can feed reminders (rule 11).
+final class MyBookingsLoaded extends AppEvent {
+  const MyBookingsLoaded({required this.upcoming});
+
+  final List<UpcomingBookingSummary> upcoming;
+}

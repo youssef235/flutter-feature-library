@@ -1,0 +1,58 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'booking_rating_config.dart';
+import 'data/repositories/fake_booking_rating_repository.dart';
+import 'domain/entities/review.dart';
+import 'domain/repositories/booking_rating_repository.dart';
+import 'presentation/cubit/booking_rating_cubit.dart';
+import 'presentation/screens/booking_rating_screen.dart';
+
+/// The `booking_rating` feature module: تقييم الحجز (design bookings/b10).
+/// The host calls [startReview] and listens for BookingReviewSubmitted /
+/// BookingReviewSkipped (rule 11). The tip is recorded, never charged.
+final class BookingRatingFeature extends FeatureModule {
+  BookingRatingFeature({
+    BookingRatingRepository? repository,
+    this.config = const BookingRatingConfig(),
+    this.userId = 'demo-user',
+  }) : _repositoryOverride = repository;
+
+  static const String homeRoute = '/booking-rating';
+
+  final BookingRatingConfig config;
+  final String userId;
+
+  final BookingRatingRepository? _repositoryOverride;
+  late final BookingRatingCubit _cubit;
+
+  BookingRatingCubit get cubit => _cubit;
+
+  @override
+  String get id => 'booking_rating';
+
+  @override
+  String get title => 'Booking Rating';
+
+  @override
+  String get initialRoute => homeRoute;
+
+  @override
+  void init(FeatureContext context) {
+    _cubit = BookingRatingCubit(
+        repository: _repositoryOverride ?? FakeBookingRatingRepository(),
+        eventBus: context.eventBus);
+  }
+
+  void startReview(ReviewTarget target) => _cubit.startReview(target);
+
+  @override
+  Map<String, WidgetBuilder> get routes => {
+        homeRoute: (_) => BlocProvider.value(
+            value: _cubit,
+            child: BookingRatingScreen(config: config, userId: userId)),
+      };
+
+  void dispose() => _cubit.close();
+}

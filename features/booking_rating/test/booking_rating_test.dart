@@ -1,0 +1,96 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_booking_rating/feature_booking_rating.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _target = ReviewTarget(
+    bookingId: 'bk-1', title: 'إيه رأيك في حلاقة النهاردة؟', subtitle: 'كريم عادل');
+
+void main() {
+  late EventBus eventBus;
+  late BookingRatingCubit cubit;
+
+  setUp(() {
+    eventBus = EventBus();
+    cubit = BookingRatingCubit(
+        repository: FakeBookingRatingRepository(), eventBus: eventBus)
+      ..startReview(_target);
+  });
+
+  tearDown(() => eventBus.dispose());
+
+  test('config defaults and fromMap', () {
+    expect(const BookingRatingConfig().tipsEnabled, isTrue);
+    expect(BookingRatingConfig.fromMap(const {'tips_enabled': 'no'}).tipsEnabled,
+        isFalse);
+    expect(() => BookingRatingConfig.fromMap(const {'tips_enabled': 'x'}),
+        throwsArgumentError);
+  });
+
+  test('DTO round trips the backend shape', () {
+    const r = BookingReview(
+        bookingId: 'b', stars: 4, tags: ['السعر'], comment: 'c', tipEgp: 10);
+    final json = ReviewDto.requestJson(r);
+    expect(json['tipEgp'], 10);
+    final back = ReviewDto.fromJson({...json, 'createdAt': 'x'});
+    expect(back.tags, ['السعر']);
+  });
+
+  test('submit sends stars, tags in design order and emits', () async {
+    cubit.setStars(4);
+    cubit.toggleTag('السعر');
+    cubit.toggleTag('النضافة');
+    cubit.setTip(20);
+    final done = expectLater(
+        eventBus.on<BookingReviewSubmitted>(),
+        emits(isA<BookingReviewSubmitted>()
+            .having((e) => e.stars, 'stars', 4)
+            .having((e) => e.tipEgp, 'tip', 20)));
+    await cubit.submit('u1');
+    await done;
+    expect(cubit.state.status, BookingRatingStatus.done);
+  });
+
+  test('a second review of the same booking fails', () async {
+    await cubit.submit('u1');
+    cubit.startReview(_target);
+    await cubit.submit('u1');
+    expect(cubit.state.status, BookingRatingStatus.failure);
+    expect(cubit.state.errorMessage, isNotEmpty);
+  });
+
+  test('skip emits the skipped event', () async {
+    final s = expectLater(
+        eventBus.on<BookingReviewSkipped>(), emits(isA<BookingReviewSkipped>()));
+    cubit.skip();
+    await s;
+  });
+
+  testWidgets('b10 shows stars, chips, tips and both buttons',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+        home: BlocProvider.value(
+            value: cubit,
+            child: const BookingRatingScreen(
+                config: BookingRatingConfig(), userId: 'u1'))));
+    expect(find.text('إيه رأيك في حلاقة النهاردة؟'), findsOneWidget);
+    expect(find.text('الدقة في الميعاد'), findsOneWidget);
+    expect(find.text('عايز تسيب بقشيش؟'), findsOneWidget);
+    expect(find.text('إرسال التقييم'), findsOneWidget);
+    expect(find.text('تخطي دلوقتي'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('star_2')));
+    await tester.pump();
+    expect(cubit.state.stars, 2);
+  });
+
+  testWidgets('tips off hides the tip choices', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+        home: BlocProvider.value(
+            value: cubit,
+            child: const BookingRatingScreen(
+                config: BookingRatingConfig(tipsEnabled: false),
+                userId: 'u1'))));
+    expect(find.text('عايز تسيب بقشيش؟'), findsNothing);
+  });
+}

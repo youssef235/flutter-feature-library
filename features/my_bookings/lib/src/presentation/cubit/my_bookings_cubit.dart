@@ -27,6 +27,13 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
           status: MyBookingsStatus.ready,
           bookings: items,
           errorMessage: () => null));
+      _eventBus.emit(MyBookingsLoaded(
+          upcoming: items
+              .where((b) => b.tab == MyBookingsTab.upcoming)
+              .map((b) => UpcomingBookingSummary(
+                  title: '${b.serviceName} — ${b.specialistName}',
+                  whenLabel: b.whenLabel))
+              .toList(growable: false)));
     } on MyBookingsException catch (e) {
       emit(state.copyWith(
           status: MyBookingsStatus.failure, errorMessage: () => e.message));

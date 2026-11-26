@@ -72,6 +72,10 @@ dependencies:
     path: ../features/booking_flow
   feature_my_bookings:
     path: ../features/my_bookings
+  feature_booking_reminders:
+    path: ../features/booking_reminders
+  feature_booking_rating:
+    path: ../features/booking_rating
   feature_catalog:
     path: ../features/catalog
   feature_notifications:
