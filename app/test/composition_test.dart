@@ -23,6 +23,7 @@ import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_orders/feature_orders.dart';
 import 'package:feature_addresses/feature_addresses.dart';
 import 'package:feature_coupons/feature_coupons.dart';
+import 'package:feature_loyalty/feature_loyalty.dart';
 import 'package:feature_rating/feature_rating.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
@@ -93,6 +94,11 @@ const List<MountedFeature> _mountedFeatures = [
     create: CouponsFeature.new,
     manifestPath: '../features/coupons/module.yaml',
     packageRoot: '../features/coupons',
+  ),
+  MountedFeature(
+    create: LoyaltyFeature.new,
+    manifestPath: '../features/loyalty/module.yaml',
+    packageRoot: '../features/loyalty',
   ),
   MountedFeature(
     create: CatalogFeature.new,
@@ -369,6 +375,25 @@ void main() {
       expect(await coupons.cubit.use('SHARQ25'), isTrue);
       expect(coupons.cubit.state.active, hasLength(2));
       await used;
+    });
+
+    test('loyalty composes: redeeming a reward emits '
+        'LoyaltyRewardRedeemed on the bus', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final context = _freshContext(eventBus);
+      final loyalty = LoyaltyFeature()..init(context);
+
+      loyalty.loadFor('u1');
+
+      final redeemed = expectLater(
+        eventBus.on<LoyaltyRewardRedeemed>(),
+        emits(isA<LoyaltyRewardRedeemed>()),
+      );
+
+      expect(await loyalty.cubit.redeem('DISCOUNT25'), isTrue);
+      expect(loyalty.cubit.state.account!.points, 220);
+      await redeemed;
     });
   });
 

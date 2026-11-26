@@ -430,3 +430,35 @@ Self-review notes: the expired list keeps catalog order (server contract,
 pinned by a MockMvc test); استخدام is one-shot and the failure path keeps
 the list intact; the progress bar fraction is zero-safe when the backend
 sends no progress block.
+
+## 2026-11-26 14:05 - Batch 14: loyalty feature (design ro3)
+
+Thirteenth feature module: نقاط الولاء.
+
+- `features/loyalty` (Clean Architecture, rule 1): domain `LoyaltyAccount`
+  (tier progress computed), `LoyaltyReward`, `LoyaltyHistoryEntry` +
+  `LoyaltyRepository` contract (+`LoyaltyOverview`) + `LoyaltyException`;
+  data `LoyaltyOverviewDto` (camelCase, Instant timestamps),
+  `FakeLoyaltyRepository` (seeds the design wallet: ٧٢٠ نقطة ذهبية),
+  `SpringBootLoyaltyRepository` (`/api/v1/loyalty/{userId}`); presentation
+  `LoyaltyCubit` (loadFor / redeem) + ro3 screen: RTL hero card (balance,
+  نقطة متاحة, tier chip), next-tier progress card with bar and perks,
+  استبدل نقاطك rows (locked rows مقفلة, confirm dialog before redeem),
+  آخر الحركات with green +/red - Arabic-Indic amounts.
+- Rule 9 from day one: `LoyaltyConfig` (`redeem_enabled`: yes/no, default
+  yes) + module.yaml `configuration` block; `provides: loyalty_points`,
+  compatible_with all twelve shipped features.
+- Composition (rule 11): `LoyaltyRewardRedeemed` on the bus when the
+  server confirms — checkout can listen without any import.
+- Host wiring: app/pubspec dep, instantiation, `loadFor` on `UserSignedIn`,
+  composition test (redeem → LoyaltyRewardRedeemed) + automatic
+  module.yaml conformance coverage.
+
+Tests: 285 total Flutter tests green (13 feature: config, dto top-tier +
+design numbers, cubit load/redeem/refusals, four widget flows; +11
+harness). `flutter analyze` clean on feature + app. Backend: 135 green.
+
+Self-review notes: redeeming deducts spendable points but never lifetime,
+so tiers only move up; the confirm dialog closes before the async redeem
+finishes and the failure path leaves the balance untouched; locked rows
+have no tap target at all (not just a refusal).

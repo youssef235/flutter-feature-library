@@ -48,6 +48,8 @@ dependencies:
     path: ../features/addresses
   feature_coupons:
     path: ../features/coupons
+  feature_loyalty:
+    path: ../features/loyalty
   feature_catalog:
     path: ../features/catalog
   feature_notifications:

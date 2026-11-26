@@ -1,0 +1,76 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_loyalty/feature_loyalty.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Future<LoyaltyCubit> _pumpScreen(WidgetTester tester,
+    {LoyaltyConfig config = const LoyaltyConfig()}) async {
+  final cubit = LoyaltyCubit(
+      repository: FakeLoyaltyRepository(), eventBus: EventBus());
+  await cubit.loadFor('u-1');
+  await tester.pumpWidget(MaterialApp(
+    home: BlocProvider.value(
+      value: cubit,
+      child: LoyaltyScreen(config: config),
+    ),
+  ));
+  await tester.pumpAndSettle();
+  return cubit;
+}
+
+void main() {
+  group('Loyalty screen (ro3)', () {
+    testWidgets('renders hero, tier progress, rewards and history',
+        (tester) async {
+      await _pumpScreen(tester);
+      expect(find.text('نقاط الولاء'), findsOneWidget);
+      expect(find.byKey(const Key('loyalty.points')), findsOneWidget);
+      expect(find.text('٧٢٠'), findsOneWidget);
+      expect(find.text('نقطة متاحة'), findsOneWidget);
+      expect(find.text('العضوية الذهبية'), findsOneWidget);
+      expect(find.text('باقي ٢٨٠ نقطة للمستوى البلاتينية'), findsOneWidget);
+      expect(find.byKey(const Key('loyalty.tierProgress')), findsOneWidget);
+      expect(find.text('استبدل نقاطك'), findsOneWidget);
+      expect(find.text('خصم ٢٥ ج على طلبك'), findsOneWidget);
+      expect(find.text('٥٠٠ نقطة'), findsOneWidget);
+      expect(find.text('مقفلة'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('آخر الحركات'), 150,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.text('آخر الحركات'), findsOneWidget);
+      expect(find.text('+٣٠'), findsOneWidget);
+      expect(find.text('-٥٠٠'), findsOneWidget);
+    });
+
+    testWidgets('redeem flow: confirm dialog deducts and updates the hero',
+        (tester) async {
+      await _pumpScreen(tester);
+      await tester.tap(find.byKey(const Key('loyalty.reward.DISCOUNT25')));
+      await tester.pumpAndSettle();
+      expect(find.text('استبدال النقاط'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('loyalty.confirmRedeem')));
+      await tester.pumpAndSettle();
+      expect(find.text('٢٢٠'), findsOneWidget);
+      await tester.scrollUntilVisible(
+          find.text('استبدال: خصم ٢٥ ج على طلبك'), 150,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.text('استبدال: خصم ٢٥ ج على طلبك'), findsOneWidget);
+    });
+
+    testWidgets('redeem_enabled=no makes reward rows inert', (tester) async {
+      await _pumpScreen(tester,
+          config: const LoyaltyConfig(redeemEnabled: false));
+      await tester.tap(find.byKey(const Key('loyalty.reward.DISCOUNT25')));
+      await tester.pumpAndSettle();
+      expect(find.text('استبدال النقاط'), findsNothing);
+    });
+
+    testWidgets('the locked row never opens the dialog', (tester) async {
+      await _pumpScreen(tester);
+      await tester.tap(find.byKey(const Key('loyalty.reward.FREE_MEAL')));
+      await tester.pumpAndSettle();
+      expect(find.text('استبدال النقاط'), findsNothing);
+    });
+  });
+}

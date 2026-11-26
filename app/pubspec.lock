@@ -146,6 +146,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_loyalty:
+    dependency: "direct main"
+    description:
+      path: "../features/loyalty"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_notifications:
     dependency: "direct main"
     description:
