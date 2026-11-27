@@ -427,8 +427,6 @@ class _BannaAppState extends State<BannaApp> {
           displayName: event.session.displayName,
         ),
       );
-      _settingsFeature?.loadFor(event.session.userId);
-      _notificationsFeature?.loadFor(event.session.userId);
       // Everything else loads lazily, per template, the first time one of
       // its routes opens (see _ensureGroup): a cold start only pays for what
       // the user actually opens, which keeps shared-IP rate limits safe.
@@ -521,6 +519,10 @@ class _BannaAppState extends State<BannaApp> {
     widget.eventBus.on<OrderPlaced>().listen((event) {
       _cartFeature?.cubit.clearAll();
       _navigatorKey.currentState?.pushNamed(OrdersFeature.confirmRoute);
+    });
+    // Host mapping: the profile screen asks, the auth feature signs out.
+    widget.eventBus.on<ProfileSignOutRequested>().listen((event) {
+      widget.features.whereType<AuthFeature>().firstOrNull?.cubit.signOut();
     });
     widget.eventBus.on<UserSignedOut>().listen((event) {
       widget.apiClient?.bearerToken = null;

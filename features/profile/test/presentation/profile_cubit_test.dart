@@ -16,8 +16,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     repository = FakeProfileRepository(
-        store: InMemoryKeyValueStore(), latency: Duration.zero)
-      ..registerIdentity(identity);
+      store: InMemoryKeyValueStore(),
+      latency: Duration.zero,
+    )..registerIdentity(identity);
     cubit = ProfileCubit(repository: repository, eventBus: eventBus);
   });
 
@@ -48,8 +49,7 @@ void main() {
       emits(isA<ProfileUpdated>()),
     );
 
-    await cubit.save(
-        cubit.state.profile!.copyWith(displayName: 'Renamed'));
+    await cubit.save(cubit.state.profile!.copyWith(displayName: 'Renamed'));
     await updated;
 
     expect(cubit.state.status, ProfileStatus.ready);

@@ -15,7 +15,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: const Text('الملف الشخصي')),
       body: BlocBuilder<ProfileCubit, ProfileState>(
         builder: (context, state) {
           switch (state.status) {
@@ -26,7 +26,7 @@ class ProfileScreen extends StatelessWidget {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Text(state.message ?? 'Something went wrong'),
+                  child: Text(state.message ?? 'حدث خطأ، حاول مرة أخرى'),
                 ),
               );
             case ProfileStatus.ready:
@@ -43,13 +43,13 @@ class ProfileScreen extends StatelessWidget {
                   if (profile.phone != null && profile.phone!.isNotEmpty)
                     ListTile(
                       leading: const Icon(Icons.phone_outlined),
-                      title: const Text('Phone'),
+                      title: const Text('رقم الهاتف'),
                       subtitle: Text(profile.phone!),
                     ),
                   if (profile.bio != null && profile.bio!.isNotEmpty)
                     ListTile(
                       leading: const Icon(Icons.notes),
-                      title: const Text('Bio'),
+                      title: const Text('نبذة'),
                       subtitle: Text(profile.bio!),
                     ),
                   const SizedBox(height: AppSpacing.lg),
@@ -60,7 +60,15 @@ class ProfileScreen extends StatelessWidget {
                             context,
                           ).pushNamed(ProfileFeature.editProfileRoute),
                     icon: const Icon(Icons.edit_outlined),
-                    label: const Text('Edit profile'),
+                    label: const Text('تعديل الملف الشخصي'),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  OutlinedButton.icon(
+                    key: const Key('profile_sign_out'),
+                    onPressed: () =>
+                        context.read<ProfileCubit>().requestSignOut(),
+                    icon: const Icon(Icons.logout),
+                    label: const Text('تسجيل الخروج'),
                   ),
                 ],
               );

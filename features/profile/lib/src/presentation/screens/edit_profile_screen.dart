@@ -41,7 +41,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit profile')),
+      appBar: AppBar(title: const Text('تعديل الملف الشخصي')),
       body: BlocConsumer<ProfileCubit, ProfileState>(
         listener: (context, state) {
           if (state.status == ProfileStatus.ready) {
@@ -61,23 +61,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 TextFormField(
                   key: const Key('profile_name_field'),
                   controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Display name'),
+                  decoration: const InputDecoration(labelText: 'الاسم'),
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? 'Name is required'
+                      ? 'الاسم مطلوب'
                       : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   key: const Key('profile_phone_field'),
                   controller: _phoneController,
-                  decoration: const InputDecoration(labelText: 'Phone'),
+                  decoration: const InputDecoration(labelText: 'رقم الهاتف'),
                   keyboardType: TextInputType.phone,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   key: const Key('profile_bio_field'),
                   controller: _bioController,
-                  decoration: const InputDecoration(labelText: 'Bio'),
+                  decoration: const InputDecoration(labelText: 'نبذة'),
                   maxLines: 3,
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -101,7 +101,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           );
                         },
                   child: Text(
-                    state.status == ProfileStatus.saving ? 'Saving...' : 'Save',
+                    state.status == ProfileStatus.saving
+                        ? 'جاري الحفظ...'
+                        : 'حفظ',
                   ),
                 ),
               ],

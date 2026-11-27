@@ -28,7 +28,7 @@ class ProfileHeader extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          profile.displayName.isEmpty ? 'Unnamed user' : profile.displayName,
+          profile.displayName.isEmpty ? 'مستخدم بدون اسم' : profile.displayName,
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: AppSpacing.xs),

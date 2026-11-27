@@ -14,8 +14,7 @@ void main() {
 
   setUp(() {
     store = InMemoryKeyValueStore();
-    repository = FakeProfileRepository(
-        store: store, latency: Duration.zero)
+    repository = FakeProfileRepository(store: store, latency: Duration.zero)
       ..registerIdentity(identity);
   });
 
@@ -28,11 +27,15 @@ void main() {
   });
 
   test('updates persist across repository instances (host storage)', () async {
-    final edited = (await repository.fetchProfile('u1'))
-        .copyWith(displayName: 'New Name', phone: '01000000000');
+    final edited = (await repository.fetchProfile(
+      'u1',
+    )).copyWith(displayName: 'New Name', phone: '01000000000');
     await repository.updateProfile(edited);
 
-    final reloaded = FakeProfileRepository(store: store, latency: Duration.zero);
+    final reloaded = FakeProfileRepository(
+      store: store,
+      latency: Duration.zero,
+    );
     expect((await reloaded.fetchProfile('u1')).displayName, 'New Name');
     expect((await reloaded.fetchProfile('u1')).phone, '01000000000');
   });
@@ -55,7 +58,8 @@ void main() {
     repository.registerIdentity(other);
 
     await repository.updateProfile(
-        (await repository.fetchProfile('u1')).copyWith(displayName: 'First'));
+      (await repository.fetchProfile('u1')).copyWith(displayName: 'First'),
+    );
 
     expect((await repository.fetchProfile('u2')).displayName, 'Other');
     expect((await repository.fetchProfile('u1')).displayName, 'First');

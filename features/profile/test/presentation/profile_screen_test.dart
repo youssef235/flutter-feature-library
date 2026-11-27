@@ -16,8 +16,9 @@ void main() {
     final eventBus = EventBus();
     addTearDown(eventBus.dispose);
     final repository = FakeProfileRepository(
-        store: InMemoryKeyValueStore(), latency: Duration.zero)
-      ..registerIdentity(identity);
+      store: InMemoryKeyValueStore(),
+      latency: Duration.zero,
+    )..registerIdentity(identity);
     final cubit = ProfileCubit(repository: repository, eventBus: eventBus);
     addTearDown(cubit.close);
 
@@ -34,6 +35,33 @@ void main() {
 
     expect(find.text('Test User'), findsOneWidget);
     expect(find.text('user@example.com'), findsOneWidget);
-    expect(find.text('Edit profile'), findsOneWidget);
+    expect(find.text('تعديل الملف الشخصي'), findsOneWidget);
+  });
+
+  testWidgets('sign out button asks the host to end the session', (
+    tester,
+  ) async {
+    final eventBus = EventBus();
+    addTearDown(eventBus.dispose);
+    final repository = FakeProfileRepository(
+      store: InMemoryKeyValueStore(),
+      latency: Duration.zero,
+    )..registerIdentity(identity);
+    final cubit = ProfileCubit(repository: repository, eventBus: eventBus);
+    addTearDown(cubit.close);
+    var requested = 0;
+    eventBus.on<ProfileSignOutRequested>().listen((_) => requested++);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: BlocProvider.value(value: cubit, child: const ProfileScreen()),
+      ),
+    );
+    await cubit.loadFor(identity);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile_sign_out')));
+    await tester.pumpAndSettle();
+    expect(requested, 1);
   });
 }

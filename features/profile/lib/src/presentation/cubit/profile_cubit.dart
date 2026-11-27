@@ -74,4 +74,7 @@ final class ProfileCubit extends Cubit<ProfileState> {
     const prefix = 'Exception: ';
     return text.startsWith(prefix) ? text.substring(prefix.length) : text;
   }
+
+  /// Asks the host to end the session.
+  void requestSignOut() => _eventBus.emit(const ProfileSignOutRequested());
 }

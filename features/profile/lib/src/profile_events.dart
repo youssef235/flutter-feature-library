@@ -9,3 +9,9 @@ final class ProfileUpdated extends AppEvent {
 
   final UserProfile profile;
 }
+
+/// Emitted when the user taps sign out on the profile screen. The host
+/// maps it onto its auth feature (features never import each other).
+final class ProfileSignOutRequested extends AppEvent {
+  const ProfileSignOutRequested();
+}
