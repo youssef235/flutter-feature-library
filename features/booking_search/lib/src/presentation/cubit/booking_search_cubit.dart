@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -19,8 +21,30 @@ final class BookingSearchCubit extends Cubit<BookingSearchState> {
   final BookingSearchRepository _repository;
   final EventBus _eventBus;
 
+  Timer? _debounce;
+  int _seq = 0;
+
+  /// Search as you type: waits [debounce] after the last keystroke, then
+  /// runs once. An older reply never overwrites a newer one.
+  void onQueryChanged(
+    String query, {
+    Duration debounce = const Duration(milliseconds: 350),
+  }) {
+    _debounce?.cancel();
+    _debounce = Timer(debounce, () => _run(query, state.sort));
+  }
+
+  @override
+  Future<void> close() {
+    _debounce?.cancel();
+    return super.close();
+  }
+
   /// Entry point: the host may pre-fill a query.
-  Future<void> searchFor(String query) => _run(query, state.sort);
+  Future<void> searchFor(String query) {
+    _debounce?.cancel();
+    return _run(query, state.sort);
+  }
 
   /// Re-runs the last search; the screen's retry button.
   Future<void> retry() => _run(state.query, state.sort);
@@ -28,6 +52,7 @@ final class BookingSearchCubit extends Cubit<BookingSearchState> {
   Future<void> setSort(SearchSort sort) => _run(state.query, sort);
 
   Future<void> _run(String query, SearchSort sort) async {
+    final seq = ++_seq;
     emit(
       state.copyWith(
         status: BookingSearchStatus.loading,
@@ -37,6 +62,7 @@ final class BookingSearchCubit extends Cubit<BookingSearchState> {
     );
     try {
       final r = await _repository.search(query, sort);
+      if (seq != _seq || isClosed) return;
       emit(
         state.copyWith(
           status: BookingSearchStatus.ready,
@@ -45,6 +71,7 @@ final class BookingSearchCubit extends Cubit<BookingSearchState> {
         ),
       );
     } on BookingSearchException catch (e) {
+      if (seq != _seq || isClosed) return;
       emit(
         state.copyWith(
           status: BookingSearchStatus.failure,

@@ -50,39 +50,14 @@ class BookingSearchScreen extends StatelessWidget {
                             Icon(Icons.search, size: 18, color: _sky),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: TextField(
-                                key: const Key('search_field'),
-                                controller:
-                                    TextEditingController(text: state.query)
-                                      ..selection = TextSelection.collapsed(
-                                        offset: state.query.length,
-                                      ),
+                              child: _SearchField(
+                                query: state.query,
+                                helper:
+                                    state.status == BookingSearchStatus.ready
+                                    ? '${arabicDigits('${state.venues.length}')} نتايج قريبة منك'
+                                    : null,
+                                onChanged: cubit.onQueryChanged,
                                 onSubmitted: cubit.searchFor,
-                                textInputAction: TextInputAction.search,
-                                style: TextStyle(
-                                  color: Midnight.ink,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                decoration: InputDecoration(
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  filled: false,
-                                  hintText: 'ابحث عن صالون، عيادة، جيم...',
-                                  hintStyle: TextStyle(
-                                    color: Midnight.muted,
-                                    fontSize: 12,
-                                  ),
-                                  helperText:
-                                      state.status == BookingSearchStatus.ready
-                                      ? '${arabicDigits('${state.venues.length}')} نتايج قريبة منك'
-                                      : null,
-                                  helperStyle: TextStyle(
-                                    color: Midnight.muted,
-                                    fontSize: 10,
-                                  ),
-                                ),
                               ),
                             ),
                           ],
@@ -229,3 +204,73 @@ class BookingSearchScreen extends StatelessWidget {
 }
 
 Color get _sky => MidnightTint.sky.acc;
+
+/// The search box. Owns one controller for its whole life so typing is never
+/// reset by the list rebuilding around it.
+class _SearchField extends StatefulWidget {
+  const _SearchField({
+    required this.query,
+    required this.helper,
+    required this.onChanged,
+    required this.onSubmitted,
+  });
+
+  final String query;
+  final String? helper;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
+
+  @override
+  State<_SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<_SearchField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.query,
+  );
+  final _focus = FocusNode();
+
+  @override
+  void didUpdateWidget(_SearchField old) {
+    super.didUpdateWidget(old);
+    // A query set from outside (the host pre-filling it) shows up, but
+    // never while the user is typing.
+    if (!_focus.hasFocus && widget.query != _controller.text) {
+      _controller.text = widget.query;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      key: const Key('search_field'),
+      controller: _controller,
+      focusNode: _focus,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      textInputAction: TextInputAction.search,
+      style: TextStyle(
+        color: Midnight.ink,
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+      ),
+      decoration: InputDecoration(
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        filled: false,
+        hintText: 'ابحث عن صالون، عيادة، جيم...',
+        hintStyle: TextStyle(color: Midnight.muted, fontSize: 12),
+        helperText: widget.helper,
+        helperStyle: TextStyle(color: Midnight.muted, fontSize: 10),
+      ),
+    );
+  }
+}

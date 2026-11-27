@@ -99,6 +99,40 @@ void main() {
     expect(find.text('من ٤٥٠ ج'), findsOneWidget);
   });
 
+  test('typing waits for a pause and then searches once', () async {
+    cubit.onQueryChanged('س', debounce: const Duration(milliseconds: 30));
+    cubit.onQueryChanged('سب', debounce: const Duration(milliseconds: 30));
+    cubit.onQueryChanged('سبا', debounce: const Duration(milliseconds: 30));
+    expect(cubit.state.query, '');
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(cubit.state.query, 'سبا');
+    expect(cubit.state.status, BookingSearchStatus.ready);
+  });
+
+  testWidgets('typing keeps the text and searches without Enter', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const BookingSearchScreen(config: BookingSearchConfig()),
+        ),
+      ),
+    );
+    await tester.enterText(find.byKey(const Key('search_field')), 'سبا');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump();
+    expect(cubit.state.query, 'سبا');
+    final field = tester.widget<TextField>(
+      find.byKey(const Key('search_field')),
+    );
+    expect(field.controller!.text, 'سبا');
+  });
+
   testWidgets('sort off hides the chips', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
