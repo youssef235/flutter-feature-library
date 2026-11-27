@@ -18,8 +18,10 @@ class AuthShell extends StatelessWidget {
     required this.onSwitch,
     this.notes = const [],
     this.switchKey,
+    this.appName,
   });
 
+  final String? appName;
   final Widget child;
   final String switchPrompt;
   final String switchAction;
@@ -41,7 +43,7 @@ class AuthShell extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(hPad, 22, hPad, 0),
                 child: Row(
                   children: [
-                    const PlatformBrand(),
+                    PlatformBrand(name: appName),
                     const Spacer(),
                     GestureDetector(
                       key: switchKey,

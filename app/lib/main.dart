@@ -1,4 +1,5 @@
 import 'apps_api.dart';
+import 'api_base.dart';
 import 'apps_store.dart';
 import 'version_guard.dart';
 
@@ -61,9 +62,7 @@ Future<void> main() async {
   // host stamps the signed-in user's bearer token on it (see below).
   final apiClient = _apiBaseUrl.isEmpty
       ? null
-      : HttpApiClient(
-          baseUrl: '${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/v1/',
-        );
+      : HttpApiClient(baseUrl: apiBaseWithVersion(_apiBaseUrl));
   if (apiClient != null) AppsStore.instance.api = HttpAppsApi(apiClient);
   final context = FeatureContext(
     eventBus: eventBus,
@@ -108,7 +107,12 @@ Future<void> main() async {
   )..init(context);
   final features = <FeatureModule>[
     AuthFeature(
-      config: const AuthConfig(socialLogin: true),
+      config: AuthConfig(
+        socialLogin: true,
+        appName: BuildConfig.isGenerated && BuildConfig.appName.isNotEmpty
+            ? BuildConfig.appName
+            : null,
+      ),
       repository: apiClient == null
           ? null
           : SpringBootAuthRepository(apiClient: apiClient),

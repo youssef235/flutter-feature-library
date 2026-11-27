@@ -36,6 +36,7 @@ final class AuthConfig {
   const AuthConfig({
     this.identifierMode = IdentifierMode.email,
     this.socialLogin = false,
+    this.appName,
   });
 
   /// Which identifier the login and registration forms ask for.
@@ -43,6 +44,11 @@ final class AuthConfig {
 
   /// Whether the social sign-in section appears on the login screen.
   final bool socialLogin;
+
+  /// The generated app's own name. When set, the auth screens show it and
+  /// drop the platform brand, tagline and platform promises. Null keeps the
+  /// platform wording.
+  final String? appName;
 
   /// Parses the string map form the composition engine reads out of
   /// module.yaml configuration values, e.g.

@@ -54,7 +54,9 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final socialOnly = widget.config.identifierMode == IdentifierMode.social;
+    final app = widget.config.appName;
     return AuthShell(
+      appName: app,
       switchKey: const Key('auth.toRegister'),
       switchPrompt: 'ليس عندك حساب؟',
       switchAction: 'أنشئ حسابًا',
@@ -70,9 +72,11 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AuthHeading(
+                AuthHeading(
                   title: 'أهلًا بعودتك',
-                  subtitle: 'سجّل الدخول لمتابعة تطبيقاتك وبناءاتك',
+                  subtitle: app == null
+                      ? 'سجّل الدخول لمتابعة تطبيقاتك وبناءاتك'
+                      : 'سجّل الدخول لمتابعة حسابك في $app',
                 ),
                 if (!socialOnly) ...[
                   if (_canSwitchMode) ...[
@@ -159,11 +163,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextSpan(
                       children: [
                         TextSpan(
-                          text: 'جديد على بَنّاء؟ ',
+                          text: 'جديد على ${app ?? 'بَنّاء'}؟ ',
                           style: TextStyle(color: Midnight.muted),
                         ),
                         TextSpan(
-                          text: 'أنشئ حسابك مجانًا',
+                          text: app == null
+                              ? 'أنشئ حسابك مجانًا'
+                              : 'أنشئ حسابك',
                           style: TextStyle(
                             color: authTint.acc,
                             fontWeight: FontWeight.w700,

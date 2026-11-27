@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_auth/src/presentation/screens/login_screen.dart';
+import 'package:feature_auth/src/presentation/screens/register_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,5 +78,65 @@ void main() {
 
     expect(cubit.state, isA<AuthSignedIn>());
     expect((cubit.state as AuthSignedIn).session.email, 'user@banna.app');
+  });
+
+  testWidgets('the sign-up prompt carries the app name from the config', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: cubit,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const LoginScreen(config: AuthConfig(appName: 'متجري')),
+        ),
+      ),
+    );
+    expect(find.textContaining('جديد على متجري؟'), findsOneWidget);
+    expect(find.text('متجري'), findsOneWidget);
+    expect(find.textContaining('بَنّاء'), findsNothing);
+    expect(find.textContaining('منصة توليد'), findsNothing);
+    expect(find.textContaining('وبناءاتك'), findsNothing);
+  });
+
+  testWidgets('without an app name the prompt keeps the platform name', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(harness());
+    expect(find.textContaining('جديد على بَنّاء؟'), findsOneWidget);
+    expect(find.text('منصة توليد التطبيقات'), findsOneWidget);
+  });
+
+  testWidgets('register screen of a generated app has no platform wording', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: cubit,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const RegisterScreen(config: AuthConfig(appName: 'متجري')),
+        ),
+      ),
+    );
+    expect(find.textContaining('بَنّاء'), findsNothing);
+    expect(find.textContaining('منصة توليد'), findsNothing);
+    expect(find.textContaining('بطاقة ائتمان'), findsNothing);
+    expect(find.textContaining('أول تطبيق'), findsNothing);
+    expect(find.textContaining('وبدء البناء'), findsNothing);
+    expect(find.text('إنشاء الحساب ←'), findsOneWidget);
+    expect(
+      find.textContaining('دقيقة واحدة وتبدأ تستخدم متجري'),
+      findsOneWidget,
+    );
   });
 }

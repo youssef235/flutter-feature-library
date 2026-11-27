@@ -616,7 +616,12 @@ class PlatformBrand extends StatelessWidget {
   const PlatformBrand({
     super.key,
     MidnightTint tint = MidnightTint.platformBase,
+    this.name,
   }) : _tint = tint;
+
+  /// A generated app shows its own name and no platform tagline. Null keeps
+  /// the platform name and tagline.
+  final String? name;
 
   final MidnightTint _tint;
   MidnightTint get tint => _tint.themed();
@@ -643,7 +648,7 @@ class PlatformBrand extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'بَنّاء',
+            name ?? 'بَنّاء',
             style: TextStyle(
               color: Midnight.ink,
               fontSize: 20,
@@ -651,10 +656,11 @@ class PlatformBrand extends StatelessWidget {
               height: 1.2,
             ),
           ),
-          Text(
-            'منصة توليد التطبيقات',
-            style: TextStyle(color: Midnight.muted, fontSize: 10.5),
-          ),
+          if (name == null)
+            Text(
+              'منصة توليد التطبيقات',
+              style: TextStyle(color: Midnight.muted, fontSize: 10.5),
+            ),
         ],
       ),
     ],

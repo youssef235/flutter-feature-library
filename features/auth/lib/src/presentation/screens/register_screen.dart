@@ -57,16 +57,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final namePasswordMode = _mode == IdentifierMode.namePassword;
+    final app = widget.config.appName;
     return AuthShell(
+      appName: app,
       switchKey: const Key('auth.toLogin'),
       switchPrompt: 'عندك حساب؟',
       switchAction: 'سجّل الدخول',
       onSwitch: () => Navigator.of(context).maybePop(),
-      notes: const [
-        (Icons.shield_outlined, 'بياناتك مشفّرة'),
-        (Icons.schedule, 'أول تطبيق خلال دقائق'),
-        (Icons.check, 'بدون بطاقة ائتمان'),
-      ],
+      notes: app != null
+          ? const [(Icons.shield_outlined, 'بياناتك مشفّرة')]
+          : const [
+              (Icons.shield_outlined, 'بياناتك مشفّرة'),
+              (Icons.schedule, 'أول تطبيق خلال دقائق'),
+              (Icons.check, 'بدون بطاقة ائتمان'),
+            ],
       child: BlocBuilder<AuthCubit, AuthState>(
         builder: (context, state) {
           final submitting = state is AuthSubmitting;
@@ -76,11 +80,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AuthHeading(
+                AuthHeading(
                   title: 'أنشئ حسابك',
-                  gradientWord: 'مجانًا',
-                  subtitle:
-                      'دقيقة واحدة وتبدأ تبني أول تطبيق — بدون بطاقة ائتمان',
+                  gradientWord: app == null ? 'مجانًا' : 'الآن',
+                  subtitle: app == null
+                      ? 'دقيقة واحدة وتبدأ تبني أول تطبيق — بدون بطاقة ائتمان'
+                      : 'دقيقة واحدة وتبدأ تستخدم $app',
                 ),
                 if (_canSwitchMode) ...[
                   GlassSegmented(
@@ -115,7 +120,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 if (error != null) AuthErrorBanner(message: error),
                 AuthSubmitButton(
-                  label: 'إنشاء الحساب وبدء البناء ←',
+                  label: app == null
+                      ? 'إنشاء الحساب وبدء البناء ←'
+                      : 'إنشاء الحساب ←',
                   submitting: submitting,
                   onPressed: _submit,
                 ),
