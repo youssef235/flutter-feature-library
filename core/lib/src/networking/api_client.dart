@@ -76,7 +76,19 @@ final class HttpApiClient implements ApiClient, MultipartApiClient {
   /// Bearer token of the signed-in user, attached to every request as an
   /// `Authorization` header. The host sets it from the auth session on
   /// sign-in and clears it on sign-out; features never touch it.
-  String? bearerToken;
+  String? get bearerToken => _bearerToken;
+  set bearerToken(String? value) {
+    _bearerToken = value;
+    _expiryReported = false;
+  }
+
+  String? _bearerToken;
+  bool _expiryReported = false;
+
+  /// Called once per session when the backend answers 401 to a request that
+  /// carried a bearer token: the session is over (expired or revoked). The
+  /// host signs the user out and shows the sign-in screen.
+  void Function()? onSessionExpired;
 
   @override
   Future<Map<String, dynamic>> getJson(
@@ -184,8 +196,21 @@ final class HttpApiClient implements ApiClient, MultipartApiClient {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       // Spring Boot error bodies carry a human-readable `message` field;
       // surface it so repositories can hand users a real explanation.
-      var message = 'Request failed';
+      var message = _genericMessage;
       String? code;
+      if (response.statusCode == 401 && bearerToken != null) {
+        // An expired or revoked session is not a generic failure: the user
+        // has to sign in again, and the host is told to do that once.
+        if (!_expiryReported) {
+          _expiryReported = true;
+          onSessionExpired?.call();
+        }
+        throw const ApiException(
+          sessionExpiredMessage,
+          statusCode: 401,
+          code: 'SESSION_EXPIRED',
+        );
+      }
       try {
         final body = jsonDecode(response.body);
         if (body is Map<String, dynamic>) {
@@ -209,6 +234,9 @@ final class HttpApiClient implements ApiClient, MultipartApiClient {
   }
 }
 
+/// Shown when a signed-in request gets 401.
+const sessionExpiredMessage = 'انتهت الجلسة. سجّل دخولك من جديد.';
+const _genericMessage = 'حصل خطأ. جرّب مرة تانية.';
 const _offlineMessage = 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.';
 const _unreadableMessage = 'السيرفر رد برد غير مفهوم. جرّب مرة تانية.';
 

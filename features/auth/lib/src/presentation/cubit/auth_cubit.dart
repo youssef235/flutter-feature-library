@@ -102,11 +102,12 @@ final class AuthCubit extends Cubit<AuthState> {
     ),
   );
 
-  Future<void> signOut() async {
+  /// [message] is shown on the sign-in screen, e.g. when the session expired.
+  Future<void> signOut({String? message}) async {
     await _repository.signOut();
     await _store?.delete(sessionKey);
     _eventBus.emit(const UserSignedOut());
-    emit(const AuthSignedOut());
+    emit(AuthSignedOut(errorMessage: message));
   }
 
   Future<void> _submit(Future<dynamic> Function() action) async {

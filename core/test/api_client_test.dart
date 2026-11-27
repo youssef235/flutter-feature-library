@@ -25,6 +25,68 @@ void main() {
       },
     );
 
+    test('401 with a token reports the expired session once', () async {
+      var calls = 0;
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/v1/',
+        client: MockClient((request) async => http.Response('', 401)),
+      )..bearerToken = 't';
+      client.onSessionExpired = () => calls++;
+      for (var i = 0; i < 2; i++) {
+        await expectLater(
+          client.getJson('x'),
+          throwsA(
+            isA<ApiException>()
+                .having((e) => e.statusCode, 'statusCode', 401)
+                .having((e) => e.code, 'code', 'SESSION_EXPIRED')
+                .having((e) => e.message, 'message', sessionExpiredMessage),
+          ),
+        );
+      }
+      expect(calls, 1);
+      client.bearerToken = 't2';
+      await expectLater(client.getJson('x'), throwsA(isA<ApiException>()));
+      expect(calls, 2);
+    });
+
+    test('401 without a token keeps the backend message (bad login)', () async {
+      var calls = 0;
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/v1/',
+        client: MockClient(
+          (request) async => http.Response(
+            '{"message":"بيانات غلط"}',
+            401,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          ),
+        ),
+      )..onSessionExpired = () => calls++;
+      await expectLater(
+        client.postJson('auth/login'),
+        throwsA(
+          isA<ApiException>().having((e) => e.message, 'message', 'بيانات غلط'),
+        ),
+      );
+      expect(calls, 0);
+    });
+
+    test('an error body without a message gets an Arabic message', () async {
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/v1/',
+        client: MockClient((request) async => http.Response('', 500)),
+      );
+      await expectLater(
+        client.getJson('x'),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message.contains('Request failed'),
+            'english',
+            false,
+          ),
+        ),
+      );
+    });
+
     test('a 200 with a non-JSON body becomes an ApiException', () async {
       final client = HttpApiClient(
         baseUrl: 'https://api.example.com/v1/',

@@ -410,6 +410,13 @@ class _BannaAppState extends State<BannaApp> {
     BuildConfig.rebuildHost = () {
       if (mounted) setState(() {});
     };
+    // A 401 on a signed-in request means the session is over: sign out and
+    // show the sign-in screen with an explanation, not a generic error.
+    widget.apiClient?.onSessionExpired = () {
+      widget.features.whereType<AuthFeature>().firstOrNull?.cubit.signOut(
+        message: sessionExpiredMessage,
+      );
+    };
     _catalogFeature?.cartBarBuilder = _buildCartBar;
     // The catalog only emits the request; the host opens the wizard (the
     // flow is started by the listener in main()).

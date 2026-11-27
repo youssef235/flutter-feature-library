@@ -14,7 +14,7 @@ the output was read.
   components step with search, filters and the filter chip row. Search for
   "سلة" shows only the store cart; "not selected" filter lists 4; API calls
   200. Partner hints were not exercised in that pass.
-- Local only, not live-verified: backend icon/image fields, admin package,
+- Local only, not live-verified: 401 handling (core 27 tests, was 24),  backend icon/image fields, admin package,
   dependency map.
 - The older 5f7dc9f and J1-J4 entries below are history for those builds.
 
