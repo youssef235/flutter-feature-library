@@ -41,8 +41,15 @@ final class SpringBootAuthRepository implements AuthRepository {
   static const platformBasePath = '/api/v1/auth';
 
   /// Path prefix for the customers of generated app [appId].
-  static String appBasePath(String appId) =>
-      '/api/v1/app-auth/${Uri.encodeComponent(appId)}';
+  ///
+  /// Throws [ArgumentError] for an empty [appId], so a missing app id can
+  /// never produce `/app-auth//login`.
+  static String appBasePath(String appId) {
+    if (appId.trim().isEmpty) {
+      throw ArgumentError.value(appId, 'appId', 'must not be empty');
+    }
+    return '/api/v1/app-auth/${Uri.encodeComponent(appId)}';
+  }
 
   final ApiClient _apiClient;
   final String _basePath;

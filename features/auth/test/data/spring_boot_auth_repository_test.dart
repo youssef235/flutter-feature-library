@@ -89,6 +89,22 @@ void main() {
       );
     });
 
+    test('forApp rejects an empty app id', () {
+      final client = HttpApiClient(baseUrl: 'https://api.example.com/');
+      expect(
+        () => SpringBootAuthRepository.forApp(apiClient: client, appId: ''),
+        throwsArgumentError,
+      );
+      expect(
+        () => SpringBootAuthRepository.forApp(apiClient: client, appId: '  '),
+        throwsArgumentError,
+      );
+      expect(
+        () => SpringBootAuthRepository.appBasePath(''),
+        throwsArgumentError,
+      );
+    });
+
     test('a custom base path tolerates a trailing slash', () async {
       expect(
         await paths(
