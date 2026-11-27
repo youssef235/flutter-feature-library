@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('tabs switch between the real screens, lazily', (tester) async {
-    var built = 0;
+    final built = <String>{};
     final tabs = previewTabs['bookings']!;
     final builders = <String, WidgetBuilder>{
       for (final t in tabs)
         t.route: (_) {
-          built++;
+          built.add(t.route);
           return Center(child: Text('screen ${t.route}'));
         },
     };
@@ -18,10 +18,10 @@ void main() {
         home: PreviewShell(tabs: tabs, builders: builders),
       ),
     );
-    expect(built, 1);
+    expect(built, {'/booking-home'});
     await tester.tap(find.text('حجوزاتي'));
     await tester.pump();
-    expect(built, 2);
+    expect(built, {'/booking-home', '/my-bookings'});
     expect(find.text('screen /my-bookings'), findsOneWidget);
     await tester.tap(find.text('حسابي'));
     await tester.pump();
