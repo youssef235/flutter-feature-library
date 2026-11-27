@@ -15,6 +15,7 @@ final class MyBooking {
     required this.remainingEgp,
     this.serviceId = '',
     this.durationMin = 0,
+    this.reviewed = false,
     this.address = '',
     this.badge,
     this.note,
@@ -40,6 +41,9 @@ final class MyBooking {
   /// Catalog service id (needed to reschedule); empty when unknown.
   final String serviceId;
   final int durationMin;
+
+  /// True once the user rated this booking (backend flag).
+  final bool reviewed;
 
   /// The chip override (e.g. بكرة); null falls back to [statusLabel].
   final String? badge;
@@ -72,7 +76,7 @@ final class MyBooking {
   bool get reschedulable => status == 'confirmed' && serviceId.isNotEmpty;
 
   /// Past bookings without a recorded review line can be rated.
-  bool get rateable => status == 'completed' && note == null;
+  bool get rateable => status == 'completed' && !reviewed && note == null;
 
   int get totalEgp => payNowEgp + remainingEgp;
 }

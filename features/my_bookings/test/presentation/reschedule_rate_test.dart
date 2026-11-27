@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:feature_my_bookings/src/data/dto/my_booking_dto.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -53,6 +54,38 @@ void main() {
       remainingEgp: 0,
     );
     expect(base.rateable, isTrue);
+    expect(
+      const MyBooking(
+        id: 'x',
+        number: 'n',
+        serviceName: 's',
+        specialistName: 'p',
+        venueName: 'v',
+        whenLabel: 'w',
+        status: 'completed',
+        payNowEgp: 0,
+        remainingEgp: 0,
+        reviewed: true,
+      ).rateable,
+      isFalse,
+    );
+    expect(
+      MyBookingDto.fromJson(const {
+        'id': 'x',
+        'number': 'n',
+        'serviceName': 's',
+        'specialistName': 'p',
+        'venueName': 'v',
+        'dateLabel': 'd',
+        'timeLabel': 't',
+        'period': 'night',
+        'status': 'completed',
+        'payNowEgp': 0,
+        'remainingEgp': 0,
+        'reviewed': true,
+      }).booking.reviewed,
+      isTrue,
+    );
     expect(
       const MyBooking(
         id: 'x',
