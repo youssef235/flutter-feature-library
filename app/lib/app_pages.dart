@@ -588,7 +588,9 @@ class AppDetailsPage extends StatelessWidget {
                       const SizedBox(width: 14),
                       Expanded(
                         child: Text(
-                          ready ? '● جاهز للتحميل' : '● قيد البناء',
+                          ready
+                              ? '● مسودة جاهزة للمراجعة'
+                              : '● جاري تجهيز المسودة',
                           style: TextStyle(
                             color: ready
                                 ? const Color(0xFF2DD4BF)
@@ -633,7 +635,7 @@ class AppDetailsPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      '${arabicDigits((progress * 100).round())}٪ — جاري التجميع والاختبار…',
+                      '${arabicDigits((progress * 100).round())}٪ — جاري تجهيز المسودة…',
                       style: const TextStyle(
                         color: Color(0xFFFBBF24),
                         fontSize: 12,

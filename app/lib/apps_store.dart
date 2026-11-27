@@ -281,7 +281,7 @@ class AppsStore extends ChangeNotifier {
               )) {
             _activity.add(
               ActivityEntry(
-                'اكتمل بناء «${a.name}» وهو جاهز للتحميل',
+                'جهزت مسودة «${a.name}» وهي جاهزة للمراجعة',
                 DateTime.now().millisecondsSinceEpoch,
                 'ready',
               ),
@@ -316,7 +316,9 @@ class AppsStore extends ChangeNotifier {
       createdAt: now,
     );
     _apps.add(app);
-    _activity.add(ActivityEntry('بدأ بناء «${app.name}»', now, 'building'));
+    _activity.add(
+      ActivityEntry('بدأ تجهيز مسودة «${app.name}»', now, 'building'),
+    );
     _save();
     notifyListeners();
     return app;

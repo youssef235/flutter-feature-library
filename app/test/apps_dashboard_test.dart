@@ -40,7 +40,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.apps.length, 1);
     expect(find.text('تطبيقي الجديد'), findsWidgets);
-    expect(find.text('● قيد البناء'), findsOneWidget);
+    expect(find.text('● جاري تجهيز المسودة'), findsOneWidget);
 
     await tester.tap(find.text('→ رجوع'));
     await tester.pumpAndSettle();

@@ -324,8 +324,8 @@ class _Stats extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       (_d(store.apps.length), 'تطبيقات', true),
-      (_d(store.readyCount), 'جاهز للتحميل', false),
-      (_d(store.buildsCount), 'بناءات منفّذة', false),
+      (_d(store.readyCount), 'مسودات جاهزة', false),
+      (_d(store.buildsCount), 'مسودات التطبيقات', false),
       (_d(store.componentsUsed), 'مكوّنات مستخدمة', false),
     ];
     Widget tile((String, String, bool) s) => GlassCard(
@@ -502,7 +502,7 @@ class _AppCard extends StatelessWidget {
     final progress = app.progressAt(DateTime.now());
     final ready = progress >= 1;
     final iconColor = Color(t.colorValue);
-    final badge = ready ? '● جاهز' : '● قيد البناء';
+    final badge = ready ? '● مسودة جاهزة' : '● جاري التجهيز';
     final badgeColor = ready
         ? const Color(0xFF2DD4BF)
         : const Color(0xFFFBBF24);
