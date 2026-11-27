@@ -19,6 +19,7 @@ final class CoreConnector {
     required this.apiClient,
     required this.navigator,
     required this.onSessionStarted,
+    required this.onSessionEnding,
     required this.onSessionEnded,
     required this.onSettingsApplied,
     required this.onLightChanged,
@@ -36,7 +37,13 @@ final class CoreConnector {
   /// (lazy groups, template features, navigation) in the same listener.
   final void Function(AuthSession session) onSessionStarted;
 
-  /// Called after the bearer token is cleared and the profile is reset.
+  /// Called after the bearer token is cleared and before the profile is
+  /// reset: the host forgets its session id and loaded groups.
+  final void Function() onSessionEnding;
+
+  /// Called last, after the profile is reset: the host shows the sign-in
+  /// screen. Order is bearer, onSessionEnding, profile reset, onSessionEnded,
+  /// the same as the inline wiring this replaced.
   final void Function() onSessionEnded;
 
   /// The user's saved preferences changed: apply theme and locale.
@@ -92,6 +99,7 @@ final class CoreConnector {
 
     eventBus.on<UserSignedOut>().listen((event) {
       apiClient?.bearerToken = null;
+      onSessionEnding();
       _feature<ProfileFeature>()?.onUserSignedOut();
       onSessionEnded();
     });

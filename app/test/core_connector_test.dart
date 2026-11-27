@@ -24,6 +24,7 @@ void main() {
     apiClient: api,
     navigator: () => null,
     onSessionStarted: (s) => log.add('started ${s.userId}'),
+    onSessionEnding: () => log.add('ending'),
     onSessionEnded: () => log.add('ended'),
     onSettingsApplied: (m, l) =>
         log.add('settings ${m.name} ${l.languageCode}'),
@@ -49,7 +50,7 @@ void main() {
       bus.emit(const UserSignedOut());
       await Future<void>.delayed(Duration.zero);
       expect(api.bearerToken, isNull);
-      expect(log, ['started u1', 'ended']);
+      expect(log, ['started u1', 'ending', 'ended']);
     },
   );
 
@@ -75,12 +76,41 @@ void main() {
     bus.emit(const ProfileSignOutRequested());
     bus.emit(const UserSignedOut());
     await Future<void>.delayed(Duration.zero);
-    expect(log, ['started u1', 'ended']);
+    expect(log, ['started u1', 'ending', 'ended']);
   });
 
   test('a 401 hook is installed for the session-expired sign-out', () {
     expect(api.onSessionExpired, isNull);
     build().mount();
     expect(api.onSessionExpired, isNotNull);
+  });
+
+  test('sign-out order: bearer cleared, ids cleared, profile reset, then nav', () async {
+    final order = <String>[];
+    final profile = ProfileFeature()
+      ..init(FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore()));
+    CoreConnector(
+      eventBus: bus,
+      features: [profile],
+      apiClient: api,
+      navigator: () => null,
+      onSessionStarted: (_) {},
+      onSessionEnding: () => order.add(
+        'ending bearer=${api.bearerToken} profile=${profile.cubit.state.status.name}',
+      ),
+      onSessionEnded: () =>
+          order.add('ended profile=${profile.cubit.state.status.name}'),
+      onSettingsApplied: (_, _) {},
+      onLightChanged: (_) {},
+    ).mount();
+    bus.emit(const UserSignedIn(_session));
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(profile.cubit.state.status, ProfileStatus.ready);
+    bus.emit(const UserSignedOut());
+    await Future<void>.delayed(Duration.zero);
+    expect(order, [
+      'ending bearer=null profile=ready',
+      'ended profile=initial',
+    ]);
   });
 }

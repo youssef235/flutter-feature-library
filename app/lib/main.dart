@@ -516,9 +516,11 @@ class _BannaAppState extends State<BannaApp> {
           (_) => false,
         );
       },
-      onSessionEnded: () {
+      onSessionEnding: () {
         _sessionUserId = null;
         _loadedGroups.clear();
+      },
+      onSessionEnded: () {
         _navigatorKey.currentState?.pushNamedAndRemoveUntil(
           AuthFeature.loginRoute,
           (_) => false,

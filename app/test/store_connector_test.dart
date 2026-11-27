@@ -74,20 +74,27 @@ void main() {
         sessionUserId: () => 'u1',
       )..mount();
       connector.loadFor('u1');
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      final before = cart.cubit.state.cart!.entries.length;
       bus.emit(
         const StoreProductAddedToCart(
           productId: 'sp-air-runner',
           productName: 'Runner',
           sizeLabel: 'M',
           colorLabel: 'Black',
-          quantity: 1,
-          unitPrice: 350,
+          quantity: 2,
+          unitPrice: 1499,
         ),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 150));
       expect(cart.cubit.state.errorMessage, isNull);
-      expect(cart.cubit.state.cart, isNotNull);
+      final entries = cart.cubit.state.cart!.entries;
+      expect(entries.length, before + 1);
+      final added = entries.last;
+      expect(added.productId, 'sp-air-runner');
+      expect(added.quantity, 2);
+      expect(added.sizeLabel, 'M');
+      expect(added.colorLabel, 'Black');
     },
   );
 
