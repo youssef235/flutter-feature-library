@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Validate docs/feature-dependencies.json and render its markdown view.
+
+  python3 tools/check_dependencies.py          validate + check the .md is current
+  python3 tools/check_dependencies.py --write  validate + rewrite the .md
+
+The JSON is the machine-readable source. The platform's build validator
+reads it; the markdown is generated, never edited by hand.
+"""
+import glob, json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+JSON = os.path.join(ROOT, 'docs/feature-dependencies.json')
+MD = os.path.join(ROOT, 'docs/feature-dependencies.md')
+
+
+def fail(errors):
+    for e in errors:
+        print('FAIL:', e)
+    sys.exit(1)
+
+
+def validate(doc):
+    errs = []
+    feats = doc['features']
+    on_disk = {p.split('/')[-2] for p in glob.glob(os.path.join(ROOT, 'features/*/module.yaml'))}
+    for fid in sorted(on_disk - set(feats)):
+        errs.append(f'feature {fid} has a module.yaml but no entry')
+    for fid in sorted(set(feats) - on_disk):
+        errs.append(f'entry {fid} has no features/{fid}/module.yaml')
+    for fid, f in feats.items():
+        refs = [r['id'] for r in f['requires']] + [r['id'] for r in f['suggests']] + f['conflicts']
+        for g in f['requires_any']:
+            refs += g['one_of']
+        for r in refs:
+            if r not in feats:
+                errs.append(f'{fid} references unknown feature {r}')
+        if fid in refs:
+            errs.append(f'{fid} references itself')
+        for r in f['requires'] + f['suggests']:
+            if r['basis'] not in doc['semantics']['basis']:
+                errs.append(f'{fid}->{r["id"]} has unknown basis {r["basis"]}')
+        if f['group'] not in ('shared', 'restaurant', 'store', 'bookings'):
+            errs.append(f'{fid} has unknown group {f["group"]}')
+        # customizable keys must exist in the module.yaml
+        yml = os.path.join(ROOT, 'features', fid, 'module.yaml')
+        if os.path.exists(yml):
+            m = re.search(r'configuration:(.*)', open(yml).read(), re.S)
+            keys = re.findall(r'^    (\w+):', m.group(1), re.M) if m else []
+            if keys != f['customizable']:
+                errs.append(f'{fid} customizable {f["customizable"]} differs from module.yaml {keys}')
+    # no cycles among hard requirements
+    state = {}
+    def visit(n, path):
+        if state.get(n) == 1:
+            errs.append('requirement cycle: ' + ' -> '.join(path + [n]))
+            return
+        if state.get(n) == 2:
+            return
+        state[n] = 1
+        for r in feats[n]['requires']:
+            if r['id'] in feats:
+                visit(r['id'], path + [n])
+        state[n] = 2
+    for n in feats:
+        visit(n, [])
+    # conflicts must be symmetric-safe: never required by anyone
+    for fid, f in feats.items():
+        for c in f['conflicts']:
+            if any(r['id'] == c for r in f['requires']):
+                errs.append(f'{fid} both requires and conflicts with {c}')
+    # presets satisfy their own requirements and match the app templates
+    store = open(os.path.join(ROOT, 'app/lib/apps_store.dart')).read()
+    for tid, comps in doc['template_presets'].items():
+        for c in comps:
+            for r in feats.get(c, {'requires': []})['requires']:
+                if r['id'] not in comps:
+                    errs.append(f'preset {tid}: {c} needs {r["id"]}')
+        m = re.search(r"id: '%s'.*?components: \[(.*?)\]" % tid, store, re.S)
+        app = re.findall(r"'(\w+)'", m.group(1)) if m else None
+        if app is None or sorted(app) != sorted(comps):
+            errs.append(f'preset {tid} differs from app/lib/apps_store.dart: {app}')
+    return errs
+
+
+def render(doc):
+    feats = doc['features']
+    out = ['# Feature dependencies', '',
+           'Generated from `docs/feature-dependencies.json` by `tools/check_dependencies.py --write`. Do not edit by hand.',
+           'The JSON is what the platform build validator reads.', '', '## How to read it', '']
+    s = doc['semantics']
+    for k in ('requires', 'requires_any', 'suggests', 'conflicts', 'customizable'):
+        out.append(f'- **{k}**: {s[k]}')
+    out += ['- **on_missing**: ' + s['on_missing'], '', '**basis** says why a requirement exists:']
+    for k, v in s['basis'].items():
+        out.append(f'- `{k}`: {v}')
+    props = [(fid, r) for fid, f in feats.items() for r in f['requires'] if r['basis'] == 'proposal']
+    out += ['', f'**{len(props)} requirements are proposals** and need Youssef\'s approval before the platform enforces them.', '']
+    out += ['## Template presets', '']
+    for t, comps in doc['template_presets'].items():
+        out.append(f'- **{t}**: ' + ', '.join(comps))
+    for group, title in (('shared', 'Shared'), ('restaurant', 'Restaurant'), ('store', 'Store'), ('bookings', 'Bookings')):
+        out += ['', f'## {title}', '']
+        for fid, f in feats.items():
+            if f['group'] != group:
+                continue
+            out.append(f'### `{fid}` - {f["label"]}')
+            out.append('')
+            if f['requires']:
+                out.append('Requires:')
+                for r in f['requires']:
+                    out.append(f'- `{r["id"]}` ({r["basis"]}): {r["why"]}')
+            else:
+                out.append('Requires: nothing.')
+            for g in f['requires_any']:
+                out.append(f'- one of {g["one_of"]} ({g["basis"]}): {g["why"]}')
+            if f['suggests']:
+                out.append('')
+                out.append('Suggests:')
+                for r in f['suggests']:
+                    out.append(f'- `{r["id"]}` ({r["basis"]}): {r["why"]}')
+            if f['conflicts']:
+                out.append('')
+                out.append('Conflicts with: ' + ', '.join(f'`{c}`' for c in f['conflicts']))
+            out.append('')
+            out.append('Customizable parts: ' + (', '.join(f'`{c}`' for c in f['customizable']) or 'none') + '.')
+            if f.get('note'):
+                out.append('')
+                out.append('Note: ' + f['note'])
+            out.append('')
+    return '\n'.join(out).rstrip() + '\n'
+
+
+doc = json.load(open(JSON))
+errs = validate(doc)
+if errs:
+    fail(errs)
+text = render(doc)
+if '--write' in sys.argv:
+    open(MD, 'w').write(text)
+    print('wrote', MD)
+elif not os.path.exists(MD) or open(MD).read() != text:
+    fail(['docs/feature-dependencies.md is out of date: run tools/check_dependencies.py --write'])
+print('feature dependencies OK:', len(doc['features']), 'features')

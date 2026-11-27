@@ -213,6 +213,21 @@ Standards:
   missing dependency is auto-added, requested from the user, or served by a
   declared degraded mode (e.g. guest mode) - and the manifest says which.
 
+## Feature dependencies (adopted guidance, 27 Nov 2026)
+
+Some features cannot work without others (a purchase needs the cart and the
+product catalog, booking needs a specialist to choose, sign-up ships with
+sign-in). `docs/feature-dependencies.json` is the machine-readable map: per
+feature the mandatory `requires`, the recommended `suggests`, `conflicts`, and
+the `customizable` sub-parts (module.yaml options such as notifications on/off
+or a search bar). `docs/feature-dependencies.md` is generated from it with
+`python3 tools/check_dependencies.py --write`; `tools/check_rules.sh` fails when
+a feature has no entry, a reference is unknown, requirements form a cycle, or a
+template preset does not satisfy its own requirements. Every new feature adds
+its entry in the same commit. Requirements marked `proposal` are not enforced
+until Youssef approves them. The platform build validator rejects an incomplete
+combination (FEATURE_DEPENDENCY_MISSING) instead of building it.
+
 ## Version locking (adopted guidance, 26 Nov 2026)
 
 Builds are reproducible: a build never pulls "latest". Library releases are

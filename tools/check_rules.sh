@@ -12,4 +12,6 @@ for dir in "$root"/*/; do
     echo "RULE 11 VIOLATION in $name:"; echo "$hits"; bad=1
   fi
 done
+# Feature dependency map must match the features on disk and the templates.
+if ! python3 "$(dirname "$0")/check_dependencies.py"; then bad=1; fi
 exit $bad

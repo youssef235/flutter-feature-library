@@ -294,3 +294,13 @@ update it in the same commit as any test-affecting change.
 - Push to GitHub only when asked, with a short-lived token that is deleted
   right after. Deploys go through the backend side.
 - Reports are in Arabic with screenshots; honest about what is not real.
+
+## Feature dependencies (Youssef's direction, 27 Nov 2026, high priority)
+Dependencies between features are mandatory, not suggestions: a purchase needs
+the cart and the product catalog, booking needs a way to choose a specialist,
+there is no sign-up without sign-in. The real customization is in the sub-parts
+(notifications on/off, search bar, and so on). The platform must stop wrong
+combinations at build time so generated apps are usable products. The map is
+docs/feature-dependencies.json (generated view: docs/feature-dependencies.md,
+checked by tools/check_rules.sh). Platform UX gets the same care as features,
+backend and tests.
