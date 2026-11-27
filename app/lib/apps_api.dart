@@ -33,6 +33,70 @@ enum BuildStatus {
   };
 }
 
+/// Live progress of a running build. The step data comes from the build
+/// job itself; [percent] is the backend's own estimate and is shown as one.
+class BuildProgress {
+  const BuildProgress({
+    required this.stepName,
+    required this.stepIndex,
+    required this.stepTotal,
+    required this.stepsCompleted,
+    required this.elapsedSeconds,
+    required this.percent,
+    required this.estimate,
+    this.phase,
+  });
+
+  final String? phase;
+  final String stepName;
+  final int stepIndex;
+  final int stepTotal;
+  final int stepsCompleted;
+  final int elapsedSeconds;
+  final int percent;
+  final bool estimate;
+
+  static int _int(Object? v) => v is num ? v.toInt() : 0;
+
+  /// Null when the backend sent no usable progress.
+  static BuildProgress? fromJson(Object? raw) {
+    if (raw is! Map<String, dynamic>) return null;
+    final total = _int(raw['stepTotal']);
+    if (total <= 0) return null;
+    return BuildProgress(
+      phase: raw['phase'] as String?,
+      stepName: (raw['stepName'] as String?) ?? '',
+      stepIndex: _int(raw['stepIndex']),
+      stepTotal: total,
+      stepsCompleted: _int(raw['stepsCompleted']).clamp(0, total),
+      elapsedSeconds: _int(raw['elapsedSeconds']),
+      percent: _int(raw['percent']).clamp(0, 100),
+      estimate: raw['estimate'] != false,
+    );
+  }
+
+  /// Arabic label for a known build step. An unknown step keeps the name the
+  /// build job reported, so nothing is invented.
+  String get stepLabel {
+    final n = stepName.toLowerCase();
+    const known = <(String, String)>[
+      ('set up job', 'تجهيز بيئة البناء'),
+      ('checkout', 'تنزيل الكود'),
+      ('flutter', 'تجهيز Flutter'),
+      ('java', 'تجهيز Java'),
+      ('customize', 'تخصيص التطبيق'),
+      ('build apk', 'بناء ملف الـ APK'),
+      ('publish', 'تجهيز ملف التحميل'),
+      ('complete job', 'إنهاء البناء'),
+      ('post ', 'تنظيف'),
+    ];
+    for (final (key, label) in known) {
+      if (n.contains(key)) return label;
+    }
+    return stepName.isEmpty ? 'جاري التنفيذ' : stepName;
+  }
+}
+
 /// One build of an app, as the backend reports it.
 class AppBuild {
   const AppBuild({
@@ -42,6 +106,7 @@ class AppBuild {
     this.runUrl,
     this.failureCode,
     this.failureMessage,
+    this.progress,
   });
 
   final String buildId;
@@ -50,6 +115,7 @@ class AppBuild {
   final String? runUrl;
   final String? failureCode;
   final String? failureMessage;
+  final BuildProgress? progress;
 
   factory AppBuild.fromJson(Map<String, dynamic> j) => AppBuild(
     buildId: j['buildId'] as String,
@@ -58,6 +124,7 @@ class AppBuild {
     runUrl: j['runUrl'] as String?,
     failureCode: j['failureCode'] as String?,
     failureMessage: j['failureMessage'] as String?,
+    progress: BuildProgress.fromJson(j['progress']),
   );
 }
 

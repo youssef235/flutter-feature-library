@@ -232,7 +232,7 @@ class AppsStore extends ChangeNotifier {
   AppsApi? api;
 
   /// How often a running build is checked.
-  Duration pollEvery = const Duration(seconds: 10);
+  Duration pollEvery = const Duration(seconds: 4);
 
   static const _keyBase = 'banna.apps.v2';
   String? _userId;
@@ -301,7 +301,7 @@ class AppsStore extends ChangeNotifier {
       await Future.wait([for (final a in List.of(_apps)) _refreshBuild(a)]);
       _syncPoller();
     } on ApiException catch (e) {
-      _loadError = e.message;
+      _loadError = friendlyApiMessage(e);
     } catch (_) {
       _loadError = 'تعذّر تحميل تطبيقاتك. جرّب مرة تانية.';
     } finally {
@@ -442,8 +442,7 @@ class AppsStore extends ChangeNotifier {
     } catch (_) {}
   }
 
-  String _messageOf(Object e) =>
-      e is ApiException ? e.message : 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.';
+  String _messageOf(Object e) => friendlyApiMessage(e);
 
   void _log(String text, String kind) {
     _activity.add(
@@ -537,7 +536,7 @@ class AppsStore extends ChangeNotifier {
       await api.delete(uid, id);
     } on ApiException catch (e) {
       // Already gone on the server: the list should match.
-      if (e.statusCode != 404) throw AppsFailure(e.message);
+      if (e.statusCode != 404) throw AppsFailure(friendlyApiMessage(e));
     } catch (e) {
       throw AppsFailure(_messageOf(e));
     }
@@ -565,7 +564,7 @@ class AppsStore extends ChangeNotifier {
         _syncPoller();
         throw const AppsFailure('في بناء شغال دلوقتي لهذا التطبيق. بنتابعه.');
       }
-      throw AppsFailure(e.message);
+      throw AppsFailure(friendlyApiMessage(e));
     } catch (e) {
       throw AppsFailure(_messageOf(e));
     }
@@ -644,9 +643,7 @@ class AppsStore extends ChangeNotifier {
       final link = await api.downloadLink(uid, id, build.buildId);
       return await openDownload(link.url, link.fileName);
     } on ApiException catch (e) {
-      throw AppsFailure(
-        e.code == 'BUILD_NOT_READY' ? 'البناء لسه ما اكتملش.' : e.message,
-      );
+      throw AppsFailure(friendlyApiMessage(e));
     } catch (e) {
       throw AppsFailure(_messageOf(e));
     }
@@ -660,6 +657,39 @@ class AppsStore extends ChangeNotifier {
 }
 
 /// A user-presentable reason an apps action failed.
+/// Arabic text for a failed platform call. Known backend codes and statuses
+/// get a specific message; any other English or empty backend text is never
+/// shown raw.
+String friendlyApiMessage(Object e) {
+  if (e is! ApiException) return 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.';
+  const byCode = <String, String>{
+    'DOWNLOAD_MOVED': 'صفحتك قديمة. حدّث الصفحة وجرّب التحميل تاني.',
+    'BUILD_NOT_READY': 'البناء لسه ما اكتملش.',
+    'BUILD_ALREADY_RUNNING': 'في بناء شغال دلوقتي لهذا التطبيق. بنتابعه.',
+    'APP_NOT_FOUND': 'التطبيق ده مش موجود. يمكن اتحذف. حدّث الصفحة.',
+  };
+  final byKnown = byCode[e.code];
+  if (byKnown != null) return byKnown;
+  switch (e.statusCode) {
+    case 401:
+      return 'انتهت جلستك. سجّل دخولك من جديد.';
+    case 403:
+      return 'مش مسموح لك بالإجراء ده.';
+    case 404:
+      return 'مش لاقيين المطلوب. حدّث الصفحة وجرّب تاني.';
+    case 409:
+      return 'الإجراء ده مش متاح دلوقتي. جرّب بعد شوية.';
+    case 410:
+      return 'صفحتك قديمة. حدّث الصفحة وجرّب تاني.';
+    case 429:
+      return 'طلبات كتير. استنى شوية وجرّب تاني.';
+    case final int c when c >= 500:
+      return 'السيرفر عنده مشكلة مؤقتة. جرّب بعد شوية.';
+  }
+  final hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(e.message);
+  return hasArabic ? e.message : 'حصل خطأ. جرّب مرة تانية.';
+}
+
 class AppsFailure implements Exception {
   const AppsFailure(this.message);
 

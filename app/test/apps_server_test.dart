@@ -147,4 +147,43 @@ void main() {
     a.dispose();
     b.dispose();
   });
+
+  test('backend errors show friendly Arabic, never raw English', () {
+    String m(ApiException e) => friendlyApiMessage(e);
+    expect(
+      m(
+        const ApiException(
+          'Use /download-link instead',
+          code: 'DOWNLOAD_MOVED',
+          statusCode: 410,
+        ),
+      ),
+      contains('حدّث الصفحة'),
+    );
+    expect(
+      m(const ApiException('x', code: 'BUILD_NOT_READY', statusCode: 409)),
+      'البناء لسه ما اكتملش.',
+    );
+    expect(
+      m(
+        const ApiException('x', code: 'BUILD_ALREADY_RUNNING', statusCode: 409),
+      ),
+      contains('بناء شغال'),
+    );
+    expect(
+      m(const ApiException('x', code: 'APP_NOT_FOUND', statusCode: 404)),
+      contains('مش موجود'),
+    );
+    expect(
+      m(const ApiException('Unauthorized', statusCode: 401)),
+      contains('سجّل دخولك'),
+    );
+    expect(m(const ApiException('Boom', statusCode: 500)), contains('السيرفر'));
+    expect(
+      m(const ApiException('Some English text')),
+      'حصل خطأ. جرّب مرة تانية.',
+    );
+    expect(m(const ApiException('رسالة عربية')), 'رسالة عربية');
+    expect(friendlyApiMessage(Exception('socket')), contains('تعذّر الاتصال'));
+  });
 }

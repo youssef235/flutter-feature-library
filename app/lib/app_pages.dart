@@ -898,21 +898,7 @@ class AppDetailsPage extends StatelessWidget {
                   ),
                   if (running) ...[
                     const SizedBox(height: 16),
-                    const ClipRRect(
-                      borderRadius: BorderRadius.all(Radius.circular(99)),
-                      child: SizedBox(
-                        height: 8,
-                        child: LinearProgressIndicator(
-                          color: Color(0xFFFBBF24),
-                          backgroundColor: Color(0x12FFFFFF),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    const Text(
-                      'البناء بياخد كام دقيقة. بنتابع حالته من السيرفر وهتتحدّث الصفحة لوحدها.',
-                      style: TextStyle(color: Color(0xFFFBBF24), fontSize: 12),
-                    ),
+                    BuildProgressView(progress: build?.progress),
                   ],
                   if (failed) ...[
                     const SizedBox(height: 12),
@@ -1415,4 +1401,86 @@ class _FaqState extends State<_Faq> {
       ],
     ),
   );
+}
+
+String _clock(int seconds) {
+  final m = seconds ~/ 60;
+  final r = seconds % 60;
+  return arabicDigits(
+    '${m.toString().padLeft(2, '0')}:${r.toString().padLeft(2, '0')}',
+  );
+}
+
+/// Real build progress: current step, steps done of total, elapsed time and
+/// a bar that is labelled as an estimate. Without data from the backend it
+/// shows an indeterminate bar and says nothing more than the truth.
+class BuildProgressView extends StatelessWidget {
+  const BuildProgressView({super.key, required this.progress});
+
+  final BuildProgress? progress;
+
+  @override
+  Widget build(BuildContext context) {
+    const amber = Color(0xFFFBBF24);
+    final p = progress;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      key: const Key('build_progress'),
+      children: [
+        ClipRRect(
+          borderRadius: const BorderRadius.all(Radius.circular(99)),
+          child: SizedBox(
+            height: 8,
+            child: LinearProgressIndicator(
+              value: p == null ? null : p.percent / 100,
+              color: amber,
+              backgroundColor: const Color(0x12FFFFFF),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (p == null)
+          const Text(
+            'البناء بياخد كام دقيقة. بنتابع حالته من السيرفر وهتتحدّث الصفحة لوحدها.',
+            style: TextStyle(color: amber, fontSize: 12),
+          )
+        else ...[
+          Text(
+            p.stepLabel,
+            key: const Key('build_step'),
+            style: const TextStyle(
+              color: amber,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Text(
+                'الخطوة ${arabicDigits(p.stepIndex)} من ${arabicDigits(p.stepTotal)}',
+                key: const Key('build_step_count'),
+                style: TextStyle(color: Midnight.muted, fontSize: 12),
+              ),
+              const Spacer(),
+              Text(
+                'الوقت: ${_clock(p.elapsedSeconds)}',
+                key: const Key('build_elapsed'),
+                style: TextStyle(color: Midnight.muted, fontSize: 12),
+              ),
+            ],
+          ),
+          if (p.estimate)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                'الشريط تقدير تقريبي (${arabicDigits(p.percent)}٪)',
+                key: const Key('build_estimate'),
+                style: TextStyle(color: Midnight.muted, fontSize: 11),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
 }
