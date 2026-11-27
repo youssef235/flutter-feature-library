@@ -229,6 +229,18 @@ Moved: session-expired 401 hook, UserSignedIn bearer stamp + profile forwarding,
 Out-of-scope edits: none
 Notes / deviations from spec: on sign-out the profile reset now runs before _sessionUserId/_loadedGroups clearing (was after bearer clear, before nav; no dependency between them). Not verified on a device or live: no deploy, behaviour parity covered by the existing 341 tests (incl. preview_signout_test) plus new unit tests. features/auth sessionExpiredMessage import unchanged.
 
+### Evidence T-FE2  (status: DONE-CLAIMED)
+Commit: 6f9147a      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - flutter analyze (app) -> No issues found
+  - flutter test (app) -> 350 passed, 0 failed (was 345; +5 in test/store_connector_test.dart)
+  - tools/check_rules.sh -> OK, 30 features, rc 0
+Files changed: new app/lib/connectors/store_connector.dart, new app/test/store_connector_test.dart, main.dart (store blocks replaced by _storeConnector), TESTS.md, PROGRESS.md
+Moved: favorite-toggle block (old main.dart 531-568), StoreProductAddedToCart (569-579), StoreOrderPlaced (638-646), store loadFor group (767-773, payment total 0 as-is), store catalog ensure-loaded wrapper. `requires` = 7 store feature ids; every partner is optional (null-safe).
+Tests: connector does nothing and does not throw when store_cart (or every store feature) is absent; add-to-cart reaches the cart; heart tap while signed out persists nothing; requires list.
+Out-of-scope edits: none. Restaurant blocks untouched.
+Notes / deviations from spec: none. Not verified on device or live (no deploy).
+
 ## 7. Questions for the Architect (agents write here)
 
 *(empty)*
