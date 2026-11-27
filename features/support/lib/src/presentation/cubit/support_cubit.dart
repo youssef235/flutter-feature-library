@@ -14,9 +14,9 @@ final class SupportCubit extends Cubit<SupportState> {
   SupportCubit({
     required SupportRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const SupportState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const SupportState());
 
   final SupportRepository _repository;
   final EventBus _eventBus;
@@ -31,8 +31,12 @@ final class SupportCubit extends Cubit<SupportState> {
       final messages = await _repository.conversation(userId);
       emit(SupportState(status: SupportStatus.ready, messages: messages));
     } on SupportException catch (e) {
-      emit(state.copyWith(
-          status: SupportStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: SupportStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -42,21 +46,34 @@ final class SupportCubit extends Cubit<SupportState> {
     final userId = _userId;
     if (userId == null) {
       throw const SupportException(
-          'not_loaded', 'loadFor(userId) must run first');
+        'not_loaded',
+        'loadFor(userId) must run first',
+      );
     }
     if (body.trim().isEmpty) return false;
     emit(state.copyWith(status: SupportStatus.sending));
     try {
       final outcome = await _repository.send(userId, body.trim());
-      emit(SupportState(
+      emit(
+        SupportState(
           status: SupportStatus.ready,
-          messages: [...state.messages, outcome.message, outcome.reply]));
-      _eventBus.emit(SupportMessageSent(
-          body: outcome.message.body, replyBody: outcome.reply.body));
+          messages: [...state.messages, outcome.message, outcome.reply],
+        ),
+      );
+      _eventBus.emit(
+        SupportMessageSent(
+          body: outcome.message.body,
+          replyBody: outcome.reply.body,
+        ),
+      );
       return true;
     } on SupportException catch (e) {
-      emit(state.copyWith(
-          status: SupportStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: SupportStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
       return false;
     }
   }

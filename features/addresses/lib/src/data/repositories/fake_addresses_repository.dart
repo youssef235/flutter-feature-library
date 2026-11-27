@@ -16,14 +16,24 @@ final class FakeAddressesRepository implements AddressesRepository {
       List.unmodifiable(_list(userId));
 
   @override
-  Future<SavedAddress> add(String userId, String label, String details,
-      {String? phone, String? note, bool makeDefault = false}) async {
+  Future<SavedAddress> add(
+    String userId,
+    String label,
+    String details, {
+    String? phone,
+    String? note,
+    bool makeDefault = false,
+  }) async {
     final addresses = _list(userId);
     final isDefault = addresses.isEmpty || makeDefault;
     final created = SavedAddress(
-        phone: phone,
-        note: note,
-        id: _nextId++, label: label, details: details, isDefault: isDefault);
+      phone: phone,
+      note: note,
+      id: _nextId++,
+      label: label,
+      details: details,
+      isDefault: isDefault,
+    );
     if (isDefault) {
       for (var i = 0; i < addresses.length; i++) {
         addresses[i] = addresses[i].copyWith(isDefault: false);
@@ -35,16 +45,24 @@ final class FakeAddressesRepository implements AddressesRepository {
 
   @override
   Future<SavedAddress> update(
-      String userId, int addressId, String label, String details,
-      {String? phone, String? note}) async {
+    String userId,
+    int addressId,
+    String label,
+    String details, {
+    String? phone,
+    String? note,
+  }) async {
     final addresses = _list(userId);
     final index = addresses.indexWhere((a) => a.id == addressId);
     if (index < 0) {
       throw const AddressesException('not_found', 'العنوان ده مش موجود');
     }
-    final updated =
-        addresses[index].copyWith(
-            label: label, details: details, phone: phone, note: note);
+    final updated = addresses[index].copyWith(
+      label: label,
+      details: details,
+      phone: phone,
+      note: note,
+    );
     addresses[index] = updated;
     return updated;
   }
@@ -59,8 +77,8 @@ final class FakeAddressesRepository implements AddressesRepository {
     final wasDefault = addresses[index].isDefault;
     addresses.removeAt(index);
     if (wasDefault && addresses.isNotEmpty) {
-      addresses[addresses.length - 1] =
-          addresses[addresses.length - 1].copyWith(isDefault: true);
+      addresses[addresses.length - 1] = addresses[addresses.length - 1]
+          .copyWith(isDefault: true);
     }
   }
 

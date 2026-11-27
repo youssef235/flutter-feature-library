@@ -24,51 +24,61 @@ class CheckoutScreen extends StatelessWidget {
   final VoidCallback? onChangeAddress;
   final VoidCallback? onChangePayment;
 
-  Widget _infoCard(
-      {required IconData icon,
-      required String title,
-      required String subtitle,
-      VoidCallback? onChange}) {
+  Widget _infoCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    VoidCallback? onChange,
+  }) {
     return GlassCard(
       radius: 18,
       padding: const EdgeInsets.all(12),
-      child: Row(children: [
-        Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            color: const Color(0xFF16261F),
-            borderRadius: BorderRadius.circular(13),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: const Color(0xFF16261F),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(icon, size: 24, color: ordersAmber),
           ),
-          child: Icon(icon, size: 24, color: ordersAmber),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
                   style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: Midnight.ink)),
-              const SizedBox(height: 4),
-              Text(subtitle,
-                  style: TextStyle(
-                      fontSize: 10, color: Midnight.muted)),
-            ],
-          ),
-        ),
-        if (onChange != null)
-          GestureDetector(
-            onTap: onChange,
-            child: const Text('تغيير',
-                style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: ordersAmber)),
+                    color: Midnight.ink,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: TextStyle(fontSize: 10, color: Midnight.muted),
+                ),
+              ],
+            ),
           ),
-      ]),
+          if (onChange != null)
+            GestureDetector(
+              onTap: onChange,
+              child: const Text(
+                'تغيير',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: ordersAmber,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -81,8 +91,11 @@ class CheckoutScreen extends StatelessWidget {
         Widget body;
         if (draft == null) {
           body = Center(
-              child: Text('ابدأ الطلب من السلة',
-                  style: TextStyle(color: Midnight.muted)));
+            child: Text(
+              'ابدأ الطلب من السلة',
+              style: TextStyle(color: Midnight.muted),
+            ),
+          );
         } else {
           final parts = draft.addressLabel.split(' — ');
           body = ListView(
@@ -92,8 +105,7 @@ class CheckoutScreen extends StatelessWidget {
               _infoCard(
                 icon: Icons.location_on,
                 title: parts.first,
-                subtitle:
-                    parts.length > 1 ? parts.sublist(1).join(' — ') : '',
+                subtitle: parts.length > 1 ? parts.sublist(1).join(' — ') : '',
                 onChange: onChangeAddress,
               ),
               const SizedBox(height: 14),
@@ -118,8 +130,7 @@ class CheckoutScreen extends StatelessWidget {
                   style: TextStyle(fontSize: 12, color: Midnight.ink),
                   decoration: InputDecoration(
                     hintText: 'ملاحظات للمطعم أو الطيار (اختياري)...',
-                    hintStyle:
-                        TextStyle(fontSize: 11, color: Midnight.muted),
+                    hintStyle: TextStyle(fontSize: 11, color: Midnight.muted),
                     filled: true,
                     fillColor: Midnight.glass,
                     contentPadding: const EdgeInsets.all(16),
@@ -156,10 +167,12 @@ class CheckoutScreen extends StatelessWidget {
                         : () => context.read<OrdersCubit>().confirm(),
                   ),
                 ),
-          child: Column(children: [
-            const MidnightAppBar(title: 'إتمام الطلب'),
-            Expanded(child: body),
-          ]),
+          child: Column(
+            children: [
+              const MidnightAppBar(title: 'إتمام الطلب'),
+              Expanded(child: body),
+            ],
+          ),
         );
       },
     );

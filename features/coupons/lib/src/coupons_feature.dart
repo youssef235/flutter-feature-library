@@ -47,8 +47,7 @@ final class CouponsFeature extends FeatureModule {
   @override
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeCouponsRepository();
-    _cubit = CouponsCubit(
-        repository: _repository, eventBus: context.eventBus);
+    _cubit = CouponsCubit(repository: _repository, eventBus: context.eventBus);
   }
 
   /// Entry point for hosts: remembers the signed-in user and loads their
@@ -57,9 +56,9 @@ final class CouponsFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        couponsRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: CouponsScreen(config: config),
-            ),
-      };
+    couponsRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: CouponsScreen(config: config),
+    ),
+  };
 }

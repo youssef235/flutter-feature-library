@@ -12,7 +12,10 @@ final class BookingBranchesConfig {
         null || 'yes' => true,
         'no' => false,
         _ => throw ArgumentError.value(
-            v, 'directions_enabled', 'Unknown directions_enabled value.'),
+          v,
+          'directions_enabled',
+          'Unknown directions_enabled value.',
+        ),
       },
     );
   }

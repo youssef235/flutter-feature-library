@@ -27,58 +27,72 @@ class OrderTrackingScreen extends StatelessWidget {
           return MidnightScaffold(
             tint: tint,
             child: Center(
-                child: Text('اختار طلب من السجل',
-                    style: TextStyle(color: Midnight.muted))),
+              child: Text(
+                'اختار طلب من السجل',
+                style: TextStyle(color: Midnight.muted),
+              ),
+            ),
           );
         }
         return Scaffold(
           backgroundColor: const Color(0xFF0B1220),
-          body: Stack(children: [
-            const Positioned.fill(child: _MapBackdrop()),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xEE0F172A),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Midnight.line),
-                    ),
-                    child: Row(children: [
-                      const Icon(Icons.two_wheeler, color: ordersAmber),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text('الطيار في الطريق إليك',
-                            style: TextStyle(
+          body: Stack(
+            children: [
+              const Positioned.fill(child: _MapBackdrop()),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xEE0F172A),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Midnight.line),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.two_wheeler, color: ordersAmber),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'الطيار في الطريق إليك',
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: Midnight.ink)),
-                      ),
-                      Text(
-                          order.steps
-                              .where((s) => s.state != TrackingStepState.done)
-                              .map((s) => s.timeLabel)
-                              .firstOrNull ??
-                              '',
-                          style: const TextStyle(
+                                color: Midnight.ink,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            order.steps
+                                    .where(
+                                      (s) => s.state != TrackingStepState.done,
+                                    )
+                                    .map((s) => s.timeLabel)
+                                    .firstOrNull ??
+                                '',
+                            style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w900,
-                              color: ordersAmber)),
-                    ]),
+                              color: ordersAmber,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: _Sheet(order: order, onCall: onCall, onChat: onChat),
-            ),
-          ]),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: _Sheet(order: order, onCall: onCall, onChat: onChat),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -90,24 +104,23 @@ class _MapBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        painter: _MapPainter(),
-        child: Align(
-          alignment: const Alignment(.1, -.25),
-          child: Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: ordersAmber,
-              boxShadow: [
-                BoxShadow(
-                    color: ordersAmber.withValues(alpha: .5), blurRadius: 24)
-              ],
-            ),
-            child: const Icon(Icons.two_wheeler, color: Color(0xFF2A1300)),
-          ),
+    painter: _MapPainter(),
+    child: Align(
+      alignment: const Alignment(.1, -.25),
+      child: Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: ordersAmber,
+          boxShadow: [
+            BoxShadow(color: ordersAmber.withValues(alpha: .5), blurRadius: 24),
+          ],
         ),
-      );
+        child: const Icon(Icons.two_wheeler, color: Color(0xFF2A1300)),
+      ),
+    ),
+  );
 }
 
 class _MapPainter extends CustomPainter {
@@ -129,15 +142,20 @@ class _MapPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     final path = Path()
       ..moveTo(size.width * .1, size.height * .55)
-      ..quadraticBezierTo(size.width * .5, size.height * .2,
-          size.width * .9, size.height * .35);
+      ..quadraticBezierTo(
+        size.width * .5,
+        size.height * .2,
+        size.width * .9,
+        size.height * .35,
+      );
     canvas.drawPath(path, road);
     canvas.drawPath(
-        path,
-        Paint()
-          ..color = ordersAmber.withValues(alpha: .7)
-          ..strokeWidth = 3
-          ..style = PaintingStyle.stroke);
+      path,
+      Paint()
+        ..color = ordersAmber.withValues(alpha: .7)
+        ..strokeWidth = 3
+        ..style = PaintingStyle.stroke,
+    );
   }
 
   @override
@@ -151,22 +169,21 @@ class _Sheet extends StatelessWidget {
   final VoidCallback? onCall;
   final VoidCallback? onChat;
 
-  Widget _round(IconData icon, VoidCallback? onTap, Key key) =>
-      GestureDetector(
-        key: key,
-        onTap: onTap,
-        child: Container(
-          width: 40,
-          height: 40,
-          margin: const EdgeInsetsDirectional.only(start: 8),
-          decoration: BoxDecoration(
-            color: Midnight.glass2,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Midnight.line),
-          ),
-          child: Icon(icon, size: 20, color: ordersAmber),
-        ),
-      );
+  Widget _round(IconData icon, VoidCallback? onTap, Key key) => GestureDetector(
+    key: key,
+    onTap: onTap,
+    child: Container(
+      width: 40,
+      height: 40,
+      margin: const EdgeInsetsDirectional.only(start: 8),
+      decoration: BoxDecoration(
+        color: Midnight.glass2,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Midnight.line),
+      ),
+      child: Icon(icon, size: 20, color: ordersAmber),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -179,86 +196,110 @@ class _Sheet extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-                color: Midnight.line, borderRadius: BorderRadius.circular(2)),
-          ),
-          const SizedBox(height: 14),
-          if (courier != null)
-            Row(children: [
-              const CircleAvatar(
-                radius: 24,
-                backgroundColor: Color(0x33FBBF24),
-                child: Icon(Icons.person, color: ordersAmber),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Midnight.line,
+                borderRadius: BorderRadius.circular(2),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(courier.name,
-                        style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: Midnight.ink)),
-                    const SizedBox(height: 3),
-                    Text(
-                        '★ ${ordersDigits('${courier.rating}')} • ${courier.vehicleLabel}',
-                        style: TextStyle(
-                            fontSize: 10, color: Midnight.muted)),
-                  ],
-                ),
-              ),
-              _round(Icons.call, onCall, const Key('orders.call')),
-              _round(Icons.chat_bubble_outline, onChat,
-                  const Key('orders.chat')),
-            ]),
-          const SizedBox(height: 14),
-          Divider(color: Midnight.line, height: 1),
-          const SizedBox(height: 10),
-          if (order.steps.isEmpty)
-            Text('مفيش تتبع متاح للطلب ده',
-                style: TextStyle(color: Midnight.muted))
-          else
-            for (final step in order.steps)
-              Padding(
-                key: Key('orders.step.${step.label}'),
-                padding: const EdgeInsets.symmetric(vertical: 7),
-                child: Row(children: [
-                  Icon(
-                    switch (step.state) {
-                      TrackingStepState.done => Icons.check_circle,
-                      TrackingStepState.current => Icons.radio_button_checked,
-                      TrackingStepState.upcoming => Icons.radio_button_off,
-                    },
-                    size: 20,
-                    color: step.state == TrackingStepState.upcoming
-                        ? Midnight.muted
-                        : (step.state == TrackingStepState.done
-                            ? ordersGreen
-                            : ordersAmber),
+            ),
+            const SizedBox(height: 14),
+            if (courier != null)
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: MidnightTint.amber.acc.withValues(
+                      alpha: 0.200,
+                    ),
+                    child: Icon(Icons.person, color: ordersAmber),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(step.label,
-                        style: TextStyle(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          courier.name,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: Midnight.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          '★ ${ordersDigits('${courier.rating}')} • ${courier.vehicleLabel}',
+                          style: TextStyle(fontSize: 10, color: Midnight.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _round(Icons.call, onCall, const Key('orders.call')),
+                  _round(
+                    Icons.chat_bubble_outline,
+                    onChat,
+                    const Key('orders.chat'),
+                  ),
+                ],
+              ),
+            const SizedBox(height: 14),
+            Divider(color: Midnight.line, height: 1),
+            const SizedBox(height: 10),
+            if (order.steps.isEmpty)
+              Text(
+                'مفيش تتبع متاح للطلب ده',
+                style: TextStyle(color: Midnight.muted),
+              )
+            else
+              for (final step in order.steps)
+                Padding(
+                  key: Key('orders.step.${step.label}'),
+                  padding: const EdgeInsets.symmetric(vertical: 7),
+                  child: Row(
+                    children: [
+                      Icon(
+                        switch (step.state) {
+                          TrackingStepState.done => Icons.check_circle,
+                          TrackingStepState.current =>
+                            Icons.radio_button_checked,
+                          TrackingStepState.upcoming => Icons.radio_button_off,
+                        },
+                        size: 20,
+                        color: step.state == TrackingStepState.upcoming
+                            ? Midnight.muted
+                            : (step.state == TrackingStepState.done
+                                  ? ordersGreen
+                                  : ordersAmber),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          step.label,
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: step.state == TrackingStepState.current
                                 ? FontWeight.w800
                                 : FontWeight.w500,
                             color: step.state == TrackingStepState.upcoming
                                 ? Midnight.muted
-                                : Midnight.ink)),
+                                : Midnight.ink,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        step.timeLabel,
+                        style: TextStyle(fontSize: 10, color: Midnight.muted),
+                      ),
+                    ],
                   ),
-                  Text(step.timeLabel,
-                      style: TextStyle(
-                          fontSize: 10, color: Midnight.muted)),
-                ]),
-              ),
-        ]),
+                ),
+          ],
+        ),
       ),
     );
   }

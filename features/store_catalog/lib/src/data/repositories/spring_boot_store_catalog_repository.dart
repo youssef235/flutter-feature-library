@@ -7,17 +7,16 @@ import '../dto/store_dto.dart';
 
 /// Store catalog repository against the platform backend
 /// (`/api/v1/store/...`).
-final class SpringBootStoreCatalogRepository
-    implements StoreCatalogRepository {
+final class SpringBootStoreCatalogRepository implements StoreCatalogRepository {
   const SpringBootStoreCatalogRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
   StoreCatalogException _failure(ApiException e) => switch (e.statusCode) {
-        404 => const StoreCatalogException('not_found', 'ده مش موجود'),
-        _ => StoreCatalogException('server', e.message),
-      };
+    404 => const StoreCatalogException('not_found', 'ده مش موجود'),
+    _ => StoreCatalogException('server', e.message),
+  };
 
   @override
   Future<StoreHome> home() async {
@@ -30,11 +29,11 @@ final class SpringBootStoreCatalogRepository
   }
 
   @override
-  Future<List<StoreProduct>> products(
-      String categoryId, StoreSort sort) async {
+  Future<List<StoreProduct>> products(String categoryId, StoreSort sort) async {
     try {
       final json = await _apiClient.getJson(
-          'store/categories/$categoryId/products?sort=${sort.wire}');
+        'store/categories/$categoryId/products?sort=${sort.wire}',
+      );
       return StoreProductListDto.fromJson(json).products;
     } on ApiException catch (e) {
       throw _failure(e);
@@ -45,8 +44,9 @@ final class SpringBootStoreCatalogRepository
   Future<List<StoreProduct>> search(String query, StoreSort sort) async {
     try {
       final json = await _apiClient.getJson(
-          'store/search?q=${Uri.encodeQueryComponent(query)}'
-          '&sort=${sort.wire}');
+        'store/search?q=${Uri.encodeQueryComponent(query)}'
+        '&sort=${sort.wire}',
+      );
       return StoreProductListDto.fromJson(json).products;
     } on ApiException catch (e) {
       throw _failure(e);
@@ -78,8 +78,9 @@ final class SpringBootStoreCatalogRepository
   @override
   Future<StoreReviewSummary> reviewSummary(String productId) async {
     try {
-      final json = await _apiClient
-          .getJson('store/products/$productId/reviews/summary');
+      final json = await _apiClient.getJson(
+        'store/products/$productId/reviews/summary',
+      );
       return StoreReviewSummaryDto.fromJson(json).summary;
     } on ApiException catch (e) {
       throw _failure(e);
@@ -87,8 +88,11 @@ final class SpringBootStoreCatalogRepository
   }
 
   @override
-  Future<List<StoreReview>> reviews(String productId,
-      {String filter = 'newest', String? sizeLabel}) async {
+  Future<List<StoreReview>> reviews(
+    String productId, {
+    String filter = 'newest',
+    String? sizeLabel,
+  }) async {
     try {
       var path = 'store/products/$productId/reviews?filter=$filter';
       if (sizeLabel != null && sizeLabel.isNotEmpty) {

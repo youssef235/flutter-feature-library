@@ -24,9 +24,11 @@ class CartSummary extends StatelessWidget {
           children: [
             _Row('المجموع الفرعي', cartPrice(cart.subtotal)),
             if (cart.coupon != null)
-              _Row('الخصم (${cart.coupon!.code})',
-                  '-${cartPrice(cart.discount)}',
-                  color: const Color(0xFF34D399)),
+              _Row(
+                'الخصم (${cart.coupon!.code})',
+                '-${cartPrice(cart.discount)}',
+                color: const Color(0xFF34D399),
+              ),
             _Row('التوصيل', cartPrice(cart.deliveryFee)),
             if (config.serviceFee > 0)
               _Row('رسوم الخدمة', cartPrice(cart.serviceFee)),
@@ -54,18 +56,23 @@ class _Row extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(label,
-                style: TextStyle(
-                    fontSize: bold ? 14 : 12,
-                    fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-                    color: bold ? Midnight.ink : Midnight.label)),
-          ),
-          Text(value,
+            child: Text(
+              label,
               style: TextStyle(
-                  fontSize: bold ? 15 : 12,
-                  fontWeight: FontWeight.w900,
-                  color: color ??
-                      (bold ? const Color(0xFFFBBF24) : Midnight.ink))),
+                fontSize: bold ? 14 : 12,
+                fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+                color: bold ? Midnight.ink : Midnight.label,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: bold ? 15 : 12,
+              fontWeight: FontWeight.w900,
+              color: color ?? (bold ? MidnightTint.amber.acc : Midnight.ink),
+            ),
+          ),
         ],
       ),
     );

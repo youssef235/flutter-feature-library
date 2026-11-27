@@ -19,10 +19,8 @@ import 'presentation/screens/cart_screen.dart';
 /// Mount-time behavior is set through [CartConfig] (rule 9), never by
 /// editing feature code.
 final class CartFeature extends FeatureModule {
-  CartFeature({
-    CartRepository? repository,
-    this.config = const CartConfig(),
-  }) : _repositoryOverride = repository;
+  CartFeature({CartRepository? repository, this.config = const CartConfig()})
+    : _repositoryOverride = repository;
 
   static const String cartRoute = '/cart';
 
@@ -49,7 +47,10 @@ final class CartFeature extends FeatureModule {
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeCartRepository();
     _cubit = CartCubit(
-        repository: _repository, eventBus: context.eventBus, config: config);
+      repository: _repository,
+      eventBus: context.eventBus,
+      config: config,
+    );
   }
 
   /// Entry point for hosts: loads the signed-in user's cart. Safe to
@@ -65,25 +66,24 @@ final class CartFeature extends FeatureModule {
     List<String> extraLabels = const [],
     required int quantity,
     required double unitPrice,
-  }) =>
-      _cubit.addDish(
-        itemId: itemId,
-        itemName: itemName,
-        sizeLabel: sizeLabel,
-        extraLabels: extraLabels,
-        quantity: quantity,
-        unitPrice: unitPrice,
-      );
+  }) => _cubit.addDish(
+    itemId: itemId,
+    itemName: itemName,
+    sizeLabel: sizeLabel,
+    extraLabels: extraLabels,
+    quantity: quantity,
+    unitPrice: unitPrice,
+  );
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        cartRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: CartScreen(
-                config: config,
-                onAddMore: () => Navigator.of(context).pop(),
-                onCheckout: () {},
-              ),
-            ),
-      };
+    cartRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: CartScreen(
+        config: config,
+        onAddMore: () => Navigator.of(context).pop(),
+        onCheckout: () {},
+      ),
+    ),
+  };
 }

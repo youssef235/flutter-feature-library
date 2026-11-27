@@ -16,8 +16,8 @@ final class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({
     Duration latency = const Duration(milliseconds: 600),
     KeyValueStore? store,
-  })  : _latency = latency,
-        _store = store {
+  }) : _latency = latency,
+       _store = store {
     _restore();
   }
 
@@ -107,11 +107,15 @@ final class FakeAuthRepository implements AuthRepository {
     }
     if (_users.containsKey(key)) {
       throw const AuthException(
-          'An account with this identifier already exists.');
+        'An account with this identifier already exists.',
+      );
     }
     final id = 'u-${_users.length + 1}';
-    _users[key] =
-        _FakeUser(id: id, displayName: displayName.trim(), password: password);
+    _users[key] = _FakeUser(
+      id: id,
+      displayName: displayName.trim(),
+      password: password,
+    );
     await _persist();
     return AuthSession(
       userId: id,

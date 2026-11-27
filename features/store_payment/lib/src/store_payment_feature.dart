@@ -46,7 +46,9 @@ final class StorePaymentFeature extends FeatureModule {
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeStorePaymentRepository();
     _cubit = StorePaymentCubit(
-        repository: _repository, eventBus: context.eventBus);
+      repository: _repository,
+      eventBus: context.eventBus,
+    );
   }
 
   /// Entry point for hosts: loads methods and sets the total to pay.
@@ -55,10 +57,11 @@ final class StorePaymentFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: StorePaymentScreen(
-                  installmentsEnabled: config.installmentsEnabled),
-            ),
-      };
+    homeRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: StorePaymentScreen(
+        installmentsEnabled: config.installmentsEnabled,
+      ),
+    ),
+  };
 }

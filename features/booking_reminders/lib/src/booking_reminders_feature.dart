@@ -41,18 +41,20 @@ final class BookingRemindersFeature extends FeatureModule {
   @override
   void init(FeatureContext context) {
     _cubit = BookingRemindersCubit(
-        repository: _repositoryOverride ?? FakeBookingRemindersRepository(),
-        eventBus: context.eventBus);
+      repository: _repositoryOverride ?? FakeBookingRemindersRepository(),
+      eventBus: context.eventBus,
+    );
   }
 
   void loadFor(String userId) => _cubit.loadFor(userId);
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (_) => BlocProvider.value(
-            value: _cubit,
-            child: BookingRemindersScreen(config: config, userId: userId)),
-      };
+    homeRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: BookingRemindersScreen(config: config, userId: userId),
+    ),
+  };
 
   void dispose() => _cubit.close();
 }

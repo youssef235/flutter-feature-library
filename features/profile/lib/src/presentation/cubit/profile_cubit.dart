@@ -13,9 +13,9 @@ final class ProfileCubit extends Cubit<ProfileState> {
   ProfileCubit({
     required ProfileRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const ProfileState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const ProfileState());
 
   final ProfileRepository _repository;
   final EventBus _eventBus;
@@ -27,8 +27,9 @@ final class ProfileCubit extends Cubit<ProfileState> {
       final profile = await _repository.fetchProfile(identity.userId);
       emit(ProfileState(status: ProfileStatus.ready, profile: profile));
     } on Exception catch (error) {
-      emit(ProfileState(
-          status: ProfileStatus.error, message: _describe(error)));
+      emit(
+        ProfileState(status: ProfileStatus.error, message: _describe(error)),
+      );
     }
   }
 
@@ -41,8 +42,12 @@ final class ProfileCubit extends Cubit<ProfileState> {
     // and not in the repository (whose ArgumentError is a programmer
     // guard, deliberately not caught as a recoverable Exception).
     if (edited.displayName.trim().isEmpty) {
-      emit(state.copyWith(
-          status: ProfileStatus.error, message: 'Name is required'));
+      emit(
+        state.copyWith(
+          status: ProfileStatus.error,
+          message: 'Name is required',
+        ),
+      );
       return;
     }
     emit(state.copyWith(status: ProfileStatus.saving));
@@ -51,8 +56,9 @@ final class ProfileCubit extends Cubit<ProfileState> {
       emit(ProfileState(status: ProfileStatus.ready, profile: saved));
       _eventBus.emit(ProfileUpdated(saved));
     } on Exception catch (error) {
-      emit(state.copyWith(
-          status: ProfileStatus.error, message: _describe(error)));
+      emit(
+        state.copyWith(status: ProfileStatus.error, message: _describe(error)),
+      );
     }
   }
 

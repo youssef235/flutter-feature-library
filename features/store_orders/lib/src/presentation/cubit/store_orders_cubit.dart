@@ -15,9 +15,9 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
   StoreOrdersCubit({
     required StoreOrdersRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const StoreOrdersState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const StoreOrdersState());
 
   final StoreOrdersRepository _repository;
   final EventBus _eventBus;
@@ -27,28 +27,31 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
     emit(state.copyWith(status: StoreOrdersStatus.loading));
     try {
       final orders = await _repository.orders(userId, state.tab.wire);
-      emit(state.copyWith(
-          status: StoreOrdersStatus.ready, orders: orders));
+      emit(state.copyWith(status: StoreOrdersStatus.ready, orders: orders));
     } on StoreOrdersException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StoreOrdersStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
   /// The s11 tab chips (الكل / قيد التوصيل / اتسلمت / ملغية).
   Future<void> selectTab(String userId, StoreOrdersTab tab) async {
     if (tab == state.tab) return;
-    emit(state.copyWith(
-        tab: tab, status: StoreOrdersStatus.loading));
+    emit(state.copyWith(tab: tab, status: StoreOrdersStatus.loading));
     try {
       final orders = await _repository.orders(userId, tab.wire);
-      emit(state.copyWith(
-          status: StoreOrdersStatus.ready, orders: orders));
+      emit(state.copyWith(status: StoreOrdersStatus.ready, orders: orders));
     } on StoreOrdersException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StoreOrdersStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -58,12 +61,16 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
     _eventBus.emit(StoreOrderTrackingViewed(orderNumber: number));
     try {
       final detail = await _repository.order(userId, number);
-      emit(state.copyWith(
-          detailStatus: StoreOrdersStatus.ready, detail: detail));
+      emit(
+        state.copyWith(detailStatus: StoreOrdersStatus.ready, detail: detail),
+      );
     } on StoreOrdersException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           detailStatus: StoreOrdersStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 }

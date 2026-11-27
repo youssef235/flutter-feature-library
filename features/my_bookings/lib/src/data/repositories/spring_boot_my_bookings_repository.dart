@@ -7,25 +7,23 @@ import '../dto/my_booking_dto.dart';
 /// My bookings against the platform backend (`/api/v1/bookings/**`).
 final class SpringBootMyBookingsRepository implements MyBookingsRepository {
   const SpringBootMyBookingsRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
-  MyBookingsException _failure(ApiException e) => MyBookingsException(
-      switch (e.statusCode) {
+  MyBookingsException _failure(ApiException e) =>
+      MyBookingsException(switch (e.statusCode) {
         404 => 'not_found',
         409 => 'not_cancelable',
         _ => 'server',
-      },
-      e.message);
+      }, e.message);
 
   @override
   Future<List<MyBooking>> list(String userId) async {
     try {
       final json = await _apiClient.getJson('bookings/$userId');
       return (json['bookings'] as List<dynamic>? ?? const [])
-          .map((e) => MyBookingDto.fromJson(e as Map<String, dynamic>)
-              .booking)
+          .map((e) => MyBookingDto.fromJson(e as Map<String, dynamic>).booking)
           .toList(growable: false);
     } on ApiException catch (e) {
       throw _failure(e);
@@ -45,8 +43,10 @@ final class SpringBootMyBookingsRepository implements MyBookingsRepository {
   @override
   Future<MyBooking> cancel(String userId, String bookingId) async {
     try {
-      final json = await _apiClient
-          .postJson('bookings/$userId/$bookingId/cancel', body: const {});
+      final json = await _apiClient.postJson(
+        'bookings/$userId/$bookingId/cancel',
+        body: const {},
+      );
       return MyBookingDto.fromJson(json).booking;
     } on ApiException catch (e) {
       throw _failure(e);

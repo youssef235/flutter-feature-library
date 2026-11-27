@@ -20,12 +20,10 @@ final class BookingChatState {
     ChatThread? thread,
     bool? sending,
     String? Function()? errorMessage,
-  }) =>
-      BookingChatState(
-        status: status ?? this.status,
-        thread: thread ?? this.thread,
-        sending: sending ?? this.sending,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => BookingChatState(
+    status: status ?? this.status,
+    thread: thread ?? this.thread,
+    sending: sending ?? this.sending,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

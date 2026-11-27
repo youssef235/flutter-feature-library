@@ -60,31 +60,58 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
     trackingNumber: '٤٤٧٨٢١٩٣٠',
     lines: [
       StoreOrderLine(
-          productId: 'sp-air-runner', name: 'سنيكرز إير رانر',
-          optionsLabel: 'مقاس ٤٢ — بنفسجي', quantity: 1, unitPrice: 1499),
+        productId: 'sp-air-runner',
+        name: 'سنيكرز إير رانر',
+        optionsLabel: 'مقاس ٤٢ — بنفسجي',
+        quantity: 1,
+        unitPrice: 1499,
+      ),
       StoreOrderLine(
-          productId: 'sp-oversize-tee', name: 'تيشيرت أوفرسايز',
-          optionsLabel: 'مقاس L — أسود', quantity: 2, unitPrice: 350),
+        productId: 'sp-oversize-tee',
+        name: 'تيشيرت أوفرسايز',
+        optionsLabel: 'مقاس L — أسود',
+        quantity: 2,
+        unitPrice: 350,
+      ),
       StoreOrderLine(
-          productId: 'sp-luna-watch', name: 'ساعة لونا كلاسيك',
-          optionsLabel: 'فضي — جلد', quantity: 1, unitPrice: 2899),
+        productId: 'sp-luna-watch',
+        name: 'ساعة لونا كلاسيك',
+        optionsLabel: 'فضي — جلد',
+        quantity: 1,
+        unitPrice: 2899,
+      ),
     ],
     steps: [
       StoreOrderStep(
-          title: 'اتأكد الطلب', subtitle: '', atLabel: 'النهاردة ١٠:٢٤ ص',
-          state: StoreOrderStepState.done),
+        title: 'اتأكد الطلب',
+        subtitle: '',
+        atLabel: 'النهاردة ١٠:٢٤ ص',
+        state: StoreOrderStepState.done,
+      ),
       StoreOrderStep(
-          title: 'اتجهز واتسلم للشحن', subtitle: '',
-          atLabel: 'النهاردة ٢:١٠ م', state: StoreOrderStepState.done),
+        title: 'اتجهز واتسلم للشحن',
+        subtitle: '',
+        atLabel: 'النهاردة ٢:١٠ م',
+        state: StoreOrderStepState.done,
+      ),
       StoreOrderStep(
-          title: 'في الطريق إليك', subtitle: 'وصل مركز توزيع الجيزة',
-          atLabel: '٦:٤٥ م', state: StoreOrderStepState.current),
+        title: 'في الطريق إليك',
+        subtitle: 'وصل مركز توزيع الجيزة',
+        atLabel: '٦:٤٥ م',
+        state: StoreOrderStepState.current,
+      ),
       StoreOrderStep(
-          title: 'خرج للتوصيل', subtitle: 'المندوب هيتصل بيك قبل الوصول',
-          atLabel: '', state: StoreOrderStepState.pending),
+        title: 'خرج للتوصيل',
+        subtitle: 'المندوب هيتصل بيك قبل الوصول',
+        atLabel: '',
+        state: StoreOrderStepState.pending,
+      ),
       StoreOrderStep(
-          title: 'اتسلم', subtitle: 'متوقع ٢٨ نوفمبر', atLabel: '',
-          state: StoreOrderStepState.pending),
+        title: 'اتسلم',
+        subtitle: 'متوقع ٢٨ نوفمبر',
+        atLabel: '',
+        state: StoreOrderStepState.pending,
+      ),
     ],
     subtotal: 5098,
     seasonDiscount: 851,
@@ -96,12 +123,13 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
   Future<List<StoreOrder>> orders(String userId, String tab) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     bool matches(StoreOrder o) => switch (tab) {
-          'on_the_way' => o.status == StoreOrderStatus.onTheWay ||
-              o.status == StoreOrderStatus.preparing,
-          'delivered' => o.status == StoreOrderStatus.delivered,
-          'canceled' => o.status == StoreOrderStatus.canceled,
-          _ => true,
-        };
+      'on_the_way' =>
+        o.status == StoreOrderStatus.onTheWay ||
+            o.status == StoreOrderStatus.preparing,
+      'delivered' => o.status == StoreOrderStatus.delivered,
+      'canceled' => o.status == StoreOrderStatus.canceled,
+      _ => true,
+    };
     return _orders.where(matches).toList(growable: false);
   }
 

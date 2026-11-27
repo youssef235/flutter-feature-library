@@ -12,9 +12,9 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
   NotificationsCubit({
     required NotificationsRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const NotificationsState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const NotificationsState());
 
   final NotificationsRepository _repository;
   final EventBus _eventBus;
@@ -32,8 +32,12 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
       final items = await _repository.fetchNotifications(userId);
       _emitReady(items);
     } on Exception catch (error) {
-      emit(NotificationsState(
-          status: NotificationsStatus.error, message: _describe(error)));
+      emit(
+        NotificationsState(
+          status: NotificationsStatus.error,
+          message: _describe(error),
+        ),
+      );
     }
   }
 
@@ -46,15 +50,20 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
       final items = await _repository.markAllRead(userId);
       _emitReady(items);
     } on NotificationsException catch (error) {
-      emit(state.copyWith(
-          status: NotificationsStatus.error, message: error.message));
+      emit(
+        state.copyWith(
+          status: NotificationsStatus.error,
+          message: error.message,
+        ),
+      );
     }
   }
 
   void _emitReady(List<AppNotification> items) {
     emit(NotificationsState(status: NotificationsStatus.ready, items: items));
-    _eventBus.emit(UnreadNotificationsChanged(
-        items.where((item) => !item.isRead).length));
+    _eventBus.emit(
+      UnreadNotificationsChanged(items.where((item) => !item.isRead).length),
+    );
   }
 
   String _describe(Exception error) => error is NotificationsException

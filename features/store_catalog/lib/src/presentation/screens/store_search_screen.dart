@@ -48,24 +48,31 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 4),
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Midnight.glass,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: const Color(0x99A78BFA)),
+                        border: Border.all(
+                          color: MidnightTint.violet.acc.withValues(
+                            alpha: 0.600,
+                          ),
+                        ),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.search, size: 18, color: _violet),
+                          Icon(Icons.search, size: 18, color: _violet),
                           const SizedBox(width: 10),
                           Expanded(
                             child: TextField(
                               controller: _controller,
                               textInputAction: TextInputAction.search,
                               style: TextStyle(
-                                  color: Midnight.ink,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700),
+                                color: Midnight.ink,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
                               decoration: InputDecoration(
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
@@ -73,7 +80,9 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                                 filled: false,
                                 hintText: 'دوّر على منتج…',
                                 hintStyle: TextStyle(
-                                    color: Midnight.muted, fontSize: 12),
+                                  color: Midnight.muted,
+                                  fontSize: 12,
+                                ),
                               ),
                               onSubmitted: (q) => cubit.search(q),
                               onChanged: (q) => cubit.search(q),
@@ -81,9 +90,12 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                           ),
                           if (state.searchQuery.isNotEmpty)
                             Text(
-                                '${formatCount(state.searchResults.length)} نتيجة',
-                                style: TextStyle(
-                                    fontSize: 10, color: Midnight.muted)),
+                              '${formatCount(state.searchResults.length)} نتيجة',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Midnight.muted,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -96,18 +108,23 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                           GestureDetector(
                             onTap: () =>
                                 cubit.search(state.searchQuery, sort: sort),
-                            child: _Chip(sort.arabicLabel,
-                                on: state.searchSort == sort),
+                            child: _Chip(
+                              sort.arabicLabel,
+                              on: state.searchSort == sort,
+                            ),
                           ),
                       ],
                     ),
                     if (state.searchQuery.isEmpty) ...[
                       const SizedBox(height: 20),
-                      Text('ترند دلوقتي',
-                          style: TextStyle(
-                              color: Midnight.ink,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800)),
+                      Text(
+                        'ترند دلوقتي',
+                        style: TextStyle(
+                          color: Midnight.ink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       Wrap(
                         spacing: 9,
@@ -129,22 +146,30 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                       const Center(child: CircularProgressIndicator())
                     else if (state.searchStatus == StoreCatalogStatus.failure)
                       Center(
-                          child: Text(state.errorMessage ?? 'حصل خطأ',
-                              style:
-                                  TextStyle(color: Midnight.muted)))
+                        child: Text(
+                          state.errorMessage ?? 'حصل خطأ',
+                          style: TextStyle(color: Midnight.muted),
+                        ),
+                      )
                     else if (state.searchQuery.isNotEmpty) ...[
-                      Text('نتائج مقترحة',
-                          style: TextStyle(
-                              color: Midnight.ink,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800)),
+                      Text(
+                        'نتائج مقترحة',
+                        style: TextStyle(
+                          color: Midnight.ink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       if (state.searchResults.isEmpty)
                         Padding(
                           padding: EdgeInsets.symmetric(vertical: 24),
                           child: Center(
-                              child: Text('مفيش نتائج مطابقة',
-                                  style: TextStyle(color: Midnight.muted))),
+                            child: Text(
+                              'مفيش نتائج مطابقة',
+                              style: TextStyle(color: Midnight.muted),
+                            ),
+                          ),
                         )
                       else
                         GridView.count(
@@ -161,12 +186,13 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                                 onTap: () {
                                   cubit.openProduct(p.id);
                                   Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                          builder: (_) =>
-                                              BlocProvider.value(
-                                                  value: cubit,
-                                                  child:
-                                                      const StoreProductScreen())));
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => BlocProvider.value(
+                                        value: cubit,
+                                        child: const StoreProductScreen(),
+                                      ),
+                                    ),
+                                  );
                                 },
                               ),
                           ],
@@ -183,7 +209,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
   }
 }
 
-const Color _violet = Color(0xFFA78BFA);
+Color get _violet => MidnightTint.violet.acc;
 
 class _Chip extends StatelessWidget {
   const _Chip(this.label, {required this.on, this.big = false});
@@ -193,17 +219,24 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.symmetric(
-            horizontal: big ? 16 : 14, vertical: big ? 12 : 10),
-        decoration: BoxDecoration(
-          color: on ? const Color(0x2EA78BFA) : Midnight.glass2,
-          borderRadius: BorderRadius.circular(big ? 14 : 12),
-          border: Border.all(color: on ? _violet : Midnight.line),
-        ),
-        child: Text(label,
-            style: TextStyle(
-                fontSize: big ? 11.5 : 11,
-                fontWeight: FontWeight.w800,
-                color: on ? const Color(0xFFC4B5FD) : Midnight.ink)),
-      );
+    padding: EdgeInsets.symmetric(
+      horizontal: big ? 16 : 14,
+      vertical: big ? 12 : 10,
+    ),
+    decoration: BoxDecoration(
+      color: on
+          ? MidnightTint.violet.acc.withValues(alpha: 0.180)
+          : Midnight.glass2,
+      borderRadius: BorderRadius.circular(big ? 14 : 12),
+      border: Border.all(color: on ? _violet : Midnight.line),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(
+        fontSize: big ? 11.5 : 11,
+        fontWeight: FontWeight.w800,
+        color: on ? const Color(0xFFC4B5FD) : Midnight.ink,
+      ),
+    ),
+  );
 }

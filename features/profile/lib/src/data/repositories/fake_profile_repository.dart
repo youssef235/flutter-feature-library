@@ -12,8 +12,8 @@ import '../dto/user_profile_dto.dart';
 /// the signed-in identity the first time one is requested.
 final class FakeProfileRepository implements ProfileRepository {
   FakeProfileRepository({required KeyValueStore store, Duration? latency})
-      : _store = store,
-        _latency = latency ?? const Duration(milliseconds: 150);
+    : _store = store,
+      _latency = latency ?? const Duration(milliseconds: 150);
 
   final KeyValueStore _store;
   final Duration _latency;
@@ -36,8 +36,8 @@ final class FakeProfileRepository implements ProfileRepository {
     final stored = _store.read(_key(userId));
     if (stored != null) {
       return UserProfileDto.fromJson(
-              jsonDecode(stored) as Map<String, dynamic>)
-          .toEntity();
+        jsonDecode(stored) as Map<String, dynamic>,
+      ).toEntity();
     }
     final identity = _knownIdentities[userId];
     final seeded = UserProfile(
@@ -68,7 +68,7 @@ final class FakeProfileRepository implements ProfileRepository {
   }
 
   Future<void> _persist(UserProfile profile) => _store.write(
-        _key(profile.userId),
-        jsonEncode(UserProfileDto.fromEntity(profile).toJson()),
-      );
+    _key(profile.userId),
+    jsonEncode(UserProfileDto.fromEntity(profile).toJson()),
+  );
 }

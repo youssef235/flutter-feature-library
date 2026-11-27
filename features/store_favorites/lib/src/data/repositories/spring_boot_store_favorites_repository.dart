@@ -11,37 +11,44 @@ import '../../domain/repositories/store_favorites_repository.dart';
 final class SpringBootStoreFavoritesRepository
     implements StoreFavoritesRepository {
   const SpringBootStoreFavoritesRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
-  StoreFavoritesException _failure(ApiException e) =>
-      switch (e.statusCode) {
-        404 => const StoreFavoritesException(
-            'not_found', 'المنتج ده مش موجود'),
-        _ => StoreFavoritesException('server', e.message),
-      };
+  StoreFavoritesException _failure(ApiException e) => switch (e.statusCode) {
+    404 => const StoreFavoritesException('not_found', 'المنتج ده مش موجود'),
+    _ => StoreFavoritesException('server', e.message),
+  };
 
   @override
   Future<List<StoreFavoriteProduct>> favorites(String userId) async {
     try {
-      final json = await _apiClient
-          .getJson('favorites/${Uri.encodeComponent(userId)}');
-      final items = (json['favorites'] as List<dynamic>? ??
-              json['items'] as List<dynamic>? ?? const [])
-          .map((e) => (e as Map<String, dynamic>)['itemId'] as String? ??
-              e['id'] as String? ?? '')
-          .where((id) => id.isNotEmpty);
+      final json = await _apiClient.getJson(
+        'favorites/${Uri.encodeComponent(userId)}',
+      );
+      final items =
+          (json['favorites'] as List<dynamic>? ??
+                  json['items'] as List<dynamic>? ??
+                  const [])
+              .map(
+                (e) =>
+                    (e as Map<String, dynamic>)['itemId'] as String? ??
+                    e['id'] as String? ??
+                    '',
+              )
+              .where((id) => id.isNotEmpty);
       final products = <StoreFavoriteProduct>[];
       for (final id in items) {
         try {
           final p = await _apiClient.getJson('store/products/$id');
-          products.add(StoreFavoriteProduct(
-            productId: id,
-            name: p['name'] as String? ?? '',
-            brand: p['brand'] as String? ?? '',
-            price: (p['price'] as num? ?? 0).toDouble(),
-          ));
+          products.add(
+            StoreFavoriteProduct(
+              productId: id,
+              name: p['name'] as String? ?? '',
+              brand: p['brand'] as String? ?? '',
+              price: (p['price'] as num? ?? 0).toDouble(),
+            ),
+          );
         } on ApiException {
           // A favorite whose product left the catalog is skipped.
         }
@@ -56,8 +63,9 @@ final class SpringBootStoreFavoritesRepository
   Future<void> remove(String userId, String productId) async {
     try {
       await _apiClient.deleteJson(
-          'favorites/${Uri.encodeComponent(userId)}'
-          '/${Uri.encodeComponent(productId)}');
+        'favorites/${Uri.encodeComponent(userId)}'
+        '/${Uri.encodeComponent(productId)}',
+      );
     } on ApiException catch (e) {
       throw _failure(e);
     }

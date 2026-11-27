@@ -37,9 +37,8 @@ class NotificationsScreen extends StatelessWidget {
               builder: (context, visible) => visible
                   ? TextButton(
                       key: const Key('notifications.markAllRead'),
-                      onPressed: () => context
-                          .read<NotificationsCubit>()
-                          .markAllRead(),
+                      onPressed: () =>
+                          context.read<NotificationsCubit>().markAllRead(),
                       child: const Text('قراءة الكل'),
                     )
                   : const SizedBox.shrink(),
@@ -50,8 +49,7 @@ class NotificationsScreen extends StatelessWidget {
           child: BlocBuilder<NotificationsCubit, NotificationsState>(
             builder: (context, state) {
               return switch (state.status) {
-                NotificationsStatus.initial ||
-                NotificationsStatus.loading =>
+                NotificationsStatus.initial || NotificationsStatus.loading =>
                   const Center(child: CircularProgressIndicator()),
                 _ when state.items.isEmpty => const _EmptyInbox(),
                 _ => _InboxList(state: state, config: config),
@@ -73,14 +71,18 @@ class _EmptyInbox extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.notifications_none,
-              size: 48, color: AppColors.textSecondary),
+          Icon(
+            Icons.notifications_none,
+            size: 48,
+            color: AppColors.textSecondary,
+          ),
           const SizedBox(height: AppSpacing.sm),
-          Text('لا إشعارات بعد',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(color: AppColors.textSecondary)),
+          Text(
+            'لا إشعارات بعد',
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: AppColors.textSecondary),
+          ),
         ],
       ),
     );
@@ -95,8 +97,7 @@ class _InboxList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (state.status == NotificationsStatus.error &&
-        state.message != null) {
+    if (state.status == NotificationsStatus.error && state.message != null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -119,14 +120,15 @@ class _InboxList extends StatelessWidget {
         for (final section in sections) ...[
           Padding(
             padding: const EdgeInsets.only(
-                top: AppSpacing.sm, bottom: AppSpacing.xs),
+              top: AppSpacing.sm,
+              bottom: AppSpacing.xs,
+            ),
             child: Text(
               section.label,
               key: Key('notifications.section.${section.label}'),
-              style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(color: AppColors.textSecondary),
             ),
           ),
           for (final item in section.items)

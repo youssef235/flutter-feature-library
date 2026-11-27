@@ -89,7 +89,7 @@ final class MidnightTint {
           : const Color(0xFFFFFFFF),
       glow: deep(a),
       glow2: deep(b),
-      bg: bg,
+      bg: light ? const Color(0xFFF6F7FB) : bg,
       large: large,
     );
   }

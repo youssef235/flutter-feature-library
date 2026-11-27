@@ -25,12 +25,12 @@ final class Coupon {
   bool get isActive => state == CouponState.active;
 
   Coupon copyWith({CouponState? state}) => Coupon(
-        code: code,
-        title: title,
-        terms: terms,
-        validityLabel: validityLabel,
-        state: state ?? this.state,
-      );
+    code: code,
+    title: title,
+    terms: terms,
+    validityLabel: validityLabel,
+    state: state ?? this.state,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -72,6 +72,5 @@ final class CouponProgress {
       other.rewardTitle == rewardTitle;
 
   @override
-  int get hashCode =>
-      Object.hash(ordersRemaining, ordersRequired, rewardTitle);
+  int get hashCode => Object.hash(ordersRemaining, ordersRequired, rewardTitle);
 }

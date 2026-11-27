@@ -1,9 +1,7 @@
 /// Mount-time configuration for the store payment feature (rule 9).
 /// Mirrors the `configuration` block of module.yaml.
 final class StorePaymentConfig {
-  const StorePaymentConfig({
-    this.installmentsEnabled = true,
-  });
+  const StorePaymentConfig({this.installmentsEnabled = true});
 
   /// Whether the تقسيط (valU / سهولة) option and its 3/6/12-month chips
   /// appear (design s9).

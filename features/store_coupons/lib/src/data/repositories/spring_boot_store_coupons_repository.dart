@@ -6,25 +6,26 @@ import '../dto/store_coupon_dto.dart';
 
 /// Store coupons against the platform backend
 /// (`/api/v1/store-coupons/...`).
-final class SpringBootStoreCouponsRepository
-    implements StoreCouponsRepository {
+final class SpringBootStoreCouponsRepository implements StoreCouponsRepository {
   const SpringBootStoreCouponsRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
   StoreCouponsException _failure(ApiException e) => switch (e.statusCode) {
-        404 => const StoreCouponsException(
-            'not_found', 'الكوبون ده مش موجود'),
-        409 => const StoreCouponsException(
-            'already_used', 'الكوبون ده اتستخدم قبل كده'),
-        410 => const StoreCouponsException('expired', 'الكوبون ده انتهى'),
-        _ => StoreCouponsException('server', e.message),
-      };
+    404 => const StoreCouponsException('not_found', 'الكوبون ده مش موجود'),
+    409 => const StoreCouponsException(
+      'already_used',
+      'الكوبون ده اتستخدم قبل كده',
+    ),
+    410 => const StoreCouponsException('expired', 'الكوبون ده انتهى'),
+    _ => StoreCouponsException('server', e.message),
+  };
 
   Future<StoreCouponWalletDto> _wallet(String userId) async {
-    final json = await _apiClient
-        .getJson('store-coupons/${Uri.encodeComponent(userId)}');
+    final json = await _apiClient.getJson(
+      'store-coupons/${Uri.encodeComponent(userId)}',
+    );
     return StoreCouponWalletDto.fromJson(json);
   }
 
@@ -50,8 +51,9 @@ final class SpringBootStoreCouponsRepository
   Future<StoreCoupon> use(String userId, String code) async {
     try {
       final json = await _apiClient.postJson(
-          'store-coupons/${Uri.encodeComponent(userId)}'
-          '/${Uri.encodeComponent(code)}/use');
+        'store-coupons/${Uri.encodeComponent(userId)}'
+        '/${Uri.encodeComponent(code)}/use',
+      );
       return StoreCouponDto.fromJson(json).coupon;
     } on ApiException catch (e) {
       throw _failure(e);

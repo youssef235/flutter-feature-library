@@ -22,10 +22,9 @@ final class ProfileState {
     ProfileStatus? status,
     UserProfile? profile,
     String? message,
-  }) =>
-      ProfileState(
-        status: status ?? this.status,
-        profile: profile ?? this.profile,
-        message: message,
-      );
+  }) => ProfileState(
+    status: status ?? this.status,
+    profile: profile ?? this.profile,
+    message: message,
+  );
 }

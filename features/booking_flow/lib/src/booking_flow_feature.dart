@@ -53,10 +53,10 @@ final class BookingFlowFeature extends FeatureModule {
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeBookingFlowRepository();
     _cubit = BookingFlowCubit(
-        repository: _repository,
-        eventBus: context.eventBus,
-        defaultPaymentChoice:
-            config.depositOptionEnabled ? 'deposit' : 'full');
+      repository: _repository,
+      eventBus: context.eventBus,
+      defaultPaymentChoice: config.depositOptionEnabled ? 'deposit' : 'full',
+    );
   }
 
   /// Entry point for hosts: the host listens for the catalog's
@@ -69,20 +69,22 @@ final class BookingFlowFeature extends FeatureModule {
     required String venueName,
     required int durationMin,
     required int priceEgp,
-  }) =>
-      _cubit.startFlow(
-          serviceId: serviceId,
-          packageName: packageName,
-          specialistName: specialistName,
-          venueName: venueName,
-          durationMin: durationMin,
-          priceEgp: priceEgp);
+  }) => _cubit.startFlow(
+    serviceId: serviceId,
+    packageName: packageName,
+    specialistName: specialistName,
+    venueName: venueName,
+    durationMin: durationMin,
+    priceEgp: priceEgp,
+  );
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (_) => BlocProvider.value(
-            value: _cubit, child: BookingCalendarScreen(config: config, userId: userId)),
-      };
+    homeRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: BookingCalendarScreen(config: config, userId: userId),
+    ),
+  };
 
   /// Releases the cubit.
   void dispose() => _cubit.close();

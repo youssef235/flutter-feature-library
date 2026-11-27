@@ -16,9 +16,9 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   StoreCartCubit({
     required StoreCartRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const StoreCartState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const StoreCartState());
 
   final StoreCartRepository _repository;
   final EventBus _eventBus;
@@ -28,10 +28,13 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
 
   /// Entry point for hosts on sign-in: loads the user's cart.
   Future<void> loadFor(String userId) async {
-    emit(state.copyWith(
+    emit(
+      state.copyWith(
         status: StoreCartStatus.loading,
         userId: userId,
-        lastOrder: () => null));
+        lastOrder: () => null,
+      ),
+    );
     await _refresh(userId);
   }
 
@@ -40,9 +43,12 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       final cart = await _repository.view(userId, _shipping);
       emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
     } on StoreCartException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StoreCartStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -57,12 +63,14 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     final userId = state.userId;
     if (userId == null) return;
     try {
-      final cart = await _repository.add(userId,
-          productId: productId,
-          quantity: quantity,
-          sizeLabel: sizeLabel,
-          colorLabel: colorLabel,
-          shipping: _shipping);
+      final cart = await _repository.add(
+        userId,
+        productId: productId,
+        quantity: quantity,
+        sizeLabel: sizeLabel,
+        colorLabel: colorLabel,
+        shipping: _shipping,
+      );
       emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
     } on StoreCartException catch (e) {
       emit(state.copyWith(errorMessage: () => e.message));
@@ -70,8 +78,9 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   }
 
   Future<void> changeQuantity(String entryId, int quantity) async {
-    await _mutate((id) =>
-        _repository.changeQuantity(id, entryId, quantity, _shipping));
+    await _mutate(
+      (id) => _repository.changeQuantity(id, entryId, quantity, _shipping),
+    );
   }
 
   Future<void> remove(String entryId) async {
@@ -84,7 +93,8 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   }
 
   Future<void> _mutate(
-      Future<StoreCartView> Function(String userId) call) async {
+    Future<StoreCartView> Function(String userId) call,
+  ) async {
     final userId = state.userId;
     if (userId == null) return;
     try {
@@ -107,11 +117,9 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     }
   }
 
-  void selectAddress(String label) =>
-      emit(state.copyWith(addressLabel: label));
+  void selectAddress(String label) => emit(state.copyWith(addressLabel: label));
 
-  void selectPayment(String label) =>
-      emit(state.copyWith(paymentLabel: label));
+  void selectPayment(String label) => emit(state.copyWith(paymentLabel: label));
 
   /// The s7 تأكيد الطلب tap: places the order and emits StoreOrderPlaced.
   Future<void> confirmOrder() async {
@@ -119,24 +127,25 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     if (userId == null || state.checkingOut) return;
     emit(state.copyWith(checkingOut: true));
     try {
-      final result = await _repository.checkout(userId,
-          addressLabel: state.addressLabel,
-          shipping: _shipping,
-          paymentLabel: state.paymentLabel);
-      emit(state.copyWith(
-          checkingOut: false,
-          lastOrder: () => result));
+      final result = await _repository.checkout(
+        userId,
+        addressLabel: state.addressLabel,
+        shipping: _shipping,
+        paymentLabel: state.paymentLabel,
+      );
+      emit(state.copyWith(checkingOut: false, lastOrder: () => result));
       await _refresh(userId);
-      _eventBus.emit(StoreOrderPlaced(
-        orderNumber: result.orderNumber,
-        itemCount: result.itemCount,
-        total: result.total,
-        shippingLabel: result.shippingMethod.label,
-        addressLabel: result.addressLabel,
-      ));
+      _eventBus.emit(
+        StoreOrderPlaced(
+          orderNumber: result.orderNumber,
+          itemCount: result.itemCount,
+          total: result.total,
+          shippingLabel: result.shippingMethod.label,
+          addressLabel: result.addressLabel,
+        ),
+      );
     } on StoreCartException catch (e) {
-      emit(state.copyWith(
-          checkingOut: false, errorMessage: () => e.message));
+      emit(state.copyWith(checkingOut: false, errorMessage: () => e.message));
     }
   }
 }

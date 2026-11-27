@@ -37,7 +37,6 @@ enum StoreCouponState {
   final String wire;
   final String arabicLabel;
 
-  static StoreCouponState parse(String? wire) =>
-      StoreCouponState.values.firstWhere((s) => s.wire == wire,
-          orElse: () => StoreCouponState.active);
+  static StoreCouponState parse(String? wire) => StoreCouponState.values
+      .firstWhere((s) => s.wire == wire, orElse: () => StoreCouponState.active);
 }

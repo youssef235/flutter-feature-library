@@ -6,8 +6,8 @@ import '../../domain/entities/booking_specialist.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 
-const Color _sky = Color(0xFF38BDF8);
-const Color _skyInk = Color(0xFF082F49);
+Color get _sky => MidnightTint.sky.acc;
+Color get _skyInk => MidnightTint.sky.ink;
 
 /// The specialist profile (design b3): the avatar/name header, the
 /// stats row, خدماته, آخر التقييمات, and the احجز مع <name> CTA.
@@ -28,71 +28,95 @@ class BookingSpecialistScreen extends StatelessWidget {
                 sp == null) {
               if (state.specialistStatus == BookingCatalogStatus.failure) {
                 return Center(
-                    child: Text(state.errorMessage ?? 'حصل خطأ',
-                        style: TextStyle(color: Midnight.muted)));
+                  child: Text(
+                    state.errorMessage ?? 'حصل خطأ',
+                    style: TextStyle(color: Midnight.muted),
+                  ),
+                );
               }
               return const Center(child: CircularProgressIndicator());
             }
-            return Column(children: [
-              MidnightAppBar(
-                  title: 'ملف الأخصائي',
-                  onBack: () => Navigator.of(context).maybePop()),
-              Expanded(
-                  child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+            return Column(
               children: [
-                _ProfileHeader(specialist: sp),
-                const SizedBox(height: 18),
-                _StatsRow(specialist: sp),
-                const SizedBox(height: 22),
-                if (sp.services.isNotEmpty) ...[
-                  const _Title('خدماته'),
-                  for (final s in sp.services)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 9),
-                      child: GlassCard(
-                        radius: 17,
-                        padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                MidnightAppBar(
+                  title: 'ملف الأخصائي',
+                  onBack: () => Navigator.of(context).maybePop(),
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                    children: [
+                      _ProfileHeader(specialist: sp),
+                      const SizedBox(height: 18),
+                      _StatsRow(specialist: sp),
+                      const SizedBox(height: 22),
+                      if (sp.services.isNotEmpty) ...[
+                        const _Title('خدماته'),
+                        for (final s in sp.services)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 9),
+                            child: GlassCard(
+                              radius: 17,
+                              padding: const EdgeInsets.fromLTRB(
+                                16,
+                                13,
+                                16,
+                                13,
+                              ),
+                              child: Row(
                                 children: [
-                                  Text(s.name,
-                                      style: TextStyle(
-                                          color: Midnight.ink,
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w800)),
-                                  const SizedBox(height: 5),
-                                  Text(bookingArabicDuration(s.durationMin),
-                                      style: TextStyle(
-                                          color: Midnight.muted,
-                                          fontSize: 9.5)),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          s.name,
+                                          style: TextStyle(
+                                            color: Midnight.ink,
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 5),
+                                        Text(
+                                          bookingArabicDuration(s.durationMin),
+                                          style: TextStyle(
+                                            color: Midnight.muted,
+                                            fontSize: 9.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Text(
+                                    bookingArabicPrice(s.priceEgp),
+                                    style: TextStyle(
+                                      color: _sky,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
-                            Text(bookingArabicPrice(s.priceEgp),
-                                style: const TextStyle(
-                                    color: _sky,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w800)),
-                          ],
+                          ),
+                        const SizedBox(height: 10),
+                      ],
+                      if (sp.reviews.isNotEmpty) ...[
+                        _Title(
+                          'آخر التقييمات',
+                          trailing: 'الكل (${bookingArabicDigits('320')})',
                         ),
-                      ),
-                    ),
-                  const SizedBox(height: 10),
-                ],
-                if (sp.reviews.isNotEmpty) ...[
-                  _Title('آخر التقييمات',
-                      trailing:
-                          'الكل (${bookingArabicDigits('320')})'),
-                  for (var i = 0; i < sp.reviews.length; i++)
-                    _ReviewCard(review: sp.reviews[i], index: i),
-                ],
-                const SizedBox(height: 72),
+                        for (var i = 0; i < sp.reviews.length; i++)
+                          _ReviewCard(review: sp.reviews[i], index: i),
+                      ],
+                      const SizedBox(height: 72),
+                    ],
+                  ),
+                ),
               ],
-            ))]);
+            );
           },
         ),
       ),
@@ -108,22 +132,30 @@ class _Title extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 11),
-        child: Row(
-          children: [
-            Text(title,
-                style: TextStyle(
-                    color: Midnight.ink,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800)),
-            const Spacer(),
-            if (trailing != null)
-              Text(trailing!,
-                  style: const TextStyle(
-                      color: _sky, fontSize: 10, fontWeight: FontWeight.w700)),
-          ],
+    padding: const EdgeInsets.only(bottom: 11),
+    child: Row(
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            color: Midnight.ink,
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+          ),
         ),
-      );
+        const Spacer(),
+        if (trailing != null)
+          Text(
+            trailing!,
+            style: TextStyle(
+              color: _sky,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// Avatar + name + title — venue (design b3).
@@ -143,22 +175,40 @@ class _ProfileHeader extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: MidnightTint.sky.gradient,
-            boxShadow: const [
-              BoxShadow(color: Color(0x5938BDF8), blurRadius: 30)
+            boxShadow: [
+              BoxShadow(
+                color: MidnightTint.sky.acc.withValues(alpha: 0.349),
+                blurRadius: 30,
+              ),
             ],
           ),
-          child: Text(specialist.initial,
-              style: const TextStyle(
-                  color: _skyInk, fontSize: 30, fontWeight: FontWeight.w900)),
+          child: Text(
+            specialist.initial,
+            style: TextStyle(
+              color: _skyInk,
+              fontSize: 30,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
         ),
         const SizedBox(height: 14),
-        Text(specialist.name,
-            style: TextStyle(
-                color: Midnight.ink, fontSize: 19, fontWeight: FontWeight.w900)),
+        Text(
+          specialist.name,
+          style: TextStyle(
+            color: Midnight.ink,
+            fontSize: 19,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
         const SizedBox(height: 6),
-        Text('${specialist.title} — ${specialist.venueName}',
-            style: const TextStyle(
-                color: _sky, fontSize: 10.5, fontWeight: FontWeight.w700)),
+        Text(
+          '${specialist.title} — ${specialist.venueName}',
+          style: TextStyle(
+            color: _sky,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ],
     );
   }
@@ -173,27 +223,26 @@ class _StatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget cell(String value, String label, {bool last = false}) => Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-                border: last
-                    ? null
-                    : Border(
-                        left: BorderSide(color: Midnight.line))),
-            child: Column(
-              children: [
-                Text(value,
-                    style: TextStyle(
-                        color: Midnight.ink,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900)),
-                const SizedBox(height: 6),
-                Text(label,
-                    style: TextStyle(
-                        color: Midnight.muted, fontSize: 9)),
-              ],
+      child: Container(
+        decoration: BoxDecoration(
+          border: last ? null : Border(left: BorderSide(color: Midnight.line)),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                color: Midnight.ink,
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+              ),
             ),
-          ),
-        );
+            const SizedBox(height: 6),
+            Text(label, style: TextStyle(color: Midnight.muted, fontSize: 9)),
+          ],
+        ),
+      ),
+    );
     return GlassCard(
       radius: 17,
       padding: const EdgeInsets.fromLTRB(4, 16, 4, 14),
@@ -201,12 +250,16 @@ class _StatsRow extends StatelessWidget {
         child: Row(
           children: [
             cell(bookingArabicRating(specialist.rating), 'التقييم'),
-            cell(bookingArabicDigits('${specialist.yearsExperience} سنين'),
-                'خبرة'),
+            cell(
+              bookingArabicDigits('${specialist.yearsExperience} سنين'),
+              'خبرة',
+            ),
             cell(specialist.bookingsLabel, 'حجز'),
-            cell('${bookingArabicDigits('${specialist.commitmentPct}')}٪',
-                'التزام',
-                last: true),
+            cell(
+              '${bookingArabicDigits('${specialist.commitmentPct}')}٪',
+              'التزام',
+              last: true,
+            ),
           ],
         ),
       ),
@@ -221,8 +274,8 @@ class _ReviewCard extends StatelessWidget {
   final SpecialistReview review;
   final int index;
 
-  static const _tints = [
-    [Color(0xFF38BDF8), Color(0xFF0EA5E9)],
+  static List<List<Color>> get _tints => [
+    [MidnightTint.sky.acc, Color(0xFF0EA5E9)],
     [Color(0xFF86EFAC), Color(0xFF16A34A)],
     [Color(0xFFF0ABFC), Color(0xFFC026D3)],
   ];
@@ -245,30 +298,45 @@ class _ReviewCard extends StatelessWidget {
                   height: 26,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(colors: colors)),
-                  child: Text(review.authorInitial,
-                      style: const TextStyle(
-                          color: _skyInk,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w900)),
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(colors: colors),
+                  ),
+                  child: Text(
+                    review.authorInitial,
+                    style: TextStyle(
+                      color: _skyInk,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 8),
-                Text(review.authorName,
-                    style: TextStyle(
-                        color: Midnight.ink,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800)),
+                Text(
+                  review.authorName,
+                  style: TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const Spacer(),
                 for (var s = 0; s < review.stars; s++)
-                  const Icon(Icons.star_rounded,
-                      size: 11, color: Color(0xFFFBBF24)),
+                  Icon(
+                    Icons.star_rounded,
+                    size: 11,
+                    color: MidnightTint.amber.acc,
+                  ),
               ],
             ),
             const SizedBox(height: 9),
-            Text(review.body,
-                style: TextStyle(
-                    color: Midnight.label, fontSize: 11.5, height: 1.7)),
+            Text(
+              review.body,
+              style: TextStyle(
+                color: Midnight.label,
+                fontSize: 11.5,
+                height: 1.7,
+              ),
+            ),
           ],
         ),
       ),

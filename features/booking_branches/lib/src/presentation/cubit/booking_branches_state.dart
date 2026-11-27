@@ -15,22 +15,18 @@ final class BookingBranchesState {
   final String? selectedId;
   final String? errorMessage;
 
-  Branch? get selected => branches
-      .where((b) => b.id == selectedId)
-      .cast<Branch?>()
-      .firstOrNull;
+  Branch? get selected =>
+      branches.where((b) => b.id == selectedId).cast<Branch?>().firstOrNull;
 
   BookingBranchesState copyWith({
     BookingBranchesStatus? status,
     List<Branch>? branches,
     String? selectedId,
     String? Function()? errorMessage,
-  }) =>
-      BookingBranchesState(
-        status: status ?? this.status,
-        branches: branches ?? this.branches,
-        selectedId: selectedId ?? this.selectedId,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => BookingBranchesState(
+    status: status ?? this.status,
+    branches: branches ?? this.branches,
+    selectedId: selectedId ?? this.selectedId,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

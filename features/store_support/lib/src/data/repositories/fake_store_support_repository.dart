@@ -13,18 +13,21 @@ final class FakeStoreSupportRepository implements StoreSupportRepository {
         final now = DateTime.now();
         final base = DateTime(now.year, now.month, now.day, 19, 2);
         return [
-          const StoreSupportMessageSeed.agent('أهلاً يا يوسف، معاك ريهام '
-                  'من دعم ستايل هب. أقدر أساعدك في إيه النهاردة؟')
-              .at(base),
+          const StoreSupportMessageSeed.agent(
+            'أهلاً يا يوسف، معاك ريهام '
+            'من دعم ستايل هب. أقدر أساعدك في إيه النهاردة؟',
+          ).at(base),
           const StoreSupportMessageSeed.user(
-                  'عايز أعرف شحنة طلب SH-2841# وصلت فين')
-              .at(base.add(const Duration(minutes: 1))),
-          const StoreSupportMessageSeed.agent('لحظة واحدة أشيك ليك... '
-                  'شحنتك وصلت مركز توزيع الجيزة ومتوقع تطلع للتوصيل بكرة '
-                  'الصبح إن شاء الله.')
-              .at(base.add(const Duration(minutes: 2))),
-          const StoreSupportMessageSeed.user('تمام جدًا، شكرًا')
-              .at(base.add(const Duration(minutes: 2))),
+            'عايز أعرف شحنة طلب SH-2841# وصلت فين',
+          ).at(base.add(const Duration(minutes: 1))),
+          const StoreSupportMessageSeed.agent(
+            'لحظة واحدة أشيك ليك... '
+            'شحنتك وصلت مركز توزيع الجيزة ومتوقع تطلع للتوصيل بكرة '
+            'الصبح إن شاء الله.',
+          ).at(base.add(const Duration(minutes: 2))),
+          const StoreSupportMessageSeed.user(
+            'تمام جدًا، شكرًا',
+          ).at(base.add(const Duration(minutes: 2))),
         ];
       });
 
@@ -39,16 +42,19 @@ final class FakeStoreSupportRepository implements StoreSupportRepository {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     final trimmed = body.trim();
     if (trimmed.isEmpty) {
-      throw const StoreSupportException(
-          'invalid_input', 'الرسالة فاضية');
+      throw const StoreSupportException('invalid_input', 'الرسالة فاضية');
     }
     final now = DateTime.now();
     final message = StoreSupportMessage(
-        sender: StoreSupportSender.user, body: trimmed, at: now);
+      sender: StoreSupportSender.user,
+      body: trimmed,
+      at: now,
+    );
     final reply = StoreSupportMessage(
-        sender: StoreSupportSender.agent,
-        body: cannedReplyFor(trimmed),
-        at: now);
+      sender: StoreSupportSender.agent,
+      body: cannedReplyFor(trimmed),
+      at: now,
+    );
     _thread(userId).addAll([message, reply]);
     return StoreSupportSendOutcome(message: message, reply: reply);
   }
@@ -64,9 +70,7 @@ final class FakeStoreSupportRepository implements StoreSupportRepository {
       return 'تقدر تطلب الإرجاع من صفحة الطلب خلال ١٤ يوم من الاستلام، '
           'وأنا أقدر أساعدك تبدأ الطلب من هنا.';
     }
-    if (body.contains('دفع') ||
-        body.contains('فلوس') ||
-        body.contains('خصم')) {
+    if (body.contains('دفع') || body.contains('فلوس') || body.contains('خصم')) {
       return 'حقك علينا. لو الخصم اتم بالغلط هيرجع خلال ٣-٥ أيام عمل، '
           'وجاري مراجعة العملية دلوقتي.';
     }
@@ -84,9 +88,9 @@ final class StoreSupportMessageSeed {
   const StoreSupportMessageSeed._(this.sender, this.body);
 
   const StoreSupportMessageSeed.user(String body)
-      : this._(StoreSupportSender.user, body);
+    : this._(StoreSupportSender.user, body);
   const StoreSupportMessageSeed.agent(String body)
-      : this._(StoreSupportSender.agent, body);
+    : this._(StoreSupportSender.agent, body);
 
   final StoreSupportSender sender;
   final String body;

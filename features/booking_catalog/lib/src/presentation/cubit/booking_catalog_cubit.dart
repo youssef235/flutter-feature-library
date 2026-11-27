@@ -17,9 +17,9 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
   BookingCatalogCubit({
     required BookingCatalogRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const BookingCatalogState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const BookingCatalogState());
 
   final BookingCatalogRepository _repository;
   final EventBus _eventBus;
@@ -28,17 +28,24 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
   Future<void> load() async {
     emit(state.copyWith(status: BookingCatalogStatus.loading));
     try {
-      final home =
-          await _repository.home().timeout(const Duration(seconds: 25));
+      final home = await _repository.home().timeout(
+        const Duration(seconds: 25),
+      );
       emit(state.copyWith(status: BookingCatalogStatus.ready, home: home));
     } on BookingCatalogException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: BookingCatalogStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     } catch (_) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: BookingCatalogStatus.failure,
-          errorMessage: () => 'تعذّر التحميل، جرّب مرة تانية'));
+          errorMessage: () => 'تعذّر التحميل، جرّب مرة تانية',
+        ),
+      );
     }
   }
 
@@ -49,15 +56,21 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
     try {
       final detail = await _repository.serviceDetail(serviceId);
       final middle = detail.packages.length ~/ 2;
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           serviceStatus: BookingCatalogStatus.ready,
           service: detail,
-          selectedPackageIndex: detail.packages.isEmpty ? -1 : middle));
+          selectedPackageIndex: detail.packages.isEmpty ? -1 : middle,
+        ),
+      );
       _eventBus.emit(BookingServiceOpened(serviceId: serviceId));
     } on BookingCatalogException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           serviceStatus: BookingCatalogStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -77,10 +90,13 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
     final index = state.selectedPackageIndex;
     if (service == null || index < 0) return;
     final selected = service.packages[index];
-    _eventBus.emit(BookingSlotSelectionRequested(
+    _eventBus.emit(
+      BookingSlotSelectionRequested(
         serviceId: service.id,
         packageName: selected.name,
-        priceEgp: selected.priceEgp));
+        priceEgp: selected.priceEgp,
+      ),
+    );
   }
 
   /// Loads one specialist's profile (design b3).
@@ -88,14 +104,20 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
     emit(state.copyWith(specialistStatus: BookingCatalogStatus.loading));
     try {
       final specialist = await _repository.specialist(specialistId);
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           specialistStatus: BookingCatalogStatus.ready,
-          specialist: specialist));
+          specialist: specialist,
+        ),
+      );
       _eventBus.emit(BookingSpecialistOpened(specialistId: specialistId));
     } on BookingCatalogException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           specialistStatus: BookingCatalogStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -103,8 +125,7 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
   void requestBookingWithSpecialist() {
     final specialist = state.specialist;
     if (specialist == null) return;
-    _eventBus.emit(
-        BookingWithSpecialistRequested(specialistId: specialist.id));
+    _eventBus.emit(BookingWithSpecialistRequested(specialistId: specialist.id));
   }
 
   /// A nearby venue card tap (design b1 قريب منك).

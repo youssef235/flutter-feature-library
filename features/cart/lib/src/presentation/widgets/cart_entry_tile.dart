@@ -31,8 +31,11 @@ class CartEntryTile extends StatelessWidget {
               color: filled ? null : Midnight.glass2,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon,
-                size: 14, color: filled ? tint.ink : Midnight.muted),
+            child: Icon(
+              icon,
+              size: 14,
+              color: filled ? tint.ink : Midnight.muted,
+            ),
           ),
         );
     return Padding(
@@ -46,60 +49,83 @@ class CartEntryTile extends StatelessWidget {
               width: 62,
               height: 62,
               decoration: BoxDecoration(
-                color: const Color(0x33FBBF24),
+                color: MidnightTint.amber.acc.withValues(alpha: 0.200),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(cartItemIcon(entry.itemId),
-                  size: 30, color: tint.acc),
+              child: Icon(
+                cartItemIcon(entry.itemId),
+                size: 30,
+                color: tint.acc,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(entry.itemName,
-                      style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: Midnight.ink)),
+                  Text(
+                    entry.itemName,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: Midnight.ink,
+                    ),
+                  ),
                   if (entry.customizationSummary.isNotEmpty) ...[
                     const SizedBox(height: 3),
-                    Text(entry.customizationSummary,
-                        style: TextStyle(
-                            fontSize: 9.5, color: Midnight.muted)),
+                    Text(
+                      entry.customizationSummary,
+                      style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                    ),
                   ],
                   const SizedBox(height: 8),
-                  Row(children: [
-                    Container(
-                      padding: const EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        color: Midnight.glass,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Midnight.line),
-                      ),
-                      child: Row(children: [
-                        step(Key('cart.entry.${entry.itemId}.plus'),
-                            Icons.add, true,
-                            () => onQuantityChanged(entry.quantity + 1)),
-                        const SizedBox(width: 10),
-                        Text(cartDigits('${entry.quantity}'),
-                            style: TextStyle(
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          color: Midnight.glass,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Midnight.line),
+                        ),
+                        child: Row(
+                          children: [
+                            step(
+                              Key('cart.entry.${entry.itemId}.plus'),
+                              Icons.add,
+                              true,
+                              () => onQuantityChanged(entry.quantity + 1),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              cartDigits('${entry.quantity}'),
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w900,
-                                color: Midnight.ink)),
-                        const SizedBox(width: 10),
-                        step(Key('cart.entry.${entry.itemId}.minus'),
-                            Icons.remove, false,
-                            () => onQuantityChanged(entry.quantity - 1)),
-                      ]),
-                    ),
-                    const Spacer(),
-                    Text(cartPrice(entry.lineTotal),
+                                color: Midnight.ink,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            step(
+                              Key('cart.entry.${entry.itemId}.minus'),
+                              Icons.remove,
+                              false,
+                              () => onQuantityChanged(entry.quantity - 1),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        cartPrice(entry.lineTotal),
                         style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                            color: tint.acc)),
-                  ]),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                          color: tint.acc,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),

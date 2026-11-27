@@ -8,8 +8,11 @@ import '../cubit/booking_rating_cubit.dart';
 
 /// إيه رأيك في ...؟ (design b10). Pure UI (rule 12).
 class BookingRatingScreen extends StatelessWidget {
-  const BookingRatingScreen(
-      {super.key, required this.config, required this.userId});
+  const BookingRatingScreen({
+    super.key,
+    required this.config,
+    required this.userId,
+  });
 
   final BookingRatingConfig config;
   final String userId;
@@ -32,11 +35,15 @@ class BookingRatingScreen extends StatelessWidget {
             if (t == null) return const SizedBox.shrink();
             if (state.status == BookingRatingStatus.done) {
               return Center(
-                  child: Text('شكراً على تقييمك',
-                      style: TextStyle(
-                          color: Midnight.ink,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800)));
+                child: Text(
+                  'شكراً على تقييمك',
+                  style: TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              );
             }
             return Column(
               children: [
@@ -49,25 +56,33 @@ class BookingRatingScreen extends StatelessWidget {
                           width: 64,
                           height: 64,
                           decoration: BoxDecoration(
-                              color: const Color(0x2438BDF8),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Midnight.line)),
-                          child: const Icon(Icons.content_cut,
-                              size: 30, color: _sky),
+                            color: const Color(0x2438BDF8),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Midnight.line),
+                          ),
+                          child: const Icon(
+                            Icons.content_cut,
+                            size: 30,
+                            color: _sky,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 22),
-                      Text(t.title,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: Midnight.ink,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 17)),
+                      Text(
+                        t.title,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Midnight.ink,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 17,
+                        ),
+                      ),
                       const SizedBox(height: 10),
-                      Text(t.subtitle,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: Midnight.muted, fontSize: 10.5)),
+                      Text(
+                        t.subtitle,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Midnight.muted, fontSize: 10.5),
+                      ),
                       const SizedBox(height: 28),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -77,16 +92,18 @@ class BookingRatingScreen extends StatelessWidget {
                               key: Key('star_$i'),
                               onTap: () => cubit.setStars(i),
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 5),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                ),
                                 child: Icon(
-                                    i <= state.stars
-                                        ? Icons.star_rounded
-                                        : Icons.star_outline_rounded,
-                                    size: 42,
-                                    color: i <= state.stars
-                                        ? const Color(0xFFFBBF24)
-                                        : const Color(0xFF4A5470)),
+                                  i <= state.stars
+                                      ? Icons.star_rounded
+                                      : Icons.star_outline_rounded,
+                                  size: 42,
+                                  color: i <= state.stars
+                                      ? const Color(0xFFFBBF24)
+                                      : const Color(0xFF4A5470),
+                                ),
                               ),
                             ),
                         ],
@@ -109,26 +126,28 @@ class BookingRatingScreen extends StatelessWidget {
                       TextField(
                         onChanged: cubit.setComment,
                         maxLines: 3,
-                        style: TextStyle(
-                            color: Midnight.ink, fontSize: 12),
+                        style: TextStyle(color: Midnight.ink, fontSize: 12),
                         decoration: InputDecoration(
                           hintText: 'ضيف تعليقك (اختياري)...',
                           hintStyle: TextStyle(
-                              color: Midnight.muted, fontSize: 11.5),
+                            color: Midnight.muted,
+                            fontSize: 11.5,
+                          ),
                           filled: true,
                           fillColor: Midnight.glass,
                           contentPadding: const EdgeInsets.all(16),
                           border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(17),
-                              borderSide:
-                                  BorderSide(color: Midnight.line)),
+                            borderRadius: BorderRadius.circular(17),
+                            borderSide: BorderSide(color: Midnight.line),
+                          ),
                           enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(17),
-                              borderSide:
-                                  BorderSide(color: Midnight.line)),
+                            borderRadius: BorderRadius.circular(17),
+                            borderSide: BorderSide(color: Midnight.line),
+                          ),
                           focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(17),
-                              borderSide: const BorderSide(color: _sky)),
+                            borderRadius: BorderRadius.circular(17),
+                            borderSide: const BorderSide(color: _sky),
+                          ),
                         ),
                       ),
                       if (config.tipsEnabled) ...[
@@ -138,16 +157,20 @@ class BookingRatingScreen extends StatelessWidget {
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                           child: Row(
                             children: [
-                              Text('عايز تسيب بقشيش؟',
-                                  style: TextStyle(
-                                      color: Midnight.ink,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w800)),
+                              Text(
+                                'عايز تسيب بقشيش؟',
+                                style: TextStyle(
+                                  color: Midnight.ink,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
                               const Spacer(),
                               for (final egp in tipChoices)
                                 Padding(
                                   padding: const EdgeInsetsDirectional.only(
-                                      start: 6),
+                                    start: 6,
+                                  ),
                                   child: _Chip(
                                     label: _tipLabel(egp),
                                     selected: state.tipEgp == egp,
@@ -162,9 +185,10 @@ class BookingRatingScreen extends StatelessWidget {
                       if (state.errorMessage != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
-                          child: Text(state.errorMessage!,
-                              style:
-                                  const TextStyle(color: Color(0xFFF87171))),
+                          child: Text(
+                            state.errorMessage!,
+                            style: const TextStyle(color: Color(0xFFF87171)),
+                          ),
                         ),
                     ],
                   ),
@@ -181,8 +205,10 @@ class BookingRatingScreen extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: cubit.skip,
-                  child: Text('تخطي دلوقتي',
-                      style: TextStyle(color: Midnight.muted, fontSize: 11)),
+                  child: Text(
+                    'تخطي دلوقتي',
+                    style: TextStyle(color: Midnight.muted, fontSize: 11),
+                  ),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -197,11 +223,12 @@ class BookingRatingScreen extends StatelessWidget {
 const Color _sky = Color(0xFF38BDF8);
 
 class _Chip extends StatelessWidget {
-  const _Chip(
-      {required this.label,
-      required this.selected,
-      required this.onTap,
-      this.compact = false});
+  const _Chip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.compact = false,
+  });
 
   final String label;
   final bool selected;
@@ -210,26 +237,30 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: EdgeInsets.symmetric(
-              horizontal: compact ? 11 : 15, vertical: compact ? 9 : 11),
-          decoration: BoxDecoration(
-            gradient: selected && compact ? MidnightTint.sky.gradient : null,
-            color: selected
-                ? (compact ? null : const Color(0x2438BDF8))
-                : Midnight.glass2,
-            borderRadius: BorderRadius.circular(compact ? 11 : 12),
-            border: Border.all(
-                color: selected && !compact ? _sky : Midnight.line),
-          ),
-          child: Text(label,
-              style: TextStyle(
-                  fontSize: compact ? 10.5 : 11,
-                  fontWeight: FontWeight.w800,
-                  color: selected
-                      ? (compact ? const Color(0xFF082F49) : _sky)
-                      : Midnight.label)),
+    onTap: onTap,
+    child: Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 11 : 15,
+        vertical: compact ? 9 : 11,
+      ),
+      decoration: BoxDecoration(
+        gradient: selected && compact ? MidnightTint.sky.gradient : null,
+        color: selected
+            ? (compact ? null : const Color(0x2438BDF8))
+            : Midnight.glass2,
+        borderRadius: BorderRadius.circular(compact ? 11 : 12),
+        border: Border.all(color: selected && !compact ? _sky : Midnight.line),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: compact ? 10.5 : 11,
+          fontWeight: FontWeight.w800,
+          color: selected
+              ? (compact ? const Color(0xFF082F49) : _sky)
+              : Midnight.label,
         ),
-      );
+      ),
+    ),
+  );
 }

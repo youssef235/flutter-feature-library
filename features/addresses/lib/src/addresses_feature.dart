@@ -56,9 +56,10 @@ final class AddressesFeature extends FeatureModule {
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeAddressesRepository();
     _cubit = AddressesCubit(
-        repository: _repository,
-        eventBus: context.eventBus,
-        config: config);
+      repository: _repository,
+      eventBus: context.eventBus,
+      config: config,
+    );
   }
 
   /// Entry point for hosts: remembers the signed-in user and loads their
@@ -67,9 +68,9 @@ final class AddressesFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        addressesRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: AddressesScreen(config: config, tint: tint, title: screenTitle),
-            ),
-      };
+    addressesRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: AddressesScreen(config: config, tint: tint, title: screenTitle),
+    ),
+  };
 }

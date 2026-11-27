@@ -28,14 +28,12 @@ final class StoreOrdersState {
     StoreOrdersStatus? detailStatus,
     StoreOrderDetail? detail,
     String? Function()? errorMessage,
-  }) =>
-      StoreOrdersState(
-        status: status ?? this.status,
-        orders: orders ?? this.orders,
-        tab: tab ?? this.tab,
-        detailStatus: detailStatus ?? this.detailStatus,
-        detail: detail ?? this.detail,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => StoreOrdersState(
+    status: status ?? this.status,
+    orders: orders ?? this.orders,
+    tab: tab ?? this.tab,
+    detailStatus: detailStatus ?? this.detailStatus,
+    detail: detail ?? this.detail,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

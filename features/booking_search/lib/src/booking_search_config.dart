@@ -12,7 +12,10 @@ final class BookingSearchConfig {
         null || 'yes' => true,
         'no' => false,
         _ => throw ArgumentError.value(
-            v, 'search_sort_enabled', 'Unknown search_sort_enabled value.'),
+          v,
+          'search_sort_enabled',
+          'Unknown search_sort_enabled value.',
+        ),
       },
     );
   }

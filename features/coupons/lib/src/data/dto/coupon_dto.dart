@@ -9,18 +9,18 @@ final class CouponDto {
   final Coupon coupon;
 
   factory CouponDto.fromJson(Map<String, dynamic> json) => CouponDto(
-        coupon: Coupon(
-          code: json['code'] as String,
-          title: json['title'] as String,
-          terms: json['terms'] as String? ?? '',
-          validityLabel: json['validityLabel'] as String? ?? '',
-          state: switch (json['state'] as String? ?? 'active') {
-            'used' => CouponState.used,
-            'expired' => CouponState.expired,
-            _ => CouponState.active,
-          },
-        ),
-      );
+    coupon: Coupon(
+      code: json['code'] as String,
+      title: json['title'] as String,
+      terms: json['terms'] as String? ?? '',
+      validityLabel: json['validityLabel'] as String? ?? '',
+      state: switch (json['state'] as String? ?? 'active') {
+        'used' => CouponState.used,
+        'expired' => CouponState.expired,
+        _ => CouponState.active,
+      },
+    ),
+  );
 }
 
 /// Wire DTO for `CouponWalletResponse`.
@@ -41,8 +41,7 @@ final class CouponWalletDto {
         active: parseList('active'),
         expired: parseList('expired'),
         progress: CouponProgress(
-          ordersRemaining:
-              (progress['ordersRemaining'] as num? ?? 0).toInt(),
+          ordersRemaining: (progress['ordersRemaining'] as num? ?? 0).toInt(),
           ordersRequired: (progress['ordersRequired'] as num? ?? 0).toInt(),
           rewardTitle: progress['rewardTitle'] as String? ?? '',
         ),

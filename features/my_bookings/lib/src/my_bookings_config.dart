@@ -15,7 +15,10 @@ final class MyBookingsConfig {
         null || 'yes' => true,
         'no' => false,
         _ => throw ArgumentError.value(
-            enabled, 'cancel_enabled', 'Unknown cancel_enabled value.'),
+          enabled,
+          'cancel_enabled',
+          'Unknown cancel_enabled value.',
+        ),
       },
     );
   }

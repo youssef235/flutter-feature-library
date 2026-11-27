@@ -43,7 +43,9 @@ final class MyBookingsFeature extends FeatureModule {
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeMyBookingsRepository();
     _cubit = MyBookingsCubit(
-        repository: _repository, eventBus: context.eventBus);
+      repository: _repository,
+      eventBus: context.eventBus,
+    );
   }
 
   /// Entry point for hosts: loads the user's bookings.
@@ -51,10 +53,11 @@ final class MyBookingsFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (_) => BlocProvider.value(
-            value: _cubit,
-            child: MyBookingsScreen(config: config, userId: userId)),
-      };
+    homeRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: MyBookingsScreen(config: config, userId: userId),
+    ),
+  };
 
   /// Releases the cubit.
   void dispose() => _cubit.close();

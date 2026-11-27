@@ -30,11 +30,9 @@ final class OrdersState {
 
   final String? errorMessage;
 
-  List<Order> get ongoing =>
-      orders.where((o) => o.status.isOngoing).toList();
+  List<Order> get ongoing => orders.where((o) => o.status.isOngoing).toList();
 
-  List<Order> get past =>
-      orders.where((o) => !o.status.isOngoing).toList();
+  List<Order> get past => orders.where((o) => !o.status.isOngoing).toList();
 
   OrdersState copyWith({
     OrdersStatus? status,
@@ -43,13 +41,12 @@ final class OrdersState {
     List<Order>? orders,
     Order? Function()? selected,
     String? errorMessage,
-  }) =>
-      OrdersState(
-        status: status ?? this.status,
-        draft: draft == null ? this.draft : draft(),
-        lastPlaced: lastPlaced ?? this.lastPlaced,
-        orders: orders ?? this.orders,
-        selected: selected == null ? this.selected : selected(),
-        errorMessage: errorMessage,
-      );
+  }) => OrdersState(
+    status: status ?? this.status,
+    draft: draft == null ? this.draft : draft(),
+    lastPlaced: lastPlaced ?? this.lastPlaced,
+    orders: orders ?? this.orders,
+    selected: selected == null ? this.selected : selected(),
+    errorMessage: errorMessage,
+  );
 }

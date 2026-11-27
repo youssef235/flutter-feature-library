@@ -37,25 +37,33 @@ class CouponsScreen extends StatelessWidget {
           } else {
             final cubit = context.read<CouponsCubit>();
             final heading = TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: Midnight.ink);
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: Midnight.ink,
+            );
             body = ListView(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
               children: [
-                Text('صالحة للاستخدام (${_arabicDigits(state.active.length)})',
-                    style: heading),
+                Text(
+                  'صالحة للاستخدام (${_arabicDigits(state.active.length)})',
+                  style: heading,
+                ),
                 const SizedBox(height: 10),
                 for (final coupon in state.active)
                   _CouponCard(
-                      coupon: coupon, onUse: () => cubit.use(coupon.code)),
+                    coupon: coupon,
+                    onUse: () => cubit.use(coupon.code),
+                  ),
                 if (state.expired.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Text('منتهية',
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: Midnight.muted)),
+                  Text(
+                    'منتهية',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: Midnight.muted,
+                    ),
+                  ),
                   const SizedBox(height: 10),
                   for (final coupon in state.expired)
                     _CouponCard(coupon: coupon),
@@ -66,18 +74,24 @@ class CouponsScreen extends StatelessWidget {
                     state.errorMessage != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Text(state.errorMessage!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontSize: 11, color: Color(0xFFF87171))),
+                    child: Text(
+                      state.errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFFF87171),
+                      ),
+                    ),
                   ),
               ],
             );
           }
-          return Column(children: [
-            const MidnightAppBar(title: 'الكوبونات والعروض'),
-            Expanded(child: body),
-          ]);
+          return Column(
+            children: [
+              const MidnightAppBar(title: 'الكوبونات والعروض'),
+              Expanded(child: body),
+            ],
+          );
         },
       ),
     );
@@ -105,69 +119,84 @@ class _CouponCard extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: IntrinsicHeight(
-          child: Row(children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        coupon.title,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w900,
+                          color: Midnight.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                        coupon.terms,
+                        style: TextStyle(fontSize: 10, color: Midnight.muted),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        coupon.validityLabel,
+                        style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Container(
+                width: 96,
+                decoration: BoxDecoration(
+                  gradient: off ? null : tint.gradient,
+                  color: off ? Midnight.glass2 : null,
+                ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(coupon.title,
-                        style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w900,
-                            color: Midnight.ink)),
-                    const SizedBox(height: 7),
-                    Text(coupon.terms,
-                        style: TextStyle(
-                            fontSize: 10, color: Midnight.muted)),
-                    const SizedBox(height: 8),
-                    Text(coupon.validityLabel,
-                        style: TextStyle(
-                            fontSize: 9.5, color: Midnight.muted)),
+                    Text(
+                      coupon.code,
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w900,
+                        color: off ? Midnight.muted : tint.ink,
+                      ),
+                    ),
+                    if (!off && onUse != null) ...[
+                      const SizedBox(height: 8),
+                      GestureDetector(
+                        key: Key('coupons.use.${coupon.code}'),
+                        onTap: onUse,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: tint.ink.withValues(alpha: .35),
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Text(
+                            'استخدام',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              color: tint.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
-            ),
-            Container(
-              width: 96,
-              decoration: BoxDecoration(
-                gradient: off ? null : tint.gradient,
-                color: off ? Midnight.glass2 : null,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(coupon.code,
-                      textDirection: TextDirection.ltr,
-                      style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w900,
-                          color: off ? Midnight.muted : tint.ink)),
-                  if (!off && onUse != null) ...[
-                    const SizedBox(height: 8),
-                    GestureDetector(
-                      key: Key('coupons.use.${coupon.code}'),
-                      onTap: onUse,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: tint.ink.withValues(alpha: .35),
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: Text('استخدام',
-                            style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                                color: tint.ink)),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -193,15 +222,19 @@ class _ProgressCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('قريب من كوبون جديد!',
-              style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w900,
-                  color: Midnight.ink)),
+          Text(
+            'قريب من كوبون جديد!',
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w900,
+              color: Midnight.ink,
+            ),
+          ),
           const SizedBox(height: 8),
           Text(
-              'اطلب ${_arabicDigits(progress.ordersRemaining)} ${progress.ordersRemaining == 1 ? 'مرة' : 'مرات'} كمان واكسب ${progress.rewardTitle}',
-              style: TextStyle(fontSize: 10.5, color: Midnight.label)),
+            'اطلب ${_arabicDigits(progress.ordersRemaining)} ${progress.ordersRemaining == 1 ? 'مرة' : 'مرات'} كمان واكسب ${progress.rewardTitle}',
+            style: TextStyle(fontSize: 10.5, color: Midnight.label),
+          ),
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(3),

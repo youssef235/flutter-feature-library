@@ -23,11 +23,10 @@ final class CartState {
     Cart? cart,
     String? errorMessage,
     String? Function()? couponError,
-  }) =>
-      CartState(
-        status: status ?? this.status,
-        cart: cart ?? this.cart,
-        errorMessage: errorMessage,
-        couponError: couponError == null ? this.couponError : couponError(),
-      );
+  }) => CartState(
+    status: status ?? this.status,
+    cart: cart ?? this.cart,
+    errorMessage: errorMessage,
+    couponError: couponError == null ? this.couponError : couponError(),
+  );
 }

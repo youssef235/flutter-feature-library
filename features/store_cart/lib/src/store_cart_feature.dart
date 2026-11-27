@@ -45,11 +45,15 @@ final class StoreCartFeature extends FeatureModule {
 
   @override
   void init(FeatureContext context) {
-    _repository = _repositoryOverride ??
+    _repository =
+        _repositoryOverride ??
         FakeStoreCartRepository(
-            freeShippingThreshold: config.freeShippingThreshold);
+          freeShippingThreshold: config.freeShippingThreshold,
+        );
     _cubit = StoreCartCubit(
-        repository: _repository, eventBus: context.eventBus);
+      repository: _repository,
+      eventBus: context.eventBus,
+    );
   }
 
   /// Entry point for hosts on sign-in: loads the user's cart.
@@ -57,9 +61,7 @@ final class StoreCartFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: const StoreCartScreen(),
-            ),
-      };
+    homeRoute: (context) =>
+        BlocProvider.value(value: _cubit, child: const StoreCartScreen()),
+  };
 }

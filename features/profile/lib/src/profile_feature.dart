@@ -17,7 +17,7 @@ import 'presentation/screens/profile_screen.dart';
 /// usable offline.
 final class ProfileFeature extends FeatureModule {
   ProfileFeature({ProfileRepository? repository})
-      : _repositoryOverride = repository;
+    : _repositoryOverride = repository;
 
   static const String profileRoute = '/profile';
   static const String editProfileRoute = '/profile/edit';
@@ -40,8 +40,8 @@ final class ProfileFeature extends FeatureModule {
 
   @override
   void init(FeatureContext context) {
-    _repository = _repositoryOverride ??
-        FakeProfileRepository(store: context.storage);
+    _repository =
+        _repositoryOverride ?? FakeProfileRepository(store: context.storage);
     _cubit = ProfileCubit(repository: _repository, eventBus: context.eventBus);
   }
 
@@ -64,9 +64,9 @@ final class ProfileFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        profileRoute: (_) => BlocProvider.value(
-            value: _cubit, child: const ProfileScreen()),
-        editProfileRoute: (_) => BlocProvider.value(
-            value: _cubit, child: const EditProfileScreen()),
-      };
+    profileRoute: (_) =>
+        BlocProvider.value(value: _cubit, child: const ProfileScreen()),
+    editProfileRoute: (_) =>
+        BlocProvider.value(value: _cubit, child: const EditProfileScreen()),
+  };
 }

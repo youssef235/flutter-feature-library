@@ -19,7 +19,9 @@ final class BookingHomeDto {
             .map((e) {
               final m = e as Map<String, dynamic>;
               return BookingSpecialty(
-                  id: m['id'] as String, name: m['name'] as String);
+                id: m['id'] as String,
+                name: m['name'] as String,
+              );
             })
             .toList(growable: false),
         featuredSpecialists:
@@ -35,18 +37,19 @@ final class BookingHomeDto {
                   );
                 })
                 .toList(growable: false),
-        nearbyVenues:
-            (json['nearbyVenues'] as List<dynamic>? ?? const []).map((e) {
-          final m = e as Map<String, dynamic>;
-          return BookingVenue(
-            id: m['id'] as String,
-            name: m['name'] as String,
-            tags: m['tags'] as String,
-            distanceKm: (m['distanceKm'] as num).toDouble(),
-            priceFrom: (m['priceFrom'] as num).toInt(),
-            nextSlotLabel: m['nextSlotLabel'] as String,
-          );
-        }).toList(growable: false),
+        nearbyVenues: (json['nearbyVenues'] as List<dynamic>? ?? const [])
+            .map((e) {
+              final m = e as Map<String, dynamic>;
+              return BookingVenue(
+                id: m['id'] as String,
+                name: m['name'] as String,
+                tags: m['tags'] as String,
+                distanceKm: (m['distanceKm'] as num).toDouble(),
+                priceFrom: (m['priceFrom'] as num).toInt(),
+                nextSlotLabel: m['nextSlotLabel'] as String,
+              );
+            })
+            .toList(growable: false),
         promo: BookingPromo(
           title: promoJson['title'] as String,
           subtitle: promoJson['subtitle'] as String,

@@ -23,13 +23,11 @@ final class BookingSearchState {
     SearchSort? sort,
     List<SearchVenue>? venues,
     String? Function()? errorMessage,
-  }) =>
-      BookingSearchState(
-        status: status ?? this.status,
-        query: query ?? this.query,
-        sort: sort ?? this.sort,
-        venues: venues ?? this.venues,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => BookingSearchState(
+    status: status ?? this.status,
+    query: query ?? this.query,
+    sort: sort ?? this.sort,
+    venues: venues ?? this.venues,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

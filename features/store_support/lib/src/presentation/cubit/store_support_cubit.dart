@@ -14,9 +14,9 @@ final class StoreSupportCubit extends Cubit<StoreSupportState> {
   StoreSupportCubit({
     required StoreSupportRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const StoreSupportState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const StoreSupportState());
 
   final StoreSupportRepository _repository;
   final EventBus _eventBus;
@@ -29,12 +29,16 @@ final class StoreSupportCubit extends Cubit<StoreSupportState> {
     emit(state.copyWith(status: StoreSupportStatus.loading));
     try {
       final messages = await _repository.conversation(userId);
-      emit(StoreSupportState(
-          status: StoreSupportStatus.ready, messages: messages));
+      emit(
+        StoreSupportState(status: StoreSupportStatus.ready, messages: messages),
+      );
     } on StoreSupportException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StoreSupportStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -44,22 +48,34 @@ final class StoreSupportCubit extends Cubit<StoreSupportState> {
     final userId = _userId;
     if (userId == null) {
       throw const StoreSupportException(
-          'not_loaded', 'loadFor(userId) must run first');
+        'not_loaded',
+        'loadFor(userId) must run first',
+      );
     }
     if (body.trim().isEmpty) return false;
     emit(state.copyWith(status: StoreSupportStatus.sending));
     try {
       final outcome = await _repository.send(userId, body.trim());
-      emit(StoreSupportState(
+      emit(
+        StoreSupportState(
           status: StoreSupportStatus.ready,
-          messages: [...state.messages, outcome.message, outcome.reply]));
-      _eventBus.emit(StoreSupportMessageSent(
-          body: outcome.message.body, replyBody: outcome.reply.body));
+          messages: [...state.messages, outcome.message, outcome.reply],
+        ),
+      );
+      _eventBus.emit(
+        StoreSupportMessageSent(
+          body: outcome.message.body,
+          replyBody: outcome.reply.body,
+        ),
+      );
       return true;
     } on StoreSupportException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StoreSupportStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
       return false;
     }
   }

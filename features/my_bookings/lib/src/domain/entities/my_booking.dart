@@ -44,12 +44,14 @@ final class MyBooking {
   final int? countdownMinutes;
 
   MyBookingsTab get tab => switch (status) {
-        'completed' => MyBookingsTab.past,
-        'canceled' => MyBookingsTab.canceled,
-        _ => MyBookingsTab.upcoming,
-      };
+    'completed' => MyBookingsTab.past,
+    'canceled' => MyBookingsTab.canceled,
+    _ => MyBookingsTab.upcoming,
+  };
 
-  String get statusLabel => badge ?? switch (status) {
+  String get statusLabel =>
+      badge ??
+      switch (status) {
         'completed' => 'اتعمل',
         'canceled' => 'اتلغى',
         _ => 'قادم',

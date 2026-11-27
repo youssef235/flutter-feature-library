@@ -26,8 +26,11 @@ class StoreReviewsScreen extends StatelessWidget {
           body = const Center(child: CircularProgressIndicator());
         } else if (state.status == StoreReviewsStatus.failure) {
           body = Center(
-              child: Text(state.errorMessage ?? 'حصل خطأ',
-                  style: TextStyle(color: Midnight.muted)));
+            child: Text(
+              state.errorMessage ?? 'حصل خطأ',
+              style: TextStyle(color: Midnight.muted),
+            ),
+          );
         } else {
           body = ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -59,8 +62,11 @@ class StoreReviewsScreen extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.all(24),
                   child: Center(
-                      child: Text('مفيش تقييمات مطابقة',
-                          style: TextStyle(color: Midnight.muted))),
+                    child: Text(
+                      'مفيش تقييمات مطابقة',
+                      style: TextStyle(color: Midnight.muted),
+                    ),
+                  ),
                 )
               else
                 for (var i = 0; i < state.reviews.length; i++)
@@ -78,10 +84,12 @@ class StoreReviewsScreen extends StatelessWidget {
               onPressed: cubit.writeReview,
             ),
           ),
-          child: Column(children: [
-            const MidnightAppBar(title: 'التقييمات'),
-            Expanded(child: body),
-          ]),
+          child: Column(
+            children: [
+              const MidnightAppBar(title: 'التقييمات'),
+              Expanded(child: body),
+            ],
+          ),
         );
       },
     );
@@ -92,8 +100,11 @@ const Color _violet = Color(0xFFA78BFA);
 const Color _gold = Color(0xFFFBBF24);
 
 class _Chip extends StatelessWidget {
-  const _Chip(
-      {required this.label, required this.selected, required this.onTap});
+  const _Chip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -112,13 +123,17 @@ class _Chip extends StatelessWidget {
             color: selected ? const Color(0x2EA78BFA) : Midnight.glass2,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-                color: selected ? const Color(0x80A78BFA) : Midnight.line),
+              color: selected ? const Color(0x80A78BFA) : Midnight.line,
+            ),
           ),
-          child: Text(label,
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? Midnight.ink : Midnight.muted)),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: selected ? Midnight.ink : Midnight.muted,
+            ),
+          ),
         ),
       ),
     );
@@ -132,8 +147,9 @@ class _Overview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final averageText =
-        arabicDigits(summary.average.toStringAsFixed(1)).replaceAll('.', '٫');
+    final averageText = arabicDigits(
+      summary.average.toStringAsFixed(1),
+    ).replaceAll('.', '٫');
     return GlassCard(
       radius: 20,
       padding: const EdgeInsets.all(18),
@@ -141,17 +157,21 @@ class _Overview extends StatelessWidget {
         children: [
           Column(
             children: [
-              Text(averageText,
-                  style: TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w900,
-                      color: Midnight.ink)),
+              Text(
+                averageText,
+                style: TextStyle(
+                  fontSize: 34,
+                  fontWeight: FontWeight.w900,
+                  color: Midnight.ink,
+                ),
+              ),
               const SizedBox(height: 4),
               _Stars(stars: summary.average.round(), size: 13),
               const SizedBox(height: 4),
-              Text('${formatCount(summary.count)} تقييم',
-                  style: TextStyle(
-                      fontSize: 9.5, color: Midnight.muted)),
+              Text(
+                '${formatCount(summary.count)} تقييم',
+                style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+              ),
             ],
           ),
           const SizedBox(width: 22),
@@ -186,9 +206,10 @@ class _DistributionRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 10,
-            child: Text(arabicDigits('$star'),
-                style:
-                    TextStyle(fontSize: 9.5, color: Midnight.muted)),
+            child: Text(
+              arabicDigits('$star'),
+              style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+            ),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -243,28 +264,34 @@ class _ReviewCard extends StatelessWidget {
                     gradient: LinearGradient(colors: colors),
                   ),
                   child: Text(
-                      review.author.isEmpty
-                          ? '؟'
-                          : review.author.characters.first,
-                      style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF0B0F1C))),
+                    review.author.isEmpty
+                        ? '؟'
+                        : review.author.characters.first,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF0B0F1C),
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(review.author,
-                          style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: Midnight.ink)),
+                      Text(
+                        review.author,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: Midnight.ink,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text('مقاس ${review.sizeLabel} — ${review.ago}',
-                          style: TextStyle(
-                              fontSize: 9.5, color: Midnight.muted)),
+                      Text(
+                        'مقاس ${review.sizeLabel} — ${review.ago}',
+                        style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                      ),
                     ],
                   ),
                 ),
@@ -272,21 +299,30 @@ class _ReviewCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Text(review.text,
-                style: TextStyle(
-                    fontSize: 12, height: 1.7, color: Midnight.label)),
+            Text(
+              review.text,
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.7,
+                color: Midnight.label,
+              ),
+            ),
             const SizedBox(height: 10),
             Row(
               children: [
-                Text('رد المتجر',
-                    style:
-                        TextStyle(fontSize: 9.5, color: Midnight.muted)),
+                Text(
+                  'رد المتجر',
+                  style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                ),
                 const Spacer(),
-                Text('${formatCount(review.helpfulCount)} مفيد',
-                    style: const TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
-                        color: _violet)),
+                Text(
+                  '${formatCount(review.helpfulCount)} مفيد',
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    color: _violet,
+                  ),
+                ),
               ],
             ),
           ],

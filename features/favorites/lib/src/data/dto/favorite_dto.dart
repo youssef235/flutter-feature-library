@@ -10,23 +10,24 @@ final class FavoriteDto {
 
   final FavoriteItem item;
 
-  factory FavoriteDto.fromJson(Map<String, dynamic> json) =>
-      FavoriteDto._(FavoriteItem(
-        itemId: json['itemId'] as String,
-        itemName: json['itemName'] as String,
-        price: (json['price'] as num).toDouble(),
-        rating: (json['rating'] as num).toDouble(),
-      ));
+  factory FavoriteDto.fromJson(Map<String, dynamic> json) => FavoriteDto._(
+    FavoriteItem(
+      itemId: json['itemId'] as String,
+      itemName: json['itemName'] as String,
+      price: (json['price'] as num).toDouble(),
+      rating: (json['rating'] as num).toDouble(),
+    ),
+  );
 
   Map<String, dynamic> toJson() => {
-        'itemId': item.itemId,
-        'itemName': item.itemName,
-        'price': item.price,
-        'rating': item.rating,
-      };
+    'itemId': item.itemId,
+    'itemName': item.itemName,
+    'price': item.price,
+    'rating': item.rating,
+  };
 
   static List<FavoriteItem> listFromEnvelope(Map<String, dynamic> json) => [
-        for (final f in json['favorites'] as List<dynamic>)
-          FavoriteDto.fromJson(f as Map<String, dynamic>).item,
-      ];
+    for (final f in json['favorites'] as List<dynamic>)
+      FavoriteDto.fromJson(f as Map<String, dynamic>).item,
+  ];
 }

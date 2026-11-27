@@ -55,53 +55,60 @@ class MenuScreen extends StatelessWidget {
                           width: 34,
                           height: 34,
                           decoration: BoxDecoration(
-                              color: Midnight.glass2,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Midnight.line)),
-                          child: Icon(Icons.search,
-                              size: 18, color: Midnight.ink),
+                            color: Midnight.glass2,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Midnight.line),
+                          ),
+                          child: Icon(
+                            Icons.search,
+                            size: 18,
+                            color: Midnight.ink,
+                          ),
                         ),
                       ),
               ),
               Expanded(
                 child: switch (state.status) {
-                  CatalogStatus.initial ||
-                  CatalogStatus.loading =>
+                  CatalogStatus.initial || CatalogStatus.loading =>
                     const Center(child: CircularProgressIndicator()),
                   CatalogStatus.failure => Center(
-                      child: Text(state.errorMessage ?? 'حصلت مشكلة',
-                          style: TextStyle(color: Midnight.muted))),
-                  CatalogStatus.ready => Column(
-                      children: [
-                        RestaurantHeader(
-                            restaurant: state.menu!.restaurant,
-                            showRating: config.showRatings),
-                        CategoryTabs(
-                          categories: state.menu!.categories,
-                          selectedId: state.selectedCategoryId,
-                          onSelected: (id) =>
-                              context.read<CatalogCubit>().selectCategory(id),
-                        ),
-                        const SizedBox(height: 8),
-                        Expanded(
-                          child: ListView(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            children: [
-                              for (final item in state.visibleItems)
-                                MenuItemCard(
-                                  item: item,
-                                  onTap: () {
-                                    context
-                                        .read<CatalogCubit>()
-                                        .openItem(item.id);
-                                    onItemTap(item.id);
-                                  },
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      state.errorMessage ?? 'حصلت مشكلة',
+                      style: TextStyle(color: Midnight.muted),
                     ),
+                  ),
+                  CatalogStatus.ready => Column(
+                    children: [
+                      RestaurantHeader(
+                        restaurant: state.menu!.restaurant,
+                        showRating: config.showRatings,
+                      ),
+                      CategoryTabs(
+                        categories: state.menu!.categories,
+                        selectedId: state.selectedCategoryId,
+                        onSelected: (id) =>
+                            context.read<CatalogCubit>().selectCategory(id),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          children: [
+                            for (final item in state.visibleItems)
+                              MenuItemCard(
+                                item: item,
+                                onTap: () {
+                                  context.read<CatalogCubit>().openItem(
+                                    item.id,
+                                  );
+                                  onItemTap(item.id);
+                                },
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 },
               ),
             ],

@@ -16,10 +16,17 @@ abstract interface class StoreCartRepository {
 
   /// Quantity 0 removes the line.
   Future<StoreCartView> changeQuantity(
-      String userId, String entryId, int quantity, ShippingMethod shipping);
+    String userId,
+    String entryId,
+    int quantity,
+    ShippingMethod shipping,
+  );
 
   Future<StoreCartView> remove(
-      String userId, String entryId, ShippingMethod shipping);
+    String userId,
+    String entryId,
+    ShippingMethod shipping,
+  );
 
   Future<StoreCartView> clear(String userId, ShippingMethod shipping);
 

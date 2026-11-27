@@ -54,7 +54,9 @@ final class StoreSupportFeature extends FeatureModule {
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeStoreSupportRepository();
     _cubit = StoreSupportCubit(
-        repository: _repository, eventBus: context.eventBus);
+      repository: _repository,
+      eventBus: context.eventBus,
+    );
   }
 
   /// Entry point for hosts: remembers the signed-in user and loads
@@ -63,9 +65,9 @@ final class StoreSupportFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: StoreSupportScreen(config: config),
-            ),
-      };
+    homeRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: StoreSupportScreen(config: config),
+    ),
+  };
 }

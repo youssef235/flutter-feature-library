@@ -10,23 +10,25 @@ final class LoyaltyOverviewDto {
   factory LoyaltyOverviewDto.fromJson(Map<String, dynamic> json) {
     final rewards = (json['rewards'] as List<dynamic>? ?? const [])
         .map((e) => e as Map<String, dynamic>)
-        .map((r) => LoyaltyReward(
-              id: r['id'] as String,
-              title: r['title'] as String,
-              subtitle: r['subtitle'] as String? ?? '',
-              cost: (r['cost'] as num).toInt(),
-              locked: r['locked'] as bool? ?? false,
-            ))
+        .map(
+          (r) => LoyaltyReward(
+            id: r['id'] as String,
+            title: r['title'] as String,
+            subtitle: r['subtitle'] as String? ?? '',
+            cost: (r['cost'] as num).toInt(),
+            locked: r['locked'] as bool? ?? false,
+          ),
+        )
         .toList(growable: false);
     final history = (json['history'] as List<dynamic>? ?? const [])
         .map((e) => e as Map<String, dynamic>)
-        .map((h) => LoyaltyHistoryEntry(
-              label: h['label'] as String,
-              pointsDelta: (h['pointsDelta'] as num).toInt(),
-              at: h['at'] == null
-                  ? null
-                  : DateTime.parse(h['at'] as String),
-            ))
+        .map(
+          (h) => LoyaltyHistoryEntry(
+            label: h['label'] as String,
+            pointsDelta: (h['pointsDelta'] as num).toInt(),
+            at: h['at'] == null ? null : DateTime.parse(h['at'] as String),
+          ),
+        )
         .toList(growable: false);
     return LoyaltyOverviewDto(
       overview: LoyaltyOverview(

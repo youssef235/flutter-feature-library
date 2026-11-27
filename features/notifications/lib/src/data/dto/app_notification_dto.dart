@@ -23,8 +23,7 @@ final class AppNotificationDto {
     String require(String key) {
       final value = json[key];
       if (value is String && value.isNotEmpty) return value;
-      throw FormatException(
-          'Malformed notification: missing or empty `$key`.');
+      throw FormatException('Malformed notification: missing or empty `$key`.');
     }
 
     final createdAtRaw = require('createdAt');
@@ -32,13 +31,16 @@ final class AppNotificationDto {
       id: require('id'),
       title: require('title'),
       body: require('body'),
-      createdAt: DateTime.tryParse(createdAtRaw) ??
+      createdAt:
+          DateTime.tryParse(createdAtRaw) ??
           (throw FormatException(
-              'Malformed notification: unparseable `createdAt` `$createdAtRaw`.')),
+            'Malformed notification: unparseable `createdAt` `$createdAtRaw`.',
+          )),
       read: json['read'] is bool
           ? json['read'] as bool
           : throw const FormatException(
-              'Malformed notification: `read` must be a boolean.'),
+              'Malformed notification: `read` must be a boolean.',
+            ),
     );
   }
 
@@ -49,20 +51,20 @@ final class AppNotificationDto {
   final bool read;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'body': body,
-        'createdAt': createdAt.toUtc().toIso8601String(),
-        'read': read,
-      };
+    'id': id,
+    'title': title,
+    'body': body,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'read': read,
+  };
 
   AppNotification toDomain() => AppNotification(
-        id: id,
-        title: title,
-        body: body,
-        createdAt: createdAt,
-        isRead: read,
-      );
+    id: id,
+    title: title,
+    body: body,
+    createdAt: createdAt,
+    isRead: read,
+  );
 
   factory AppNotificationDto.fromDomain(AppNotification notification) =>
       AppNotificationDto(
@@ -79,12 +81,15 @@ final class AppNotificationDto {
     final items = json['notifications'];
     if (items is! List) {
       throw const FormatException(
-          'Malformed notifications response: `notifications` must be an array.');
+        'Malformed notifications response: `notifications` must be an array.',
+      );
     }
     return items
-        .map((item) =>
-            AppNotificationDto.fromJson(item as Map<String, dynamic>)
-                .toDomain())
+        .map(
+          (item) => AppNotificationDto.fromJson(
+            item as Map<String, dynamic>,
+          ).toDomain(),
+        )
         .toList();
   }
 }

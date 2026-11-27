@@ -50,7 +50,9 @@ final class StoreCouponsFeature extends FeatureModule {
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeStoreCouponsRepository();
     _cubit = StoreCouponsCubit(
-        repository: _repository, eventBus: context.eventBus);
+      repository: _repository,
+      eventBus: context.eventBus,
+    );
   }
 
   /// Entry point for hosts: loads the wallet.
@@ -58,12 +60,12 @@ final class StoreCouponsFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: StoreCouponsScreen(
-                userId: userId,
-                historyEnabled: config.historyEnabled,
-              ),
-            ),
-      };
+    homeRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: StoreCouponsScreen(
+        userId: userId,
+        historyEnabled: config.historyEnabled,
+      ),
+    ),
+  };
 }

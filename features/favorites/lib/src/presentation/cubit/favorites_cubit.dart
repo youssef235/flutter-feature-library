@@ -14,9 +14,9 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
   FavoritesCubit({
     required FavoritesRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const FavoritesState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const FavoritesState());
 
   final FavoritesRepository _repository;
   final EventBus _eventBus;
@@ -30,8 +30,12 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
       final items = await _repository.favoritesOf(userId);
       emit(state.copyWith(status: FavoritesStatus.ready, items: items));
     } on FavoritesException catch (e) {
-      emit(state.copyWith(
-          status: FavoritesStatus.failure, errorMessage: e.message));
+      emit(
+        state.copyWith(
+          status: FavoritesStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
     }
   }
 
@@ -47,13 +51,22 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
     if (userId == null) return;
     try {
       final items = await _repository.add(
-          userId,
-          FavoriteItem(
-              itemId: itemId, itemName: itemName, price: price, rating: rating));
+        userId,
+        FavoriteItem(
+          itemId: itemId,
+          itemName: itemName,
+          price: price,
+          rating: rating,
+        ),
+      );
       emit(state.copyWith(status: FavoritesStatus.ready, items: items));
     } on FavoritesException catch (e) {
-      emit(state.copyWith(
-          status: FavoritesStatus.failure, errorMessage: e.message));
+      emit(
+        state.copyWith(
+          status: FavoritesStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
     }
   }
 
@@ -64,17 +77,23 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
       final items = await _repository.remove(userId, itemId);
       emit(state.copyWith(status: FavoritesStatus.ready, items: items));
     } on FavoritesException catch (e) {
-      emit(state.copyWith(
-          status: FavoritesStatus.failure, errorMessage: e.message));
+      emit(
+        state.copyWith(
+          status: FavoritesStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
     }
   }
 
   /// "أضف للسلة": emits for the host; the cart owns what happens next.
   void addToCart(FavoriteItem item) {
-    _eventBus.emit(FavoriteAddToCartRequested(
-      itemId: item.itemId,
-      itemName: item.itemName,
-      unitPrice: item.price,
-    ));
+    _eventBus.emit(
+      FavoriteAddToCartRequested(
+        itemId: item.itemId,
+        itemName: item.itemName,
+        unitPrice: item.price,
+      ),
+    );
   }
 }

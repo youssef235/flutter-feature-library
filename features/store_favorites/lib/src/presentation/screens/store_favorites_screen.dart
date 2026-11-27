@@ -17,7 +17,9 @@ String _digits(String value) {
 
 String _price(num price) {
   final grouped = price.round().toString().replaceAllMapped(
-      RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]}٬');
+    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]}٬',
+  );
   return '${_digits(grouped)} ج';
 }
 
@@ -28,11 +30,12 @@ String countLabel(int n) {
   return '${_digits('$n')} منتجات';
 }
 
-const Color _violet = Color(0xFFA78BFA);
+Color get _violet => MidnightTint.violet.acc;
 
 IconData _icon(StoreFavoriteProduct p) {
   final n = '${p.productId} ${p.name}';
-  if (n.contains('bag') || n.contains('شنطة')) return Icons.shopping_bag_outlined;
+  if (n.contains('bag') || n.contains('شنطة'))
+    return Icons.shopping_bag_outlined;
   if (n.contains('buds') || n.contains('سماعة') || n.contains('head')) {
     return Icons.headphones;
   }
@@ -67,12 +70,18 @@ class StoreFavoritesScreen extends StatelessWidget {
           body = const Center(child: CircularProgressIndicator());
         } else if (state.status == StoreFavoritesStatus.failure) {
           body = Center(
-              child: Text(state.errorMessage ?? 'حصل خطأ',
-                  style: TextStyle(color: Midnight.muted)));
+            child: Text(
+              state.errorMessage ?? 'حصل خطأ',
+              style: TextStyle(color: Midnight.muted),
+            ),
+          );
         } else if (state.favorites.isEmpty) {
           body = Center(
-              child: Text('لسه مضفتش حاجة للمفضلة',
-                  style: TextStyle(color: Midnight.muted)));
+            child: Text(
+              'لسه مضفتش حاجة للمفضلة',
+              style: TextStyle(color: Midnight.muted),
+            ),
+          );
         } else {
           body = GridView.builder(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -86,25 +95,27 @@ class StoreFavoritesScreen extends StatelessWidget {
             itemBuilder: (context, i) => _FavoriteCard(
               product: state.favorites[i],
               removing: state.removingId == state.favorites[i].productId,
-              onHeart: () =>
-                  cubit.remove(userId, state.favorites[i].productId),
+              onHeart: () => cubit.remove(userId, state.favorites[i].productId),
               onTap: () => cubit.openProduct(state.favorites[i].productId),
             ),
           );
         }
         return MidnightScaffold(
           tint: MidnightTint.violet,
-          child: Column(children: [
-            MidnightAppBar(
-              title: 'المفضلة',
-              trailing: state.favorites.isEmpty
-                  ? null
-                  : Text(countLabel(state.count),
-                      style: TextStyle(
-                          fontSize: 11, color: Midnight.muted)),
-            ),
-            Expanded(child: body),
-          ]),
+          child: Column(
+            children: [
+              MidnightAppBar(
+                title: 'المفضلة',
+                trailing: state.favorites.isEmpty
+                    ? null
+                    : Text(
+                        countLabel(state.count),
+                        style: TextStyle(fontSize: 11, color: Midnight.muted),
+                      ),
+              ),
+              Expanded(child: body),
+            ],
+          ),
         );
       },
     );
@@ -160,15 +171,21 @@ class _FavoriteCard extends StatelessWidget {
                           width: 28,
                           height: 28,
                           decoration: BoxDecoration(
-                              color: const Color(0x99000000),
-                              borderRadius: BorderRadius.circular(10)),
+                            color: const Color(0x99000000),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                           child: removing
                               ? const Padding(
                                   padding: EdgeInsets.all(7),
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2))
-                              : const Icon(Icons.favorite,
-                                  color: Color(0xFFF87171), size: 15),
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.favorite,
+                                  color: Color(0xFFF87171),
+                                  size: 15,
+                                ),
                         ),
                       ),
                     ),
@@ -181,19 +198,23 @@ class _FavoriteCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(product.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: Midnight.ink)),
+                  Text(
+                    product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: Midnight.ink,
+                    ),
+                  ),
                   const SizedBox(height: 3),
-                  Text(product.brand,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 9.5, color: Midnight.muted)),
+                  Text(
+                    product.brand,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -204,15 +225,21 @@ class _FavoriteCard extends StatelessWidget {
                           color: const Color(0xFF8B5CF6),
                           borderRadius: BorderRadius.circular(9),
                         ),
-                        child: const Icon(Icons.shopping_cart_outlined,
-                            size: 14, color: Colors.white),
+                        child: const Icon(
+                          Icons.shopping_cart_outlined,
+                          size: 14,
+                          color: Colors.white,
+                        ),
                       ),
                       const Spacer(),
-                      Text(_price(product.price),
-                          style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w900,
-                              color: _violet)),
+                      Text(
+                        _price(product.price),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w900,
+                          color: _violet,
+                        ),
+                      ),
                     ],
                   ),
                 ],

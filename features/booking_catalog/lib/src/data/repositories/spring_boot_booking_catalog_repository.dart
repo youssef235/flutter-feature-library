@@ -11,13 +11,14 @@ import '../dto/booking_catalog_dto.dart';
 final class SpringBootBookingCatalogRepository
     implements BookingCatalogRepository {
   const SpringBootBookingCatalogRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
-  BookingCatalogException _failure(ApiException e) =>
-      BookingCatalogException(
-          e.statusCode == 404 ? 'not_found' : 'server', e.message);
+  BookingCatalogException _failure(ApiException e) => BookingCatalogException(
+    e.statusCode == 404 ? 'not_found' : 'server',
+    e.message,
+  );
 
   @override
   Future<BookingHome> home() async {
@@ -32,8 +33,9 @@ final class SpringBootBookingCatalogRepository
   @override
   Future<BookingServiceDetail> serviceDetail(String serviceId) async {
     try {
-      final json =
-          await _apiClient.getJson('booking-catalog/services/$serviceId');
+      final json = await _apiClient.getJson(
+        'booking-catalog/services/$serviceId',
+      );
       return BookingServiceDto.fromJson(json).detail;
     } on ApiException catch (e) {
       throw _failure(e);
@@ -43,8 +45,9 @@ final class SpringBootBookingCatalogRepository
   @override
   Future<BookingSpecialist> specialist(String specialistId) async {
     try {
-      final json = await _apiClient
-          .getJson('booking-catalog/specialists/$specialistId');
+      final json = await _apiClient.getJson(
+        'booking-catalog/specialists/$specialistId',
+      );
       return BookingSpecialistDto.fromJson(json).specialist;
     } on ApiException catch (e) {
       throw _failure(e);

@@ -17,10 +17,10 @@ final class AuthCubit extends Cubit<AuthState> {
     required AuthRepository repository,
     required EventBus eventBus,
     KeyValueStore? store,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        _store = store,
-        super(const AuthSignedOut());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       _store = store,
+       super(const AuthSignedOut());
 
   static const String sessionKey = 'feature_auth.session.v1';
 
@@ -58,8 +58,11 @@ final class AuthCubit extends Cubit<AuthState> {
     final parts = token.split('.');
     if (parts.length != 3) return false;
     try {
-      final payload = jsonDecode(utf8.decode(
-          base64Url.decode(base64Url.normalize(parts[1])))) as Map;
+      final payload =
+          jsonDecode(
+                utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+              )
+              as Map;
       final exp = payload['exp'];
       if (exp is! int) return false;
       return DateTime.now().millisecondsSinceEpoch ~/ 1000 >= exp - 60;
@@ -70,28 +73,34 @@ final class AuthCubit extends Cubit<AuthState> {
 
   Future<void> _remember(AuthSession s) async {
     await _store?.write(
-        sessionKey,
-        jsonEncode({
-          'userId': s.userId,
-          'email': s.email,
-          'displayName': s.displayName,
-          'token': s.token,
-        }));
+      sessionKey,
+      jsonEncode({
+        'userId': s.userId,
+        'email': s.email,
+        'displayName': s.displayName,
+        'token': s.token,
+      }),
+    );
   }
 
   final AuthRepository _repository;
   final EventBus _eventBus;
 
-  Future<void> signIn(String identifier, String password) =>
-      _submit(() =>
-          _repository.signIn(identifier: identifier, password: password));
+  Future<void> signIn(String identifier, String password) => _submit(
+    () => _repository.signIn(identifier: identifier, password: password),
+  );
 
   Future<void> register(
-          String displayName, String identifier, String password) =>
-      _submit(() => _repository.register(
-          displayName: displayName,
-          identifier: identifier,
-          password: password));
+    String displayName,
+    String identifier,
+    String password,
+  ) => _submit(
+    () => _repository.register(
+      displayName: displayName,
+      identifier: identifier,
+      password: password,
+    ),
+  );
 
   Future<void> signOut() async {
     await _repository.signOut();

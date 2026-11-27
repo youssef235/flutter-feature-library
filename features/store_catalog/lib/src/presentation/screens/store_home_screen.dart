@@ -23,19 +23,23 @@ class StoreHomeScreen extends StatelessWidget {
   void _openListing(BuildContext context, StoreCategory category) {
     final cubit = context.read<StoreCatalogCubit>();
     cubit.openCategory(category);
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => BlocProvider.value(
-          value: cubit, child: const StoreListingScreen()),
-    ));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            BlocProvider.value(value: cubit, child: const StoreListingScreen()),
+      ),
+    );
   }
 
   void _openProduct(BuildContext context, String productId) {
     final cubit = context.read<StoreCatalogCubit>();
     cubit.openProduct(productId);
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => BlocProvider.value(
-          value: cubit, child: const StoreProductScreen()),
-    ));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            BlocProvider.value(value: cubit, child: const StoreProductScreen()),
+      ),
+    );
   }
 
   static IconData _catIcon(String id) {
@@ -56,8 +60,11 @@ class StoreHomeScreen extends StatelessWidget {
           if (home == null) {
             if (state.status == StoreCatalogStatus.failure) {
               return Center(
-                  child: Text(state.errorMessage ?? 'حصل خطأ',
-                      style: TextStyle(color: Midnight.muted)));
+                child: Text(
+                  state.errorMessage ?? 'حصل خطأ',
+                  style: TextStyle(color: Midnight.muted),
+                ),
+              );
             }
             return const Center(child: CircularProgressIndicator());
           }
@@ -67,24 +74,32 @@ class StoreHomeScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(home.storeName,
-                        style: TextStyle(
-                            color: Midnight.ink,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900)),
+                    child: Text(
+                      home.storeName,
+                      style: TextStyle(
+                        color: Midnight.ink,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                   ),
                   Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                        color: Midnight.glass2,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Midnight.line)),
+                      color: Midnight.glass2,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Midnight.line),
+                    ),
                     child: Badge(
-                        smallSize: 7,
-                        backgroundColor: _violet,
-                        child: Icon(Icons.notifications_outlined,
-                            size: 20, color: Midnight.ink)),
+                      smallSize: 7,
+                      backgroundColor: _violet,
+                      child: Icon(
+                        Icons.notifications_outlined,
+                        size: 20,
+                        color: Midnight.ink,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -98,18 +113,23 @@ class StoreHomeScreen extends StatelessWidget {
                     Icon(Icons.search, size: 18, color: Midnight.muted),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text('دوّر على منتج أو ماركة...',
-                          style: TextStyle(
-                              fontSize: 12.5, color: Midnight.muted)),
+                      child: Text(
+                        'دوّر على منتج أو ماركة...',
+                        style: TextStyle(fontSize: 12.5, color: Midnight.muted),
+                      ),
                     ),
                     Container(
                       width: 30,
                       height: 30,
                       decoration: BoxDecoration(
-                          gradient: MidnightTint.violet.gradient,
-                          borderRadius: BorderRadius.circular(10)),
-                      child: const Icon(Icons.tune,
-                          size: 16, color: Color(0xFF1E1040)),
+                        gradient: MidnightTint.violet.gradient,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.tune,
+                        size: 16,
+                        color: MidnightTint.violet.ink,
+                      ),
                     ),
                   ],
                 ),
@@ -118,12 +138,18 @@ class StoreHomeScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
-                      colors: [Color(0x59A78BFA), Color(0x1F8B5CF6)]),
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [
+                      MidnightTint.violet.acc.withValues(alpha: 0.349),
+                      Color(0x1F8B5CF6),
+                    ],
+                  ),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0x4DA78BFA)),
+                  border: Border.all(
+                    color: MidnightTint.violet.acc.withValues(alpha: 0.302),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -131,42 +157,55 @@ class StoreHomeScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('تخفيضات نهاية الموسم',
-                              style: TextStyle(
-                                  color: Midnight.ink,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w900)),
+                          Text(
+                            'تخفيضات نهاية الموسم',
+                            style: TextStyle(
+                              color: Midnight.ink,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
                           const SizedBox(height: 8),
-                          Text('لحد ٥٠٪ على تشكيلة الشتا',
-                              style: TextStyle(
-                                  fontSize: 11, color: Midnight.label)),
+                          Text(
+                            'لحد ٥٠٪ على تشكيلة الشتا',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Midnight.label,
+                            ),
+                          ),
                           const SizedBox(height: 14),
                           GestureDetector(
                             onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                    builder: (_) => BlocProvider.value(
-                                        value:
-                                            context.read<StoreCatalogCubit>(),
-                                        child:
-                                            const StoreCategoriesScreen()))),
+                              MaterialPageRoute<void>(
+                                builder: (_) => BlocProvider.value(
+                                  value: context.read<StoreCatalogCubit>(),
+                                  child: const StoreCategoriesScreen(),
+                                ),
+                              ),
+                            ),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 10),
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
                               decoration: BoxDecoration(
-                                  gradient: MidnightTint.violet.gradient,
-                                  borderRadius: BorderRadius.circular(11)),
-                              child: const Text('تسوّق دلوقتي',
-                                  style: TextStyle(
-                                      color: Color(0xFF1E1040),
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800)),
+                                gradient: MidnightTint.violet.gradient,
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: Text(
+                                'تسوّق دلوقتي',
+                                style: TextStyle(
+                                  color: MidnightTint.violet.ink,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.lock_outline,
-                        size: 54, color: _violet),
+                    Icon(Icons.lock_outline, size: 54, color: _violet),
                   ],
                 ),
               ),
@@ -190,14 +229,20 @@ class StoreHomeScreen extends StatelessWidget {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(_catIcon(c.id),
-                                      size: 17, color: Midnight.label),
+                                  Icon(
+                                    _catIcon(c.id),
+                                    size: 17,
+                                    color: Midnight.label,
+                                  ),
                                   const SizedBox(height: 8),
-                                  Text(c.name,
-                                      style: TextStyle(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w800,
-                                          color: Midnight.ink)),
+                                  Text(
+                                    c.name,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      color: Midnight.ink,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -211,11 +256,14 @@ class StoreHomeScreen extends StatelessWidget {
               if (config.flashSaleEnabled) ...[
                 Row(
                   children: [
-                    Text('عروض الفلاش',
-                        style: TextStyle(
-                            color: Midnight.ink,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800)),
+                    Text(
+                      'عروض الفلاش',
+                      style: TextStyle(
+                        color: Midnight.ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const SizedBox(width: 12),
                     _Countdown(endsAt: home.flashEndsAt),
                   ],
@@ -226,17 +274,23 @@ class StoreHomeScreen extends StatelessWidget {
               ],
               Row(
                 children: [
-                  Text('وصل حديثًا',
-                      style: TextStyle(
-                          color: Midnight.ink,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800)),
+                  Text(
+                    'وصل حديثًا',
+                    style: TextStyle(
+                      color: Midnight.ink,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   const Spacer(),
-                  const Text('عرض الكل',
-                      style: TextStyle(
-                          fontSize: 10.5,
-                          color: _violet,
-                          fontWeight: FontWeight.w700)),
+                  Text(
+                    'عرض الكل',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: _violet,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -248,7 +302,8 @@ class StoreHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _grid(BuildContext context, List<StoreProduct> products) => GridView.count(
+  Widget _grid(BuildContext context, List<StoreProduct> products) =>
+      GridView.count(
         crossAxisCount: 2,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -257,12 +312,15 @@ class StoreHomeScreen extends StatelessWidget {
         childAspectRatio: 1.04,
         children: [
           for (final p in products)
-            StoreProductCard(product: p, onTap: () => _openProduct(context, p.id)),
+            StoreProductCard(
+              product: p,
+              onTap: () => _openProduct(context, p.id),
+            ),
         ],
       );
 }
 
-const Color _violet = Color(0xFFA78BFA);
+Color get _violet => MidnightTint.violet.acc;
 
 /// The flash countdown chips (٠٤ : ٥٩ : ٣٢), computed at build time.
 class _Countdown extends StatelessWidget {
@@ -282,22 +340,22 @@ class _Countdown extends StatelessWidget {
     return Row(
       children: [
         for (var i = 0; i < parts.length; i++) ...[
-          if (i > 0)
-            const Text(' : ', style: TextStyle(fontSize: 9.5)),
+          if (i > 0) const Text(' : ', style: TextStyle(fontSize: 9.5)),
           Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 6, vertical: 3.5),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3.5),
             decoration: BoxDecoration(
               color: Midnight.glass2,
               borderRadius: BorderRadius.circular(7),
-              border:
-                  Border.all(color: Midnight.line),
+              border: Border.all(color: Midnight.line),
             ),
-            child: Text(parts[i],
-                style: const TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w800,
-                    color: _violet)),
+            child: Text(
+              parts[i],
+              style: TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w800,
+                color: _violet,
+              ),
+            ),
           ),
         ],
       ],

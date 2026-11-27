@@ -50,7 +50,9 @@ final class BookingCatalogFeature extends FeatureModule {
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeBookingCatalogRepository();
     _cubit = BookingCatalogCubit(
-        repository: _repository, eventBus: context.eventBus);
+      repository: _repository,
+      eventBus: context.eventBus,
+    );
   }
 
   /// Entry point for hosts: loads the home bundle.
@@ -58,9 +60,9 @@ final class BookingCatalogFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: BookingHomeScreen(config: config),
-            ),
-      };
+    homeRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: BookingHomeScreen(config: config),
+    ),
+  };
 }

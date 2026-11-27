@@ -8,11 +8,14 @@ enum LanguageOptions {
   enOnly;
 
   static LanguageOptions parse(String value) => switch (value) {
-        'en_ar' => LanguageOptions.enAr,
-        'en_only' => LanguageOptions.enOnly,
-        _ => throw ArgumentError.value(
-            value, 'languages', 'Unknown languages option.'),
-      };
+    'en_ar' => LanguageOptions.enAr,
+    'en_only' => LanguageOptions.enOnly,
+    _ => throw ArgumentError.value(
+      value,
+      'languages',
+      'Unknown languages option.',
+    ),
+  };
 }
 
 /// Typed mount-time configuration for the settings feature (rule 9): the
@@ -42,18 +45,20 @@ final class SettingsConfig {
   /// `{'languages': 'en_only', 'theme_picker': 'disabled'}`.
   factory SettingsConfig.fromMap(Map<String, String> values) {
     bool parseToggle(String key, String? value) => switch (value) {
-          null || 'enabled' => true,
-          'disabled' => false,
-          _ => throw ArgumentError.value(value, key, 'Unknown toggle value.'),
-        };
+      null || 'enabled' => true,
+      'disabled' => false,
+      _ => throw ArgumentError.value(value, key, 'Unknown toggle value.'),
+    };
     final languages = values['languages'];
     return SettingsConfig(
       languages: languages == null
           ? LanguageOptions.enAr
           : LanguageOptions.parse(languages),
       themePicker: parseToggle('theme_picker', values['theme_picker']),
-      notificationsToggle:
-          parseToggle('notifications_toggle', values['notifications_toggle']),
+      notificationsToggle: parseToggle(
+        'notifications_toggle',
+        values['notifications_toggle'],
+      ),
     );
   }
 

@@ -21,14 +21,15 @@ final class StoreCatalogConfig {
   /// module.yaml configuration values, e.g. `{'flash_sale_enabled': 'no'}`.
   factory StoreCatalogConfig.fromMap(Map<String, String> values) {
     bool parse(String key, String? raw) => switch (raw) {
-          null || 'yes' => true,
-          'no' => false,
-          _ => throw ArgumentError.value(raw, key,
-              'Unknown $key value.'),
-        };
+      null || 'yes' => true,
+      'no' => false,
+      _ => throw ArgumentError.value(raw, key, 'Unknown $key value.'),
+    };
     return StoreCatalogConfig(
-      flashSaleEnabled:
-          parse('flash_sale_enabled', values['flash_sale_enabled']),
+      flashSaleEnabled: parse(
+        'flash_sale_enabled',
+        values['flash_sale_enabled'],
+      ),
       reviewsEnabled: parse('reviews_enabled', values['reviews_enabled']),
     );
   }

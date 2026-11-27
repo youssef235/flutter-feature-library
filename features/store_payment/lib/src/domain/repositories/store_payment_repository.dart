@@ -4,8 +4,12 @@ import '../entities/store_payment.dart';
 abstract interface class StorePaymentRepository {
   Future<List<StorePaymentMethod>> methods(String userId);
 
-  Future<StorePaymentMethod> addCard(String userId,
-      {required String brand, required String last4, required String expiry});
+  Future<StorePaymentMethod> addCard(
+    String userId, {
+    required String brand,
+    required String last4,
+    required String expiry,
+  });
 
   Future<StorePaymentMethod> addWallet(String userId, {required String brand});
 

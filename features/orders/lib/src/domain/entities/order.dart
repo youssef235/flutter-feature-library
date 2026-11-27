@@ -16,8 +16,7 @@ final class OrderLine {
 
   double get lineTotal => unitPrice * quantity;
 
-  String get label =>
-      quantity > 1 ? '$itemName ×$quantity' : itemName;
+  String get label => quantity > 1 ? '$itemName ×$quantity' : itemName;
 
   @override
   bool operator ==(Object other) =>
@@ -28,8 +27,7 @@ final class OrderLine {
       other.unitPrice == unitPrice;
 
   @override
-  int get hashCode =>
-      Object.hash(itemName, quantity, customization, unitPrice);
+  int get hashCode => Object.hash(itemName, quantity, customization, unitPrice);
 }
 
 /// Lifecycle shown on the orders screen: جارية then سابقة.
@@ -45,12 +43,12 @@ enum OrderStatus {
   final bool isOngoing;
 
   static OrderStatus parse(String value) => switch (value) {
-        'CONFIRMED' => OrderStatus.confirmed,
-        'ON_THE_WAY' => OrderStatus.onTheWay,
-        'DELIVERED' => OrderStatus.delivered,
-        'CANCELLED' => OrderStatus.cancelled,
-        _ => throw ArgumentError.value(value, 'status', 'Unknown order status.'),
-      };
+    'CONFIRMED' => OrderStatus.confirmed,
+    'ON_THE_WAY' => OrderStatus.onTheWay,
+    'DELIVERED' => OrderStatus.delivered,
+    'CANCELLED' => OrderStatus.cancelled,
+    _ => throw ArgumentError.value(value, 'status', 'Unknown order status.'),
+  };
 }
 
 /// One row of the tracking timeline (design r10).
@@ -68,11 +66,11 @@ final class TrackingStep {
   final TrackingStepState state;
 
   static TrackingStepState parseState(String value) => switch (value) {
-        'DONE' => TrackingStepState.done,
-        'CURRENT' => TrackingStepState.current,
-        'UPCOMING' => TrackingStepState.upcoming,
-        _ => throw ArgumentError.value(value, 'state', 'Unknown step state.'),
-      };
+    'DONE' => TrackingStepState.done,
+    'CURRENT' => TrackingStepState.current,
+    'UPCOMING' => TrackingStepState.upcoming,
+    _ => throw ArgumentError.value(value, 'state', 'Unknown step state.'),
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -155,8 +153,18 @@ final class Order {
   /// Present only while the courier is on the way.
   final Courier? courier;
 
-  static const _arabicDigits =
-      ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  static const _arabicDigits = [
+    '٠',
+    '١',
+    '٢',
+    '٣',
+    '٤',
+    '٥',
+    '٦',
+    '٧',
+    '٨',
+    '٩',
+  ];
 
   /// Display form from the designs: #١٠٤٣ (Arabic-Indic digits).
   String get orderNumber =>

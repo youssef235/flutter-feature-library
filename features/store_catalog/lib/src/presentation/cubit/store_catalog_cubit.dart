@@ -15,9 +15,9 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   StoreCatalogCubit({
     required StoreCatalogRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const StoreCatalogState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const StoreCatalogState());
 
   final StoreCatalogRepository _repository;
   final EventBus _eventBus;
@@ -25,36 +25,54 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   Future<void> load() async {
     emit(state.copyWith(status: StoreCatalogStatus.loading));
     try {
-      final home =
-          await _repository.home().timeout(const Duration(seconds: 25));
+      final home = await _repository.home().timeout(
+        const Duration(seconds: 25),
+      );
       emit(state.copyWith(status: StoreCatalogStatus.ready, home: home));
     } on StoreCatalogException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StoreCatalogStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     } catch (_) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StoreCatalogStatus.failure,
-          errorMessage: () => 'تعذّر التحميل، جرّب مرة تانية'));
+          errorMessage: () => 'تعذّر التحميل، جرّب مرة تانية',
+        ),
+      );
     }
   }
 
   /// Loads one category's listing (design s3).
-  Future<void> openCategory(StoreCategory category,
-      {StoreSort sort = StoreSort.bestSelling}) async {
-    emit(state.copyWith(
+  Future<void> openCategory(
+    StoreCategory category, {
+    StoreSort sort = StoreSort.bestSelling,
+  }) async {
+    emit(
+      state.copyWith(
         listingStatus: StoreCatalogStatus.loading,
         listingCategory: category,
-        listingSort: sort));
+        listingSort: sort,
+      ),
+    );
     try {
       final products = await _repository.products(category.id, sort);
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           listingStatus: StoreCatalogStatus.ready,
-          listingProducts: products));
+          listingProducts: products,
+        ),
+      );
     } on StoreCatalogException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           listingStatus: StoreCatalogStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -70,12 +88,19 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     emit(state.copyWith(detailStatus: StoreCatalogStatus.loading));
     try {
       final product = await _repository.product(productId);
-      emit(state.copyWith(
-          detailStatus: StoreCatalogStatus.ready, selectedProduct: product));
+      emit(
+        state.copyWith(
+          detailStatus: StoreCatalogStatus.ready,
+          selectedProduct: product,
+        ),
+      );
     } on StoreCatalogException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           detailStatus: StoreCatalogStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -86,37 +111,54 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
       final trends = await _repository.searchTrends();
       emit(state.copyWith(searchTrends: trends));
     } on StoreCatalogException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           searchStatus: StoreCatalogStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
   /// Runs a search (design s5); a blank query clears the results.
-  Future<void> search(String query,
-      {StoreSort sort = StoreSort.bestSelling}) async {
+  Future<void> search(
+    String query, {
+    StoreSort sort = StoreSort.bestSelling,
+  }) async {
     final needle = query.trim();
     if (needle.isEmpty) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           searchStatus: StoreCatalogStatus.ready,
           searchQuery: '',
           searchResults: const [],
-          searchSort: sort));
+          searchSort: sort,
+        ),
+      );
       return;
     }
-    emit(state.copyWith(
+    emit(
+      state.copyWith(
         searchStatus: StoreCatalogStatus.loading,
         searchQuery: needle,
-        searchSort: sort));
+        searchSort: sort,
+      ),
+    );
     try {
       final results = await _repository.search(needle, sort);
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           searchStatus: StoreCatalogStatus.ready,
-          searchResults: results));
+          searchResults: results,
+        ),
+      );
     } on StoreCatalogException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           searchStatus: StoreCatalogStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -128,13 +170,15 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   }) {
     final product = state.selectedProduct;
     if (product == null) return;
-    _eventBus.emit(StoreProductAddedToCart(
-      productId: product.id,
-      productName: product.name,
-      sizeLabel: sizeLabel,
-      colorLabel: colorLabel,
-      quantity: quantity,
-      unitPrice: product.price,
-    ));
+    _eventBus.emit(
+      StoreProductAddedToCart(
+        productId: product.id,
+        productName: product.name,
+        sizeLabel: sizeLabel,
+        colorLabel: colorLabel,
+        quantity: quantity,
+        unitPrice: product.price,
+      ),
+    );
   }
 }

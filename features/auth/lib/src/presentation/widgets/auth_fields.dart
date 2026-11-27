@@ -47,16 +47,21 @@ class AuthShell extends StatelessWidget {
                       key: switchKey,
                       onTap: onSwitch,
                       child: Text.rich(
-                        TextSpan(children: [
-                          TextSpan(
+                        TextSpan(
+                          children: [
+                            TextSpan(
                               text: '$switchPrompt ',
-                              style: TextStyle(color: Midnight.muted)),
-                          TextSpan(
+                              style: TextStyle(color: Midnight.muted),
+                            ),
+                            TextSpan(
                               text: switchAction,
                               style: TextStyle(
-                                  color: authTint.acc,
-                                  fontWeight: FontWeight.w700)),
-                        ]),
+                                color: authTint.acc,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
                         style: const TextStyle(fontSize: 13),
                       ),
                     ),
@@ -71,8 +76,7 @@ class AuthShell extends StatelessWidget {
                       constraints: const BoxConstraints(maxWidth: 432),
                       child: GlassCard(
                         radius: 26,
-                        padding:
-                            const EdgeInsets.fromLTRB(38, 34, 38, 30),
+                        padding: const EdgeInsets.fromLTRB(38, 34, 38, 30),
                         color: const Color(0x0DFFFFFF),
                         child: child,
                       ),
@@ -91,9 +95,10 @@ class AuthShell extends StatelessWidget {
                   for (final n in notes) ...[
                     Icon(n.$1, size: 14, color: authTint.acc),
                     const SizedBox(width: 6),
-                    Text(n.$2,
-                        style: TextStyle(
-                            color: Midnight.muted, fontSize: 11.5)),
+                    Text(
+                      n.$2,
+                      style: TextStyle(color: Midnight.muted, fontSize: 11.5),
+                    ),
                     const SizedBox(width: 18),
                   ],
                 ],
@@ -107,8 +112,12 @@ class AuthShell extends StatelessWidget {
 
 /// Card title: bold line with one gradient word, then the subtitle.
 class AuthHeading extends StatelessWidget {
-  const AuthHeading(
-      {super.key, required this.title, this.gradientWord, required this.subtitle});
+  const AuthHeading({
+    super.key,
+    required this.title,
+    this.gradientWord,
+    required this.subtitle,
+  });
 
   final String title;
   final String? gradientWord;
@@ -117,7 +126,10 @@ class AuthHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-        color: Midnight.ink, fontSize: 27, fontWeight: FontWeight.w800);
+      color: Midnight.ink,
+      fontSize: 27,
+      fontWeight: FontWeight.w800,
+    );
     return Column(
       children: [
         Container(
@@ -129,7 +141,9 @@ class AuthHeading extends StatelessWidget {
             borderRadius: BorderRadius.circular(17),
             boxShadow: [
               BoxShadow(
-                  color: authTint.acc.withValues(alpha: .3), blurRadius: 24)
+                color: authTint.acc.withValues(alpha: .3),
+                blurRadius: 24,
+              ),
             ],
           ),
           child: Icon(Icons.terminal, size: 26, color: authTint.ink),
@@ -144,9 +158,11 @@ class AuthHeading extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 7),
-        Text(subtitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Midnight.muted, fontSize: 13.5)),
+        Text(
+          subtitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Midnight.muted, fontSize: 13.5),
+        ),
         const SizedBox(height: 24),
       ],
     );
@@ -169,49 +185,54 @@ class AuthIdentifierField extends StatelessWidget {
   static String? validate(IdentifierMode mode, String? value) {
     final v = value?.trim() ?? '';
     return switch (mode) {
-      IdentifierMode.email => v.isEmpty
-          ? 'الإيميل مطلوب'
-          : (!v.contains('@') ? 'اكتب إيميل صحيح' : null),
-      IdentifierMode.phone => !RegExp(r'^\+?[0-9]{7,15}$').hasMatch(v)
-          ? 'اكتب رقم موبايل صحيح'
-          : null,
-      IdentifierMode.namePassword =>
-        v.length < 3 ? '٣ حروف على الأقل' : null,
+      IdentifierMode.email =>
+        v.isEmpty
+            ? 'الإيميل مطلوب'
+            : (!v.contains('@') ? 'اكتب إيميل صحيح' : null),
+      IdentifierMode.phone =>
+        !RegExp(r'^\+?[0-9]{7,15}$').hasMatch(v)
+            ? 'اكتب رقم موبايل صحيح'
+            : null,
+      IdentifierMode.namePassword => v.length < 3 ? '٣ حروف على الأقل' : null,
       IdentifierMode.social => null,
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final (String label, TextInputType keyboard, String hint, IconData icon) =
-        switch (mode) {
+    final (
+      String label,
+      TextInputType keyboard,
+      String hint,
+      IconData icon,
+    ) = switch (mode) {
       IdentifierMode.email => (
-          'الإيميل',
-          TextInputType.emailAddress,
-          'name@email.com',
-          Icons.mail_outline
-        ),
+        'الإيميل',
+        TextInputType.emailAddress,
+        'name@email.com',
+        Icons.mail_outline,
+      ),
       IdentifierMode.phone => (
-          'رقم الموبايل',
-          TextInputType.phone,
-          '01012345678',
-          Icons.phone_outlined
-        ),
+        'رقم الموبايل',
+        TextInputType.phone,
+        '01012345678',
+        Icons.phone_outlined,
+      ),
       IdentifierMode.namePassword => (
-          'اسم المستخدم',
-          TextInputType.text,
-          'username',
-          Icons.person_outline
-        ),
+        'اسم المستخدم',
+        TextInputType.text,
+        'username',
+        Icons.person_outline,
+      ),
       IdentifierMode.social => (
-          'المعرّف',
-          TextInputType.text,
-          '',
-          Icons.person_outline
-        ),
+        'المعرّف',
+        TextInputType.text,
+        '',
+        Icons.person_outline,
+      ),
     };
     return GlassField(
- roomy: true,
+      roomy: true,
       fieldKey: const Key('auth.identifier'),
       label: label,
       hint: hint,
@@ -254,7 +275,7 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
   @override
   Widget build(BuildContext context) {
     return GlassField(
- roomy: true,
+      roomy: true,
       fieldKey: widget.fieldKey,
       label: widget.labelText,
       hint: '••••••••••',
@@ -262,8 +283,11 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
       controller: widget.controller,
       obscure: _obscure,
       trailing: IconButton(
-        icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-            size: 18, color: Midnight.muted),
+        icon: Icon(
+          _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+          size: 18,
+          color: Midnight.muted,
+        ),
         onPressed: () => setState(() => _obscure = !_obscure),
       ),
       validator: widget.validator ?? AuthPasswordField.validatePassword,
@@ -292,7 +316,7 @@ class AuthSubmitButton extends StatelessWidget {
       child: KeyedSubtree(
         key: const Key('auth.submit'),
         child: GradientButton(
- roomy: true,
+          roomy: true,
           tint: authTint,
           label: label,
           loading: submitting,
@@ -325,11 +349,14 @@ class SocialSignInSection extends StatelessWidget {
                 child: SocialButton(
                   label: 'Google',
                   onTap: onPressed,
-                  icon: const Text('G',
-                      style: TextStyle(
-                          color: Color(0xFF4285F4),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 16)),
+                  icon: const Text(
+                    'G',
+                    style: TextStyle(
+                      color: Color(0xFF4285F4),
+                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                    ),
+                  ),
                 ),
               ),
             ),

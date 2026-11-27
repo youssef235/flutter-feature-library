@@ -8,20 +8,22 @@ import '../dto/menu_dto.dart';
 /// (`GET /api/v1/catalog/restaurants/{id}/menu`).
 final class SpringBootCatalogRepository implements CatalogRepository {
   const SpringBootCatalogRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
   @override
   Future<RestaurantMenu> menuOf(String restaurantId) async {
     try {
-      final json =
-          await _apiClient.getJson('catalog/restaurants/$restaurantId/menu');
+      final json = await _apiClient.getJson(
+        'catalog/restaurants/$restaurantId/menu',
+      );
       return MenuDto.fromJson(json).menu;
     } on ApiException catch (e) {
       throw CatalogException(
-          e.statusCode == 404 ? 'restaurant_not_found' : 'server',
-          e.message);
+        e.statusCode == 404 ? 'restaurant_not_found' : 'server',
+        e.message,
+      );
     }
   }
 }

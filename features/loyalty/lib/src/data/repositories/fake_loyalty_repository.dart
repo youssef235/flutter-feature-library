@@ -11,42 +11,45 @@ final class FakeLoyaltyRepository implements LoyaltyRepository {
 
   static const List<LoyaltyReward> catalog = [
     LoyaltyReward(
-        id: 'DISCOUNT25',
-        title: 'خصم ٢٥ ج على طلبك',
-        subtitle: 'يُطبق على أي مطعم',
-        cost: 500),
+      id: 'DISCOUNT25',
+      title: 'خصم ٢٥ ج على طلبك',
+      subtitle: 'يُطبق على أي مطعم',
+      cost: 500,
+    ),
     LoyaltyReward(
-        id: 'FREEDLVR_WEEK',
-        title: 'توصيل مجاني لمدة أسبوع',
-        subtitle: 'كل الطلبات بلا رسوم توصيل',
-        cost: 800),
+      id: 'FREEDLVR_WEEK',
+      title: 'توصيل مجاني لمدة أسبوع',
+      subtitle: 'كل الطلبات بلا رسوم توصيل',
+      cost: 800,
+    ),
     LoyaltyReward(
-        id: 'FREE_MEAL',
-        title: 'وجبة مجانية من المنيو',
-        subtitle: 'تتفتح عند ١٢٠٠ نقطة',
-        cost: 1200),
+      id: 'FREE_MEAL',
+      title: 'وجبة مجانية من المنيو',
+      subtitle: 'تتفتح عند ١٢٠٠ نقطة',
+      cost: 1200,
+    ),
   ];
 
   int _pointsOf(String userId) => _points[userId] ?? 720;
   int _lifetimeOf(String userId) => _lifetime[userId] ?? 720;
 
-  List<LoyaltyHistoryEntry> _historyOf(String userId) =>
-      _history.putIfAbsent(
-          userId,
-          () => [
-                const LoyaltyHistoryEntry(
-                    label: 'طلب #١٠٤٣ — مطعم الشرق', pointsDelta: 30),
-                const LoyaltyHistoryEntry(
-                    label: 'استبدال: خصم ٢٥ ج', pointsDelta: -500),
-                const LoyaltyHistoryEntry(
-                    label: 'تقييم طلب #١٠٣٩', pointsDelta: 10),
-              ]);
+  List<LoyaltyHistoryEntry> _historyOf(String userId) => _history.putIfAbsent(
+    userId,
+    () => [
+      const LoyaltyHistoryEntry(
+        label: 'طلب #١٠٤٣ — مطعم الشرق',
+        pointsDelta: 30,
+      ),
+      const LoyaltyHistoryEntry(label: 'استبدال: خصم ٢٥ ج', pointsDelta: -500),
+      const LoyaltyHistoryEntry(label: 'تقييم طلب #١٠٣٩', pointsDelta: 10),
+    ],
+  );
 
   String _tier(int lifetime) => lifetime >= 1000
       ? 'العضوية البلاتينية'
       : lifetime >= 500
-          ? 'العضوية الذهبية'
-          : 'العضوية البرونزية';
+      ? 'العضوية الذهبية'
+      : 'العضوية البرونزية';
 
   LoyaltyOverview _build(String userId) {
     final points = _pointsOf(userId);
@@ -61,26 +64,29 @@ final class FakeLoyaltyRepository implements LoyaltyRepository {
         nextTierLabel: isTop
             ? null
             : lifetime >= 500
-                ? 'العضوية البلاتينية'
-                : 'العضوية الذهبية',
+            ? 'العضوية البلاتينية'
+            : 'العضوية الذهبية',
         pointsToNextTier: isTop
             ? 0
             : lifetime >= 500
-                ? 1000 - lifetime
-                : 500 - lifetime,
+            ? 1000 - lifetime
+            : 500 - lifetime,
         nextTierPerks: isTop
             ? null
             : lifetime >= 500
-                ? 'البلاتيني: توصيل مجاني دائم + عروض حصرية'
-                : 'الذهبي: عروض أسبوعية خاصة',
+            ? 'البلاتيني: توصيل مجاني دائم + عروض حصرية'
+            : 'الذهبي: عروض أسبوعية خاصة',
       ),
       rewards: catalog
-          .map((r) => LoyaltyReward(
+          .map(
+            (r) => LoyaltyReward(
               id: r.id,
               title: r.title,
               subtitle: r.subtitle,
               cost: r.cost,
-              locked: lifetime < 1200 && r.id == 'FREE_MEAL'))
+              locked: lifetime < 1200 && r.id == 'FREE_MEAL',
+            ),
+          )
           .toList(growable: false),
       history: List.unmodifiable(_historyOf(userId)),
     );
@@ -100,12 +106,18 @@ final class FakeLoyaltyRepository implements LoyaltyRepository {
     }
     if (_pointsOf(userId) < reward.cost) {
       throw const LoyaltyException(
-          'insufficient', 'نقاطك مش كفاية للمكافأة دي');
+        'insufficient',
+        'نقاطك مش كفاية للمكافأة دي',
+      );
     }
     _points[userId] = _pointsOf(userId) - reward.cost;
     _historyOf(userId).insert(
-        0, LoyaltyHistoryEntry(label: 'استبدال: ${reward.title}',
-            pointsDelta: -reward.cost));
+      0,
+      LoyaltyHistoryEntry(
+        label: 'استبدال: ${reward.title}',
+        pointsDelta: -reward.cost,
+      ),
+    );
     return _build(userId);
   }
 }

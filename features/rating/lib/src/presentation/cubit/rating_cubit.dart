@@ -13,9 +13,9 @@ final class RatingCubit extends Cubit<RatingState> {
   RatingCubit({
     required RatingsRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const RatingState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const RatingState());
 
   final RatingsRepository _repository;
   final EventBus _eventBus;
@@ -85,8 +85,9 @@ final class RatingCubit extends Cubit<RatingState> {
       emit(state.copyWith(status: RatingStatus.submitted));
       _eventBus.emit(OrderRated(orderId: context.orderId));
     } on RatingsException catch (e) {
-      emit(state.copyWith(
-          status: RatingStatus.failure, errorMessage: e.message));
+      emit(
+        state.copyWith(status: RatingStatus.failure, errorMessage: e.message),
+      );
     }
   }
 }

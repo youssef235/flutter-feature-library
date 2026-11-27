@@ -19,40 +19,43 @@ class OrderConfirmScreen extends StatelessWidget {
   final VoidCallback? onTrack;
 
   Widget _stat(IconData icon, String value, String label) => Expanded(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(end: 8),
-          child: GlassCard(
-            radius: 14,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Column(children: [
-              Icon(icon, size: 20, color: ordersAmber),
-              const SizedBox(height: 6),
-              Text(value,
-                  style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                      color: Midnight.ink)),
-              const SizedBox(height: 3),
-              Text(label,
-                  style:
-                      TextStyle(fontSize: 9, color: Midnight.muted)),
-            ]),
-          ),
+    child: Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: GlassCard(
+        radius: 14,
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Column(
+          children: [
+            Icon(icon, size: 20, color: ordersAmber),
+            const SizedBox(height: 6),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+                color: Midnight.ink,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(label, style: TextStyle(fontSize: 9, color: Midnight.muted)),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 
   Widget _row(String label, Widget value) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Row(children: [
-          Text(label,
-              style: TextStyle(fontSize: 11.5, color: Midnight.label)),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Align(
-                alignment: AlignmentDirectional.centerEnd, child: value),
-          ),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(
+      children: [
+        Text(label, style: TextStyle(fontSize: 11.5, color: Midnight.label)),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Align(alignment: AlignmentDirectional.centerEnd, child: value),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -64,12 +67,18 @@ class OrderConfirmScreen extends StatelessWidget {
           return MidnightScaffold(
             tint: tint,
             child: Center(
-                child: Text('مفيش طلب حديث',
-                    style: TextStyle(color: Midnight.muted))),
+              child: Text(
+                'مفيش طلب حديث',
+                style: TextStyle(color: Midnight.muted),
+              ),
+            ),
           );
         }
         final valueStyle = TextStyle(
-            fontSize: 12, fontWeight: FontWeight.w800, color: Midnight.ink);
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          color: Midnight.ink,
+        );
         return MidnightScaffold(
           tint: tint,
           child: ListView(
@@ -83,57 +92,83 @@ class OrderConfirmScreen extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: ordersGreen.withValues(alpha: .15),
                     border: Border.all(
-                        color: ordersGreen.withValues(alpha: .5), width: 2),
+                      color: ordersGreen.withValues(alpha: .5),
+                      width: 2,
+                    ),
                   ),
-                  child: const Icon(Icons.check_rounded,
-                      size: 52, color: ordersGreen),
+                  child: const Icon(
+                    Icons.check_rounded,
+                    size: 52,
+                    color: ordersGreen,
+                  ),
                 ),
               ),
               const SizedBox(height: 22),
-              Text('تم استلام طلبك!',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      color: Midnight.ink)),
+              Text(
+                'تم استلام طلبك!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  color: Midnight.ink,
+                ),
+              ),
               const SizedBox(height: 8),
               Text(
-                  '${order.restaurantName} أكّد طلبك وبدأ التحضير.\nهنبعتلك إشعار أول ما الطيار يتحرك.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 11.5, height: 1.7, color: Midnight.muted)),
+                '${order.restaurantName} أكّد طلبك وبدأ التحضير.\nهنبعتلك إشعار أول ما الطيار يتحرك.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  height: 1.7,
+                  color: Midnight.muted,
+                ),
+              ),
               const SizedBox(height: 22),
               GlassCard(
                 radius: 18,
                 padding: const EdgeInsets.all(16),
-                child: Column(children: [
-                  _row(
+                child: Column(
+                  children: [
+                    _row(
                       'رقم الطلب',
-                      Text(order.orderNumber,
-                          style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w900,
-                              color: ordersAmber))),
-                  _row(
+                      Text(
+                        order.orderNumber,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                          color: ordersAmber,
+                        ),
+                      ),
+                    ),
+                    _row(
                       'عدد الأصناف',
-                      Text('${ordersDigits('${order.itemCount}')} أصناف',
-                          style: valueStyle)),
-                  _row(
+                      Text(
+                        '${ordersDigits('${order.itemCount}')} أصناف',
+                        style: valueStyle,
+                      ),
+                    ),
+                    _row(
                       'الإجمالي المدفوع',
                       Text(
-                          '${ordersPrice(order.total)} — ${order.paymentLabel}',
-                          style: valueStyle)),
-                  _row('التوصيل إلى',
-                      Text(order.addressLabel, style: valueStyle)),
-                ]),
+                        '${ordersPrice(order.total)} — ${order.paymentLabel}',
+                        style: valueStyle,
+                      ),
+                    ),
+                    _row(
+                      'التوصيل إلى',
+                      Text(order.addressLabel, style: valueStyle),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 14),
-              Row(children: [
-                _stat(Icons.soup_kitchen_outlined, '١٥ دقيقة', 'وقت التحضير'),
-                _stat(Icons.schedule, '٣٠ دقيقة',
-                    'الوصول المتوقع'),
-                _stat(Icons.two_wheeler, 'يُخصص قريبًا', 'الطيار'),
-              ]),
+              Row(
+                children: [
+                  _stat(Icons.soup_kitchen_outlined, '١٥ دقيقة', 'وقت التحضير'),
+                  _stat(Icons.schedule, '٣٠ دقيقة', 'الوصول المتوقع'),
+                  _stat(Icons.two_wheeler, 'يُخصص قريبًا', 'الطيار'),
+                ],
+              ),
               const SizedBox(height: 22),
               if (onTrack != null) ...[
                 GradientButton(
@@ -155,11 +190,14 @@ class OrderConfirmScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Midnight.line),
                   ),
-                  child: Text('العودة للرئيسية',
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: Midnight.ink)),
+                  child: Text(
+                    'العودة للرئيسية',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: Midnight.ink,
+                    ),
+                  ),
                 ),
               ),
             ],

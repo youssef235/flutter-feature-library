@@ -47,7 +47,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _socialNotAvailable() {
     ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('الدخول بالحسابات الاجتماعية قريبًا.')));
+      const SnackBar(content: Text('الدخول بالحسابات الاجتماعية قريبًا.')),
+    );
   }
 
   @override
@@ -70,21 +71,24 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const AuthHeading(
-                    title: 'أهلًا بعودتك',
-                    subtitle: 'سجّل الدخول لمتابعة تطبيقاتك وبناءاتك'),
+                  title: 'أهلًا بعودتك',
+                  subtitle: 'سجّل الدخول لمتابعة تطبيقاتك وبناءاتك',
+                ),
                 if (!socialOnly) ...[
                   if (_canSwitchMode) ...[
                     GlassSegmented(
- roomy: true,
+                      roomy: true,
                       labels: const ['بالإيميل', 'بالموبايل'],
                       index: _mode == IdentifierMode.email ? 0 : 1,
-                      onChanged: (i) => setState(() => _mode =
-                          i == 0 ? IdentifierMode.email : IdentifierMode.phone),
+                      onChanged: (i) => setState(
+                        () => _mode = i == 0
+                            ? IdentifierMode.email
+                            : IdentifierMode.phone,
+                      ),
                     ),
                     const SizedBox(height: 16),
                   ],
-                  AuthIdentifierField(
-                      mode: _mode, controller: _identifier),
+                  AuthIdentifierField(mode: _mode, controller: _identifier),
                   AuthPasswordField(
                     fieldKey: const Key('auth.password'),
                     controller: _password,
@@ -99,31 +103,40 @@ class _LoginScreenState extends State<LoginScreen> {
                               width: 17,
                               height: 17,
                               decoration: BoxDecoration(
-                                gradient:
-                                    _remember ? authTint.gradient : null,
+                                gradient: _remember ? authTint.gradient : null,
                                 borderRadius: BorderRadius.circular(5),
                                 border: _remember
                                     ? null
                                     : Border.all(color: Midnight.line),
                               ),
                               child: _remember
-                                  ? Icon(Icons.check,
-                                      size: 12, color: authTint.ink)
+                                  ? Icon(
+                                      Icons.check,
+                                      size: 12,
+                                      color: authTint.ink,
+                                    )
                                   : null,
                             ),
                             const SizedBox(width: 8),
-                            Text('تذكّرني',
-                                style: TextStyle(
-                                    color: Midnight.label, fontSize: 12.5)),
+                            Text(
+                              'تذكّرني',
+                              style: TextStyle(
+                                color: Midnight.label,
+                                fontSize: 12.5,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                       const Spacer(),
-                      Text('نسيت كلمة المرور؟',
-                          style: TextStyle(
-                              color: authTint.acc,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700)),
+                      Text(
+                        'نسيت كلمة المرور؟',
+                        style: TextStyle(
+                          color: authTint.acc,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -139,19 +152,25 @@ class _LoginScreenState extends State<LoginScreen> {
                   SocialSignInSection(onPressed: _socialNotAvailable),
                 const SizedBox(height: 18),
                 GestureDetector(
-                  onTap: () => Navigator.of(context)
-                      .pushNamed(AuthFeature.registerRoute),
+                  onTap: () => Navigator.of(
+                    context,
+                  ).pushNamed(AuthFeature.registerRoute),
                   child: Text.rich(
-                    TextSpan(children: [
-                      TextSpan(
+                    TextSpan(
+                      children: [
+                        TextSpan(
                           text: 'جديد على بَنّاء؟ ',
-                          style: TextStyle(color: Midnight.muted)),
-                      TextSpan(
+                          style: TextStyle(color: Midnight.muted),
+                        ),
+                        TextSpan(
                           text: 'أنشئ حسابك مجانًا',
                           style: TextStyle(
-                              color: authTint.acc,
-                              fontWeight: FontWeight.w700)),
-                    ]),
+                            color: authTint.acc,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 13),
                   ),

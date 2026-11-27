@@ -7,35 +7,45 @@ import '../../domain/repositories/store_coupons_repository.dart';
 final class FakeStoreCouponsRepository implements StoreCouponsRepository {
   final Map<String, StoreCoupon> _catalog = {
     'SEASON30': const StoreCoupon(
-        code: 'SEASON30', title: '٣٠٪ خصم',
-        headline: 'تخفيضات نهاية الموسم',
-        terms: 'على كل الأحذية — حد أقصى ٥٠٠ ج',
-        validityLabel: 'ينتهي نهاية الموسم',
-        state: StoreCouponState.active),
+      code: 'SEASON30',
+      title: '٣٠٪ خصم',
+      headline: 'تخفيضات نهاية الموسم',
+      terms: 'على كل الأحذية — حد أقصى ٥٠٠ ج',
+      validityLabel: 'ينتهي نهاية الموسم',
+      state: StoreCouponState.active,
+    ),
     'WELCOME100': const StoreCoupon(
-        code: 'WELCOME100', title: '١٠٠ ج خصم',
-        headline: 'هدية أول طلب',
-        terms: 'على طلبات فوق ٨٠٠ ج — ينتهي ٣٠ نوفمبر',
-        validityLabel: 'ينتهي ٣٠ نوفمبر',
-        state: StoreCouponState.active),
+      code: 'WELCOME100',
+      title: '١٠٠ ج خصم',
+      headline: 'هدية أول طلب',
+      terms: 'على طلبات فوق ٨٠٠ ج — ينتهي ٣٠ نوفمبر',
+      validityLabel: 'ينتهي ٣٠ نوفمبر',
+      state: StoreCouponState.active,
+    ),
     'FREESHIP': const StoreCoupon(
-        code: 'FREESHIP', title: 'شحن مجاني',
-        headline: 'شحن مجاني نهاية الأسبوع',
-        terms: 'من الخميس للسبت — كل المحافظات',
-        validityLabel: 'نهاية الأسبوع',
-        state: StoreCouponState.active),
+      code: 'FREESHIP',
+      title: 'شحن مجاني',
+      headline: 'شحن مجاني نهاية الأسبوع',
+      terms: 'من الخميس للسبت — كل المحافظات',
+      validityLabel: 'نهاية الأسبوع',
+      state: StoreCouponState.active,
+    ),
     'TECH20': const StoreCoupon(
-        code: 'TECH20', title: '٢٠٪ خصم',
-        headline: 'خصم الإلكترونيات',
-        terms: 'انتهى ١٥ نوفمبر',
-        validityLabel: 'انتهى ١٥ نوفمبر',
-        state: StoreCouponState.expired),
+      code: 'TECH20',
+      title: '٢٠٪ خصم',
+      headline: 'خصم الإلكترونيات',
+      terms: 'انتهى ١٥ نوفمبر',
+      validityLabel: 'انتهى ١٥ نوفمبر',
+      state: StoreCouponState.expired,
+    ),
     'REF50': const StoreCoupon(
-        code: 'REF50', title: '٥٠ ج خصم',
-        headline: 'مكافأة الإحالة',
-        terms: 'استخدمت ٨ نوفمبر',
-        validityLabel: 'اتستخدمت ٨ نوفمبر',
-        state: StoreCouponState.used),
+      code: 'REF50',
+      title: '٥٠ ج خصم',
+      headline: 'مكافأة الإحالة',
+      terms: 'استخدمت ٨ نوفمبر',
+      validityLabel: 'اتستخدمت ٨ نوفمبر',
+      state: StoreCouponState.used,
+    ),
   };
 
   @override
@@ -59,21 +69,24 @@ final class FakeStoreCouponsRepository implements StoreCouponsRepository {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     final coupon = _catalog[code];
     if (coupon == null) {
-      throw const StoreCouponsException(
-          'not_found', 'الكوبون ده مش موجود');
+      throw const StoreCouponsException('not_found', 'الكوبون ده مش موجود');
     }
     if (coupon.state == StoreCouponState.used) {
       throw const StoreCouponsException(
-          'already_used', 'الكوبون ده اتستخدم قبل كده');
+        'already_used',
+        'الكوبون ده اتستخدم قبل كده',
+      );
     }
     if (coupon.state == StoreCouponState.expired) {
-      throw const StoreCouponsException(
-          'expired', 'الكوبون ده انتهى');
+      throw const StoreCouponsException('expired', 'الكوبون ده انتهى');
     }
     final used = StoreCoupon(
-        code: coupon.code, title: coupon.title, terms: coupon.terms,
-        validityLabel: coupon.validityLabel,
-        state: StoreCouponState.used);
+      code: coupon.code,
+      title: coupon.title,
+      terms: coupon.terms,
+      validityLabel: coupon.validityLabel,
+      state: StoreCouponState.used,
+    );
     _catalog[code] = used;
     return used;
   }

@@ -10,11 +10,12 @@ part 'my_bookings_state.dart';
 /// Coordinates حجوزاتي (b7) and the detail (b8). Pure UI + events
 /// (rule 12): reschedule and rebook leave as events for the host.
 final class MyBookingsCubit extends Cubit<MyBookingsState> {
-  MyBookingsCubit(
-      {required MyBookingsRepository repository, required EventBus eventBus})
-      : _repository = repository,
-        _eventBus = eventBus,
-        super(const MyBookingsState());
+  MyBookingsCubit({
+    required MyBookingsRepository repository,
+    required EventBus eventBus,
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const MyBookingsState());
 
   final MyBookingsRepository _repository;
   final EventBus _eventBus;
@@ -23,20 +24,33 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
     emit(state.copyWith(status: MyBookingsStatus.loading));
     try {
       final items = await _repository.list(userId);
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: MyBookingsStatus.ready,
           bookings: items,
-          errorMessage: () => null));
-      _eventBus.emit(MyBookingsLoaded(
+          errorMessage: () => null,
+        ),
+      );
+      _eventBus.emit(
+        MyBookingsLoaded(
           upcoming: items
               .where((b) => b.tab == MyBookingsTab.upcoming)
-              .map((b) => UpcomingBookingSummary(
+              .map(
+                (b) => UpcomingBookingSummary(
                   title: '${b.serviceName} — ${b.specialistName}',
-                  whenLabel: b.whenLabel))
-              .toList(growable: false)));
+                  whenLabel: b.whenLabel,
+                ),
+              )
+              .toList(growable: false),
+        ),
+      );
     } on MyBookingsException catch (e) {
-      emit(state.copyWith(
-          status: MyBookingsStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: MyBookingsStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -46,15 +60,21 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
     emit(state.copyWith(detailStatus: MyBookingsStatus.loading));
     try {
       final booking = await _repository.detail(userId, bookingId);
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           detail: booking,
           detailStatus: MyBookingsStatus.ready,
-          errorMessage: () => null));
+          errorMessage: () => null,
+        ),
+      );
       _eventBus.emit(MyBookingOpened(bookingId: bookingId));
     } on MyBookingsException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           detailStatus: MyBookingsStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -64,15 +84,17 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
     try {
       final canceled = await _repository.cancel(userId, bookingId);
       final items = await _repository.list(userId);
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           canceling: false,
           detail: canceled,
           bookings: items,
-          errorMessage: () => null));
+          errorMessage: () => null,
+        ),
+      );
       _eventBus.emit(MyBookingCanceled(bookingId: bookingId));
     } on MyBookingsException catch (e) {
-      emit(state.copyWith(
-          canceling: false, errorMessage: () => e.message));
+      emit(state.copyWith(canceling: false, errorMessage: () => e.message));
     }
   }
 

@@ -29,13 +29,19 @@ final class CartConfig {
         null || 'enabled' => true,
         'disabled' => false,
         _ => throw ArgumentError.value(
-            coupons, 'coupons', 'Unknown coupons value.'),
+          coupons,
+          'coupons',
+          'Unknown coupons value.',
+        ),
       },
       serviceFee: switch (serviceFee) {
         null || 'charged' => 5,
         'free' => 0,
         _ => throw ArgumentError.value(
-            serviceFee, 'service_fee', 'Unknown service_fee value.'),
+          serviceFee,
+          'service_fee',
+          'Unknown service_fee value.',
+        ),
       },
     );
   }

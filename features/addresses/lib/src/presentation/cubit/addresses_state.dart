@@ -27,11 +27,9 @@ final class AddressesState {
     AddressesStatus? status,
     List<SavedAddress>? addresses,
     String? Function()? errorMessage,
-  }) =>
-      AddressesState(
-        status: status ?? this.status,
-        addresses: addresses ?? this.addresses,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => AddressesState(
+    status: status ?? this.status,
+    addresses: addresses ?? this.addresses,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

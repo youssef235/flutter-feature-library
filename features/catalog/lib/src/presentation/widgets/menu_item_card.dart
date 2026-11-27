@@ -31,55 +31,77 @@ class MenuItemCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [
-                    Flexible(
-                      child: Text(item.name,
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          item.name,
                           style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: Midnight.ink)),
-                    ),
-                    if (item.badge != null) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: const Color(0x26FBBF24),
-                          borderRadius: BorderRadius.circular(8),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: Midnight.ink,
+                          ),
                         ),
-                        child: Text(item.badge!,
+                      ),
+                      if (item.badge != null) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: MidnightTint.amber.acc.withValues(
+                              alpha: 0.149,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            item.badge!,
                             style: TextStyle(
-                                fontSize: 8.5,
-                                fontWeight: FontWeight.w800,
-                                color: tint.acc)),
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.w800,
+                              color: tint.acc,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    item.description,
+                    style: TextStyle(
+                      fontSize: 10,
+                      height: 1.5,
+                      color: Midnight.muted,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          gradient: tint.gradient,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Icon(Icons.add, size: 17, color: tint.ink),
+                      ),
+                      const Spacer(),
+                      Text(
+                        catalogPrice(item.price),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                          color: tint.acc,
+                        ),
                       ),
                     ],
-                  ]),
-                  const SizedBox(height: 4),
-                  Text(item.description,
-                      style: TextStyle(
-                          fontSize: 10, height: 1.5, color: Midnight.muted),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 8),
-                  Row(children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        gradient: tint.gradient,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      child: Icon(Icons.add, size: 17, color: tint.ink),
-                    ),
-                    const Spacer(),
-                    Text(catalogPrice(item.price),
-                        style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                            color: tint.acc)),
-                  ]),
+                  ),
                 ],
               ),
             ),

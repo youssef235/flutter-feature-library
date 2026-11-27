@@ -12,9 +12,9 @@ final class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit({
     required SettingsRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const SettingsState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const SettingsState());
 
   final SettingsRepository _repository;
   final EventBus _eventBus;
@@ -27,8 +27,9 @@ final class SettingsCubit extends Cubit<SettingsState> {
       final settings = await _repository.getSettings(userId);
       emit(SettingsState(status: SettingsStatus.ready, settings: settings));
     } on Exception catch (error) {
-      emit(SettingsState(
-          status: SettingsStatus.error, message: _describe(error)));
+      emit(
+        SettingsState(status: SettingsStatus.error, message: _describe(error)),
+      );
     }
   }
 
@@ -53,10 +54,13 @@ final class SettingsCubit extends Cubit<SettingsState> {
       emit(SettingsState(status: SettingsStatus.ready, settings: saved));
     } on SettingsException catch (error) {
       // Keep the last good settings on screen; surface the failure.
-      emit(SettingsState(
+      emit(
+        SettingsState(
           status: SettingsStatus.error,
           settings: current,
-          message: error.message));
+          message: error.message,
+        ),
+      );
     }
   }
 

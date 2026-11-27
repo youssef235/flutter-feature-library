@@ -39,8 +39,11 @@ class AddressesScreen extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 32),
                   child: Center(
-                      child: Text('لسه مفيش عناوين محفوظة',
-                          style: TextStyle(color: Midnight.muted))),
+                    child: Text(
+                      'لسه مفيش عناوين محفوظة',
+                      style: TextStyle(color: Midnight.muted),
+                    ),
+                  ),
                 ),
               for (final address in state.addresses)
                 _AddressCard(
@@ -66,9 +69,11 @@ class AddressesScreen extends StatelessWidget {
                   state.errorMessage != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: Text(state.errorMessage!,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFFF87171))),
+                  child: Text(
+                    state.errorMessage!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Color(0xFFF87171)),
+                  ),
                 ),
             ],
           );
@@ -92,10 +97,12 @@ class AddressesScreen extends StatelessWidget {
               ),
             ),
           ),
-          child: Column(children: [
-            MidnightAppBar(title: title),
-            Expanded(child: body),
-          ]),
+          child: Column(
+            children: [
+              MidnightAppBar(title: title),
+              Expanded(child: body),
+            ],
+          ),
         );
       },
     );
@@ -151,53 +158,71 @@ class _AddressCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text(address.label,
-                          style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: Midnight.ink)),
+                      Text(
+                        address.label,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: Midnight.ink,
+                        ),
+                      ),
                       if (address.isDefault) ...[
                         const SizedBox(width: 8),
                         Container(
                           key: Key('addresses.default.${address.id}'),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             gradient: tint.gradient,
                             borderRadius: BorderRadius.circular(7),
                           ),
-                          child: Text('الافتراضي',
-                              style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w800,
-                                  color: tint.ink)),
+                          child: Text(
+                            'الافتراضي',
+                            style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              color: tint.ink,
+                            ),
+                          ),
                         ),
                       ],
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text(address.details,
-                      style: TextStyle(
-                          fontSize: 10.5, height: 1.6, color: Midnight.muted)),
+                  Text(
+                    address.details,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      height: 1.6,
+                      color: Midnight.muted,
+                    ),
+                  ),
                   if (address.phone != null)
-                    Text('موبايل: ${address.phone}',
-                        style: TextStyle(
-                            fontSize: 10.5, color: Midnight.muted)),
+                    Text(
+                      'موبايل: ${address.phone}',
+                      style: TextStyle(fontSize: 10.5, color: Midnight.muted),
+                    ),
                   if (address.note != null)
-                    Text(address.note!,
-                        style: TextStyle(
-                            fontSize: 10.5, color: Midnight.muted)),
+                    Text(
+                      address.note!,
+                      style: TextStyle(fontSize: 10.5, color: Midnight.muted),
+                    ),
                   if (!address.isDefault)
                     GestureDetector(
                       key: Key('addresses.makeDefault.${address.id}'),
                       onTap: onMakeDefault,
                       child: Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: Text('تعيين كافتراضي',
-                            style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: tint.acc)),
+                        child: Text(
+                          'تعيين كافتراضي',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: tint.acc,
+                          ),
+                        ),
                       ),
                     ),
                 ],
@@ -212,11 +237,14 @@ class _AddressCard extends StatelessWidget {
                   onTap: onEdit,
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 4),
-                    child: Text('تعديل',
-                        style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: Midnight.muted)),
+                    child: Text(
+                      'تعديل',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: Midnight.muted,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -225,11 +253,14 @@ class _AddressCard extends StatelessWidget {
                   onTap: onDelete,
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 4),
-                    child: Text('حذف',
-                        style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFFF87171))),
+                    child: Text(
+                      'حذف',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFFF87171),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -252,10 +283,12 @@ class _AddressFormDialog extends StatefulWidget {
 }
 
 class _AddressFormDialogState extends State<_AddressFormDialog> {
-  late final TextEditingController _label =
-      TextEditingController(text: widget.address?.label ?? '');
-  late final TextEditingController _details =
-      TextEditingController(text: widget.address?.details ?? '');
+  late final TextEditingController _label = TextEditingController(
+    text: widget.address?.label ?? '',
+  );
+  late final TextEditingController _details = TextEditingController(
+    text: widget.address?.details ?? '',
+  );
   bool _busy = false;
 
   bool get _valid =>
@@ -275,7 +308,10 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
     final ok = existing == null
         ? await cubit.add(_label.text.trim(), _details.text.trim())
         : await cubit.edit(
-            existing.id, _label.text.trim(), _details.text.trim());
+            existing.id,
+            _label.text.trim(),
+            _details.text.trim(),
+          );
     if (!mounted) return;
     if (ok) Navigator.of(context).pop();
     setState(() => _busy = false);
@@ -300,16 +336,16 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
             TextField(
               key: const Key('addresses.details'),
               controller: _details,
-              decoration:
-                  const InputDecoration(labelText: 'العنوان بالتفصيل'),
+              decoration: const InputDecoration(labelText: 'العنوان بالتفصيل'),
               onChanged: (_) => setState(() {}),
             ),
           ],
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('إلغاء')),
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('إلغاء'),
+          ),
           FilledButton(
             key: const Key('addresses.save'),
             onPressed: _busy || !_valid ? null : _save,
@@ -335,8 +371,9 @@ class _DeleteAddressDialog extends StatelessWidget {
         content: Text('متأكد إنك عايز تحذف "${address.label}"؟'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('إلغاء')),
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('إلغاء'),
+          ),
           FilledButton(
             key: const Key('addresses.confirmDelete'),
             onPressed: () {

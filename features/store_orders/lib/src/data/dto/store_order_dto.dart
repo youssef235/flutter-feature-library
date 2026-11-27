@@ -6,20 +6,21 @@ final class StoreOrderDto {
 
   final StoreOrder order;
 
-  factory StoreOrderDto.fromJson(Map<String, dynamic> json) =>
-      StoreOrderDto(StoreOrder(
-        number: json['number'] as String? ?? '',
-        status: StoreOrderStatus.parse(json['status'] as String?),
-        statusLabel: json['statusLabel'] as String? ?? '',
-        badgeStyle: json['badgeStyle'] as String? ?? 'done',
-        etaLabel: json['etaLabel'] as String? ?? '',
-        itemsSummary: json['itemsSummary'] as String? ?? '',
-        itemCount: (json['itemCount'] as num? ?? 0).toInt(),
-        total: (json['total'] as num? ?? 0).toDouble(),
-        productIds: (json['productIds'] as List<dynamic>? ?? const [])
-            .map((e) => e as String)
-            .toList(growable: false),
-      ));
+  factory StoreOrderDto.fromJson(Map<String, dynamic> json) => StoreOrderDto(
+    StoreOrder(
+      number: json['number'] as String? ?? '',
+      status: StoreOrderStatus.parse(json['status'] as String?),
+      statusLabel: json['statusLabel'] as String? ?? '',
+      badgeStyle: json['badgeStyle'] as String? ?? 'done',
+      etaLabel: json['etaLabel'] as String? ?? '',
+      itemsSummary: json['itemsSummary'] as String? ?? '',
+      itemCount: (json['itemCount'] as num? ?? 0).toInt(),
+      total: (json['total'] as num? ?? 0).toDouble(),
+      productIds: (json['productIds'] as List<dynamic>? ?? const [])
+          .map((e) => e as String)
+          .toList(growable: false),
+    ),
+  );
 }
 
 final class StoreOrderListDto {
@@ -29,10 +30,10 @@ final class StoreOrderListDto {
 
   factory StoreOrderListDto.fromJson(Map<String, dynamic> json) =>
       StoreOrderListDto(
-          (json['orders'] as List<dynamic>? ?? const [])
-              .map((e) =>
-                  StoreOrderDto.fromJson(e as Map<String, dynamic>).order)
-              .toList(growable: false));
+        (json['orders'] as List<dynamic>? ?? const [])
+            .map((e) => StoreOrderDto.fromJson(e as Map<String, dynamic>).order)
+            .toList(growable: false),
+      );
 }
 
 final class StoreOrderDetailDto {
@@ -41,39 +42,41 @@ final class StoreOrderDetailDto {
   final StoreOrderDetail detail;
 
   factory StoreOrderDetailDto.fromJson(Map<String, dynamic> json) =>
-      StoreOrderDetailDto(StoreOrderDetail(
-        number: json['number'] as String? ?? '',
-        status: StoreOrderStatus.parse(json['status'] as String?),
-        statusLabel: json['statusLabel'] as String? ?? '',
-        etaLabel: json['etaLabel'] as String? ?? '',
-        courier: json['courier'] as String? ?? '',
-        trackingNumber: json['trackingNumber'] as String? ?? '',
-        lines: (json['lines'] as List<dynamic>? ?? const [])
-            .map((e) {
-              final m = e as Map<String, dynamic>;
-              return StoreOrderLine(
-                productId: m['productId'] as String? ?? '',
-                name: m['name'] as String? ?? '',
-                optionsLabel: m['optionsLabel'] as String? ?? '',
-                quantity: (m['quantity'] as num? ?? 0).toInt(),
-                unitPrice: (m['unitPrice'] as num? ?? 0).toDouble(),
-              );
-            })
-            .toList(growable: false),
-        steps: (json['steps'] as List<dynamic>? ?? const [])
-            .map((e) {
-              final m = e as Map<String, dynamic>;
-              return StoreOrderStep(
-                title: m['title'] as String? ?? '',
-                subtitle: m['subtitle'] as String? ?? '',
-                atLabel: m['atLabel'] as String? ?? '',
-                state: StoreOrderStepState.parse(m['state'] as String?),
-              );
-            })
-            .toList(growable: false),
-        subtotal: (json['subtotal'] as num? ?? 0).toDouble(),
-        seasonDiscount: (json['seasonDiscount'] as num? ?? 0).toDouble(),
-        shippingCost: (json['shippingCost'] as num? ?? 0).toDouble(),
-        total: (json['total'] as num? ?? 0).toDouble(),
-      ));
+      StoreOrderDetailDto(
+        StoreOrderDetail(
+          number: json['number'] as String? ?? '',
+          status: StoreOrderStatus.parse(json['status'] as String?),
+          statusLabel: json['statusLabel'] as String? ?? '',
+          etaLabel: json['etaLabel'] as String? ?? '',
+          courier: json['courier'] as String? ?? '',
+          trackingNumber: json['trackingNumber'] as String? ?? '',
+          lines: (json['lines'] as List<dynamic>? ?? const [])
+              .map((e) {
+                final m = e as Map<String, dynamic>;
+                return StoreOrderLine(
+                  productId: m['productId'] as String? ?? '',
+                  name: m['name'] as String? ?? '',
+                  optionsLabel: m['optionsLabel'] as String? ?? '',
+                  quantity: (m['quantity'] as num? ?? 0).toInt(),
+                  unitPrice: (m['unitPrice'] as num? ?? 0).toDouble(),
+                );
+              })
+              .toList(growable: false),
+          steps: (json['steps'] as List<dynamic>? ?? const [])
+              .map((e) {
+                final m = e as Map<String, dynamic>;
+                return StoreOrderStep(
+                  title: m['title'] as String? ?? '',
+                  subtitle: m['subtitle'] as String? ?? '',
+                  atLabel: m['atLabel'] as String? ?? '',
+                  state: StoreOrderStepState.parse(m['state'] as String?),
+                );
+              })
+              .toList(growable: false),
+          subtotal: (json['subtotal'] as num? ?? 0).toDouble(),
+          seasonDiscount: (json['seasonDiscount'] as num? ?? 0).toDouble(),
+          shippingCost: (json['shippingCost'] as num? ?? 0).toDouble(),
+          total: (json['total'] as num? ?? 0).toDouble(),
+        ),
+      );
 }

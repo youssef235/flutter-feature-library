@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/dish_selection.dart';
 import 'catalog_format.dart';
 
-const Color _amber = Color(0xFFFBBF24);
+Color get _amber => MidnightTint.amber.acc;
 
 class _Tag extends StatelessWidget {
   const _Tag(this.label);
@@ -13,26 +13,32 @@ class _Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        decoration: BoxDecoration(
-          color: label == 'إجباري'
-              ? const Color(0x26FBBF24)
-              : Midnight.glass2,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(label,
-            style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w800,
-                color: label == 'إجباري' ? _amber : Midnight.muted)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+    decoration: BoxDecoration(
+      color: label == 'إجباري'
+          ? MidnightTint.amber.acc.withValues(alpha: 0.149)
+          : Midnight.glass2,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(
+        fontSize: 9,
+        fontWeight: FontWeight.w800,
+        color: label == 'إجباري' ? _amber : Midnight.muted,
+      ),
+    ),
+  );
 }
 
 /// The required-size selector on the dish detail screen (design r3):
 /// three side-by-side tiles. Pure UI (rule 12).
 class SizeSelector extends StatelessWidget {
-  const SizeSelector(
-      {super.key, required this.selection, required this.onSelected});
+  const SizeSelector({
+    super.key,
+    required this.selection,
+    required this.onSelected,
+  });
 
   final DishSelection selection;
   final ValueChanged<String> onSelected;
@@ -43,15 +49,20 @@ class SizeSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          Text('الحجم',
+        Row(
+          children: [
+            Text(
+              'الحجم',
               style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: Midnight.ink)),
-          const SizedBox(width: 10),
-          const _Tag('إجباري'),
-        ]),
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Midnight.ink,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const _Tag('إجباري'),
+          ],
+        ),
         const SizedBox(height: 10),
         Row(
           children: [
@@ -76,22 +87,30 @@ class SizeSelector extends StatelessWidget {
                             ? null
                             : Border.all(color: Midnight.line),
                       ),
-                      child: Column(children: [
-                        Text(size.label,
+                      child: Column(
+                        children: [
+                          Text(
+                            size.label,
                             style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: size.id == selection.sizeId
-                                    ? tint.ink
-                                    : Midnight.ink)),
-                        const SizedBox(height: 4),
-                        Text(catalogPrice(size.price),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: size.id == selection.sizeId
+                                  ? tint.ink
+                                  : Midnight.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            catalogPrice(size.price),
                             style: TextStyle(
-                                fontSize: 10,
-                                color: size.id == selection.sizeId
-                                    ? tint.ink
-                                    : Midnight.muted)),
-                      ]),
+                              fontSize: 10,
+                              color: size.id == selection.sizeId
+                                  ? tint.ink
+                                  : Midnight.muted,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -107,8 +126,11 @@ class SizeSelector extends StatelessWidget {
 /// The optional extras checklist on the dish detail screen (design r3).
 /// Pure UI (rule 12).
 class ExtraSelector extends StatelessWidget {
-  const ExtraSelector(
-      {super.key, required this.selection, required this.onToggled});
+  const ExtraSelector({
+    super.key,
+    required this.selection,
+    required this.onToggled,
+  });
 
   final DishSelection selection;
   final ValueChanged<String> onToggled;
@@ -120,15 +142,20 @@ class ExtraSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          Text('إضافات',
+        Row(
+          children: [
+            Text(
+              'إضافات',
               style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: Midnight.ink)),
-          const SizedBox(width: 10),
-          const _Tag('اختياري'),
-        ]),
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Midnight.ink,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const _Tag('اختياري'),
+          ],
+        ),
         const SizedBox(height: 10),
         for (final extra in selection.item.extras)
           Padding(
@@ -137,44 +164,54 @@ class ExtraSelector extends StatelessWidget {
               key: Key('catalog.extra.${extra.id}'),
               onTap: () => onToggled(extra.id),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: Midnight.glass,
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: Midnight.line),
                 ),
-                child: Row(children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      gradient: selection.extraIds.contains(extra.id)
-                          ? tint.gradient
+                child: Row(
+                  children: [
+                    Container(
+                      width: 22,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        gradient: selection.extraIds.contains(extra.id)
+                            ? tint.gradient
+                            : null,
+                        borderRadius: BorderRadius.circular(7),
+                        border: selection.extraIds.contains(extra.id)
+                            ? null
+                            : Border.all(color: const Color(0x33FFFFFF)),
+                      ),
+                      child: selection.extraIds.contains(extra.id)
+                          ? Icon(Icons.check, size: 14, color: tint.ink)
                           : null,
-                      borderRadius: BorderRadius.circular(7),
-                      border: selection.extraIds.contains(extra.id)
-                          ? null
-                          : Border.all(color: const Color(0x33FFFFFF)),
                     ),
-                    child: selection.extraIds.contains(extra.id)
-                        ? Icon(Icons.check, size: 14, color: tint.ink)
-                        : null,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(extra.label,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        extra.label,
                         style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: Midnight.ink)),
-                  ),
-                  Text('+${catalogPrice(extra.price)}',
-                      style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: _amber)),
-                ]),
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: Midnight.ink,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '+${catalogPrice(extra.price)}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: _amber,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -212,8 +249,11 @@ class AddToCartBar extends StatelessWidget {
               color: filled ? null : Midnight.glass2,
               borderRadius: BorderRadius.circular(9),
             ),
-            child: Icon(icon,
-                size: 16, color: filled ? tint.ink : Midnight.muted),
+            child: Icon(
+              icon,
+              size: 16,
+              color: filled ? tint.ink : Midnight.muted,
+            ),
           ),
         );
     return Padding(
@@ -227,27 +267,39 @@ class AddToCartBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(15),
               border: Border.all(color: Midnight.line),
             ),
-            child: Row(children: [
-              step(const Key('catalog.quantity.plus'), Icons.add, true,
-                  () => onQuantityChanged(selection.quantity + 1)),
-              const SizedBox(width: 12),
-              Text(catalogDigits('${selection.quantity}'),
+            child: Row(
+              children: [
+                step(
+                  const Key('catalog.quantity.plus'),
+                  Icons.add,
+                  true,
+                  () => onQuantityChanged(selection.quantity + 1),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  catalogDigits('${selection.quantity}'),
                   style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                      color: Midnight.ink)),
-              const SizedBox(width: 12),
-              step(const Key('catalog.quantity.minus'), Icons.remove, false,
-                  () => onQuantityChanged(selection.quantity - 1)),
-            ]),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: Midnight.ink,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                step(
+                  const Key('catalog.quantity.minus'),
+                  Icons.remove,
+                  false,
+                  () => onQuantityChanged(selection.quantity - 1),
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: GradientButton(
               key: const Key('catalog.addToCart'),
               tint: tint,
-              label:
-                  'إضافة للسلة — ${catalogPrice(selection.totalPrice)}',
+              label: 'إضافة للسلة — ${catalogPrice(selection.totalPrice)}',
               onPressed: selection.canAddToCart ? onAdd : null,
             ),
           ),

@@ -8,15 +8,18 @@ import '../cubit/booking_flow_cubit.dart';
 import '../widgets/flow_format.dart';
 import 'booking_confirm_screen.dart';
 
-const Color _sky = Color(0xFF38BDF8);
-const Color _skyInk = Color(0xFF082F49);
+Color get _sky => MidnightTint.sky.acc;
+Color get _skyInk => MidnightTint.sky.ink;
 
 /// The slot step (design b5): the day strip, the الصبح / بليل slot
 /// sections with محجوز slots disabled, the selection summary card and
 /// the تأكيد الموعد CTA.
 class BookingSlotsScreen extends StatelessWidget {
-  const BookingSlotsScreen(
-      {super.key, required this.config, required this.userId});
+  const BookingSlotsScreen({
+    super.key,
+    required this.config,
+    required this.userId,
+  });
 
   final BookingFlowConfig config;
   final String userId;
@@ -57,24 +60,32 @@ class BookingSlotsScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                  '${state.packageName} — ${state.specialistName}',
-                                  style: TextStyle(
-                                      color: Midnight.ink,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 13)),
+                                '${state.packageName} — ${state.specialistName}',
+                                style: TextStyle(
+                                  color: Midnight.ink,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13,
+                                ),
+                              ),
                               const SizedBox(height: 6),
                               Text(
-                                  '$dateLabel — $timeLabel $periodLabel — ${flowArabicDuration(state.durationMin)}',
-                                  style: TextStyle(
-                                      color: Midnight.muted, fontSize: 9.5)),
+                                '$dateLabel — $timeLabel $periodLabel — ${flowArabicDuration(state.durationMin)}',
+                                style: TextStyle(
+                                  color: Midnight.muted,
+                                  fontSize: 9.5,
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                        Text(flowArabicPrice(state.priceEgp),
-                            style: const TextStyle(
-                                color: _sky,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 14)),
+                        Text(
+                          flowArabicPrice(state.priceEgp),
+                          style: TextStyle(
+                            color: _sky,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 14,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -84,12 +95,17 @@ class BookingSlotsScreen extends StatelessWidget {
                     label: 'تأكيد الموعد',
                     onPressed: () {
                       cubit.confirmSlot();
-                      Navigator.of(context).push(MaterialPageRoute<void>(
-                        builder: (_) => BlocProvider.value(
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => BlocProvider.value(
                             value: cubit,
                             child: BookingConfirmScreen(
-                                config: config, userId: userId)),
-                      ));
+                              config: config,
+                              userId: userId,
+                            ),
+                          ),
+                        ),
+                      );
                     },
                   ),
                 ],
@@ -119,15 +135,17 @@ class BookingSlotsScreen extends StatelessWidget {
                       const SizedBox(height: 18),
                       if (day != null) ...[
                         _SlotSection(
-                            title: 'الصبح',
-                            period: 'morning',
-                            day: day,
-                            state: state),
+                          title: 'الصبح',
+                          period: 'morning',
+                          day: day,
+                          state: state,
+                        ),
                         _SlotSection(
-                            title: 'بليل',
-                            period: 'night',
-                            day: day,
-                            state: state),
+                          title: 'بليل',
+                          period: 'night',
+                          day: day,
+                          state: state,
+                        ),
                       ],
                     ],
                   );
@@ -177,28 +195,34 @@ class _DayStrip extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(day.weekdayLabel,
-                          style: TextStyle(
-                              fontSize: 9.5,
-                              color: day.dateId == state.selectedDateId
-                                  ? _skyInk
-                                  : Midnight.muted,
-                              decoration: day.closed
-                                  ? TextDecoration.lineThrough
-                                  : null)),
+                      Text(
+                        day.weekdayLabel,
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          color: day.dateId == state.selectedDateId
+                              ? _skyInk
+                              : Midnight.muted,
+                          decoration: day.closed
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text(day.dayNum,
-                          style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 16,
-                              color: day.dateId == state.selectedDateId
-                                  ? _skyInk
-                                  : day.closed
-                                      ? const Color(0xFF4A5470)
-                                      : Midnight.ink,
-                              decoration: day.closed
-                                  ? TextDecoration.lineThrough
-                                  : null)),
+                      Text(
+                        day.dayNum,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 16,
+                          color: day.dateId == state.selectedDateId
+                              ? _skyInk
+                              : day.closed
+                              ? const Color(0xFF4A5470)
+                              : Midnight.ink,
+                          decoration: day.closed
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -231,25 +255,28 @@ class _SlotSection extends StatelessWidget {
     final rows = <Widget>[];
     for (var i = 0; i < slots.length; i += 3) {
       final chunk = slots.skip(i).take(3).toList();
-      rows.add(Padding(
-        padding: const EdgeInsets.only(bottom: 9),
-        child: Row(
-          children: [
-            for (var c = 0; c < 3; c++) ...[
-              if (c > 0) const SizedBox(width: 9),
-              Expanded(
-                child: c < chunk.length
-                    ? _SlotTile(
-                        slot: chunk[c],
-                        selected: chunk[c].timeLabel == state.selectedTimeLabel,
-                        onTap: () => cubit.selectSlot(chunk[c].timeLabel),
-                      )
-                    : const SizedBox.shrink(),
-              ),
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 9),
+          child: Row(
+            children: [
+              for (var c = 0; c < 3; c++) ...[
+                if (c > 0) const SizedBox(width: 9),
+                Expanded(
+                  child: c < chunk.length
+                      ? _SlotTile(
+                          slot: chunk[c],
+                          selected:
+                              chunk[c].timeLabel == state.selectedTimeLabel,
+                          onTap: () => cubit.selectSlot(chunk[c].timeLabel),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
-      ));
+      );
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -258,11 +285,14 @@ class _SlotSection extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 11),
-            child: Text(title,
-                style: TextStyle(
-                    color: Midnight.ink,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14)),
+            child: Text(
+              title,
+              style: TextStyle(
+                color: Midnight.ink,
+                fontWeight: FontWeight.w800,
+                fontSize: 14,
+              ),
+            ),
           ),
           ...rows,
         ],
@@ -272,8 +302,11 @@ class _SlotSection extends StatelessWidget {
 }
 
 class _SlotTile extends StatelessWidget {
-  const _SlotTile(
-      {required this.slot, required this.selected, required this.onTap});
+  const _SlotTile({
+    required this.slot,
+    required this.selected,
+    required this.onTap,
+  });
 
   final BookingSlot slot;
   final bool selected;
@@ -291,40 +324,47 @@ class _SlotTile extends StatelessWidget {
           color: selected
               ? null
               : booked
-                  ? const Color(0x08FFFFFF)
-                  : Midnight.glass,
+              ? const Color(0x08FFFFFF)
+              : Midnight.glass,
           borderRadius: BorderRadius.circular(15),
           border: selected ? null : Border.all(color: Midnight.line),
           boxShadow: selected
-              ? const [
+              ? [
                   BoxShadow(
-                      color: Color(0x5938BDF8),
-                      blurRadius: 14,
-                      offset: Offset(0, 4))
+                    color: MidnightTint.sky.acc.withValues(alpha: 0.349),
+                    blurRadius: 14,
+                    offset: Offset(0, 4),
+                  ),
                 ]
               : null,
         ),
         child: Column(
           children: [
-            Text(slot.timeLabel,
-                style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                    color: selected
-                        ? _skyInk
-                        : booked
-                            ? const Color(0xFF4A5470)
-                            : Midnight.ink,
-                    decoration: booked ? TextDecoration.lineThrough : null)),
+            Text(
+              slot.timeLabel,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: selected
+                    ? _skyInk
+                    : booked
+                    ? const Color(0xFF4A5470)
+                    : Midnight.ink,
+                decoration: booked ? TextDecoration.lineThrough : null,
+              ),
+            ),
             const SizedBox(height: 5),
-            Text(booked ? 'محجوز' : 'متاح',
-                style: TextStyle(
-                    fontSize: 9,
-                    color: selected
-                        ? _skyInk
-                        : booked
-                            ? const Color(0xFF4A5470)
-                            : Midnight.muted)),
+            Text(
+              booked ? 'محجوز' : 'متاح',
+              style: TextStyle(
+                fontSize: 9,
+                color: selected
+                    ? _skyInk
+                    : booked
+                    ? const Color(0xFF4A5470)
+                    : Midnight.muted,
+              ),
+            ),
           ],
         ),
       ),

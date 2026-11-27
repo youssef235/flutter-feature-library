@@ -14,9 +14,9 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
   StorePaymentCubit({
     required StorePaymentRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const StorePaymentState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const StorePaymentState());
 
   final StorePaymentRepository _repository;
   final EventBus _eventBus;
@@ -27,24 +27,28 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
     emit(state.copyWith(status: StorePaymentStatus.loading, total: total));
     try {
       final methods = await _repository.methods(userId);
-      emit(state.copyWith(
-          status: StorePaymentStatus.ready, methods: methods));
+      emit(state.copyWith(status: StorePaymentStatus.ready, methods: methods));
     } on StorePaymentException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StorePaymentStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
   Future<void> select(StorePaymentChoice choice) async {
     emit(state.copyWith(choice: choice));
-    if (choice == StorePaymentChoice.installments &&
-        state.plans.isEmpty) {
+    if (choice == StorePaymentChoice.installments && state.plans.isEmpty) {
       try {
         final plans = await _repository.installments(state.total);
-        emit(state.copyWith(
+        emit(
+          state.copyWith(
             plans: plans,
-            selectedMonths: () => plans.isEmpty ? null : plans.first.months));
+            selectedMonths: () => plans.isEmpty ? null : plans.first.months,
+          ),
+        );
       } on StorePaymentException catch (e) {
         emit(state.copyWith(errorMessage: () => e.message));
       }
@@ -63,15 +67,15 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
         : null;
     final plan = months == null
         ? null
-        : state.plans
-            .where((p) => p.months == months)
-            .firstOrNull;
-    _eventBus.emit(StorePaymentCompleted(
-      methodLabel: state.selectedLabel,
-      total: state.total,
-      installmentMonths: months,
-      monthlyAmount: plan?.monthlyAmount,
-    ));
+        : state.plans.where((p) => p.months == months).firstOrNull;
+    _eventBus.emit(
+      StorePaymentCompleted(
+        methodLabel: state.selectedLabel,
+        total: state.total,
+        installmentMonths: months,
+        monthlyAmount: plan?.monthlyAmount,
+      ),
+    );
     emit(state.copyWith(paying: false, completed: true));
   }
 }

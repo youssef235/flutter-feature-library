@@ -8,7 +8,7 @@ import '../dto/support_dto.dart';
 /// (`/api/v1/support/{userId}/messages`).
 final class SpringBootSupportRepository implements SupportRepository {
   const SpringBootSupportRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
@@ -28,8 +28,10 @@ final class SpringBootSupportRepository implements SupportRepository {
   @override
   Future<SupportSendOutcome> send(String userId, String body) async {
     try {
-      final json = await _apiClient
-          .postJson('support/$userId/messages', body: {'body': body});
+      final json = await _apiClient.postJson(
+        'support/$userId/messages',
+        body: {'body': body},
+      );
       final dto = SupportSendDto.fromJson(json);
       return SupportSendOutcome(message: dto.message, reply: dto.reply);
     } on ApiException catch (e) {

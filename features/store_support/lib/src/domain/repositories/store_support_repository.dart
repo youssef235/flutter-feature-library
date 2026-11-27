@@ -2,8 +2,7 @@ import '../entities/store_support_message.dart';
 
 /// What one send produced: the stored user bubble plus the agent reply.
 final class StoreSupportSendOutcome {
-  const StoreSupportSendOutcome(
-      {required this.message, required this.reply});
+  const StoreSupportSendOutcome({required this.message, required this.reply});
 
   final StoreSupportMessage message;
   final StoreSupportMessage reply;

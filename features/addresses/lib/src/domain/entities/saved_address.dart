@@ -33,15 +33,14 @@ final class SavedAddress {
     String? phone,
     String? note,
     bool? isDefault,
-  }) =>
-      SavedAddress(
-        id: id ?? this.id,
-        label: label ?? this.label,
-        details: details ?? this.details,
-        phone: phone ?? this.phone,
-        note: note ?? this.note,
-        isDefault: isDefault ?? this.isDefault,
-      );
+  }) => SavedAddress(
+    id: id ?? this.id,
+    label: label ?? this.label,
+    details: details ?? this.details,
+    phone: phone ?? this.phone,
+    note: note ?? this.note,
+    isDefault: isDefault ?? this.isDefault,
+  );
 
   @override
   bool operator ==(Object other) =>

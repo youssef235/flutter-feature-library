@@ -22,7 +22,8 @@ final class UserSettingsDto {
       final value = json[key];
       if (value is String && value.isNotEmpty) return value;
       throw FormatException(
-          'Malformed settings response: missing or empty `$key`.');
+        'Malformed settings response: missing or empty `$key`.',
+      );
     }
 
     return UserSettingsDto(
@@ -32,7 +33,8 @@ final class UserSettingsDto {
       notificationsEnabled: json['notificationsEnabled'] is bool
           ? json['notificationsEnabled'] as bool
           : throw const FormatException(
-              'Malformed settings response: `notificationsEnabled` must be a boolean.'),
+              'Malformed settings response: `notificationsEnabled` must be a boolean.',
+            ),
     );
   }
 
@@ -44,26 +46,27 @@ final class UserSettingsDto {
   final bool notificationsEnabled;
 
   Map<String, dynamic> toJson() => {
-        'userId': userId,
-        'themeMode': themeMode,
-        'language': language,
-        'notificationsEnabled': notificationsEnabled,
-      };
+    'userId': userId,
+    'themeMode': themeMode,
+    'language': language,
+    'notificationsEnabled': notificationsEnabled,
+  };
 
   UserSettings toDomain() => UserSettings(
-        userId: userId,
-        themeMode: AppThemeMode.values.asNameMap()[themeMode] ??
-            (throw FormatException(
-                'Malformed settings response: unknown themeMode `$themeMode`.')),
-        language: language,
-        notificationsEnabled: notificationsEnabled,
-      );
+    userId: userId,
+    themeMode:
+        AppThemeMode.values.asNameMap()[themeMode] ??
+        (throw FormatException(
+          'Malformed settings response: unknown themeMode `$themeMode`.',
+        )),
+    language: language,
+    notificationsEnabled: notificationsEnabled,
+  );
 
-  factory UserSettingsDto.fromDomain(UserSettings settings) =>
-      UserSettingsDto(
-        userId: settings.userId,
-        themeMode: settings.themeMode.name,
-        language: settings.language,
-        notificationsEnabled: settings.notificationsEnabled,
-      );
+  factory UserSettingsDto.fromDomain(UserSettings settings) => UserSettingsDto(
+    userId: settings.userId,
+    themeMode: settings.themeMode.name,
+    language: settings.language,
+    notificationsEnabled: settings.notificationsEnabled,
+  );
 }

@@ -30,13 +30,13 @@ final class CartEntry {
       _sameList(extraLabels, other.extraLabels);
 
   CartEntry withQuantity(int value) => CartEntry(
-        itemId: itemId,
-        itemName: itemName,
-        sizeLabel: sizeLabel,
-        extraLabels: extraLabels,
-        quantity: value < 1 ? 1 : value,
-        unitPrice: unitPrice,
-      );
+    itemId: itemId,
+    itemName: itemName,
+    sizeLabel: sizeLabel,
+    extraLabels: extraLabels,
+    quantity: value < 1 ? 1 : value,
+    unitPrice: unitPrice,
+  );
 
   static bool _sameList(List<String> a, List<String> b) =>
       a.length == b.length &&
@@ -88,11 +88,11 @@ final class Cart {
 
   bool get isEmpty => entries.isEmpty;
 
-  double get subtotal =>
-      entries.fold(0, (sum, entry) => sum + entry.lineTotal);
+  double get subtotal => entries.fold(0, (sum, entry) => sum + entry.lineTotal);
 
-  double get discount =>
-      coupon == null ? 0 : (subtotal * coupon!.percentOff / 100).roundToDouble();
+  double get discount => coupon == null
+      ? 0
+      : (subtotal * coupon!.percentOff / 100).roundToDouble();
 
   double get total =>
       isEmpty ? 0 : subtotal - discount + deliveryFee + serviceFee;

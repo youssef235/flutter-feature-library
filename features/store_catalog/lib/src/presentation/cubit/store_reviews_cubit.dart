@@ -14,29 +14,39 @@ final class StoreReviewsCubit extends Cubit<StoreReviewsState> {
   StoreReviewsCubit({
     required StoreCatalogRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const StoreReviewsState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const StoreReviewsState());
 
   final StoreCatalogRepository _repository;
   final EventBus _eventBus;
 
   /// Entry point for hosts: loads the overview + newest reviews.
   Future<void> loadFor(String productId) async {
-    emit(state.copyWith(
-        status: StoreReviewsStatus.loading, productId: productId));
+    emit(
+      state.copyWith(status: StoreReviewsStatus.loading, productId: productId),
+    );
     try {
       final summary = await _repository.reviewSummary(productId);
-      final reviews = await _repository.reviews(productId,
-          filter: state.filter.wire, sizeLabel: state.sizeLabel);
-      emit(state.copyWith(
+      final reviews = await _repository.reviews(
+        productId,
+        filter: state.filter.wire,
+        sizeLabel: state.sizeLabel,
+      );
+      emit(
+        state.copyWith(
           status: StoreReviewsStatus.ready,
           summary: summary,
-          reviews: reviews));
+          reviews: reviews,
+        ),
+      );
     } on StoreCatalogException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StoreReviewsStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -57,13 +67,19 @@ final class StoreReviewsCubit extends Cubit<StoreReviewsState> {
   Future<void> _reload() async {
     if (state.productId.isEmpty) return;
     try {
-      final reviews = await _repository.reviews(state.productId,
-          filter: state.filter.wire, sizeLabel: state.sizeLabel);
+      final reviews = await _repository.reviews(
+        state.productId,
+        filter: state.filter.wire,
+        sizeLabel: state.sizeLabel,
+      );
       emit(state.copyWith(reviews: reviews));
     } on StoreCatalogException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StoreReviewsStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 

@@ -7,7 +7,7 @@ import '../../favorites_config.dart';
 import '../cubit/favorites_cubit.dart';
 import '../cubit/favorites_state.dart';
 
-const Color _amber = Color(0xFFFBBF24);
+Color get _amber => MidnightTint.amber.acc;
 
 String _ar(String v) {
   const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -47,8 +47,11 @@ class FavoritesScreen extends StatelessWidget {
             body = const Center(child: CircularProgressIndicator());
           } else if (state.items.isEmpty) {
             body = Center(
-                child: Text('لسه مفيش أصناف في المفضلة',
-                    style: TextStyle(color: Midnight.muted)));
+              child: Text(
+                'لسه مفيش أصناف في المفضلة',
+                style: TextStyle(color: Midnight.muted),
+              ),
+            );
           } else {
             final cubit = context.read<FavoritesCubit>();
             body = GridView.count(
@@ -68,17 +71,20 @@ class FavoritesScreen extends StatelessWidget {
               ],
             );
           }
-          return Column(children: [
-            MidnightAppBar(
-              title: 'المفضلة',
-              trailing: state.items.isEmpty
-                  ? null
-                  : Text('${_ar('${state.items.length}')} أصناف',
-                      style: TextStyle(
-                          fontSize: 11, color: Midnight.muted)),
-            ),
-            Expanded(child: body),
-          ]);
+          return Column(
+            children: [
+              MidnightAppBar(
+                title: 'المفضلة',
+                trailing: state.items.isEmpty
+                    ? null
+                    : Text(
+                        '${_ar('${state.items.length}')} أصناف',
+                        style: TextStyle(fontSize: 11, color: Midnight.muted),
+                      ),
+              ),
+              Expanded(child: body),
+            ],
+          );
         },
       ),
     );
@@ -113,52 +119,62 @@ class _FavoriteCard extends StatelessWidget {
                 color: const Color(0xFF2A1A0C),
                 borderRadius: BorderRadius.circular(13),
               ),
-              child: Stack(children: [
-                Center(
-                    child: Icon(_glyph(item.itemName),
-                        size: 40, color: _amber)),
-                PositionedDirectional(
-                  top: 6,
-                  start: 6,
-                  child: GestureDetector(
-                    key: Key('favorites.remove.${item.itemId}'),
-                    onTap: onRemove,
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: const Color(0xCC0F172A),
-                        borderRadius: BorderRadius.circular(9),
+              child: Stack(
+                children: [
+                  Center(
+                    child: Icon(_glyph(item.itemName), size: 40, color: _amber),
+                  ),
+                  PositionedDirectional(
+                    top: 6,
+                    start: 6,
+                    child: GestureDetector(
+                      key: Key('favorites.remove.${item.itemId}'),
+                      onTap: onRemove,
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: const Color(0xCC0F172A),
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Icon(Icons.favorite, size: 15, color: _amber),
                       ),
-                      child: const Icon(Icons.favorite,
-                          size: 15, color: _amber),
                     ),
                   ),
-                ),
-              ]),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          Text(item.itemName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  color: Midnight.ink)),
+          Text(
+            item.itemName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              color: Midnight.ink,
+            ),
+          ),
           const SizedBox(height: 6),
-          Row(children: [
-            Text('${_ar(item.price.round().toString())} ج',
-                style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: _amber)),
-            const Spacer(),
-            if (ratingsVisible)
-              Text('★ ${_ar('${item.rating}')}',
-                  style: TextStyle(
-                      fontSize: 9.5, color: Midnight.muted)),
-          ]),
+          Row(
+            children: [
+              Text(
+                '${_ar(item.price.round().toString())} ج',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  color: _amber,
+                ),
+              ),
+              const Spacer(),
+              if (ratingsVisible)
+                Text(
+                  '★ ${_ar('${item.rating}')}',
+                  style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                ),
+            ],
+          ),
           const SizedBox(height: 8),
           GestureDetector(
             key: Key('favorites.addToCart.${item.itemId}'),
@@ -171,11 +187,14 @@ class _FavoriteCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(11),
                 border: Border.all(color: Midnight.line),
               ),
-              child: Text('أضف للسلة',
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: Midnight.ink)),
+              child: Text(
+                'أضف للسلة',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: Midnight.ink,
+                ),
+              ),
             ),
           ),
         ],

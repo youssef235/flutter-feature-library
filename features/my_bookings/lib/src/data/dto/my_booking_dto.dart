@@ -17,8 +17,7 @@ final class MyBookingDto {
         serviceName: json['serviceName'] as String,
         specialistName: json['specialistName'] as String,
         venueName: json['venueName'] as String,
-        whenLabel:
-            '${json['dateLabel']} — ${json['timeLabel']} $suffix',
+        whenLabel: '${json['dateLabel']} — ${json['timeLabel']} $suffix',
         status: status,
         payNowEgp: (json['payNowEgp'] as num).toInt(),
         remainingEgp: (json['remainingEgp'] as num).toInt(),

@@ -4,10 +4,7 @@
 /// Defaults match the `configuration` block in module.yaml:
 /// `ratings: visible`, `calories: visible`.
 final class CatalogConfig {
-  const CatalogConfig({
-    this.showRatings = true,
-    this.showCalories = true,
-  });
+  const CatalogConfig({this.showRatings = true, this.showCalories = true});
 
   /// Whether rating stars and counts appear.
   final bool showRatings;
@@ -19,12 +16,15 @@ final class CatalogConfig {
   /// module.yaml configuration values, e.g. `{'calories': 'hidden'}`.
   factory CatalogConfig.fromMap(Map<String, String> values) {
     bool parse(String key, bool fallback) => switch (values[key]) {
-          null => fallback,
-          'visible' => true,
-          'hidden' => false,
-          final other => throw ArgumentError.value(
-              other, key, 'Unknown visibility value.'),
-        };
+      null => fallback,
+      'visible' => true,
+      'hidden' => false,
+      final other => throw ArgumentError.value(
+        other,
+        key,
+        'Unknown visibility value.',
+      ),
+    };
     return CatalogConfig(
       showRatings: parse('ratings', true),
       showCalories: parse('calories', true),

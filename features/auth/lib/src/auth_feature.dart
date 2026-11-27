@@ -18,10 +18,8 @@ import 'presentation/screens/register_screen.dart';
 /// Mount-time behavior is set through [AuthConfig] (rule 9): identifier
 /// mode and the social-login section, never by editing feature code.
 final class AuthFeature extends FeatureModule {
-  AuthFeature({
-    AuthRepository? repository,
-    this.config = const AuthConfig(),
-  }) : _repositoryOverride = repository;
+  AuthFeature({AuthRepository? repository, this.config = const AuthConfig()})
+    : _repositoryOverride = repository;
 
   static const String loginRoute = '/auth/login';
   static const String registerRoute = '/auth/register';
@@ -53,19 +51,24 @@ final class AuthFeature extends FeatureModule {
   void init(FeatureContext context) {
     // Without an override, the app repository persists accounts into the
     // host-provided storage so they survive restarts and page reloads.
-    _repository = _repositoryOverride ??
-        FakeAuthRepository(store: context.storage);
+    _repository =
+        _repositoryOverride ?? FakeAuthRepository(store: context.storage);
     _cubit = AuthCubit(
-        repository: _repository,
-        eventBus: context.eventBus,
-        store: context.storage);
+      repository: _repository,
+      eventBus: context.eventBus,
+      store: context.storage,
+    );
   }
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        loginRoute: (_) => BlocProvider.value(
-            value: _cubit, child: LoginScreen(config: config)),
-        registerRoute: (_) => BlocProvider.value(
-            value: _cubit, child: RegisterScreen(config: config)),
-      };
+    loginRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: LoginScreen(config: config),
+    ),
+    registerRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: RegisterScreen(config: config),
+    ),
+  };
 }

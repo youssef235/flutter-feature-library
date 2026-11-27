@@ -33,12 +33,12 @@ final class StorePaymentState {
 
   /// The selected option's display label for the completion event.
   String get selectedLabel => switch (choice) {
-        StorePaymentChoice.savedCard =>
-          methods.isNotEmpty ? methods.first.title : 'البطاقة',
-        StorePaymentChoice.cashOnDelivery => 'الدفع عند الاستلام',
-        StorePaymentChoice.wallet => 'محفظة إلكترونية',
-        StorePaymentChoice.installments => 'تقسيط',
-      };
+    StorePaymentChoice.savedCard =>
+      methods.isNotEmpty ? methods.first.title : 'البطاقة',
+    StorePaymentChoice.cashOnDelivery => 'الدفع عند الاستلام',
+    StorePaymentChoice.wallet => 'محفظة إلكترونية',
+    StorePaymentChoice.installments => 'تقسيط',
+  };
 
   StorePaymentState copyWith({
     StorePaymentStatus? status,
@@ -50,18 +50,17 @@ final class StorePaymentState {
     bool? paying,
     bool? completed,
     String? Function()? errorMessage,
-  }) =>
-      StorePaymentState(
-        status: status ?? this.status,
-        methods: methods ?? this.methods,
-        total: total ?? this.total,
-        choice: choice ?? this.choice,
-        plans: plans ?? this.plans,
-        selectedMonths:
-            selectedMonths != null ? selectedMonths() : this.selectedMonths,
-        paying: paying ?? this.paying,
-        completed: completed ?? this.completed,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => StorePaymentState(
+    status: status ?? this.status,
+    methods: methods ?? this.methods,
+    total: total ?? this.total,
+    choice: choice ?? this.choice,
+    plans: plans ?? this.plans,
+    selectedMonths: selectedMonths != null
+        ? selectedMonths()
+        : this.selectedMonths,
+    paying: paying ?? this.paying,
+    completed: completed ?? this.completed,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

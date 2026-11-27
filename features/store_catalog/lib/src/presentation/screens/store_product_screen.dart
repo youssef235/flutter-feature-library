@@ -50,10 +50,13 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           return MidnightScaffold(
             tint: MidnightTint.violet,
             child: Center(
-                child: state.detailStatus == StoreCatalogStatus.failure
-                    ? Text(state.errorMessage ?? 'حصل خطأ',
-                        style: TextStyle(color: Midnight.muted))
-                    : const CircularProgressIndicator()),
+              child: state.detailStatus == StoreCatalogStatus.failure
+                  ? Text(
+                      state.errorMessage ?? 'حصل خطأ',
+                      style: TextStyle(color: Midnight.muted),
+                    )
+                  : const CircularProgressIndicator(),
+            ),
           );
         }
         _size ??= p.sizes.firstOrNull;
@@ -63,29 +66,42 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           bottom: Container(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
             decoration: BoxDecoration(
-                color: Color(0xE6070A14),
-                border: Border(top: BorderSide(color: Midnight.line))),
+              color: Color(0xE6070A14),
+              border: Border(top: BorderSide(color: Midnight.line)),
+            ),
             child: Row(
               children: [
                 GlassCard(
                   radius: 16,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
                   child: Row(
                     textDirection: TextDirection.ltr,
                     children: [
-                      _Step(Icons.remove, _quantity > 1,
-                          () => setState(() => _quantity--)),
+                      _Step(
+                        Icons.remove,
+                        _quantity > 1,
+                        () => setState(() => _quantity--),
+                      ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(arabicDigits('$_quantity'),
-                            style: TextStyle(
-                                color: Midnight.ink,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800)),
+                        child: Text(
+                          arabicDigits('$_quantity'),
+                          style: TextStyle(
+                            color: Midnight.ink,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
-                      _Step(Icons.add, true, () => setState(() => _quantity++),
-                          filled: true),
+                      _Step(
+                        Icons.add,
+                        true,
+                        () => setState(() => _quantity++),
+                        filled: true,
+                      ),
                     ],
                   ),
                 ),
@@ -96,12 +112,13 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                     label: 'أضف للسلة — ${formatPrice(p.price * _quantity)}',
                     onPressed: () {
                       context.read<StoreCatalogCubit>().addToCart(
-                            sizeLabel: _size ?? '',
-                            colorLabel: _color ?? '',
-                            quantity: _quantity,
-                          );
+                        sizeLabel: _size ?? '',
+                        colorLabel: _color ?? '',
+                        quantity: _quantity,
+                      );
                       ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('اتضاف للسلة')));
+                        const SnackBar(content: Text('اتضاف للسلة')),
+                      );
                     },
                   ),
                 ),
@@ -116,11 +133,15 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                      color: Midnight.glass2,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Midnight.line)),
-                  child: Icon(Icons.shopping_cart_outlined,
-                      size: 16, color: Midnight.ink),
+                    color: Midnight.glass2,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Midnight.line),
+                  ),
+                  child: Icon(
+                    Icons.shopping_cart_outlined,
+                    size: 16,
+                    color: Midnight.ink,
+                  ),
                 ),
               ),
               Expanded(
@@ -132,22 +153,32 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                         Container(
                           height: 170,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                                begin: Alignment.topRight,
-                                end: Alignment.bottomLeft,
-                                colors: [
-                                  Color(0x4DA78BFA),
-                                  Color(0x14A78BFA)
-                                ]),
+                            gradient: LinearGradient(
+                              begin: Alignment.topRight,
+                              end: Alignment.bottomLeft,
+                              colors: [
+                                MidnightTint.violet.acc.withValues(
+                                  alpha: 0.302,
+                                ),
+                                MidnightTint.violet.acc.withValues(
+                                  alpha: 0.078,
+                                ),
+                              ],
+                            ),
                             borderRadius: BorderRadius.circular(22),
-                            border:
-                                Border.all(color: const Color(0x33A78BFA)),
+                            border: Border.all(
+                              color: MidnightTint.violet.acc.withValues(
+                                alpha: 0.200,
+                              ),
+                            ),
                           ),
                           child: Center(
-                              child: Icon(
-                                  storeProductIcon(p),
-                                  color: const Color(0xFF8B5CF6),
-                                  size: 84)),
+                            child: Icon(
+                              storeProductIcon(p),
+                              color: const Color(0xFF8B5CF6),
+                              size: 84,
+                            ),
+                          ),
                         ),
                         PositionedDirectional(
                           top: 12,
@@ -156,10 +187,14 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                             width: 34,
                             height: 34,
                             decoration: BoxDecoration(
-                                color: const Color(0x66000000),
-                                borderRadius: BorderRadius.circular(11)),
-                            child: const Icon(Icons.favorite,
-                                size: 16, color: _violet),
+                              color: const Color(0x66000000),
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: Icon(
+                              Icons.favorite,
+                              size: 16,
+                              color: _violet,
+                            ),
                           ),
                         ),
                         if (p.discountPercent != null)
@@ -168,69 +203,99 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                             end: 12,
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 9, vertical: 5),
+                                horizontal: 9,
+                                vertical: 5,
+                              ),
                               decoration: BoxDecoration(
-                                  color: const Color(0xFFEF4444),
-                                  borderRadius: BorderRadius.circular(9)),
+                                color: const Color(0xFFEF4444),
+                                borderRadius: BorderRadius.circular(9),
+                              ),
                               child: Text(
-                                  '-${arabicDigits('${p.discountPercent}')}٪',
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800)),
+                                '-${arabicDigits('${p.discountPercent}')}٪',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
                             ),
                           ),
                       ],
                     ),
                     const SizedBox(height: 18),
-                    Text(p.name,
-                        style: TextStyle(
-                            color: Midnight.ink,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900)),
+                    Text(
+                      p.name,
+                      style: TextStyle(
+                        color: Midnight.ink,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                     const SizedBox(height: 8),
-                    Text('${p.brand} — ${storeCategoryName(p.categoryId)}',
-                        style: const TextStyle(
-                            fontSize: 11,
-                            color: _violet,
-                            fontWeight: FontWeight.w700)),
+                    Text(
+                      '${p.brand} — ${storeCategoryName(p.categoryId)}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: _violet,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        const Icon(Icons.star_rounded,
-                            size: 14, color: Color(0xFFFBBF24)),
+                        Icon(
+                          Icons.star_rounded,
+                          size: 14,
+                          color: MidnightTint.amber.acc,
+                        ),
                         Text(
-                            ' ${arabicDigits(p.rating.toStringAsFixed(1))} '
-                            '(${formatCount(p.ratingCount)} تقييم)',
-                            style: TextStyle(
-                                fontSize: 10.5, color: Midnight.label)),
+                          ' ${arabicDigits(p.rating.toStringAsFixed(1))} '
+                          '(${formatCount(p.ratingCount)} تقييم)',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: Midnight.label,
+                          ),
+                        ),
                         const SizedBox(width: 10),
-                        Text('بيع ${formatCount(p.soldCount)}+ مرة',
-                            style: TextStyle(
-                                fontSize: 10.5, color: Midnight.muted)),
+                        Text(
+                          'بيع ${formatCount(p.soldCount)}+ مرة',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: Midnight.muted,
+                          ),
+                        ),
                         const Spacer(),
-                        Text(formatPrice(p.price),
-                            style: const TextStyle(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w900,
-                                color: _violet)),
+                        Text(
+                          formatPrice(p.price),
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w900,
+                            color: _violet,
+                          ),
+                        ),
                         if (p.oldPrice != null) ...[
                           const SizedBox(width: 8),
-                          Text(formatPrice(p.oldPrice!),
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: Midnight.muted,
-                                  decoration: TextDecoration.lineThrough)),
+                          Text(
+                            formatPrice(p.oldPrice!),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Midnight.muted,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
                         ],
                       ],
                     ),
                     if (p.sizes.isNotEmpty) ...[
                       const SizedBox(height: 22),
-                      Text('المقاس EU — اختر مقاسك',
-                          style: TextStyle(
-                              color: Midnight.ink,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800)),
+                      Text(
+                        'المقاس EU — اختر مقاسك',
+                        style: TextStyle(
+                          color: Midnight.ink,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       Wrap(
                         spacing: 10,
@@ -250,17 +315,21 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                                   color: _size == s ? null : Midnight.glass2,
                                   borderRadius: BorderRadius.circular(13),
                                   border: Border.all(
-                                      color: _size == s
-                                          ? Colors.transparent
-                                          : Midnight.line),
+                                    color: _size == s
+                                        ? Colors.transparent
+                                        : Midnight.line,
+                                  ),
                                 ),
-                                child: Text(s,
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        color: _size == s
-                                            ? const Color(0xFF1E1040)
-                                            : Midnight.ink)),
+                                child: Text(
+                                  s,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: _size == s
+                                        ? MidnightTint.violet.ink
+                                        : Midnight.ink,
+                                  ),
+                                ),
                               ),
                             ),
                         ],
@@ -270,15 +339,22 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                       const SizedBox(height: 20),
                       Row(
                         children: [
-                          Text('اللون',
-                              style: TextStyle(
-                                  color: Midnight.ink,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800)),
+                          Text(
+                            'اللون',
+                            style: TextStyle(
+                              color: Midnight.ink,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                           const Spacer(),
-                          Text(_color ?? '',
-                              style: TextStyle(
-                                  fontSize: 10, color: Midnight.muted)),
+                          Text(
+                            _color ?? '',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Midnight.muted,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 12),
@@ -295,10 +371,11 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                                   color: _swatch(c),
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                      color: _color == c
-                                          ? _violet
-                                          : Midnight.line,
-                                      width: _color == c ? 3 : 1),
+                                    color: _color == c
+                                        ? _violet
+                                        : Midnight.line,
+                                    width: _color == c ? 3 : 1,
+                                  ),
                                 ),
                               ),
                             ),
@@ -309,11 +386,14 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                     GlassCard(
                       radius: 16,
                       padding: const EdgeInsets.all(16),
-                      child: Text(p.description,
-                          style: TextStyle(
-                              fontSize: 11,
-                              height: 1.9,
-                              color: Midnight.label)),
+                      child: Text(
+                        p.description,
+                        style: TextStyle(
+                          fontSize: 11,
+                          height: 1.9,
+                          color: Midnight.label,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -326,7 +406,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
   }
 }
 
-const Color _violet = Color(0xFFA78BFA);
+Color get _violet => MidnightTint.violet.acc;
 
 class _Step extends StatelessWidget {
   const _Step(this.icon, this.enabled, this.onTap, {this.filled = false});
@@ -337,17 +417,19 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: enabled ? onTap : null,
-        child: Container(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(
-            color: filled ? _violet : Midnight.glass2,
-            borderRadius: BorderRadius.circular(9),
-          ),
-          child: Icon(icon,
-              size: 15,
-              color: filled ? const Color(0xFF1E1040) : Midnight.label),
-        ),
-      );
+    onTap: enabled ? onTap : null,
+    child: Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        color: filled ? _violet : Midnight.glass2,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Icon(
+        icon,
+        size: 15,
+        color: filled ? MidnightTint.violet.ink : Midnight.label,
+      ),
+    ),
+  );
 }

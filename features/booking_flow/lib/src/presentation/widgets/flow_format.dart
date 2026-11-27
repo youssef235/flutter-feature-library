@@ -10,8 +10,7 @@ String flowArabicDigits(String value) {
 }
 
 /// ١٢٠ ج style price.
-String flowArabicPrice(int priceEgp) =>
-    '${flowArabicDigits('$priceEgp')} ج';
+String flowArabicPrice(int priceEgp) => '${flowArabicDigits('$priceEgp')} ج';
 
 /// ٤٥ دقيقة style duration.
 String flowArabicDuration(int durationMin) =>

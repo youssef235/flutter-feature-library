@@ -39,18 +39,20 @@ final class BookingChatFeature extends FeatureModule {
   @override
   void init(FeatureContext context) {
     _cubit = BookingChatCubit(
-        repository: _repositoryOverride ?? FakeBookingChatRepository(),
-        eventBus: context.eventBus);
+      repository: _repositoryOverride ?? FakeBookingChatRepository(),
+      eventBus: context.eventBus,
+    );
   }
 
   void loadFor(String userId) => _cubit.loadFor(userId);
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (_) => BlocProvider.value(
-            value: _cubit,
-            child: BookingChatScreen(config: config, userId: userId)),
-      };
+    homeRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: BookingChatScreen(config: config, userId: userId),
+    ),
+  };
 
   void dispose() => _cubit.close();
 }

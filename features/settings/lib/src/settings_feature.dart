@@ -46,10 +46,9 @@ final class SettingsFeature extends FeatureModule {
 
   @override
   void init(FeatureContext context) {
-    _repository = _repositoryOverride ??
-        FakeSettingsRepository(store: context.storage);
-    _cubit =
-        SettingsCubit(repository: _repository, eventBus: context.eventBus);
+    _repository =
+        _repositoryOverride ?? FakeSettingsRepository(store: context.storage);
+    _cubit = SettingsCubit(repository: _repository, eventBus: context.eventBus);
   }
 
   /// Entry point for hosts: loads the signed-in user's preferences. Safe
@@ -58,7 +57,9 @@ final class SettingsFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        settingsRoute: (_) => BlocProvider.value(
-            value: _cubit, child: SettingsScreen(config: config)),
-      };
+    settingsRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: SettingsScreen(config: config),
+    ),
+  };
 }

@@ -4,7 +4,7 @@ Usage: unconst.py <package_dir>   (runs flutter analyze itself, up to 8 passes)"
 import os, re, subprocess, sys
 pkg = sys.argv[1]
 env = dict(os.environ); env['PATH'] = os.path.expanduser('~/flutter/bin') + ':' + env['PATH']
-pat = re.compile(r'error .* • (\S+):(\d+):(\d+) • (const_with_non_constant_argument|invalid_constant|non_constant_list_element|const_eval_\w+|non_constant_map_element|non_constant_default_value)$')
+pat = re.compile(r'error .* • (\S+):(\d+):(\d+) • (const_with_non_constant_argument|const_with_non_const|invalid_constant|non_constant_list_element|const_eval_\w+|non_constant_map_element|non_constant_default_value)$')
 for _ in range(8):
     out = subprocess.run(['flutter', 'analyze'], cwd=pkg, env=env, capture_output=True, text=True).stdout
     errs = {}

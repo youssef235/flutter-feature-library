@@ -88,7 +88,9 @@ final class FakeCatalogRepository implements CatalogRepository {
   Future<RestaurantMenu> menuOf(String restaurantId) {
     if (restaurantId != sampleRestaurantId) {
       throw const CatalogException(
-          'restaurant_not_found', 'المطعم ده مش موجود.');
+        'restaurant_not_found',
+        'المطعم ده مش موجود.',
+      );
     }
     return Future.value(menu);
   }

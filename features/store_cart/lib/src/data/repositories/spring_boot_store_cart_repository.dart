@@ -8,24 +8,24 @@ import '../dto/store_cart_dto.dart';
 /// (`/api/v1/store-cart/{userId}`).
 final class SpringBootStoreCartRepository implements StoreCartRepository {
   const SpringBootStoreCartRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
   StoreCartException _failure(ApiException e) => switch (e.statusCode) {
-        404 => const StoreCartException('not_found', 'ده مش موجود'),
-        400 => StoreCartException('invalid', e.message),
-        _ => StoreCartException('server', e.message),
-      };
+    404 => const StoreCartException('not_found', 'ده مش موجود'),
+    400 => StoreCartException('invalid', e.message),
+    _ => StoreCartException('server', e.message),
+  };
 
-  String _path(String userId) =>
-      'store-cart/${Uri.encodeComponent(userId)}';
+  String _path(String userId) => 'store-cart/${Uri.encodeComponent(userId)}';
 
   @override
   Future<StoreCartView> view(String userId, ShippingMethod shipping) async {
     try {
-      final json = await _apiClient
-          .getJson('${_path(userId)}?shipping=${shipping.wire}');
+      final json = await _apiClient.getJson(
+        '${_path(userId)}?shipping=${shipping.wire}',
+      );
       return StoreCartViewDto.fromJson(json).view;
     } on ApiException catch (e) {
       throw _failure(e);
@@ -58,8 +58,12 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
   }
 
   @override
-  Future<StoreCartView> changeQuantity(String userId, String entryId,
-      int quantity, ShippingMethod shipping) async {
+  Future<StoreCartView> changeQuantity(
+    String userId,
+    String entryId,
+    int quantity,
+    ShippingMethod shipping,
+  ) async {
     try {
       final json = await _apiClient.putJson(
         '${_path(userId)}/items/$entryId?shipping=${shipping.wire}',
@@ -73,10 +77,14 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
 
   @override
   Future<StoreCartView> remove(
-      String userId, String entryId, ShippingMethod shipping) async {
+    String userId,
+    String entryId,
+    ShippingMethod shipping,
+  ) async {
     try {
       final json = await _apiClient.deleteJson(
-          '${_path(userId)}/items/$entryId?shipping=${shipping.wire}');
+        '${_path(userId)}/items/$entryId?shipping=${shipping.wire}',
+      );
       return StoreCartViewDto.fromJson(json).view;
     } on ApiException catch (e) {
       throw _failure(e);
@@ -84,11 +92,11 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
   }
 
   @override
-  Future<StoreCartView> clear(
-      String userId, ShippingMethod shipping) async {
+  Future<StoreCartView> clear(String userId, ShippingMethod shipping) async {
     try {
-      final json = await _apiClient
-          .deleteJson('${_path(userId)}?shipping=${shipping.wire}');
+      final json = await _apiClient.deleteJson(
+        '${_path(userId)}?shipping=${shipping.wire}',
+      );
       return StoreCartViewDto.fromJson(json).view;
     } on ApiException catch (e) {
       throw _failure(e);

@@ -15,12 +15,12 @@ final class AppNotification {
   final bool isRead;
 
   AppNotification markRead() => AppNotification(
-        id: id,
-        title: title,
-        body: body,
-        createdAt: createdAt,
-        isRead: true,
-      );
+    id: id,
+    title: title,
+    body: body,
+    createdAt: createdAt,
+    isRead: true,
+  );
 
   @override
   bool operator ==(Object other) =>

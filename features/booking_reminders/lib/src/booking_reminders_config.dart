@@ -13,7 +13,10 @@ final class BookingRemindersConfig {
         null || 'yes' => true,
         'no' => false,
         _ => throw ArgumentError.value(
-            v, 'travel_alert_enabled', 'Unknown travel_alert_enabled value.'),
+          v,
+          'travel_alert_enabled',
+          'Unknown travel_alert_enabled value.',
+        ),
       },
     );
   }

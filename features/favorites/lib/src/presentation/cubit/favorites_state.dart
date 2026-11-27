@@ -21,10 +21,9 @@ final class FavoritesState {
     FavoritesStatus? status,
     List<FavoriteItem>? items,
     String? errorMessage,
-  }) =>
-      FavoritesState(
-        status: status ?? this.status,
-        items: items ?? this.items,
-        errorMessage: errorMessage,
-      );
+  }) => FavoritesState(
+    status: status ?? this.status,
+    items: items ?? this.items,
+    errorMessage: errorMessage,
+  );
 }

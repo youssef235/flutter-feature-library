@@ -36,15 +36,13 @@ final class MyBookingsState {
     MyBookingsStatus? detailStatus,
     bool? canceling,
     String? Function()? errorMessage,
-  }) =>
-      MyBookingsState(
-        status: status ?? this.status,
-        bookings: bookings ?? this.bookings,
-        tab: tab ?? this.tab,
-        detail: detail ?? this.detail,
-        detailStatus: detailStatus ?? this.detailStatus,
-        canceling: canceling ?? this.canceling,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => MyBookingsState(
+    status: status ?? this.status,
+    bookings: bookings ?? this.bookings,
+    tab: tab ?? this.tab,
+    detail: detail ?? this.detail,
+    detailStatus: detailStatus ?? this.detailStatus,
+    canceling: canceling ?? this.canceling,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

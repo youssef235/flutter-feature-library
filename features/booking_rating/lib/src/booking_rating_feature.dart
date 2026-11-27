@@ -41,18 +41,20 @@ final class BookingRatingFeature extends FeatureModule {
   @override
   void init(FeatureContext context) {
     _cubit = BookingRatingCubit(
-        repository: _repositoryOverride ?? FakeBookingRatingRepository(),
-        eventBus: context.eventBus);
+      repository: _repositoryOverride ?? FakeBookingRatingRepository(),
+      eventBus: context.eventBus,
+    );
   }
 
   void startReview(ReviewTarget target) => _cubit.startReview(target);
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (_) => BlocProvider.value(
-            value: _cubit,
-            child: BookingRatingScreen(config: config, userId: userId)),
-      };
+    homeRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: BookingRatingScreen(config: config, userId: userId),
+    ),
+  };
 
   void dispose() => _cubit.close();
 }

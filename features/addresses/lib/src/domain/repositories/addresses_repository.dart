@@ -7,13 +7,24 @@ abstract interface class AddressesRepository {
 
   /// Adds an address; the first one becomes the default, and an explicit
   /// [makeDefault] switches the default to the new address.
-  Future<SavedAddress> add(String userId, String label, String details,
-      {String? phone, String? note, bool makeDefault = false});
+  Future<SavedAddress> add(
+    String userId,
+    String label,
+    String details, {
+    String? phone,
+    String? note,
+    bool makeDefault = false,
+  });
 
   /// Edits label/details; the default flag is untouched.
   Future<SavedAddress> update(
-      String userId, int addressId, String label, String details,
-      {String? phone, String? note});
+    String userId,
+    int addressId,
+    String label,
+    String details, {
+    String? phone,
+    String? note,
+  });
 
   /// Deletes; deleting the default promotes the newest remaining one.
   Future<void> remove(String userId, int addressId);

@@ -13,9 +13,9 @@ final class FakeNotificationsRepository implements NotificationsRepository {
     Duration latency = const Duration(milliseconds: 300),
     KeyValueStore? store,
     DateTime Function()? clock,
-  })  : _latency = latency,
-        _store = store,
-        _clock = clock ?? DateTime.now {
+  }) : _latency = latency,
+       _store = store,
+       _clock = clock ?? DateTime.now {
     _restore();
   }
 
@@ -52,26 +52,53 @@ final class FakeNotificationsRepository implements NotificationsRepository {
     final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
-    AppNotification entry(String id, String title, String body,
-            DateTime day, int hour, int minute) =>
-        AppNotification(
-          id: id,
-          title: title,
-          body: body,
-          createdAt: DateTime(day.year, day.month, day.day, hour, minute),
-          isRead: _readIds.contains(id),
-        );
+    AppNotification entry(
+      String id,
+      String title,
+      String body,
+      DateTime day,
+      int hour,
+      int minute,
+    ) => AppNotification(
+      id: id,
+      title: title,
+      body: body,
+      createdAt: DateTime(day.year, day.month, day.day, hour, minute),
+      isRead: _readIds.contains(id),
+    );
     return [
-      entry('seed-1', 'طلبك بيتجهز دلوقتي',
-          'مطعم الشرق قبل طلبك وبدأ التحضير - حوالي ٢٥ دقيقة',
-          today, now.hour, (now.minute - 5).clamp(0, 59)),
-      entry('seed-2', 'الطيار في الطريق إليك',
-          'محمد استلم طلبك وهيوصل خلال ١٢ دقيقة تقريبًا',
-          today, (now.hour - 1).clamp(0, 23), now.minute),
-      entry('seed-3', 'طلبك اتسلّم',
-          'بالهنا والشفا - قيّم تجربتك وساعدنا نحسّن', yesterday, 21, 12),
-      entry('seed-4', 'عرض نهاية الأسبوع بدأ',
-          'خصومات لحد ٤٠٪ على الوجبات العائلية', yesterday, 12, 0),
+      entry(
+        'seed-1',
+        'طلبك بيتجهز دلوقتي',
+        'مطعم الشرق قبل طلبك وبدأ التحضير - حوالي ٢٥ دقيقة',
+        today,
+        now.hour,
+        (now.minute - 5).clamp(0, 59),
+      ),
+      entry(
+        'seed-2',
+        'الطيار في الطريق إليك',
+        'محمد استلم طلبك وهيوصل خلال ١٢ دقيقة تقريبًا',
+        today,
+        (now.hour - 1).clamp(0, 23),
+        now.minute,
+      ),
+      entry(
+        'seed-3',
+        'طلبك اتسلّم',
+        'بالهنا والشفا - قيّم تجربتك وساعدنا نحسّن',
+        yesterday,
+        21,
+        12,
+      ),
+      entry(
+        'seed-4',
+        'عرض نهاية الأسبوع بدأ',
+        'خصومات لحد ٤٠٪ على الوجبات العائلية',
+        yesterday,
+        12,
+        0,
+      ),
     ];
   }
 

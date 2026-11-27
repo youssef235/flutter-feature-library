@@ -16,9 +16,9 @@ final class OrdersCubit extends Cubit<OrdersState> {
   OrdersCubit({
     required OrdersRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const OrdersState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const OrdersState());
 
   final OrdersRepository _repository;
   final EventBus _eventBus;
@@ -32,8 +32,9 @@ final class OrdersCubit extends Cubit<OrdersState> {
       final orders = await _repository.myOrders(userId);
       emit(state.copyWith(status: OrdersStatus.ready, orders: orders));
     } on OrdersException catch (e) {
-      emit(state.copyWith(
-          status: OrdersStatus.failure, errorMessage: e.message));
+      emit(
+        state.copyWith(status: OrdersStatus.failure, errorMessage: e.message),
+      );
     }
   }
 
@@ -44,8 +45,12 @@ final class OrdersCubit extends Cubit<OrdersState> {
 
   /// Incoming contract: opens checkout for the forwarded cart snapshot.
   void beginCheckout(CheckoutCart cart) {
-    emit(state.copyWith(
-        status: OrdersStatus.ready, draft: () => CheckoutDraft(cart: cart)));
+    emit(
+      state.copyWith(
+        status: OrdersStatus.ready,
+        draft: () => CheckoutDraft(cart: cart),
+      ),
+    );
   }
 
   void selectSpeed(DeliverySpeed speed) {
@@ -80,16 +85,19 @@ final class OrdersCubit extends Cubit<OrdersState> {
         addressLabel: draft.addressLabel,
         notes: draft.notes.isEmpty ? null : draft.notes,
       );
-      emit(state.copyWith(
-        status: OrdersStatus.placed,
-        draft: () => null,
-        lastPlaced: order,
-        orders: [order, ...state.orders],
-      ));
+      emit(
+        state.copyWith(
+          status: OrdersStatus.placed,
+          draft: () => null,
+          lastPlaced: order,
+          orders: [order, ...state.orders],
+        ),
+      );
       _eventBus.emit(OrderPlaced(order: order));
     } on OrdersException catch (e) {
-      emit(state.copyWith(
-          status: OrdersStatus.failure, errorMessage: e.message));
+      emit(
+        state.copyWith(status: OrdersStatus.failure, errorMessage: e.message),
+      );
     }
   }
 }

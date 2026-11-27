@@ -5,8 +5,9 @@ final class SearchDto {
   const SearchDto._();
 
   static SearchResults fromJson(Map<String, dynamic> json) => SearchResults(
-        query: (json['query'] as String?) ?? '',
-        venues: (json['results'] as List<dynamic>).map((e) {
+    query: (json['query'] as String?) ?? '',
+    venues: (json['results'] as List<dynamic>)
+        .map((e) {
           final m = e as Map<String, dynamic>;
           return SearchVenue(
             id: m['id'] as String,
@@ -18,6 +19,7 @@ final class SearchDto {
             availability: m['availability'] as String,
             openNow: m['openNow'] as bool,
           );
-        }).toList(growable: false),
-      );
+        })
+        .toList(growable: false),
+  );
 }

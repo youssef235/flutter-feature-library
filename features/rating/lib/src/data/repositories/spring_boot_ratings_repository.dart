@@ -8,15 +8,17 @@ import '../dto/rating_dto.dart';
 /// (`/api/v1/ratings/{userId}`).
 final class SpringBootRatingsRepository implements RatingsRepository {
   const SpringBootRatingsRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
   @override
   Future<OrderRating> submit(String userId, OrderRating rating) async {
     try {
-      final json = await _apiClient.postJson('ratings/$userId',
-          body: RatingDto.of(rating).toJson());
+      final json = await _apiClient.postJson(
+        'ratings/$userId',
+        body: RatingDto.of(rating).toJson(),
+      );
       return RatingDto.fromJson(json).rating;
     } on ApiException catch (e) {
       throw RatingsException('server', e.message);

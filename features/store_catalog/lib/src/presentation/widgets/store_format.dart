@@ -11,13 +11,17 @@ String arabicDigits(String value) {
 String formatPrice(num price) {
   final whole = price.round().toString();
   final grouped = whole.replaceAllMapped(
-      RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]}٬');
+    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]}٬',
+  );
   return '${arabicDigits(grouped)} ج';
 }
 
 /// 1240 -> "١٬٢٤٠" (rating counts, sold counts).
 String formatCount(num value) {
   final grouped = value.round().toString().replaceAllMapped(
-      RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]}٬');
+    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]}٬',
+  );
   return arabicDigits(grouped);
 }

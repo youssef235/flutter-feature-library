@@ -26,40 +26,39 @@ final class UserProfileDto {
   final String? bio;
   final String? avatarUrl;
 
-  factory UserProfileDto.fromJson(Map<String, dynamic> json) =>
-      UserProfileDto(
-        id: json['id'] as String,
-        displayName: json['displayName'] as String,
-        email: json['email'] as String,
-        phone: json['phone'] as String?,
-        bio: json['bio'] as String?,
-        avatarUrl: json['avatarUrl'] as String?,
-      );
+  factory UserProfileDto.fromJson(Map<String, dynamic> json) => UserProfileDto(
+    id: json['id'] as String,
+    displayName: json['displayName'] as String,
+    email: json['email'] as String,
+    phone: json['phone'] as String?,
+    bio: json['bio'] as String?,
+    avatarUrl: json['avatarUrl'] as String?,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'displayName': displayName,
-        'email': email,
-        if (phone != null) 'phone': phone,
-        if (bio != null) 'bio': bio,
-        if (avatarUrl != null) 'avatarUrl': avatarUrl,
-      };
+    'id': id,
+    'displayName': displayName,
+    'email': email,
+    if (phone != null) 'phone': phone,
+    if (bio != null) 'bio': bio,
+    if (avatarUrl != null) 'avatarUrl': avatarUrl,
+  };
 
   UserProfile toEntity() => UserProfile(
-        userId: id,
-        displayName: displayName,
-        email: email,
-        phone: phone,
-        bio: bio,
-        avatarUrl: avatarUrl,
-      );
+    userId: id,
+    displayName: displayName,
+    email: email,
+    phone: phone,
+    bio: bio,
+    avatarUrl: avatarUrl,
+  );
 
   factory UserProfileDto.fromEntity(UserProfile profile) => UserProfileDto(
-        id: profile.userId,
-        displayName: profile.displayName,
-        email: profile.email,
-        phone: profile.phone,
-        bio: profile.bio,
-        avatarUrl: profile.avatarUrl,
-      );
+    id: profile.userId,
+    displayName: profile.displayName,
+    email: profile.email,
+    phone: profile.phone,
+    bio: profile.bio,
+    avatarUrl: profile.avatarUrl,
+  );
 }

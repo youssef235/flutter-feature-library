@@ -20,7 +20,10 @@ final class AddressesConfig {
         '5' => 5,
         '10' => 10,
         _ => throw ArgumentError.value(
-            cap, 'max_addresses', 'Unknown max_addresses value.'),
+          cap,
+          'max_addresses',
+          'Unknown max_addresses value.',
+        ),
       },
     );
   }

@@ -34,8 +34,11 @@ class BookingBranchesScreen extends StatelessWidget {
                 builder: (context, state) {
                   if (state.status == BookingBranchesStatus.failure) {
                     return Center(
-                        child: Text(state.errorMessage ?? 'حصل خطأ',
-                            style: TextStyle(color: Midnight.muted)));
+                      child: Text(
+                        state.errorMessage ?? 'حصل خطأ',
+                        style: TextStyle(color: Midnight.muted),
+                      ),
+                    );
                   }
                   if (state.status == BookingBranchesStatus.loading) {
                     return const Center(child: CircularProgressIndicator());
@@ -56,20 +59,24 @@ class BookingBranchesScreen extends StatelessWidget {
                           builder: (context, box) => Stack(
                             children: [
                               Positioned.fill(
-                                  child: CustomPaint(painter: _GridPainter())),
+                                child: CustomPaint(painter: _GridPainter()),
+                              ),
                               Positioned(
                                 left: box.maxWidth * .5 - 20,
                                 top: box.maxHeight * .44,
                                 child: const _Pin(
-                                    label: 'أنت',
-                                    color: Color(0xFF4ADE80),
-                                    halo: true),
+                                  label: 'أنت',
+                                  color: Color(0xFF4ADE80),
+                                  halo: true,
+                                ),
                               ),
                               for (var i = 0; i < state.branches.length; i++)
                                 Positioned(
-                                  left: state.branches[i].mapX *
+                                  left:
+                                      state.branches[i].mapX *
                                       (box.maxWidth - 40),
-                                  top: state.branches[i].mapY *
+                                  top:
+                                      state.branches[i].mapY *
                                       (box.maxHeight - 120),
                                   child: GestureDetector(
                                     key: Key('pin_${state.branches[i].id}'),
@@ -77,7 +84,8 @@ class BookingBranchesScreen extends StatelessWidget {
                                         cubit.select(state.branches[i].id),
                                     child: _Pin(
                                       label: _digits('${i + 1}'),
-                                      color: state.branches[i].id ==
+                                      color:
+                                          state.branches[i].id ==
                                               state.selectedId
                                           ? _sky
                                           : const Color(0xFF0EA5E9),
@@ -100,48 +108,55 @@ class BookingBranchesScreen extends StatelessWidget {
                                         Row(
                                           children: [
                                             Expanded(
-                                              child: Text(sel.name,
-                                                  style: TextStyle(
-                                                      color: Midnight.ink,
-                                                      fontWeight:
-                                                          FontWeight.w800,
-                                                      fontSize: 13.5)),
+                                              child: Text(
+                                                sel.name,
+                                                style: TextStyle(
+                                                  color: Midnight.ink,
+                                                  fontWeight: FontWeight.w800,
+                                                  fontSize: 13.5,
+                                                ),
+                                              ),
                                             ),
                                             Container(
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                      horizontal: 10,
-                                                      vertical: 7),
+                                                    horizontal: 10,
+                                                    vertical: 7,
+                                                  ),
                                               decoration: BoxDecoration(
-                                                color: (sel.open
-                                                        ? const Color(
-                                                            0xFF4ADE80)
-                                                        : const Color(
-                                                            0xFFF87171))
-                                                    .withValues(alpha: .15),
+                                                color:
+                                                    (sel.open
+                                                            ? const Color(
+                                                                0xFF4ADE80,
+                                                              )
+                                                            : const Color(
+                                                                0xFFF87171,
+                                                              ))
+                                                        .withValues(alpha: .15),
                                                 borderRadius:
                                                     BorderRadius.circular(9),
                                               ),
                                               child: Text(
-                                                  sel.open ? 'مفتوح' : 'مقفول',
-                                                  style: TextStyle(
-                                                      fontSize: 9.5,
-                                                      fontWeight:
-                                                          FontWeight.w800,
-                                                      color: sel.open
-                                                          ? const Color(
-                                                              0xFF4ADE80)
-                                                          : const Color(
-                                                              0xFFF87171))),
+                                                sel.open ? 'مفتوح' : 'مقفول',
+                                                style: TextStyle(
+                                                  fontSize: 9.5,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: sel.open
+                                                      ? const Color(0xFF4ADE80)
+                                                      : const Color(0xFFF87171),
+                                                ),
+                                              ),
                                             ),
                                           ],
                                         ),
                                         const SizedBox(height: 8),
                                         Text(
-                                            '${sel.address} — يبعد ${_digits('${sel.distanceKm}')} كم — يقفل ${sel.closesAt}',
-                                            style: TextStyle(
-                                                fontSize: 10,
-                                                color: Midnight.muted)),
+                                          '${sel.address} — يبعد ${_digits('${sel.distanceKm}')} كم — يقفل ${sel.closesAt}',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            color: Midnight.muted,
+                                          ),
+                                        ),
                                         const SizedBox(height: 12),
                                         Row(
                                           children: [
@@ -149,8 +164,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                               child: GradientButton(
                                                 tint: MidnightTint.sky,
                                                 label: 'احجز في الفرع ده',
-                                                onPressed:
-                                                    cubit.requestBooking,
+                                                onPressed: cubit.requestBooking,
                                               ),
                                             ),
                                             if (config.directionsEnabled) ...[
@@ -188,7 +202,7 @@ class BookingBranchesScreen extends StatelessWidget {
   }
 }
 
-const Color _sky = Color(0xFF38BDF8);
+Color get _sky => MidnightTint.sky.acc;
 
 class _Pin extends StatelessWidget {
   const _Pin({required this.label, required this.color, this.halo = false});
@@ -199,28 +213,33 @@ class _Pin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: halo ? 40 : 34,
-        height: halo ? 40 : 34,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(20),
-              topRight: Radius.circular(20),
-              bottomRight: Radius.circular(20),
-              bottomLeft: Radius.circular(3)),
-          boxShadow: [
-            BoxShadow(
-                color: color.withValues(alpha: .45),
-                blurRadius: halo ? 18 : 12)
-          ],
+    width: halo ? 40 : 34,
+    height: halo ? 40 : 34,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: const BorderRadius.only(
+        topLeft: Radius.circular(20),
+        topRight: Radius.circular(20),
+        bottomRight: Radius.circular(20),
+        bottomLeft: Radius.circular(3),
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: color.withValues(alpha: .45),
+          blurRadius: halo ? 18 : 12,
         ),
-        alignment: Alignment.center,
-        child: Text(label,
-            style: const TextStyle(
-                color: Color(0xFF06222F),
-                fontSize: 11,
-                fontWeight: FontWeight.w900)),
-      );
+      ],
+    ),
+    alignment: Alignment.center,
+    child: Text(
+      label,
+      style: const TextStyle(
+        color: Color(0xFF06222F),
+        fontSize: 11,
+        fontWeight: FontWeight.w900,
+      ),
+    ),
+  );
 }
 
 class _GridPainter extends CustomPainter {
@@ -229,13 +248,15 @@ class _GridPainter extends CustomPainter {
     final p = Paint()..color = const Color(0x1AFFFFFF);
     for (final x in [.2, .43, .63, .9]) {
       canvas.drawRect(
-          Rect.fromLTWH(size.width * x - 5, 0, x == .43 ? 24 : 10, size.height),
-          p);
+        Rect.fromLTWH(size.width * x - 5, 0, x == .43 ? 24 : 10, size.height),
+        p,
+      );
     }
     for (final y in [.17, .38, .59]) {
       canvas.drawRect(
-          Rect.fromLTWH(0, size.height * y - 5, size.width, y == .38 ? 24 : 10),
-          p);
+        Rect.fromLTWH(0, size.height * y - 5, size.width, y == .38 ? 24 : 10),
+        p,
+      );
     }
   }
 

@@ -8,11 +8,14 @@ enum NotificationGrouping {
   flat;
 
   static NotificationGrouping parse(String value) => switch (value) {
-        'by_day' => NotificationGrouping.byDay,
-        'flat' => NotificationGrouping.flat,
-        _ => throw ArgumentError.value(
-            value, 'grouping', 'Unknown grouping option.'),
-      };
+    'by_day' => NotificationGrouping.byDay,
+    'flat' => NotificationGrouping.flat,
+    _ => throw ArgumentError.value(
+      value,
+      'grouping',
+      'Unknown grouping option.',
+    ),
+  };
 }
 
 /// Typed mount-time configuration for the notifications feature (rule 9):
@@ -45,7 +48,10 @@ final class NotificationConfig {
         null || 'enabled' => true,
         'disabled' => false,
         _ => throw ArgumentError.value(
-            markAll, 'mark_all_button', 'Unknown mark_all_button value.'),
+          markAll,
+          'mark_all_button',
+          'Unknown mark_all_button value.',
+        ),
       },
     );
   }

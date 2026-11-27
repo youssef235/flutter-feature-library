@@ -41,8 +41,11 @@ class CartScreen extends StatelessWidget {
           body = const Center(child: CircularProgressIndicator());
         } else if (!hasEntries) {
           body = Center(
-              child: Text('سلتك فاضية لسه',
-                  style: TextStyle(color: Midnight.muted)));
+            child: Text(
+              'سلتك فاضية لسه',
+              style: TextStyle(color: Midnight.muted),
+            ),
+          );
         } else {
           final cart = state.cart;
           body = ListView(
@@ -70,46 +73,53 @@ class CartScreen extends StatelessWidget {
               ? null
               : Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    GradientButton(
-                      key: const Key('cart.checkout'),
-                      tint: tint,
-                      label:
-                          'إتمام الطلب — ${cartPrice(state.cart.total)}',
-                      onPressed: () {
-                        context.read<CartCubit>().checkout();
-                        onCheckout();
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    KeyedSubtree(
-                      key: const Key('cart.addMore'),
-                      child: GradientButton(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GradientButton(
+                        key: const Key('cart.checkout'),
                         tint: tint,
-                        ghost: true,
-                        label: 'إضافة المزيد من المنيو',
-                        onPressed: onAddMore,
+                        label: 'إتمام الطلب — ${cartPrice(state.cart.total)}',
+                        onPressed: () {
+                          context.read<CartCubit>().checkout();
+                          onCheckout();
+                        },
                       ),
-                    ),
-                  ]),
+                      const SizedBox(height: 10),
+                      KeyedSubtree(
+                        key: const Key('cart.addMore'),
+                        child: GradientButton(
+                          tint: tint,
+                          ghost: true,
+                          label: 'إضافة المزيد من المنيو',
+                          onPressed: onAddMore,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-          child: Column(children: [
-            MidnightAppBar(
-              title: 'السلة',
-              trailing: !hasEntries
-                  ? null
-                  : GestureDetector(
-                      key: const Key('cart.clear'),
-                      onTap: () => context.read<CartCubit>().clearAll(),
-                      child: const Text('تفريغ',
+          child: Column(
+            children: [
+              MidnightAppBar(
+                title: 'السلة',
+                trailing: !hasEntries
+                    ? null
+                    : GestureDetector(
+                        key: const Key('cart.clear'),
+                        onTap: () => context.read<CartCubit>().clearAll(),
+                        child: const Text(
+                          'تفريغ',
                           style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFFF87171))),
-                    ),
-            ),
-            Expanded(child: body),
-          ]),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFFF87171),
+                          ),
+                        ),
+                      ),
+              ),
+              Expanded(child: body),
+            ],
+          ),
         );
       },
     );

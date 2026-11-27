@@ -12,7 +12,10 @@ final class BookingRatingConfig {
         null || 'yes' => true,
         'no' => false,
         _ => throw ArgumentError.value(
-            v, 'tips_enabled', 'Unknown tips_enabled value.'),
+          v,
+          'tips_enabled',
+          'Unknown tips_enabled value.',
+        ),
       },
     );
   }

@@ -8,8 +8,7 @@ import '../../domain/repositories/booking_catalog_repository.dart';
 /// Offline booking catalog seeded with the design's exact data
 /// (b1-b3). Mirrors the backend's the backend seeder so the feature is
 /// fully usable offline.
-final class FakeBookingCatalogRepository
-    implements BookingCatalogRepository {
+final class FakeBookingCatalogRepository implements BookingCatalogRepository {
   static const _delay = Duration(milliseconds: 50);
 
   static const _specialties = [
@@ -21,40 +20,45 @@ final class FakeBookingCatalogRepository
 
   static const _venues = [
     BookingVenue(
-        id: 'bvn-elegance',
-        name: 'صالون إليجانس',
-        tags: 'حلاقة + عناية',
-        distanceKm: 1.2,
-        priceFrom: 80,
-        nextSlotLabel: 'أقرب موعد ٤:٣٠ م'),
+      id: 'bvn-elegance',
+      name: 'صالون إليجانس',
+      tags: 'حلاقة + عناية',
+      distanceKm: 1.2,
+      priceFrom: 80,
+      nextSlotLabel: 'أقرب موعد ٤:٣٠ م',
+    ),
     BookingVenue(
-        id: 'bvn-smilecare',
-        name: 'عيادة سمايل كير',
-        tags: 'أسنان',
-        distanceKm: 2.0,
-        priceFrom: 300,
-        nextSlotLabel: 'أقرب موعد بكرة'),
+      id: 'bvn-smilecare',
+      name: 'عيادة سمايل كير',
+      tags: 'أسنان',
+      distanceKm: 2.0,
+      priceFrom: 300,
+      nextSlotLabel: 'أقرب موعد بكرة',
+    ),
   ];
 
   static const _featured = [
     SpecialistCard(
-        id: 'bsp-karem',
-        name: 'أ. كريم عادل',
-        title: 'حلاقة رجالي',
-        venueName: 'صالون إليجانس',
-        rating: 4.9),
+      id: 'bsp-karem',
+      name: 'أ. كريم عادل',
+      title: 'حلاقة رجالي',
+      venueName: 'صالون إليجانس',
+      rating: 4.9,
+    ),
     SpecialistCard(
-        id: 'bsp-mariam',
-        name: 'د. مريم سعيد',
-        title: 'أسنان',
-        venueName: 'عيادة سمايل كير',
-        rating: 4.8),
+      id: 'bsp-mariam',
+      name: 'د. مريم سعيد',
+      title: 'أسنان',
+      venueName: 'عيادة سمايل كير',
+      rating: 4.8,
+    ),
     SpecialistCard(
-        id: 'bsp-saif',
-        name: 'كابتن سيف',
-        title: 'تدريب شخصي',
-        venueName: 'جيم فيت زون',
-        rating: 4.9),
+      id: 'bsp-saif',
+      name: 'كابتن سيف',
+      title: 'تدريب شخصي',
+      venueName: 'جيم فيت زون',
+      rating: 4.9,
+    ),
   ];
 
   static const _home = BookingHome(
@@ -78,26 +82,30 @@ final class FakeBookingCatalogRepository
     reviewCount: 320,
     durationMin: 45,
     distanceKm: 1.2,
-    description: 'الحلاقة عندنا مش مجرد قصة شعر — استشارة سريعة للوك '
+    description:
+        'الحلاقة عندنا مش مجرد قصة شعر — استشارة سريعة للوك '
         'اللي يناسبك، أدوات معقمة لكل عميل، ومنتجات أصلية. ممكن تختار '
         'الحلاق اللي تحبه من الخطوة الجاية.',
     priceFrom: 120,
     packages: [
       BookingPackage(
-          name: 'حلاقة عادية',
-          description: 'قص + تصفيف',
-          durationMin: 30,
-          priceEgp: 80),
+        name: 'حلاقة عادية',
+        description: 'قص + تصفيف',
+        durationMin: 30,
+        priceEgp: 80,
+      ),
       BookingPackage(
-          name: 'حلاقة + ذقن',
-          description: 'قص + تحديد + غسيل',
-          durationMin: 45,
-          priceEgp: 120),
+        name: 'حلاقة + ذقن',
+        description: 'قص + تحديد + غسيل',
+        durationMin: 45,
+        priceEgp: 120,
+      ),
       BookingPackage(
-          name: 'الباقة الكاملة',
-          description: 'حلاقة + ذقن + مساج + تنظيف بشرة',
-          durationMin: 75,
-          priceEgp: 200),
+        name: 'الباقة الكاملة',
+        description: 'حلاقة + ذقن + مساج + تنظيف بشرة',
+        durationMin: 75,
+        priceEgp: 200,
+      ),
     ],
   );
 
@@ -111,24 +119,26 @@ final class FakeBookingCatalogRepository
     bookingsLabel: '٢٫٤K',
     commitmentPct: 98,
     services: [
-      SpecialistService(
-          name: 'حلاقة + ذقن', durationMin: 45, priceEgp: 120),
-      SpecialistService(
-          name: 'الباقة الكاملة', durationMin: 75, priceEgp: 200),
+      SpecialistService(name: 'حلاقة + ذقن', durationMin: 45, priceEgp: 120),
+      SpecialistService(name: 'الباقة الكاملة', durationMin: 75, priceEgp: 200),
     ],
     reviews: [
       SpecialistReview(
-          authorInitial: 'م',
-          authorName: 'محمد هشام',
-          stars: 5,
-          body: 'أحسن حلاق في المنطقة، بينضف مكينته قدامك وبياخد وقته '
-              'معاك. بقالي سنة بحجز معاه.'),
+        authorInitial: 'م',
+        authorName: 'محمد هشام',
+        stars: 5,
+        body:
+            'أحسن حلاق في المنطقة، بينضف مكينته قدامك وبياخد وقته '
+            'معاك. بقالي سنة بحجز معاه.',
+      ),
       SpecialistReview(
-          authorInitial: 'ط',
-          authorName: 'طارق فؤاد',
-          stars: 5,
-          body: 'دقته في المواعيد ممتازة، والقصة طلعت زي ما اتفقنا '
-              'بالظبط.'),
+        authorInitial: 'ط',
+        authorName: 'طارق فؤاد',
+        stars: 5,
+        body:
+            'دقته في المواعيد ممتازة، والقصة طلعت زي ما اتفقنا '
+            'بالظبط.',
+      ),
     ],
   );
 
@@ -142,8 +152,7 @@ final class FakeBookingCatalogRepository
   Future<BookingServiceDetail> serviceDetail(String serviceId) async {
     await Future<void>.delayed(_delay);
     if (serviceId == _haircut.id) return _haircut;
-    throw const BookingCatalogException(
-        'not_found', 'الخدمة دي مش موجودة');
+    throw const BookingCatalogException('not_found', 'الخدمة دي مش موجودة');
   }
 
   @override
@@ -152,29 +161,33 @@ final class FakeBookingCatalogRepository
     return switch (specialistId) {
       'bsp-karem' => _karem,
       'bsp-mariam' => const BookingSpecialist(
-          id: 'bsp-mariam',
-          name: 'د. مريم سعيد',
-          title: 'أسنان',
-          venueName: 'عيادة سمايل كير',
-          rating: 4.8,
-          yearsExperience: 10,
-          bookingsLabel: '١٫٨K',
-          commitmentPct: 96,
-          services: [],
-          reviews: []),
+        id: 'bsp-mariam',
+        name: 'د. مريم سعيد',
+        title: 'أسنان',
+        venueName: 'عيادة سمايل كير',
+        rating: 4.8,
+        yearsExperience: 10,
+        bookingsLabel: '١٫٨K',
+        commitmentPct: 96,
+        services: [],
+        reviews: [],
+      ),
       'bsp-saif' => const BookingSpecialist(
-          id: 'bsp-saif',
-          name: 'كابتن سيف',
-          title: 'تدريب شخصي',
-          venueName: 'جيم فيت زون',
-          rating: 4.9,
-          yearsExperience: 6,
-          bookingsLabel: '٩٨٠',
-          commitmentPct: 99,
-          services: [],
-          reviews: []),
+        id: 'bsp-saif',
+        name: 'كابتن سيف',
+        title: 'تدريب شخصي',
+        venueName: 'جيم فيت زون',
+        rating: 4.9,
+        yearsExperience: 6,
+        bookingsLabel: '٩٨٠',
+        commitmentPct: 99,
+        services: [],
+        reviews: [],
+      ),
       _ => throw const BookingCatalogException(
-          'not_found', 'الأخصائي ده مش موجود'),
+        'not_found',
+        'الأخصائي ده مش موجود',
+      ),
     };
   }
 }

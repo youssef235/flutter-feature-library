@@ -47,9 +47,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final name = _mode == IdentifierMode.namePassword
         ? _identifier.text
         : _name.text;
-    await context
-        .read<AuthCubit>()
-        .register(name, _identifier.text, _password.text);
+    await context.read<AuthCubit>().register(
+      name,
+      _identifier.text,
+      _password.text,
+    );
   }
 
   @override
@@ -75,39 +77,41 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const AuthHeading(
-                    title: 'أنشئ حسابك',
-                    gradientWord: 'مجانًا',
-                    subtitle:
-                        'دقيقة واحدة وتبدأ تبني أول تطبيق — بدون بطاقة ائتمان'),
+                  title: 'أنشئ حسابك',
+                  gradientWord: 'مجانًا',
+                  subtitle:
+                      'دقيقة واحدة وتبدأ تبني أول تطبيق — بدون بطاقة ائتمان',
+                ),
                 if (_canSwitchMode) ...[
                   GlassSegmented(
- roomy: true,
+                    roomy: true,
                     labels: const ['بالإيميل', 'بالموبايل'],
                     index: _mode == IdentifierMode.email ? 0 : 1,
-                    onChanged: (i) => setState(() => _mode =
-                        i == 0 ? IdentifierMode.email : IdentifierMode.phone),
+                    onChanged: (i) => setState(
+                      () => _mode = i == 0
+                          ? IdentifierMode.email
+                          : IdentifierMode.phone,
+                    ),
                   ),
                   const SizedBox(height: 16),
                 ],
                 if (!namePasswordMode)
                   GlassField(
- roomy: true,
+                    roomy: true,
                     fieldKey: const Key('auth.name'),
                     label: 'الاسم',
                     hint: 'يوسف نادر',
                     icon: Icons.person_outline,
                     controller: _name,
-                    validator: (value) => (value?.trim().isEmpty ?? true)
-                        ? 'الاسم مطلوب'
-                        : null,
+                    validator: (value) =>
+                        (value?.trim().isEmpty ?? true) ? 'الاسم مطلوب' : null,
                   ),
                 AuthIdentifierField(mode: _mode, controller: _identifier),
                 AuthPasswordField(
                   fieldKey: const Key('auth.password'),
                   controller: _password,
-                  validator: (value) => (value ?? '').length < 8
-                      ? '٨ حروف على الأقل'
-                      : null,
+                  validator: (value) =>
+                      (value ?? '').length < 8 ? '٨ حروف على الأقل' : null,
                 ),
                 if (error != null) AuthErrorBanner(message: error),
                 AuthSubmitButton(
@@ -117,29 +121,40 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 if (widget.config.socialLogin)
                   SocialSignInSection(
-                      onPressed: () => ScaffoldMessenger.of(context)
-                          .showSnackBar(const SnackBar(
-                              content: Text(
-                                  'الدخول بالحسابات الاجتماعية قريبًا.')))),
+                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('الدخول بالحسابات الاجتماعية قريبًا.'),
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 14),
                 Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: 'بإنشاء الحساب أنت توافق على '),
-                    TextSpan(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: 'بإنشاء الحساب أنت توافق على '),
+                      TextSpan(
                         text: 'شروط الاستخدام',
                         style: TextStyle(
-                            color: Midnight.label,
-                            fontWeight: FontWeight.w600)),
-                    TextSpan(text: ' و'),
-                    TextSpan(
+                          color: Midnight.label,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      TextSpan(text: ' و'),
+                      TextSpan(
                         text: 'سياسة الخصوصية',
                         style: TextStyle(
-                            color: Midnight.label,
-                            fontWeight: FontWeight.w600)),
-                  ]),
+                          color: Midnight.label,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      color: Midnight.muted, fontSize: 10.5, height: 1.8),
+                    color: Midnight.muted,
+                    fontSize: 10.5,
+                    height: 1.8,
+                  ),
                 ),
               ],
             ),

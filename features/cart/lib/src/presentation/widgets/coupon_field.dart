@@ -34,23 +34,22 @@ class _CouponFieldState extends State<CouponField> {
             decoration: BoxDecoration(
               color: Midnight.glass,
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: const Color(0x44FBBF24)),
+              border: Border.all(
+                color: MidnightTint.amber.acc.withValues(alpha: 0.267),
+              ),
             ),
             child: Row(
               children: [
-                Icon(Icons.card_giftcard_outlined,
-                    size: 17, color: tint.acc),
+                Icon(Icons.card_giftcard_outlined, size: 17, color: tint.acc),
                 const SizedBox(width: 10),
                 Expanded(
                   child: TextField(
                     key: const Key('cart.coupon.field'),
                     controller: _controller,
-                    style: TextStyle(
-                        fontSize: 12, color: Midnight.ink),
+                    style: TextStyle(fontSize: 12, color: Midnight.ink),
                     decoration: InputDecoration(
                       hintText: 'عندك كود خصم؟',
-                      hintStyle:
-                          TextStyle(fontSize: 12, color: Midnight.muted),
+                      hintStyle: TextStyle(fontSize: 12, color: Midnight.muted),
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
@@ -64,16 +63,21 @@ class _CouponFieldState extends State<CouponField> {
                   onTap: () => widget.onApply(_controller.text),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       gradient: tint.gradient,
                       borderRadius: BorderRadius.circular(11),
                     ),
-                    child: Text('تطبيق',
-                        style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color: tint.ink)),
+                    child: Text(
+                      'تطبيق',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: tint.ink,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -82,9 +86,13 @@ class _CouponFieldState extends State<CouponField> {
           if (widget.errorText != null)
             Padding(
               padding: const EdgeInsets.only(top: 6, right: 4),
-              child: Text(widget.errorText!,
-                  style: const TextStyle(
-                      fontSize: 10.5, color: Color(0xFFF87171))),
+              child: Text(
+                widget.errorText!,
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  color: Color(0xFFF87171),
+                ),
+              ),
             ),
         ],
       ),

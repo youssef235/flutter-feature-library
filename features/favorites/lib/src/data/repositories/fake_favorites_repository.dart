@@ -10,23 +10,41 @@ final class FakeFavoritesRepository implements FavoritesRepository {
   /// The r14 seed: برجر كلاسيك ٨٥ ★٤.٨ ... عصير مانجو طازج ٣٠ ★٤.٥.
   static const List<FavoriteItem> designSeed = [
     FavoriteItem(
-        itemId: 'fav-burger', itemName: 'برجر كلاسيك', price: 85, rating: 4.8),
+      itemId: 'fav-burger',
+      itemName: 'برجر كلاسيك',
+      price: 85,
+      rating: 4.8,
+    ),
     FavoriteItem(
-        itemId: 'fav-shawarma', itemName: 'شاورما عربي', price: 65, rating: 4.9),
+      itemId: 'fav-shawarma',
+      itemName: 'شاورما عربي',
+      price: 65,
+      rating: 4.9,
+    ),
     FavoriteItem(
-        itemId: 'fav-double', itemName: 'دبل تشيز برجر', price: 125, rating: 4.6),
+      itemId: 'fav-double',
+      itemName: 'دبل تشيز برجر',
+      price: 125,
+      rating: 4.6,
+    ),
     FavoriteItem(
-        itemId: 'fav-milkshake',
-        itemName: 'ميلك شيك لوتس',
-        price: 55,
-        rating: 4.7),
+      itemId: 'fav-milkshake',
+      itemName: 'ميلك شيك لوتس',
+      price: 55,
+      rating: 4.7,
+    ),
     FavoriteItem(
-        itemId: 'fav-family',
-        itemName: 'وجبة شاورما عائلي',
-        price: 220,
-        rating: 4.8),
+      itemId: 'fav-family',
+      itemName: 'وجبة شاورما عائلي',
+      price: 220,
+      rating: 4.8,
+    ),
     FavoriteItem(
-        itemId: 'fav-mango', itemName: 'عصير مانجو طازج', price: 30, rating: 4.5),
+      itemId: 'fav-mango',
+      itemName: 'عصير مانجو طازج',
+      price: 30,
+      rating: 4.5,
+    ),
   ];
 
   final Map<String, List<FavoriteItem>> _favorites = {};

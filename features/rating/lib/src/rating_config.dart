@@ -19,7 +19,10 @@ final class RatingConfig {
         null || 'enabled' => true,
         'disabled' => false,
         _ => throw ArgumentError.value(
-            tip, 'courier_tip', 'Unknown courier_tip value.'),
+          tip,
+          'courier_tip',
+          'Unknown courier_tip value.',
+        ),
       },
     );
   }

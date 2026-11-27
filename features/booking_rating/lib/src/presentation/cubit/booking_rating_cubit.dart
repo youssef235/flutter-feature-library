@@ -9,12 +9,12 @@ part 'booking_rating_state.dart';
 
 /// Coordinates the review screen (design b10). Pure UI + events.
 final class BookingRatingCubit extends Cubit<BookingRatingState> {
-  BookingRatingCubit(
-      {required BookingRatingRepository repository,
-      required EventBus eventBus})
-      : _repository = repository,
-        _eventBus = eventBus,
-        super(const BookingRatingState());
+  BookingRatingCubit({
+    required BookingRatingRepository repository,
+    required EventBus eventBus,
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const BookingRatingState());
 
   final BookingRatingRepository _repository;
   final EventBus _eventBus;
@@ -42,26 +42,38 @@ final class BookingRatingCubit extends Cubit<BookingRatingState> {
   Future<void> submit(String userId) async {
     final t = state.target;
     if (t == null || state.status == BookingRatingStatus.submitting) return;
-    emit(state.copyWith(
-        status: BookingRatingStatus.submitting, errorMessage: () => null));
+    emit(
+      state.copyWith(
+        status: BookingRatingStatus.submitting,
+        errorMessage: () => null,
+      ),
+    );
     try {
       final saved = await _repository.submit(
-          userId,
-          BookingReview(
-              bookingId: t.bookingId,
-              stars: state.stars,
-              tags: reviewTags.where(state.tags.contains).toList(),
-              comment: state.comment.trim(),
-              tipEgp: state.tipEgp));
+        userId,
+        BookingReview(
+          bookingId: t.bookingId,
+          stars: state.stars,
+          tags: reviewTags.where(state.tags.contains).toList(),
+          comment: state.comment.trim(),
+          tipEgp: state.tipEgp,
+        ),
+      );
       emit(state.copyWith(status: BookingRatingStatus.done));
-      _eventBus.emit(BookingReviewSubmitted(
+      _eventBus.emit(
+        BookingReviewSubmitted(
           bookingId: saved.bookingId,
           stars: saved.stars,
-          tipEgp: saved.tipEgp));
+          tipEgp: saved.tipEgp,
+        ),
+      );
     } on BookingRatingException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: BookingRatingStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 }

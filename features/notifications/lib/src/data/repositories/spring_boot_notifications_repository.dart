@@ -16,15 +16,14 @@ import '../dto/app_notification_dto.dart';
 final class SpringBootNotificationsRepository
     implements NotificationsRepository {
   SpringBootNotificationsRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
   @override
   Future<List<AppNotification>> fetchNotifications(String userId) async {
     try {
-      final json =
-          await _apiClient.getJson('/api/v1/notifications/$userId');
+      final json = await _apiClient.getJson('/api/v1/notifications/$userId');
       return AppNotificationDto.listFromEnvelope(json);
     } on ApiException catch (e) {
       throw NotificationsException(e.message);
@@ -34,8 +33,9 @@ final class SpringBootNotificationsRepository
   @override
   Future<List<AppNotification>> markAllRead(String userId) async {
     try {
-      final json = await _apiClient
-          .postJson('/api/v1/notifications/$userId/read-all');
+      final json = await _apiClient.postJson(
+        '/api/v1/notifications/$userId/read-all',
+      );
       return AppNotificationDto.listFromEnvelope(json);
     } on ApiException catch (e) {
       throw NotificationsException(e.message);

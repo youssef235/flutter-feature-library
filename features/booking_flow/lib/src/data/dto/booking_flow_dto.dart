@@ -16,24 +16,28 @@ final class BookingAvailabilityDto {
         weekdays: (json['weekdays'] as List<dynamic>? ?? const [])
             .map((e) => e as String)
             .toList(growable: false),
-        days: (json['days'] as List<dynamic>? ?? const []).map((e) {
-          final m = e as Map<String, dynamic>;
-          return BookingDay(
-            dateId: m['dateId'] as String,
-            weekdayLabel: m['weekdayLabel'] as String,
-            dayNum: m['dayNum'] as String,
-            closed: m['closed'] as bool,
-            availableCount: (m['availableCount'] as num).toInt(),
-            slots: (m['slots'] as List<dynamic>? ?? const []).map((s) {
-              final sm = s as Map<String, dynamic>;
-              return BookingSlot(
-                timeLabel: sm['timeLabel'] as String,
-                period: sm['period'] as String,
-                available: sm['available'] as bool,
+        days: (json['days'] as List<dynamic>? ?? const [])
+            .map((e) {
+              final m = e as Map<String, dynamic>;
+              return BookingDay(
+                dateId: m['dateId'] as String,
+                weekdayLabel: m['weekdayLabel'] as String,
+                dayNum: m['dayNum'] as String,
+                closed: m['closed'] as bool,
+                availableCount: (m['availableCount'] as num).toInt(),
+                slots: (m['slots'] as List<dynamic>? ?? const [])
+                    .map((s) {
+                      final sm = s as Map<String, dynamic>;
+                      return BookingSlot(
+                        timeLabel: sm['timeLabel'] as String,
+                        period: sm['period'] as String,
+                        available: sm['available'] as bool,
+                      );
+                    })
+                    .toList(growable: false),
               );
-            }).toList(growable: false),
-          );
-        }).toList(growable: false),
+            })
+            .toList(growable: false),
         closedNote: json['closedNote'] as String,
       ),
     );
@@ -80,17 +84,16 @@ final class ConfirmedBookingDto {
     required int durationMin,
     required int priceEgp,
     required String paymentChoice,
-  }) =>
-      {
-        'serviceId': serviceId,
-        'packageName': packageName,
-        'specialistName': specialistName,
-        'venueName': venueName,
-        'dateId': dateId,
-        'dateLabel': dateLabel,
-        'timeLabel': timeLabel,
-        'durationMin': durationMin,
-        'priceEgp': priceEgp,
-        'paymentChoice': paymentChoice,
-      };
+  }) => {
+    'serviceId': serviceId,
+    'packageName': packageName,
+    'specialistName': specialistName,
+    'venueName': venueName,
+    'dateId': dateId,
+    'dateLabel': dateLabel,
+    'timeLabel': timeLabel,
+    'durationMin': durationMin,
+    'priceEgp': priceEgp,
+    'paymentChoice': paymentChoice,
+  };
 }

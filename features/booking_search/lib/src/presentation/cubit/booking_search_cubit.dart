@@ -9,12 +9,12 @@ part 'booking_search_state.dart';
 
 /// Coordinates the search screen (design b11). Pure UI + events.
 final class BookingSearchCubit extends Cubit<BookingSearchState> {
-  BookingSearchCubit(
-      {required BookingSearchRepository repository,
-      required EventBus eventBus})
-      : _repository = repository,
-        _eventBus = eventBus,
-        super(const BookingSearchState());
+  BookingSearchCubit({
+    required BookingSearchRepository repository,
+    required EventBus eventBus,
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const BookingSearchState());
 
   final BookingSearchRepository _repository;
   final EventBus _eventBus;
@@ -25,20 +25,33 @@ final class BookingSearchCubit extends Cubit<BookingSearchState> {
   Future<void> setSort(SearchSort sort) => _run(state.query, sort);
 
   Future<void> _run(String query, SearchSort sort) async {
-    emit(state.copyWith(
-        status: BookingSearchStatus.loading, query: query, sort: sort));
+    emit(
+      state.copyWith(
+        status: BookingSearchStatus.loading,
+        query: query,
+        sort: sort,
+      ),
+    );
     try {
       final r = await _repository.search(query, sort);
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: BookingSearchStatus.ready,
           venues: r.venues,
-          errorMessage: () => null));
+          errorMessage: () => null,
+        ),
+      );
     } on BookingSearchException catch (e) {
-      emit(state.copyWith(
-          status: BookingSearchStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: BookingSearchStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
   void select(SearchVenue venue) => _eventBus.emit(
-      BookingSearchVenueSelected(venueId: venue.id, venueName: venue.name));
+    BookingSearchVenueSelected(venueId: venue.id, venueName: venue.name),
+  );
 }

@@ -8,7 +8,7 @@ import '../dto/branches_dto.dart';
 final class SpringBootBookingBranchesRepository
     implements BookingBranchesRepository {
   const SpringBootBookingBranchesRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 

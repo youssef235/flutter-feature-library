@@ -7,7 +7,7 @@ import '../dto/chat_dto.dart';
 /// Chat against `/api/v1/booking-chat/{userId}`.
 final class SpringBootBookingChatRepository implements BookingChatRepository {
   const SpringBootBookingChatRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
@@ -23,8 +23,9 @@ final class SpringBootBookingChatRepository implements BookingChatRepository {
   @override
   Future<ChatThread> send(String userId, String text) async {
     try {
-      return ChatDto.fromJson(await _apiClient
-          .postJson('booking-chat/$userId', body: {'text': text}));
+      return ChatDto.fromJson(
+        await _apiClient.postJson('booking-chat/$userId', body: {'text': text}),
+      );
     } on ApiException catch (e) {
       throw BookingChatException(e.message);
     }

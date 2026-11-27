@@ -28,8 +28,13 @@ class RatingScreen extends StatelessWidget {
   /// "تخطي" — the host navigates away.
   final VoidCallback onSkip;
 
-  Widget _chip(String label, bool selected, VoidCallback? onTap, Key key,
-      {double h = 14}) {
+  Widget _chip(
+    String label,
+    bool selected,
+    VoidCallback? onTap,
+    Key key, {
+    double h = 14,
+  }) {
     return GestureDetector(
       key: key,
       onTap: onTap,
@@ -39,13 +44,17 @@ class RatingScreen extends StatelessWidget {
           color: selected ? const Color(0x1FFBBF24) : Midnight.glass2,
           borderRadius: BorderRadius.circular(13),
           border: Border.all(
-              color: selected ? const Color(0x99FBBF24) : Midnight.line),
+            color: selected ? const Color(0x99FBBF24) : Midnight.line,
+          ),
         ),
-        child: Text(label,
-            style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-                color: selected ? _amber : Midnight.ink)),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w800,
+            color: selected ? _amber : Midnight.ink,
+          ),
+        ),
       ),
     );
   }
@@ -60,15 +69,22 @@ class RatingScreen extends StatelessWidget {
         Widget body;
         if (ratingContext == null) {
           body = Center(
-              child: Text('اختار طلب للتقييم',
-                  style: TextStyle(color: Midnight.muted)));
+            child: Text(
+              'اختار طلب للتقييم',
+              style: TextStyle(color: Midnight.muted),
+            ),
+          );
         } else if (state.status == RatingStatus.submitted) {
           body = Center(
-              child: Text('شكرًا على تقييمك!',
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: Midnight.ink)));
+            child: Text(
+              'شكرًا على تقييمك!',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Midnight.ink,
+              ),
+            ),
+          );
         } else {
           body = ListView(
             padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
@@ -82,23 +98,29 @@ class RatingScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: const Color(0x66FBBF24)),
                   ),
-                  child: const Icon(Icons.lunch_dining,
-                      size: 32, color: _amber),
+                  child: const Icon(
+                    Icons.lunch_dining,
+                    size: 32,
+                    color: _amber,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
-              Text('عجبك الطلب من ${ratingContext.restaurantName}؟',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                      color: Midnight.ink)),
+              Text(
+                'عجبك الطلب من ${ratingContext.restaurantName}؟',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                  color: Midnight.ink,
+                ),
+              ),
               const SizedBox(height: 8),
               Text(
-                  'طلب ${ratingContext.orderNumberLabel} — ${ratingContext.deliveredLabel}',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 10.5, color: Midnight.muted)),
+                'طلب ${ratingContext.orderNumberLabel} — ${ratingContext.deliveredLabel}',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 10.5, color: Midnight.muted),
+              ),
               const SizedBox(height: 14),
               _StarRow(
                 keyPrefix: 'rating.food',
@@ -113,8 +135,12 @@ class RatingScreen extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   for (final tag in OrderRating.allowedTags)
-                    _chip(tag, state.tags.contains(tag),
-                        () => cubit.toggleTag(tag), Key('rating.tag.$tag')),
+                    _chip(
+                      tag,
+                      state.tags.contains(tag),
+                      () => cubit.toggleTag(tag),
+                      Key('rating.tag.$tag'),
+                    ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -126,8 +152,7 @@ class RatingScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 12, color: Midnight.ink),
                 decoration: InputDecoration(
                   hintText: 'اكتب ملاحظتك (اختياري)...',
-                  hintStyle:
-                      TextStyle(fontSize: 11, color: Midnight.muted),
+                  hintStyle: TextStyle(fontSize: 11, color: Midnight.muted),
                   filled: true,
                   fillColor: Midnight.glass,
                   contentPadding: const EdgeInsets.all(16),
@@ -144,78 +169,99 @@ class RatingScreen extends StatelessWidget {
               if (ratingContext.courierName != null) ...[
                 const SizedBox(height: 20),
                 Center(
-                  child: Text('تقييم الطيار',
-                      style: TextStyle(
-                          fontSize: 11, color: Midnight.muted)),
+                  child: Text(
+                    'تقييم الطيار',
+                    style: TextStyle(fontSize: 11, color: Midnight.muted),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 GlassCard(
                   radius: 18,
                   padding: const EdgeInsets.all(14),
-                  child: Row(children: [
-                    const CircleAvatar(
-                      radius: 22,
-                      backgroundColor: Color(0x33FBBF24),
-                      child: Icon(Icons.person, color: _amber),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('م ${ratingContext.courierName}',
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        radius: 22,
+                        backgroundColor: Color(0x33FBBF24),
+                        child: Icon(Icons.person, color: _amber),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'م ${ratingContext.courierName}',
                               style: TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: Midnight.ink)),
-                          const SizedBox(height: 3),
-                          Text(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w800,
+                                color: Midnight.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
                               'وصّل طلبك في ${_ar('${ratingContext.deliveryMinutes}')} دقيقة',
                               style: TextStyle(
-                                  fontSize: 10, color: Midnight.muted)),
-                        ],
+                                fontSize: 10,
+                                color: Midnight.muted,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    _StarRow(
-                      keyPrefix: 'rating.courier',
-                      selected: state.courierRating,
-                      size: 20,
-                      onSelected: cubit.setCourierRating,
-                    ),
-                  ]),
+                      _StarRow(
+                        keyPrefix: 'rating.courier',
+                        selected: state.courierRating,
+                        size: 20,
+                        onSelected: cubit.setCourierRating,
+                      ),
+                    ],
+                  ),
                 ),
                 if (config.courierTipEnabled) ...[
                   const SizedBox(height: 16),
-                  Text('إكرامية للطيار (اختياري)',
-                      style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                          color: Midnight.ink)),
+                  Text(
+                    'إكرامية للطيار (اختياري)',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: Midnight.ink,
+                    ),
+                  ),
                   const SizedBox(height: 10),
-                  Row(children: [
-                    for (final tip in OrderRating.tipPresets)
-                      Expanded(
-                        child: Padding(
-                          padding:
-                              const EdgeInsetsDirectional.only(end: 8),
-                          child: _tip('${_ar('${tip.toInt()}')} ج',
+                  Row(
+                    children: [
+                      for (final tip in OrderRating.tipPresets)
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 8),
+                            child: _tip(
+                              '${_ar('${tip.toInt()}')} ج',
                               state.tipAmount == tip,
                               () => cubit.setTip(tip),
-                              Key('rating.tip.${tip.toInt()}'), tint),
+                              Key('rating.tip.${tip.toInt()}'),
+                              tint,
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: _tip(
+                          'مبلغ آخر',
+                          false,
+                          null,
+                          const Key('rating.tip.other'),
+                          tint,
                         ),
                       ),
-                    Expanded(
-                      child: _tip('مبلغ آخر', false, null,
-                          const Key('rating.tip.other'), tint),
-                    ),
-                  ]),
+                    ],
+                  ),
                 ],
               ],
             ],
           );
         }
-        final canSend = ratingContext != null &&
-            state.status != RatingStatus.submitted;
+        final canSend =
+            ratingContext != null && state.status != RatingStatus.submitted;
         return MidnightScaffold(
           tint: tint,
           bottom: !canSend
@@ -226,31 +272,41 @@ class RatingScreen extends StatelessWidget {
                     key: const Key('rating.submit'),
                     tint: tint,
                     label: 'إرسال التقييم',
-                    onPressed: state.canSubmit &&
+                    onPressed:
+                        state.canSubmit &&
                             state.status != RatingStatus.submitting
                         ? cubit.submit
                         : null,
                   ),
                 ),
-          child: Column(children: [
-            MidnightAppBar(
-              title: 'تقييم الطلب',
-              trailing: GestureDetector(
-                key: const Key('rating.skip'),
-                onTap: onSkip,
-                child: Text('تخطي',
-                    style: TextStyle(fontSize: 11, color: Midnight.muted)),
+          child: Column(
+            children: [
+              MidnightAppBar(
+                title: 'تقييم الطلب',
+                trailing: GestureDetector(
+                  key: const Key('rating.skip'),
+                  onTap: onSkip,
+                  child: Text(
+                    'تخطي',
+                    style: TextStyle(fontSize: 11, color: Midnight.muted),
+                  ),
+                ),
               ),
-            ),
-            Expanded(child: body),
-          ]),
+              Expanded(child: body),
+            ],
+          ),
         );
       },
     );
   }
 
-  Widget _tip(String label, bool selected, VoidCallback? onTap, Key key,
-      MidnightTint tint) {
+  Widget _tip(
+    String label,
+    bool selected,
+    VoidCallback? onTap,
+    Key key,
+    MidnightTint tint,
+  ) {
     return GestureDetector(
       key: key,
       onTap: onTap,
@@ -263,11 +319,14 @@ class RatingScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(13),
           border: selected ? null : Border.all(color: Midnight.line),
         ),
-        child: Text(label,
-            style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                color: selected ? tint.ink : Midnight.ink)),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: selected ? tint.ink : Midnight.ink,
+          ),
+        ),
       ),
     );
   }
@@ -298,9 +357,11 @@ class _StarRow extends StatelessWidget {
             onTap: () => onSelected(star),
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: size > 30 ? 6 : 2),
-              child: Icon(star <= selected ? Icons.star : Icons.star_border,
-                  size: size,
-                  color: star <= selected ? _amber : Midnight.muted),
+              child: Icon(
+                star <= selected ? Icons.star : Icons.star_border,
+                size: size,
+                color: star <= selected ? _amber : Midnight.muted,
+              ),
             ),
           ),
       ],

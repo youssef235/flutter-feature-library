@@ -9,11 +9,12 @@ part 'booking_chat_state.dart';
 
 /// Coordinates the inquiry chat (design bo2). Pure UI + events.
 final class BookingChatCubit extends Cubit<BookingChatState> {
-  BookingChatCubit(
-      {required BookingChatRepository repository, required EventBus eventBus})
-      : _repository = repository,
-        _eventBus = eventBus,
-        super(const BookingChatState());
+  BookingChatCubit({
+    required BookingChatRepository repository,
+    required EventBus eventBus,
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const BookingChatState());
 
   final BookingChatRepository _repository;
   final EventBus _eventBus;
@@ -22,13 +23,20 @@ final class BookingChatCubit extends Cubit<BookingChatState> {
     emit(state.copyWith(status: BookingChatStatus.loading));
     try {
       final t = await _repository.load(userId);
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: BookingChatStatus.ready,
           thread: t,
-          errorMessage: () => null));
+          errorMessage: () => null,
+        ),
+      );
     } on BookingChatException catch (e) {
-      emit(state.copyWith(
-          status: BookingChatStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: BookingChatStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 

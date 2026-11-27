@@ -21,10 +21,9 @@ class ProfileHeader extends StatelessWidget {
           backgroundColor: colors.primaryContainer,
           child: Text(
             _initial,
-            style: Theme.of(context)
-                .textTheme
-                .headlineMedium
-                ?.copyWith(color: colors.onPrimaryContainer),
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: colors.onPrimaryContainer,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -33,10 +32,7 @@ class ProfileHeader extends StatelessWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          profile.email,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
+        Text(profile.email, style: Theme.of(context).textTheme.bodyMedium),
       ],
     );
   }

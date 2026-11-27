@@ -10,7 +10,9 @@ final class FakeBookingRatingRepository implements BookingRatingRepository {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     if (saved.any((r) => r.bookingId == review.bookingId)) {
       throw const BookingRatingException(
-          'ALREADY_REVIEWED', 'قيّمت الحجز ده قبل كده');
+        'ALREADY_REVIEWED',
+        'قيّمت الحجز ده قبل كده',
+      );
     }
     saved.add(review);
     return review;

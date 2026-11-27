@@ -31,7 +31,14 @@ final class Restaurant {
 
   @override
   int get hashCode => Object.hash(
-      id, name, cuisines, rating, ratingCount, deliveryTime, deliveryFee);
+    id,
+    name,
+    cuisines,
+    rating,
+    ratingCount,
+    deliveryTime,
+    deliveryFee,
+  );
 }
 
 /// A menu section such as "برجر".
@@ -51,7 +58,11 @@ final class MenuCategory {
 
 /// A required size choice with its own price.
 final class SizeOption {
-  const SizeOption({required this.id, required this.label, required this.price});
+  const SizeOption({
+    required this.id,
+    required this.label,
+    required this.price,
+  });
 
   final String id;
   final String label;
@@ -70,7 +81,11 @@ final class SizeOption {
 
 /// An optional add-on with its surcharge.
 final class ExtraOption {
-  const ExtraOption({required this.id, required this.label, required this.price});
+  const ExtraOption({
+    required this.id,
+    required this.label,
+    required this.price,
+  });
 
   final String id;
   final String label;

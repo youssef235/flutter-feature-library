@@ -5,23 +5,26 @@ import '../../domain/repositories/booking_chat_repository.dart';
 final class FakeBookingChatRepository implements BookingChatRepository {
   final List<ChatMessage> _messages = [
     const ChatMessage(
-        id: 'm-1',
-        fromUser: true,
-        text: 'عندكم مكان لركن العربية؟',
-        timeLabel: '٥:٤٠ م'),
+      id: 'm-1',
+      fromUser: true,
+      text: 'عندكم مكان لركن العربية؟',
+      timeLabel: '٥:٤٠ م',
+    ),
     const ChatMessage(
-        id: 'm-2',
-        fromUser: false,
-        text: 'أهلاً! آه عندنا جراج خاص في الشارع اللي ورا الصالون، مجاني لعملائنا.',
-        timeLabel: '٥:٤٠ م'),
+      id: 'm-2',
+      fromUser: false,
+      text:
+          'أهلاً! آه عندنا جراج خاص في الشارع اللي ورا الصالون، مجاني لعملائنا.',
+      timeLabel: '٥:٤٠ م',
+    ),
   ];
 
   ChatThread _thread() => ChatThread(
-        venueName: 'صالون إليجانس — الدقي',
-        status: 'متاحين — بيردوا في دقايق',
-        quickReplies: const ['الأسعار', 'مواعيد الشغل', 'حجز مجموعة', 'كلموني'],
-        messages: List.of(_messages),
-      );
+    venueName: 'صالون إليجانس — الدقي',
+    status: 'متاحين — بيردوا في دقايق',
+    quickReplies: const ['الأسعار', 'مواعيد الشغل', 'حجز مجموعة', 'كلموني'],
+    messages: List.of(_messages),
+  );
 
   @override
   Future<ChatThread> load(String userId) async {
@@ -36,13 +39,22 @@ final class FakeBookingChatRepository implements BookingChatRepository {
     if (t.isEmpty) throw const BookingChatException('اكتب رسالة الأول');
     final n = _messages.length;
     _messages
-      ..add(ChatMessage(
-          id: 'm-${n + 1}', fromUser: true, text: t, timeLabel: '٥:٤٤ م'))
-      ..add(ChatMessage(
+      ..add(
+        ChatMessage(
+          id: 'm-${n + 1}',
+          fromUser: true,
+          text: t,
+          timeLabel: '٥:٤٤ م',
+        ),
+      )
+      ..add(
+        ChatMessage(
           id: 'm-${n + 2}',
           fromUser: false,
           text: 'استلمنا استفسارك وهنرد عليك في دقايق.',
-          timeLabel: '٥:٤٤ م'));
+          timeLabel: '٥:٤٤ م',
+        ),
+      );
     return _thread();
   }
 }

@@ -8,14 +8,17 @@ import '../cubit/booking_flow_cubit.dart';
 import '../widgets/flow_format.dart';
 import 'booking_slots_screen.dart';
 
-const Color _sky = Color(0xFF38BDF8);
+Color get _sky => MidnightTint.sky.acc;
 
 /// The calendar step (design b4): the month grid with the open days
 /// marked, the اليوم المختار info cards and the اختار الفترة CTA.
 /// Arabic-first RTL, pure UI (rule 12).
 class BookingCalendarScreen extends StatelessWidget {
-  const BookingCalendarScreen(
-      {super.key, required this.config, required this.userId});
+  const BookingCalendarScreen({
+    super.key,
+    required this.config,
+    required this.userId,
+  });
 
   final BookingFlowConfig config;
   final String userId;
@@ -37,13 +40,14 @@ class BookingCalendarScreen extends StatelessWidget {
               child: GradientButton(
                 tint: MidnightTint.sky,
                 label: 'اختار الفترة — $label',
-                onPressed: () =>
-                    Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => BlocProvider.value(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => BlocProvider.value(
                       value: cubit,
-                      child:
-                          BookingSlotsScreen(config: config, userId: userId)),
-                )),
+                      child: BookingSlotsScreen(config: config, userId: userId),
+                    ),
+                  ),
+                ),
               ),
             ),
           );
@@ -61,8 +65,11 @@ class BookingCalendarScreen extends StatelessWidget {
                       availability == null) {
                     if (state.status == BookingFlowStatus.failure) {
                       return Center(
-                          child: Text(state.errorMessage ?? 'حصل خطأ',
-                              style: TextStyle(color: Midnight.muted)));
+                        child: Text(
+                          state.errorMessage ?? 'حصل خطأ',
+                          style: TextStyle(color: Midnight.muted),
+                        ),
+                      );
                     }
                     return const Center(child: CircularProgressIndicator());
                   }
@@ -72,7 +79,9 @@ class BookingCalendarScreen extends StatelessWidget {
                       _MonthGrid(availability: availability, state: state),
                       const SizedBox(height: 12),
                       _SelectedDayCard(
-                          availability: availability, state: state),
+                        availability: availability,
+                        state: state,
+                      ),
                       const SizedBox(height: 12),
                       GlassCard(
                         radius: 15,
@@ -80,13 +89,16 @@ class BookingCalendarScreen extends StatelessWidget {
                         child: Row(
                           children: [
                             Expanded(
-                                child: Text(availability.closedNote,
-                                    style: TextStyle(
-                                        color: Midnight.label,
-                                        fontSize: 11))),
+                              child: Text(
+                                availability.closedNote,
+                                style: TextStyle(
+                                  color: Midnight.label,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ),
                             const SizedBox(width: 8),
-                            const Icon(Icons.schedule,
-                                size: 16, color: _sky),
+                            Icon(Icons.schedule, size: 16, color: _sky),
                           ],
                         ),
                       ),
@@ -112,8 +124,7 @@ class _MonthGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<BookingFlowCubit>();
     final byDayNum = <int, BookingDay>{
-      for (final d in availability.days)
-        int.parse(_westernDigits(d.dayNum)): d,
+      for (final d in availability.days) int.parse(_westernDigits(d.dayNum)): d,
     };
     // نوفمبر ٢٠٢٦ starts on أحد and has ٣٠ days (design b4).
     final cells = <Widget>[
@@ -127,15 +138,16 @@ class _MonthGrid extends StatelessWidget {
         ),
     ];
     Widget navBtn(IconData icon) => Container(
-          width: 28,
-          height: 28,
-          margin: const EdgeInsetsDirectional.only(start: 6),
-          decoration: BoxDecoration(
-              color: Midnight.glass2,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(color: Midnight.line)),
-          child: Icon(icon, size: 15, color: Midnight.ink),
-        );
+      width: 28,
+      height: 28,
+      margin: const EdgeInsetsDirectional.only(start: 6),
+      decoration: BoxDecoration(
+        color: Midnight.glass2,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: Midnight.line),
+      ),
+      child: Icon(icon, size: 15, color: Midnight.ink),
+    );
     return GlassCard(
       radius: 20,
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
@@ -144,11 +156,14 @@ class _MonthGrid extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(availability.monthLabel,
-                  style: TextStyle(
-                      color: Midnight.ink,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900)),
+              Text(
+                availability.monthLabel,
+                style: TextStyle(
+                  color: Midnight.ink,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
               const Spacer(),
               navBtn(Icons.chevron_right),
               navBtn(Icons.chevron_left),
@@ -160,9 +175,10 @@ class _MonthGrid extends StatelessWidget {
               for (final w in availability.weekdays)
                 Expanded(
                   child: Center(
-                    child: Text(w,
-                        style: TextStyle(
-                            fontSize: 9.5, color: Midnight.muted)),
+                    child: Text(
+                      w,
+                      style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                    ),
                   ),
                 ),
             ],
@@ -189,7 +205,6 @@ class _MonthGrid extends StatelessWidget {
     }).join();
   }
 }
-
 
 class _DayCell extends StatelessWidget {
   const _DayCell({
@@ -219,18 +234,19 @@ class _DayCell extends StatelessWidget {
           color: selected
               ? null
               : enabled
-                  ? Midnight.glass2
-                  : null,
+              ? Midnight.glass2
+              : null,
           borderRadius: BorderRadius.circular(12),
           border: enabled && !selected
               ? Border.all(color: Midnight.line)
               : null,
           boxShadow: selected
-              ? const [
+              ? [
                   BoxShadow(
-                      color: Color(0x6638BDF8),
-                      blurRadius: 14,
-                      offset: Offset(0, 4))
+                    color: MidnightTint.sky.acc.withValues(alpha: 0.400),
+                    blurRadius: 14,
+                    offset: Offset(0, 4),
+                  ),
                 ]
               : null,
         ),
@@ -241,10 +257,10 @@ class _DayCell extends StatelessWidget {
               fontSize: 12.5,
               fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
               color: selected
-                  ? const Color(0xFF082F49)
+                  ? MidnightTint.sky.ink
                   : enabled
-                      ? Midnight.ink
-                      : const Color(0xFF4A5470),
+                  ? Midnight.ink
+                  : const Color(0xFF4A5470),
               decoration: closed ? TextDecoration.lineThrough : null,
             ),
           ),
@@ -255,8 +271,7 @@ class _DayCell extends StatelessWidget {
 }
 
 class _SelectedDayCard extends StatelessWidget {
-  const _SelectedDayCard(
-      {required this.availability, required this.state});
+  const _SelectedDayCard({required this.availability, required this.state});
 
   final BookingAvailability availability;
   final BookingFlowState state;
@@ -278,8 +293,9 @@ class _SelectedDayCard extends StatelessWidget {
       children: [
         Expanded(
           child: _InfoTile(
-              title: 'اليوم المختار',
-              value: '${selected.weekdayLabel} ${selected.dayNum}'),
+            title: 'اليوم المختار',
+            value: '${selected.weekdayLabel} ${selected.dayNum}',
+          ),
         ),
         const SizedBox(width: 9),
         Expanded(
@@ -313,14 +329,21 @@ class _InfoTile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
       child: Column(
         children: [
-          Text(title,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Midnight.muted, fontSize: 9)),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Midnight.muted, fontSize: 9),
+          ),
           const SizedBox(height: 6),
-          Text(value,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  color: _sky, fontSize: 13, fontWeight: FontWeight.w900)),
+          Text(
+            value,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: _sky,
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
         ],
       ),
     );

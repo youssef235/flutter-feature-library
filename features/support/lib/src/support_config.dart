@@ -19,8 +19,11 @@ final class SupportConfig {
       quickRepliesEnabled: switch (enabled) {
         null || 'yes' => true,
         'no' => false,
-        _ => throw ArgumentError.value(enabled, 'quick_replies_enabled',
-            'Unknown quick_replies_enabled value.'),
+        _ => throw ArgumentError.value(
+          enabled,
+          'quick_replies_enabled',
+          'Unknown quick_replies_enabled value.',
+        ),
       },
     );
   }

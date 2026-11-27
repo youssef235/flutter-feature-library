@@ -17,9 +17,9 @@ final class CartCubit extends Cubit<CartState> {
     required CartRepository repository,
     required EventBus eventBus,
     this.config = const CartConfig(),
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const CartState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const CartState());
 
   final CartRepository _repository;
   final EventBus _eventBus;
@@ -32,18 +32,19 @@ final class CartCubit extends Cubit<CartState> {
     emit(state.copyWith(status: CartStatus.loading));
     try {
       final result = await _repository.cartOf(userId);
-      emit(state.copyWith(
-        status: CartStatus.ready,
-        cart: Cart(
-          entries: result.entries,
-          coupon: result.coupon,
-          deliveryFee: config.deliveryFee,
-          serviceFee: config.serviceFee,
+      emit(
+        state.copyWith(
+          status: CartStatus.ready,
+          cart: Cart(
+            entries: result.entries,
+            coupon: result.coupon,
+            deliveryFee: config.deliveryFee,
+            serviceFee: config.serviceFee,
+          ),
         ),
-      ));
+      );
     } on CartException catch (e) {
-      emit(state.copyWith(
-          status: CartStatus.failure, errorMessage: e.message));
+      emit(state.copyWith(status: CartStatus.failure, errorMessage: e.message));
     }
   }
 
@@ -67,11 +68,13 @@ final class CartCubit extends Cubit<CartState> {
       unitPrice: unitPrice,
     );
     final entries = List<CartEntry>.of(state.cart.entries);
-    final index =
-        entries.indexWhere((entry) => entry.sameCustomization(incoming));
+    final index = entries.indexWhere(
+      (entry) => entry.sameCustomization(incoming),
+    );
     if (index >= 0) {
-      entries[index] =
-          entries[index].withQuantity(entries[index].quantity + incoming.quantity);
+      entries[index] = entries[index].withQuantity(
+        entries[index].quantity + incoming.quantity,
+      );
     } else {
       entries.add(incoming);
     }
@@ -86,18 +89,22 @@ final class CartCubit extends Cubit<CartState> {
   }
 
   Future<void> removeAt(int index) async {
-    final entries = List<CartEntry>.of(state.cart.entries)
-      ..removeAt(index);
+    final entries = List<CartEntry>.of(state.cart.entries)..removeAt(index);
     await _persist(entries, state.cart.coupon);
   }
 
   Future<void> clearAll() async {
     final userId = _userId;
     if (userId != null) await _repository.clear(userId);
-    emit(state.copyWith(
+    emit(
+      state.copyWith(
         cart: Cart(
-            deliveryFee: config.deliveryFee, serviceFee: config.serviceFee),
-        couponError: () => null));
+          deliveryFee: config.deliveryFee,
+          serviceFee: config.serviceFee,
+        ),
+        couponError: () => null,
+      ),
+    );
   }
 
   /// Validates and applies a promo code; failures land in
@@ -118,8 +125,12 @@ final class CartCubit extends Cubit<CartState> {
   /// up. The cart stays intact until an order actually succeeds.
   void checkout() {
     if (state.cart.isEmpty) return;
-    _eventBus.emit(CheckoutRequested(
-        entriesCount: state.cart.entries.length, total: state.cart.total));
+    _eventBus.emit(
+      CheckoutRequested(
+        entriesCount: state.cart.entries.length,
+        total: state.cart.total,
+      ),
+    );
   }
 
   Future<void> _persist(List<CartEntry> entries, Coupon? coupon) async {
@@ -133,5 +144,4 @@ final class CartCubit extends Cubit<CartState> {
     final userId = _userId;
     if (userId != null) await _repository.save(userId, entries, coupon);
   }
-
 }

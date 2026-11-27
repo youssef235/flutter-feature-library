@@ -22,8 +22,7 @@ final class BookingPackage {
       other.priceEgp == priceEgp;
 
   @override
-  int get hashCode =>
-      Object.hash(name, description, durationMin, priceEgp);
+  int get hashCode => Object.hash(name, description, durationMin, priceEgp);
 }
 
 /// The service detail bundle (design b2).

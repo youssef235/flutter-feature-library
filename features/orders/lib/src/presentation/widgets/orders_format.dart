@@ -43,14 +43,14 @@ class OrderGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: const Color(0x33FBBF24),
-          borderRadius: BorderRadius.circular(size * .3),
-        ),
-        child: Icon(icon, size: size * .5, color: ordersAmber),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: const Color(0x33FBBF24),
+      borderRadius: BorderRadius.circular(size * .3),
+    ),
+    child: Icon(icon, size: size * .5, color: ordersAmber),
+  );
 }
 
 /// Status pill colors: amber on the way, green delivered, red cancelled.
@@ -72,9 +72,14 @@ class StatusPill extends StatelessWidget {
         color: color.withValues(alpha: .15),
         borderRadius: BorderRadius.circular(9),
       ),
-      child: Text(status.arabicLabel,
-          style: TextStyle(
-              fontSize: 10, fontWeight: FontWeight.w800, color: color)),
+      child: Text(
+        status.arabicLabel,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          color: color,
+        ),
+      ),
     );
   }
 }
@@ -87,11 +92,14 @@ class OrdersHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10, top: 6),
-        child: Text(text,
-            style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: Midnight.ink)),
-      );
+    padding: const EdgeInsets.only(bottom: 10, top: 6),
+    child: Text(
+      text,
+      style: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w800,
+        color: Midnight.ink,
+      ),
+    ),
+  );
 }

@@ -22,15 +22,14 @@ final class UserProfile {
     String? phone,
     String? bio,
     String? avatarUrl,
-  }) =>
-      UserProfile(
-        userId: userId,
-        displayName: displayName ?? this.displayName,
-        email: email ?? this.email,
-        phone: phone ?? this.phone,
-        bio: bio ?? this.bio,
-        avatarUrl: avatarUrl ?? this.avatarUrl,
-      );
+  }) => UserProfile(
+    userId: userId,
+    displayName: displayName ?? this.displayName,
+    email: email ?? this.email,
+    phone: phone ?? this.phone,
+    bio: bio ?? this.bio,
+    avatarUrl: avatarUrl ?? this.avatarUrl,
+  );
 
   @override
   bool operator ==(Object other) =>

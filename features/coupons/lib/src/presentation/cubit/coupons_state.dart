@@ -24,13 +24,11 @@ final class CouponsState {
     List<Coupon>? expired,
     CouponProgress? progress,
     String? Function()? errorMessage,
-  }) =>
-      CouponsState(
-        status: status ?? this.status,
-        active: active ?? this.active,
-        expired: expired ?? this.expired,
-        progress: progress ?? this.progress,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => CouponsState(
+    status: status ?? this.status,
+    active: active ?? this.active,
+    expired: expired ?? this.expired,
+    progress: progress ?? this.progress,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

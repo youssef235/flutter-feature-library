@@ -16,10 +16,12 @@ class StoreCategoriesScreen extends StatelessWidget {
   void _open(BuildContext context, StoreCategory category) {
     final cubit = context.read<StoreCatalogCubit>();
     cubit.openCategory(category);
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => BlocProvider.value(
-          value: cubit, child: const StoreListingScreen()),
-    ));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            BlocProvider.value(value: cubit, child: const StoreListingScreen()),
+      ),
+    );
   }
 
   @override
@@ -42,12 +44,20 @@ class StoreCategoriesScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                            begin: Alignment.topRight,
-                            end: Alignment.bottomLeft,
-                            colors: [Color(0x59A78BFA), Color(0x1F8B5CF6)]),
+                        gradient: LinearGradient(
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                          colors: [
+                            MidnightTint.violet.acc.withValues(alpha: 0.349),
+                            Color(0x1F8B5CF6),
+                          ],
+                        ),
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: const Color(0x4DA78BFA)),
+                        border: Border.all(
+                          color: MidnightTint.violet.acc.withValues(
+                            alpha: 0.302,
+                          ),
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -55,30 +65,42 @@ class StoreCategoriesScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('تخفيضات نهاية الموسم',
-                                    style: TextStyle(
-                                        color: Midnight.ink,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w900)),
+                                Text(
+                                  'تخفيضات نهاية الموسم',
+                                  style: TextStyle(
+                                    color: Midnight.ink,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
                                 const SizedBox(height: 8),
-                                Text('لحد ٥٠٪ على ٢٤٠ منتج',
-                                    style: TextStyle(
-                                        fontSize: 10.5,
-                                        color: Midnight.label)),
+                                Text(
+                                  'لحد ٥٠٪ على ٢٤٠ منتج',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    color: Midnight.label,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 10),
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                             decoration: BoxDecoration(
-                                gradient: MidnightTint.violet.gradient,
-                                borderRadius: BorderRadius.circular(11)),
-                            child: const Text('تسوّق',
-                                style: TextStyle(
-                                    color: Color(0xFF1E1040),
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800)),
+                              gradient: MidnightTint.violet.gradient,
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: Text(
+                              'تسوّق',
+                              style: TextStyle(
+                                color: MidnightTint.violet.ink,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -104,31 +126,45 @@ class StoreCategoriesScreen extends StatelessWidget {
                                   height: 58,
                                   width: double.infinity,
                                   decoration: BoxDecoration(
-                                      color: const Color(0x14A78BFA),
-                                      borderRadius:
-                                          BorderRadius.circular(14)),
-                                  child: Icon(storeCategoryIcon(c.id),
-                                      size: 30, color: _violet),
+                                    color: MidnightTint.violet.acc.withValues(
+                                      alpha: 0.078,
+                                    ),
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Icon(
+                                    storeCategoryIcon(c.id),
+                                    size: 30,
+                                    color: _violet,
+                                  ),
                                 ),
                                 const SizedBox(height: 14),
-                                Text(c.name,
-                                    style: TextStyle(
-                                        color: Midnight.ink,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800)),
+                                Text(
+                                  c.name,
+                                  style: TextStyle(
+                                    color: Midnight.ink,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                                 const SizedBox(height: 8),
-                                Text(c.subtitle,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                        fontSize: 9.5,
-                                        color: Midnight.muted)),
+                                Text(
+                                  c.subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 9.5,
+                                    color: Midnight.muted,
+                                  ),
+                                ),
                                 const Spacer(),
-                                Text('${formatCount(c.productCount)} منتج',
-                                    style: const TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w800,
-                                        color: _violet)),
+                                Text(
+                                  '${formatCount(c.productCount)} منتج',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: _violet,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -145,4 +181,4 @@ class StoreCategoriesScreen extends StatelessWidget {
   }
 }
 
-const Color _violet = Color(0xFFA78BFA);
+Color get _violet => MidnightTint.violet.acc;

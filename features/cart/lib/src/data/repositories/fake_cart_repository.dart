@@ -15,7 +15,9 @@ final class FakeCartRepository implements CartRepository {
   @override
   Future<({List<CartEntry> entries, Coupon? coupon})> cartOf(String userId) =>
       Future.value((
-        entries: List<CartEntry>.unmodifiable(_entries[userId] ?? const <CartEntry>[]),
+        entries: List<CartEntry>.unmodifiable(
+          _entries[userId] ?? const <CartEntry>[],
+        ),
         coupon: _coupons[userId],
       ));
 

@@ -38,17 +38,20 @@ final class BookingBranchesFeature extends FeatureModule {
   @override
   void init(FeatureContext context) {
     _cubit = BookingBranchesCubit(
-        repository: _repositoryOverride ?? FakeBookingBranchesRepository(),
-        eventBus: context.eventBus);
+      repository: _repositoryOverride ?? FakeBookingBranchesRepository(),
+      eventBus: context.eventBus,
+    );
   }
 
   void load() => _cubit.load();
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (_) => BlocProvider.value(
-            value: _cubit, child: BookingBranchesScreen(config: config)),
-      };
+    homeRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: BookingBranchesScreen(config: config),
+    ),
+  };
 
   void dispose() => _cubit.close();
 }

@@ -19,7 +19,10 @@ final class LoyaltyConfig {
         null || 'yes' => true,
         'no' => false,
         _ => throw ArgumentError.value(
-            enabled, 'redeem_enabled', 'Unknown redeem_enabled value.'),
+          enabled,
+          'redeem_enabled',
+          'Unknown redeem_enabled value.',
+        ),
       },
     );
   }

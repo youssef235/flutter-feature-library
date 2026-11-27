@@ -36,17 +36,14 @@ final class BookingCatalogState {
     BookingCatalogStatus? specialistStatus,
     BookingSpecialist? specialist,
     String? Function()? errorMessage,
-  }) =>
-      BookingCatalogState(
-        status: status ?? this.status,
-        home: home ?? this.home,
-        serviceStatus: serviceStatus ?? this.serviceStatus,
-        service: service ?? this.service,
-        selectedPackageIndex:
-            selectedPackageIndex ?? this.selectedPackageIndex,
-        specialistStatus: specialistStatus ?? this.specialistStatus,
-        specialist: specialist ?? this.specialist,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => BookingCatalogState(
+    status: status ?? this.status,
+    home: home ?? this.home,
+    serviceStatus: serviceStatus ?? this.serviceStatus,
+    service: service ?? this.service,
+    selectedPackageIndex: selectedPackageIndex ?? this.selectedPackageIndex,
+    specialistStatus: specialistStatus ?? this.specialistStatus,
+    specialist: specialist ?? this.specialist,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

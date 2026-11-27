@@ -33,8 +33,11 @@ abstract interface class StoreCatalogRepository {
 
   /// The s13 review cards: [filter] is a StoreReviewFilter wire value,
   /// [sizeLabel] the optional مقاس chip ("٤٢").
-  Future<List<StoreReview>> reviews(String productId,
-      {String filter = 'newest', String? sizeLabel});
+  Future<List<StoreReview>> reviews(
+    String productId, {
+    String filter = 'newest',
+    String? sizeLabel,
+  });
 }
 
 /// Domain failure for the store catalog; [message] is user-presentable.

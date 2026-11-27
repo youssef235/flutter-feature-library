@@ -56,22 +56,20 @@ final class StoreCatalogState {
     List<String>? searchTrends,
     StoreSort? searchSort,
     String? Function()? errorMessage,
-  }) =>
-      StoreCatalogState(
-        status: status ?? this.status,
-        home: home ?? this.home,
-        listingStatus: listingStatus ?? this.listingStatus,
-        listingCategory: listingCategory ?? this.listingCategory,
-        listingProducts: listingProducts ?? this.listingProducts,
-        listingSort: listingSort ?? this.listingSort,
-        detailStatus: detailStatus ?? this.detailStatus,
-        selectedProduct: selectedProduct ?? this.selectedProduct,
-        searchStatus: searchStatus ?? this.searchStatus,
-        searchQuery: searchQuery ?? this.searchQuery,
-        searchResults: searchResults ?? this.searchResults,
-        searchTrends: searchTrends ?? this.searchTrends,
-        searchSort: searchSort ?? this.searchSort,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => StoreCatalogState(
+    status: status ?? this.status,
+    home: home ?? this.home,
+    listingStatus: listingStatus ?? this.listingStatus,
+    listingCategory: listingCategory ?? this.listingCategory,
+    listingProducts: listingProducts ?? this.listingProducts,
+    listingSort: listingSort ?? this.listingSort,
+    detailStatus: detailStatus ?? this.detailStatus,
+    selectedProduct: selectedProduct ?? this.selectedProduct,
+    searchStatus: searchStatus ?? this.searchStatus,
+    searchQuery: searchQuery ?? this.searchQuery,
+    searchResults: searchResults ?? this.searchResults,
+    searchTrends: searchTrends ?? this.searchTrends,
+    searchSort: searchSort ?? this.searchSort,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

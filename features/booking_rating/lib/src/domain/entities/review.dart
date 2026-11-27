@@ -12,8 +12,11 @@ const List<int> tipChoices = [10, 20, 30, 0];
 
 /// What the host hands over to start a review.
 final class ReviewTarget {
-  const ReviewTarget(
-      {required this.bookingId, required this.title, required this.subtitle});
+  const ReviewTarget({
+    required this.bookingId,
+    required this.title,
+    required this.subtitle,
+  });
 
   final String bookingId;
   final String title;

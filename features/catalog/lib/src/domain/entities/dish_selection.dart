@@ -14,11 +14,11 @@ final class DishSelection {
   /// Starts a selection for [item]: the first size pre-picked when the
   /// dish has sizes (the design marks size as required).
   factory DishSelection.of(MenuItem item) => DishSelection._(
-        item: item,
-        sizeId: item.sizes.isEmpty ? null : item.sizes.first.id,
-        extraIds: const {},
-        quantity: 1,
-      );
+    item: item,
+    sizeId: item.sizes.isEmpty ? null : item.sizes.first.id,
+    extraIds: const {},
+    quantity: 1,
+  );
 
   final MenuItem item;
   final String? sizeId;
@@ -42,20 +42,25 @@ final class DishSelection {
   bool get canAddToCart => item.sizes.isEmpty || sizeId != null;
 
   DishSelection withSize(String id) => DishSelection._(
-      item: item, sizeId: id, extraIds: extraIds, quantity: quantity);
+    item: item,
+    sizeId: id,
+    extraIds: extraIds,
+    quantity: quantity,
+  );
 
   DishSelection withExtraToggled(String id) => DishSelection._(
-        item: item,
-        sizeId: sizeId,
-        extraIds: extraIds.contains(id)
-            ? extraIds.where((e) => e != id).toSet()
-            : {...extraIds, id},
-        quantity: quantity,
-      );
+    item: item,
+    sizeId: sizeId,
+    extraIds: extraIds.contains(id)
+        ? extraIds.where((e) => e != id).toSet()
+        : {...extraIds, id},
+    quantity: quantity,
+  );
 
   DishSelection withQuantity(int value) => DishSelection._(
-      item: item,
-      sizeId: sizeId,
-      extraIds: extraIds,
-      quantity: value < 1 ? 1 : value);
+    item: item,
+    sizeId: sizeId,
+    extraIds: extraIds,
+    quantity: value < 1 ? 1 : value,
+  );
 }

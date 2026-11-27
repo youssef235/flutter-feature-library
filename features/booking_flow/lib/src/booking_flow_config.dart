@@ -22,9 +22,11 @@ final class BookingFlowConfig {
       depositOptionEnabled: switch (enabled) {
         null || 'yes' => true,
         'no' => false,
-        _ => throw ArgumentError.value(enabled,
-            'deposit_option_enabled',
-            'Unknown deposit_option_enabled value.'),
+        _ => throw ArgumentError.value(
+          enabled,
+          'deposit_option_enabled',
+          'Unknown deposit_option_enabled value.',
+        ),
       },
     );
   }

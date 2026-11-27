@@ -8,7 +8,7 @@ import '../dto/search_dto.dart';
 final class SpringBootBookingSearchRepository
     implements BookingSearchRepository {
   const SpringBootBookingSearchRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
@@ -16,7 +16,8 @@ final class SpringBootBookingSearchRepository
   Future<SearchResults> search(String query, SearchSort sort) async {
     try {
       final json = await _apiClient.getJson(
-          'booking-search?q=${Uri.encodeQueryComponent(query)}&sort=${sort.name}');
+        'booking-search?q=${Uri.encodeQueryComponent(query)}&sort=${sort.name}',
+      );
       return SearchDto.fromJson(json);
     } on ApiException catch (e) {
       throw BookingSearchException(e.message);

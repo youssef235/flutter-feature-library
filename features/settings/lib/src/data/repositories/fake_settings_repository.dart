@@ -15,8 +15,8 @@ final class FakeSettingsRepository implements SettingsRepository {
   FakeSettingsRepository({
     Duration latency = const Duration(milliseconds: 300),
     KeyValueStore? store,
-  })  : _latency = latency,
-        _store = store {
+  }) : _latency = latency,
+       _store = store {
     _restore();
   }
 
@@ -37,7 +37,8 @@ final class FakeSettingsRepository implements SettingsRepository {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
       for (final entry in decoded.entries) {
         _byUser[entry.key] = UserSettingsDto.fromJson(
-            entry.value as Map<String, dynamic>).toDomain();
+          entry.value as Map<String, dynamic>,
+        ).toDomain();
       }
     } on FormatException {
       // Corrupted sample data: start fresh rather than crash the app.
@@ -73,8 +74,7 @@ final class FakeSettingsRepository implements SettingsRepository {
     await _simulateLatency();
     if (failNextSave) {
       failNextSave = false;
-      throw const SettingsException(
-          'Settings could not be saved. Try again.');
+      throw const SettingsException('Settings could not be saved. Try again.');
     }
     if (settings.userId.trim().isEmpty) {
       throw const SettingsException('A signed-in user is required.');

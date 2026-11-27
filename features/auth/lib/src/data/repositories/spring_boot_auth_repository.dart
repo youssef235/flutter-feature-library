@@ -20,7 +20,7 @@ import '../../domain/entities/auth_session.dart';
 /// can serve them.
 final class SpringBootAuthRepository implements AuthRepository {
   SpringBootAuthRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
@@ -28,23 +28,21 @@ final class SpringBootAuthRepository implements AuthRepository {
   Future<AuthSession> signIn({
     required String identifier,
     required String password,
-  }) =>
-      _post('/api/v1/auth/login', {
-        'email': identifier.trim().toLowerCase(),
-        'password': password,
-      });
+  }) => _post('/api/v1/auth/login', {
+    'email': identifier.trim().toLowerCase(),
+    'password': password,
+  });
 
   @override
   Future<AuthSession> register({
     required String displayName,
     required String identifier,
     required String password,
-  }) =>
-      _post('/api/v1/auth/register', {
-        'displayName': displayName.trim(),
-        'email': identifier.trim().toLowerCase(),
-        'password': password,
-      });
+  }) => _post('/api/v1/auth/register', {
+    'displayName': displayName.trim(),
+    'email': identifier.trim().toLowerCase(),
+    'password': password,
+  });
 
   @override
   Future<void> signOut() async {

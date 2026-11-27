@@ -8,8 +8,11 @@ import 'catalog_format.dart';
 /// strip plus the info card with name, cuisines, rating, delivery time
 /// and fee. Pure UI (rule 12).
 class RestaurantHeader extends StatelessWidget {
-  const RestaurantHeader(
-      {super.key, required this.restaurant, this.showRating = true});
+  const RestaurantHeader({
+    super.key,
+    required this.restaurant,
+    this.showRating = true,
+  });
 
   final Restaurant restaurant;
   final bool showRating;
@@ -24,7 +27,9 @@ class RestaurantHeader extends StatelessWidget {
             height: 104,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0x55FBBF24)),
+              border: Border.all(
+                color: MidnightTint.amber.acc.withValues(alpha: 0.333),
+              ),
               gradient: const LinearGradient(
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
@@ -33,8 +38,11 @@ class RestaurantHeader extends StatelessWidget {
             ),
             alignment: Alignment.topCenter,
             padding: const EdgeInsets.only(top: 14),
-            child: const Icon(Icons.lunch_dining,
-                size: 50, color: Color(0xFFFBBF24)),
+            child: Icon(
+              Icons.lunch_dining,
+              size: 50,
+              color: MidnightTint.amber.acc,
+            ),
           ),
           Padding(
             padding: const EdgeInsets.only(top: 70, left: 12, right: 12),
@@ -42,46 +50,68 @@ class RestaurantHeader extends StatelessWidget {
               color: const Color(0xFF111626),
               radius: 18,
               padding: const EdgeInsets.all(12),
-              child: Row(children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: const Color(0x26FBBF24),
-                    borderRadius: BorderRadius.circular(13),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: MidnightTint.amber.acc.withValues(alpha: 0.149),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(
+                      Icons.kebab_dining,
+                      size: 22,
+                      color: MidnightTint.amber.acc,
+                    ),
                   ),
-                  child: const Icon(Icons.kebab_dining,
-                      size: 22, color: Color(0xFFFBBF24)),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${restaurant.name} — ${restaurant.cuisines}',
-                          style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: Midnight.ink)),
-                      const SizedBox(height: 6),
-                      Wrap(spacing: 10, runSpacing: 2, children: [
-                        if (showRating)
-                          Text(
-                              '★ ${catalogDigits(restaurant.rating.toString())} (${_compact(restaurant.ratingCount)})',
-                              style: TextStyle(
-                                  fontSize: 9.5, color: Midnight.label)),
-                        Text(catalogDigits(restaurant.deliveryTime),
-                            style: TextStyle(
-                                fontSize: 9.5, color: Midnight.muted)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                            'توصيل ${catalogPrice(restaurant.deliveryFee)}',
-                            style: TextStyle(
-                                fontSize: 9.5, color: Midnight.muted)),
-                      ]),
-                    ],
+                          '${restaurant.name} — ${restaurant.cuisines}',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: Midnight.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 2,
+                          children: [
+                            if (showRating)
+                              Text(
+                                '★ ${catalogDigits(restaurant.rating.toString())} (${_compact(restaurant.ratingCount)})',
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  color: Midnight.label,
+                                ),
+                              ),
+                            Text(
+                              catalogDigits(restaurant.deliveryTime),
+                              style: TextStyle(
+                                fontSize: 9.5,
+                                color: Midnight.muted,
+                              ),
+                            ),
+                            Text(
+                              'توصيل ${catalogPrice(restaurant.deliveryFee)}',
+                              style: TextStyle(
+                                fontSize: 9.5,
+                                color: Midnight.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ]),
+                ],
+              ),
             ),
           ),
         ],

@@ -15,7 +15,7 @@ import '../dto/user_settings_dto.dart';
 /// surfaces.
 final class SpringBootSettingsRepository implements SettingsRepository {
   SpringBootSettingsRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 

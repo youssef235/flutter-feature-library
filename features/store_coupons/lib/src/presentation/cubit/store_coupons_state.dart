@@ -26,13 +26,11 @@ final class StoreCouponsState {
     List<StoreCoupon>? history,
     String? Function()? usingCode,
     String? Function()? errorMessage,
-  }) =>
-      StoreCouponsState(
-        status: status ?? this.status,
-        available: available ?? this.available,
-        history: history ?? this.history,
-        usingCode: usingCode != null ? usingCode() : this.usingCode,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => StoreCouponsState(
+    status: status ?? this.status,
+    available: available ?? this.available,
+    history: history ?? this.history,
+    usingCode: usingCode != null ? usingCode() : this.usingCode,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

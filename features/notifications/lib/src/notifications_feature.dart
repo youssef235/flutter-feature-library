@@ -46,10 +46,13 @@ final class NotificationsFeature extends FeatureModule {
 
   @override
   void init(FeatureContext context) {
-    _repository = _repositoryOverride ??
+    _repository =
+        _repositoryOverride ??
         FakeNotificationsRepository(store: context.storage);
     _cubit = NotificationsCubit(
-        repository: _repository, eventBus: context.eventBus);
+      repository: _repository,
+      eventBus: context.eventBus,
+    );
   }
 
   /// Entry point for hosts: loads the signed-in user's inbox. Safe to
@@ -58,7 +61,9 @@ final class NotificationsFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        notificationsRoute: (_) => BlocProvider.value(
-            value: _cubit, child: NotificationsScreen(config: config)),
-      };
+    notificationsRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: NotificationsScreen(config: config),
+    ),
+  };
 }

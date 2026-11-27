@@ -26,10 +26,11 @@ final class FakeOrdersRepository implements OrdersRepository {
   }) {
     if (lines.isEmpty) {
       throw const OrdersException(
-          'invalid_input', 'الطلب لازم يكون فيه صنف واحد على الأقل.');
+        'invalid_input',
+        'الطلب لازم يكون فيه صنف واحد على الأقل.',
+      );
     }
-    final subtotal =
-        lines.fold(0.0, (sum, line) => sum + line.lineTotal);
+    final subtotal = lines.fold(0.0, (sum, line) => sum + line.lineTotal);
     final order = Order(
       id: _nextId++,
       restaurantName: restaurantName,

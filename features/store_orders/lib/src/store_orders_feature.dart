@@ -53,7 +53,9 @@ final class StoreOrdersFeature extends FeatureModule {
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeStoreOrdersRepository();
     _cubit = StoreOrdersCubit(
-        repository: _repository, eventBus: context.eventBus);
+      repository: _repository,
+      eventBus: context.eventBus,
+    );
   }
 
   /// Entry point for hosts: loads the orders list.
@@ -61,20 +63,18 @@ final class StoreOrdersFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: StoreOrdersScreen(
-                userId: userId,
-                showCanceledTab: config.showCanceledTab,
-                onOrderTap: (number) {
-                  _cubit.openTracking(userId, number);
-                  Navigator.of(context).pushNamed(trackingRoute);
-                },
-              ),
-            ),
-        trackingRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: const StoreTrackingScreen(),
-            ),
-      };
+    homeRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: StoreOrdersScreen(
+        userId: userId,
+        showCanceledTab: config.showCanceledTab,
+        onOrderTap: (number) {
+          _cubit.openTracking(userId, number);
+          Navigator.of(context).pushNamed(trackingRoute);
+        },
+      ),
+    ),
+    trackingRoute: (context) =>
+        BlocProvider.value(value: _cubit, child: const StoreTrackingScreen()),
+  };
 }

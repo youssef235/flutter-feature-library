@@ -12,6 +12,8 @@ String cartArabicDigits(String value) {
 String cartFormatPrice(num price) {
   final whole = price.round().toString();
   final grouped = whole.replaceAllMapped(
-      RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]}٬');
+    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]}٬',
+  );
   return '${cartArabicDigits(grouped)} ج';
 }

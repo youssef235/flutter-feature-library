@@ -34,12 +34,11 @@ final class CatalogState {
     String? selectedCategoryId,
     DishSelection? Function()? selection,
     String? errorMessage,
-  }) =>
-      CatalogState(
-        status: status ?? this.status,
-        menu: menu ?? this.menu,
-        selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
-        selection: selection == null ? this.selection : selection(),
-        errorMessage: errorMessage,
-      );
+  }) => CatalogState(
+    status: status ?? this.status,
+    menu: menu ?? this.menu,
+    selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
+    selection: selection == null ? this.selection : selection(),
+    errorMessage: errorMessage,
+  );
 }

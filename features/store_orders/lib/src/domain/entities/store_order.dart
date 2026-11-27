@@ -43,8 +43,10 @@ enum StoreOrderStatus {
   final String wire;
 
   static StoreOrderStatus parse(String? wire) =>
-      StoreOrderStatus.values.firstWhere((s) => s.wire == wire,
-          orElse: () => StoreOrderStatus.onTheWay);
+      StoreOrderStatus.values.firstWhere(
+        (s) => s.wire == wire,
+        orElse: () => StoreOrderStatus.onTheWay,
+      );
 }
 
 /// The s11 tabs, in the design's order.
@@ -107,8 +109,10 @@ enum StoreOrderStepState {
   final String wire;
 
   static StoreOrderStepState parse(String? wire) =>
-      StoreOrderStepState.values.firstWhere((s) => s.wire == wire,
-          orElse: () => StoreOrderStepState.pending);
+      StoreOrderStepState.values.firstWhere(
+        (s) => s.wire == wire,
+        orElse: () => StoreOrderStepState.pending,
+      );
 }
 
 /// The s12 tracking detail.

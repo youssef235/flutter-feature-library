@@ -48,19 +48,25 @@ class _OrdersScreenState extends State<OrdersScreen> {
             final orders = _tab == 0 ? state.ongoing : state.past;
             body = orders.isEmpty
                 ? Center(
-                    child: Text('مفيش طلبات هنا لسه',
-                        style: TextStyle(color: Midnight.muted)))
+                    child: Text(
+                      'مفيش طلبات هنا لسه',
+                      style: TextStyle(color: Midnight.muted),
+                    ),
+                  )
                 : ListView(
                     padding: const EdgeInsets.only(bottom: 20),
                     children: [
                       if (_tab == 1)
                         Padding(
                           padding: EdgeInsets.fromLTRB(22, 4, 22, 8),
-                          child: Text('أحدث الطلبات السابقة',
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: Midnight.label)),
+                          child: Text(
+                            'أحدث الطلبات السابقة',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: Midnight.label,
+                            ),
+                          ),
                         ),
                       for (final order in orders)
                         OrderCard(
@@ -80,38 +86,40 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   );
           }
           Widget tab(int i, String label) => Expanded(
-                child: Padding(
-                  padding: EdgeInsetsDirectional.only(end: i == 0 ? 8 : 0),
-                  child: GestureDetector(
-                    onTap: () => setState(() => _tab = i),
-                    child: Container(
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      decoration: BoxDecoration(
-                        gradient: _tab == i ? tint.gradient : null,
-                        color: _tab == i ? null : Midnight.glass2,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: Text(label,
-                          style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
-                              color: _tab == i ? tint.ink : Midnight.muted)),
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(end: i == 0 ? 8 : 0),
+              child: GestureDetector(
+                onTap: () => setState(() => _tab = i),
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  decoration: BoxDecoration(
+                    gradient: _tab == i ? tint.gradient : null,
+                    color: _tab == i ? null : Midnight.glass2,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: _tab == i ? tint.ink : Midnight.muted,
                     ),
                   ),
                 ),
-              );
-          return Column(children: [
-            const MidnightAppBar(title: 'طلباتي'),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: Row(children: [
-                tab(0, 'جارية'),
-                tab(1, 'سابقة'),
-              ]),
+              ),
             ),
-            Expanded(child: body),
-          ]);
+          );
+          return Column(
+            children: [
+              const MidnightAppBar(title: 'طلباتي'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: Row(children: [tab(0, 'جارية'), tab(1, 'سابقة')]),
+              ),
+              Expanded(child: body),
+            ],
+          );
         },
       ),
     );

@@ -29,15 +29,13 @@ final class BookingRatingState {
     int? tipEgp,
     BookingRatingStatus? status,
     String? Function()? errorMessage,
-  }) =>
-      BookingRatingState(
-        target: target ?? this.target,
-        stars: stars ?? this.stars,
-        tags: tags ?? this.tags,
-        comment: comment ?? this.comment,
-        tipEgp: tipEgp ?? this.tipEgp,
-        status: status ?? this.status,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => BookingRatingState(
+    target: target ?? this.target,
+    stars: stars ?? this.stars,
+    tags: tags ?? this.tags,
+    comment: comment ?? this.comment,
+    tipEgp: tipEgp ?? this.tipEgp,
+    status: status ?? this.status,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

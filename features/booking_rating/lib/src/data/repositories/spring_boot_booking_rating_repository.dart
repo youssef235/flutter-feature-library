@@ -8,19 +8,23 @@ import '../dto/review_dto.dart';
 final class SpringBootBookingRatingRepository
     implements BookingRatingRepository {
   const SpringBootBookingRatingRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
   @override
   Future<BookingReview> submit(String userId, BookingReview review) async {
     try {
-      final json = await _apiClient.postJson('booking-reviews/$userId',
-          body: ReviewDto.requestJson(review));
+      final json = await _apiClient.postJson(
+        'booking-reviews/$userId',
+        body: ReviewDto.requestJson(review),
+      );
       return ReviewDto.fromJson(json);
     } on ApiException catch (e) {
       throw BookingRatingException(
-          e.statusCode == 409 ? 'ALREADY_REVIEWED' : 'server', e.message);
+        e.statusCode == 409 ? 'ALREADY_REVIEWED' : 'server',
+        e.message,
+      );
     }
   }
 }

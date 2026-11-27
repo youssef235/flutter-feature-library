@@ -26,10 +26,9 @@ final class NotificationsState {
     NotificationsStatus? status,
     List<AppNotification>? items,
     String? message,
-  }) =>
-      NotificationsState(
-        status: status ?? this.status,
-        items: items ?? this.items,
-        message: message,
-      );
+  }) => NotificationsState(
+    status: status ?? this.status,
+    items: items ?? this.items,
+    message: message,
+  );
 }

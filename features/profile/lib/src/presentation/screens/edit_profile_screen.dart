@@ -62,10 +62,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   key: const Key('profile_name_field'),
                   controller: _nameController,
                   decoration: const InputDecoration(labelText: 'Display name'),
-                  validator: (value) =>
-                      (value == null || value.trim().isEmpty)
-                          ? 'Name is required'
-                          : null,
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? 'Name is required'
+                      : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
@@ -94,16 +93,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       : () {
                           if (!_formKey.currentState!.validate()) return;
                           context.read<ProfileCubit>().save(
-                                profile.copyWith(
-                                  displayName: _nameController.text.trim(),
-                                  phone: _phoneController.text.trim(),
-                                  bio: _bioController.text.trim(),
-                                ),
-                              );
+                            profile.copyWith(
+                              displayName: _nameController.text.trim(),
+                              phone: _phoneController.text.trim(),
+                              bio: _bioController.text.trim(),
+                            ),
+                          );
                         },
-                  child: Text(state.status == ProfileStatus.saving
-                      ? 'Saving...'
-                      : 'Save'),
+                  child: Text(
+                    state.status == ProfileStatus.saving ? 'Saving...' : 'Save',
+                  ),
                 ),
               ],
             ),

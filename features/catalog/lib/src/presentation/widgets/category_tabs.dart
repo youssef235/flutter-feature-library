@@ -42,11 +42,14 @@ class CategoryTabs extends StatelessWidget {
                 borderRadius: BorderRadius.circular(13),
                 border: selected ? null : Border.all(color: Midnight.line),
               ),
-              child: Text(category.name,
-                  style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      color: selected ? tint.ink : Midnight.label)),
+              child: Text(
+                category.name,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                  color: selected ? tint.ink : Midnight.label,
+                ),
+              ),
             ),
           );
         },

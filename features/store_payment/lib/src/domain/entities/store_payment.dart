@@ -39,9 +39,8 @@ enum StorePaymentKind {
 
   final String wire;
 
-  static StorePaymentKind parse(String? wire) =>
-      StorePaymentKind.values.firstWhere((k) => k.wire == wire,
-          orElse: () => StorePaymentKind.card);
+  static StorePaymentKind parse(String? wire) => StorePaymentKind.values
+      .firstWhere((k) => k.wire == wire, orElse: () => StorePaymentKind.card);
 }
 
 /// One تقسيط chip (design s9: ٣ شهور ١٬٤٦٣ ج).
@@ -57,8 +56,8 @@ final class InstallmentPlan {
   final double totalAmount;
 
   String get monthsLabel => switch (months) {
-        2 => 'شهرين',
-        > 2 && <= 10 => '$months شهور',
-        _ => '$months شهر',
-      };
+    2 => 'شهرين',
+    > 2 && <= 10 => '$months شهور',
+    _ => '$months شهر',
+  };
 }

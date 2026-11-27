@@ -10,26 +10,30 @@ final class FakeCouponsRepository implements CouponsRepository {
 
   static const List<Coupon> catalog = [
     Coupon(
-        code: 'SHARQ25',
-        title: 'خصم ٢٥٪ على أي طلب',
-        terms: 'حد أقصى للخصم ١٠٠ ج — على كل المنيو',
-        validityLabel: 'صالح حتى الخميس ٢٧ نوفمبر'),
+      code: 'SHARQ25',
+      title: 'خصم ٢٥٪ على أي طلب',
+      terms: 'حد أقصى للخصم ١٠٠ ج — على كل المنيو',
+      validityLabel: 'صالح حتى الخميس ٢٧ نوفمبر',
+    ),
     Coupon(
-        code: 'FREEDLVR',
-        title: 'توصيل مجاني',
-        terms: 'للطلبات فوق ٢٠٠ ج — كل المطاعم',
-        validityLabel: 'صالح حتى نهاية الأسبوع'),
+      code: 'FREEDLVR',
+      title: 'توصيل مجاني',
+      terms: 'للطلبات فوق ٢٠٠ ج — كل المطاعم',
+      validityLabel: 'صالح حتى نهاية الأسبوع',
+    ),
     Coupon(
-        code: 'SWEET2',
-        title: '١ + ١ على الحلويات',
-        terms: 'من مطعم الشرق فقط',
-        validityLabel: 'صالح حتى ٣٠ نوفمبر'),
+      code: 'SWEET2',
+      title: '١ + ١ على الحلويات',
+      terms: 'من مطعم الشرق فقط',
+      validityLabel: 'صالح حتى ٣٠ نوفمبر',
+    ),
     Coupon(
-        code: 'FIRST40',
-        title: 'خصم ٤٠٪ أول طلب',
-        terms: 'انتهى في ٢٠ نوفمبر',
-        validityLabel: 'انتهى في ٢٠ نوفمبر',
-        state: CouponState.expired),
+      code: 'FIRST40',
+      title: 'خصم ٤٠٪ أول طلب',
+      terms: 'انتهى في ٢٠ نوفمبر',
+      validityLabel: 'انتهى في ٢٠ نوفمبر',
+      state: CouponState.expired,
+    ),
   ];
 
   static const int ordersPerCoupon = 3;
@@ -41,9 +45,11 @@ final class FakeCouponsRepository implements CouponsRepository {
     final expired = <Coupon>[];
     for (final coupon in catalog) {
       if (coupon.state == CouponState.expired || used.contains(coupon.code)) {
-        expired.add(used.contains(coupon.code)
-            ? coupon.copyWith(state: CouponState.used)
-            : coupon);
+        expired.add(
+          used.contains(coupon.code)
+              ? coupon.copyWith(state: CouponState.used)
+              : coupon,
+        );
       } else {
         active.add(coupon);
       }
@@ -56,9 +62,10 @@ final class FakeCouponsRepository implements CouponsRepository {
       active: active,
       expired: expired,
       progress: CouponProgress(
-          ordersRemaining: remaining,
-          ordersRequired: ordersPerCoupon,
-          rewardTitle: 'كوبون خصم ٣٠٪'),
+        ordersRemaining: remaining,
+        ordersRequired: ordersPerCoupon,
+        rewardTitle: 'كوبون خصم ٣٠٪',
+      ),
     );
   }
 
@@ -73,7 +80,10 @@ final class FakeCouponsRepository implements CouponsRepository {
     }
     final used = _usedByUser.putIfAbsent(userId, () => <String>{});
     if (!used.add(code)) {
-      throw const CouponsException('already_used', 'استخدمت الكوبون ده قبل كده');
+      throw const CouponsException(
+        'already_used',
+        'استخدمت الكوبون ده قبل كده',
+      );
     }
     return coupon.copyWith(state: CouponState.used);
   }

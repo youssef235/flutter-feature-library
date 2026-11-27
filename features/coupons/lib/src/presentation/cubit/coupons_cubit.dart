@@ -14,9 +14,9 @@ final class CouponsCubit extends Cubit<CouponsState> {
   CouponsCubit({
     required CouponsRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const CouponsState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const CouponsState());
 
   final CouponsRepository _repository;
   final EventBus _eventBus;
@@ -33,14 +33,21 @@ final class CouponsCubit extends Cubit<CouponsState> {
   Future<void> _reload() async {
     try {
       final wallet = await _repository.wallet(_requireUser());
-      emit(CouponsState(
+      emit(
+        CouponsState(
           status: CouponsStatus.ready,
           active: wallet.active,
           expired: wallet.expired,
-          progress: wallet.progress));
+          progress: wallet.progress,
+        ),
+      );
     } on CouponsException catch (e) {
-      emit(state.copyWith(
-          status: CouponsStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: CouponsStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -54,8 +61,12 @@ final class CouponsCubit extends Cubit<CouponsState> {
       _eventBus.emit(CouponUsed(code: used.code, title: used.title));
       return true;
     } on CouponsException catch (e) {
-      emit(state.copyWith(
-          status: CouponsStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: CouponsStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
       return false;
     }
   }
@@ -64,7 +75,9 @@ final class CouponsCubit extends Cubit<CouponsState> {
     final userId = _userId;
     if (userId == null) {
       throw const CouponsException(
-          'not_loaded', 'loadFor(userId) must run first');
+        'not_loaded',
+        'loadFor(userId) must run first',
+      );
     }
     return userId;
   }

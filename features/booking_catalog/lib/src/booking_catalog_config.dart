@@ -22,7 +22,10 @@ final class BookingCatalogConfig {
         null || 'yes' => true,
         'no' => false,
         _ => throw ArgumentError.value(
-            enabled, 'promo_enabled', 'Unknown promo_enabled value.'),
+          enabled,
+          'promo_enabled',
+          'Unknown promo_enabled value.',
+        ),
       },
     );
   }

@@ -17,17 +17,19 @@ String _digits(String value) {
 
 String _price(num price) {
   final grouped = price.round().toString().replaceAllMapped(
-      RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]}٬');
+    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]}٬',
+  );
   return '${_digits(grouped)} ج';
 }
 
 String _monthsLabel(int months) => switch (months) {
-      2 => 'شهرين',
-      > 2 && <= 10 => '${_digits('$months')} شهور',
-      _ => '${_digits('$months')} شهر',
-    };
+  2 => 'شهرين',
+  > 2 && <= 10 => '${_digits('$months')} شهور',
+  _ => '${_digits('$months')} شهر',
+};
 
-const Color _violet = Color(0xFFA78BFA);
+Color get _violet => MidnightTint.violet.acc;
 
 /// The s9 payment screen: total header, method radios (saved card, COD,
 /// wallet, تقسيط), installment chips, the ادفع button and the security
@@ -52,30 +54,39 @@ class StorePaymentScreen extends StatelessWidget {
               child: state.status == StorePaymentStatus.loading
                   ? const CircularProgressIndicator()
                   : state.status == StorePaymentStatus.failure
-                      ? Text(state.errorMessage ?? 'حصل خطأ',
-                          style: TextStyle(color: Midnight.muted))
-                      : Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.check_circle_outline,
-                                size: 56, color: _violet),
-                            const SizedBox(height: 12),
-                            Text('تم الدفع بنجاح',
-                                style: TextStyle(
-                                    color: Midnight.ink,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800)),
-                            const SizedBox(height: 6),
-                            Text(state.selectedLabel,
-                                style:
-                                    TextStyle(color: Midnight.label)),
-                            if (state.selectedMonths != null)
-                              Text(
-                                  'تقسيط على ${_monthsLabel(state.selectedMonths!)}',
-                                  style: TextStyle(
-                                      color: Midnight.label)),
-                          ],
+                  ? Text(
+                      state.errorMessage ?? 'حصل خطأ',
+                      style: TextStyle(color: Midnight.muted),
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.check_circle_outline,
+                          size: 56,
+                          color: _violet,
                         ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'تم الدفع بنجاح',
+                          style: TextStyle(
+                            color: Midnight.ink,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          state.selectedLabel,
+                          style: TextStyle(color: Midnight.label),
+                        ),
+                        if (state.selectedMonths != null)
+                          Text(
+                            'تقسيط على ${_monthsLabel(state.selectedMonths!)}',
+                            style: TextStyle(color: Midnight.label),
+                          ),
+                      ],
+                    ),
             ),
           );
         }
@@ -88,8 +99,9 @@ class StorePaymentScreen extends StatelessWidget {
               children: [
                 GradientButton(
                   tint: MidnightTint.violet,
-                  label:
-                      state.paying ? 'جارٍ الدفع…' : 'ادفع ${_price(state.total)}',
+                  label: state.paying
+                      ? 'جارٍ الدفع…'
+                      : 'ادفع ${_price(state.total)}',
                   onPressed: state.paying ? null : () => cubit.pay(),
                 ),
                 const SizedBox(height: 12),
@@ -98,9 +110,10 @@ class StorePaymentScreen extends StatelessWidget {
                   children: [
                     Icon(Icons.lock_outline, size: 12, color: Midnight.muted),
                     SizedBox(width: 6),
-                    Text('الدفع مشفر وآمن بالكامل',
-                        style:
-                            TextStyle(fontSize: 9.5, color: Midnight.muted)),
+                    Text(
+                      'الدفع مشفر وآمن بالكامل',
+                      style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                    ),
                   ],
                 ),
               ],
@@ -123,30 +136,40 @@ class StorePaymentScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('إجمالي الطلب',
-                                    style: TextStyle(
-                                        fontSize: 10,
-                                        color: Midnight.muted)),
+                                Text(
+                                  'إجمالي الطلب',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Midnight.muted,
+                                  ),
+                                ),
                                 const SizedBox(height: 8),
-                                Text(_price(state.total),
-                                    style: const TextStyle(
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.w900,
-                                        color: _violet)),
+                                Text(
+                                  _price(state.total),
+                                  style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w900,
+                                    color: _violet,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                          Text('تفاصيل الفاتورة',
-                              style: TextStyle(
-                                  fontSize: 10,
-                                  color: Midnight.muted,
-                                  decoration: TextDecoration.underline)),
+                          Text(
+                            'تفاصيل الفاتورة',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Midnight.muted,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 14),
-                    for (final method in state.methods
-                        .where((m) => m.kind == StorePaymentKind.card))
+                    for (final method in state.methods.where(
+                      (m) => m.kind == StorePaymentKind.card,
+                    ))
                       _MethodTile(
                         title: _digits(method.title),
                         subtitle: _digits(method.subtitle),
@@ -155,9 +178,8 @@ class StorePaymentScreen extends StatelessWidget {
                             : Icons.account_balance_wallet_outlined,
                         selected:
                             state.choice == StorePaymentChoice.savedCard &&
-                                method == state.methods.first,
-                        onTap: () =>
-                            cubit.select(StorePaymentChoice.savedCard),
+                            method == state.methods.first,
+                        onTap: () => cubit.select(StorePaymentChoice.savedCard),
                       ),
                     _MethodTile(
                       title: 'الدفع عند الاستلام',
@@ -168,8 +190,9 @@ class StorePaymentScreen extends StatelessWidget {
                       onTap: () =>
                           cubit.select(StorePaymentChoice.cashOnDelivery),
                     ),
-                    for (final method in state.methods
-                        .where((m) => m.kind != StorePaymentKind.card))
+                    for (final method in state.methods.where(
+                      (m) => m.kind != StorePaymentKind.card,
+                    ))
                       _MethodTile(
                         title: _digits(method.title),
                         subtitle: _digits(method.subtitle),
@@ -178,9 +201,8 @@ class StorePaymentScreen extends StatelessWidget {
                             : Icons.account_balance_wallet_outlined,
                         selected:
                             state.choice == StorePaymentChoice.savedCard &&
-                                method == state.methods.first,
-                        onTap: () =>
-                            cubit.select(StorePaymentChoice.savedCard),
+                            method == state.methods.first,
+                        onTap: () => cubit.select(StorePaymentChoice.savedCard),
                       ),
                     if (installmentsEnabled) ...[
                       _MethodTile(
@@ -200,38 +222,48 @@ class StorePaymentScreen extends StatelessWidget {
                               Expanded(
                                 child: Padding(
                                   padding: const EdgeInsetsDirectional.only(
-                                      end: 8),
+                                    end: 8,
+                                  ),
                                   child: GestureDetector(
-                                    onTap: () => cubit
-                                        .selectInstallment(plan.months),
+                                    onTap: () =>
+                                        cubit.selectInstallment(plan.months),
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(
-                                          vertical: 14),
+                                        vertical: 14,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: state.selectedMonths ==
-                                                plan.months
-                                            ? const Color(0x1FA78BFA)
+                                        color:
+                                            state.selectedMonths == plan.months
+                                            ? MidnightTint.violet.acc
+                                                  .withValues(alpha: 0.122)
                                             : Midnight.glass,
-                                        borderRadius:
-                                            BorderRadius.circular(14),
+                                        borderRadius: BorderRadius.circular(14),
                                         border: Border.all(
-                                            color: state.selectedMonths ==
-                                                    plan.months
-                                                ? _violet
-                                                : Midnight.line),
+                                          color:
+                                              state.selectedMonths ==
+                                                  plan.months
+                                              ? _violet
+                                              : Midnight.line,
+                                        ),
                                       ),
                                       child: Column(
                                         children: [
-                                          Text(_monthsLabel(plan.months),
-                                              style: TextStyle(
-                                                  fontSize: 9.5,
-                                                  color: Midnight.label)),
+                                          Text(
+                                            _monthsLabel(plan.months),
+                                            style: TextStyle(
+                                              fontSize: 9.5,
+                                              color: Midnight.label,
+                                            ),
+                                          ),
                                           const SizedBox(height: 8),
-                                          Text(_price(plan.monthlyAmount),
-                                              style: const TextStyle(
-                                                  fontSize: 11.5,
-                                                  fontWeight: FontWeight.w900,
-                                                  color: _violet)),
+                                          Text(
+                                            _price(plan.monthlyAmount),
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w900,
+                                              color: _violet,
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -274,7 +306,9 @@ class _MethodTile extends StatelessWidget {
       child: GlassCard(
         radius: 18,
         onTap: onTap,
-        color: selected ? const Color(0x1FA78BFA) : null,
+        color: selected
+            ? MidnightTint.violet.acc.withValues(alpha: 0.122)
+            : null,
         borderColor: selected ? _violet : null,
         padding: const EdgeInsets.all(14),
         child: Row(
@@ -283,27 +317,35 @@ class _MethodTile extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                  color: selected
-                      ? const Color(0x2EA78BFA)
-                      : Midnight.glass2,
-                  borderRadius: BorderRadius.circular(13)),
-              child: Icon(icon,
-                  size: 19, color: selected ? _violet : Midnight.label),
+                color: selected
+                    ? MidnightTint.violet.acc.withValues(alpha: 0.180)
+                    : Midnight.glass2,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(
+                icon,
+                size: 19,
+                color: selected ? _violet : Midnight.label,
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: TextStyle(
-                          color: Midnight.ink,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800)),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: Midnight.ink,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   const SizedBox(height: 6),
-                  Text(subtitle,
-                      style: TextStyle(
-                          fontSize: 9.5, color: Midnight.muted)),
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                  ),
                 ],
               ),
             ),
@@ -313,15 +355,21 @@ class _MethodTile extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                    color: selected ? _violet : Midnight.muted, width: 1.6),
+                  color: selected ? _violet : Midnight.muted,
+                  width: 1.6,
+                ),
               ),
               child: selected
                   ? Center(
                       child: Container(
-                          width: 10,
-                          height: 10,
-                          decoration: const BoxDecoration(
-                              color: _violet, shape: BoxShape.circle)))
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: _violet,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    )
                   : null,
             ),
           ],

@@ -42,20 +42,24 @@ final class StoreHomeDto {
   factory StoreHomeDto.fromJson(Map<String, dynamic> json) {
     List<StoreProduct> productsOf(String key) =>
         (json[key] as List<dynamic>? ?? const [])
-            .map((e) =>
-                StoreProductDto.fromJson(e as Map<String, dynamic>).product)
+            .map(
+              (e) =>
+                  StoreProductDto.fromJson(e as Map<String, dynamic>).product,
+            )
             .toList(growable: false);
     return StoreHomeDto(
       home: StoreHome(
         storeName: json['storeName'] as String,
         categories: (json['categories'] as List<dynamic>? ?? const [])
             .map((e) => e as Map<String, dynamic>)
-            .map((c) => StoreCategory(
-                  id: c['id'] as String,
-                  name: c['name'] as String,
-                  subtitle: c['subtitle'] as String? ?? '',
-                  productCount: (c['productCount'] as num? ?? 0).toInt(),
-                ))
+            .map(
+              (c) => StoreCategory(
+                id: c['id'] as String,
+                name: c['name'] as String,
+                subtitle: c['subtitle'] as String? ?? '',
+                productCount: (c['productCount'] as num? ?? 0).toInt(),
+              ),
+            )
             .toList(growable: false),
         flashProducts: productsOf('flashProducts'),
         flashEndsAt: DateTime.parse(json['flashEndsAt'] as String),
@@ -74,8 +78,9 @@ final class StoreProductListDto {
   factory StoreProductListDto.fromJson(Map<String, dynamic> json) {
     return StoreProductListDto(
       products: (json['products'] as List<dynamic>? ?? const [])
-          .map((e) =>
-              StoreProductDto.fromJson(e as Map<String, dynamic>).product)
+          .map(
+            (e) => StoreProductDto.fromJson(e as Map<String, dynamic>).product,
+          )
           .toList(growable: false),
     );
   }

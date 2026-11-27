@@ -31,13 +31,14 @@ final class StoreSupportConversationDto {
 
   final List<StoreSupportMessage> messages;
 
-  factory StoreSupportConversationDto.fromJson(
-      Map<String, dynamic> json) {
+  factory StoreSupportConversationDto.fromJson(Map<String, dynamic> json) {
     return StoreSupportConversationDto(
       messages: (json['messages'] as List<dynamic>? ?? const [])
-          .map((e) => StoreSupportMessageDto.fromJson(
-                  e as Map<String, dynamic>)
-              .message)
+          .map(
+            (e) => StoreSupportMessageDto.fromJson(
+              e as Map<String, dynamic>,
+            ).message,
+          )
           .toList(growable: false),
     );
   }
@@ -53,11 +54,11 @@ final class StoreSupportSendDto {
   factory StoreSupportSendDto.fromJson(Map<String, dynamic> json) {
     return StoreSupportSendDto(
       message: StoreSupportMessageDto.fromJson(
-              json['message'] as Map<String, dynamic>)
-          .message,
+        json['message'] as Map<String, dynamic>,
+      ).message,
       reply: StoreSupportMessageDto.fromJson(
-              json['reply'] as Map<String, dynamic>)
-          .message,
+        json['reply'] as Map<String, dynamic>,
+      ).message,
     );
   }
 }

@@ -6,7 +6,7 @@ import '../../domain/entities/store_order.dart';
 import '../cubit/store_orders_cubit.dart';
 import 'store_orders_screen.dart' show arabicDigits, formatPrice;
 
-const Color _violet = Color(0xFFA78BFA);
+Color get _violet => MidnightTint.violet.acc;
 
 IconData _lineIcon(StoreOrderLine l) {
   final n = l.productId + l.name;
@@ -34,8 +34,11 @@ class StoreTrackingScreen extends StatelessWidget {
         } else if (state.detailStatus == StoreOrdersStatus.failure ||
             order == null) {
           body = Center(
-              child: Text(state.errorMessage ?? 'حصل خطأ',
-                  style: TextStyle(color: Midnight.muted)));
+            child: Text(
+              state.errorMessage ?? 'حصل خطأ',
+              style: TextStyle(color: Midnight.muted),
+            ),
+          );
         } else {
           body = ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -45,38 +48,54 @@ class StoreTrackingScreen extends StatelessWidget {
                   radius: 18,
                   child: Row(
                     children: [
-                      const Icon(Icons.local_shipping_outlined,
-                          color: _violet, size: 22),
+                      Icon(
+                        Icons.local_shipping_outlined,
+                        color: _violet,
+                        size: 22,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('شحنتك ${order.statusLabel}',
-                                style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    color: Midnight.ink)),
+                            Text(
+                              'شحنتك ${order.statusLabel}',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: Midnight.ink,
+                              ),
+                            ),
                             const SizedBox(height: 4),
                             Text(
-                                '${order.courier} — رقم التتبع ${order.trackingNumber}',
-                                style: TextStyle(
-                                    fontSize: 10, color: Midnight.muted)),
+                              '${order.courier} — رقم التتبع ${order.trackingNumber}',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Midnight.muted,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
-                          color: const Color(0x2EA78BFA),
+                          color: MidnightTint.violet.acc.withValues(
+                            alpha: 0.180,
+                          ),
                           borderRadius: BorderRadius.circular(11),
                         ),
-                        child: Text(order.etaLabel,
-                            style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: Midnight.ink)),
+                        child: Text(
+                          order.etaLabel,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: Midnight.ink,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -115,10 +134,12 @@ class StoreTrackingScreen extends StatelessWidget {
         }
         return MidnightScaffold(
           tint: MidnightTint.violet,
-          child: Column(children: [
-            MidnightAppBar(title: title),
-            Expanded(child: body),
-          ]),
+          child: Column(
+            children: [
+              MidnightAppBar(title: title),
+              Expanded(child: body),
+            ],
+          ),
         );
       },
     );
@@ -152,8 +173,8 @@ class _StepTile extends StatelessWidget {
                     color: done
                         ? const Color(0xFF8B5CF6)
                         : current
-                            ? const Color(0x33A78BFA)
-                            : const Color(0xFF232A40),
+                        ? MidnightTint.violet.acc.withValues(alpha: 0.200)
+                        : const Color(0xFF232A40),
                     border: current
                         ? Border.all(color: _violet, width: 2)
                         : null,
@@ -163,8 +184,7 @@ class _StepTile extends StatelessWidget {
                       : null,
                 ),
                 if (!last)
-                  Expanded(
-                      child: Container(width: 2, color: Midnight.line)),
+                  Expanded(child: Container(width: 2, color: Midnight.line)),
               ],
             ),
           ),
@@ -175,26 +195,31 @@ class _StepTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(step.title,
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: current
-                              ? _violet
-                              : pending
-                                  ? Midnight.label
-                                  : Midnight.ink)),
+                  Text(
+                    step.title,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: current
+                          ? _violet
+                          : pending
+                          ? Midnight.label
+                          : Midnight.ink,
+                    ),
+                  ),
                   if (step.subtitle.isNotEmpty) ...[
                     const SizedBox(height: 3),
-                    Text(step.subtitle,
-                        style: TextStyle(
-                            fontSize: 10, color: Midnight.muted)),
+                    Text(
+                      step.subtitle,
+                      style: TextStyle(fontSize: 10, color: Midnight.muted),
+                    ),
                   ],
                   if (step.atLabel.isNotEmpty) ...[
                     const SizedBox(height: 3),
-                    Text(step.atLabel,
-                        style: TextStyle(
-                            fontSize: 9.5, color: Midnight.muted)),
+                    Text(
+                      step.atLabel,
+                      style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                    ),
                   ],
                 ],
               ),
@@ -231,24 +256,30 @@ class _LineTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(line.name,
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: Midnight.ink)),
+                Text(
+                  line.name,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: Midnight.ink,
+                  ),
+                ),
                 const SizedBox(height: 3),
                 Text(
-                    '${line.optionsLabel} ×${arabicDigits('${line.quantity}')}',
-                    style: TextStyle(
-                        fontSize: 10, color: Midnight.muted)),
+                  '${line.optionsLabel} ×${arabicDigits('${line.quantity}')}',
+                  style: TextStyle(fontSize: 10, color: Midnight.muted),
+                ),
               ],
             ),
           ),
-          Text(formatPrice(line.lineTotal),
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  color: _violet)),
+          Text(
+            formatPrice(line.lineTotal),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              color: _violet,
+            ),
+          ),
         ],
       ),
     );
@@ -262,24 +293,29 @@ class _Totals extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget row(String label, String value,
-            {bool bold = false, Color? color}) =>
+    Widget row(String label, String value, {bool bold = false, Color? color}) =>
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),
           child: Row(
             children: [
               Expanded(
-                  child: Text(label,
-                      style: TextStyle(
-                          fontSize: bold ? 14 : 12,
-                          fontWeight:
-                              bold ? FontWeight.w800 : FontWeight.w500,
-                          color: bold ? Midnight.ink : Midnight.label))),
-              Text(value,
+                child: Text(
+                  label,
                   style: TextStyle(
-                      fontSize: bold ? 15 : 12,
-                      fontWeight: FontWeight.w900,
-                      color: color ?? (bold ? _violet : Midnight.ink))),
+                    fontSize: bold ? 14 : 12,
+                    fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+                    color: bold ? Midnight.ink : Midnight.label,
+                  ),
+                ),
+              ),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: bold ? 15 : 12,
+                  fontWeight: FontWeight.w900,
+                  color: color ?? (bold ? _violet : Midnight.ink),
+                ),
+              ),
             ],
           ),
         );
@@ -289,8 +325,11 @@ class _Totals extends StatelessWidget {
       child: Column(
         children: [
           row('المجموع الفرعي', formatPrice(order.subtotal)),
-          row('خصم التخفيضات', '-${formatPrice(order.seasonDiscount)}',
-              color: const Color(0xFF34D399)),
+          row(
+            'خصم التخفيضات',
+            '-${formatPrice(order.seasonDiscount)}',
+            color: const Color(0xFF34D399),
+          ),
           row('الشحن', formatPrice(order.shippingCost)),
           Divider(color: Midnight.line, height: 14),
           row('الإجمالي', formatPrice(order.total), bold: true),

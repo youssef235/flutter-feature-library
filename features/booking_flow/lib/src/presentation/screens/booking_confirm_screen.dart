@@ -6,15 +6,18 @@ import '../../booking_flow_config.dart';
 import '../cubit/booking_flow_cubit.dart';
 import '../widgets/flow_format.dart';
 
-const Color _sky = Color(0xFF38BDF8);
+Color get _sky => MidnightTint.sky.acc;
 
 /// The confirmation step (design b6): the booking details card, the
 /// deposit-vs-full payment choice (when the mounted config enables
 /// deposits), the cancellation note, the totals and the pay CTA.
 /// On success the pane flips to the confirmation view.
 class BookingConfirmScreen extends StatelessWidget {
-  const BookingConfirmScreen(
-      {super.key, required this.config, required this.userId});
+  const BookingConfirmScreen({
+    super.key,
+    required this.config,
+    required this.userId,
+  });
 
   final BookingFlowConfig config;
 
@@ -37,18 +40,17 @@ class BookingConfirmScreen extends StatelessWidget {
               : cubit.displayDepositEgp;
           final label =
               config.depositOptionEnabled && state.paymentChoice == 'deposit'
-                  ? 'ادفع العربون وأكد — ${flowArabicPrice(payNow)}'
-                  : 'ادفع وأكد — ${flowArabicPrice(payNow)}';
+              ? 'ادفع العربون وأكد — ${flowArabicPrice(payNow)}'
+              : 'ادفع وأكد — ${flowArabicPrice(payNow)}';
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
               child: GradientButton(
                 tint: MidnightTint.sky,
                 label: state.confirming ? 'بنأكد الحجز...' : label,
-                onPressed:
-                    state.confirming || state.selectedTimeLabel == null
-                        ? null
-                        : () => cubit.confirm(userId),
+                onPressed: state.confirming || state.selectedTimeLabel == null
+                    ? null
+                    : () => cubit.confirm(userId),
               ),
             ),
           );
@@ -72,15 +74,17 @@ class BookingConfirmScreen extends StatelessWidget {
                     return const Center(child: CircularProgressIndicator());
                   }
                   final deposit = cubit.displayDepositEgp;
-                  final payNow =
-                      state.paymentChoice == 'full' ? state.priceEgp : deposit;
+                  final payNow = state.paymentChoice == 'full'
+                      ? state.priceEgp
+                      : deposit;
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
                     children: [
                       _DetailsCard(
-                          state: state,
-                          dateLabel: dateLabel,
-                          timeLabel: timeLabel),
+                        state: state,
+                        dateLabel: dateLabel,
+                        timeLabel: timeLabel,
+                      ),
                       if (config.depositOptionEnabled) ...[
                         const SizedBox(height: 18),
                         _PaymentChoice(state: state, deposit: deposit),
@@ -96,9 +100,10 @@ class BookingConfirmScreen extends StatelessWidget {
                               child: Text(
                                 'تقدر تلغي أو تعيد الجدولة مجانًا لحد ٣ ساعات قبل الموعد والعربون بيرجع كامل.',
                                 style: TextStyle(
-                                    color: Midnight.label,
-                                    fontSize: 11,
-                                    height: 1.7),
+                                  color: Midnight.label,
+                                  fontSize: 11,
+                                  height: 1.7,
+                                ),
                               ),
                             ),
                             SizedBox(width: 8),
@@ -113,13 +118,15 @@ class BookingConfirmScreen extends StatelessWidget {
                         child: Column(
                           children: [
                             _TotalLine(
-                                label: 'سعر الخدمة',
-                                value: flowArabicPrice(state.priceEgp)),
+                              label: 'سعر الخدمة',
+                              value: flowArabicPrice(state.priceEgp),
+                            ),
                             if (config.depositOptionEnabled &&
                                 state.paymentChoice == 'deposit')
                               _TotalLine(
-                                  label: 'عربون مقدم (٢٥٪)',
-                                  value: flowArabicPrice(deposit)),
+                                label: 'عربون مقدم (٢٥٪)',
+                                value: flowArabicPrice(deposit),
+                              ),
                             _TotalLine(
                               label: 'هتدفعه دلوقتي',
                               value: flowArabicPrice(payNow),
@@ -130,9 +137,10 @@ class BookingConfirmScreen extends StatelessWidget {
                       ),
                       if (state.errorMessage != null) ...[
                         const SizedBox(height: 8),
-                        Text(state.errorMessage!,
-                            style:
-                                const TextStyle(color: Color(0xFFF87171))),
+                        Text(
+                          state.errorMessage!,
+                          style: const TextStyle(color: Color(0xFFF87171)),
+                        ),
                       ],
                     ],
                   );
@@ -153,13 +161,16 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 11),
-        child: Text(title,
-            style: TextStyle(
-                color: Midnight.ink,
-                fontWeight: FontWeight.w800,
-                fontSize: 14)),
-      );
+    padding: const EdgeInsets.only(bottom: 11),
+    child: Text(
+      title,
+      style: TextStyle(
+        color: Midnight.ink,
+        fontWeight: FontWeight.w800,
+        fontSize: 14,
+      ),
+    ),
+  );
 }
 
 class _DetailsCard extends StatelessWidget {
@@ -186,14 +197,18 @@ class _DetailsCard extends StatelessWidget {
             children: [
               _DetailLine(label: 'الخدمة', value: state.packageName),
               _DetailLine(
-                  label: 'الأخصائي',
-                  value: '${state.specialistName} — ${state.venueName}'),
+                label: 'الأخصائي',
+                value: '${state.specialistName} — ${state.venueName}',
+              ),
               _DetailLine(
-                  label: 'الموعد',
-                  value: '$dateLabel — $timeLabel م',
-                  accent: true),
+                label: 'الموعد',
+                value: '$dateLabel — $timeLabel م',
+                accent: true,
+              ),
               _DetailLine(
-                  label: 'المدة', value: flowArabicDuration(state.durationMin)),
+                label: 'المدة',
+                value: flowArabicDuration(state.durationMin),
+              ),
             ],
           ),
         ),
@@ -203,8 +218,11 @@ class _DetailsCard extends StatelessWidget {
 }
 
 class _DetailLine extends StatelessWidget {
-  const _DetailLine(
-      {required this.label, required this.value, this.accent = false});
+  const _DetailLine({
+    required this.label,
+    required this.value,
+    this.accent = false,
+  });
 
   final String label;
   final String value;
@@ -216,16 +234,18 @@ class _DetailLine extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          Text(label,
-              style: TextStyle(fontSize: 11.5, color: Midnight.muted)),
+          Text(label, style: TextStyle(fontSize: 11.5, color: Midnight.muted)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(value,
-                textAlign: TextAlign.end,
-                style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                    color: accent ? _sky : Midnight.ink)),
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                color: accent ? _sky : Midnight.ink,
+              ),
+            ),
           ),
         ],
       ),
@@ -289,11 +309,14 @@ class _PaymentOption extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         decoration: BoxDecoration(
-          color: selected ? const Color(0x1F38BDF8) : Midnight.glass,
+          color: selected
+              ? MidnightTint.sky.acc.withValues(alpha: 0.122)
+              : Midnight.glass,
           borderRadius: BorderRadius.circular(17),
           border: Border.all(
-              color: selected ? _sky : Midnight.line,
-              width: selected ? 1.4 : 1),
+            color: selected ? _sky : Midnight.line,
+            width: selected ? 1.4 : 1,
+          ),
         ),
         child: Row(
           children: [
@@ -302,15 +325,21 @@ class _PaymentOption extends StatelessWidget {
               height: 22,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                      color: selected ? _sky : Midnight.muted, width: 2)),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: selected ? _sky : Midnight.muted,
+                  width: 2,
+                ),
+              ),
               child: selected
                   ? Container(
                       width: 10,
                       height: 10,
-                      decoration: const BoxDecoration(
-                          shape: BoxShape.circle, color: _sky))
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _sky,
+                      ),
+                    )
                   : null,
             ),
             const SizedBox(width: 12),
@@ -318,22 +347,31 @@ class _PaymentOption extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: TextStyle(
-                          color: Midnight.ink,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 12.5)),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: Midnight.ink,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12.5,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text(subtitle,
-                      style: TextStyle(
-                          fontSize: 9.5, color: Midnight.muted)),
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                  ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            Text(amount,
-                style: const TextStyle(
-                    color: _sky, fontWeight: FontWeight.w900, fontSize: 13)),
+            Text(
+              amount,
+              style: TextStyle(
+                color: _sky,
+                fontWeight: FontWeight.w900,
+                fontSize: 13,
+              ),
+            ),
           ],
         ),
       ),
@@ -358,17 +396,23 @@ class _TotalLine extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          Text(label,
-              style: TextStyle(
-                  fontSize: emphasized ? 13.5 : 11.5,
-                  fontWeight: emphasized ? FontWeight.w900 : FontWeight.w400,
-                  color: emphasized ? Midnight.ink : Midnight.muted)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: emphasized ? 13.5 : 11.5,
+              fontWeight: emphasized ? FontWeight.w900 : FontWeight.w400,
+              color: emphasized ? Midnight.ink : Midnight.muted,
+            ),
+          ),
           const Spacer(),
-          Text(value,
-              style: TextStyle(
-                  fontSize: emphasized ? 14 : 11.5,
-                  fontWeight: FontWeight.w900,
-                  color: emphasized ? _sky : Midnight.ink)),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: emphasized ? 14 : 11.5,
+              fontWeight: FontWeight.w900,
+              color: emphasized ? _sky : Midnight.ink,
+            ),
+          ),
         ],
       ),
     );
@@ -395,22 +439,33 @@ class _ConfirmedPane extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: MidnightTint.sky.gradient,
-                boxShadow: const [
-                  BoxShadow(color: Color(0x5938BDF8), blurRadius: 30)
+                boxShadow: [
+                  BoxShadow(
+                    color: MidnightTint.sky.acc.withValues(alpha: 0.349),
+                    blurRadius: 30,
+                  ),
                 ],
               ),
-              child: const Icon(Icons.check_rounded,
-                  size: 44, color: Color(0xFF082F49)),
+              child: Icon(
+                Icons.check_rounded,
+                size: 44,
+                color: MidnightTint.sky.ink,
+              ),
             ),
             const SizedBox(height: 18),
-            Text('تم تأكيد الحجز!',
-                style: TextStyle(
-                    color: Midnight.ink,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 21)),
+            Text(
+              'تم تأكيد الحجز!',
+              style: TextStyle(
+                color: Midnight.ink,
+                fontWeight: FontWeight.w900,
+                fontSize: 21,
+              ),
+            ),
             const SizedBox(height: 8),
-            Text('${booking.dateLabel} — ${booking.timeLabel}',
-                style: TextStyle(color: Midnight.ink, fontSize: 14)),
+            Text(
+              '${booking.dateLabel} — ${booking.timeLabel}',
+              style: TextStyle(color: Midnight.ink, fontSize: 14),
+            ),
             const SizedBox(height: 4),
             Text(
               'اتدفع ${flowArabicPrice(booking.payNowEgp)}'

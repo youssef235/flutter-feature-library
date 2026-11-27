@@ -32,8 +32,10 @@ final class SupportConversationDto {
   factory SupportConversationDto.fromJson(Map<String, dynamic> json) {
     return SupportConversationDto(
       messages: (json['messages'] as List<dynamic>? ?? const [])
-          .map((e) =>
-              SupportMessageDto.fromJson(e as Map<String, dynamic>).message)
+          .map(
+            (e) =>
+                SupportMessageDto.fromJson(e as Map<String, dynamic>).message,
+          )
           .toList(growable: false),
     );
   }
@@ -49,11 +51,11 @@ final class SupportSendDto {
   factory SupportSendDto.fromJson(Map<String, dynamic> json) {
     return SupportSendDto(
       message: SupportMessageDto.fromJson(
-              json['message'] as Map<String, dynamic>)
-          .message,
-      reply:
-          SupportMessageDto.fromJson(json['reply'] as Map<String, dynamic>)
-              .message,
+        json['message'] as Map<String, dynamic>,
+      ).message,
+      reply: SupportMessageDto.fromJson(
+        json['reply'] as Map<String, dynamic>,
+      ).message,
     );
   }
 }

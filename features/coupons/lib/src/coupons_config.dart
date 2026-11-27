@@ -19,7 +19,10 @@ final class CouponsConfig {
         null || 'yes' => true,
         'no' => false,
         _ => throw ArgumentError.value(
-            visible, 'progress_visible', 'Unknown progress_visible value.'),
+          visible,
+          'progress_visible',
+          'Unknown progress_visible value.',
+        ),
       },
     );
   }

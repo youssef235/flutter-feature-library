@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/menu.dart';
@@ -41,11 +42,14 @@ class DishGlyph extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: const Color(0x33FBBF24),
+        color: MidnightTint.amber.acc.withValues(alpha: 0.200),
         borderRadius: BorderRadius.circular(size * .27),
       ),
-      child: Icon(dishIcon(categoryId),
-          size: size * .52, color: const Color(0xFFFBBF24)),
+      child: Icon(
+        dishIcon(categoryId),
+        size: size * .52,
+        color: MidnightTint.amber.acc,
+      ),
     );
   }
 }

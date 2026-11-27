@@ -8,20 +8,23 @@ enum IdentifierMode {
 
   /// The module.yaml string form.
   String get yamlValue => switch (this) {
-        IdentifierMode.email => 'email',
-        IdentifierMode.phone => 'phone',
-        IdentifierMode.namePassword => 'name_password',
-        IdentifierMode.social => 'social',
-      };
+    IdentifierMode.email => 'email',
+    IdentifierMode.phone => 'phone',
+    IdentifierMode.namePassword => 'name_password',
+    IdentifierMode.social => 'social',
+  };
 
   static IdentifierMode parse(String value) => switch (value) {
-        'email' => IdentifierMode.email,
-        'phone' => IdentifierMode.phone,
-        'name_password' => IdentifierMode.namePassword,
-        'social' => IdentifierMode.social,
-        _ => throw ArgumentError.value(
-            value, 'identifier_mode', 'Unknown identifier mode.'),
-      };
+    'email' => IdentifierMode.email,
+    'phone' => IdentifierMode.phone,
+    'name_password' => IdentifierMode.namePassword,
+    'social' => IdentifierMode.social,
+    _ => throw ArgumentError.value(
+      value,
+      'identifier_mode',
+      'Unknown identifier mode.',
+    ),
+  };
 }
 
 /// Typed mount-time configuration for the auth feature (rule 9): the host
@@ -48,13 +51,17 @@ final class AuthConfig {
     final mode = values['identifier_mode'];
     final social = values['social_login'];
     return AuthConfig(
-      identifierMode:
-          mode == null ? IdentifierMode.email : IdentifierMode.parse(mode),
+      identifierMode: mode == null
+          ? IdentifierMode.email
+          : IdentifierMode.parse(mode),
       socialLogin: switch (social) {
         null || 'disabled' => false,
         'enabled' => true,
         _ => throw ArgumentError.value(
-            social, 'social_login', 'Unknown social_login value.'),
+          social,
+          'social_login',
+          'Unknown social_login value.',
+        ),
       },
     );
   }

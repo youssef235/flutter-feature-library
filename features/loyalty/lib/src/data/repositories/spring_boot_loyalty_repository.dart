@@ -7,14 +7,14 @@ import '../dto/loyalty_dto.dart';
 /// (`/api/v1/loyalty/{userId}`).
 final class SpringBootLoyaltyRepository implements LoyaltyRepository {
   const SpringBootLoyaltyRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
   LoyaltyException _failure(ApiException e) => switch (e.statusCode) {
-        404 => const LoyaltyException('not_found', 'المكافأة دي مش موجودة'),
-        _ => LoyaltyException('server', e.message),
-      };
+    404 => const LoyaltyException('not_found', 'المكافأة دي مش موجودة'),
+    _ => LoyaltyException('server', e.message),
+  };
 
   @override
   Future<LoyaltyOverview> overview(String userId) async {
@@ -29,8 +29,9 @@ final class SpringBootLoyaltyRepository implements LoyaltyRepository {
   @override
   Future<LoyaltyOverview> redeem(String userId, String rewardId) async {
     try {
-      final json =
-          await _apiClient.postJson('loyalty/$userId/redeem/$rewardId');
+      final json = await _apiClient.postJson(
+        'loyalty/$userId/redeem/$rewardId',
+      );
       return LoyaltyOverviewDto.fromJson(json).overview;
     } on ApiException catch (e) {
       throw _failure(e);

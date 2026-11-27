@@ -18,11 +18,9 @@ final class SupportState {
     SupportStatus? status,
     List<SupportMessage>? messages,
     String? Function()? errorMessage,
-  }) =>
-      SupportState(
-        status: status ?? this.status,
-        messages: messages ?? this.messages,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => SupportState(
+    status: status ?? this.status,
+    messages: messages ?? this.messages,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

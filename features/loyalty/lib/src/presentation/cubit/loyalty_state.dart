@@ -24,13 +24,11 @@ final class LoyaltyState {
     List<LoyaltyReward>? rewards,
     List<LoyaltyHistoryEntry>? history,
     String? Function()? errorMessage,
-  }) =>
-      LoyaltyState(
-        status: status ?? this.status,
-        account: account ?? this.account,
-        rewards: rewards ?? this.rewards,
-        history: history ?? this.history,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => LoyaltyState(
+    status: status ?? this.status,
+    account: account ?? this.account,
+    rewards: rewards ?? this.rewards,
+    history: history ?? this.history,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

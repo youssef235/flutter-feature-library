@@ -59,12 +59,12 @@ final class RatingFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        ratingRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: RatingScreen(
-                config: config,
-                onSkip: () => Navigator.of(context).pop(),
-              ),
-            ),
-      };
+    ratingRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: RatingScreen(
+        config: config,
+        onSkip: () => Navigator.of(context).pop(),
+      ),
+    ),
+  };
 }

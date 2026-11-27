@@ -18,11 +18,9 @@ final class StoreSupportState {
     StoreSupportStatus? status,
     List<StoreSupportMessage>? messages,
     String? Function()? errorMessage,
-  }) =>
-      StoreSupportState(
-        status: status ?? this.status,
-        messages: messages ?? this.messages,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => StoreSupportState(
+    status: status ?? this.status,
+    messages: messages ?? this.messages,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

@@ -6,10 +6,17 @@ import '../../domain/repositories/store_payment_repository.dart';
 final class FakeStorePaymentRepository implements StorePaymentRepository {
   final List<StorePaymentMethod> _methods = [
     const StorePaymentMethod(
-        id: 1, kind: StorePaymentKind.card, brand: 'فيزا',
-        last4: '4210', expiry: '09/28'),
+      id: 1,
+      kind: StorePaymentKind.card,
+      brand: 'فيزا',
+      last4: '4210',
+      expiry: '09/28',
+    ),
     const StorePaymentMethod(
-        id: 2, kind: StorePaymentKind.wallet, brand: 'فودافون كاش'),
+      id: 2,
+      kind: StorePaymentKind.wallet,
+      brand: 'فودافون كاش',
+    ),
   ];
   var _nextId = 3;
 
@@ -20,28 +27,41 @@ final class FakeStorePaymentRepository implements StorePaymentRepository {
   }
 
   @override
-  Future<StorePaymentMethod> addCard(String userId,
-      {required String brand,
-      required String last4,
-      required String expiry}) async {
+  Future<StorePaymentMethod> addCard(
+    String userId, {
+    required String brand,
+    required String last4,
+    required String expiry,
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     if (!RegExp(r'^\d{4}$').hasMatch(last4)) {
       throw const StorePaymentException(
-          'invalid', 'آخر ٤ أرقام من البطاقة مش صح');
+        'invalid',
+        'آخر ٤ أرقام من البطاقة مش صح',
+      );
     }
     final method = StorePaymentMethod(
-        id: _nextId++, kind: StorePaymentKind.card,
-        brand: brand, last4: last4, expiry: expiry);
+      id: _nextId++,
+      kind: StorePaymentKind.card,
+      brand: brand,
+      last4: last4,
+      expiry: expiry,
+    );
     _methods.add(method);
     return method;
   }
 
   @override
-  Future<StorePaymentMethod> addWallet(String userId,
-      {required String brand}) async {
+  Future<StorePaymentMethod> addWallet(
+    String userId, {
+    required String brand,
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     final method = StorePaymentMethod(
-        id: _nextId++, kind: StorePaymentKind.wallet, brand: brand);
+      id: _nextId++,
+      kind: StorePaymentKind.wallet,
+      brand: brand,
+    );
     _methods.add(method);
     return method;
   }
@@ -56,7 +76,10 @@ final class FakeStorePaymentRepository implements StorePaymentRepository {
   Future<List<InstallmentPlan>> installments(double total) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     if (total <= 0) {
-      throw const StorePaymentException('invalid', 'الإجمالي لازم يكون أكبر من صفر');
+      throw const StorePaymentException(
+        'invalid',
+        'الإجمالي لازم يكون أكبر من صفر',
+      );
     }
     // The backend's rates: 3mo 2.25%, 6mo 5.25%, 12mo 10.5%.
     return [

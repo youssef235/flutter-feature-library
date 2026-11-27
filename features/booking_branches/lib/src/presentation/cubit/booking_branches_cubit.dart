@@ -9,12 +9,12 @@ part 'booking_branches_state.dart';
 
 /// Coordinates the branch map (design bo1). Pure UI + events.
 final class BookingBranchesCubit extends Cubit<BookingBranchesState> {
-  BookingBranchesCubit(
-      {required BookingBranchesRepository repository,
-      required EventBus eventBus})
-      : _repository = repository,
-        _eventBus = eventBus,
-        super(const BookingBranchesState());
+  BookingBranchesCubit({
+    required BookingBranchesRepository repository,
+    required EventBus eventBus,
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const BookingBranchesState());
 
   final BookingBranchesRepository _repository;
   final EventBus _eventBus;
@@ -23,15 +23,21 @@ final class BookingBranchesCubit extends Cubit<BookingBranchesState> {
     emit(state.copyWith(status: BookingBranchesStatus.loading));
     try {
       final items = await _repository.list();
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: BookingBranchesStatus.ready,
           branches: items,
           selectedId: items.isEmpty ? null : items.first.id,
-          errorMessage: () => null));
+          errorMessage: () => null,
+        ),
+      );
     } on BookingBranchesException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: BookingBranchesStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -41,7 +47,8 @@ final class BookingBranchesCubit extends Cubit<BookingBranchesState> {
     final b = state.selected;
     if (b != null) {
       _eventBus.emit(
-          BookingBranchBookRequested(branchId: b.id, branchName: b.name));
+        BookingBranchBookRequested(branchId: b.id, branchName: b.name),
+      );
     }
   }
 
@@ -49,7 +56,8 @@ final class BookingBranchesCubit extends Cubit<BookingBranchesState> {
     final b = state.selected;
     if (b != null) {
       _eventBus.emit(
-          BookingBranchDirectionsRequested(branchId: b.id, address: b.address));
+        BookingBranchDirectionsRequested(branchId: b.id, address: b.address),
+      );
     }
   }
 }

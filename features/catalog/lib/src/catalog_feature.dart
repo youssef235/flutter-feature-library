@@ -58,19 +58,19 @@ final class CatalogFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        menuRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: MenuScreen(
-                config: config,
-                onItemTap: (_) => Navigator.of(context).pushNamed(dishRoute),
-              ),
-            ),
-        dishRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: DishDetailScreen(
-                config: config,
-                onAdded: () => Navigator.of(context).pop(),
-              ),
-            ),
-      };
+    menuRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: MenuScreen(
+        config: config,
+        onItemTap: (_) => Navigator.of(context).pushNamed(dishRoute),
+      ),
+    ),
+    dishRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: DishDetailScreen(
+        config: config,
+        onAdded: () => Navigator.of(context).pop(),
+      ),
+    ),
+  };
 }

@@ -25,12 +25,10 @@ final class StoreFavoritesState {
     List<StoreFavoriteProduct>? favorites,
     String? Function()? removingId,
     String? Function()? errorMessage,
-  }) =>
-      StoreFavoritesState(
-        status: status ?? this.status,
-        favorites: favorites ?? this.favorites,
-        removingId: removingId != null ? removingId() : this.removingId,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => StoreFavoritesState(
+    status: status ?? this.status,
+    favorites: favorites ?? this.favorites,
+    removingId: removingId != null ? removingId() : this.removingId,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

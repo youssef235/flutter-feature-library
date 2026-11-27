@@ -22,10 +22,9 @@ final class SettingsState {
     SettingsStatus? status,
     UserSettings? settings,
     String? message,
-  }) =>
-      SettingsState(
-        status: status ?? this.status,
-        settings: settings ?? this.settings,
-        message: message,
-      );
+  }) => SettingsState(
+    status: status ?? this.status,
+    settings: settings ?? this.settings,
+    message: message,
+  );
 }

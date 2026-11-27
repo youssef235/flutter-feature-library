@@ -56,24 +56,22 @@ final class BookingFlowState {
     bool? confirming,
     ConfirmedBooking? confirmed,
     String? Function()? errorMessage,
-  }) =>
-      BookingFlowState(
-        status: status ?? this.status,
-        serviceId: serviceId ?? this.serviceId,
-        packageName: packageName ?? this.packageName,
-        specialistName: specialistName ?? this.specialistName,
-        venueName: venueName ?? this.venueName,
-        durationMin: durationMin ?? this.durationMin,
-        priceEgp: priceEgp ?? this.priceEgp,
-        availability: availability ?? this.availability,
-        selectedDateId: selectedDateId ?? this.selectedDateId,
-        selectedTimeLabel: selectedTimeLabel != null
-            ? selectedTimeLabel()
-            : this.selectedTimeLabel,
-        paymentChoice: paymentChoice ?? this.paymentChoice,
-        confirming: confirming ?? this.confirming,
-        confirmed: confirmed ?? this.confirmed,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => BookingFlowState(
+    status: status ?? this.status,
+    serviceId: serviceId ?? this.serviceId,
+    packageName: packageName ?? this.packageName,
+    specialistName: specialistName ?? this.specialistName,
+    venueName: venueName ?? this.venueName,
+    durationMin: durationMin ?? this.durationMin,
+    priceEgp: priceEgp ?? this.priceEgp,
+    availability: availability ?? this.availability,
+    selectedDateId: selectedDateId ?? this.selectedDateId,
+    selectedTimeLabel: selectedTimeLabel != null
+        ? selectedTimeLabel()
+        : this.selectedTimeLabel,
+    paymentChoice: paymentChoice ?? this.paymentChoice,
+    confirming: confirming ?? this.confirming,
+    confirmed: confirmed ?? this.confirmed,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

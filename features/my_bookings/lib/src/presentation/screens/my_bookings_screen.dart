@@ -10,8 +10,11 @@ import 'my_booking_detail_screen.dart';
 /// حجوزاتي (design b7): the قادمة / سابقة / ملغية tabs and booking
 /// cards with إعادة جدولة / إلغاء / احجز تاني actions. Pure UI.
 class MyBookingsScreen extends StatelessWidget {
-  const MyBookingsScreen(
-      {super.key, required this.config, required this.userId});
+  const MyBookingsScreen({
+    super.key,
+    required this.config,
+    required this.userId,
+  });
 
   final MyBookingsConfig config;
   final String userId;
@@ -25,11 +28,14 @@ class MyBookingsScreen extends StatelessWidget {
   void _open(BuildContext context, MyBooking booking) {
     final cubit = context.read<MyBookingsCubit>();
     cubit.openDetail(userId, booking.id);
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => BlocProvider.value(
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider.value(
           value: cubit,
-          child: MyBookingDetailScreen(config: config, userId: userId)),
-    ));
+          child: MyBookingDetailScreen(config: config, userId: userId),
+        ),
+      ),
+    );
   }
 
   @override
@@ -45,8 +51,11 @@ class MyBookingsScreen extends StatelessWidget {
                 builder: (context, state) {
                   if (state.status == MyBookingsStatus.failure) {
                     return Center(
-                        child: Text(state.errorMessage ?? 'حصل خطأ',
-                            style: TextStyle(color: Midnight.muted)));
+                      child: Text(
+                        state.errorMessage ?? 'حصل خطأ',
+                        style: TextStyle(color: Midnight.muted),
+                      ),
+                    );
                   }
                   if (state.status != MyBookingsStatus.ready) {
                     return const Center(child: CircularProgressIndicator());
@@ -60,30 +69,39 @@ class MyBookingsScreen extends StatelessWidget {
                           children: [
                             for (final (tab, label) in _tabs)
                               Padding(
-                                padding:
-                                    const EdgeInsetsDirectional.only(end: 8),
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 8,
+                                ),
                                 child: GestureDetector(
                                   onTap: () => cubit.selectTab(tab),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 9),
+                                      horizontal: 16,
+                                      vertical: 9,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: state.tab == tab
-                                          ? const Color(0x2438BDF8)
+                                          ? MidnightTint.sky.acc.withValues(
+                                              alpha: 0.141,
+                                            )
                                           : Midnight.glass2,
                                       borderRadius: BorderRadius.circular(13),
                                       border: Border.all(
-                                          color: state.tab == tab
-                                              ? _sky
-                                              : Midnight.line),
+                                        color: state.tab == tab
+                                            ? _sky
+                                            : Midnight.line,
+                                      ),
                                     ),
-                                    child: Text(label,
-                                        style: TextStyle(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w800,
-                                            color: state.tab == tab
-                                                ? _sky
-                                                : Midnight.muted)),
+                                    child: Text(
+                                      label,
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: state.tab == tab
+                                            ? _sky
+                                            : Midnight.muted,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -93,11 +111,18 @@ class MyBookingsScreen extends StatelessWidget {
                       Expanded(
                         child: state.visible.isEmpty
                             ? Center(
-                                child: Text('مفيش حجوزات هنا',
-                                    style: TextStyle(color: Midnight.muted)))
+                                child: Text(
+                                  'مفيش حجوزات هنا',
+                                  style: TextStyle(color: Midnight.muted),
+                                ),
+                              )
                             : ListView(
-                                padding:
-                                    const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  0,
+                                  20,
+                                  20,
+                                ),
                                 children: [
                                   for (final b in state.visible)
                                     _BookingCard(
@@ -120,11 +145,14 @@ class MyBookingsScreen extends StatelessWidget {
   }
 }
 
-const Color _sky = Color(0xFF38BDF8);
+Color get _sky => MidnightTint.sky.acc;
 
 class _BookingCard extends StatelessWidget {
-  const _BookingCard(
-      {required this.booking, required this.config, required this.onTap});
+  const _BookingCard({
+    required this.booking,
+    required this.config,
+    required this.onTap,
+  });
 
   final MyBooking booking;
   final MyBookingsConfig config;
@@ -137,7 +165,7 @@ class _BookingCard extends StatelessWidget {
     if (label.contains('اتعمل')) {
       return (const Color(0xFF4ADE80), const Color(0x264ADE80));
     }
-    return (_sky, const Color(0x2638BDF8));
+    return (_sky, MidnightTint.sky.acc.withValues(alpha: 0.149));
   }
 
   @override
@@ -149,11 +177,14 @@ class _BookingCard extends StatelessWidget {
           onTap: onPressed,
           child: Padding(
             padding: const EdgeInsetsDirectional.only(end: 14),
-            child: Text(label,
-                style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                    color: accent ? _sky : Midnight.muted)),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+                color: accent ? _sky : Midnight.muted,
+              ),
+            ),
           ),
         );
     return Padding(
@@ -172,44 +203,55 @@ class _BookingCard extends StatelessWidget {
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                        color: const Color(0x2438BDF8),
-                        borderRadius: BorderRadius.circular(14)),
+                      color: MidnightTint.sky.acc.withValues(alpha: 0.141),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                     child: Icon(
-                        booking.title.contains('حلاقة')
-                            ? Icons.content_cut
-                            : Icons.calendar_month_outlined,
-                        size: 22,
-                        color: _sky),
+                      booking.title.contains('حلاقة')
+                          ? Icons.content_cut
+                          : Icons.calendar_month_outlined,
+                      size: 22,
+                      color: _sky,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(booking.title,
-                            style: TextStyle(
-                                color: Midnight.ink,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13.5)),
+                        Text(
+                          booking.title,
+                          style: TextStyle(
+                            color: Midnight.ink,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13.5,
+                          ),
+                        ),
                         const SizedBox(height: 5),
-                        Text(booking.whenLabel,
-                            style: TextStyle(
-                                fontSize: 10, color: Midnight.muted)),
+                        Text(
+                          booking.whenLabel,
+                          style: TextStyle(fontSize: 10, color: Midnight.muted),
+                        ),
                       ],
                     ),
                   ),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: bg,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(booking.statusLabel,
-                        style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            color: fg)),
+                    child: Text(
+                      booking.statusLabel,
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        color: fg,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -219,18 +261,21 @@ class _BookingCard extends StatelessWidget {
               Row(
                 children: [
                   if (booking.cancelable) ...[
-                    action('إعادة جدولة',
-                        () => cubit.requestReschedule(booking.id)),
+                    action(
+                      'إعادة جدولة',
+                      () => cubit.requestReschedule(booking.id),
+                    ),
                     if (config.cancelEnabled)
                       action('إلغاء', onTap, accent: false),
                   ] else
                     action('احجز تاني', () => cubit.requestRebook(booking.id)),
                   const Spacer(),
                   Flexible(
-                    child: Text(booking.note ?? booking.venueName,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 10, color: Midnight.muted)),
+                    child: Text(
+                      booking.note ?? booking.venueName,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 10, color: Midnight.muted),
+                    ),
                   ),
                 ],
               ),

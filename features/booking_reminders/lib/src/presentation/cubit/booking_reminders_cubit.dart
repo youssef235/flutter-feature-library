@@ -9,12 +9,12 @@ part 'booking_reminders_state.dart';
 
 /// Coordinates the reminder settings (design b9). Pure UI + events.
 final class BookingRemindersCubit extends Cubit<BookingRemindersState> {
-  BookingRemindersCubit(
-      {required BookingRemindersRepository repository,
-      required EventBus eventBus})
-      : _repository = repository,
-        _eventBus = eventBus,
-        super(const BookingRemindersState());
+  BookingRemindersCubit({
+    required BookingRemindersRepository repository,
+    required EventBus eventBus,
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const BookingRemindersState());
 
   final BookingRemindersRepository _repository;
   final EventBus _eventBus;
@@ -23,14 +23,20 @@ final class BookingRemindersCubit extends Cubit<BookingRemindersState> {
     emit(state.copyWith(status: BookingRemindersStatus.loading));
     try {
       final view = await _repository.load(userId);
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: BookingRemindersStatus.ready,
           view: view,
-          errorMessage: () => null));
+          errorMessage: () => null,
+        ),
+      );
     } on BookingRemindersException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: BookingRemindersStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -44,10 +50,12 @@ final class BookingRemindersCubit extends Cubit<BookingRemindersState> {
     if (view == null) return;
     bool pick(String k) => k == key ? value : view.isEnabled(k);
     try {
-      final saved = await _repository.update(userId,
-          dayBefore: pick('dayBefore'),
-          twoHours: pick('twoHours'),
-          travelAlert: pick('travelAlert'));
+      final saved = await _repository.update(
+        userId,
+        dayBefore: pick('dayBefore'),
+        twoHours: pick('twoHours'),
+        travelAlert: pick('travelAlert'),
+      );
       emit(state.copyWith(view: saved, errorMessage: () => null));
       _eventBus.emit(BookingRemindersChanged(enabledCount: saved.enabledCount));
     } on BookingRemindersException catch (e) {

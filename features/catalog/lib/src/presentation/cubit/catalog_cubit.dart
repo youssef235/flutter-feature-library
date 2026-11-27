@@ -14,9 +14,9 @@ final class CatalogCubit extends Cubit<CatalogState> {
   CatalogCubit({
     required CatalogRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const CatalogState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const CatalogState());
 
   final CatalogRepository _repository;
   final EventBus _eventBus;
@@ -28,19 +28,26 @@ final class CatalogCubit extends Cubit<CatalogState> {
       final menu = await _repository
           .menuOf(restaurantId)
           .timeout(const Duration(seconds: 25));
-      emit(state.copyWith(
-        status: CatalogStatus.ready,
-        menu: menu,
-        selectedCategoryId:
-            menu.categories.isEmpty ? null : menu.categories.first.id,
-      ));
+      emit(
+        state.copyWith(
+          status: CatalogStatus.ready,
+          menu: menu,
+          selectedCategoryId: menu.categories.isEmpty
+              ? null
+              : menu.categories.first.id,
+        ),
+      );
     } on CatalogException catch (e) {
-      emit(state.copyWith(
-          status: CatalogStatus.failure, errorMessage: e.message));
+      emit(
+        state.copyWith(status: CatalogStatus.failure, errorMessage: e.message),
+      );
     } catch (_) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: CatalogStatus.failure,
-          errorMessage: 'تعذّر تحميل القائمة، جرّب مرة تانية'));
+          errorMessage: 'تعذّر تحميل القائمة، جرّب مرة تانية',
+        ),
+      );
     }
   }
 
@@ -65,15 +72,13 @@ final class CatalogCubit extends Cubit<CatalogState> {
   void toggleExtra(String extraId) {
     final selection = state.selection;
     if (selection == null) return;
-    emit(state.copyWith(
-        selection: () => selection.withExtraToggled(extraId)));
+    emit(state.copyWith(selection: () => selection.withExtraToggled(extraId)));
   }
 
   void setQuantity(int quantity) {
     final selection = state.selection;
     if (selection == null) return;
-    emit(state.copyWith(
-        selection: () => selection.withQuantity(quantity)));
+    emit(state.copyWith(selection: () => selection.withQuantity(quantity)));
   }
 
   /// Confirms the current selection: emits [DishAddedToCart] and returns
@@ -82,21 +87,23 @@ final class CatalogCubit extends Cubit<CatalogState> {
     final selection = state.selection;
     if (selection == null || !selection.canAddToCart) return;
     final item = selection.item;
-    _eventBus.emit(DishAddedToCart(
-      itemId: item.id,
-      itemName: item.name,
-      sizeLabel: selection.sizeId == null
-          ? null
-          : item.sizes
-              .firstWhere((size) => size.id == selection.sizeId)
-              .label,
-      extraLabels: [
-        for (final extra in item.extras)
-          if (selection.extraIds.contains(extra.id)) extra.label,
-      ],
-      quantity: selection.quantity,
-      totalPrice: selection.totalPrice,
-    ));
+    _eventBus.emit(
+      DishAddedToCart(
+        itemId: item.id,
+        itemName: item.name,
+        sizeLabel: selection.sizeId == null
+            ? null
+            : item.sizes
+                  .firstWhere((size) => size.id == selection.sizeId)
+                  .label,
+        extraLabels: [
+          for (final extra in item.extras)
+            if (selection.extraIds.contains(extra.id)) extra.label,
+        ],
+        quantity: selection.quantity,
+        totalPrice: selection.totalPrice,
+      ),
+    );
     emit(state.copyWith(selection: () => null));
   }
 

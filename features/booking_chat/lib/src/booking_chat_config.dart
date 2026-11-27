@@ -11,8 +11,11 @@ final class BookingChatConfig {
       quickRepliesEnabled: switch (v) {
         null || 'yes' => true,
         'no' => false,
-        _ => throw ArgumentError.value(v, 'quick_replies_enabled',
-            'Unknown quick_replies_enabled value.'),
+        _ => throw ArgumentError.value(
+          v,
+          'quick_replies_enabled',
+          'Unknown quick_replies_enabled value.',
+        ),
       },
     );
   }

@@ -40,15 +40,14 @@ final class RatingState {
     int? courierRating,
     double? tipAmount,
     String? errorMessage,
-  }) =>
-      RatingState(
-        status: status ?? this.status,
-        context: context ?? this.context,
-        foodRating: foodRating ?? this.foodRating,
-        tags: tags ?? this.tags,
-        note: note ?? this.note,
-        courierRating: courierRating ?? this.courierRating,
-        tipAmount: tipAmount ?? this.tipAmount,
-        errorMessage: errorMessage,
-      );
+  }) => RatingState(
+    status: status ?? this.status,
+    context: context ?? this.context,
+    foodRating: foodRating ?? this.foodRating,
+    tags: tags ?? this.tags,
+    note: note ?? this.note,
+    courierRating: courierRating ?? this.courierRating,
+    tipAmount: tipAmount ?? this.tipAmount,
+    errorMessage: errorMessage,
+  );
 }

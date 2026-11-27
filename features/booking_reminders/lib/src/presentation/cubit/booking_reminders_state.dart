@@ -20,12 +20,10 @@ final class BookingRemindersState {
     RemindersView? view,
     List<UpcomingReminder>? upcoming,
     String? Function()? errorMessage,
-  }) =>
-      BookingRemindersState(
-        status: status ?? this.status,
-        view: view ?? this.view,
-        upcoming: upcoming ?? this.upcoming,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => BookingRemindersState(
+    status: status ?? this.status,
+    view: view ?? this.view,
+    upcoming: upcoming ?? this.upcoming,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

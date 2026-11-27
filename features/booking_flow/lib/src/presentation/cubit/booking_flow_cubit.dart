@@ -17,9 +17,9 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
     required BookingFlowRepository repository,
     required EventBus eventBus,
     this.defaultPaymentChoice = 'deposit',
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(BookingFlowState(paymentChoice: defaultPaymentChoice));
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(BookingFlowState(paymentChoice: defaultPaymentChoice));
 
   final BookingFlowRepository _repository;
   final EventBus _eventBus;
@@ -39,7 +39,8 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
     required int durationMin,
     required int priceEgp,
   }) async {
-    emit(BookingFlowState(
+    emit(
+      BookingFlowState(
         status: BookingFlowStatus.loading,
         serviceId: serviceId,
         packageName: packageName,
@@ -47,19 +48,27 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
         venueName: venueName,
         durationMin: durationMin,
         priceEgp: priceEgp,
-        paymentChoice: defaultPaymentChoice));
+        paymentChoice: defaultPaymentChoice,
+      ),
+    );
     try {
       final availability = await _repository.availability(serviceId);
       final day = availability.defaultDay;
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: BookingFlowStatus.ready,
           availability: availability,
-          selectedDateId: day.dateId));
+          selectedDateId: day.dateId,
+        ),
+      );
       _eventBus.emit(BookingFlowStarted(serviceId: serviceId));
     } on BookingFlowException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: BookingFlowStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -78,16 +87,14 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
         .where((d) => d.dateId == dateId)
         .firstOrNull;
     if (day == null || day.closed) return;
-    emit(state.copyWith(
-        selectedDateId: dateId, selectedTimeLabel: () => null));
+    emit(state.copyWith(selectedDateId: dateId, selectedTimeLabel: () => null));
   }
 
   /// Picks a slot on the open day (design b5); booked slots refuse.
   void selectSlot(String timeLabel) {
     final day = _selectedDay;
     if (day == null) return;
-    final slot =
-        day.slots.where((s) => s.timeLabel == timeLabel).firstOrNull;
+    final slot = day.slots.where((s) => s.timeLabel == timeLabel).firstOrNull;
     if (slot == null || !slot.available) return;
     emit(state.copyWith(selectedTimeLabel: () => timeLabel));
   }
@@ -97,10 +104,13 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
     final day = _selectedDay;
     final timeLabel = state.selectedTimeLabel;
     if (day == null || timeLabel == null) return;
-    _eventBus.emit(BookingSlotConfirmed(
+    _eventBus.emit(
+      BookingSlotConfirmed(
         serviceId: state.serviceId,
         dateId: day.dateId,
-        timeLabel: timeLabel));
+        timeLabel: timeLabel,
+      ),
+    );
   }
 
   /// Chooses ادفع عربون or ادفع كامل (design b6).
@@ -131,28 +141,35 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
     if (day == null || timeLabel == null || dateLabel == null) return;
     emit(state.copyWith(confirming: true));
     try {
-      final booking = await _repository.confirm(userId,
-          serviceId: state.serviceId,
-          packageName: state.packageName,
-          specialistName: state.specialistName,
-          venueName: state.venueName,
-          dateId: day.dateId,
-          dateLabel: dateLabel,
-          timeLabel: timeLabel,
-          durationMin: state.durationMin,
-          priceEgp: state.priceEgp,
-          paymentChoice: state.paymentChoice);
-      emit(state.copyWith(
+      final booking = await _repository.confirm(
+        userId,
+        serviceId: state.serviceId,
+        packageName: state.packageName,
+        specialistName: state.specialistName,
+        venueName: state.venueName,
+        dateId: day.dateId,
+        dateLabel: dateLabel,
+        timeLabel: timeLabel,
+        durationMin: state.durationMin,
+        priceEgp: state.priceEgp,
+        paymentChoice: state.paymentChoice,
+      );
+      emit(
+        state.copyWith(
           confirming: false,
           confirmed: booking,
-          status: BookingFlowStatus.confirmed));
-      _eventBus.emit(BookingConfirmed(
+          status: BookingFlowStatus.confirmed,
+        ),
+      );
+      _eventBus.emit(
+        BookingConfirmed(
           bookingId: booking.id,
           payNowEgp: booking.payNowEgp,
-          paymentChoice: booking.paymentChoice));
+          paymentChoice: booking.paymentChoice,
+        ),
+      );
     } on BookingFlowException catch (e) {
-      emit(state.copyWith(
-          confirming: false, errorMessage: () => e.message));
+      emit(state.copyWith(confirming: false, errorMessage: () => e.message));
     }
   }
 }

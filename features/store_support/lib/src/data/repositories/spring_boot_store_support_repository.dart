@@ -7,10 +7,9 @@ import '../dto/store_support_dto.dart';
 /// Store support repository against the platform backend. Reuses the
 /// generic support endpoints (`/api/v1/support/{userId}/messages`) over
 /// the wire — the store flavor lives in the UI, never in an import.
-final class SpringBootStoreSupportRepository
-    implements StoreSupportRepository {
+final class SpringBootStoreSupportRepository implements StoreSupportRepository {
   const SpringBootStoreSupportRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
@@ -30,11 +29,12 @@ final class SpringBootStoreSupportRepository
   @override
   Future<StoreSupportSendOutcome> send(String userId, String body) async {
     try {
-      final json = await _apiClient
-          .postJson('support/$userId/messages', body: {'body': body});
+      final json = await _apiClient.postJson(
+        'support/$userId/messages',
+        body: {'body': body},
+      );
       final dto = StoreSupportSendDto.fromJson(json);
-      return StoreSupportSendOutcome(
-          message: dto.message, reply: dto.reply);
+      return StoreSupportSendOutcome(message: dto.message, reply: dto.reply);
     } on ApiException catch (e) {
       throw _failure(e);
     }

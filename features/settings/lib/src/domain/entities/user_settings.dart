@@ -14,11 +14,11 @@ final class UserSettings {
   /// Defaults for a user who never saved settings: follow the OS theme,
   /// English, notifications on.
   factory UserSettings.defaults(String userId) => UserSettings(
-        userId: userId,
-        themeMode: AppThemeMode.system,
-        language: 'en',
-        notificationsEnabled: true,
-      );
+    userId: userId,
+    themeMode: AppThemeMode.system,
+    language: 'en',
+    notificationsEnabled: true,
+  );
 
   final String userId;
   final AppThemeMode themeMode;
@@ -32,14 +32,12 @@ final class UserSettings {
     AppThemeMode? themeMode,
     String? language,
     bool? notificationsEnabled,
-  }) =>
-      UserSettings(
-        userId: userId,
-        themeMode: themeMode ?? this.themeMode,
-        language: language ?? this.language,
-        notificationsEnabled:
-            notificationsEnabled ?? this.notificationsEnabled,
-      );
+  }) => UserSettings(
+    userId: userId,
+    themeMode: themeMode ?? this.themeMode,
+    language: language ?? this.language,
+    notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+  );
 
   @override
   bool operator ==(Object other) =>

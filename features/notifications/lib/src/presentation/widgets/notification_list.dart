@@ -31,7 +31,9 @@ String dayLabelAr(DateTime day, DateTime now) {
 
 /// Groups a newest-first inbox into day sections, preserving order.
 List<({String label, List<AppNotification> items})> groupByDay(
-    List<AppNotification> items, DateTime now) {
+  List<AppNotification> items,
+  DateTime now,
+) {
   final sections = <({String label, List<AppNotification> items})>[];
   final indexByLabel = <String, int>{};
   for (final item in items) {
@@ -89,14 +91,16 @@ class NotificationTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   notification.body,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.textSecondary),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   relativeTimeAr(notification.createdAt, DateTime.now()),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),

@@ -77,23 +77,28 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                 if (state.status == StoreSupportStatus.failure &&
                     state.messages.isEmpty) {
                   return Center(
-                      child: Text(state.errorMessage ?? 'حصل خطأ',
-                          style: TextStyle(color: Midnight.muted)));
+                    child: Text(
+                      state.errorMessage ?? 'حصل خطأ',
+                      style: TextStyle(color: Midnight.muted),
+                    ),
+                  );
                 }
                 return ListView(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
                   children: [
                     Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 6),
-                        child: Text('النهاردة',
-                            style: TextStyle(
-                                fontSize: 10, color: Midnight.muted)),
+                        child: Text(
+                          'النهاردة',
+                          style: TextStyle(fontSize: 10, color: Midnight.muted),
+                        ),
                       ),
                     ),
-                    for (final m in state.messages)
-                      _MessageBubble(message: m),
+                    for (final m in state.messages) _MessageBubble(message: m),
                   ],
                 );
               },
@@ -115,13 +120,18 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                     decoration: BoxDecoration(
                       color: Midnight.glass2,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0x55A78BFA)),
+                      border: Border.all(
+                        color: MidnightTint.violet.acc.withValues(alpha: 0.333),
+                      ),
                     ),
-                    child: Text(storeQuickReplies[i],
-                        style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFFC4B5FD))),
+                    child: Text(
+                      storeQuickReplies[i],
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFFC4B5FD),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -135,16 +145,16 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                     controller: _composer,
                     textInputAction: TextInputAction.send,
                     onSubmitted: _send,
-                    style: TextStyle(
-                        fontSize: 12, color: Midnight.ink),
+                    style: TextStyle(fontSize: 12, color: Midnight.ink),
                     decoration: InputDecoration(
                       hintText: 'اكتب رسالتك...',
-                      hintStyle: TextStyle(
-                          fontSize: 12, color: Midnight.muted),
+                      hintStyle: TextStyle(fontSize: 12, color: Midnight.muted),
                       filled: true,
                       fillColor: Midnight.glass,
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 16),
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(15),
                         borderSide: BorderSide(color: Midnight.line),
@@ -166,8 +176,11 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                       gradient: MidnightTint.violet.gradient,
                       borderRadius: BorderRadius.circular(15),
                     ),
-                    child: Icon(Icons.send,
-                        size: 18, color: MidnightTint.violet.ink),
+                    child: Icon(
+                      Icons.send,
+                      size: 18,
+                      color: MidnightTint.violet.ink,
+                    ),
                   ),
                 ),
               ],
@@ -200,25 +213,32 @@ class _AgentHeader extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: MidnightTint.violet.gradient,
               ),
-              child: Text('ر',
-                  style: TextStyle(
-                      color: MidnightTint.violet.ink,
-                      fontWeight: FontWeight.w800)),
+              child: Text(
+                'ر',
+                style: TextStyle(
+                  color: MidnightTint.violet.ink,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('ريهام — فريق الدعم',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                          color: Midnight.ink)),
+                  Text(
+                    'ريهام — فريق الدعم',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                      color: Midnight.ink,
+                    ),
+                  ),
                   SizedBox(height: 3),
-                  Text('متاحة الآن — بترد في دقايق',
-                      style:
-                          TextStyle(fontSize: 10, color: Color(0xFF34D399))),
+                  Text(
+                    'متاحة الآن — بترد في دقايق',
+                    style: TextStyle(fontSize: 10, color: Color(0xFF34D399)),
+                  ),
                 ],
               ),
             ),
@@ -244,7 +264,8 @@ class _MessageBubble extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 5),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.78),
+        maxWidth: MediaQuery.of(context).size.width * 0.78,
+      ),
       decoration: BoxDecoration(
         gradient: isUser ? MidnightTint.violet.gradient : null,
         color: isUser ? null : Midnight.glass,
@@ -259,20 +280,22 @@ class _MessageBubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(message.body,
-              style: TextStyle(
-                  fontSize: 12.5,
-                  height: 1.6,
-                  fontWeight: isUser ? FontWeight.w800 : FontWeight.w500,
-                  color: fg)),
+          Text(
+            message.body,
+            style: TextStyle(
+              fontSize: 12.5,
+              height: 1.6,
+              fontWeight: isUser ? FontWeight.w800 : FontWeight.w500,
+              color: fg,
+            ),
+          ),
           const SizedBox(height: 4),
           Text(
-            isUser
-                ? '${_arabicTime(message.at)} ✓✓'
-                : _arabicTime(message.at),
+            isUser ? '${_arabicTime(message.at)} ✓✓' : _arabicTime(message.at),
             style: TextStyle(
-                fontSize: 9,
-                color: isUser ? const Color(0x99000000) : Midnight.muted),
+              fontSize: 9,
+              color: isUser ? const Color(0x99000000) : Midnight.muted,
+            ),
           ),
         ],
       ),

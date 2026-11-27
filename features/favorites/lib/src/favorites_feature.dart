@@ -48,7 +48,9 @@ final class FavoritesFeature extends FeatureModule {
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeFavoritesRepository();
     _cubit = FavoritesCubit(
-        repository: _repository, eventBus: context.eventBus);
+      repository: _repository,
+      eventBus: context.eventBus,
+    );
   }
 
   /// Entry point for hosts: loads the signed-in user's favorites.
@@ -61,13 +63,18 @@ final class FavoritesFeature extends FeatureModule {
     required String itemName,
     required double price,
     required double rating,
-  }) =>
-      _cubit.onDishFavorited(
-          itemId: itemId, itemName: itemName, price: price, rating: rating);
+  }) => _cubit.onDishFavorited(
+    itemId: itemId,
+    itemName: itemName,
+    price: price,
+    rating: rating,
+  );
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        favoritesRoute: (_) => BlocProvider.value(
-            value: _cubit, child: FavoritesScreen(config: config)),
-      };
+    favoritesRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: FavoritesScreen(config: config),
+    ),
+  };
 }

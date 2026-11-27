@@ -18,12 +18,13 @@ String arabicDigits(String value) {
 /// 4292 -> "٤٬٢٩٢ ج" — the designs' price format.
 String formatPrice(num price) {
   final grouped = price.round().toString().replaceAllMapped(
-      RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]}٬');
+    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]}٬',
+  );
   return '${arabicDigits(grouped)} ج';
 }
 
-
-const Color _violet = Color(0xFFA78BFA);
+Color get _violet => MidnightTint.violet.acc;
 
 /// Product thumbnail icon from the catalog id (local, rule 11).
 IconData storeOrderProductIcon(String id) {
@@ -86,20 +87,25 @@ class StoreOrdersScreen extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         decoration: BoxDecoration(
                           color: selected
-                              ? const Color(0x2EA78BFA)
+                              ? MidnightTint.violet.acc.withValues(alpha: 0.180)
                               : Midnight.glass2,
                           borderRadius: BorderRadius.circular(13),
                           border: Border.all(
-                              color: selected
-                                  ? const Color(0x80A78BFA)
-                                  : Midnight.line),
+                            color: selected
+                                ? MidnightTint.violet.acc.withValues(
+                                    alpha: 0.502,
+                                  )
+                                : Midnight.line,
+                          ),
                         ),
-                        child: Text(tab.arabicLabel,
-                            style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color:
-                                    selected ? Midnight.ink : Midnight.muted)),
+                        child: Text(
+                          tab.arabicLabel,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: selected ? Midnight.ink : Midnight.muted,
+                          ),
+                        ),
                       ),
                     );
                   },
@@ -114,21 +120,30 @@ class StoreOrdersScreen extends StatelessWidget {
     );
   }
 
-  Widget _body(BuildContext context, StoreOrdersState state,
-      StoreOrdersCubit cubit) {
+  Widget _body(
+    BuildContext context,
+    StoreOrdersState state,
+    StoreOrdersCubit cubit,
+  ) {
     if (state.status == StoreOrdersStatus.loading ||
         state.status == StoreOrdersStatus.idle) {
       return const Center(child: CircularProgressIndicator());
     }
     if (state.status == StoreOrdersStatus.failure) {
       return Center(
-          child: Text(state.errorMessage ?? 'حصل خطأ',
-              style: TextStyle(color: Midnight.muted)));
+        child: Text(
+          state.errorMessage ?? 'حصل خطأ',
+          style: TextStyle(color: Midnight.muted),
+        ),
+      );
     }
     if (state.orders.isEmpty) {
       return Center(
-          child: Text('لسه مفيش طلبات هنا',
-              style: TextStyle(color: Midnight.muted)));
+        child: Text(
+          'لسه مفيش طلبات هنا',
+          style: TextStyle(color: Midnight.muted),
+        ),
+      );
     }
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -165,11 +180,14 @@ class _OrderCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('طلب #${order.number}',
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: Midnight.ink)),
+                child: Text(
+                  'طلب #${order.number}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: Midnight.ink,
+                  ),
+                ),
               ),
               _StatusBadge(label: order.statusLabel, style: order.badgeStyle),
             ],
@@ -185,8 +203,11 @@ class _OrderCard extends StatelessWidget {
                     color: const Color(0xFF1B1433),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(storeOrderProductIcon(id),
-                      size: 22, color: _violet),
+                  child: Icon(
+                    storeOrderProductIcon(id),
+                    size: 22,
+                    color: _violet,
+                  ),
                 ),
                 const SizedBox(width: 8),
               ],
@@ -196,15 +217,19 @@ class _OrderCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(order.etaLabel,
-                    style: TextStyle(
-                        fontSize: 10.5, color: Midnight.muted)),
+                child: Text(
+                  order.etaLabel,
+                  style: TextStyle(fontSize: 10.5, color: Midnight.muted),
+                ),
               ),
-              Text(formatPrice(order.total),
-                  style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                      color: _violet)),
+              Text(
+                formatPrice(order.total),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  color: _violet,
+                ),
+              ),
             ],
           ),
         ],
@@ -222,8 +247,8 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (style) {
-      'way' => const Color(0xFF38BDF8),
-      'prep' => const Color(0xFFFBBF24),
+      'way' => MidnightTint.sky.acc,
+      'prep' => MidnightTint.amber.acc,
       _ => const Color(0xFF34D399),
     };
     return Container(
@@ -232,9 +257,14 @@ class _StatusBadge extends StatelessWidget {
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(label,
-          style: TextStyle(
-              fontSize: 9.5, color: color, fontWeight: FontWeight.w800)),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 9.5,
+          color: color,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
     );
   }
 }

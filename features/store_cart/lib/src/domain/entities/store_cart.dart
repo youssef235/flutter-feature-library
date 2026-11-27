@@ -23,15 +23,15 @@ final class StoreCartEntry {
   double get lineTotal => unitPrice * quantity;
 
   StoreCartEntry copyWith({int? quantity}) => StoreCartEntry(
-        id: id,
-        productId: productId,
-        name: name,
-        sizeLabel: sizeLabel,
-        colorLabel: colorLabel,
-        unitPrice: unitPrice,
-        oldUnitPrice: oldUnitPrice,
-        quantity: quantity ?? this.quantity,
-      );
+    id: id,
+    productId: productId,
+    name: name,
+    sizeLabel: sizeLabel,
+    colorLabel: colorLabel,
+    unitPrice: unitPrice,
+    oldUnitPrice: oldUnitPrice,
+    quantity: quantity ?? this.quantity,
+  );
 }
 
 /// Delivery options (design s7: أرامكس / Bosta / استلام من الفرع).
@@ -47,8 +47,10 @@ enum ShippingMethod {
   final String eta;
   final double cost;
 
-  static ShippingMethod parse(String? wire) => ShippingMethod.values
-      .firstWhere((m) => m.wire == wire, orElse: () => ShippingMethod.aramex);
+  static ShippingMethod parse(String? wire) => ShippingMethod.values.firstWhere(
+    (m) => m.wire == wire,
+    orElse: () => ShippingMethod.aramex,
+  );
 }
 
 /// The s6 screen model: entries plus the summary block.

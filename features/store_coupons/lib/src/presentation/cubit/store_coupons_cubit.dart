@@ -14,9 +14,9 @@ final class StoreCouponsCubit extends Cubit<StoreCouponsState> {
   StoreCouponsCubit({
     required StoreCouponsRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const StoreCouponsState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const StoreCouponsState());
 
   final StoreCouponsRepository _repository;
   final EventBus _eventBus;
@@ -27,14 +27,20 @@ final class StoreCouponsCubit extends Cubit<StoreCouponsState> {
     try {
       final available = await _repository.available(userId);
       final history = await _repository.history(userId);
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StoreCouponsStatus.ready,
           available: available,
-          history: history));
+          history: history,
+        ),
+      );
     } on StoreCouponsException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StoreCouponsStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -48,15 +54,18 @@ final class StoreCouponsCubit extends Cubit<StoreCouponsState> {
           .where((c) => c.code != code)
           .toList(growable: false);
       final history = [used, ...state.history];
-      _eventBus.emit(
-          StoreCouponUsed(code: used.code, title: used.title));
-      emit(state.copyWith(
+      _eventBus.emit(StoreCouponUsed(code: used.code, title: used.title));
+      emit(
+        state.copyWith(
           available: available,
           history: history,
-          usingCode: () => null));
+          usingCode: () => null,
+        ),
+      );
     } on StoreCouponsException catch (e) {
-      emit(state.copyWith(
-          usingCode: () => null, errorMessage: () => e.message));
+      emit(
+        state.copyWith(usingCode: () => null, errorMessage: () => e.message),
+      );
     }
   }
 }

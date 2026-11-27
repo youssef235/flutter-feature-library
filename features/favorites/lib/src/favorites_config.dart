@@ -18,7 +18,10 @@ final class FavoritesConfig {
         null || 'visible' => true,
         'hidden' => false,
         _ => throw ArgumentError.value(
-            ratings, 'ratings', 'Unknown ratings value.'),
+          ratings,
+          'ratings',
+          'Unknown ratings value.',
+        ),
       },
     );
   }

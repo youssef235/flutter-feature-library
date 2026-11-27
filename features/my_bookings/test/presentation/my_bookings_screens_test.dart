@@ -22,7 +22,7 @@ void main() {
   testWidgets('b7 lists the upcoming bookings with actions',
       (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
-    await tester.pumpWidget(host(const MyBookingsScreen(
+    await tester.pumpWidget(host(MyBookingsScreen(
         config: MyBookingsConfig(), userId: 'u1')));
     await tester.pump();
     expect(find.text('حجوزاتي'), findsOneWidget);
@@ -38,7 +38,7 @@ void main() {
 
   testWidgets('cancel off hides the cancel buttons', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
-    await tester.pumpWidget(host(const MyBookingsScreen(
+    await tester.pumpWidget(host(MyBookingsScreen(
         config: MyBookingsConfig(cancelEnabled: false), userId: 'u1')));
     await tester.pump();
     expect(find.text('إلغاء'), findsNothing);
@@ -46,7 +46,7 @@ void main() {
 
   testWidgets('b8 detail shows the facts and cancels', (tester) async {
     await tester.runAsync(() => cubit.openDetail('u1', 'bk-1024'));
-    await tester.pumpWidget(host(const MyBookingDetailScreen(
+    await tester.pumpWidget(host(MyBookingDetailScreen(
         config: MyBookingsConfig(), userId: 'u1')));
     await tester.pump();
     expect(find.text('فاضل على ميعادك'), findsOneWidget);

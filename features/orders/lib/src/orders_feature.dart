@@ -68,32 +68,33 @@ final class OrdersFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        checkoutRoute: (_) => BlocProvider.value(
-            value: _cubit, child: CheckoutScreen(config: config)),
-        confirmRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: OrderConfirmScreen(
-                onBackHome: () => Navigator.of(context)
-                    .pushNamedAndRemoveUntil('/', (_) => false),
-              ),
-            ),
-        ordersRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: OrdersScreen(
-                onOpenOrder: (order) {
-                  _cubit.selectOrder(order);
-                  Navigator.of(context).pushNamed(detailRoute);
-                },
-              ),
-            ),
-        detailRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: OrderDetailScreen(
-                onTrack: () =>
-                    Navigator.of(context).pushNamed(trackingRoute),
-              ),
-            ),
-        trackingRoute: (_) => BlocProvider.value(
-            value: _cubit, child: const OrderTrackingScreen()),
-      };
+    checkoutRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: CheckoutScreen(config: config),
+    ),
+    confirmRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: OrderConfirmScreen(
+        onBackHome: () =>
+            Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false),
+      ),
+    ),
+    ordersRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: OrdersScreen(
+        onOpenOrder: (order) {
+          _cubit.selectOrder(order);
+          Navigator.of(context).pushNamed(detailRoute);
+        },
+      ),
+    ),
+    detailRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: OrderDetailScreen(
+        onTrack: () => Navigator.of(context).pushNamed(trackingRoute),
+      ),
+    ),
+    trackingRoute: (_) =>
+        BlocProvider.value(value: _cubit, child: const OrderTrackingScreen()),
+  };
 }

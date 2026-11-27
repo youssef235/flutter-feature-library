@@ -14,9 +14,9 @@ final class LoyaltyCubit extends Cubit<LoyaltyState> {
   LoyaltyCubit({
     required LoyaltyRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const LoyaltyState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const LoyaltyState());
 
   final LoyaltyRepository _repository;
   final EventBus _eventBus;
@@ -33,14 +33,21 @@ final class LoyaltyCubit extends Cubit<LoyaltyState> {
   Future<void> _reload() async {
     try {
       final overview = await _repository.overview(_requireUser());
-      emit(LoyaltyState(
+      emit(
+        LoyaltyState(
           status: LoyaltyStatus.ready,
           account: overview.account,
           rewards: overview.rewards,
-          history: overview.history));
+          history: overview.history,
+        ),
+      );
     } on LoyaltyException catch (e) {
-      emit(state.copyWith(
-          status: LoyaltyStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: LoyaltyStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -50,22 +57,32 @@ final class LoyaltyCubit extends Cubit<LoyaltyState> {
     emit(state.copyWith(status: LoyaltyStatus.submitting));
     try {
       final overview = await _repository.redeem(_requireUser(), rewardId);
-      emit(LoyaltyState(
+      emit(
+        LoyaltyState(
           status: LoyaltyStatus.ready,
           account: overview.account,
           rewards: overview.rewards,
-          history: overview.history));
+          history: overview.history,
+        ),
+      );
       final reward = overview.rewards
           .where((r) => r.id == rewardId)
           .firstOrNull;
-      _eventBus.emit(LoyaltyRewardRedeemed(
+      _eventBus.emit(
+        LoyaltyRewardRedeemed(
           rewardId: rewardId,
           title: reward?.title ?? rewardId,
-          pointsSpent: reward?.cost ?? 0));
+          pointsSpent: reward?.cost ?? 0,
+        ),
+      );
       return true;
     } on LoyaltyException catch (e) {
-      emit(state.copyWith(
-          status: LoyaltyStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: LoyaltyStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
       return false;
     }
   }
@@ -74,7 +91,9 @@ final class LoyaltyCubit extends Cubit<LoyaltyState> {
     final userId = _userId;
     if (userId == null) {
       throw const LoyaltyException(
-          'not_loaded', 'loadFor(userId) must run first');
+        'not_loaded',
+        'loadFor(userId) must run first',
+      );
     }
     return userId;
   }

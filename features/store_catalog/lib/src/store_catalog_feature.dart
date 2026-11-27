@@ -55,9 +55,13 @@ final class StoreCatalogFeature extends FeatureModule {
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeStoreCatalogRepository();
     _cubit = StoreCatalogCubit(
-        repository: _repository, eventBus: context.eventBus);
+      repository: _repository,
+      eventBus: context.eventBus,
+    );
     _reviewsCubit = StoreReviewsCubit(
-        repository: _repository, eventBus: context.eventBus);
+      repository: _repository,
+      eventBus: context.eventBus,
+    );
   }
 
   /// Entry point for hosts: loads the store home.
@@ -68,14 +72,14 @@ final class StoreCatalogFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: StoreHomeScreen(config: config),
-            ),
-        if (config.reviewsEnabled)
-          reviewsRoute: (context) => BlocProvider.value(
-                value: _reviewsCubit,
-                child: const StoreReviewsScreen(),
-              ),
-      };
+    homeRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: StoreHomeScreen(config: config),
+    ),
+    if (config.reviewsEnabled)
+      reviewsRoute: (context) => BlocProvider.value(
+        value: _reviewsCubit,
+        child: const StoreReviewsScreen(),
+      ),
+  };
 }

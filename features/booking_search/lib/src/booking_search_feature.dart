@@ -37,8 +37,9 @@ final class BookingSearchFeature extends FeatureModule {
   @override
   void init(FeatureContext context) {
     _cubit = BookingSearchCubit(
-        repository: _repositoryOverride ?? FakeBookingSearchRepository(),
-        eventBus: context.eventBus);
+      repository: _repositoryOverride ?? FakeBookingSearchRepository(),
+      eventBus: context.eventBus,
+    );
   }
 
   /// Host entry point: open the screen with a query already searched.
@@ -46,9 +47,11 @@ final class BookingSearchFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (_) => BlocProvider.value(
-            value: _cubit, child: BookingSearchScreen(config: config)),
-      };
+    homeRoute: (_) => BlocProvider.value(
+      value: _cubit,
+      child: BookingSearchScreen(config: config),
+    ),
+  };
 
   void dispose() => _cubit.close();
 }

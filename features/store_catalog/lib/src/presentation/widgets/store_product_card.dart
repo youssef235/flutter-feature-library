@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/store_product.dart';
 import 'store_format.dart';
 
-const Color _violet = Color(0xFFA78BFA);
+Color get _violet => MidnightTint.violet.acc;
 
 /// Icon for a product tile, derived from its category.
 IconData storeProductIcon(StoreProduct p) {
@@ -61,12 +61,16 @@ class StoreProductCard extends StatelessWidget {
                 height: 74,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0x14A78BFA),
+                  color: MidnightTint.violet.acc.withValues(alpha: 0.078),
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Center(
-                    child: Icon(storeProductIcon(product),
-                        color: _violet, size: 34)),
+                  child: Icon(
+                    storeProductIcon(product),
+                    color: _violet,
+                    size: 34,
+                  ),
+                ),
               ),
               PositionedDirectional(
                 top: 6,
@@ -75,10 +79,14 @@ class StoreProductCard extends StatelessWidget {
                   width: 26,
                   height: 26,
                   decoration: BoxDecoration(
-                      color: const Color(0x66000000),
-                      borderRadius: BorderRadius.circular(9)),
-                  child: Icon(Icons.favorite_border,
-                      size: 13, color: Midnight.label),
+                    color: const Color(0x66000000),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Icon(
+                    Icons.favorite_border,
+                    size: 13,
+                    color: Midnight.label,
+                  ),
                 ),
               ),
               if (product.discountPercent != null)
@@ -86,52 +94,62 @@ class StoreProductCard extends StatelessWidget {
                   top: 6,
                   end: 6,
                   child: _Badge(
-                      '-${arabicDigits('${product.discountPercent}')}٪',
-                      const Color(0xFFEF4444),
-                      Colors.white),
+                    '-${arabicDigits('${product.discountPercent}')}٪',
+                    const Color(0xFFEF4444),
+                    Colors.white,
+                  ),
                 ),
               if (product.isNew && product.discountPercent == null)
-                const PositionedDirectional(
+                PositionedDirectional(
                   top: 6,
                   end: 6,
-                  child: _Badge('جديد', _violet, Color(0xFF1E1040)),
+                  child: _Badge('جديد', _violet, MidnightTint.violet.ink),
                 ),
             ],
           ),
           const SizedBox(height: 10),
-          Text(product.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  color: Midnight.ink,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800)),
+          Text(
+            product.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Midnight.ink,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
-              Text(formatPrice(product.price),
-                  style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w900,
-                      color: _violet)),
+              Text(
+                formatPrice(product.price),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w900,
+                  color: _violet,
+                ),
+              ),
               if (product.oldPrice != null) ...[
                 const SizedBox(width: 5),
                 Flexible(
-                  child: Text(formatPrice(product.oldPrice!),
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 8.5,
-                          color: Midnight.muted,
-                          decoration: TextDecoration.lineThrough)),
+                  child: Text(
+                    formatPrice(product.oldPrice!),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 8.5,
+                      color: Midnight.muted,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
                 ),
               ],
               const Spacer(),
-              const Icon(Icons.star_rounded,
-                  size: 11, color: Color(0xFFFBBF24)),
+              Icon(Icons.star_rounded, size: 11, color: MidnightTint.amber.acc),
               const SizedBox(width: 2),
-              Text(arabicDigits(product.rating.toStringAsFixed(1)),
-                  style: TextStyle(
-                      fontSize: 9.5, color: Midnight.muted)),
+              Text(
+                arabicDigits(product.rating.toStringAsFixed(1)),
+                style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+              ),
             ],
           ),
         ],
@@ -148,11 +166,14 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration:
-            BoxDecoration(color: bg, borderRadius: BorderRadius.circular(7)),
-        child: Text(text,
-            style: TextStyle(
-                color: fg, fontSize: 9, fontWeight: FontWeight.w800)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(7),
+    ),
+    child: Text(
+      text,
+      style: TextStyle(color: fg, fontSize: 9, fontWeight: FontWeight.w800),
+    ),
+  );
 }

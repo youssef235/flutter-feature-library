@@ -86,7 +86,9 @@ final class FakeMyBookingsRepository implements MyBookingsRepository {
     final b = _find(bookingId);
     if (!b.cancelable) {
       throw const MyBookingsException(
-          'not_cancelable', 'الحجز ده مينفعش يتلغى');
+        'not_cancelable',
+        'الحجز ده مينفعش يتلغى',
+      );
     }
     final canceled = MyBooking(
       id: b.id,

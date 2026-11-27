@@ -6,63 +6,68 @@ final class FakeBookingSearchRepository implements BookingSearchRepository {
   static const _catalog = <(SearchVenue, String)>[
     (
       SearchVenue(
-          id: 'v-serene',
-          name: 'سبا سيرين',
-          category: 'مساج + عناية',
-          rating: 4.8,
-          distanceM: 800,
-          fromEgp: 450,
-          availability: 'متاح النهاردة',
-          openNow: true),
-      'سبا مساج عناية'
+        id: 'v-serene',
+        name: 'سبا سيرين',
+        category: 'مساج + عناية',
+        rating: 4.8,
+        distanceM: 800,
+        fromEgp: 450,
+        availability: 'متاح النهاردة',
+        openNow: true,
+      ),
+      'سبا مساج عناية',
     ),
     (
       SearchVenue(
-          id: 'v-orchid',
-          name: 'أوركيد سبا',
-          category: 'سبا سيدات',
-          rating: 4.7,
-          distanceM: 1400,
-          fromEgp: 380,
-          availability: 'متاح النهاردة',
-          openNow: true),
-      'سبا سيدات'
+        id: 'v-orchid',
+        name: 'أوركيد سبا',
+        category: 'سبا سيدات',
+        rating: 4.7,
+        distanceM: 1400,
+        fromEgp: 380,
+        availability: 'متاح النهاردة',
+        openNow: true,
+      ),
+      'سبا سيدات',
     ),
     (
       SearchVenue(
-          id: 'v-power',
-          name: 'جيم باور زون',
-          category: 'تدريب + مساج رياضي',
-          rating: 4.6,
-          distanceM: 1900,
-          fromEgp: 250,
-          availability: 'بكرة',
-          openNow: false),
-      'سبا جيم تدريب مساج'
+        id: 'v-power',
+        name: 'جيم باور زون',
+        category: 'تدريب + مساج رياضي',
+        rating: 4.6,
+        distanceM: 1900,
+        fromEgp: 250,
+        availability: 'بكرة',
+        openNow: false,
+      ),
+      'سبا جيم تدريب مساج',
     ),
     (
       SearchVenue(
-          id: 'v-nile',
-          name: 'مركز النيل الطبي',
-          category: 'تجميل + سبا طبي',
-          rating: 4.9,
-          distanceM: 2300,
-          fromEgp: 600,
-          availability: 'السبت',
-          openNow: false),
-      'سبا تجميل طبي'
+        id: 'v-nile',
+        name: 'مركز النيل الطبي',
+        category: 'تجميل + سبا طبي',
+        rating: 4.9,
+        distanceM: 2300,
+        fromEgp: 600,
+        availability: 'السبت',
+        openNow: false,
+      ),
+      'سبا تجميل طبي',
     ),
     (
       SearchVenue(
-          id: 'v-harmony',
-          name: 'هارموني سبا',
-          category: 'حمام مغربي',
-          rating: 4.5,
-          distanceM: 3100,
-          fromEgp: 320,
-          availability: 'متاح النهاردة',
-          openNow: true),
-      'سبا حمام مغربي'
+        id: 'v-harmony',
+        name: 'هارموني سبا',
+        category: 'حمام مغربي',
+        rating: 4.5,
+        distanceM: 3100,
+        fromEgp: 320,
+        availability: 'متاح النهاردة',
+        openNow: true,
+      ),
+      'سبا حمام مغربي',
     ),
   ];
 
@@ -72,7 +77,7 @@ final class FakeBookingSearchRepository implements BookingSearchRepository {
     final q = query.trim();
     var hits = [
       for (final (v, kw) in _catalog)
-        if (q.isEmpty || '${v.name} ${v.category} $kw'.contains(q)) v
+        if (q.isEmpty || '${v.name} ${v.category} $kw'.contains(q)) v,
     ];
     switch (sort) {
       case SearchSort.nearest:

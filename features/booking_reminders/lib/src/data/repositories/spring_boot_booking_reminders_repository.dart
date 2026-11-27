@@ -8,7 +8,7 @@ import '../dto/reminders_dto.dart';
 final class SpringBootBookingRemindersRepository
     implements BookingRemindersRepository {
   const SpringBootBookingRemindersRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
@@ -23,16 +23,21 @@ final class SpringBootBookingRemindersRepository
   }
 
   @override
-  Future<RemindersView> update(String userId,
-      {required bool dayBefore,
-      required bool twoHours,
-      required bool travelAlert}) async {
+  Future<RemindersView> update(
+    String userId, {
+    required bool dayBefore,
+    required bool twoHours,
+    required bool travelAlert,
+  }) async {
     try {
-      final json = await _apiClient.putJson('booking-reminders/$userId',
-          body: RemindersDto.requestJson(
-              dayBefore: dayBefore,
-              twoHours: twoHours,
-              travelAlert: travelAlert));
+      final json = await _apiClient.putJson(
+        'booking-reminders/$userId',
+        body: RemindersDto.requestJson(
+          dayBefore: dayBefore,
+          twoHours: twoHours,
+          travelAlert: travelAlert,
+        ),
+      );
       return RemindersDto.fromJson(json).view;
     } on ApiException catch (e) {
       throw BookingRemindersException('server', e.message);

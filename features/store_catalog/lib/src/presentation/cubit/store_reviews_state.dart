@@ -32,15 +32,13 @@ final class StoreReviewsState {
     StoreReviewFilter? filter,
     String? Function()? sizeLabel,
     String? Function()? errorMessage,
-  }) =>
-      StoreReviewsState(
-        status: status ?? this.status,
-        productId: productId ?? this.productId,
-        summary: summary ?? this.summary,
-        reviews: reviews ?? this.reviews,
-        filter: filter ?? this.filter,
-        sizeLabel: sizeLabel != null ? sizeLabel() : this.sizeLabel,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => StoreReviewsState(
+    status: status ?? this.status,
+    productId: productId ?? this.productId,
+    summary: summary ?? this.summary,
+    reviews: reviews ?? this.reviews,
+    filter: filter ?? this.filter,
+    sizeLabel: sizeLabel != null ? sizeLabel() : this.sizeLabel,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

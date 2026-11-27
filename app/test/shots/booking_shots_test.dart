@@ -133,7 +133,7 @@ void main() {
   testWidgets('b6 confirm', (tester) async {
     await flowShot(
         tester,
-        const BookingConfirmScreen(config: flowCfg, userId: 'u1'),
+        BookingConfirmScreen(config: flowCfg, userId: 'u1'),
         '/tmp/shots/b6.png',
         (c) async {
       c.selectSlot('٦:٠٠');
@@ -151,7 +151,7 @@ void main() {
       MaterialApp(
           debugShowCheckedModeBanner: false,
           home: BlocProvider.value(value: cubit, child: screen)),
-      const Size(390, 844),
+      Size(390, 844),
       out,
       before: () => prep(cubit),
     );
@@ -161,14 +161,14 @@ void main() {
   testWidgets('b7 my bookings', (tester) async {
     await myShot(
         tester,
-        const MyBookingsScreen(config: MyBookingsConfig(), userId: 'u1'),
+        MyBookingsScreen(config: MyBookingsConfig(), userId: 'u1'),
         '/tmp/shots/b7.png',
         (c) => c.loadFor('u1'));
   });
   testWidgets('b8 detail', (tester) async {
     await myShot(
         tester,
-        const MyBookingDetailScreen(config: MyBookingsConfig(), userId: 'u1'),
+        MyBookingDetailScreen(config: MyBookingsConfig(), userId: 'u1'),
         '/tmp/shots/b8.png',
         (c) => c.openDetail('u1', 'bk-1024'));
   });

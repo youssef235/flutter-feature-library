@@ -14,9 +14,9 @@ final class StoreFavoritesCubit extends Cubit<StoreFavoritesState> {
   StoreFavoritesCubit({
     required StoreFavoritesRepository repository,
     required EventBus eventBus,
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        super(const StoreFavoritesState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       super(const StoreFavoritesState());
 
   final StoreFavoritesRepository _repository;
   final EventBus _eventBus;
@@ -26,12 +26,19 @@ final class StoreFavoritesCubit extends Cubit<StoreFavoritesState> {
     emit(state.copyWith(status: StoreFavoritesStatus.loading));
     try {
       final favorites = await _repository.favorites(userId);
-      emit(state.copyWith(
-          status: StoreFavoritesStatus.ready, favorites: favorites));
+      emit(
+        state.copyWith(
+          status: StoreFavoritesStatus.ready,
+          favorites: favorites,
+        ),
+      );
     } on StoreFavoritesException catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: StoreFavoritesStatus.failure,
-          errorMessage: () => e.message));
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -46,8 +53,9 @@ final class StoreFavoritesCubit extends Cubit<StoreFavoritesState> {
           .toList(growable: false);
       emit(state.copyWith(favorites: favorites, removingId: () => null));
     } on StoreFavoritesException catch (e) {
-      emit(state.copyWith(
-          removingId: () => null, errorMessage: () => e.message));
+      emit(
+        state.copyWith(removingId: () => null, errorMessage: () => e.message),
+      );
     }
   }
 

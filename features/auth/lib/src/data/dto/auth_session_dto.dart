@@ -20,7 +20,8 @@ final class AuthSessionDto {
       final value = json[key];
       if (value is String && value.isNotEmpty) return value;
       throw FormatException(
-          'Malformed auth response: missing or empty `$key`.');
+        'Malformed auth response: missing or empty `$key`.',
+      );
     }
 
     return AuthSessionDto(
@@ -37,9 +38,9 @@ final class AuthSessionDto {
   final String token;
 
   AuthSession toSession() => AuthSession(
-        userId: userId,
-        email: email,
-        displayName: displayName,
-        token: token,
-      );
+    userId: userId,
+    email: email,
+    displayName: displayName,
+    token: token,
+  );
 }

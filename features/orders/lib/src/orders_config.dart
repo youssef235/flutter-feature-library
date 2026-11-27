@@ -4,10 +4,7 @@
 /// Defaults match the `configuration` block in module.yaml:
 /// `pickup: enabled`, `notes: enabled`.
 final class OrdersConfig {
-  const OrdersConfig({
-    this.pickupEnabled = true,
-    this.notesEnabled = true,
-  });
+  const OrdersConfig({this.pickupEnabled = true, this.notesEnabled = true});
 
   /// Whether "استلام من الفرع" appears among delivery speeds.
   final bool pickupEnabled;
@@ -19,12 +16,15 @@ final class OrdersConfig {
   /// module.yaml configuration values, e.g. `{'pickup': 'disabled'}`.
   factory OrdersConfig.fromMap(Map<String, String> values) {
     bool parse(String key, bool fallback) => switch (values[key]) {
-          null => fallback,
-          'enabled' => true,
-          'disabled' => false,
-          final other => throw ArgumentError.value(
-              other, key, 'Unknown enabled/disabled value.'),
-        };
+      null => fallback,
+      'enabled' => true,
+      'disabled' => false,
+      final other => throw ArgumentError.value(
+        other,
+        key,
+        'Unknown enabled/disabled value.',
+      ),
+    };
     return OrdersConfig(
       pickupEnabled: parse('pickup', true),
       notesEnabled: parse('notes', true),

@@ -18,9 +18,12 @@ String _arabicDigits(num value) {
 /// The loyalty screen (design restaurant/ro3: نقاط الولاء): hero balance
 /// with tier badge, next-tier progress, the rewards list (استبدل نقاطك)
 /// with locked rows, and آخر الحركات. Arabic-first RTL, pure UI (rule 12).
-const Color _amber = Color(0xFFFBBF24);
+Color get _amber => MidnightTint.amber.acc;
 final TextStyle _heading = TextStyle(
-    fontSize: 14, fontWeight: FontWeight.w800, color: Midnight.ink);
+  fontSize: 14,
+  fontWeight: FontWeight.w800,
+  color: Midnight.ink,
+);
 
 class LoyaltyScreen extends StatelessWidget {
   const LoyaltyScreen({super.key, required this.config});
@@ -34,8 +37,7 @@ class LoyaltyScreen extends StatelessWidget {
       child: BlocBuilder<LoyaltyCubit, LoyaltyState>(
         builder: (context, state) {
           Widget body;
-          if (state.status == LoyaltyStatus.loading ||
-              state.account == null) {
+          if (state.status == LoyaltyStatus.loading || state.account == null) {
             body = const Center(child: CircularProgressIndicator());
           } else {
             final cubit = context.read<LoyaltyCubit>();
@@ -70,18 +72,24 @@ class LoyaltyScreen extends StatelessWidget {
                     state.errorMessage != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Text(state.errorMessage!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontSize: 11, color: Color(0xFFF87171))),
+                    child: Text(
+                      state.errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFFF87171),
+                      ),
+                    ),
                   ),
               ],
             );
           }
-          return Column(children: [
-            const MidnightAppBar(title: 'نقاط الولاء'),
-            Expanded(child: body),
-          ]);
+          return Column(
+            children: [
+              const MidnightAppBar(title: 'نقاط الولاء'),
+              Expanded(child: body),
+            ],
+          );
         },
       ),
     );
@@ -98,42 +106,57 @@ class _HeroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 28),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0x40FBBF24), Color(0x0DFBBF24)],
+          colors: [
+            MidnightTint.amber.acc.withValues(alpha: 0.251),
+            MidnightTint.amber.acc.withValues(alpha: 0.051),
+          ],
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0x55FBBF24)),
+        border: Border.all(
+          color: MidnightTint.amber.acc.withValues(alpha: 0.333),
+        ),
       ),
       child: Column(
         children: [
-          Text(_arabicDigits(account.points),
-              key: const Key('loyalty.points'),
-              style: const TextStyle(
-                  fontSize: 52,
-                  fontWeight: FontWeight.w900,
-                  color: _amber)),
+          Text(
+            _arabicDigits(account.points),
+            key: const Key('loyalty.points'),
+            style: TextStyle(
+              fontSize: 52,
+              fontWeight: FontWeight.w900,
+              color: _amber,
+            ),
+          ),
           const SizedBox(height: 6),
-          Text('نقطة متاحة',
-              style: TextStyle(fontSize: 11.5, color: Midnight.muted)),
+          Text(
+            'نقطة متاحة',
+            style: TextStyle(fontSize: 11.5, color: Midnight.muted),
+          ),
           const SizedBox(height: 14),
           Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             decoration: BoxDecoration(
-              color: const Color(0x26FBBF24),
+              color: MidnightTint.amber.acc.withValues(alpha: 0.149),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.star, size: 14, color: _amber),
-              const SizedBox(width: 6),
-              Text(account.tierLabel,
-                  style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: _amber)),
-            ]),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.star, size: 14, color: _amber),
+                const SizedBox(width: 6),
+                Text(
+                  account.tierLabel,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: _amber,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -155,11 +178,13 @@ class _TierProgressCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-              'باقي ${_arabicDigits(account.pointsToNextTier)} نقطة للمستوى ${account.nextTierLabel!.replaceFirst('العضوية ', '')}',
-              style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  color: Midnight.ink)),
+            'باقي ${_arabicDigits(account.pointsToNextTier)} نقطة للمستوى ${account.nextTierLabel!.replaceFirst('العضوية ', '')}',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              color: Midnight.ink,
+            ),
+          ),
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
@@ -168,14 +193,15 @@ class _TierProgressCard extends StatelessWidget {
               value: account.tierProgress,
               minHeight: 8,
               backgroundColor: Midnight.glass2,
-              valueColor: const AlwaysStoppedAnimation(_amber),
+              valueColor: AlwaysStoppedAnimation(_amber),
             ),
           ),
           if (account.nextTierPerks != null) ...[
             const SizedBox(height: 10),
-            Text(account.nextTierPerks!,
-                style: TextStyle(
-                    fontSize: 10, color: Midnight.muted)),
+            Text(
+              account.nextTierPerks!,
+              style: TextStyle(fontSize: 10, color: Midnight.muted),
+            ),
           ],
         ],
       ),
@@ -184,8 +210,11 @@ class _TierProgressCard extends StatelessWidget {
 }
 
 class _RewardRow extends StatelessWidget {
-  const _RewardRow(
-      {required this.reward, required this.enabled, this.onRedeem});
+  const _RewardRow({
+    required this.reward,
+    required this.enabled,
+    this.onRedeem,
+  });
 
   final LoyaltyReward reward;
   final bool enabled;
@@ -202,45 +231,52 @@ class _RewardRow extends StatelessWidget {
           onTap: enabled ? onRedeem : null,
           radius: 16,
           padding: const EdgeInsets.all(14),
-          child: Row(children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: const Color(0x26FBBF24),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: MidnightTint.amber.acc.withValues(alpha: 0.149),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
                   reward.locked ? Icons.lock_outline : Icons.card_giftcard,
                   size: 20,
-                  color: _amber),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(reward.title,
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: Midnight.ink)),
-                  const SizedBox(height: 4),
-                  Text(reward.subtitle,
-                      style: TextStyle(
-                          fontSize: 10, color: Midnight.muted)),
-                ],
+                  color: _amber,
+                ),
               ),
-            ),
-            Text(
-                reward.locked
-                    ? 'مقفلة'
-                    : '${_arabicDigits(reward.cost)} نقطة',
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      reward.title,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: Midnight.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      reward.subtitle,
+                      style: TextStyle(fontSize: 10, color: Midnight.muted),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                reward.locked ? 'مقفلة' : '${_arabicDigits(reward.cost)} نقطة',
                 style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                    color: reward.locked ? Midnight.muted : _amber)),
-          ]),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: reward.locked ? Midnight.muted : _amber,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -262,23 +298,31 @@ class _HistoryRow extends StatelessWidget {
       child: GlassCard(
         radius: 14,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(children: [
-          Expanded(
-            child: Text(entry.label,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                entry.label,
                 style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    color: Midnight.ink)),
-          ),
-          Text(delta,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: Midnight.ink,
+                ),
+              ),
+            ),
+            Text(
+              delta,
               textDirection: TextDirection.ltr,
               style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  color: positive
-                      ? const Color(0xFF34D399)
-                      : const Color(0xFFF87171))),
-        ]),
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+                color: positive
+                    ? const Color(0xFF34D399)
+                    : const Color(0xFFF87171),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -296,11 +340,13 @@ class _RedeemDialog extends StatelessWidget {
       child: AlertDialog(
         title: const Text('استبدال النقاط'),
         content: Text(
-            'هتخصم ${_arabicDigits(reward.cost)} نقطة مقابل "${reward.title}". متأكد؟'),
+          'هتخصم ${_arabicDigits(reward.cost)} نقطة مقابل "${reward.title}". متأكد؟',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('إلغاء')),
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('إلغاء'),
+          ),
           FilledButton(
             key: const Key('loyalty.confirmRedeem'),
             onPressed: () {

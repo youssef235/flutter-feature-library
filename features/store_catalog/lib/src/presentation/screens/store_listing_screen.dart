@@ -26,8 +26,11 @@ class StoreListingScreen extends StatelessWidget {
             body = const Center(child: CircularProgressIndicator());
           } else if (state.listingStatus == StoreCatalogStatus.failure) {
             body = Center(
-                child: Text(state.errorMessage ?? 'حصل خطأ',
-                    style: TextStyle(color: Midnight.muted)));
+              child: Text(
+                state.errorMessage ?? 'حصل خطأ',
+                style: TextStyle(color: Midnight.muted),
+              ),
+            );
           } else {
             body = Column(
               children: [
@@ -43,11 +46,16 @@ class StoreListingScreen extends StatelessWidget {
                           child: GestureDetector(
                             onTap: () => cubit.changeSort(sort),
                             child: _SortChip(
-                                label: sort.arabicLabel,
-                                on: state.listingSort == sort),
+                              label: sort.arabicLabel,
+                              on: state.listingSort == sort,
+                            ),
                           ),
                         ),
-                      const _SortChip(label: 'فلاتر', on: false, icon: Icons.tune),
+                      const _SortChip(
+                        label: 'فلاتر',
+                        on: false,
+                        icon: Icons.tune,
+                      ),
                     ],
                   ),
                 ),
@@ -65,11 +73,13 @@ class StoreListingScreen extends StatelessWidget {
                           onTap: () {
                             cubit.openProduct(p.id);
                             Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                    builder: (_) => BlocProvider.value(
-                                        value: cubit,
-                                        child:
-                                            const StoreProductScreen())));
+                              MaterialPageRoute<void>(
+                                builder: (_) => BlocProvider.value(
+                                  value: cubit,
+                                  child: const StoreProductScreen(),
+                                ),
+                              ),
+                            );
                           },
                         ),
                     ],
@@ -84,9 +94,10 @@ class StoreListingScreen extends StatelessWidget {
                 title: c?.name ?? 'المنتجات',
                 trailing: c == null
                     ? null
-                    : Text('${formatCount(c.productCount)} منتج',
-                        style: TextStyle(
-                            fontSize: 10.5, color: Midnight.muted)),
+                    : Text(
+                        '${formatCount(c.productCount)} منتج',
+                        style: TextStyle(fontSize: 10.5, color: Midnight.muted),
+                      ),
               ),
               Expanded(child: body),
             ],
@@ -105,24 +116,30 @@ class _SortChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: on ? const Color(0x2EA78BFA) : Midnight.glass2,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-              color: on ? const Color(0xFFA78BFA) : Midnight.line),
+    padding: const EdgeInsets.symmetric(horizontal: 14),
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: on
+          ? MidnightTint.violet.acc.withValues(alpha: 0.180)
+          : Midnight.glass2,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: on ? MidnightTint.violet.acc : Midnight.line),
+    ),
+    child: Row(
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 13, color: Midnight.label),
+          const SizedBox(width: 5),
+        ],
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            color: on ? const Color(0xFFC4B5FD) : Midnight.label,
+          ),
         ),
-        child: Row(children: [
-          if (icon != null) ...[
-            Icon(icon, size: 13, color: Midnight.label),
-            const SizedBox(width: 5),
-          ],
-          Text(label,
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: on ? const Color(0xFFC4B5FD) : Midnight.label)),
-        ]),
-      );
+      ],
+    ),
+  );
 }

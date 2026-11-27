@@ -13,17 +13,19 @@ final class FakeSupportRepository implements SupportRepository {
         final base = DateTime(now.year, now.month, now.day, 22, 15);
         return [
           const SupportMessageSeed.agent(
-                  'أهلًا يا فندم، معاك سارة من الدعم. أقدر أساعدك في إيه؟')
-              .at(base),
+            'أهلًا يا فندم، معاك سارة من الدعم. أقدر أساعدك في إيه؟',
+          ).at(base),
           const SupportMessageSeed.user(
-                  'أهلين، الطلب #١٠٤٣ اتأخر عن الوقت المكتوب')
-              .at(base.add(const Duration(minutes: 1))),
-          const SupportMessageSeed.agent('حقك علينا والله. الطيار عنده زحمة '
-                  'في التحرير، هيوصل خلال ٨ دقايق كحد أقصى. وضفنا ٥٠ نقطة '
-                  'ولاء لحسابك تعويض')
-              .at(base.add(const Duration(minutes: 2))),
-          const SupportMessageSeed.user('تمام، شكرًا ليكي')
-              .at(base.add(const Duration(minutes: 3))),
+            'أهلين، الطلب #١٠٤٣ اتأخر عن الوقت المكتوب',
+          ).at(base.add(const Duration(minutes: 1))),
+          const SupportMessageSeed.agent(
+            'حقك علينا والله. الطيار عنده زحمة '
+            'في التحرير، هيوصل خلال ٨ دقايق كحد أقصى. وضفنا ٥٠ نقطة '
+            'ولاء لحسابك تعويض',
+          ).at(base.add(const Duration(minutes: 2))),
+          const SupportMessageSeed.user(
+            'تمام، شكرًا ليكي',
+          ).at(base.add(const Duration(minutes: 3))),
         ];
       });
 
@@ -41,10 +43,16 @@ final class FakeSupportRepository implements SupportRepository {
       throw const SupportException('invalid_input', 'الرسالة فاضية');
     }
     final now = DateTime.now();
-    final message =
-        SupportMessage(sender: SupportSender.user, body: trimmed, at: now);
+    final message = SupportMessage(
+      sender: SupportSender.user,
+      body: trimmed,
+      at: now,
+    );
     final reply = SupportMessage(
-        sender: SupportSender.agent, body: cannedReplyFor(trimmed), at: now);
+      sender: SupportSender.agent,
+      body: cannedReplyFor(trimmed),
+      at: now,
+    );
     _thread(userId).addAll([message, reply]);
     return SupportSendOutcome(message: message, reply: reply);
   }
@@ -55,9 +63,7 @@ final class FakeSupportRepository implements SupportRepository {
       return 'وصلنا استفسارك عن الطلب يا فندم، جاري مراجعته مع المطعم '
           'وهنرد عليك خلال دقيقة.';
     }
-    if (body.contains('دفع') ||
-        body.contains('فلوس') ||
-        body.contains('خصم')) {
+    if (body.contains('دفع') || body.contains('فلوس') || body.contains('خصم')) {
       return 'حقك علينا. لو الخصم اتم بالغلط هيرجع خلال ٣-٥ أيام عمل، '
           'وجاري مراجعة العملية دلوقتي.';
     }
@@ -69,10 +75,9 @@ final class FakeSupportRepository implements SupportRepository {
 final class SupportMessageSeed {
   const SupportMessageSeed._(this.sender, this.body);
 
-  const SupportMessageSeed.user(String body)
-      : this._(SupportSender.user, body);
+  const SupportMessageSeed.user(String body) : this._(SupportSender.user, body);
   const SupportMessageSeed.agent(String body)
-      : this._(SupportSender.agent, body);
+    : this._(SupportSender.agent, body);
 
   final SupportSender sender;
   final String body;

@@ -47,8 +47,7 @@ final class LoyaltyFeature extends FeatureModule {
   @override
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeLoyaltyRepository();
-    _cubit = LoyaltyCubit(
-        repository: _repository, eventBus: context.eventBus);
+    _cubit = LoyaltyCubit(repository: _repository, eventBus: context.eventBus);
   }
 
   /// Entry point for hosts: remembers the signed-in user and loads their
@@ -57,9 +56,9 @@ final class LoyaltyFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        loyaltyRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: LoyaltyScreen(config: config),
-            ),
-      };
+    loyaltyRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: LoyaltyScreen(config: config),
+    ),
+  };
 }

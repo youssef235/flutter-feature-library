@@ -50,7 +50,9 @@ final class StoreFavoritesFeature extends FeatureModule {
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeStoreFavoritesRepository();
     _cubit = StoreFavoritesCubit(
-        repository: _repository, eventBus: context.eventBus);
+      repository: _repository,
+      eventBus: context.eventBus,
+    );
   }
 
   /// Entry point for hosts: loads the favorites grid.
@@ -58,12 +60,12 @@ final class StoreFavoritesFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-        homeRoute: (context) => BlocProvider.value(
-              value: _cubit,
-              child: StoreFavoritesScreen(
-                userId: userId,
-                gridColumns: config.gridColumns,
-              ),
-            ),
-      };
+    homeRoute: (context) => BlocProvider.value(
+      value: _cubit,
+      child: StoreFavoritesScreen(
+        userId: userId,
+        gridColumns: config.gridColumns,
+      ),
+    ),
+  };
 }

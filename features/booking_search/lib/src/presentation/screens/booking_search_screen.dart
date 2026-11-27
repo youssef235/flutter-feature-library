@@ -46,7 +46,9 @@ class BookingSearchScreen extends StatelessWidget {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 4),
+                          horizontal: 16,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Midnight.glass,
                           borderRadius: BorderRadius.circular(18),
@@ -54,7 +56,7 @@ class BookingSearchScreen extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.search, size: 18, color: _sky),
+                            Icon(Icons.search, size: 18, color: _sky),
                             const SizedBox(width: 10),
                             Expanded(
                               child: TextField(
@@ -62,13 +64,15 @@ class BookingSearchScreen extends StatelessWidget {
                                 controller:
                                     TextEditingController(text: state.query)
                                       ..selection = TextSelection.collapsed(
-                                          offset: state.query.length),
+                                        offset: state.query.length,
+                                      ),
                                 onSubmitted: cubit.searchFor,
                                 textInputAction: TextInputAction.search,
                                 style: TextStyle(
-                                    color: Midnight.ink,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700),
+                                  color: Midnight.ink,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
                                 decoration: InputDecoration(
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
@@ -76,13 +80,17 @@ class BookingSearchScreen extends StatelessWidget {
                                   filled: false,
                                   hintText: 'ابحث عن صالون، عيادة، جيم...',
                                   hintStyle: TextStyle(
-                                      color: Midnight.muted, fontSize: 12),
-                                  helperText: state.status ==
-                                          BookingSearchStatus.ready
+                                    color: Midnight.muted,
+                                    fontSize: 12,
+                                  ),
+                                  helperText:
+                                      state.status == BookingSearchStatus.ready
                                       ? '${arabicDigits('${state.venues.length}')} نتايج قريبة منك'
                                       : null,
                                   helperStyle: TextStyle(
-                                      color: Midnight.muted, fontSize: 10),
+                                    color: Midnight.muted,
+                                    fontSize: 10,
+                                  ),
                                 ),
                               ),
                             ),
@@ -100,24 +108,32 @@ class BookingSearchScreen extends StatelessWidget {
                                 onTap: () => cubit.setSort(e.key),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 14, vertical: 10),
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: state.sort == e.key
-                                        ? const Color(0x2438BDF8)
+                                        ? MidnightTint.sky.acc.withValues(
+                                            alpha: 0.141,
+                                          )
                                         : Midnight.glass2,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                        color: state.sort == e.key
-                                            ? _sky
-                                            : Midnight.line),
+                                      color: state.sort == e.key
+                                          ? _sky
+                                          : Midnight.line,
+                                    ),
                                   ),
-                                  child: Text(e.value,
-                                      style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w800,
-                                          color: state.sort == e.key
-                                              ? _sky
-                                              : Midnight.label)),
+                                  child: Text(
+                                    e.value,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      color: state.sort == e.key
+                                          ? _sky
+                                          : Midnight.label,
+                                    ),
+                                  ),
                                 ),
                               ),
                           ],
@@ -125,11 +141,14 @@ class BookingSearchScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       if (state.status == BookingSearchStatus.loading)
                         const Padding(
-                            padding: EdgeInsets.all(24),
-                            child: Center(child: CircularProgressIndicator())),
+                          padding: EdgeInsets.all(24),
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
                       if (state.status == BookingSearchStatus.failure)
-                        Text(state.errorMessage ?? 'حصل خطأ',
-                            style: const TextStyle(color: Color(0xFFF87171))),
+                        Text(
+                          state.errorMessage ?? 'حصل خطأ',
+                          style: const TextStyle(color: Color(0xFFF87171)),
+                        ),
                       for (final v in state.venues)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 11),
@@ -143,10 +162,16 @@ class BookingSearchScreen extends StatelessWidget {
                                   width: 46,
                                   height: 46,
                                   decoration: BoxDecoration(
-                                      color: const Color(0x2438BDF8),
-                                      borderRadius: BorderRadius.circular(14)),
-                                  child: Icon(_icon(v.category),
-                                      size: 22, color: _sky),
+                                    color: MidnightTint.sky.acc.withValues(
+                                      alpha: 0.141,
+                                    ),
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Icon(
+                                    _icon(v.category),
+                                    size: 22,
+                                    color: _sky,
+                                  ),
                                 ),
                                 const SizedBox(width: 13),
                                 Expanded(
@@ -154,33 +179,44 @@ class BookingSearchScreen extends StatelessWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(v.name,
-                                          style: TextStyle(
-                                              color: Midnight.ink,
-                                              fontWeight: FontWeight.w800,
-                                              fontSize: 14)),
+                                      Text(
+                                        v.name,
+                                        style: TextStyle(
+                                          color: Midnight.ink,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 14,
+                                        ),
+                                      ),
                                       const SizedBox(height: 6),
                                       Text(
-                                          '${v.category} — ${ratingLabel(v.rating)} — ${distanceLabel(v.distanceM)}',
-                                          style: TextStyle(
-                                              color: Midnight.muted,
-                                              fontSize: 10)),
+                                        '${v.category} — ${ratingLabel(v.rating)} — ${distanceLabel(v.distanceM)}',
+                                        style: TextStyle(
+                                          color: Midnight.muted,
+                                          fontSize: 10,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    Text('من ${arabicDigits('${v.fromEgp}')} ج',
-                                        style: const TextStyle(
-                                            color: _sky,
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: 12.5)),
+                                    Text(
+                                      'من ${arabicDigits('${v.fromEgp}')} ج',
+                                      style: TextStyle(
+                                        color: _sky,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
                                     const SizedBox(height: 10),
-                                    Text(v.availability,
-                                        style: TextStyle(
-                                            fontSize: 9.5,
-                                            color: Midnight.muted)),
+                                    Text(
+                                      v.availability,
+                                      style: TextStyle(
+                                        fontSize: 9.5,
+                                        color: Midnight.muted,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ],
@@ -199,4 +235,4 @@ class BookingSearchScreen extends StatelessWidget {
   }
 }
 
-const Color _sky = Color(0xFF38BDF8);
+Color get _sky => MidnightTint.sky.acc;

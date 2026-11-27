@@ -16,10 +16,10 @@ final class AddressesCubit extends Cubit<AddressesState> {
     required AddressesRepository repository,
     required EventBus eventBus,
     AddressesConfig config = const AddressesConfig(),
-  })  : _repository = repository,
-        _eventBus = eventBus,
-        _config = config,
-        super(const AddressesState());
+  }) : _repository = repository,
+       _eventBus = eventBus,
+       _config = config,
+       super(const AddressesState());
 
   final AddressesRepository _repository;
   final EventBus _eventBus;
@@ -37,57 +37,99 @@ final class AddressesCubit extends Cubit<AddressesState> {
   Future<void> _reload() async {
     try {
       final addresses = await _repository.list(_requireUser());
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: AddressesStatus.ready,
           addresses: addresses,
-          errorMessage: () => null));
+          errorMessage: () => null,
+        ),
+      );
     } on AddressesException catch (e) {
-      emit(state.copyWith(
-          status: AddressesStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: AddressesStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
   /// Adds a new address. Returns false when the configured cap is hit.
-  Future<bool> add(String label, String details,
-      {String? phone, String? note, bool makeDefault = false}) async {
+  Future<bool> add(
+    String label,
+    String details, {
+    String? phone,
+    String? note,
+    bool makeDefault = false,
+  }) async {
     final cap = _config.maxAddresses;
     if (cap != null && state.addresses.length >= cap) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: AddressesStatus.failure,
-          errorMessage: () => 'وصلت للحد الأقصى من العناوين المحفوظة'));
+          errorMessage: () => 'وصلت للحد الأقصى من العناوين المحفوظة',
+        ),
+      );
       return false;
     }
     emit(state.copyWith(status: AddressesStatus.submitting));
     try {
-      final created = await _repository.add(_requireUser(), label, details,
-          phone: phone, note: note,
-          makeDefault: makeDefault);
+      final created = await _repository.add(
+        _requireUser(),
+        label,
+        details,
+        phone: phone,
+        note: note,
+        makeDefault: makeDefault,
+      );
       await _reload();
       if (created.isDefault) {
-        _eventBus.emit(DefaultAddressChanged(
+        _eventBus.emit(
+          DefaultAddressChanged(
             addressId: created.id,
             label: created.label,
-            details: created.details));
+            details: created.details,
+          ),
+        );
       }
       return true;
     } on AddressesException catch (e) {
-      emit(state.copyWith(
-          status: AddressesStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: AddressesStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
       return false;
     }
   }
 
-  Future<bool> edit(int addressId, String label, String details,
-      {String? phone, String? note}) async {
+  Future<bool> edit(
+    int addressId,
+    String label,
+    String details, {
+    String? phone,
+    String? note,
+  }) async {
     emit(state.copyWith(status: AddressesStatus.submitting));
     try {
-      await _repository.update(_requireUser(), addressId, label, details,
-          phone: phone, note: note);
+      await _repository.update(
+        _requireUser(),
+        addressId,
+        label,
+        details,
+        phone: phone,
+        note: note,
+      );
       await _reload();
       return true;
     } on AddressesException catch (e) {
-      emit(state.copyWith(
-          status: AddressesStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: AddressesStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
       return false;
     }
   }
@@ -106,14 +148,21 @@ final class AddressesCubit extends Cubit<AddressesState> {
       await _reload();
       final promoted = state.defaultAddress;
       if (wasDefault && promoted != null) {
-        _eventBus.emit(DefaultAddressChanged(
+        _eventBus.emit(
+          DefaultAddressChanged(
             addressId: promoted.id,
             label: promoted.label,
-            details: promoted.details));
+            details: promoted.details,
+          ),
+        );
       }
     } on AddressesException catch (e) {
-      emit(state.copyWith(
-          status: AddressesStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: AddressesStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -122,13 +171,20 @@ final class AddressesCubit extends Cubit<AddressesState> {
     try {
       final updated = await _repository.setDefault(_requireUser(), addressId);
       await _reload();
-      _eventBus.emit(DefaultAddressChanged(
+      _eventBus.emit(
+        DefaultAddressChanged(
           addressId: updated.id,
           label: updated.label,
-          details: updated.details));
+          details: updated.details,
+        ),
+      );
     } on AddressesException catch (e) {
-      emit(state.copyWith(
-          status: AddressesStatus.failure, errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          status: AddressesStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
     }
   }
 
@@ -136,7 +192,9 @@ final class AddressesCubit extends Cubit<AddressesState> {
     final userId = _userId;
     if (userId == null) {
       throw const AddressesException(
-          'not_loaded', 'loadFor(userId) must run first');
+        'not_loaded',
+        'loadFor(userId) must run first',
+      );
     }
     return userId;
   }

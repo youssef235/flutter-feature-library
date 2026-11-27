@@ -8,7 +8,8 @@ final class StoreCartState {
     this.status = StoreCartStatus.loading,
     this.cart,
     this.userId,
-    this.addressLabel = 'المنزل — ١٢ شارع التحرير، الدور ٣، شقة ٧، الدقي، الجيزة',
+    this.addressLabel =
+        'المنزل — ١٢ شارع التحرير، الدور ٣، شقة ٧، الدقي، الجيزة',
     this.paymentLabel = 'البطاقة المنتهية بـ ٤٢١٠ (فيزا)',
     this.checkingOut = false,
     this.lastOrder,
@@ -37,16 +38,14 @@ final class StoreCartState {
     bool? checkingOut,
     StoreCheckoutResult? Function()? lastOrder,
     String? Function()? errorMessage,
-  }) =>
-      StoreCartState(
-        status: status ?? this.status,
-        cart: cart ?? this.cart,
-        userId: userId ?? this.userId,
-        addressLabel: addressLabel ?? this.addressLabel,
-        paymentLabel: paymentLabel ?? this.paymentLabel,
-        checkingOut: checkingOut ?? this.checkingOut,
-        lastOrder: lastOrder != null ? lastOrder() : this.lastOrder,
-        errorMessage:
-            errorMessage != null ? errorMessage() : this.errorMessage,
-      );
+  }) => StoreCartState(
+    status: status ?? this.status,
+    cart: cart ?? this.cart,
+    userId: userId ?? this.userId,
+    addressLabel: addressLabel ?? this.addressLabel,
+    paymentLabel: paymentLabel ?? this.paymentLabel,
+    checkingOut: checkingOut ?? this.checkingOut,
+    lastOrder: lastOrder != null ? lastOrder() : this.lastOrder,
+    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+  );
 }

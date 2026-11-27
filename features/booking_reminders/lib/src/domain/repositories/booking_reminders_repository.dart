@@ -3,10 +3,12 @@ import '../entities/reminders.dart';
 abstract interface class BookingRemindersRepository {
   Future<RemindersView> load(String userId);
 
-  Future<RemindersView> update(String userId,
-      {required bool dayBefore,
-      required bool twoHours,
-      required bool travelAlert});
+  Future<RemindersView> update(
+    String userId, {
+    required bool dayBefore,
+    required bool twoHours,
+    required bool travelAlert,
+  });
 }
 
 final class BookingRemindersException implements Exception {

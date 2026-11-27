@@ -48,8 +48,14 @@ final class LoyaltyAccount {
       other.nextTierPerks == nextTierPerks;
 
   @override
-  int get hashCode => Object.hash(points, lifetimePoints, tierLabel,
-      nextTierLabel, pointsToNextTier, nextTierPerks);
+  int get hashCode => Object.hash(
+    points,
+    lifetimePoints,
+    tierLabel,
+    nextTierLabel,
+    pointsToNextTier,
+    nextTierPerks,
+  );
 }
 
 /// One redeemable reward; [locked] rewards show مقفلة and no action.

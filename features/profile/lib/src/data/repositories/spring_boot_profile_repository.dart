@@ -9,7 +9,7 @@ import '../dto/user_profile_dto.dart';
 /// surfaced by the core [ApiClient].
 final class SpringBootProfileRepository implements ProfileRepository {
   SpringBootProfileRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 

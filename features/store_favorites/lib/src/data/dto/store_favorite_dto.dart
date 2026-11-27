@@ -8,11 +8,14 @@ final class StoreFavoriteDto {
   final StoreFavoriteProduct product;
 
   factory StoreFavoriteDto.fromProductJson(
-          String productId, Map<String, dynamic> json) =>
-      StoreFavoriteDto(StoreFavoriteProduct(
-        productId: productId,
-        name: json['name'] as String? ?? '',
-        brand: json['brand'] as String? ?? '',
-        price: (json['price'] as num? ?? 0).toDouble(),
-      ));
+    String productId,
+    Map<String, dynamic> json,
+  ) => StoreFavoriteDto(
+    StoreFavoriteProduct(
+      productId: productId,
+      name: json['name'] as String? ?? '',
+      brand: json['brand'] as String? ?? '',
+      price: (json['price'] as num? ?? 0).toDouble(),
+    ),
+  );
 }

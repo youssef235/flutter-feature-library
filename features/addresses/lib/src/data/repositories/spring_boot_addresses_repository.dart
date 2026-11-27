@@ -8,7 +8,7 @@ import '../dto/address_dto.dart';
 /// (`/api/v1/addresses/{userId}`).
 final class SpringBootAddressesRepository implements AddressesRepository {
   const SpringBootAddressesRepository({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
@@ -30,13 +30,24 @@ final class SpringBootAddressesRepository implements AddressesRepository {
   }
 
   @override
-  Future<SavedAddress> add(String userId, String label, String details,
-      {String? phone, String? note, bool makeDefault = false}) async {
+  Future<SavedAddress> add(
+    String userId,
+    String label,
+    String details, {
+    String? phone,
+    String? note,
+    bool makeDefault = false,
+  }) async {
     try {
-      final body = AddressDto.of(SavedAddress(
-              id: 0, label: label, details: details,
-              phone: phone, note: note))
-          .toRequestJson(makeDefault: makeDefault);
+      final body = AddressDto.of(
+        SavedAddress(
+          id: 0,
+          label: label,
+          details: details,
+          phone: phone,
+          note: note,
+        ),
+      ).toRequestJson(makeDefault: makeDefault);
       final json = await _apiClient.postJson('addresses/$userId', body: body);
       return AddressDto.fromJson(json).address;
     } on ApiException catch (e) {
@@ -46,15 +57,27 @@ final class SpringBootAddressesRepository implements AddressesRepository {
 
   @override
   Future<SavedAddress> update(
-      String userId, int addressId, String label, String details,
-      {String? phone, String? note}) async {
+    String userId,
+    int addressId,
+    String label,
+    String details, {
+    String? phone,
+    String? note,
+  }) async {
     try {
-      final body = AddressDto.of(SavedAddress(
-              id: addressId, label: label, details: details,
-              phone: phone, note: note))
-          .toRequestJson();
-      final json = await _apiClient.putJson('addresses/$userId/$addressId',
-          body: body);
+      final body = AddressDto.of(
+        SavedAddress(
+          id: addressId,
+          label: label,
+          details: details,
+          phone: phone,
+          note: note,
+        ),
+      ).toRequestJson();
+      final json = await _apiClient.putJson(
+        'addresses/$userId/$addressId',
+        body: body,
+      );
       return AddressDto.fromJson(json).address;
     } on ApiException catch (e) {
       throw _failure(e);
@@ -73,8 +96,9 @@ final class SpringBootAddressesRepository implements AddressesRepository {
   @override
   Future<SavedAddress> setDefault(String userId, int addressId) async {
     try {
-      final json =
-          await _apiClient.postJson('addresses/$userId/$addressId/default');
+      final json = await _apiClient.postJson(
+        'addresses/$userId/$addressId/default',
+      );
       return AddressDto.fromJson(json).address;
     } on ApiException catch (e) {
       throw _failure(e);

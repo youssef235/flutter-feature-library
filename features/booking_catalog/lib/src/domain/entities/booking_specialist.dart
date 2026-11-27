@@ -44,8 +44,7 @@ final class SpecialistReview {
       other.body == body;
 
   @override
-  int get hashCode =>
-      Object.hash(authorInitial, authorName, stars, body);
+  int get hashCode => Object.hash(authorInitial, authorName, stars, body);
 }
 
 /// The specialist profile bundle (design b3).
