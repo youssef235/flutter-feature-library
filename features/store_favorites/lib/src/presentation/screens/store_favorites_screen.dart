@@ -53,8 +53,16 @@ class StoreFavoritesScreen extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<StoreFavoritesCubit>();
         Widget body;
-        if (state.status == StoreFavoritesStatus.loading ||
-            state.status == StoreFavoritesStatus.idle) {
+        if (state.status == StoreFavoritesStatus.idle) {
+          // Nothing was ever requested (no signed-in user): say so instead
+          // of spinning forever.
+          body = Center(
+            child: Text(
+              'سجّل دخولك عشان تشوف مفضلتك',
+              style: TextStyle(color: Midnight.muted, fontSize: 14),
+            ),
+          );
+        } else if (state.status == StoreFavoritesStatus.loading) {
           body = const Center(child: CircularProgressIndicator());
         } else if (state.status == StoreFavoritesStatus.failure) {
           body = ErrorRetry(

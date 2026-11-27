@@ -206,53 +206,8 @@ class StoreCartScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: MidnightTint.violet.acc.withValues(alpha: 0.400),
-                    ),
-                    color: Midnight.glass,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.card_giftcard,
-                        size: 16,
-                        color: Midnight.muted,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'عندك كود خصم؟',
-                          style: TextStyle(fontSize: 11, color: Midnight.muted),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 9,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: MidnightTint.violet.gradient,
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                        child: Text(
-                          'تطبيق',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: MidnightTint.violet.ink,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                // The promo-code row is hidden until applying a coupon is
+                // backed by the server (no decorative control).
                 const SizedBox(height: 12),
                 GlassCard(
                   radius: 18,

@@ -29,3 +29,23 @@ final class StoreReviewWriteRequested extends AppEvent {
 
   final String productId;
 }
+
+/// Emitted when the user taps a product's heart. [favorite] is the state
+/// the user asked for. The host forwards it to the favorites feature and
+/// pushes the real set back through StoreCatalogCubit.setFavoriteIds; the
+/// catalog never imports favorites (rule 11).
+final class StoreFavoriteToggleRequested extends AppEvent {
+  const StoreFavoriteToggleRequested({
+    required this.productId,
+    required this.productName,
+    required this.price,
+    required this.rating,
+    required this.favorite,
+  });
+
+  final String productId;
+  final String productName;
+  final double price;
+  final double rating;
+  final bool favorite;
+}

@@ -190,17 +190,28 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                         PositionedDirectional(
                           top: 12,
                           start: 12,
-                          child: Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: const Color(0x66000000),
-                              borderRadius: BorderRadius.circular(11),
-                            ),
-                            child: Icon(
-                              Icons.favorite,
-                              size: 16,
-                              color: _violet,
+                          child: GestureDetector(
+                            key: const Key('store_product.heart'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => context
+                                .read<StoreCatalogCubit>()
+                                .toggleFavorite(p),
+                            child: Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: const Color(0x66000000),
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: Icon(
+                                state.favoriteIds.contains(p.id)
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                                size: 16,
+                                color: state.favoriteIds.contains(p.id)
+                                    ? _violet
+                                    : Midnight.label,
+                              ),
                             ),
                           ),
                         ),

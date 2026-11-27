@@ -49,6 +49,26 @@ final class FakeStoreFavoritesRepository implements StoreFavoritesRepository {
   }
 
   @override
+  Future<void> add(
+    String userId, {
+    required String productId,
+    required String name,
+    required double price,
+    required double rating,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    if (_favorites.any((f) => f.productId == productId)) return;
+    _favorites.add(
+      StoreFavoriteProduct(
+        productId: productId,
+        name: name,
+        brand: '',
+        price: price,
+      ),
+    );
+  }
+
+  @override
   Future<void> remove(String userId, String productId) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     _favorites.removeWhere((f) => f.productId == productId);

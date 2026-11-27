@@ -68,6 +68,8 @@ class StoreListingScreen extends StatelessWidget {
                       for (final p in state.listingProducts)
                         StoreProductCard(
                           product: p,
+                          isFavorite: state.favoriteIds.contains(p.id),
+                          onFavorite: () => cubit.toggleFavorite(p),
                           onTap: () {
                             cubit.openProduct(p.id);
                             Navigator.of(context).push(

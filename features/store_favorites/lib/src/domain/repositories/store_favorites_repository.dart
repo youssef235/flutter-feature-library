@@ -4,6 +4,15 @@ import '../entities/store_favorite.dart';
 abstract interface class StoreFavoritesRepository {
   Future<List<StoreFavoriteProduct>> favorites(String userId);
 
+  /// The heart tap on a product elsewhere (catalog): adds it.
+  Future<void> add(
+    String userId, {
+    required String productId,
+    required String name,
+    required double price,
+    required double rating,
+  });
+
   /// The heart tap on a card.
   Future<void> remove(String userId, String productId);
 }

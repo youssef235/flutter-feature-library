@@ -43,4 +43,25 @@ void main() {
     cubit.openProduct('sp-air-runner');
     await opened;
   });
+
+  test('add puts a catalog product into the grid and is idempotent', () async {
+    await cubit.loadFor('u1');
+    final ok = await cubit.add(
+      'u1',
+      productId: 'sp-oversize-tee',
+      name: 'تيشيرت أوفرسايز',
+      price: 350,
+      rating: 4.5,
+    );
+    expect(ok, isTrue);
+    expect(cubit.state.favorites, hasLength(7));
+    await cubit.add(
+      'u1',
+      productId: 'sp-oversize-tee',
+      name: 'تيشيرت أوفرسايز',
+      price: 350,
+      rating: 4.5,
+    );
+    expect(cubit.state.favorites, hasLength(7));
+  });
 }

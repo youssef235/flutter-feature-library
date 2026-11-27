@@ -195,4 +195,28 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
       ),
     );
   }
+
+  /// Host entry: the ids the signed-in user has hearted (the truth from
+  /// the favorites feature). Also reverts an optimistic toggle the server
+  /// refused.
+  void setFavoriteIds(Set<String> ids) =>
+      emit(state.copyWith(favoriteIds: Set.unmodifiable(ids)));
+
+  /// The heart tap: flips the heart at once and asks the host to persist
+  /// it; the host pushes the real set back through [setFavoriteIds].
+  void toggleFavorite(StoreProduct product) {
+    final want = !state.favoriteIds.contains(product.id);
+    final next = {...state.favoriteIds};
+    want ? next.add(product.id) : next.remove(product.id);
+    emit(state.copyWith(favoriteIds: Set.unmodifiable(next)));
+    _eventBus.emit(
+      StoreFavoriteToggleRequested(
+        productId: product.id,
+        productName: product.name,
+        price: product.price,
+        rating: product.rating,
+        favorite: want,
+      ),
+    );
+  }
 }

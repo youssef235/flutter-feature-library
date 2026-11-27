@@ -294,6 +294,13 @@ class StoreHomeScreen extends StatelessWidget {
           for (final p in products)
             StoreProductCard(
               product: p,
+              isFavorite: context
+                  .read<StoreCatalogCubit>()
+                  .state
+                  .favoriteIds
+                  .contains(p.id),
+              onFavorite: () =>
+                  context.read<StoreCatalogCubit>().toggleFavorite(p),
               onTap: () => _openProduct(context, p.id),
             ),
         ],

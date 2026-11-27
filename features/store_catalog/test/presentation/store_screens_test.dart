@@ -190,4 +190,32 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('CART'), findsOneWidget);
   });
+
+  testWidgets('the product heart flips at once and asks the host to persist '
+      'it; the host can push the real set back', (tester) async {
+    await tester.runAsync(() => cubit.openProduct('sp-air-runner'));
+    final events = <StoreFavoriteToggleRequested>[];
+    final sub = eventBus.on<StoreFavoriteToggleRequested>().listen(events.add);
+    addTearDown(sub.cancel);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(value: cubit, child: const StoreProductScreen()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('store_product.heart')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byIcon(Icons.favorite), findsOneWidget);
+    expect(events.single.productId, 'sp-air-runner');
+    expect(events.single.favorite, isTrue);
+
+    // The host reports the server refused: the heart goes back.
+    cubit.setFavoriteIds({});
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+  });
 }

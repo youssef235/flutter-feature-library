@@ -525,6 +525,47 @@ class _BannaAppState extends State<BannaApp> {
         (_) => false,
       );
     });
+    // Host-level wiring (rule 11): the catalog's heart asks, the favorites
+    // feature persists, and the real set of hearted ids flows back.
+    final favs = widget.features
+        .whereType<StoreFavoritesFeature>()
+        .firstOrNull;
+    final catalogForFavs = _storeCatalogFeature;
+    if (favs != null && catalogForFavs != null) {
+      favs.cubit.stream.listen((s) {
+        catalogForFavs.cubit.setFavoriteIds({
+          for (final f in s.favorites) f.productId,
+        });
+      });
+      widget.eventBus.on<StoreFavoriteToggleRequested>().listen((e) async {
+        final uid = _sessionUserId;
+        if (uid == null) {
+          catalogForFavs.cubit.setFavoriteIds({
+            for (final f in favs.cubit.state.favorites) f.productId,
+          });
+          return;
+        }
+        if (e.favorite) {
+          final ok = await favs.cubit.add(
+            uid,
+            productId: e.productId,
+            name: e.productName,
+            price: e.price,
+            rating: e.rating,
+          );
+          if (!ok) {
+            catalogForFavs.cubit.setFavoriteIds({
+              for (final f in favs.cubit.state.favorites) f.productId,
+            });
+          }
+        } else {
+          await favs.cubit.remove(uid, e.productId);
+          catalogForFavs.cubit.setFavoriteIds({
+            for (final f in favs.cubit.state.favorites) f.productId,
+          });
+        }
+      });
+    }
     // Host-level forwarding (rule 11): the store catalog never imports
     // the store cart, so the host maps StoreProductAddedToCart onto the
     // cart's incoming contract.

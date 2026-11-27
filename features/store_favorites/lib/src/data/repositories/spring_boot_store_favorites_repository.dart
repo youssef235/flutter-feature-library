@@ -62,6 +62,29 @@ final class SpringBootStoreFavoritesRepository
   }
 
   @override
+  Future<void> add(
+    String userId, {
+    required String productId,
+    required String name,
+    required double price,
+    required double rating,
+  }) async {
+    try {
+      await _apiClient.postJson(
+        'favorites/${Uri.encodeComponent(userId)}',
+        body: {
+          'itemId': productId,
+          'itemName': name,
+          'price': price,
+          'rating': rating.clamp(0, 5),
+        },
+      );
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
   Future<void> remove(String userId, String productId) async {
     try {
       await _apiClient.deleteJson(

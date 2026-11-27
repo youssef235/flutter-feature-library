@@ -8,10 +8,20 @@ Color get _violet => MidnightTint.violet.acc;
 
 /// The designs' product card (s1 grid / s3 listing). Pure UI (rule 12).
 class StoreProductCard extends StatelessWidget {
-  const StoreProductCard({super.key, required this.product, this.onTap});
+  const StoreProductCard({
+    super.key,
+    required this.product,
+    this.onTap,
+    this.isFavorite = false,
+    this.onFavorite,
+  });
 
   final StoreProduct product;
   final VoidCallback? onTap;
+  final bool isFavorite;
+
+  /// Null hides the interaction (heart stays a plain indicator).
+  final VoidCallback? onFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -41,17 +51,22 @@ class StoreProductCard extends StatelessWidget {
               PositionedDirectional(
                 top: 6,
                 start: 6,
-                child: Container(
-                  width: 26,
-                  height: 26,
-                  decoration: BoxDecoration(
-                    color: const Color(0x66000000),
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: Icon(
-                    Icons.favorite_border,
-                    size: 13,
-                    color: Midnight.label,
+                child: GestureDetector(
+                  key: Key('store_card.heart.${product.id}'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onFavorite,
+                  child: Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: const Color(0x66000000),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Icon(
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                      size: 13,
+                      color: isFavorite ? _violet : Midnight.label,
+                    ),
                   ),
                 ),
               ),

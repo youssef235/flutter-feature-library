@@ -20,6 +20,7 @@ final class StoreCatalogState {
     this.searchTrends = const [],
     this.searchSort = StoreSort.bestSelling,
     this.errorMessage,
+    this.favoriteIds = const {},
   });
 
   final StoreCatalogStatus status;
@@ -41,6 +42,9 @@ final class StoreCatalogState {
 
   final String? errorMessage;
 
+  /// Product ids the signed-in user has hearted (pushed by the host).
+  final Set<String> favoriteIds;
+
   StoreCatalogState copyWith({
     StoreCatalogStatus? status,
     StoreHome? home,
@@ -56,6 +60,7 @@ final class StoreCatalogState {
     List<String>? searchTrends,
     StoreSort? searchSort,
     String? Function()? errorMessage,
+    Set<String>? favoriteIds,
   }) => StoreCatalogState(
     status: status ?? this.status,
     home: home ?? this.home,
@@ -71,5 +76,6 @@ final class StoreCatalogState {
     searchTrends: searchTrends ?? this.searchTrends,
     searchSort: searchSort ?? this.searchSort,
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+    favoriteIds: favoriteIds ?? this.favoriteIds,
   );
 }

@@ -48,6 +48,38 @@ final class StoreFavoritesCubit extends Cubit<StoreFavoritesState> {
     }
   }
 
+  /// Adds a product from another screen (host-wired from the catalog's
+  /// heart), then re-reads the list so the grid and hearts stay true.
+  /// Returns false when the server refused.
+  Future<bool> add(
+    String userId, {
+    required String productId,
+    required String name,
+    required double price,
+    required double rating,
+  }) async {
+    try {
+      await _repository.add(
+        userId,
+        productId: productId,
+        name: name,
+        price: price,
+        rating: rating,
+      );
+      final favorites = await _repository.favorites(userId);
+      emit(
+        state.copyWith(
+          status: StoreFavoritesStatus.ready,
+          favorites: favorites,
+        ),
+      );
+      return true;
+    } on StoreFavoritesException catch (e) {
+      emit(state.copyWith(errorMessage: () => e.message));
+      return false;
+    }
+  }
+
   /// The heart tap: removes the product from the favorites.
   Future<void> remove(String userId, String productId) async {
     if (state.removingId != null) return;

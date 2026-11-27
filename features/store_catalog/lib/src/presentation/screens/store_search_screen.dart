@@ -181,6 +181,8 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                             for (final p in state.searchResults)
                               StoreProductCard(
                                 product: p,
+                                isFavorite: state.favoriteIds.contains(p.id),
+                                onFavorite: () => cubit.toggleFavorite(p),
                                 onTap: () {
                                   cubit.openProduct(p.id);
                                   Navigator.of(context).push(
