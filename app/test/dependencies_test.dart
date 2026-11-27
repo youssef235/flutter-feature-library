@@ -30,6 +30,7 @@ void main() {
     expect(missingRequirements(['booking_flow']), ['booking_catalog', 'auth']);
     expect(missingRequirements(['cart', 'catalog']), isEmpty);
     expect(missingRequirements(['auth']), isEmpty);
+    expect(missingRequirements(['profile']), ['auth']);
     expect(missingRequirements(['loyalty']).toSet(), {
       'auth',
       'orders',
