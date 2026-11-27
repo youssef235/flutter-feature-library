@@ -4,7 +4,7 @@ Living document. Updated with EVERY push (part of the definition of done).
 Written for a reader with zero repo access: structure, status, contracts,
 rules. No full code.
 
-Last updated: 27 Nov 2026, ~02:50 EET. Repo HEAD at update time: 7406453
+Last updated: 27 Nov 2026, ~03:32 EET. Repo HEAD at update time: caeb63f
 (local, not pushed; last pushed commit is 267d856).
 
 ## 1. Goal
@@ -137,11 +137,14 @@ GITHUB_DISPATCH_TOKEN, GITHUB_REPO, GITHUB_WORKFLOW_ID, GITHUB_WEBHOOK_SECRET.
   colors. `Midnight.bg/ink/muted/label/line/glass` read the light flag.
 - Proven: recolor of primary/secondary works on the booking home screen
   (tests plus rendered screenshots).
-- Not done: about 257 hardcoded colors inside features (store_catalog 53,
-  booking_catalog 21, store_orders 18, catalog 17, booking_flow 16, orders
-  14, store_cart 13, my_bookings 12, others fewer). The light mode is not
-  shippable until they become theme tokens: backgrounds and banners stay dark
-  and headings become unreadable.
+- Done (local, tested): brand accent colors (sky, violet, amber) and their
+  ink colors inside 40 feature files now come from MidnightTint, so
+  primary/secondary recolor every accent. Light mode renders readable on the
+  bookings home screen. All 28 feature suites, core and app tests pass.
+- Not done: about 136 hardcoded colors remain (dark surface fills such as
+  0xFF0C3B5C, avatar gradients, status red/green by design). Light mode must
+  be reviewed visually per template (restaurant, store, bookings) before it
+  ships. The preview inside the platform does not apply an app's theme yet.
 
 ## 9. Verified architectural debt (from the owner's review, all confirmed)
 
