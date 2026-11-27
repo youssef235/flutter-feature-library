@@ -223,12 +223,12 @@ Large output at: docs/evidence/<id>.txt
 Commit: 7c07287      Branch: mvp/sprint-1
 Commands run + result (counts, not logs):
   - flutter analyze (app) -> No issues found
-  - flutter test (app) -> 345 passed, 0 failed (was 341; +4 in test/core_connector_test.dart)
+  - flutter test (app) -> 345 passed, 0 failed (was 341; +4 in test/core_connector_test.dart); after 4b67b0f: +1 order test (355 total counting FE-2)
   - tools/check_rules.sh -> feature dependencies OK: 30 features, rc 0
 Files changed: 6 (+261/-106): new app/lib/connectors/core_connector.dart, new app/test/core_connector_test.dart, main.dart (core wiring replaced by CoreConnector(...).mount()), TESTS.md, PROGRESS.md, docs/AGENT_TASKS.md
 Moved: session-expired 401 hook, UserSignedIn bearer stamp + profile forwarding, ProfileSignOutRequested (preview pop rule), UserSignedOut bearer clear + profile reset, SettingsUpdated -> theme/locale, ThemeModeChanged. Widget-state parts are callbacks (onSessionStarted/onSessionEnded/onSettingsApplied/onLightChanged); the rest of the sign-in routine (lazy groups, booking forwarding, /home navigation) stays in main.dart inside onSessionStarted, same order.
 Out-of-scope edits: none
-Notes / deviations from spec: on sign-out the profile reset now runs before _sessionUserId/_loadedGroups clearing (was after bearer clear, before nav; no dependency between them). Not verified on a device or live: no deploy, behaviour parity covered by the existing 341 tests (incl. preview_signout_test) plus new unit tests. features/auth sessionExpiredMessage import unchanged.
+Notes / deviations from spec: RESOLVED in commit 4b67b0f ("T-FE2: fix review"): the original sign-out order is restored (bearer cleared, onSessionEnding clears session id and loaded groups, profile reset, onSessionEnded shows the sign-in screen) and pinned by core_connector_test 'sign-out order'. No deviation remains. Not verified on a device or live: no deploy, behaviour parity covered by the existing 341 tests (incl. preview_signout_test) plus new unit tests. features/auth sessionExpiredMessage import unchanged.
 
 ### Evidence T-FE2  (status: DONE-CLAIMED)
 Commit: 6f9147a      Branch: mvp/sprint-1
@@ -242,7 +242,14 @@ Tests: connector does nothing and does not throw when store_cart (or every store
 Out-of-scope edits: none. Restaurant blocks untouched.
 Notes / deviations from spec: none. Not verified on device or live (no deploy).
 
-### Evidence T-FE4  (status: DONE-CLAIMED)
+### Evidence T-FE2 review fixes  (status: DONE-CLAIMED, supersedes the counts above)
+Commit: 4b67b0f "T-FE2: fix review"      Branch: mvp/sprint-1
+1. Acceptance test that the store connector does nothing and does not throw when store_cart is absent: app/test/store_connector_test.dart, test "does nothing and does not throw when store_cart is absent" (catalog mounted, no cart; emits StoreProductAddedToCart and StoreOrderPlaced, calls loadFor and ensureCatalogLoaded). A second test covers no store feature at all.
+2. FE-1 sign-out order: original order restored (see FE-1 notes) and pinned by app/test/core_connector_test.dart "sign-out order: bearer cleared, ids cleared, profile reset, then nav" (asserts bearer=null and profile still ready at onSessionEnding, profile initial at onSessionEnded).
+3. add-to-cart test now asserts the cart gained exactly one entry with productId sp-air-runner, quantity 2, size M, colour Black and no error message.
+Counts at 4b67b0f: flutter test (app) 354 passed, 0 failed; analyze clean; check_rules OK.
+
+### Evidence T-FE4  (status: DONE-CLAIMED, re-confirmed after the FE-2 fix)
 Commit: a9cbb32      Branch: mvp/sprint-1
 Commands run + result (counts, not logs):
   - flutter analyze (app, features/auth) -> No issues found
@@ -250,6 +257,9 @@ Commands run + result (counts, not logs):
   - flutter test app -> 353 passed (was 350; +3 in test/auth_base_path_test.dart)
   - tools/check_rules.sh -> OK, rc 0
 Files changed: features/auth SpringBootAuthRepository (basePath + .forApp + appBasePath), its test, app/lib/build_config.dart (authMode, authBasePathFor, authBasePath), main.dart (passes BuildConfig.authBasePath), new app/test/auth_base_path_test.dart, TESTS.md, PROGRESS.md
+Review additions (304d17a): forApp/appBasePath throw ArgumentError for an empty or blank appId (test 'forApp rejects an empty app id'); features/auth tests now 31, app 354.
+Existing platform auth tests unchanged: `git diff --numstat` on features/auth/test shows one file touched, features/auth/test/data/spring_boot_auth_repository_test.dart, +70 -0 (only new tests added, no existing line edited); the other auth test files have no diff.
+D14 recorded in section 3: the generated store app must not depend on BANNA_AUTH_MODE (FE-5 hardcodes app mode and fails fast without BANNA_APP_ID; FE-6 passes BANNA_AUTH_MODE=app and checks a store build never resolves to platform).
 Out-of-scope edits: none
 Notes / deviations from spec: the spec says generated apps use /app-auth/{appId}. I added a dart-define BANNA_AUTH_MODE (default `platform`) so nothing changes for existing builds and the live preview, because the backend has no app-auth endpoints yet. FE-6 (workflow) should pass BANNA_AUTH_MODE=app together with BE-2. Question for the Architect: confirm this opt-in switch, or make `app` the default for generated builds now.
 
