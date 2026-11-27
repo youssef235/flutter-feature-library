@@ -64,6 +64,31 @@ void main() {
     expect(dto.detail.reviewCount, 320);
   });
 
+  test('the service payload keeps the specialist the backend sends', () {
+    const base = {
+      'id': 's',
+      'venueId': 'v',
+      'title': 't',
+      'venueName': 'vn',
+      'area': 'a',
+      'rating': 4.5,
+      'reviewCount': 1,
+      'durationMin': 30,
+      'distanceKm': 1.0,
+      'description': 'd',
+      'priceFrom': 100,
+      'packages': [],
+    };
+    final with_ = BookingServiceDto.fromJson({
+      ...base,
+      'specialistId': 'bsp-karem',
+      'specialistName': 'أ. كريم عادل',
+    });
+    expect(with_.detail.specialistName, 'أ. كريم عادل');
+    expect(with_.detail.specialistId, 'bsp-karem');
+    expect(BookingServiceDto.fromJson(base).detail.specialistName, isNull);
+  });
+
   test('the specialist payload parses stats, services and reviews', () {
     final dto = BookingSpecialistDto.fromJson(const {
       'id': 'bsp-karem',

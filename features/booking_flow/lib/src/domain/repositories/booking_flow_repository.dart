@@ -24,6 +24,17 @@ abstract interface class BookingFlowRepository {
     required int priceEgp,
     required String paymentChoice,
   });
+
+  /// Moves an existing booking to a new slot (PATCH). Throws
+  /// [BookingFlowException] slot_taken / day_closed / not_reschedulable /
+  /// not_found / forbidden.
+  Future<void> reschedule(
+    String userId, {
+    required String bookingId,
+    required String dateId,
+    required String dateLabel,
+    required String timeLabel,
+  });
 }
 
 /// Domain failure for the booking flow feature; [message] is

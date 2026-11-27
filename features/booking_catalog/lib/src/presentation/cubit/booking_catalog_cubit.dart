@@ -97,6 +97,7 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
         priceEgp: selected.priceEgp,
         venueName: service.venueName,
         durationMin: selected.durationMin,
+        specialistName: service.specialistName,
       ),
     );
   }

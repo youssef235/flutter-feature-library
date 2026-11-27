@@ -24,10 +24,16 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
     emit(state.copyWith(status: MyBookingsStatus.loading));
     try {
       final items = await _repository.list(userId);
+      // An open detail follows the fresh list (e.g. after a reschedule).
+      final open = state.detail;
+      final fresh = open == null
+          ? null
+          : items.where((b) => b.id == open.id).firstOrNull;
       emit(
         state.copyWith(
           status: MyBookingsStatus.ready,
           bookings: items,
+          detail: fresh,
           errorMessage: () => null,
         ),
       );
@@ -98,8 +104,40 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
     }
   }
 
-  void requestReschedule(String bookingId) =>
-      _eventBus.emit(MyBookingRescheduleRequested(bookingId: bookingId));
+  MyBooking? _find(String bookingId) {
+    if (state.detail?.id == bookingId) return state.detail;
+    return state.bookings.where((b) => b.id == bookingId).firstOrNull;
+  }
+
+  /// إعادة جدولة: hands the booking to the host, which starts the flow.
+  void requestReschedule(String bookingId) {
+    final b = _find(bookingId);
+    if (b == null || !b.reschedulable) return;
+    _eventBus.emit(
+      MyBookingRescheduleRequested(
+        bookingId: b.id,
+        serviceId: b.serviceId,
+        packageName: b.serviceName,
+        specialistName: b.specialistName,
+        venueName: b.venueName,
+        durationMin: b.durationMin,
+        priceEgp: b.totalEgp,
+      ),
+    );
+  }
+
+  /// قيّم: hands a past booking to the host, which opens the rating.
+  void requestRate(String bookingId) {
+    final b = _find(bookingId);
+    if (b == null || !b.rateable) return;
+    _eventBus.emit(
+      MyBookingRateRequested(
+        bookingId: b.id,
+        title: b.serviceName,
+        subtitle: '${b.specialistName} — ${b.whenLabel}',
+      ),
+    );
+  }
 
   void requestRebook(String bookingId) =>
       _eventBus.emit(MyBookingRebookRequested(bookingId: bookingId));

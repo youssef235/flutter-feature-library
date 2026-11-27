@@ -17,9 +17,37 @@ final class MyBookingCanceled extends AppEvent {
 /// Emitted when the user taps إعادة جدولة (b7/b8). The host routes it
 /// to the booking flow; this feature never imports it (rule 11).
 final class MyBookingRescheduleRequested extends AppEvent {
-  const MyBookingRescheduleRequested({required this.bookingId});
+  const MyBookingRescheduleRequested({
+    required this.bookingId,
+    required this.serviceId,
+    required this.packageName,
+    required this.specialistName,
+    required this.venueName,
+    required this.durationMin,
+    required this.priceEgp,
+  });
 
   final String bookingId;
+  final String serviceId;
+  final String packageName;
+  final String specialistName;
+  final String venueName;
+  final int durationMin;
+  final int priceEgp;
+}
+
+/// Emitted when the user taps قيّم on a past booking. The host opens the
+/// rating screen; this feature never imports it (rule 11).
+final class MyBookingRateRequested extends AppEvent {
+  const MyBookingRateRequested({
+    required this.bookingId,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String bookingId;
+  final String title;
+  final String subtitle;
 }
 
 /// Emitted when the user taps احجز تاني on a past or canceled booking.

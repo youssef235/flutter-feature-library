@@ -13,12 +13,49 @@ final class SpringBootBookingFlowRepository implements BookingFlowRepository {
 
   final ApiClient _apiClient;
 
-  BookingFlowException _failure(ApiException e) =>
-      BookingFlowException(switch (e.statusCode) {
-        404 => 'not_found',
-        409 => 'slot_taken',
-        _ => 'server',
-      }, e.message);
+  /// Maps the backend's machine codes (SLOT_TAKEN, DAY_CLOSED,
+  /// NOT_RESCHEDULABLE, PACKAGE_NOT_FOUND) to a domain code plus a clear
+  /// Arabic message; unknown failures fall back on the HTTP status.
+  BookingFlowException _failure(ApiException e) {
+    switch (e.code) {
+      case 'SLOT_TAKEN':
+        return const BookingFlowException(
+          'slot_taken',
+          'الميعاد ده اتحجز قبل كده. اختار ميعاد تاني.',
+        );
+      case 'DAY_CLOSED':
+        return const BookingFlowException(
+          'day_closed',
+          'اليوم ده إجازة. اختار يوم تاني.',
+        );
+      case 'NOT_RESCHEDULABLE':
+        return const BookingFlowException(
+          'not_reschedulable',
+          'الحجز ده مينفعش يتأجل.',
+        );
+      case 'PACKAGE_NOT_FOUND':
+        return const BookingFlowException(
+          'package_not_found',
+          'الباقة دي مش موجودة. ارجع واختار الباقة تاني.',
+        );
+    }
+    return switch (e.statusCode) {
+      401 => const BookingFlowException(
+        'unauthorized',
+        'سجّل دخولك تاني وجرّب.',
+      ),
+      403 => const BookingFlowException(
+        'forbidden',
+        'الحجز ده مش بتاعك.',
+      ),
+      404 => BookingFlowException('not_found', e.message),
+      409 => const BookingFlowException(
+        'slot_taken',
+        'الميعاد ده اتحجز قبل كده. اختار ميعاد تاني.',
+      ),
+      _ => BookingFlowException('server', e.message),
+    };
+  }
 
   @override
   Future<BookingAvailability> availability(String serviceId) async {
@@ -61,6 +98,24 @@ final class SpringBootBookingFlowRepository implements BookingFlowRepository {
         ),
       );
       return ConfirmedBookingDto.fromJson(json).booking;
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
+  Future<void> reschedule(
+    String userId, {
+    required String bookingId,
+    required String dateId,
+    required String dateLabel,
+    required String timeLabel,
+  }) async {
+    try {
+      await _apiClient.patchJson(
+        'bookings/$userId/$bookingId',
+        body: {'dateId': dateId, 'dateLabel': dateLabel, 'timeLabel': timeLabel},
+      );
     } on ApiException catch (e) {
       throw _failure(e);
     }

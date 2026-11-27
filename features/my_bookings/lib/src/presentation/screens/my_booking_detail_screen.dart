@@ -199,6 +199,13 @@ class MyBookingDetailScreen extends StatelessWidget {
                         const SizedBox(height: 14),
                         Row(
                           children: [
+                            if (b.reschedulable) ...[
+                              pill(
+                                'إعادة جدولة',
+                                () => cubit.requestReschedule(b.id),
+                              ),
+                              const SizedBox(width: 10),
+                            ],
                             if (config.cancelEnabled) ...[
                               pill(
                                 state.canceling ? 'بنلغي...' : 'إلغاء الحجز',
@@ -223,6 +230,13 @@ class MyBookingDetailScreen extends StatelessWidget {
                               height: 1.8,
                             ),
                           ),
+                        ),
+                      ] else if (b.rateable) ...[
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            pill('قيّم الحجز', () => cubit.requestRate(b.id)),
+                          ],
                         ),
                       ] else if (b.note != null) ...[
                         const SizedBox(height: 14),

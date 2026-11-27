@@ -129,6 +129,9 @@ class MyBookingsScreen extends StatelessWidget {
                                       booking: b,
                                       config: config,
                                       onTap: () => _open(context, b),
+                                      onReschedule: () =>
+                                          cubit.requestReschedule(b.id),
+                                      onRate: () => cubit.requestRate(b.id),
                                     ),
                                 ],
                               ),
@@ -152,11 +155,15 @@ class _BookingCard extends StatelessWidget {
     required this.booking,
     required this.config,
     required this.onTap,
+    required this.onReschedule,
+    required this.onRate,
   });
 
   final MyBooking booking;
   final MyBookingsConfig config;
   final VoidCallback onTap;
+  final VoidCallback onReschedule;
+  final VoidCallback onRate;
 
   static (Color, Color) _badge(String label) {
     if (label.contains('اتلغى')) {
@@ -259,10 +266,13 @@ class _BookingCard extends StatelessWidget {
               const SizedBox(height: 11),
               Row(
                 children: [
+                  if (booking.reschedulable)
+                    action('إعادة جدولة', onReschedule),
                   if (booking.cancelable) ...[
                     if (config.cancelEnabled)
                       action('إلغاء', onTap, accent: false),
                   ],
+                  if (booking.rateable) action('قيّم', onRate),
                   const Spacer(),
                   Flexible(
                     child: Text(

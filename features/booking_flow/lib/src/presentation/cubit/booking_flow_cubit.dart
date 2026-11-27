@@ -38,9 +38,11 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
     required String venueName,
     required int durationMin,
     required int priceEgp,
+    String? rescheduleBookingId,
   }) async {
     emit(
       BookingFlowState(
+        rescheduleBookingId: rescheduleBookingId,
         status: BookingFlowStatus.loading,
         serviceId: serviceId,
         packageName: packageName,
@@ -89,7 +91,96 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
     venueName: state.venueName,
     durationMin: state.durationMin,
     priceEgp: state.priceEgp,
+    rescheduleBookingId: state.rescheduleBookingId,
   );
+
+  /// Starts the flow to move an existing booking (the host heard
+  /// MyBookingRescheduleRequested and calls this, rule 11). Same screens;
+  /// the CTA reschedules instead of going to payment.
+  Future<void> startReschedule({
+    required String bookingId,
+    required String serviceId,
+    required String packageName,
+    required String specialistName,
+    required String venueName,
+    required int durationMin,
+    required int priceEgp,
+  }) => startFlow(
+    serviceId: serviceId,
+    packageName: packageName,
+    specialistName: specialistName,
+    venueName: venueName,
+    durationMin: durationMin,
+    priceEgp: priceEgp,
+    rescheduleBookingId: bookingId,
+  );
+
+  /// The تأكيد الموعد الجديد CTA in reschedule mode. A taken slot or a
+  /// closed day shows the Arabic reason and reloads availability so the
+  /// grid is current.
+  Future<void> reschedule(String userId) async {
+    final bookingId = state.rescheduleBookingId;
+    final day = _selectedDay;
+    final timeLabel = state.selectedTimeLabel;
+    final dateLabel = selectedDateLabel;
+    if (bookingId == null ||
+        day == null ||
+        timeLabel == null ||
+        dateLabel == null ||
+        state.rescheduling) {
+      return;
+    }
+    emit(state.copyWith(rescheduling: true, errorMessage: () => null));
+    try {
+      await _repository.reschedule(
+        userId,
+        bookingId: bookingId,
+        dateId: day.dateId,
+        dateLabel: dateLabel,
+        timeLabel: timeLabel,
+      );
+      emit(
+        state.copyWith(
+          rescheduling: false,
+          status: BookingFlowStatus.rescheduled,
+        ),
+      );
+      _eventBus.emit(
+        BookingRescheduled(
+          bookingId: bookingId,
+          dateId: day.dateId,
+          timeLabel: timeLabel,
+        ),
+      );
+    } on BookingFlowException catch (e) {
+      emit(state.copyWith(rescheduling: false, errorMessage: () => e.message));
+      if (e.code == 'slot_taken' || e.code == 'day_closed') {
+        await _refreshAvailability();
+      }
+    } catch (_) {
+      emit(
+        state.copyWith(
+          rescheduling: false,
+          errorMessage: () => 'مش قادر أوصل للسيرفر. جرّب تاني.',
+        ),
+      );
+    }
+  }
+
+  /// Reloads availability after a conflict and clears the stale pick.
+  Future<void> _refreshAvailability() async {
+    try {
+      final fresh = await _repository.availability(state.serviceId);
+      emit(
+        state.copyWith(
+          availability: fresh,
+          selectedTimeLabel: () => null,
+        ),
+      );
+    } catch (_) {
+      // Keep the current grid; the error message is already shown.
+    }
+  }
 
   BookingDay? get _selectedDay {
     final days = state.availability?.days;
@@ -192,6 +283,16 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
       );
     } on BookingFlowException catch (e) {
       emit(state.copyWith(confirming: false, errorMessage: () => e.message));
+      if (e.code == 'slot_taken' || e.code == 'day_closed') {
+        await _refreshAvailability();
+      }
+    } catch (_) {
+      emit(
+        state.copyWith(
+          confirming: false,
+          errorMessage: () => 'مش قادر أوصل للسيرفر. جرّب تاني.',
+        ),
+      );
     }
   }
 }

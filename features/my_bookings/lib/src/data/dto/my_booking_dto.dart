@@ -21,6 +21,8 @@ final class MyBookingDto {
         status: status,
         payNowEgp: (json['payNowEgp'] as num).toInt(),
         remainingEgp: (json['remainingEgp'] as num).toInt(),
+        serviceId: json['serviceId'] as String? ?? '',
+        durationMin: (json['durationMin'] as num?)?.toInt() ?? 0,
         address: json['address'] as String? ?? '',
         note: status == 'canceled' ? 'تم إلغاء الحجز' : null,
       ),

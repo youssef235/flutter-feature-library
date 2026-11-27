@@ -4,10 +4,14 @@ import 'package:http/http.dart' as http;
 
 /// Failure returned by an [ApiClient] call.
 final class ApiException implements Exception {
-  const ApiException(this.message, {this.statusCode});
+  const ApiException(this.message, {this.statusCode, this.code});
 
   final String message;
   final int? statusCode;
+
+  /// Machine-readable error code from the body (`code`, else `error`),
+  /// e.g. SLOT_TAKEN. Null when the body carries none.
+  final String? code;
 
   @override
   String toString() =>
@@ -26,6 +30,12 @@ abstract interface class ApiClient {
     Map<String, String>? headers,
   });
   Future<Map<String, dynamic>> putJson(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  });
+
+  Future<Map<String, dynamic>> patchJson(
     String path, {
     Object? body,
     Map<String, String>? headers,
@@ -94,6 +104,20 @@ final class HttpApiClient implements ApiClient {
   }
 
   @override
+  Future<Map<String, dynamic>> patchJson(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  }) async {
+    final response = await _client.patch(
+      _resolve(path),
+      headers: _headers({'content-type': 'application/json', ...?headers}),
+      body: jsonEncode(body ?? const <String, dynamic>{}),
+    );
+    return _decode(response);
+  }
+
+  @override
   Future<Map<String, dynamic>> deleteJson(
     String path, {
     Map<String, String>? headers,
@@ -121,15 +145,18 @@ final class HttpApiClient implements ApiClient {
       // Spring Boot error bodies carry a human-readable `message` field;
       // surface it so repositories can hand users a real explanation.
       var message = 'Request failed';
+      String? code;
       try {
         final body = jsonDecode(response.body);
-        if (body is Map<String, dynamic> && body['message'] is String) {
-          message = body['message'] as String;
+        if (body is Map<String, dynamic>) {
+          if (body['message'] is String) message = body['message'] as String;
+          final c = body['code'] ?? body['error'];
+          if (c is String) code = c;
         }
       } catch (_) {
         // Non-JSON error body: keep the generic message.
       }
-      throw ApiException(message, statusCode: response.statusCode);
+      throw ApiException(message, statusCode: response.statusCode, code: code);
     }
     final decoded = jsonDecode(response.body);
     if (decoded is Map<String, dynamic>) return decoded;

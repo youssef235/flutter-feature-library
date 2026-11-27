@@ -7,6 +7,44 @@ import 'package:http/testing.dart';
 
 void main() {
   group('HttpApiClient', () {
+    test('patchJson sends PATCH with the JSON body', () async {
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/v1/',
+        client: MockClient((request) async {
+          expect(request.method, 'PATCH');
+          expect(request.url.path, '/v1/bookings/u/b');
+          expect(jsonDecode(request.body), {'timeLabel': '٦:٠٠'});
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }),
+      );
+      expect(
+        await client.patchJson('bookings/u/b', body: {'timeLabel': '٦:٠٠'}),
+        {'ok': true},
+      );
+    });
+
+    test('ApiException carries the body code (code, else error)', () async {
+      for (final body in [
+        {'message': 'm', 'code': 'SLOT_TAKEN'},
+        {'message': 'm', 'error': 'SLOT_TAKEN'},
+      ]) {
+        final client = HttpApiClient(
+          baseUrl: 'https://api.example.com/v1/',
+          client: MockClient(
+            (request) async => http.Response(jsonEncode(body), 409),
+          ),
+        );
+        await expectLater(
+          client.patchJson('x'),
+          throwsA(
+            isA<ApiException>()
+                .having((e) => e.code, 'code', 'SLOT_TAKEN')
+                .having((e) => e.message, 'message', 'm'),
+          ),
+        );
+      }
+    });
+
     test('decodes a JSON object response', () async {
       final client = HttpApiClient(
         baseUrl: 'https://api.example.com/v1/',

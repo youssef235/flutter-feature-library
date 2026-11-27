@@ -165,4 +165,33 @@ final class FakeBookingFlowRepository implements BookingFlowRepository {
     _confirmed.putIfAbsent(userId, () => []).insert(0, booking);
     return booking;
   }
+
+  @override
+  Future<void> reschedule(
+    String userId, {
+    required String bookingId,
+    required String dateId,
+    required String dateLabel,
+    required String timeLabel,
+  }) async {
+    await Future<void>.delayed(_delay);
+    final days = _days;
+    final day = days.where((d) => d.dateId == dateId).firstOrNull;
+    if (day == null) {
+      throw const BookingFlowException('not_found', 'اليوم ده مش متاح للحجز');
+    }
+    if (day.closed) {
+      throw const BookingFlowException('day_closed', 'اليوم ده إجازة');
+    }
+    final slot = day.slots.where((s) => s.timeLabel == timeLabel).firstOrNull;
+    if (slot == null) {
+      throw const BookingFlowException('not_found', 'الميعاد ده مش موجود');
+    }
+    if (!slot.available) {
+      throw const BookingFlowException(
+        'slot_taken',
+        'الميعاد ده اتحجز قبل كده',
+      );
+    }
+  }
 }

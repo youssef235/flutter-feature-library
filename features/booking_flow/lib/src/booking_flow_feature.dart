@@ -78,6 +78,26 @@ final class BookingFlowFeature extends FeatureModule {
     priceEgp: priceEgp,
   );
 
+  /// Entry point for hosts: moves an existing booking (rule 11: the host
+  /// maps MyBookingRescheduleRequested onto this).
+  Future<void> startReschedule({
+    required String bookingId,
+    required String serviceId,
+    required String packageName,
+    required String specialistName,
+    required String venueName,
+    required int durationMin,
+    required int priceEgp,
+  }) => _cubit.startReschedule(
+    bookingId: bookingId,
+    serviceId: serviceId,
+    packageName: packageName,
+    specialistName: specialistName,
+    venueName: venueName,
+    durationMin: durationMin,
+    priceEgp: priceEgp,
+  );
+
   /// Host calls this when the signed-in user changes, so screens built
   /// afterwards act for the right account.
   void onUserSignedIn(String id) => userId = id;

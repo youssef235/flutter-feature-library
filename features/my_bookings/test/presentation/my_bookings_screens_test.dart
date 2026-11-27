@@ -31,7 +31,7 @@ void main() {
     expect(find.text('حجوزاتي'), findsOneWidget);
     expect(find.text('حلاقة + ذقن — كريم عادل'), findsOneWidget);
     expect(find.text('بكرة'), findsOneWidget);
-    expect(find.text('إعادة جدولة'), findsNothing);
+    expect(find.text('إعادة جدولة'), findsNWidgets(2)); // wired to the host now
     expect(find.text('إلغاء'), findsNWidgets(2));
     await tester.tap(find.text('سابقة'));
     await tester.pump();

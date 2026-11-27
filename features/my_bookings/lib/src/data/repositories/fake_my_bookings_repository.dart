@@ -9,6 +9,8 @@ final class FakeMyBookingsRepository implements MyBookingsRepository {
   final List<MyBooking> _items = [
     const MyBooking(
       id: 'bk-1024',
+      serviceId: 'bsvc-haircut',
+      durationMin: 45,
       number: 'BK-1024',
       serviceName: 'حلاقة + ذقن',
       specialistName: 'كريم عادل',
@@ -24,6 +26,8 @@ final class FakeMyBookingsRepository implements MyBookingsRepository {
     ),
     const MyBooking(
       id: 'bk-1025',
+      serviceId: 'bsvc-dental',
+      durationMin: 30,
       number: 'BK-1025',
       serviceName: 'كشف أسنان',
       specialistName: 'د. مريم سعيد',

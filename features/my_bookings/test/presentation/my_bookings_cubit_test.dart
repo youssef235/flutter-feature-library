@@ -54,6 +54,7 @@ void main() {
   });
 
   test('reschedule and rebook leave as events', () async {
+    await cubit.loadFor('u1');
     final r = expectLater(
       eventBus.on<MyBookingRescheduleRequested>(),
       emits(isA<MyBookingRescheduleRequested>()),

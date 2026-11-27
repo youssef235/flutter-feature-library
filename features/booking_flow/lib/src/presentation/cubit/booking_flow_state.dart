@@ -1,6 +1,6 @@
 part of 'booking_flow_cubit.dart';
 
-enum BookingFlowStatus { loading, ready, failure, confirmed }
+enum BookingFlowStatus { loading, ready, failure, confirmed, rescheduled }
 
 /// Immutable view model for the booking flow screens.
 final class BookingFlowState {
@@ -19,6 +19,8 @@ final class BookingFlowState {
     this.confirming = false,
     this.confirmed,
     this.errorMessage,
+    this.rescheduleBookingId,
+    this.rescheduling = false,
   });
 
   final BookingFlowStatus status;
@@ -41,6 +43,12 @@ final class BookingFlowState {
   final ConfirmedBooking? confirmed;
   final String? errorMessage;
 
+  /// Set when the flow moves an existing booking instead of creating one.
+  final String? rescheduleBookingId;
+  final bool rescheduling;
+
+  bool get isReschedule => rescheduleBookingId != null;
+
   BookingFlowState copyWith({
     BookingFlowStatus? status,
     String? serviceId,
@@ -56,6 +64,7 @@ final class BookingFlowState {
     bool? confirming,
     ConfirmedBooking? confirmed,
     String? Function()? errorMessage,
+    bool? rescheduling,
   }) => BookingFlowState(
     status: status ?? this.status,
     serviceId: serviceId ?? this.serviceId,
@@ -73,5 +82,7 @@ final class BookingFlowState {
     confirming: confirming ?? this.confirming,
     confirmed: confirmed ?? this.confirmed,
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+    rescheduleBookingId: rescheduleBookingId,
+    rescheduling: rescheduling ?? this.rescheduling,
   );
 }

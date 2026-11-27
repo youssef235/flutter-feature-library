@@ -42,3 +42,17 @@ final class BookingConfirmed extends AppEvent {
 final class BookingFlowFinished extends AppEvent {
   const BookingFlowFinished();
 }
+
+/// Emitted when an existing booking was moved to a new slot. The host
+/// refreshes حجوزاتي over the bus (rule 11).
+final class BookingRescheduled extends AppEvent {
+  const BookingRescheduled({
+    required this.bookingId,
+    required this.dateId,
+    required this.timeLabel,
+  });
+
+  final String bookingId;
+  final String dateId;
+  final String timeLabel;
+}

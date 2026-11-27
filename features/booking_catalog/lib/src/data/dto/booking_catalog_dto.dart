@@ -80,6 +80,8 @@ final class BookingServiceDto {
         distanceKm: (json['distanceKm'] as num).toDouble(),
         description: json['description'] as String,
         priceFrom: (json['priceFrom'] as num).toInt(),
+        specialistId: json['specialistId'] as String?,
+        specialistName: json['specialistName'] as String?,
         packages: (json['packages'] as List<dynamic>? ?? const [])
             .map((e) {
               final m = e as Map<String, dynamic>;

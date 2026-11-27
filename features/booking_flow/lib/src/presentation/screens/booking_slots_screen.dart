@@ -33,8 +33,54 @@ class BookingSlotsScreen extends StatelessWidget {
           final cubit = context.read<BookingFlowCubit>();
           final timeLabel = state.selectedTimeLabel;
           final dateLabel = cubit.selectedDateLabel;
+          final error = state.errorMessage;
+          final errorText = error == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: Text(
+                    error,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xFFF87171),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                );
+          if (state.status == BookingFlowStatus.rescheduled) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GlassCard(
+                      radius: 17,
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        'تم تأجيل الحجز لميعاده الجديد.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Midnight.ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    GradientButton(
+                      tint: MidnightTint.sky,
+                      label: 'تمام',
+                      onPressed: cubit.finish,
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
           if (timeLabel == null || dateLabel == null) {
-            return const SizedBox.shrink();
+            return errorText ?? const SizedBox.shrink();
           }
           final day = state.availability?.days
               .where((d) => d.dateId == state.selectedDateId)
@@ -50,6 +96,7 @@ class BookingSlotsScreen extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (errorText != null) errorText,
                   GlassCard(
                     radius: 17,
                     padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
@@ -69,7 +116,7 @@ class BookingSlotsScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                '$dateLabel — $timeLabel $periodLabel — ${flowArabicDuration(state.durationMin)}',
+                                '$dateLabel — $timeLabel $periodLabel${state.durationMin > 0 ? ' — ${flowArabicDuration(state.durationMin)}' : ''}',
                                 style: TextStyle(
                                   color: Midnight.muted,
                                   fontSize: 9.5,
@@ -92,8 +139,16 @@ class BookingSlotsScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   GradientButton(
                     tint: MidnightTint.sky,
-                    label: 'تأكيد الموعد',
+                    label: state.isReschedule
+                        ? (state.rescheduling
+                              ? 'بنأجّل...'
+                              : 'تأكيد الموعد الجديد')
+                        : 'تأكيد الموعد',
                     onPressed: () {
+                      if (state.isReschedule) {
+                        if (!state.rescheduling) cubit.reschedule(userId);
+                        return;
+                      }
                       cubit.confirmSlot();
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(

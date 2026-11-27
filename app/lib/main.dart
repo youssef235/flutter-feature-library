@@ -238,6 +238,12 @@ Future<void> main() async {
     myBookings.loadFor(myBookings.userId);
   });
 
+  // Host wiring (rule 11): a moved booking refreshes حجوزاتي (the open
+  // detail follows the fresh list).
+  eventBus.on<BookingRescheduled>().listen((_) {
+    myBookings.loadFor(myBookings.userId);
+  });
+
   // Host wiring (rule 11): the catalog's اختار الموعد request starts
   // the flow over the bus; the two features never import each other.
   // Specialist, venue and duration come from the design's b2 package.
@@ -406,9 +412,43 @@ class _BannaAppState extends State<BannaApp> {
     widget.eventBus.on<BookingSlotSelectionRequested>().listen((_) {
       _navigatorKey.currentState?.pushNamed(BookingFlowFeature.homeRoute);
     });
+    // إعادة جدولة in حجوزاتي: same calendar and slot screens, in
+    // reschedule mode (rule 11: the two features never import each other).
+    widget.eventBus.on<MyBookingRescheduleRequested>().listen((event) {
+      widget.features
+          .whereType<BookingFlowFeature>()
+          .firstOrNull
+          ?.startReschedule(
+            bookingId: event.bookingId,
+            serviceId: event.serviceId,
+            packageName: event.packageName,
+            specialistName: event.specialistName,
+            venueName: event.venueName,
+            durationMin: event.durationMin,
+            priceEgp: event.priceEgp,
+          );
+      _navigatorKey.currentState?.pushNamed(BookingFlowFeature.homeRoute);
+    });
+    // قيّم on a past booking opens the rating screen for that booking.
+    widget.eventBus.on<MyBookingRateRequested>().listen((event) {
+      widget.features
+          .whereType<BookingRatingFeature>()
+          .firstOrNull
+          ?.startReview(
+            ReviewTarget(
+              bookingId: event.bookingId,
+              title: event.title,
+              subtitle: event.subtitle,
+            ),
+          );
+      _navigatorKey.currentState?.pushNamed(BookingRatingFeature.homeRoute);
+    });
     widget.eventBus.on<BookingFlowFinished>().listen((_) {
       _navigatorKey.currentState?.popUntil(
-        (route) => route.isFirst || route.settings.name == '/booking-home',
+        (route) =>
+            route.isFirst ||
+            route.settings.name == '/booking-home' ||
+            route.settings.name == '/my-bookings',
       );
     });
     // Host-level routing driven by feature events: the auth feature never

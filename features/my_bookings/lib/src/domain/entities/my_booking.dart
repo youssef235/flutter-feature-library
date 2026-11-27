@@ -13,6 +13,8 @@ final class MyBooking {
     required this.status,
     required this.payNowEgp,
     required this.remainingEgp,
+    this.serviceId = '',
+    this.durationMin = 0,
     this.address = '',
     this.badge,
     this.note,
@@ -34,6 +36,10 @@ final class MyBooking {
   final int payNowEgp;
   final int remainingEgp;
   final String address;
+
+  /// Catalog service id (needed to reschedule); empty when unknown.
+  final String serviceId;
+  final int durationMin;
 
   /// The chip override (e.g. بكرة); null falls back to [statusLabel].
   final String? badge;
@@ -61,4 +67,12 @@ final class MyBooking {
   String get title => '$serviceName — $specialistName';
 
   bool get cancelable => status == 'confirmed';
+
+  /// Upcoming bookings can be moved once the service is known.
+  bool get reschedulable => status == 'confirmed' && serviceId.isNotEmpty;
+
+  /// Past bookings without a recorded review line can be rated.
+  bool get rateable => status == 'completed' && note == null;
+
+  int get totalEgp => payNowEgp + remainingEgp;
 }

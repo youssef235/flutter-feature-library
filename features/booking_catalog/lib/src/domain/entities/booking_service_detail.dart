@@ -40,6 +40,8 @@ final class BookingServiceDetail {
     required this.description,
     required this.priceFrom,
     required this.packages,
+    this.specialistId,
+    this.specialistName,
   });
 
   final String id;
@@ -54,4 +56,8 @@ final class BookingServiceDetail {
   final String description;
   final int priceFrom;
   final List<BookingPackage> packages;
+
+  /// The service's own specialist, when the backend sends one.
+  final String? specialistId;
+  final String? specialistName;
 }
