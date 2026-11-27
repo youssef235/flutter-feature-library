@@ -102,6 +102,10 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
     );
   }
 
+  /// Bottom tabs, avatar, search: leaves as an event for the host.
+  void navigate(BookingNavDestination destination) =>
+      _eventBus.emit(BookingNavRequested(destination: destination));
+
   /// Loads one specialist's profile (design b3).
   Future<void> openSpecialist(String specialistId) async {
     emit(state.copyWith(specialistStatus: BookingCatalogStatus.loading));

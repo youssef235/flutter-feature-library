@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../booking_catalog_config.dart';
+import '../../booking_catalog_events.dart';
 import '../../domain/entities/booking_home.dart';
 import '../../domain/entities/booking_venue.dart';
 import '../cubit/booking_catalog_cubit.dart';
@@ -52,7 +53,13 @@ class BookingHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MidnightScaffold(
       tint: MidnightTint.sky,
-      bottom: const _HomeNavBar(),
+      bottom: _HomeNavBar(
+        onTap: (i) {
+          final cubit = context.read<BookingCatalogCubit>();
+          if (i == 1) cubit.navigate(BookingNavDestination.myBookings);
+          if (i == 2) cubit.navigate(BookingNavDestination.profile);
+        },
+      ),
       child: SafeArea(
         child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
           builder: (context, state) {
@@ -72,12 +79,24 @@ class BookingHomeScreen extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
               children: [
-                _GreetingHeader(userName),
+                _GreetingHeader(
+                  userName,
+                  onTap: () => context.read<BookingCatalogCubit>().navigate(
+                    BookingNavDestination.profile,
+                  ),
+                ),
                 const SizedBox(height: 14),
-                const _SearchBar(),
+                _SearchBar(
+                  onTap: () => context.read<BookingCatalogCubit>().navigate(
+                    BookingNavDestination.search,
+                  ),
+                ),
                 if (config.promoEnabled) ...[
                   const SizedBox(height: 14),
-                  _PromoBanner(promo: home.promo),
+                  _PromoBanner(
+                    promo: home.promo,
+                    onTap: () => _openService(context),
+                  ),
                 ],
                 const SizedBox(height: 16),
                 const _SectionTitle('التخصصات'),
@@ -86,7 +105,12 @@ class BookingHomeScreen extends StatelessWidget {
                     for (var i = 0; i < home.specialties.length; i++) ...[
                       if (i > 0) const SizedBox(width: 9),
                       Expanded(
-                        child: _SpecialtyTile(name: home.specialties[i].name),
+                        child: GestureDetector(
+                          onTap: () => context
+                              .read<BookingCatalogCubit>()
+                              .navigate(BookingNavDestination.search),
+                          child: _SpecialtyTile(name: home.specialties[i].name),
+                        ),
                       ),
                     ],
                   ],
@@ -163,40 +187,36 @@ class _SectionTitle extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        const Spacer(),
-        Text(
-          'الكل',
-          style: TextStyle(
-            color: _sky,
-            fontSize: 10.5,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
       ],
     ),
   );
 }
 
 class _SearchBar extends StatelessWidget {
-  const _SearchBar();
+  const _SearchBar({required this.onTap});
+
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
-    decoration: BoxDecoration(
-      color: Midnight.glass2,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: Midnight.line),
-    ),
-    child: Row(
-      children: [
-        Icon(Icons.search, size: 16, color: Midnight.muted),
-        SizedBox(width: 8),
-        Text(
-          'دور على خدمة أو أخصائي...',
-          style: TextStyle(color: Midnight.muted, fontSize: 12),
-        ),
-      ],
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+      decoration: BoxDecoration(
+        color: Midnight.glass2,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Midnight.line),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.search, size: 16, color: Midnight.muted),
+          SizedBox(width: 8),
+          Text(
+            'دور على خدمة أو أخصائي...',
+            style: TextStyle(color: Midnight.muted, fontSize: 12),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -385,9 +405,10 @@ class _VenueRow extends StatelessWidget {
 /// The greeting header (design b1): avatar ي, صباح الخير يا يوسف,
 /// محتاج تحجز إيه النهاردة؟.
 class _GreetingHeader extends StatelessWidget {
-  const _GreetingHeader(this.userName);
+  const _GreetingHeader(this.userName, {required this.onTap});
 
   final ValueListenable<String?>? userName;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<String?>(
@@ -419,20 +440,23 @@ class _GreetingHeader extends StatelessWidget {
           ],
         ),
       ),
-      Container(
-        width: 42,
-        height: 42,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: MidnightTint.sky.gradient,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Text(
-          name.isEmpty ? '' : name.characters.first,
-          style: TextStyle(
-            color: _skyInk,
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
+      GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 42,
+          height: 42,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            gradient: MidnightTint.sky.gradient,
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: Text(
+            name.isEmpty ? '' : name.characters.first,
+            style: TextStyle(
+              color: _skyInk,
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+            ),
           ),
         ),
       ),
@@ -442,65 +466,73 @@ class _GreetingHeader extends StatelessWidget {
 
 /// The promo banner (design b1): خصم ٢٥٪ على أول حجز + احجز دلوقتي.
 class _PromoBanner extends StatelessWidget {
-  const _PromoBanner({required this.promo});
+  const _PromoBanner({required this.promo, required this.onTap});
 
   final BookingPromo promo;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(15, 14, 15, 14),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(18),
-      gradient: LinearGradient(
-        begin: Alignment.centerRight,
-        end: Alignment.centerLeft,
-        colors: [
-          Color(0x520EA5E9),
-          MidnightTint.sky.acc.withValues(alpha: 0.122),
-        ],
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(15, 14, 15, 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: LinearGradient(
+          begin: Alignment.centerRight,
+          end: Alignment.centerLeft,
+          colors: [
+            Color(0x520EA5E9),
+            MidnightTint.sky.acc.withValues(alpha: 0.122),
+          ],
+        ),
+        border: Border.all(
+          color: MidnightTint.sky.acc.withValues(alpha: 0.400),
+        ),
       ),
-      border: Border.all(color: MidnightTint.sky.acc.withValues(alpha: 0.400)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          promo.title,
-          style: TextStyle(
-            color: Midnight.ink,
-            fontSize: 14.5,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          promo.subtitle,
-          style: TextStyle(color: Midnight.label, fontSize: 10.5),
-        ),
-        const SizedBox(height: 9),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-          decoration: BoxDecoration(
-            gradient: MidnightTint.sky.gradient,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(
-            promo.cta,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            promo.title,
             style: TextStyle(
-              color: _skyInk,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w800,
+              color: Midnight.ink,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w900,
             ),
           ),
-        ),
-      ],
+          const SizedBox(height: 5),
+          Text(
+            promo.subtitle,
+            style: TextStyle(color: Midnight.label, fontSize: 10.5),
+          ),
+          const SizedBox(height: 9),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            decoration: BoxDecoration(
+              gradient: MidnightTint.sky.gradient,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              promo.cta,
+              style: TextStyle(
+                color: _skyInk,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }
 
 /// The design's bottom nav with الرئيسية active (pure UI, rule 12).
 class _HomeNavBar extends StatelessWidget {
-  const _HomeNavBar();
+  const _HomeNavBar({required this.onTap});
+
+  final void Function(int index) onTap;
 
   static const _items = [
     (Icons.home_rounded, 'الرئيسية'),
@@ -519,24 +551,30 @@ class _HomeNavBar extends StatelessWidget {
           children: [
             for (var i = 0; i < _items.length; i++)
               Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      _items[i].$1,
-                      size: 20,
-                      color: i == 0 ? _sky : Midnight.muted,
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      _items[i].$2,
-                      style: TextStyle(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onTap(i),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _items[i].$1,
+                        size: 20,
                         color: i == 0 ? _sky : Midnight.muted,
-                        fontSize: 8.5,
-                        fontWeight: i == 0 ? FontWeight.w800 : FontWeight.w400,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 3),
+                      Text(
+                        _items[i].$2,
+                        style: TextStyle(
+                          color: i == 0 ? _sky : Midnight.muted,
+                          fontSize: 8.5,
+                          fontWeight: i == 0
+                              ? FontWeight.w800
+                              : FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
           ],

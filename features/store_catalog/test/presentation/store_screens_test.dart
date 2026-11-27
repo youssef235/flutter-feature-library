@@ -11,7 +11,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreCatalogCubit(
-        repository: FakeStoreCatalogRepository(), eventBus: eventBus);
+      repository: FakeStoreCatalogRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -22,11 +24,14 @@ void main() {
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
           value: cubit,
-          child: const StoreHomeScreen(config: StoreCatalogConfig())),
-    ));
+          child: const StoreHomeScreen(config: StoreCatalogConfig()),
+        ),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
@@ -39,15 +44,18 @@ void main() {
     expect(find.textContaining('١٬٤٩٩'), findsWidgets);
   });
 
-  testWidgets('flash_sale_enabled: no hides the flash section',
-      (tester) async {
+  testWidgets('flash_sale_enabled: no hides the flash section', (tester) async {
     await tester.runAsync(() => cubit.load());
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
           value: cubit,
           child: const StoreHomeScreen(
-              config: StoreCatalogConfig(flashSaleEnabled: false))),
-    ));
+            config: StoreCatalogConfig(flashSaleEnabled: false),
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
@@ -62,10 +70,14 @@ void main() {
       eventBus.on<StoreProductAddedToCart>(),
       emits(isA<StoreProductAddedToCart>()),
     );
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(
-          value: cubit, child: const StoreProductScreen()),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreProductScreen(),
+        ),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
@@ -78,8 +90,10 @@ void main() {
     await tester.tap(find.text('٤٣'));
     await tester.pump();
     await tester.scrollUntilVisible(
-        find.textContaining('أضف للسلة'), 200,
-        scrollable: find.byType(Scrollable).first);
+      find.textContaining('أضف للسلة'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.textContaining('أضف للسلة'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
@@ -88,12 +102,17 @@ void main() {
     expect(find.text('اتضاف للسلة'), findsOneWidget);
   });
 
-  testWidgets('the search screen shows trends, then matching results',
-      (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(
-          value: cubit, child: const StoreSearchScreen()),
-    ));
+  testWidgets('the search screen shows trends, then matching results', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreSearchScreen(),
+        ),
+      ),
+    );
     await tester.runAsync(() => cubit.openSearch());
     await tester.pump();
     expect(find.text('البحث'), findsOneWidget);
@@ -101,13 +120,40 @@ void main() {
     expect(find.text('سنيكرز إير'), findsOneWidget);
 
     await tester.runAsync(() => cubit.search('سنيكرز'));
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(
-          value: cubit, child: const StoreSearchScreen()),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreSearchScreen(),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('نتائج مقترحة'), findsOneWidget);
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
     expect(find.text('سنيكرز تريل برو'), findsOneWidget);
+  });
+
+  testWidgets('the search bar opens the search screen; no dead bell', (
+    tester,
+  ) async {
+    await tester.runAsync(() => cubit.load());
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreHomeScreen(config: StoreCatalogConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byIcon(Icons.notifications_outlined), findsNothing);
+    await tester.tap(find.text('دوّر على منتج أو ماركة...'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(StoreSearchScreen), findsOneWidget);
   });
 }

@@ -54,3 +54,15 @@ final class BookingWithSpecialistRequested extends AppEvent {
 
   final String specialistId;
 }
+
+/// Where a bookings-home control wants to go. The host maps it onto the
+/// right feature route (rule 11: the catalog never imports other features).
+enum BookingNavDestination { myBookings, profile, search }
+
+/// Emitted when the user taps the bottom tabs, the avatar, the search bar
+/// or a specialty tile on the bookings home.
+final class BookingNavRequested extends AppEvent {
+  const BookingNavRequested({required this.destination});
+
+  final BookingNavDestination destination;
+}

@@ -429,6 +429,16 @@ class _BannaAppState extends State<BannaApp> {
           );
       _navigatorKey.currentState?.pushNamed(BookingFlowFeature.homeRoute);
     });
+    // Bookings home controls (tabs, avatar, search) -> the matching feature
+    // route; the catalog only emits the request (rule 11).
+    widget.eventBus.on<BookingNavRequested>().listen((event) {
+      final route = switch (event.destination) {
+        BookingNavDestination.myBookings => MyBookingsFeature.homeRoute,
+        BookingNavDestination.profile => ProfileFeature.profileRoute,
+        BookingNavDestination.search => BookingSearchFeature.homeRoute,
+      };
+      _navigatorKey.currentState?.pushNamed(route);
+    });
     // قيّم on a past booking opens the rating screen for that booking.
     widget.eventBus.on<MyBookingRateRequested>().listen((event) {
       widget.features

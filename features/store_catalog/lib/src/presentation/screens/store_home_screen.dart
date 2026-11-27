@@ -9,6 +9,7 @@ import '../widgets/store_format.dart';
 import '../widgets/store_product_card.dart';
 import 'store_categories_screen.dart';
 import 'store_listing_screen.dart';
+import 'store_search_screen.dart';
 import 'store_product_screen.dart';
 
 /// The store home (design s1): ستايل هب header with bell, search bar,
@@ -83,30 +84,19 @@ class StoreHomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: Midnight.glass2,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Midnight.line),
-                    ),
-                    child: Badge(
-                      smallSize: 7,
-                      backgroundColor: _violet,
-                      child: Icon(
-                        Icons.notifications_outlined,
-                        size: 20,
-                        color: Midnight.ink,
-                      ),
-                    ),
-                  ),
                 ],
               ),
               const SizedBox(height: 16),
               GlassCard(
                 radius: 17,
-                onTap: () {},
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => BlocProvider.value(
+                      value: context.read<StoreCatalogCubit>(),
+                      child: const StoreSearchScreen(),
+                    ),
+                  ),
+                ),
                 padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
                 child: Row(
                   children: [

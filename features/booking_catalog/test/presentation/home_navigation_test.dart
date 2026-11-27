@@ -1,0 +1,63 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_booking_catalog/feature_booking_catalog.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  late EventBus bus;
+  late BookingCatalogCubit cubit;
+  late List<BookingNavDestination> requested;
+
+  setUp(() {
+    bus = EventBus();
+    cubit = BookingCatalogCubit(
+      repository: FakeBookingCatalogRepository(),
+      eventBus: bus,
+    );
+    requested = [];
+    bus.on<BookingNavRequested>().listen((e) => requested.add(e.destination));
+  });
+  tearDown(() => bus.dispose());
+
+  Future<void> pumpHome(WidgetTester tester) async {
+    await tester.runAsync(() => cubit.load());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const BookingHomeScreen(config: BookingCatalogConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('bottom tabs, search and specialties ask the host to navigate', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    await tester.tap(find.text('حجوزاتي'));
+    await tester.tap(find.text('حسابي'));
+    await tester.tap(find.text('دور على خدمة أو أخصائي...'));
+    await tester.tap(find.text('حلاقة'));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    expect(requested, [
+      BookingNavDestination.myBookings,
+      BookingNavDestination.profile,
+      BookingNavDestination.search,
+      BookingNavDestination.search,
+    ]);
+  });
+
+  testWidgets('the promo CTA opens the service and the dead الكل is gone', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    expect(find.text('الكل'), findsNothing);
+    await tester.tap(find.text('احجز دلوقتي'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(BookingServiceScreen), findsOneWidget);
+  });
+}
