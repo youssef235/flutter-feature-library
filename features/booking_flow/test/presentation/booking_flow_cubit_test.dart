@@ -9,18 +9,21 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = BookingFlowCubit(
-        repository: FakeBookingFlowRepository(), eventBus: eventBus);
+      repository: FakeBookingFlowRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
 
   Future<void> start() => cubit.startFlow(
-      serviceId: 'bsvc-haircut',
-      packageName: 'حلاقة + ذقن',
-      specialistName: 'كريم عادل',
-      venueName: 'صالون إليجانس',
-      durationMin: 45,
-      priceEgp: 120);
+    serviceId: 'bsvc-haircut',
+    packageName: 'حلاقة + ذقن',
+    specialistName: 'كريم عادل',
+    venueName: 'صالون إليجانس',
+    durationMin: 45,
+    priceEgp: 120,
+  );
 
   test('start preselects الجمعة ٢٧ with six open slots', () async {
     await start();
@@ -46,9 +49,9 @@ void main() {
     await start();
     cubit.selectSlot('٦:٠٠');
     final confirmed = expectLater(
-        eventBus.on<BookingConfirmed>(),
-        emits(isA<BookingConfirmed>()
-            .having((e) => e.payNowEgp, 'payNow', 30)));
+      eventBus.on<BookingConfirmed>(),
+      emits(isA<BookingConfirmed>().having((e) => e.payNowEgp, 'payNow', 30)),
+    );
     await cubit.confirm('u1');
     await confirmed;
     expect(cubit.state.status, BookingFlowStatus.confirmed);
@@ -66,27 +69,30 @@ void main() {
 
   test('deposit disabled defaults to full', () async {
     final c = BookingFlowCubit(
-        repository: FakeBookingFlowRepository(),
-        eventBus: eventBus,
-        defaultPaymentChoice: 'full');
+      repository: FakeBookingFlowRepository(),
+      eventBus: eventBus,
+      defaultPaymentChoice: 'full',
+    );
     await c.startFlow(
-        serviceId: 'bsvc-haircut',
-        packageName: 'p',
-        specialistName: 's',
-        venueName: 'v',
-        durationMin: 45,
-        priceEgp: 120);
+      serviceId: 'bsvc-haircut',
+      packageName: 'p',
+      specialistName: 's',
+      venueName: 'v',
+      durationMin: 45,
+      priceEgp: 120,
+    );
     expect(c.state.paymentChoice, 'full');
   });
 
   test('unknown service surfaces a failure', () async {
     await cubit.startFlow(
-        serviceId: 'nope',
-        packageName: 'p',
-        specialistName: 's',
-        venueName: 'v',
-        durationMin: 1,
-        priceEgp: 1);
+      serviceId: 'nope',
+      packageName: 'p',
+      specialistName: 's',
+      venueName: 'v',
+      durationMin: 1,
+      priceEgp: 1,
+    );
     expect(cubit.state.status, BookingFlowStatus.failure);
   });
 }

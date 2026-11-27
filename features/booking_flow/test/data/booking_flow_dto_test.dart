@@ -16,9 +16,9 @@ void main() {
           'closed': false,
           'availableCount': 1,
           'slots': [
-            {'timeLabel': '٦:٠٠', 'period': 'night', 'available': true}
+            {'timeLabel': '٦:٠٠', 'period': 'night', 'available': true},
           ],
-        }
+        },
       ],
     });
     expect(dto.availability.days.single.slots.single.timeLabel, '٦:٠٠');
@@ -45,16 +45,17 @@ void main() {
     });
     expect(dto.booking.payNowEgp, 30);
     final body = ConfirmedBookingDto.requestJson(
-        serviceId: 's',
-        packageName: 'p',
-        specialistName: 'k',
-        venueName: 'v',
-        dateId: 'd',
-        dateLabel: 'dl',
-        timeLabel: 't',
-        durationMin: 45,
-        priceEgp: 120,
-        paymentChoice: 'full');
+      serviceId: 's',
+      packageName: 'p',
+      specialistName: 'k',
+      venueName: 'v',
+      dateId: 'd',
+      dateLabel: 'dl',
+      timeLabel: 't',
+      durationMin: 45,
+      priceEgp: 120,
+      paymentChoice: 'full',
+    );
     expect(body.keys, hasLength(10));
   });
 }

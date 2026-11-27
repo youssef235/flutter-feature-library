@@ -24,7 +24,12 @@ the output was read.
 | 27 Nov | Startup calls before session | FAIL on c862916. PASS on 5f7dc9f: 23 API calls after reload, all 200, none with guest-user |
 | 27 Nov | Booking: home, service detail | PASS (renders) |
 | 27 Nov | Booking wizard on 7ca0d0b: day, slot, confirm screen, deposit step, confirmation | PASS end to end (availability 200, booking saved 200). Fix for the wizard route confirmed live |
-| 27 Nov | After booking confirm: refresh of my bookings | FAIL on 7ca0d0b: GET bookings/guest-user returned 401 (host refreshed with the guest id). Fix local (features keep the signed-in id from loadFor, 7 features), unverified live |
+| 27 Nov | After booking confirm: refresh of my bookings | FAIL on 7ca0d0b (401 with guest-user). PASS on c875002: no 401, list shows both bookings |
+| 27 Nov | Booking wizard, full package (٢٠٠ ج) with full payment option | PASS: confirm and list update. Duration shows 45 min for the 75 min package (hardcoded) |
+| 27 Nov | Booked slot (مححوز) | PASS: not selectable. DOUBT: a slot I had just booked still shows متاح (availability does not exclude it) |
+| 27 Nov | Confirmation screen تمام | FAIL on c875002: only goes back one screen to the slots page, with the same slot still selected. Fix local (host closes the flow to booking home), unverified live |
+| 27 Nov | My bookings: open details, cancel | PASS: cancel persists (PATCH 200, list refreshed). DOUBT: message says the deposit was refunded, but no real payment exists |
+| 27 Nov | My bookings: إعادة جدولة, احجز تاني, الاتجاهات | FAIL: dead buttons. The events are emitted but the host handles none of them; directions has no action. Reschedule needs a backend endpoint first, not fixed |
 | 27 Nov | Booking home greeting | FAIL: shows a hardcoded name (يوسف) instead of the signed-in user; wizard also hardcodes specialist, venue and duration (not fixed) |
 | 27 Nov | Theme-mode screen | DOUBT: shows light selected on the dark platform |
 
@@ -37,7 +42,7 @@ the output was read.
 
 ## Not done yet (tap-tests and checks)
 
-- Booking wizard: other packages, payment of the full amount, back navigation, an unavailable slot, my-bookings list after booking, cancel and reschedule.
+- Booking: back navigation inside the wizard, past and canceled tabs, rating after a booking, chat and reminders screens.
 - Component editing tap-test.
 - App rename and delete tap-test.
 - Playwright nightly scripts, OpenAPI contract check, composition matrix.

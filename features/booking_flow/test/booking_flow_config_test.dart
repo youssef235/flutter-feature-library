@@ -9,12 +9,15 @@ void main() {
 
   test('fromMap parses yes/no and rejects junk', () {
     expect(
-        BookingFlowConfig.fromMap(const {'deposit_option_enabled': 'no'})
-            .depositOptionEnabled,
-        isFalse);
+      BookingFlowConfig.fromMap(const {
+        'deposit_option_enabled': 'no',
+      }).depositOptionEnabled,
+      isFalse,
+    );
     expect(
-        () => BookingFlowConfig.fromMap(
-            const {'deposit_option_enabled': 'maybe'}),
-        throwsArgumentError);
+      () =>
+          BookingFlowConfig.fromMap(const {'deposit_option_enabled': 'maybe'}),
+      throwsArgumentError,
+    );
   });
 }

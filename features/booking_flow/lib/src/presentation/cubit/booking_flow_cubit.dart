@@ -134,6 +134,9 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
 
   /// The ادفع العربون وأكد CTA (design b6). On success the confirmed
   /// booking lands in state and BookingConfirmed leaves on the bus.
+  /// The user dismissed the confirmation; the host closes the flow.
+  void finish() => _eventBus.emit(const BookingFlowFinished());
+
   Future<void> confirm(String userId) async {
     final day = _selectedDay;
     final timeLabel = state.selectedTimeLabel;

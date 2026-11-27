@@ -35,3 +35,10 @@ final class BookingConfirmed extends AppEvent {
   final int payNowEgp;
   final String paymentChoice;
 }
+
+/// Emitted when the user taps تمام on the confirmation screen. The host
+/// closes the whole booking flow (rule 11: the flow never navigates the
+/// host's stack by route name).
+final class BookingFlowFinished extends AppEvent {
+  const BookingFlowFinished();
+}

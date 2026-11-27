@@ -406,6 +406,11 @@ class _BannaAppState extends State<BannaApp> {
     widget.eventBus.on<BookingSlotSelectionRequested>().listen((_) {
       _navigatorKey.currentState?.pushNamed(BookingFlowFeature.homeRoute);
     });
+    widget.eventBus.on<BookingFlowFinished>().listen((_) {
+      _navigatorKey.currentState?.popUntil(
+        (route) => route.isFirst || route.settings.name == '/booking-home',
+      );
+    });
     // Host-level routing driven by feature events: the auth feature never
     // knows what comes after login.
     // Registered last in initState (see restoreSavedSession below).

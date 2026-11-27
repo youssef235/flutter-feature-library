@@ -476,7 +476,7 @@ class _ConfirmedPane extends StatelessWidget {
             GradientButton(
               tint: MidnightTint.sky,
               label: 'تمام',
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => context.read<BookingFlowCubit>().finish(),
             ),
           ],
         ),

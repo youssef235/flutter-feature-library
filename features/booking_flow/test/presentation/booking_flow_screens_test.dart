@@ -11,27 +11,35 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = BookingFlowCubit(
-        repository: FakeBookingFlowRepository(), eventBus: eventBus);
+      repository: FakeBookingFlowRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
 
   Widget host(Widget child) => MaterialApp(
-      home: BlocProvider.value(value: cubit, child: child));
+    home: BlocProvider.value(value: cubit, child: child),
+  );
 
-  Future<void> start(WidgetTester tester) => tester.runAsync(() =>
-      cubit.startFlow(
-          serviceId: 'bsvc-haircut',
-          packageName: 'حلاقة + ذقن',
-          specialistName: 'كريم عادل',
-          venueName: 'صالون إليجانس',
-          durationMin: 45,
-          priceEgp: 120));
+  Future<void> start(WidgetTester tester) => tester.runAsync(
+    () => cubit.startFlow(
+      serviceId: 'bsvc-haircut',
+      packageName: 'حلاقة + ذقن',
+      specialistName: 'كريم عادل',
+      venueName: 'صالون إليجانس',
+      durationMin: 45,
+      priceEgp: 120,
+    ),
+  );
 
   testWidgets('b4 calendar shows the month and the CTA', (tester) async {
     await start(tester);
-    await tester.pumpWidget(host(const BookingCalendarScreen(
-        config: BookingFlowConfig(), userId: 'u1')));
+    await tester.pumpWidget(
+      host(
+        const BookingCalendarScreen(config: BookingFlowConfig(), userId: 'u1'),
+      ),
+    );
     await tester.pump();
     expect(find.text('نوفمبر ٢٠٢٦'), findsOneWidget);
     await tester.drag(find.byType(ListView), const Offset(0, -800));
@@ -39,15 +47,17 @@ void main() {
     expect(find.text('اليوم المختار'), findsOneWidget);
     expect(find.text('٦ فترات'), findsOneWidget);
     expect(find.textContaining('اختار الفترة'), findsOneWidget);
-    expect(find.text('يوم السبت ٣٠ الصالون مقفول — إجازة أسبوعية'),
-        findsOneWidget);
+    expect(
+      find.text('يوم السبت ٣٠ الصالون مقفول — إجازة أسبوعية'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('b5 slots disables محجوز and selects a slot',
-      (tester) async {
+  testWidgets('b5 slots disables محجوز and selects a slot', (tester) async {
     await start(tester);
-    await tester.pumpWidget(host(const BookingSlotsScreen(
-        config: BookingFlowConfig(), userId: 'u1')));
+    await tester.pumpWidget(
+      host(const BookingSlotsScreen(config: BookingFlowConfig(), userId: 'u1')),
+    );
     await tester.pump();
     expect(find.text('الصبح'), findsOneWidget);
     expect(find.text('بليل'), findsOneWidget);
@@ -58,12 +68,14 @@ void main() {
     expect(find.text('تأكيد الموعد'), findsOneWidget);
   });
 
-  testWidgets('b6 confirm shows deposit and flips to success',
-      (tester) async {
+  testWidgets('b6 confirm shows deposit and flips to success', (tester) async {
     await start(tester);
     cubit.selectSlot('٦:٠٠');
-    await tester.pumpWidget(host(const BookingConfirmScreen(
-        config: BookingFlowConfig(), userId: 'u1')));
+    await tester.pumpWidget(
+      host(
+        const BookingConfirmScreen(config: BookingFlowConfig(), userId: 'u1'),
+      ),
+    );
     await tester.pump();
     expect(find.text('تفاصيل الحجز'), findsOneWidget);
     expect(find.text('ادفع عربون ٣٠ ج دلوقتي'), findsOneWidget);
@@ -77,9 +89,14 @@ void main() {
   testWidgets('deposit option off hides the choice', (tester) async {
     await start(tester);
     cubit.selectSlot('٦:٠٠');
-    await tester.pumpWidget(host(const BookingConfirmScreen(
-        config: BookingFlowConfig(depositOptionEnabled: false),
-        userId: 'u1')));
+    await tester.pumpWidget(
+      host(
+        const BookingConfirmScreen(
+          config: BookingFlowConfig(depositOptionEnabled: false),
+          userId: 'u1',
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('الدفع المقدم (٢٥٪)'), findsNothing);
   });
