@@ -102,6 +102,35 @@ final class HttpApiClient implements ApiClient, MultipartApiClient {
     return _decode(response);
   }
 
+  /// GET whose JSON body may be an array (list endpoints). Same error
+  /// handling as [getJson].
+  Future<Object?> getJsonAny(
+    String path, {
+    Map<String, String>? headers,
+  }) async {
+    final response = await _client.get(
+      _resolve(path),
+      headers: _headers(headers),
+    );
+    return _decodeAny(response);
+  }
+
+  /// GET of a binary body (file download) with the bearer header. A non-2xx
+  /// answer throws the same [ApiException] as the JSON calls.
+  Future<List<int>> getBytes(
+    String path, {
+    Map<String, String>? headers,
+  }) async {
+    final response = await _client.get(
+      _resolve(path),
+      headers: _headers(headers),
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _decodeAny(response);
+    }
+    return response.bodyBytes;
+  }
+
   @override
   Future<Map<String, dynamic>> postJson(
     String path, {
@@ -193,6 +222,12 @@ final class HttpApiClient implements ApiClient, MultipartApiClient {
   }
 
   Map<String, dynamic> _decode(http.Response response) {
+    final decoded = _decodeAny(response);
+    if (decoded is Map<String, dynamic>) return decoded;
+    throw const ApiException('Expected a JSON object response');
+  }
+
+  Object? _decodeAny(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       // Spring Boot error bodies carry a human-readable `message` field;
       // surface it so repositories can hand users a real explanation.
@@ -229,8 +264,7 @@ final class HttpApiClient implements ApiClient, MultipartApiClient {
     } on FormatException {
       throw const ApiException(_unreadableMessage);
     }
-    if (decoded is Map<String, dynamic>) return decoded;
-    throw const ApiException('Expected a JSON object response');
+    return decoded;
   }
 }
 

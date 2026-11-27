@@ -21,6 +21,10 @@ void main() {
         home: HomeScreen(features: features, store: store),
       ),
     );
+    final auth = features.whereType<AuthFeature>().first;
+    await tester.runAsync(() async {
+      await auth.cubit.signIn('user@banna.app', 'password123');
+    });
     await tester.pump(const Duration(milliseconds: 100));
     expect(store.apps, isEmpty, reason: 'a new account starts empty');
 
@@ -36,11 +40,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ابدأ البناء'));
+    await tester.tap(find.text('إنشاء التطبيق'));
     await tester.pumpAndSettle();
     expect(store.apps.length, 1);
     expect(find.text('تطبيقي الجديد'), findsWidgets);
-    expect(find.text('● جاري تجهيز المسودة'), findsOneWidget);
+    expect(find.text('● مسودة — لم يبدأ البناء'), findsOneWidget);
+    expect(find.byKey(const Key('start_build')), findsOneWidget);
+    expect(find.byKey(const Key('download_apk')), findsNothing);
 
     await tester.tap(find.text('→ رجوع'));
     await tester.pumpAndSettle();
@@ -71,7 +77,7 @@ void main() {
     final store = AppsStore.memory();
     store.bindUser('user-a');
     await Future<void>.delayed(const Duration(milliseconds: 10));
-    store.create(
+    await store.create(
       name: 'تطبيق أ',
       template: AppTemplate.store,
       components: AppTemplate.store.components,
@@ -87,19 +93,18 @@ void main() {
     final store = AppsStore.memory();
     store.bindUser('user-a');
     await Future<void>.delayed(const Duration(milliseconds: 10));
-    final ids = {
-      for (var i = 0; i < 5; i++)
-        store
-            .create(
-              name: 'تطبيق',
-              template: AppTemplate.store,
-              components: AppTemplate.store.components,
-            )
-            .id,
-    };
+    final ids = <String>{};
+    for (var i = 0; i < 5; i++) {
+      final a = await store.create(
+        name: 'تطبيق',
+        template: AppTemplate.store,
+        components: AppTemplate.store.components,
+      );
+      ids.add(a.id);
+    }
     expect(ids.length, 5);
     final first = ids.first;
-    store.remove(first);
+    await store.remove(first);
     expect(store.apps.length, 4, reason: 'delete removes exactly one app');
     store.dispose();
   });

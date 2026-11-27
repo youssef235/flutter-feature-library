@@ -1,3 +1,6 @@
+import 'apps_api.dart';
+import 'apps_store.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
@@ -60,6 +63,7 @@ Future<void> main() async {
       : HttpApiClient(
           baseUrl: '${_apiBaseUrl.replaceAll(RegExp(r'/+$'), '')}/api/v1/',
         );
+  if (apiClient != null) AppsStore.instance.api = HttpAppsApi(apiClient);
   final context = FeatureContext(
     eventBus: eventBus,
     storage: SharedPreferencesStore(preferences),

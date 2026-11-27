@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_pages.dart';
+import 'apps_api.dart';
 import 'apps_store.dart';
 
 MidnightTint get _tint => MidnightTint.platform;
@@ -102,6 +103,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 20),
                   _Stats(wide: wide, store: widget.store),
                   const SizedBox(height: 22),
+                  if (widget.store.loadError != null) ...[
+                    _LoadError(
+                      message: widget.store.loadError!,
+                      onRetry: widget.store.reload,
+                    ),
+                    const SizedBox(height: 14),
+                  ] else if (widget.store.loading &&
+                      widget.store.apps.isEmpty) ...[
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 20),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  ],
                   _AppsGrid(
                     wide: wide,
                     store: widget.store,
@@ -324,8 +338,8 @@ class _Stats extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       (_d(store.apps.length), 'تطبيقات', true),
-      (_d(store.readyCount), 'مسودات جاهزة', false),
-      (_d(store.buildsCount), 'مسودات التطبيقات', false),
+      (_d(store.readyCount), 'تطبيقات جاهزة للتحميل', false),
+      (_d(store.buildsCount), 'تطبيقات بدأ بناؤها', false),
       (_d(store.componentsUsed), 'مكوّنات مستخدمة', false),
     ];
     Widget tile((String, String, bool) s) => GlassCard(
@@ -499,19 +513,26 @@ class _AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = app.template;
-    final progress = app.progressAt(DateTime.now());
-    final ready = progress >= 1;
+    final status = app.buildStatus;
+    final ready = status == BuildStatus.success;
+    final running = app.building;
+    final failed =
+        status == BuildStatus.failure || status == BuildStatus.timedOut;
     final iconColor = Color(t.colorValue);
-    final badge = ready ? '● مسودة جاهزة' : '● جاري التجهيز';
+    final badge = status == null ? '● مسودة' : '● ${status.label}';
     final badgeColor = ready
         ? const Color(0xFF2DD4BF)
-        : const Color(0xFFFBBF24);
+        : failed
+        ? const Color(0xFFF87171)
+        : running
+        ? const Color(0xFFFBBF24)
+        : Midnight.muted;
     final actions = ready
         ? [
             ('تفاصيل وتحميل', true, onDetails),
             ('لوحة التحكم', false, onDashboard),
           ]
-        : [('متابعة البناء', false, onDetails)];
+        : [(running ? 'متابعة البناء' : 'تفاصيل وبناء', false, onDetails)];
     return GlassCard(
       radius: 20,
       padding: const EdgeInsets.all(18),
@@ -585,7 +606,6 @@ class _AppCard extends StatelessWidget {
             spacing: 14,
             children: [
               for (final m in [
-                'الإصدار ١٫٠٫٠',
                 timeLabel(app.createdAt),
                 '${arabicDigits(app.components.length)} مكوّنات',
               ])
@@ -593,30 +613,14 @@ class _AppCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          if (!ready) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
+          if (running) ...[
+            const ClipRRect(
+              borderRadius: BorderRadius.all(Radius.circular(999)),
               child: SizedBox(
                 height: 7,
-                child: Stack(
-                  children: [
-                    const Positioned.fill(
-                      child: ColoredBox(color: Color(0x12FFFFFF)),
-                    ),
-                    Positioned.fill(
-                      child: FractionallySizedBox(
-                        alignment: AlignmentDirectional.centerStart,
-                        widthFactor: progress,
-                        child: const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [Color(0xFFFBBF24), Color(0xFFF97316)],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                child: LinearProgressIndicator(
+                  color: Color(0xFFFBBF24),
+                  backgroundColor: Color(0x12FFFFFF),
                 ),
               ),
             ),
@@ -744,6 +748,33 @@ class _Activity extends StatelessWidget {
                 ],
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      radius: 16,
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              message,
+              key: const Key('apps_load_error'),
+              style: const TextStyle(color: Color(0xFFF87171), fontSize: 13),
+            ),
+          ),
+          TextButton(onPressed: onRetry, child: const Text('إعادة المحاولة')),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'apps_api.dart';
 import 'apps_store.dart';
 import 'build_config.dart';
 import 'component_info.dart';
@@ -268,8 +269,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
   });
 
   bool _created = false;
+  bool _creating = false;
 
-  void _next() {
+  Future<void> _next() async {
     if (_step == 0 && _template == null) {
       setState(() => _error = 'اختار قالب الأول');
       return;
@@ -291,13 +293,28 @@ class _NewAppWizardState extends State<NewAppWizard> {
     }
     if (_step == 3) {
       // A double tap or a repeated submit must create one app only.
-      if (_created) return;
+      if (_created || _creating) return;
+      setState(() {
+        _creating = true;
+        _error = null;
+      });
+      final AppProject app;
+      try {
+        app = await widget.store.create(
+          name: _name.text,
+          template: _template!,
+          components: _components.toList(),
+        );
+      } on AppsFailure catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _creating = false;
+          _error = e.message;
+        });
+        return;
+      }
       _created = true;
-      final app = widget.store.create(
-        name: _name.text,
-        template: _template!,
-        components: _components.toList(),
-      );
+      if (!mounted) return;
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
           pageBuilder: (_, _, _) => AppDetailsPage(
@@ -366,8 +383,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
               flex: 2,
               child: GradientButton(
                 tint: _tint,
-                label: _step == 3 ? 'ابدأ البناء' : 'التالي',
-                onPressed: _next,
+                label: _step == 3 ? 'إنشاء التطبيق' : 'التالي',
+                loading: _creating,
+                onPressed: _creating ? null : _next,
               ),
             ),
             const SizedBox(width: 10),
@@ -824,9 +842,12 @@ class AppDetailsPage extends StatelessWidget {
         if (app == null) {
           return const _PageFrame(title: 'التطبيق غير موجود', children: []);
         }
-        final now = DateTime.now();
-        final progress = app.progressAt(now);
-        final ready = progress >= 1;
+        final build = app.build;
+        final status = build?.status;
+        final ready = status == BuildStatus.success;
+        final running = app.building;
+        final failed =
+            status == BuildStatus.failure || status == BuildStatus.timedOut;
         final t = app.template;
         final color = Color(t.colorValue);
         final byId = {for (final f in features) f.id: f};
@@ -857,12 +878,16 @@ class AppDetailsPage extends StatelessWidget {
                       const SizedBox(width: 14),
                       Expanded(
                         child: Text(
-                          ready
-                              ? '● مسودة جاهزة للمراجعة'
-                              : '● جاري تجهيز المسودة',
+                          build == null
+                              ? '● مسودة — لم يبدأ البناء'
+                              : '● ${status!.label}',
                           style: TextStyle(
                             color: ready
                                 ? const Color(0xFF2DD4BF)
+                                : failed
+                                ? const Color(0xFFF87171)
+                                : build == null
+                                ? Midnight.muted
                                 : const Color(0xFFFBBF24),
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -871,43 +896,34 @@ class AppDetailsPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (!ready) ...[
+                  if (running) ...[
                     const SizedBox(height: 16),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(99),
+                    const ClipRRect(
+                      borderRadius: BorderRadius.all(Radius.circular(99)),
                       child: SizedBox(
                         height: 8,
-                        child: Stack(
-                          children: [
-                            const Positioned.fill(
-                              child: ColoredBox(color: Color(0x12FFFFFF)),
-                            ),
-                            Positioned.fill(
-                              child: FractionallySizedBox(
-                                alignment: AlignmentDirectional.centerStart,
-                                widthFactor: progress,
-                                child: const DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        Color(0xFFFBBF24),
-                                        Color(0xFFF97316),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                        child: LinearProgressIndicator(
+                          color: Color(0xFFFBBF24),
+                          backgroundColor: Color(0x12FFFFFF),
                         ),
                       ),
                     ),
                     const SizedBox(height: 7),
+                    const Text(
+                      'البناء بياخد كام دقيقة. بنتابع حالته من السيرفر وهتتحدّث الصفحة لوحدها.',
+                      style: TextStyle(color: Color(0xFFFBBF24), fontSize: 12),
+                    ),
+                  ],
+                  if (failed) ...[
+                    const SizedBox(height: 12),
                     Text(
-                      '${arabicDigits((progress * 100).round())}٪ — جاري تجهيز المسودة…',
+                      build!.failureMessage ??
+                          'البناء ما نجحش. تقدر تحاول تاني.',
+                      key: const Key('build_failure'),
                       style: const TextStyle(
-                        color: Color(0xFFFBBF24),
-                        fontSize: 12,
+                        color: Color(0xFFF87171),
+                        fontSize: 12.5,
+                        height: 1.5,
                       ),
                     ),
                   ],
@@ -916,7 +932,6 @@ class AppDetailsPage extends StatelessWidget {
                     spacing: 18,
                     runSpacing: 6,
                     children: [
-                      _meta('الإصدار ١٫٠٫٠'),
                       _meta('${arabicDigits(t.screens)} شاشة'),
                       _meta('${arabicDigits(app.components.length)} مكوّنات'),
                       _meta('أُنشئ ${timeLabel(app.createdAt)}'),
@@ -955,11 +970,7 @@ class AppDetailsPage extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: GradientButton(
-                    ghost: true,
-                    label: ready ? 'تحميل APK' : 'APK بعد اكتمال البناء',
-                    onPressed: ready ? () => _apkSheet(context, app) : null,
-                  ),
+                  child: _BuildButton(store: store, app: app),
                 ),
               ],
             ),
@@ -1070,50 +1081,6 @@ class AppDetailsPage extends StatelessWidget {
   Widget _meta(String s) =>
       Text(s, style: TextStyle(color: Midnight.muted, fontSize: 12));
 
-  void _apkSheet(BuildContext context, AppProject app) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: const Color(0xFF140F24),
-      builder: (_) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: Padding(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'تحميل ${app.name}',
-                style: TextStyle(
-                  color: Midnight.ink,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'ملف الـ APK بيتولّد من خدمة البناء السحابية. الخدمة دي لسه مش موصولة بالمنصة، فالتحميل هيتفعّل أول ما تتوصل. معاينة التطبيق شغالة دلوقتي من زر «معاينة التطبيق».',
-                style: TextStyle(
-                  color: Midnight.muted,
-                  fontSize: 13.5,
-                  height: 1.6,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Builder(
-                builder: (c) => GradientButton(
-                  tint: _tint,
-                  label: 'تمام',
-                  onPressed: () => Navigator.of(c).pop(),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   void _renameDialog(BuildContext context, AppProject app) {
     final ctrl = TextEditingController(text: app.name);
     showDialog<void>(
@@ -1137,9 +1104,13 @@ class AppDetailsPage extends StatelessWidget {
               child: const Text('إلغاء'),
             ),
             TextButton(
-              onPressed: () {
-                store.rename(app.id, ctrl.text);
+              onPressed: () async {
                 Navigator.of(dctx).pop();
+                try {
+                  await store.rename(app.id, ctrl.text);
+                } on AppsFailure catch (e) {
+                  if (context.mounted) _toast(context, e.message);
+                }
               },
               child: const Text('حفظ'),
             ),
@@ -1161,7 +1132,7 @@ class AppDetailsPage extends StatelessWidget {
             style: TextStyle(color: Midnight.ink, fontSize: 16),
           ),
           content: Text(
-            'هيتشال من قائمة تطبيقاتك.',
+            'هيتحذف من حسابك نهائيًا.',
             style: TextStyle(color: Midnight.muted),
           ),
           actions: [
@@ -1170,10 +1141,15 @@ class AppDetailsPage extends StatelessWidget {
               child: const Text('إلغاء'),
             ),
             TextButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.of(dctx).pop();
-                Navigator.of(context).pop();
-                store.remove(app.id);
+                try {
+                  await store.remove(app.id);
+                } on AppsFailure catch (e) {
+                  if (context.mounted) _toast(context, e.message);
+                  return;
+                }
+                if (context.mounted) Navigator.of(context).pop();
               },
               child: const Text('حذف'),
             ),
@@ -1252,11 +1228,100 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
               });
               return;
             }
-            widget.store.setComponents(widget.appId, _sel.toList());
-            Navigator.of(context).pop();
+            () async {
+              try {
+                await widget.store.setComponents(widget.appId, _sel.toList());
+                if (context.mounted) Navigator.of(context).pop();
+              } on AppsFailure catch (e) {
+                if (context.mounted) _toast(context, e.message);
+              }
+            }();
           },
         ),
       ],
+    );
+  }
+}
+
+/// The build / download control on the app page. What it offers follows the
+/// server's build status: build, wait, download, or try again.
+class _BuildButton extends StatefulWidget {
+  const _BuildButton({required this.store, required this.app});
+
+  final AppsStore store;
+  final AppProject app;
+
+  @override
+  State<_BuildButton> createState() => _BuildButtonState();
+}
+
+class _BuildButtonState extends State<_BuildButton> {
+  bool _busy = false;
+
+  Future<void> _run(Future<void> Function() action, {String? done}) async {
+    setState(() => _busy = true);
+    try {
+      await action();
+      if (done != null && mounted) _toast(context, done);
+    } on AppsFailure catch (e) {
+      if (mounted) _toast(context, e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = widget.app;
+    final status = app.buildStatus;
+    if (app.building) {
+      return GradientButton(
+        ghost: true,
+        loading: true,
+        label: 'جاري البناء',
+        onPressed: null,
+      );
+    }
+    if (status == BuildStatus.success) {
+      return GradientButton(
+        key: const Key('download_apk'),
+        tint: _tint,
+        loading: _busy,
+        label: 'تحميل APK',
+        onPressed: _busy
+            ? null
+            : () async {
+                final messenger = ScaffoldMessenger.maybeOf(context);
+                setState(() => _busy = true);
+                String msg;
+                try {
+                  final saved = await widget.store.downloadApk(app.id);
+                  msg = saved
+                      ? 'تم تنزيل ملف الـ APK'
+                      : 'التنزيل متاح من المتصفح فقط.';
+                } on AppsFailure catch (e) {
+                  msg = e.message;
+                }
+                if (mounted) setState(() => _busy = false);
+                messenger?.showSnackBar(
+                  SnackBar(
+                    content: Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: Text(msg),
+                    ),
+                  ),
+                );
+              },
+      );
+    }
+    return GradientButton(
+      key: const Key('start_build'),
+      ghost: true,
+      loading: _busy,
+      label: status == null ? 'ابدأ البناء' : 'إعادة البناء',
+      onPressed: _busy
+          ? null
+          : () => _run(() => widget.store.startBuild(app.id)),
     );
   }
 }
@@ -1269,7 +1334,7 @@ class HelpPage extends StatelessWidget {
   static const _faq = [
     (
       'إزاي أبدأ تطبيق جديد؟',
-      'اضغط «+ تطبيق جديد»، اختار قالب، اكتب الاسم، حدّد المكوّنات وراجع. البناء بيبدأ فورًا وتتابعه من صفحة التطبيق.',
+      'اضغط «+ تطبيق جديد»، اختار قالب، اكتب الاسم، حدّد المكوّنات وراجع. التطبيق بيتحفظ على حسابك، وبعدها تضغط «ابدأ البناء» من صفحته وتتابع حالة البناء.',
     ),
     (
       'إيه هي المكوّنات؟',
@@ -1281,11 +1346,11 @@ class HelpPage extends StatelessWidget {
     ),
     (
       'إمتى أنزّل ملف الـ APK؟',
-      'لما يكتمل البناء يظهر زر «تحميل APK». توليد الملف من خدمة البناء السحابية لسه بيتوصل بالمنصة.',
+      'اضغط «ابدأ البناء» من صفحة التطبيق. البناء بياخد كام دقيقة، ولما يكتمل يظهر زر «تحميل APK» وتنزّل الملف مباشرة.',
     ),
     (
       'بياناتي محفوظة فين؟',
-      'تطبيقاتك محفوظة على جهازك دلوقتي. حسابك وبيانات التطبيقات التجريبية بتتخزن على السيرفر.',
+      'تطبيقاتك وحسابك محفوظين على السيرفر، فتلاقيهم لما تسجّل من أي جهاز. التطبيقات اللي كانت محفوظة على جهازك قبل كده بتترفع لحسابك تلقائيًا.',
     ),
   ];
 

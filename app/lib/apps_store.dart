@@ -1,8 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:app_core/app_core.dart' show ApiException;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'apps_api.dart';
+import 'save_file.dart';
 
 /// A starting point offered by the "new app" wizard and the templates page.
 class AppTemplate {
@@ -133,46 +137,59 @@ class AppProject {
     required this.templateId,
     required this.components,
     required this.createdAt,
-    this.buildSeconds = 40,
-    this.fixedReady = false,
+    this.settings = const {},
+    this.build,
+    this.synced = true,
   });
 
+  /// The server's id (a UUID). Legacy device-only apps keep their old
+  /// `app-…` id until they are uploaded, and have [synced] false.
   final String id;
   String name;
   final String templateId;
   List<String> components;
   final int createdAt;
-  final int buildSeconds;
-  final bool fixedReady;
+
+  /// The settings object the server stores verbatim; edits send it back with
+  /// only the keys we own changed, so nothing else is lost.
+  Map<String, dynamic> settings;
+
+  /// The newest build the server reported, null before the first build.
+  AppBuild? build;
+
+  /// False for an app that exists only on this device.
+  final bool synced;
 
   AppTemplate get template => AppTemplate.byId(templateId);
 
-  double progressAt(DateTime now) {
-    if (fixedReady) return 1;
-    final elapsed = now.millisecondsSinceEpoch - createdAt;
-    return (elapsed / (buildSeconds * 1000)).clamp(0.0, 1.0);
-  }
+  BuildStatus? get buildStatus => build?.status;
+  bool get hasSuccessfulBuild => build?.status == BuildStatus.success;
+  bool get building => build != null && !build!.status.terminal;
 
-  bool isReady(DateTime now) => progressAt(now) >= 1;
-
-  Map<String, dynamic> toJson() => {
+  Map<String, dynamic> toLocalJson() => {
     'id': id,
     'name': name,
     'template': templateId,
     'components': components,
     'createdAt': createdAt,
-    'buildSeconds': buildSeconds,
-    'fixedReady': fixedReady,
   };
 
-  factory AppProject.fromJson(Map<String, dynamic> j) => AppProject(
+  factory AppProject.fromLocalJson(Map<String, dynamic> j) => AppProject(
     id: j['id'] as String,
     name: j['name'] as String,
     templateId: j['template'] as String,
     components: List<String>.from(j['components'] as List),
     createdAt: j['createdAt'] as int,
-    buildSeconds: (j['buildSeconds'] as int?) ?? 40,
-    fixedReady: (j['fixedReady'] as bool?) ?? false,
+    synced: false,
+  );
+
+  factory AppProject.fromServer(ServerApp a) => AppProject(
+    id: a.id,
+    name: a.name,
+    templateId: a.template,
+    components: a.features,
+    createdAt: a.createdAt,
+    settings: a.settings,
   );
 }
 
@@ -182,7 +199,7 @@ class ActivityEntry {
   final String text;
   final int at;
 
-  /// ready | building | added
+  /// ready | building | added | failed
   final String kind;
 
   Map<String, dynamic> toJson() => {'t': text, 'a': at, 'k': kind};
@@ -191,15 +208,31 @@ class ActivityEntry {
       ActivityEntry(j['t'] as String, j['a'] as int, j['k'] as String);
 }
 
-/// The signed-in user's apps, kept on this device. A backend module can
-/// replace the storage later without touching the screens.
+/// The signed-in user's apps. The server owns them (`/apps/{userId}`); this
+/// store caches them for the screens, polls running builds and keeps a small
+/// activity log on the device. Apps created before the server existed live
+/// only on the device; they are uploaded once, the first time they are seen.
 class AppsStore extends ChangeNotifier {
   AppsStore._();
 
   static final AppsStore instance = AppsStore._();
 
-  /// For tests: a fresh store with no persistence.
-  factory AppsStore.memory() => (AppsStore._().._persist = false);
+  /// For tests: a fresh store with no persistence, over [api].
+  factory AppsStore.memory({AppsApi? api}) {
+    final s = AppsStore._().._persist = false;
+    s.api = api ?? MemoryAppsApi();
+    return s;
+  }
+
+  /// For tests: a fresh store that reads and writes device storage.
+  factory AppsStore.persisted({required AppsApi api}) =>
+      AppsStore._()..api = api;
+
+  /// The platform API. The host sets it once; it carries the user's token.
+  AppsApi? api;
+
+  /// How often a running build is checked.
+  Duration pollEvery = const Duration(seconds: 10);
 
   static const _keyBase = 'banna.apps.v2';
   String? _userId;
@@ -207,172 +240,519 @@ class AppsStore extends ChangeNotifier {
 
   bool _persist = true;
   bool _loaded = false;
+  bool _loading = false;
+  String? _loadError;
   final List<AppProject> _apps = [];
   final List<ActivityEntry> _activity = [];
-  Timer? _ticker;
-  int _lastReadyCount = -1;
+  Timer? _poller;
 
   List<AppProject> get apps => List.unmodifiable(_apps);
   List<ActivityEntry> get activity => List.unmodifiable(_activity.reversed);
   bool get loaded => _loaded;
+  bool get loading => _loading;
+
+  /// Why the list could not be loaded, null when it loaded.
+  String? get loadError => _loadError;
 
   AppProject? byId(String id) => _apps.where((a) => a.id == id).firstOrNull;
 
-  int get readyCount {
-    final now = DateTime.now();
-    return _apps.where((a) => a.isReady(now)).length;
-  }
+  /// Apps whose newest build finished successfully.
+  int get readyCount => _apps.where((a) => a.hasSuccessfulBuild).length;
 
-  int get buildsCount => _apps.length;
+  int get buildsCount => _apps.where((a) => a.build != null).length;
 
   int get componentsUsed => _apps.expand((a) => a.components).toSet().length;
 
   /// Switches the store to [userId]'s own apps. A new account starts empty.
   void bindUser(String? userId) {
-    if (_loaded && userId == _userId) return;
-    if (userId == null && _userId == null && _loaded) return;
+    if (userId == _userId && (_loaded || _loading)) return;
+    if (userId == null && _userId == null) return;
     _userId = userId;
     _loaded = false;
+    _loading = false;
+    _loadError = null;
+    _poller?.cancel();
     _apps.clear();
     _activity.clear();
-    _lastReadyCount = -1;
-    Future.microtask(load);
+    if (userId != null) Future.microtask(load);
   }
 
+  /// Loads the apps from the server and uploads any device-only ones.
   Future<void> load() async {
-    if (_loaded) return;
-    if (_persist) {
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        final raw = prefs.getString(_key);
-        if (raw != null) {
-          final j = jsonDecode(raw) as Map<String, dynamic>;
-          _apps.addAll(
-            (j['apps'] as List).map(
-              (e) => AppProject.fromJson(e as Map<String, dynamic>),
-            ),
-          );
-          _activity.addAll(
-            (j['activity'] as List).map(
-              (e) => ActivityEntry.fromJson(e as Map<String, dynamic>),
-            ),
-          );
-        }
-      } catch (_) {}
-    }
-    _loaded = true;
-    _lastReadyCount = readyCount;
-    _startTicker();
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null || _loading) return;
+    _loading = true;
+    _loadError = null;
     notifyListeners();
+    try {
+      final local = await _readLocal();
+      final server = await api.list(uid);
+      if (uid != _userId) return;
+      _apps
+        ..clear()
+        ..addAll(server.map(AppProject.fromServer));
+      _activity
+        ..clear()
+        ..addAll(local.activity);
+      await _uploadLocal(uid, api, local.apps);
+      _loaded = true;
+      notifyListeners();
+      await Future.wait([for (final a in List.of(_apps)) _refreshBuild(a)]);
+      _syncPoller();
+    } on ApiException catch (e) {
+      _loadError = e.message;
+    } catch (_) {
+      _loadError = 'تعذّر تحميل تطبيقاتك. جرّب مرة تانية.';
+    } finally {
+      _loading = false;
+      notifyListeners();
+    }
   }
 
-  void _startTicker() {
-    _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      final ready = readyCount;
-      final building = _apps.length - ready;
-      if (ready != _lastReadyCount) {
-        for (final a in _apps) {
-          final done = a.isReady(DateTime.now());
-          if (done &&
-              !a.fixedReady &&
-              !_activity.any(
-                (e) => e.kind == 'ready' && e.text.contains('«${a.name}»'),
-              )) {
-            _activity.add(
-              ActivityEntry(
-                'جهزت مسودة «${a.name}» وهي جاهزة للمراجعة',
-                DateTime.now().millisecondsSinceEpoch,
-                'ready',
-              ),
-            );
-          }
+  /// Retry after a failed [load].
+  Future<void> reload() async {
+    _loaded = false;
+    await load();
+  }
+
+  String get _activityKey => 'banna.activity.v3.${_userId ?? 'anonymous'}';
+
+  /// Device-only apps (saved before the server existed) and the activity log.
+  Future<({List<AppProject> apps, List<ActivityEntry> activity})>
+  _readLocal() async {
+    final apps = <AppProject>[];
+    final activity = <ActivityEntry>[];
+    if (!_persist) return (apps: apps, activity: activity);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_key);
+      if (raw != null) {
+        final j = jsonDecode(raw) as Map<String, dynamic>;
+        for (final e in (j['apps'] as List? ?? const [])) {
+          apps.add(AppProject.fromLocalJson(e as Map<String, dynamic>));
         }
-        _lastReadyCount = ready;
-        _save();
       }
-      if (building > 0 || ready != _lastReadyCount) notifyListeners();
-    });
+      final act = prefs.getString(_activityKey);
+      if (act != null) {
+        for (final e in (jsonDecode(act) as List)) {
+          activity.add(ActivityEntry.fromJson(e as Map<String, dynamic>));
+        }
+      }
+    } catch (_) {}
+    return (apps: apps, activity: activity);
   }
 
-  AppProject create({
-    required String name,
-    required AppTemplate template,
-    required List<String> components,
-  }) {
-    final now = DateTime.now().millisecondsSinceEpoch;
-    // Two creates in the same millisecond must never share an id (rename and
-    // delete act by id), so the id carries the current count of apps.
-    var id = 'app-$now';
-    var n = 1;
-    while (byId(id) != null) {
-      id = 'app-$now-${n++}';
+  /// One-time upload of apps that were saved on this device before the
+  /// server existed. Each one is removed from the device only after the
+  /// server accepted it, so a failure loses nothing and retries next load.
+  Future<void> _uploadLocal(
+    String uid,
+    AppsApi api,
+    List<AppProject> local,
+  ) async {
+    if (local.isEmpty) return;
+    var uploaded = 0;
+    final remaining = List<AppProject>.of(local);
+    for (final app in local) {
+      try {
+        final created = await api.create(
+          uid,
+          name: app.name,
+          settings: {'template': app.templateId, 'features': app.components},
+        );
+        _apps.add(AppProject.fromServer(created));
+        remaining.remove(app);
+        uploaded++;
+        await _writeDeviceOnly(remaining);
+      } catch (_) {
+        break;
+      }
     }
-    final app = AppProject(
-      id: id,
-      name: name.trim(),
-      templateId: template.id,
-      components: List.of(components),
-      createdAt: now,
-    );
-    _apps.add(app);
-    _activity.add(
-      ActivityEntry('بدأ تجهيز مسودة «${app.name}»', now, 'building'),
-    );
-    _save();
-    notifyListeners();
-    return app;
-  }
-
-  void setComponents(String id, List<String> components) {
-    final app = byId(id);
-    if (app == null) return;
-    final added = components.where((c) => !app.components.contains(c)).length;
-    app.components = List.of(components);
-    if (added > 0) {
+    if (uploaded > 0) {
       _activity.add(
         ActivityEntry(
-          'أُضيفت $added مكوّنات إلى «${app.name}»',
+          'رفعنا $uploaded ${uploaded == 1 ? 'تطبيق' : 'تطبيقات'} كانت محفوظة على جهازك إلى حسابك',
           DateTime.now().millisecondsSinceEpoch,
           'added',
         ),
       );
+      await _saveActivity();
     }
-    _save();
-    notifyListeners();
   }
 
-  void rename(String id, String name) {
-    final app = byId(id);
-    if (app == null || name.trim().isEmpty) return;
-    app.name = name.trim();
-    _save();
-    notifyListeners();
-  }
-
-  void remove(String id) {
-    _apps.removeWhere((a) => a.id == id);
-    _save();
-    notifyListeners();
-  }
-
-  Future<void> _save() async {
+  Future<void> _writeDeviceOnly(List<AppProject> deviceOnly) async {
     if (!_persist) return;
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (deviceOnly.isEmpty) {
+        await prefs.remove(_key);
+      } else {
+        await prefs.setString(
+          _key,
+          jsonEncode({'apps': deviceOnly.map((a) => a.toLocalJson()).toList()}),
+        );
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _saveActivity() async {
+    if (!_persist) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final recent = _activity.length > 50
+          ? _activity.sublist(_activity.length - 50)
+          : _activity;
       await prefs.setString(
-        _key,
-        jsonEncode({
-          'apps': _apps.map((a) => a.toJson()).toList(),
-          'activity': _activity.map((e) => e.toJson()).toList(),
-        }),
+        _activityKey,
+        jsonEncode(recent.map((e) => e.toJson()).toList()),
       );
     } catch (_) {}
   }
 
+  String _messageOf(Object e) =>
+      e is ApiException ? e.message : 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.';
+
+  void _log(String text, String kind) {
+    _activity.add(
+      ActivityEntry(text, DateTime.now().millisecondsSinceEpoch, kind),
+    );
+    _saveActivity();
+  }
+
+  /// Creates the app on the server and returns it. Throws [AppsFailure] with
+  /// a message to show when the server refuses or cannot be reached.
+  Future<AppProject> create({
+    required String name,
+    required AppTemplate template,
+    required List<String> components,
+  }) async {
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null) {
+      throw const AppsFailure('سجّل دخولك الأول.');
+    }
+    try {
+      final created = await api.create(
+        uid,
+        name: name.trim(),
+        settings: {'template': template.id, 'features': components},
+      );
+      final app = AppProject.fromServer(created);
+      _apps.add(app);
+      _log('أُنشئ تطبيق «${app.name}» على حسابك', 'added');
+      notifyListeners();
+      return app;
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
+  Map<String, dynamic> _settingsWith(AppProject app, List<String> components) =>
+      {...app.settings, 'template': app.templateId, 'features': components};
+
+  Future<void> setComponents(String id, List<String> components) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    if (app == null || uid == null || api == null) return;
+    try {
+      final saved = await api.update(
+        uid,
+        id,
+        name: app.name,
+        settings: _settingsWith(app, components),
+      );
+      final added = components.where((c) => !app.components.contains(c)).length;
+      app.components = saved.features;
+      app.settings = saved.settings;
+      if (added > 0) {
+        _log('أُضيفت $added مكوّنات إلى «${app.name}»', 'added');
+      }
+      notifyListeners();
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
+  Future<void> rename(String id, String name) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    if (app == null || uid == null || api == null || name.trim().isEmpty) {
+      return;
+    }
+    try {
+      final saved = await api.update(
+        uid,
+        id,
+        name: name.trim(),
+        settings: _settingsWith(app, app.components),
+      );
+      app.name = saved.name;
+      app.settings = saved.settings;
+      notifyListeners();
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
+  Future<void> remove(String id) async {
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null) return;
+    try {
+      await api.delete(uid, id);
+    } on ApiException catch (e) {
+      // Already gone on the server: the list should match.
+      if (e.statusCode != 404) throw AppsFailure(e.message);
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+    _apps.removeWhere((a) => a.id == id);
+    notifyListeners();
+  }
+
+  // ── builds ──
+
+  /// Asks the server to build the app. The status then follows the server.
+  Future<void> startBuild(String id) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    if (app == null || uid == null || api == null) return;
+    try {
+      app.build = await api.startBuild(uid, id);
+      _log('بدأ بناء «${app.name}»', 'building');
+      notifyListeners();
+      _syncPoller();
+    } on ApiException catch (e) {
+      if (e.code == 'BUILD_ALREADY_RUNNING') {
+        await _refreshBuild(app);
+        notifyListeners();
+        _syncPoller();
+        throw const AppsFailure('في بناء شغال دلوقتي لهذا التطبيق. بنتابعه.');
+      }
+      throw AppsFailure(e.message);
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
+  Future<void> _refreshBuild(AppProject app) async {
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null) return;
+    try {
+      final current = app.build;
+      if (current != null && !current.status.terminal) {
+        app.build = await api.build(uid, app.id, current.buildId);
+      } else if (current == null) {
+        final all = await api.builds(uid, app.id);
+        app.build = all.isEmpty ? null : all.first;
+      }
+      final b = app.build;
+      if (b != null &&
+          current != null &&
+          !current.status.terminal &&
+          b.status.terminal) {
+        _log(
+          b.status == BuildStatus.success
+              ? 'اكتمل بناء «${app.name}» وملف الـ APK جاهز'
+              : '${b.status.label}: «${app.name}»',
+          b.status == BuildStatus.success ? 'ready' : 'failed',
+        );
+      }
+    } catch (_) {
+      // A failed check keeps the last known state; the next poll retries.
+    }
+  }
+
+  void _syncPoller() {
+    final any = _apps.any((a) => a.building);
+    if (!any) {
+      _poller?.cancel();
+      _poller = null;
+      return;
+    }
+    _poller ??= Timer.periodic(pollEvery, (_) => _poll());
+  }
+
+  bool _polling = false;
+
+  Future<void> _poll() async {
+    if (_polling) return;
+    _polling = true;
+    try {
+      await Future.wait([
+        for (final a in _apps.where((a) => a.building)) _refreshBuild(a),
+      ]);
+      notifyListeners();
+    } finally {
+      _polling = false;
+      _syncPoller();
+    }
+  }
+
+  /// Downloads the APK of the app's successful build and hands it to the
+  /// browser. Returns false when the platform cannot save files here.
+  Future<bool> downloadApk(String id) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    final build = app?.build;
+    if (app == null || uid == null || api == null || build == null) {
+      throw const AppsFailure('مفيش بناء جاهز للتحميل.');
+    }
+    if (build.status != BuildStatus.success) {
+      throw const AppsFailure('البناء لسه ما اكتملش.');
+    }
+    try {
+      final bytes = await api.downloadApk(uid, id, build.buildId);
+      return await saveFile(
+        'app-$id.apk',
+        bytes,
+        'application/vnd.android.package-archive',
+      );
+    } on ApiException catch (e) {
+      throw AppsFailure(
+        e.code == 'BUILD_NOT_READY' ? 'البناء لسه ما اكتملش.' : e.message,
+      );
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
   @override
   void dispose() {
-    _ticker?.cancel();
+    _poller?.cancel();
     super.dispose();
+  }
+}
+
+/// A user-presentable reason an apps action failed.
+class AppsFailure implements Exception {
+  const AppsFailure(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// In-memory [AppsApi] for tests and for hosts started without a backend.
+class MemoryAppsApi implements AppsApi {
+  final Map<String, List<ServerApp>> _apps = {};
+  final Map<String, List<AppBuild>> _builds = {};
+  int _n = 0;
+
+  /// Statuses the next [build] polls return, per build id, in order.
+  final Map<String, List<BuildStatus>> script = {};
+
+  /// Makes the named call fail once with this error.
+  final Map<String, ApiException> failNext = {};
+
+  void _maybeFail(String op) {
+    final e = failNext.remove(op);
+    if (e != null) throw e;
+  }
+
+  @override
+  Future<List<ServerApp>> list(String userId) async {
+    _maybeFail('list');
+    return List.of(_apps[userId] ?? const []);
+  }
+
+  @override
+  Future<ServerApp> create(
+    String userId, {
+    required String name,
+    required Map<String, dynamic> settings,
+  }) async {
+    _maybeFail('create');
+    final app = ServerApp(
+      id: 'srv-${++_n}',
+      name: name,
+      template: (settings['template'] as String?) ?? 'blank',
+      features: List<String>.from(settings['features'] as List? ?? const []),
+      settings: settings,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+    );
+    (_apps[userId] ??= []).add(app);
+    return app;
+  }
+
+  @override
+  Future<ServerApp> update(
+    String userId,
+    String appId, {
+    required String name,
+    required Map<String, dynamic> settings,
+  }) async {
+    _maybeFail('update');
+    final list = _apps[userId] ?? [];
+    final i = list.indexWhere((a) => a.id == appId);
+    if (i < 0) throw const ApiException('not found', statusCode: 404);
+    list[i] = ServerApp(
+      id: appId,
+      name: name,
+      template: (settings['template'] as String?) ?? list[i].template,
+      features: List<String>.from(settings['features'] as List? ?? const []),
+      settings: settings,
+      createdAt: list[i].createdAt,
+    );
+    return list[i];
+  }
+
+  @override
+  Future<void> delete(String userId, String appId) async {
+    _maybeFail('delete');
+    (_apps[userId] ?? []).removeWhere((a) => a.id == appId);
+  }
+
+  @override
+  Future<AppBuild> startBuild(String userId, String appId) async {
+    _maybeFail('startBuild');
+    final b = AppBuild(
+      buildId: 'b-${++_n}',
+      appId: appId,
+      status: BuildStatus.queued,
+    );
+    (_builds[appId] ??= []).insert(0, b);
+    return b;
+  }
+
+  @override
+  Future<AppBuild> build(String userId, String appId, String buildId) async {
+    _maybeFail('build');
+    final steps = script[buildId];
+    final current = (_builds[appId] ?? []).firstWhere(
+      (b) => b.buildId == buildId,
+    );
+    if (steps == null || steps.isEmpty) return current;
+    final next = AppBuild(
+      buildId: buildId,
+      appId: appId,
+      status: steps.removeAt(0),
+    );
+    final list = _builds[appId]!;
+    list[list.indexWhere((b) => b.buildId == buildId)] = next;
+    return next;
+  }
+
+  @override
+  Future<List<AppBuild>> builds(String userId, String appId) async {
+    _maybeFail('builds');
+    return List.of(_builds[appId] ?? const []);
+  }
+
+  @override
+  Future<List<int>> downloadApk(
+    String userId,
+    String appId,
+    String buildId,
+  ) async {
+    _maybeFail('download');
+    return const [80, 75, 3, 4];
   }
 }

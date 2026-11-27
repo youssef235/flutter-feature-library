@@ -1,0 +1,125 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/apps_api.dart';
+import 'package:banna_app/apps_store.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<AppsStore> _store(MemoryAppsApi api) async {
+  final store = AppsStore.memory(api: api)
+    ..pollEvery = const Duration(milliseconds: 5);
+  store.bindUser('u1');
+  await Future<void>.delayed(const Duration(milliseconds: 20));
+  return store;
+}
+
+Future<AppProject> _create(AppsStore s, [String name = 'تطبيقي']) => s.create(
+  name: name,
+  template: AppTemplate.store,
+  components: AppTemplate.store.components,
+);
+
+void main() {
+  test('create goes to the server and uses the server id', () async {
+    final api = MemoryAppsApi();
+    final store = await _store(api);
+    final app = await _create(store);
+    expect(app.id, startsWith('srv-'));
+    expect((await api.list('u1')).single.id, app.id);
+    expect(app.build, isNull);
+    store.dispose();
+  });
+
+  test('a failed create throws and adds nothing', () async {
+    final api = MemoryAppsApi();
+    final store = await _store(api);
+    api.failNext['create'] = ApiException('اسم التطبيق مطلوب', statusCode: 400);
+    await expectLater(_create(store), throwsA(isA<AppsFailure>()));
+    expect(store.apps, isEmpty);
+    store.dispose();
+  });
+
+  test('build goes queued, in progress, success, then downloads', () async {
+    final api = MemoryAppsApi();
+    final store = await _store(api);
+    final app = await _create(store);
+    api.script['b-2'] = [BuildStatus.inProgress, BuildStatus.success];
+    await store.startBuild(app.id);
+    expect(store.byId(app.id)!.buildStatus, isNotNull);
+    expect(store.byId(app.id)!.hasSuccessfulBuild, isFalse);
+    for (var i = 0; i < 40 && !store.byId(app.id)!.hasSuccessfulBuild; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(store.byId(app.id)!.hasSuccessfulBuild, isTrue);
+    expect(store.readyCount, 1);
+    expect(await store.downloadApk(app.id), isFalse, reason: 'no browser');
+    store.dispose();
+  });
+
+  test('a failed build keeps its state and can be retried', () async {
+    final api = MemoryAppsApi();
+    final store = await _store(api);
+    final app = await _create(store);
+    api.script['b-2'] = [BuildStatus.failure];
+    await store.startBuild(app.id);
+    for (var i = 0; i < 40 && store.byId(app.id)!.building; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(store.byId(app.id)!.buildStatus, BuildStatus.failure);
+    expect(store.readyCount, 0);
+    store.dispose();
+  });
+
+  test('rename, edit and delete reach the server', () async {
+    final api = MemoryAppsApi();
+    final store = await _store(api);
+    final app = await _create(store);
+    await store.rename(app.id, 'اسم جديد');
+    expect((await api.list('u1')).single.name, 'اسم جديد');
+    await store.remove(app.id);
+    expect(await api.list('u1'), isEmpty);
+    store.dispose();
+  });
+
+  test(
+    'apps saved only on the device are uploaded once, then removed',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'banna.apps.v2.u1':
+            '{"apps":[{"id":"loc-1","name":"ttffft","template":"bookings",'
+            '"components":["auth","booking_catalog"],"createdAt":1700000000000}]}',
+      });
+      final api = MemoryAppsApi();
+      final store = AppsStore.persisted(api: api);
+      store.bindUser('u1');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final onServer = await api.list('u1');
+      expect(onServer.map((a) => a.name), ['ttffft']);
+      expect(onServer.single.id, startsWith('srv-'));
+      expect(onServer.single.features, ['auth', 'booking_catalog']);
+      expect(store.apps.single.name, 'ttffft');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('banna.apps.v2.u1'), isNull);
+      // A second load does not upload it again.
+      await store.reload();
+      expect((await api.list('u1')).length, 1);
+      store.dispose();
+    },
+  );
+
+  test('a failed upload keeps the device copy for the next try', () async {
+    SharedPreferences.setMockInitialValues({
+      'banna.apps.v2.u1':
+          '{"apps":[{"id":"loc-1","name":"ttffft","template":"bookings",'
+          '"components":["auth"],"createdAt":1700000000000}]}',
+    });
+    final api = MemoryAppsApi();
+    api.failNext['create'] = const ApiException('down', statusCode: 502);
+    final store = AppsStore.persisted(api: api);
+    store.bindUser('u1');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('banna.apps.v2.u1'), isNotNull);
+    expect(await api.list('u1'), isEmpty);
+    store.dispose();
+  });
+}

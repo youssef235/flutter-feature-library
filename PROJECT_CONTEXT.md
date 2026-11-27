@@ -319,3 +319,5 @@ Content comes from the backend and is controlled from the dashboard; features
 are built complete (frontend, backend, dashboard); responsive web-first;
 mandatory dependencies; precision over speed, no marketing wording. Full text
 is rules 26-30 in README.md. User flows per template: docs/flows.md.
+
+- بَنّاء web: apps and builds live on the backend (`/api/v1/apps/{userId}`, `.../build`, `.../builds/{id}`, `.../download`). `AppsStore` is server-first; the old on-device list is uploaded once. Status values: QUEUED, DISPATCHED, IN_PROGRESS, SUCCESS, FAILURE, TIMED_OUT.
