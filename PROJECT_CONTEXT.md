@@ -253,6 +253,11 @@ comes before any new feature or new app idea.
 Status: none of the three is done yet. Keys and delivery packaging are
 designed in ARCHITECTURE.md terms only.
 
+## Roadmap criteria
+
+See ROADMAP.md at the repo root. Its eight criteria are the standing review
+criteria for every feature.
+
 ## 13. Operating constraints
 
 - Private repo: 2000 free CI minutes per month. Use path filters.
