@@ -1,0 +1,35 @@
+name: dependabot-automerge
+# Zero manual maintenance: Dependabot minor and patch PRs merge themselves
+# once ci.yml is green. Major bumps are never merged here: they wait for a
+# human-grade changelog review (the owner's agent) and are reported.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            for (const pr of run.pull_requests) {
+              const { data } = await github.rest.pulls.get({ ...context.repo, pull_number: pr.number });
+              if (data.user.login !== 'dependabot[bot]' || data.state !== 'open') continue;
+              const m = data.title.match(/from (\d+)(?:\.[\w.+-]*)? to (\d+)/);
+              const grouped = /bump the .* group/i.test(data.title);
+              const isMajor = m ? m[1] !== m[2] : !grouped;
+              if (isMajor) {
+                core.notice(`PR #${pr.number} is a major (or unknown) bump: left for review`);
+                continue;
+              }
+              await github.rest.pulls.merge({ ...context.repo, pull_number: pr.number, merge_method: 'squash' });
+              core.notice(`Merged #${pr.number}`);
+            }
