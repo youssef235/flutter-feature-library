@@ -592,6 +592,16 @@ class _BannaAppState extends State<BannaApp> {
       _cartFeature?.cubit.clearAll();
       _navigatorKey.currentState?.pushNamed(OrdersFeature.confirmRoute);
     });
+    // Host-level reaction (rule 11): a placed store order must show up in
+    // «طلباتي» right away, so the host reloads the store orders list.
+    widget.eventBus.on<StoreOrderPlaced>().listen((_) {
+      final uid = _sessionUserId;
+      if (uid == null) return;
+      widget.features
+          .whereType<StoreOrdersFeature>()
+          .firstOrNull
+          ?.loadFor(uid);
+    });
     // Host mapping: the profile screen asks, the auth feature signs out.
     widget.eventBus.on<ProfileSignOutRequested>().listen((event) {
       // Inside an app preview the signed-in account is the platform owner's,

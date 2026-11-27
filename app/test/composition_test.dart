@@ -606,6 +606,40 @@ void main() {
       expect(storeCart.cubit.state.cart!.entries, isEmpty);
     });
 
+    test('store orders composes: the host reloads the list when a store '
+        'order is placed', () async {
+      final eventBus = EventBus();
+      addTearDown(eventBus.dispose);
+      final context = _freshContext(eventBus);
+      final repo = _CountingStoreOrdersRepository();
+      final storeOrders = StoreOrdersFeature(repository: repo)..init(context);
+      final storeCart = StoreCartFeature()..init(context);
+
+      // The exact wiring main.dart installs: the cart emits, the host
+      // reloads the orders list.
+      final sub = eventBus.on<StoreOrderPlaced>().listen((_) {
+        storeOrders.loadFor('u1');
+      });
+      addTearDown(sub.cancel);
+
+      storeOrders.loadFor('u1');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final before = repo.calls;
+
+      await storeCart.cubit.loadFor('u1');
+      await storeCart.cubit.clear();
+      await storeCart.cubit.addProduct(
+        productId: 'sp-air-runner',
+        quantity: 1,
+        sizeLabel: '٤٢',
+        colorLabel: 'بنفسجي ليلي',
+      );
+      await storeCart.cubit.selectShipping(ShippingMethod.pickup);
+      await storeCart.cubit.confirmOrder();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(repo.calls, greaterThan(before));
+    });
+
     test('store payment composes: installments price the total and '
         'pay emits StorePaymentCompleted', () async {
       final eventBus = EventBus();
@@ -1051,4 +1085,18 @@ void main() {
       await requested;
     });
   });
+}
+
+class _CountingStoreOrdersRepository implements StoreOrdersRepository {
+  int calls = 0;
+
+  @override
+  Future<List<StoreOrder>> orders(String userId, String tab) async {
+    calls++;
+    return const [];
+  }
+
+  @override
+  Future<StoreOrderDetail> order(String userId, String number) =>
+      throw const StoreOrdersException('not_found', 'x');
 }
