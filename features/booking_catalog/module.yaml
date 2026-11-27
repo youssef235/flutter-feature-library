@@ -5,6 +5,7 @@ module:
   id: booking_catalog
   name: Booking Catalog
   version: 0.1.0
+  schemaVersion: 1
   category: template
 
   dependencies:

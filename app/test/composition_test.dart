@@ -330,6 +330,7 @@ void main() {
       // The exact host wiring from main.dart: the cart never imports the
       // orders feature, so the host snapshots cart state into the orders
       // incoming contract.
+      orders.onDeliveryAddressChanged('المنزل — شارع التحرير');
       eventBus.on<CheckoutRequested>().listen((event) {
         final snapshot = cart.cubit.state.cart;
         orders.onCheckoutRequested(CheckoutCart(
@@ -604,6 +605,7 @@ void main() {
       'id',
       'name',
       'version',
+      'schemaVersion',
       'category',
       'dependencies',
       'compatible_with',

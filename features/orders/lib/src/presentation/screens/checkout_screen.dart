@@ -97,15 +97,17 @@ class CheckoutScreen extends StatelessWidget {
             ),
           );
         } else {
-          final parts = draft.addressLabel.split(' — ');
+          final parts = (draft.addressLabel ?? '').split(' — ');
           body = ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             children: [
               const OrdersHeading('عنوان التوصيل'),
               _infoCard(
                 icon: Icons.location_on,
-                title: parts.first,
-                subtitle: parts.length > 1 ? parts.sublist(1).join(' — ') : '',
+                title: draft.canConfirm ? parts.first : 'أضف عنوان التوصيل',
+                subtitle: draft.canConfirm
+                    ? (parts.length > 1 ? parts.sublist(1).join(' — ') : '')
+                    : 'مطلوب لإتمام الطلب',
                 onChange: onChangeAddress,
               ),
               const SizedBox(height: 14),
@@ -120,7 +122,7 @@ class CheckoutScreen extends StatelessWidget {
               _infoCard(
                 icon: Icons.credit_card,
                 title: draft.paymentLabel,
-                subtitle: 'الدفع عند التأكيد',
+                subtitle: 'ادفع نقدًا عند وصول الطلب',
                 onChange: onChangePayment,
               ),
               if (config.notesEnabled) ...[
@@ -162,7 +164,9 @@ class CheckoutScreen extends StatelessWidget {
                     key: const Key('orders.confirm'),
                     tint: tint,
                     label: 'تأكيد الطلب — ${ordersPrice(draft.total)}',
-                    onPressed: state.status == OrdersStatus.placing
+                    onPressed:
+                        state.status == OrdersStatus.placing ||
+                            !draft.canConfirm
                         ? null
                         : () => context.read<OrdersCubit>().confirm(),
                   ),

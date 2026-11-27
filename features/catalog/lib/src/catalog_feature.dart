@@ -24,6 +24,10 @@ final class CatalogFeature extends FeatureModule {
     this.config = const CatalogConfig(),
   }) : _repositoryOverride = repository;
 
+  /// Host-supplied pinned cart bar for the menu (rule 11: the host builds
+  /// it from the cart feature, this feature never imports it).
+  WidgetBuilder? cartBarBuilder;
+
   static const String menuRoute = '/catalog/menu';
   static const String dishRoute = '/catalog/dish';
 
@@ -62,6 +66,7 @@ final class CatalogFeature extends FeatureModule {
       value: _cubit,
       child: MenuScreen(
         config: config,
+        cartBar: cartBarBuilder?.call(context),
         onItemTap: (_) => Navigator.of(context).pushNamed(dishRoute),
       ),
     ),

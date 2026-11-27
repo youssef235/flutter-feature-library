@@ -40,16 +40,24 @@ final class CheckoutDraft {
   const CheckoutDraft({
     required this.cart,
     this.speed = DeliverySpeed.fast,
-    this.paymentLabel = 'فيزا ٤٢١٠',
-    this.addressLabel = 'المنزل — شارع التحرير، الدقي',
+    this.paymentLabel = defaultPaymentLabel,
+    this.addressLabel,
     this.notes = '',
   });
 
   final CheckoutCart cart;
   final DeliverySpeed speed;
   final String paymentLabel;
-  final String addressLabel;
+
+  /// The user's delivery address, supplied by the host from the addresses
+  /// feature. Null until the user has one: checkout cannot be confirmed.
+  final String? addressLabel;
   final String notes;
+
+  /// Cash on delivery is the only payment method until a provider exists.
+  static const String defaultPaymentLabel = 'الدفع عند الاستلام';
+
+  bool get canConfirm => addressLabel != null && addressLabel!.isNotEmpty;
 
   double get total =>
       cart.subtotal - cart.discount + speed.fee + cart.serviceFee;

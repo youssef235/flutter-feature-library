@@ -8,50 +8,49 @@ Map<String, dynamic> orderJson({
   String status = 'CONFIRMED',
   List<Map<String, dynamic>>? steps,
   Map<String, dynamic>? courier,
-}) =>
+}) => {
+  'id': id,
+  'orderNumber': '#١٠٤٣',
+  'restaurantName': 'مطعم الشرق',
+  'lines': [
     {
-      'id': id,
-      'orderNumber': '#١٠٤٣',
-      'restaurantName': 'مطعم الشرق',
-      'lines': [
-        {
-          'itemName': 'برجر كلاسيك',
-          'quantity': 2,
-          'customization': 'وسط + جبنة زيادة + بيكون',
-          'unitPrice': 125.0,
-          'lineTotal': 250.0,
-        },
-        {
-          'itemName': 'شاورما عربي',
-          'quantity': 1,
-          'customization': 'ثومية زيادة',
-          'unitPrice': 70.0,
-          'lineTotal': 70.0,
-        },
-        {
-          'itemName': 'ميلك شيك لوتس',
-          'quantity': 1,
-          'customization': 'كريمة زيادة',
-          'unitPrice': 60.0,
-          'lineTotal': 60.0,
-        },
-      ],
-      'status': status,
-      'statusLabel': 'في الطريق',
-      'subtotal': 380.0,
-      'discount': 95.0,
-      'deliveryFee': 15.0,
-      'serviceFee': 5.0,
-      'total': 305.0,
-      'couponCode': 'SHARQ25',
-      'paymentLabel': 'فيزا تنتهي بـ ٤٢١٠',
-      'addressLabel': 'المنزل — ١٢ شارع التحرير، الدقي',
-      'notes': null,
-      'placedAt': '2026-11-26T20:27:00Z',
-      'placedLabel': 'الثلاثاء ٢٤ نوفمبر، ١٠:٢٧ م',
-      'steps': steps ?? [],
-      'courier': courier,
-    };
+      'itemName': 'برجر كلاسيك',
+      'quantity': 2,
+      'customization': 'وسط + جبنة زيادة + بيكون',
+      'unitPrice': 125.0,
+      'lineTotal': 250.0,
+    },
+    {
+      'itemName': 'شاورما عربي',
+      'quantity': 1,
+      'customization': 'ثومية زيادة',
+      'unitPrice': 70.0,
+      'lineTotal': 70.0,
+    },
+    {
+      'itemName': 'ميلك شيك لوتس',
+      'quantity': 1,
+      'customization': 'كريمة زيادة',
+      'unitPrice': 60.0,
+      'lineTotal': 60.0,
+    },
+  ],
+  'status': status,
+  'statusLabel': 'في الطريق',
+  'subtotal': 380.0,
+  'discount': 95.0,
+  'deliveryFee': 15.0,
+  'serviceFee': 5.0,
+  'total': 305.0,
+  'couponCode': 'SHARQ25',
+  'paymentLabel': 'فيزا تنتهي بـ ٤٢١٠',
+  'addressLabel': 'المنزل — ١٢ شارع التحرير، الدقي',
+  'notes': null,
+  'placedAt': '2026-11-26T20:27:00Z',
+  'placedLabel': 'الثلاثاء ٢٤ نوفمبر، ١٠:٢٧ م',
+  'steps': steps ?? [],
+  'courier': courier,
+};
 
 void main() {
   group('OrderDto', () {
@@ -61,8 +60,7 @@ void main() {
       expect(order.orderNumber, '#١٠٤٣');
       expect(order.status, OrderStatus.confirmed);
       expect(order.itemCount, 4);
-      expect(order.itemsSummary,
-          'برجر كلاسيك ×2، شاورما عربي، ميلك شيك لوتس');
+      expect(order.itemsSummary, 'برجر كلاسيك ×2، شاورما عربي، ميلك شيك لوتس');
       expect(order.lines.first.customization, 'وسط + جبنة زيادة + بيكون');
       expect(order.lines.first.lineTotal, 250);
       expect(order.subtotal, 380);
@@ -74,28 +72,30 @@ void main() {
     });
 
     test('parses the tracking timeline and courier (r10)', () {
-      final order = OrderDto.fromJson(orderJson(
-        status: 'ON_THE_WAY',
-        steps: [
-          {'label': 'تم تأكيد الطلب', 'timeLabel': '٩:٥٨ م', 'state': 'DONE'},
-          {'label': 'جاري التحضير', 'timeLabel': '١٠:٠٤ م', 'state': 'DONE'},
-          {
-            'label': 'الطيار في الطريق',
-            'timeLabel': '١٠:١٣ م',
-            'state': 'CURRENT'
+      final order = OrderDto.fromJson(
+        orderJson(
+          status: 'ON_THE_WAY',
+          steps: [
+            {'label': 'تم تأكيد الطلب', 'timeLabel': '٩:٥٨ م', 'state': 'DONE'},
+            {'label': 'جاري التحضير', 'timeLabel': '١٠:٠٤ م', 'state': 'DONE'},
+            {
+              'label': 'الطيار في الطريق',
+              'timeLabel': '١٠:١٣ م',
+              'state': 'CURRENT',
+            },
+            {
+              'label': 'تم التسليم',
+              'timeLabel': 'متوقع ١٠:٢٥ م',
+              'state': 'UPCOMING',
+            },
+          ],
+          courier: {
+            'name': 'محمد سامي',
+            'rating': 4.9,
+            'vehicleLabel': 'دراجة نارية رقم ٤٥٢١',
           },
-          {
-            'label': 'تم التسليم',
-            'timeLabel': 'متوقع ١٠:٢٥ م',
-            'state': 'UPCOMING'
-          },
-        ],
-        courier: {
-          'name': 'محمد سامي',
-          'rating': 4.9,
-          'vehicleLabel': 'دراجة نارية رقم ٤٥٢١',
-        },
-      )).order;
+        ),
+      ).order;
 
       expect(order.steps, hasLength(4));
       expect(order.steps[2].state, TrackingStepState.current);

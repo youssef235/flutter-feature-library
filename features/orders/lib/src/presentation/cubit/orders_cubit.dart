@@ -23,6 +23,7 @@ final class OrdersCubit extends Cubit<OrdersState> {
   final OrdersRepository _repository;
   final EventBus _eventBus;
   String? _userId;
+  String? _deliveryAddress;
 
   /// Loads the signed-in user's order history.
   Future<void> loadFor(String userId) async {
@@ -48,7 +49,26 @@ final class OrdersCubit extends Cubit<OrdersState> {
     emit(
       state.copyWith(
         status: OrdersStatus.ready,
-        draft: () => CheckoutDraft(cart: cart),
+        draft: () => CheckoutDraft(cart: cart, addressLabel: _deliveryAddress),
+      ),
+    );
+  }
+
+  /// Incoming contract: the user's current delivery address (null when they
+  /// have none). Applies to the open checkout too.
+  void setDeliveryAddress(String? label) {
+    _deliveryAddress = label;
+    final draft = state.draft;
+    if (draft == null) return;
+    emit(
+      state.copyWith(
+        draft: () => CheckoutDraft(
+          cart: draft.cart,
+          speed: draft.speed,
+          paymentLabel: draft.paymentLabel,
+          addressLabel: label,
+          notes: draft.notes,
+        ),
       ),
     );
   }
@@ -70,7 +90,7 @@ final class OrdersCubit extends Cubit<OrdersState> {
   Future<void> confirm() async {
     final draft = state.draft;
     final userId = _userId;
-    if (draft == null || userId == null) return;
+    if (draft == null || userId == null || !draft.canConfirm) return;
     emit(state.copyWith(status: OrdersStatus.placing));
     try {
       final order = await _repository.place(
@@ -82,7 +102,7 @@ final class OrdersCubit extends Cubit<OrdersState> {
         serviceFee: draft.cart.serviceFee,
         couponCode: draft.cart.couponCode,
         paymentLabel: draft.paymentLabel,
-        addressLabel: draft.addressLabel,
+        addressLabel: draft.addressLabel!,
         notes: draft.notes.isEmpty ? null : draft.notes,
       );
       emit(

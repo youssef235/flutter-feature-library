@@ -34,7 +34,35 @@ against them before it is committed.
 ## Open items tied to these criteria
 
 - Fix the hardcoded checkout address and payment method (criterion 6).
-- Add `schemaVersion` to every `module.yaml` and make the generator read it
+- DONE in files, generator not yet reading it: `schemaVersion` in every `module.yaml`
   (criterion 2).
 - Composition tests for the common combinations (criterion 3).
 - Roles: define the role field in the session contract (criterion 5).
+
+## Test automation (owner decision, 27 Nov)
+
+1. Composition test matrix: test apps that combine the common feature
+   combinations, run in CI. Major upgrades are never forced on existing apps.
+2. The manual live checks (24 routes, order flow, booking wizard) become
+   Playwright scripts that run nightly, coordinated with the backend repo.
+3. The frontend is validated against the backend's OpenAPI contract in CI.
+4. Budget: the private repo has 2000 CI minutes per month. Fast tests run on
+   every push, heavy end-to-end runs nightly.
+
+## Further roadmap details (from the owner's roadmap document)
+
+- The manifest is fully abstract (data, operations, logical screens, no
+  Flutter widgets) with `schemaVersion`; one renderer per target.
+- The API base URL is a build-time setting, also for self-host.
+- CI builds an AAB next to the APK, with a per-app signing key, designed for
+  limited free CI minutes.
+- All business logic lives in the backend. The app only displays and
+  requests. Zero hardcoded data.
+- Each app has a light theme, verified on a real device before anything is
+  called "available".
+- iOS is a later experiment only (`flutter build ipa --no-codesign`).
+  Nothing is advertised before it passes. The repo stays private.
+- Web: no Flutter Web for marketing sites. The payment contract must support
+  mobile and web.
+- AI assistant: UI and design only, isolated, with no access to the backend,
+  business logic or keys.

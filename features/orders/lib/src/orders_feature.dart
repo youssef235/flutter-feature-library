@@ -26,7 +26,12 @@ final class OrdersFeature extends FeatureModule {
   OrdersFeature({
     OrdersRepository? repository,
     this.config = const OrdersConfig(),
+    this.changeAddressRoute,
   }) : _repositoryOverride = repository;
+
+  /// Route the host maps to the address book (rule 11: a route name, not an
+  /// import). Null hides the change link.
+  final String? changeAddressRoute;
 
   static const String checkoutRoute = '/orders/checkout';
   static const String confirmRoute = '/orders/confirm';
@@ -66,11 +71,22 @@ final class OrdersFeature extends FeatureModule {
   /// the cart feature emits its checkout event.
   void onCheckoutRequested(CheckoutCart cart) => _cubit.beginCheckout(cart);
 
+  /// Incoming contract: the host forwards the user's default address.
+  void onDeliveryAddressChanged(String? label) =>
+      _cubit.setDeliveryAddress(label);
+
   @override
   Map<String, WidgetBuilder> get routes => {
     checkoutRoute: (_) => BlocProvider.value(
       value: _cubit,
-      child: CheckoutScreen(config: config),
+      child: Builder(
+        builder: (context) => CheckoutScreen(
+          config: config,
+          onChangeAddress: changeAddressRoute == null
+              ? null
+              : () => Navigator.of(context).pushNamed(changeAddressRoute!),
+        ),
+      ),
     ),
     confirmRoute: (context) => BlocProvider.value(
       value: _cubit,

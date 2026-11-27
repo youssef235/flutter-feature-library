@@ -187,6 +187,7 @@ module:
   id: auth
   name: Authentication
   version: 0.1.0
+  schemaVersion: 1             # manifest format version; bump only on breaking format changes
   category: core
   dependencies: [core]          # packages it builds on (app_core is "core")
   compatible_with: []           # features proven to compose with it

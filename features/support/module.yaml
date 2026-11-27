@@ -5,6 +5,7 @@ module:
   id: support
   name: Support
   version: 0.1.0
+  schemaVersion: 1
   category: template
 
   # Packages this module builds on. app_core is "core".

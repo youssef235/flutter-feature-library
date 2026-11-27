@@ -258,6 +258,11 @@ designed in ARCHITECTURE.md terms only.
 See ROADMAP.md at the repo root. Its eight criteria are the standing review
 criteria for every feature.
 
+## Standing rule: TESTS.md
+
+[TESTS.md](TESTS.md) is the living test record. Read it every session and
+update it in the same commit as any test-affecting change.
+
 ## 13. Operating constraints
 
 - Private repo: 2000 free CI minutes per month. Use path filters.

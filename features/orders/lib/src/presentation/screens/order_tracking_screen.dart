@@ -234,7 +234,10 @@ class _Sheet extends StatelessWidget {
                         const SizedBox(height: 3),
                         Text(
                           '★ ${ordersDigits('${courier.rating}')} • ${courier.vehicleLabel}',
-                          style: TextStyle(fontSize: 10, color: Midnight.onDarkMuted),
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Midnight.onDarkMuted,
+                          ),
                         ),
                       ],
                     ),
@@ -293,7 +296,10 @@ class _Sheet extends StatelessWidget {
                       ),
                       Text(
                         step.timeLabel,
-                        style: TextStyle(fontSize: 10, color: Midnight.onDarkMuted),
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Midnight.onDarkMuted,
+                        ),
                       ),
                     ],
                   ),

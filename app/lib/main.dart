@@ -1,3 +1,4 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_cart/feature_cart.dart';
@@ -142,6 +143,7 @@ Future<void> main() async {
       repository: apiClient == null
           ? null
           : SpringBootOrdersRepository(apiClient: apiClient),
+      changeAddressRoute: AddressesFeature.addressesRoute,
     )..init(context),
     FavoritesFeature(
       repository: apiClient == null
@@ -230,9 +232,6 @@ Future<void> main() async {
         UpcomingReminder(title: u.title, whenLabel: u.whenLabel),
     ]);
   });
-  bookingReminders.loadFor(bookingReminders.userId);
-  bookingBranches.load();
-  bookingChat.loadFor(bookingChat.userId);
 
   // Host wiring (rule 11): a confirmed booking refreshes حجوزاتي.
   eventBus.on<BookingConfirmed>().listen((_) {
@@ -292,6 +291,11 @@ class BannaApp extends StatefulWidget {
   State<BannaApp> createState() => _BannaAppState();
 }
 
+String _arDigits(Object n) => n.toString().split('').map((c) {
+  final i = int.tryParse(c);
+  return i == null ? c : '٠١٢٣٤٥٦٧٨٩'[i];
+}).join();
+
 class _BannaAppState extends State<BannaApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
 
@@ -306,6 +310,59 @@ class _BannaAppState extends State<BannaApp> {
 
   CatalogFeature? get _catalogFeature =>
       widget.features.whereType<CatalogFeature>().firstOrNull;
+
+  Widget _buildCartBar(BuildContext context) {
+    final cubit = _cartFeature?.cubit;
+    if (cubit == null) return const SizedBox.shrink();
+    return BlocBuilder<CartCubit, CartState>(
+      bloc: cubit,
+      builder: (context, state) {
+        final count = state.cart.entries.fold<int>(
+          0,
+          (sum, e) => sum + e.quantity,
+        );
+        if (count == 0) return const SizedBox.shrink();
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            child: GestureDetector(
+              onTap: () =>
+                  _navigatorKey.currentState?.pushNamed(CartFeature.cartRoute),
+              child: Container(
+                height: 54,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  color: MidnightTint.amber.acc,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      'عرض السلة — ${_arDigits(count)} ${count == 1 ? 'صنف' : 'أصناف'}',
+                      style: TextStyle(
+                        color: MidnightTint.amber.ink,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${_arDigits(state.cart.total.round())} ج',
+                      style: TextStyle(
+                        color: MidnightTint.amber.ink,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   CartFeature? get _cartFeature =>
       widget.features.whereType<CartFeature>().firstOrNull;
@@ -343,6 +400,7 @@ class _BannaAppState extends State<BannaApp> {
   @override
   void initState() {
     super.initState();
+    _catalogFeature?.cartBarBuilder = _buildCartBar;
     // Host-level routing driven by feature events: the auth feature never
     // knows what comes after login.
     // Registered last in initState (see restoreSavedSession below).
@@ -492,6 +550,21 @@ class _BannaAppState extends State<BannaApp> {
         _locale = Locale(event.settings.language);
       });
     });
+    // Host-level forwarding (rule 11): the user's default address becomes the
+    // checkout's delivery address. Read from the addresses state so loads,
+    // adds and deletes are all covered.
+    final addressesCubit = _addressesFeature?.cubit;
+    if (addressesCubit != null) {
+      void forward(AddressesState st) {
+        final d = st.defaultAddress;
+        _ordersFeature?.onDeliveryAddressChanged(
+          d == null ? null : '${d.label} — ${d.details}',
+        );
+      }
+
+      forward(addressesCubit.state);
+      addressesCubit.stream.listen(forward);
+    }
     // Optional theme_mode feature: the host maps the choice onto the theme.
     widget.eventBus.on<ThemeModeChanged>().listen((event) {
       final light = switch (event.mode) {

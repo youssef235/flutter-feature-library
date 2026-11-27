@@ -3,29 +3,32 @@ import 'package:feature_orders/feature_orders.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 CheckoutCart sampleCart() => const CheckoutCart(
-      restaurantName: 'مطعم الشرق',
-      lines: [
-        OrderLine(
-            itemName: 'برجر كلاسيك',
-            quantity: 2,
-            customization: 'وسط + جبنة زيادة + بيكون',
-            unitPrice: 125),
-        OrderLine(
-            itemName: 'شاورما عربي',
-            quantity: 1,
-            customization: 'ثومية زيادة',
-            unitPrice: 70),
-        OrderLine(
-            itemName: 'ميلك شيك لوتس',
-            quantity: 1,
-            customization: 'كريمة زيادة',
-            unitPrice: 60),
-      ],
-      subtotal: 380,
-      couponCode: 'SHARQ25',
-      discount: 95,
-      serviceFee: 5,
-    );
+  restaurantName: 'مطعم الشرق',
+  lines: [
+    OrderLine(
+      itemName: 'برجر كلاسيك',
+      quantity: 2,
+      customization: 'وسط + جبنة زيادة + بيكون',
+      unitPrice: 125,
+    ),
+    OrderLine(
+      itemName: 'شاورما عربي',
+      quantity: 1,
+      customization: 'ثومية زيادة',
+      unitPrice: 70,
+    ),
+    OrderLine(
+      itemName: 'ميلك شيك لوتس',
+      quantity: 1,
+      customization: 'كريمة زيادة',
+      unitPrice: 60,
+    ),
+  ],
+  subtotal: 380,
+  couponCode: 'SHARQ25',
+  discount: 95,
+  serviceFee: 5,
+);
 
 void main() {
   group('OrdersCubit', () {
@@ -35,11 +38,14 @@ void main() {
     setUp(() async {
       eventBus = EventBus();
       cubit = OrdersCubit(
-          repository: FakeOrdersRepository(), eventBus: eventBus);
+        repository: FakeOrdersRepository(),
+        eventBus: eventBus,
+      );
       await cubit.loadFor('u-1');
     });
 
     test('beginCheckout builds the draft with the design totals', () {
+      cubit.setDeliveryAddress('المنزل — شارع التحرير، الدقي');
       cubit.beginCheckout(sampleCart());
 
       final draft = cubit.state.draft!;
@@ -48,6 +54,7 @@ void main() {
     });
 
     test('speed changes reprice the delivery line', () {
+      cubit.setDeliveryAddress('المنزل — شارع التحرير، الدقي');
       cubit.beginCheckout(sampleCart());
 
       cubit.selectSpeed(DeliverySpeed.normal);
@@ -57,32 +64,36 @@ void main() {
       expect(cubit.state.draft!.total, 290);
     });
 
-    test('confirm places the order, updates history and emits OrderPlaced',
-        () async {
-      cubit.beginCheckout(sampleCart());
-      cubit.selectSpeed(DeliverySpeed.fast);
-      cubit.setNotes('من غير مخلل');
-      final events = <OrderPlaced>[];
-      final sub = eventBus.on<OrderPlaced>().listen(events.add);
+    test(
+      'confirm places the order, updates history and emits OrderPlaced',
+      () async {
+        cubit.setDeliveryAddress('المنزل — شارع التحرير، الدقي');
+        cubit.beginCheckout(sampleCart());
+        cubit.selectSpeed(DeliverySpeed.fast);
+        cubit.setNotes('من غير مخلل');
+        final events = <OrderPlaced>[];
+        final sub = eventBus.on<OrderPlaced>().listen(events.add);
 
-      await cubit.confirm();
-      await Future<void>.delayed(Duration.zero);
+        await cubit.confirm();
+        await Future<void>.delayed(Duration.zero);
 
-      expect(cubit.state.status, OrdersStatus.placed);
-      final order = cubit.state.lastPlaced!;
-      expect(order.orderNumber, '#١٠٤٣');
-      expect(order.status, OrderStatus.confirmed);
-      expect(order.subtotal, 380);
-      expect(order.discount, 95);
-      expect(order.total, 305);
-      expect(order.notes, 'من غير مخلل');
-      expect(cubit.state.orders.first, order);
-      expect(cubit.state.draft, isNull);
-      expect(events.single.order, order);
-      sub.cancel();
-    });
+        expect(cubit.state.status, OrdersStatus.placed);
+        final order = cubit.state.lastPlaced!;
+        expect(order.orderNumber, '#١٠٤٣');
+        expect(order.status, OrderStatus.confirmed);
+        expect(order.subtotal, 380);
+        expect(order.discount, 95);
+        expect(order.total, 305);
+        expect(order.notes, 'من غير مخلل');
+        expect(cubit.state.orders.first, order);
+        expect(cubit.state.draft, isNull);
+        expect(events.single.order, order);
+        sub.cancel();
+      },
+    );
 
     test('ongoing vs past split drives the tabs', () async {
+      cubit.setDeliveryAddress('المنزل — شارع التحرير، الدقي');
       cubit.beginCheckout(sampleCart());
       await cubit.confirm();
 

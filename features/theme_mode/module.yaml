@@ -2,6 +2,7 @@ module:
   id: theme_mode
   name: Theme mode
   version: 0.1.0
+  schemaVersion: 1
   category: optional
   dependencies:
     - core
