@@ -65,9 +65,20 @@ class BookingCalendarScreen extends StatelessWidget {
                       availability == null) {
                     if (state.status == BookingFlowStatus.failure) {
                       return Center(
-                        child: Text(
-                          state.errorMessage ?? 'حصل خطأ',
-                          style: TextStyle(color: Midnight.muted),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              state.errorMessage ?? 'حصل خطأ',
+                              style: TextStyle(color: Midnight.muted),
+                            ),
+                            const SizedBox(height: 12),
+                            TextButton(
+                              onPressed: () =>
+                                  context.read<BookingFlowCubit>().retry(),
+                              child: const Text('حاول تاني'),
+                            ),
+                          ],
                         ),
                       );
                     }

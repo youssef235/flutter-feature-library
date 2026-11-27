@@ -69,8 +69,27 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
           errorMessage: () => e.message,
         ),
       );
+    } catch (_) {
+      // Network failure or any unexpected error: never leave the
+      // spinner running with no way out.
+      emit(
+        state.copyWith(
+          status: BookingFlowStatus.failure,
+          errorMessage: () => 'مش قادر أوصل للسيرفر. جرّب تاني.',
+        ),
+      );
     }
   }
+
+  /// Retry after a failed load, with the same service and package.
+  Future<void> retry() => startFlow(
+    serviceId: state.serviceId,
+    packageName: state.packageName,
+    specialistName: state.specialistName,
+    venueName: state.venueName,
+    durationMin: state.durationMin,
+    priceEgp: state.priceEgp,
+  );
 
   BookingDay? get _selectedDay {
     final days = state.availability?.days;

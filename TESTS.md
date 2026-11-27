@@ -66,3 +66,4 @@ Date, what was run, exact result, and where the evidence is. A fix is listed
 as verified only after a live re-check on the deployed build.
 
 | 27 Nov | Dead buttons (reschedule, rebook, directions) and refund wording | FIXED locally: buttons hidden until wired (parent decision 06:00), refund claims removed from cancel note, policy text and confirm screen. Unverified live. Reschedule endpoint queued on backend |
+| 27 Nov | Backend unreachable during the booking flow (cold boot) | FOUND: spinner never ended. FIXED locally: any load error shows a message and a retry button (حاول تاني); test network_failure_test. Unverified live |
