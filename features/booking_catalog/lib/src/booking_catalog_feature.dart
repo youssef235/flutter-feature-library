@@ -30,6 +30,10 @@ final class BookingCatalogFeature extends FeatureModule {
   /// The mounted configuration; defaults match module.yaml.
   final BookingCatalogConfig config;
 
+  /// The signed-in user's display name for the greeting; the host sets it
+  /// (rule 11: the feature never imports auth).
+  final ValueNotifier<String?> userName = ValueNotifier<String?>(null);
+
   final BookingCatalogRepository? _repositoryOverride;
   late final BookingCatalogRepository _repository;
   late final BookingCatalogCubit _cubit;
@@ -62,7 +66,7 @@ final class BookingCatalogFeature extends FeatureModule {
   Map<String, WidgetBuilder> get routes => {
     homeRoute: (context) => BlocProvider.value(
       value: _cubit,
-      child: BookingHomeScreen(config: config),
+      child: BookingHomeScreen(config: config, userName: userName),
     ),
   };
 }

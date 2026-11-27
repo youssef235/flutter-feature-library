@@ -32,11 +32,19 @@ final class BookingSlotSelectionRequested extends AppEvent {
     required this.serviceId,
     required this.packageName,
     required this.priceEgp,
+    required this.venueName,
+    required this.durationMin,
+    this.specialistName,
   });
 
   final String serviceId;
   final String packageName;
   final int priceEgp;
+  final String venueName;
+  final int durationMin;
+
+  /// Null when the service data carries no specialist.
+  final String? specialistName;
 }
 
 /// Emitted when the user taps احجز مع <name> on the specialist profile

@@ -5,7 +5,7 @@ void main() {
   test('the home payload parses every section', () {
     final dto = BookingHomeDto.fromJson(const {
       'specialties': [
-        {'id': 'bspec-barber', 'name': 'حلاقة'}
+        {'id': 'bspec-barber', 'name': 'حلاقة'},
       ],
       'featuredSpecialists': [
         {
@@ -13,8 +13,8 @@ void main() {
           'name': 'أ. كريم عادل',
           'title': 'حلاقة رجالي',
           'venueName': 'صالون إليجانس',
-          'rating': 4.9
-        }
+          'rating': 4.9,
+        },
       ],
       'nearbyVenues': [
         {
@@ -23,13 +23,13 @@ void main() {
           'tags': 'حلاقة + عناية',
           'distanceKm': 1.2,
           'priceFrom': 80,
-          'nextSlotLabel': 'أقرب موعد ٤:٣٠ م'
-        }
+          'nextSlotLabel': 'أقرب موعد ٤:٣٠ م',
+        },
       ],
       'promo': {
         'title': 'خصم ٢٥٪ على أول حجز',
         'subtitle': 'للعملاء الجداد — على كل خدمات العناية والسبا',
-        'cta': 'احجز دلوقتي'
+        'cta': 'احجز دلوقتي',
       },
     });
     expect(dto.home.specialties.single.name, 'حلاقة');
@@ -56,8 +56,8 @@ void main() {
           'name': 'حلاقة + ذقن',
           'description': 'قص + تحديد + غسيل',
           'durationMin': 45,
-          'priceEgp': 120
-        }
+          'priceEgp': 120,
+        },
       ],
     });
     expect(dto.detail.packages.single.priceEgp, 120);
@@ -75,15 +75,15 @@ void main() {
       'bookingsLabel': '٢٫٤K',
       'commitmentPct': 98,
       'services': [
-        {'name': 'حلاقة + ذقن', 'durationMin': 45, 'priceEgp': 120}
+        {'name': 'حلاقة + ذقن', 'durationMin': 45, 'priceEgp': 120},
       ],
       'reviews': [
         {
           'authorInitial': 'م',
           'authorName': 'محمد هشام',
           'stars': 5,
-          'body': 'أحسن حلاق'
-        }
+          'body': 'أحسن حلاق',
+        },
       ],
     });
     expect(dto.specialist.bookingsLabel, '٢٫٤K');

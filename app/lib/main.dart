@@ -245,9 +245,9 @@ Future<void> main() async {
     bookingFlow.startFlow(
       serviceId: event.serviceId,
       packageName: event.packageName,
-      specialistName: 'كريم عادل',
-      venueName: 'صالون إليجانس',
-      durationMin: 45,
+      specialistName: event.specialistName ?? 'أي أخصائي متاح',
+      venueName: event.venueName,
+      durationMin: event.durationMin,
       priceEgp: event.priceEgp,
     );
   });
@@ -444,7 +444,9 @@ class _BannaAppState extends State<BannaApp> {
       // its bearer token) exists, never at construction.
       final uid = event.session.userId;
       widget.features.whereType<BookingBranchesFeature>().firstOrNull?.load();
-      widget.features.whereType<BookingCatalogFeature>().firstOrNull?.load();
+      widget.features.whereType<BookingCatalogFeature>().firstOrNull
+        ?..userName.value = event.session.displayName
+        ..load();
       widget.features
           .whereType<BookingFlowFeature>()
           .firstOrNull

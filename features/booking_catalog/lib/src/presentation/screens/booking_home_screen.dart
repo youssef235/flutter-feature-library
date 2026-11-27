@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +15,10 @@ import 'booking_specialist_screen.dart';
 /// specialty chips, featured specialists and nearby venues.
 /// Arabic-first RTL, pure UI (rule 12).
 class BookingHomeScreen extends StatelessWidget {
-  const BookingHomeScreen({super.key, required this.config});
+  const BookingHomeScreen({super.key, required this.config, this.userName});
+
+  /// Display name for the greeting; null shows a generic greeting.
+  final ValueListenable<String?>? userName;
 
   final BookingCatalogConfig config;
 
@@ -68,7 +72,7 @@ class BookingHomeScreen extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
               children: [
-                const _GreetingHeader(),
+                _GreetingHeader(userName),
                 const SizedBox(height: 14),
                 const _SearchBar(),
                 if (config.promoEnabled) ...[
@@ -381,17 +385,26 @@ class _VenueRow extends StatelessWidget {
 /// The greeting header (design b1): avatar ي, صباح الخير يا يوسف,
 /// محتاج تحجز إيه النهاردة؟.
 class _GreetingHeader extends StatelessWidget {
-  const _GreetingHeader();
+  const _GreetingHeader(this.userName);
+
+  final ValueListenable<String?>? userName;
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => ValueListenableBuilder<String?>(
+    valueListenable: userName ?? ValueNotifier<String?>(null),
+    builder: (context, name, _) => _row(name?.trim() ?? ''),
+  );
+
+  Widget _row(String name) => Row(
     children: [
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'صباح الخير يا يوسف',
+              name.isEmpty
+                  ? 'صباح الخير'
+                  : 'صباح الخير يا ${name.split(' ').first}',
               style: TextStyle(color: Midnight.muted, fontSize: 11),
             ),
             SizedBox(height: 2),
@@ -415,7 +428,7 @@ class _GreetingHeader extends StatelessWidget {
           borderRadius: BorderRadius.circular(15),
         ),
         child: Text(
-          'ي',
+          name.isEmpty ? '' : name.characters.first,
           style: TextStyle(
             color: _skyInk,
             fontSize: 16,

@@ -11,25 +11,45 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = BookingCatalogCubit(
-        repository: FakeBookingCatalogRepository(), eventBus: eventBus);
+      repository: FakeBookingCatalogRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
 
-  Widget host(Widget child, {BookingCatalogConfig config =
-      const BookingCatalogConfig()}) {
+  Widget host(
+    Widget child, {
+    BookingCatalogConfig config = const BookingCatalogConfig(),
+  }) {
     return MaterialApp(
       home: BlocProvider.value(value: cubit, child: child),
     );
   }
 
+  testWidgets('the greeting uses the signed-in name', (tester) async {
+    await tester.runAsync(() => cubit.load());
+    await tester.pumpWidget(
+      host(
+        BookingHomeScreen(
+          config: const BookingCatalogConfig(),
+          userName: ValueNotifier<String?>('منى أحمد'),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('صباح الخير يا منى'), findsOneWidget);
+    expect(find.text('م'), findsOneWidget);
+  });
+
   testWidgets('the home renders the design sections', (tester) async {
     await tester.runAsync(() => cubit.load());
-    await tester.pumpWidget(host(const BookingHomeScreen(
-        config: BookingCatalogConfig())));
+    await tester.pumpWidget(
+      host(const BookingHomeScreen(config: BookingCatalogConfig())),
+    );
     await tester.pump();
 
-    expect(find.text('صباح الخير يا يوسف'), findsOneWidget);
+    expect(find.text('صباح الخير'), findsOneWidget);
     expect(find.text('محتاج تحجز إيه النهاردة؟'), findsOneWidget);
     expect(find.text('دور على خدمة أو أخصائي...'), findsOneWidget);
     expect(find.text('خصم ٢٥٪ على أول حجز'), findsOneWidget);
@@ -52,18 +72,23 @@ void main() {
 
   testWidgets('promo_enabled: no hides the banner', (tester) async {
     await tester.runAsync(() => cubit.load());
-    await tester.pumpWidget(host(
+    await tester.pumpWidget(
+      host(
         const BookingHomeScreen(
-            config: BookingCatalogConfig(promoEnabled: false)),
-        config: const BookingCatalogConfig(promoEnabled: false)));
+          config: BookingCatalogConfig(promoEnabled: false),
+        ),
+        config: const BookingCatalogConfig(promoEnabled: false),
+      ),
+    );
     await tester.pump();
 
     expect(find.text('خصم ٢٥٪ على أول حجز'), findsNothing);
     expect(find.text('التخصصات'), findsOneWidget);
   });
 
-  testWidgets('the service detail renders packages and the footer',
-      (tester) async {
+  testWidgets('the service detail renders packages and the footer', (
+    tester,
+  ) async {
     await tester.runAsync(() => cubit.openService('bsvc-haircut'));
     await tester.pumpWidget(host(const BookingServiceScreen()));
     await tester.pump();

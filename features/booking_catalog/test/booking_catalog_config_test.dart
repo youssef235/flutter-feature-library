@@ -9,14 +9,17 @@ void main() {
   });
 
   test('fromMap parses the module.yaml value strings', () {
-    expect(BookingCatalogConfig.fromMap(const {}),
-        const BookingCatalogConfig());
     expect(
-        BookingCatalogConfig.fromMap(const {'promo_enabled': 'no'}),
-        const BookingCatalogConfig(promoEnabled: false));
+      BookingCatalogConfig.fromMap(const {}),
+      const BookingCatalogConfig(),
+    );
     expect(
-        () =>
-            BookingCatalogConfig.fromMap(const {'promo_enabled': 'maybe'}),
-        throwsArgumentError);
+      BookingCatalogConfig.fromMap(const {'promo_enabled': 'no'}),
+      const BookingCatalogConfig(promoEnabled: false),
+    );
+    expect(
+      () => BookingCatalogConfig.fromMap(const {'promo_enabled': 'maybe'}),
+      throwsArgumentError,
+    );
   });
 }

@@ -40,8 +40,8 @@ class BookingConfirmScreen extends StatelessWidget {
               : cubit.displayDepositEgp;
           final label =
               config.depositOptionEnabled && state.paymentChoice == 'deposit'
-              ? 'ادفع العربون وأكد — ${flowArabicPrice(payNow)}'
-              : 'ادفع وأكد — ${flowArabicPrice(payNow)}';
+              ? 'أكّد الحجز — العربون المطلوب ${flowArabicPrice(payNow)}'
+              : 'أكّد الحجز — المطلوب ${flowArabicPrice(payNow)}';
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
@@ -128,7 +128,7 @@ class BookingConfirmScreen extends StatelessWidget {
                                 value: flowArabicPrice(deposit),
                               ),
                             _TotalLine(
-                              label: 'هتدفعه دلوقتي',
+                              label: 'المطلوب',
                               value: flowArabicPrice(payNow),
                               emphasized: true,
                             ),
@@ -268,7 +268,7 @@ class _PaymentChoice extends StatelessWidget {
         const _SectionTitle('الدفع المقدم (٢٥٪)'),
         _PaymentOption(
           selected: state.paymentChoice == 'deposit',
-          title: 'ادفع عربون ${flowArabicPrice(deposit)} دلوقتي',
+          title: 'عربون ${flowArabicPrice(deposit)}',
           subtitle:
               'والباقي ${flowArabicPrice(state.priceEgp - deposit)} كاش في الصالون — بيثبت ميعادك',
           amount: flowArabicPrice(deposit),
@@ -277,8 +277,8 @@ class _PaymentChoice extends StatelessWidget {
         const SizedBox(height: 10),
         _PaymentOption(
           selected: state.paymentChoice == 'full',
-          title: 'ادفع كامل ${flowArabicPrice(state.priceEgp)}',
-          subtitle: 'ومش هتدفع حاجة هناك',
+          title: 'المبلغ كامل ${flowArabicPrice(state.priceEgp)}',
+          subtitle: 'ومفيش حاجة مطلوبة في الصالون',
           amount: flowArabicPrice(state.priceEgp),
           onTap: () => cubit.choosePayment('full'),
         ),
@@ -468,7 +468,7 @@ class _ConfirmedPane extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'اتدفع ${flowArabicPrice(booking.payNowEgp)}'
+              'العربون المطلوب ${flowArabicPrice(booking.payNowEgp)}'
               '${booking.remainingEgp > 0 ? ' والباقي ${flowArabicPrice(booking.remainingEgp)} في الصالون' : ''}',
               style: TextStyle(fontSize: 12.5, color: Midnight.muted),
             ),

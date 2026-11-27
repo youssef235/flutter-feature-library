@@ -9,7 +9,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = BookingCatalogCubit(
-        repository: FakeBookingCatalogRepository(), eventBus: eventBus);
+      repository: FakeBookingCatalogRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -32,8 +34,11 @@ void main() {
     await cubit.openService('bsvc-haircut');
     await opened;
     expect(cubit.state.service!.packages, hasLength(3));
-    expect(cubit.state.selectedPackageIndex, 1,
-        reason: 'the design preselects حلاقة + ذقن at ١٢٠ ج');
+    expect(
+      cubit.state.selectedPackageIndex,
+      1,
+      reason: 'the design preselects حلاقة + ذقن at ١٢٠ ج',
+    );
   });
 
   test('اختار الموعد emits the selected package', () async {
