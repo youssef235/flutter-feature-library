@@ -1287,7 +1287,7 @@ class _BuildButtonState extends State<_BuildButton> {
         key: const Key('download_apk'),
         tint: _tint,
         loading: _busy,
-        label: 'تحميل APK',
+        label: _busy ? 'جاري تجهيز التحميل' : 'تحميل APK',
         onPressed: _busy
             ? null
             : () async {
@@ -1297,7 +1297,7 @@ class _BuildButtonState extends State<_BuildButton> {
                 try {
                   final saved = await widget.store.downloadApk(app.id);
                   msg = saved
-                      ? 'تم تنزيل ملف الـ APK'
+                      ? 'بدأ التحميل. المتصفح هيعرض شريط التقدّم، والملف كبير فممكن ياخد وقت.'
                       : 'التنزيل متاح من المتصفح فقط.';
                 } on AppsFailure catch (e) {
                   msg = e.message;

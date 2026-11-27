@@ -125,7 +125,9 @@ abstract interface class AppsApi {
   /// Newest first.
   Future<List<AppBuild>> builds(String userId, String appId);
 
-  Future<List<int>> downloadApk(String userId, String appId, String buildId);
+  /// A time-limited signed URL for the APK of a successful build. Ask for it
+  /// at click time and never keep it: it expires.
+  Future<ApkLink> downloadLink(String userId, String appId, String buildId);
 }
 
 /// [AppsApi] against the platform backend, using the host's shared client
@@ -199,11 +201,29 @@ class HttpAppsApi implements AppsApi {
   }
 
   @override
-  Future<List<int>> downloadApk(
+  Future<ApkLink> downloadLink(
     String userId,
     String appId,
     String buildId,
-  ) => _client.getBytes(
-    '${_app(userId, appId)}/builds/${Uri.encodeComponent(buildId)}/download',
-  );
+  ) async {
+    final body = await _client.getJson(
+      '${_app(userId, appId)}/builds/${Uri.encodeComponent(buildId)}/download-link',
+    );
+    final url = body['url'];
+    if (url is! String || !url.startsWith('https://')) {
+      throw const ApiException('رد غير متوقع من السيرفر');
+    }
+    return ApkLink(
+      url: url,
+      fileName: (body['fileName'] as String?) ?? 'app.apk',
+    );
+  }
+}
+
+/// Where the browser fetches the APK from, and the name it is saved under.
+class ApkLink {
+  const ApkLink({required this.url, required this.fileName});
+
+  final String url;
+  final String fileName;
 }

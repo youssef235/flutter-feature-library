@@ -594,8 +594,9 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
-  /// Downloads the APK of the app's successful build and hands it to the
-  /// browser. Returns false when the platform cannot save files here.
+  /// Asks the server for a fresh signed link to the APK of the successful
+  /// build and hands it to the browser, which shows its own progress bar.
+  /// Returns false when the platform cannot open downloads here.
   Future<bool> downloadApk(String id) async {
     final app = byId(id);
     final uid = _userId;
@@ -608,12 +609,8 @@ class AppsStore extends ChangeNotifier {
       throw const AppsFailure('البناء لسه ما اكتملش.');
     }
     try {
-      final bytes = await api.downloadApk(uid, id, build.buildId);
-      return await saveFile(
-        'app-$id.apk',
-        bytes,
-        'application/vnd.android.package-archive',
-      );
+      final link = await api.downloadLink(uid, id, build.buildId);
+      return await openDownload(link.url, link.fileName);
     } on ApiException catch (e) {
       throw AppsFailure(
         e.code == 'BUILD_NOT_READY' ? 'البناء لسه ما اكتملش.' : e.message,
@@ -747,12 +744,19 @@ class MemoryAppsApi implements AppsApi {
   }
 
   @override
-  Future<List<int>> downloadApk(
+  Future<ApkLink> downloadLink(
     String userId,
     String appId,
     String buildId,
   ) async {
     _maybeFail('download');
-    return const [80, 75, 3, 4];
+    linksIssued++;
+    return ApkLink(
+      url: 'https://signed.example/$buildId?n=$linksIssued',
+      fileName: 'app-$appId.apk',
+    );
   }
+
+  /// How many signed links were requested (each click asks for a fresh one).
+  int linksIssued = 0;
 }

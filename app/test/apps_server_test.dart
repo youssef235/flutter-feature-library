@@ -52,6 +52,9 @@ void main() {
     expect(store.byId(app.id)!.hasSuccessfulBuild, isTrue);
     expect(store.readyCount, 1);
     expect(await store.downloadApk(app.id), isFalse, reason: 'no browser');
+    expect(api.linksIssued, 1, reason: 'a fresh signed link per click');
+    await store.downloadApk(app.id);
+    expect(api.linksIssued, 2, reason: 'the link is never cached');
     store.dispose();
   });
 

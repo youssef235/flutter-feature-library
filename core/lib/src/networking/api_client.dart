@@ -115,22 +115,6 @@ final class HttpApiClient implements ApiClient, MultipartApiClient {
     return _decodeAny(response);
   }
 
-  /// GET of a binary body (file download) with the bearer header. A non-2xx
-  /// answer throws the same [ApiException] as the JSON calls.
-  Future<List<int>> getBytes(
-    String path, {
-    Map<String, String>? headers,
-  }) async {
-    final response = await _client.get(
-      _resolve(path),
-      headers: _headers(headers),
-    );
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      _decodeAny(response);
-    }
-    return response.bodyBytes;
-  }
-
   @override
   Future<Map<String, dynamic>> postJson(
     String path, {

@@ -1,22 +1,16 @@
-import 'dart:js_interop';
-import 'dart:typed_data';
-
 import 'package:web/web.dart' as web;
 
-/// Hands [bytes] to the browser as a download named [filename].
-Future<bool> saveFile(String filename, List<int> bytes, String mimeType) async {
-  final blob = web.Blob(
-    [Uint8List.fromList(bytes).toJS].toJS,
-    web.BlobPropertyBag(type: mimeType),
-  );
-  final url = web.URL.createObjectURL(blob);
+/// Hands a signed download URL to the browser by navigation (never fetch:
+/// the file host sends no CORS headers). The server names the file with
+/// Content-Disposition, and the browser shows its own progress.
+Future<bool> openDownload(String url, String filename) async {
   final a = web.HTMLAnchorElement()
     ..href = url
     ..download = filename
+    ..rel = 'noopener'
     ..style.display = 'none';
   web.document.body!.append(a);
   a.click();
   a.remove();
-  web.URL.revokeObjectURL(url);
   return true;
 }
