@@ -57,7 +57,7 @@ class _PageFrame extends StatelessWidget {
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
                       child: Text('→ رجوع',
                           style:
@@ -67,14 +67,14 @@ class _PageFrame extends StatelessWidget {
                 ]),
                 const SizedBox(height: 24),
                 Text(title,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: Midnight.ink,
                         fontSize: 26,
                         fontWeight: FontWeight.w800)),
                 if (subtitle != null) ...[
                   const SizedBox(height: 4),
                   Text(subtitle!,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: Midnight.muted, fontSize: 13)),
                 ],
                 const SizedBox(height: 20),
@@ -154,13 +154,13 @@ class _TemplateCard extends StatelessWidget {
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(template.title,
-                style: const TextStyle(
+                style: TextStyle(
                     color: Midnight.ink,
                     fontSize: 15.5,
                     fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(template.blurb,
-                style: const TextStyle(color: Midnight.muted, fontSize: 12)),
+                style: TextStyle(color: Midnight.muted, fontSize: 12)),
             const SizedBox(height: 6),
             Text('${arabicDigits(template.screens)} شاشة · '
                 '${arabicDigits(template.components.length)} مكوّنات',
@@ -315,7 +315,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           radius: 18,
           padding: const EdgeInsets.all(18),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('اسم تطبيقك',
+            Text('اسم تطبيقك',
                 style: TextStyle(
                     color: Midnight.ink,
                     fontSize: 14,
@@ -324,20 +324,20 @@ class _NewAppWizardState extends State<NewAppWizard> {
             TextField(
               controller: _name,
               autofocus: true,
-              style: const TextStyle(color: Midnight.ink, fontSize: 16),
+              style: TextStyle(color: Midnight.ink, fontSize: 16),
               onChanged: (_) => setState(() => _error = null),
               onSubmitted: (_) => _next(),
               decoration: InputDecoration(
                 hintText: 'مثال: مطعم الشرق',
-                hintStyle: const TextStyle(color: Midnight.muted),
+                hintStyle: TextStyle(color: Midnight.muted),
                 filled: true,
                 fillColor: Midnight.glass2,
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(13),
-                    borderSide: const BorderSide(color: Midnight.line)),
+                    borderSide: BorderSide(color: Midnight.line)),
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(13),
-                    borderSide: const BorderSide(color: Midnight.line)),
+                    borderSide: BorderSide(color: Midnight.line)),
                 focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(13),
                     borderSide: const BorderSide(color: Color(0xFF2DD4BF))),
@@ -373,10 +373,10 @@ class _NewAppWizardState extends State<NewAppWizard> {
   Widget _kv(String k, String v) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(children: [
-          Text(k, style: const TextStyle(color: Midnight.muted, fontSize: 13)),
+          Text(k, style: TextStyle(color: Midnight.muted, fontSize: 13)),
           const Spacer(),
           Text(v,
-              style: const TextStyle(
+              style: TextStyle(
                   color: Midnight.ink,
                   fontSize: 14,
                   fontWeight: FontWeight.w700)),
@@ -566,7 +566,7 @@ class AppDetailsPage extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 22),
-            const Text('المكوّنات المركّبة',
+            Text('المكوّنات المركّبة',
                 style: TextStyle(
                     color: Midnight.ink,
                     fontSize: 15,
@@ -594,7 +594,7 @@ class AppDetailsPage extends StatelessWidget {
                           border: Border.all(color: Midnight.line)),
                       child: Text(
                           byId[c] == null ? c : ComponentsScreen.titleOf(byId[c]!),
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: Midnight.ink,
                               fontSize: 12,
                               fontWeight: FontWeight.w700)),
@@ -646,7 +646,7 @@ class AppDetailsPage extends StatelessWidget {
   }
 
   Widget _meta(String s) =>
-      Text(s, style: const TextStyle(color: Midnight.muted, fontSize: 12));
+      Text(s, style: TextStyle(color: Midnight.muted, fontSize: 12));
 
   void _apkSheet(BuildContext context, AppProject app) {
     showModalBottomSheet<void>(
@@ -661,12 +661,12 @@ class AppDetailsPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('تحميل ${app.name}',
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: Midnight.ink,
                         fontSize: 17,
                         fontWeight: FontWeight.w800)),
                 const SizedBox(height: 10),
-                const Text(
+                Text(
                     'ملف الـ APK بيتولّد من خدمة البناء السحابية. الخدمة دي لسه مش موصولة بالمنصة، فالتحميل هيتفعّل أول ما تتوصل. معاينة التطبيق شغالة دلوقتي من زر «معاينة التطبيق».',
                     style: TextStyle(color: Midnight.muted, fontSize: 13.5, height: 1.6)),
                 const SizedBox(height: 16),
@@ -689,12 +689,12 @@ class AppDetailsPage extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: AlertDialog(
           backgroundColor: const Color(0xFF140F24),
-          title: const Text('إعادة التسمية',
+          title: Text('إعادة التسمية',
               style: TextStyle(color: Midnight.ink, fontSize: 16)),
           content: TextField(
               controller: ctrl,
               autofocus: true,
-              style: const TextStyle(color: Midnight.ink)),
+              style: TextStyle(color: Midnight.ink)),
           actions: [
             TextButton(
                 onPressed: () => Navigator.of(dctx).pop(),
@@ -719,8 +719,8 @@ class AppDetailsPage extends StatelessWidget {
         child: AlertDialog(
           backgroundColor: const Color(0xFF140F24),
           title: Text('حذف «${app.name}»؟',
-              style: const TextStyle(color: Midnight.ink, fontSize: 16)),
-          content: const Text('هيتشال من قائمة تطبيقاتك.',
+              style: TextStyle(color: Midnight.ink, fontSize: 16)),
+          content: Text('هيتشال من قائمة تطبيقاتك.',
               style: TextStyle(color: Midnight.muted)),
           actions: [
             TextButton(
@@ -841,7 +841,7 @@ class _FaqState extends State<_Faq> {
           Row(children: [
             Expanded(
                 child: Text(widget.q,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: Midnight.ink,
                         fontSize: 14,
                         fontWeight: FontWeight.w700))),
@@ -851,7 +851,7 @@ class _FaqState extends State<_Faq> {
           if (_open) ...[
             const SizedBox(height: 10),
             Text(widget.a,
-                style: const TextStyle(
+                style: TextStyle(
                     color: Midnight.muted, fontSize: 13, height: 1.6)),
           ],
         ]),

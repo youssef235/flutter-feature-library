@@ -53,13 +53,13 @@ class DeliverySpeedPicker extends StatelessWidget {
                       child: Column(children: [
                         Text(speed.label,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w800,
                                 color: Midnight.ink)),
                         const SizedBox(height: 6),
                         Text(speed.timeLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 9, color: Midnight.muted)),
                         const SizedBox(height: 8),
                         Text(
@@ -133,7 +133,7 @@ class CheckoutSummary extends StatelessWidget {
           _TotalsRow('التوصيل (${draft.speed.label})',
               ordersPrice(draft.speed.fee)),
           _TotalsRow('رسوم الخدمة', ordersPrice(cart.serviceFee)),
-          const Divider(color: Midnight.line, height: 16),
+          Divider(color: Midnight.line, height: 16),
           _TotalsRow('الإجمالي', ordersPrice(draft.total), bold: true),
         ],
       ),
@@ -159,7 +159,7 @@ class OrderTotalsCard extends StatelessWidget {
                 color: ordersGreen),
           _TotalsRow(
               'التوصيل + الخدمة', ordersPrice(order.deliveryAndService)),
-          const Divider(color: Midnight.line, height: 16),
+          Divider(color: Midnight.line, height: 16),
           _TotalsRow('الإجمالي المدفوع', ordersPrice(order.total),
               bold: true),
         ]),
@@ -232,25 +232,25 @@ class OrderCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('${order.restaurantName} — ${order.orderNumber}',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w800,
                             color: Midnight.ink)),
                     const SizedBox(height: 4),
                     Text(order.placedLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 9.5, color: Midnight.muted)),
                   ],
                 ),
               ),
               StatusPill(status: order.status),
             ]),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 10),
               child: Divider(color: Midnight.line, height: 1),
             ),
             Text(order.itemsSummary,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 10.5, color: Midnight.label)),
             if (ongoing) ...[
               const SizedBox(height: 10),

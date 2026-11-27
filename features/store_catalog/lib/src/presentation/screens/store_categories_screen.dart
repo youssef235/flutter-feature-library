@@ -55,13 +55,13 @@ class StoreCategoriesScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('تخفيضات نهاية الموسم',
+                                Text('تخفيضات نهاية الموسم',
                                     style: TextStyle(
                                         color: Midnight.ink,
                                         fontSize: 14,
                                         fontWeight: FontWeight.w900)),
                                 const SizedBox(height: 8),
-                                const Text('لحد ٥٠٪ على ٢٤٠ منتج',
+                                Text('لحد ٥٠٪ على ٢٤٠ منتج',
                                     style: TextStyle(
                                         fontSize: 10.5,
                                         color: Midnight.label)),
@@ -112,7 +112,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 14),
                                 Text(c.name,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         color: Midnight.ink,
                                         fontSize: 13,
                                         fontWeight: FontWeight.w800)),
@@ -120,7 +120,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                 Text(c.subtitle,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 9.5,
                                         color: Midnight.muted)),
                                 const Spacer(),

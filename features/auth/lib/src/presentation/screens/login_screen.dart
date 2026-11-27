@@ -112,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   : null,
                             ),
                             const SizedBox(width: 8),
-                            const Text('تذكّرني',
+                            Text('تذكّرني',
                                 style: TextStyle(
                                     color: Midnight.label, fontSize: 12.5)),
                           ],
@@ -143,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       .pushNamed(AuthFeature.registerRoute),
                   child: Text.rich(
                     TextSpan(children: [
-                      const TextSpan(
+                      TextSpan(
                           text: 'جديد على بَنّاء؟ ',
                           style: TextStyle(color: Midnight.muted)),
                       TextSpan(

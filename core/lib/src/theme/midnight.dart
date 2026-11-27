@@ -72,9 +72,10 @@ final class MidnightTint {
   MidnightTint themed() {
     final p = MidnightThemeConfig.primary;
     final s = MidnightThemeConfig.secondary;
-    if (p == null && s == null) return this;
+    final light = MidnightThemeConfig.light;
+    if (p == null && s == null && !light) return this;
     final a = p ?? acc;
-    final b = s ?? (p != null ? p : acc2);
+    final b = s ?? (p ?? acc2);
     Color deep(Color c) => HSLColor.fromColor(c)
         .withLightness(
           (HSLColor.fromColor(c).lightness * .55).clamp(0.12, 0.45),
@@ -105,6 +106,8 @@ final class MidnightTint {
 /// Set once before the app or a preview builds; every feature reads its tint
 /// through [MidnightTint], so one call re-colors all components.
 abstract final class MidnightThemeConfig {
+  /// Generated apps default to a light, neutral look; the platform stays dark.
+  static bool light = false;
   static Color? primary;
   static Color? secondary;
 
@@ -123,6 +126,7 @@ abstract final class MidnightThemeConfig {
   }
 
   static void reset() {
+    light = false;
     primary = null;
     secondary = null;
   }
@@ -130,26 +134,41 @@ abstract final class MidnightThemeConfig {
 
 /// Midnight-glass color tokens.
 abstract final class Midnight {
-  static const Color bg = Color(0xFF0B0F1C);
-  static const Color ink = Color(0xFFEEF2FB);
-  static const Color muted = Color(0xFF8D97B4);
-  static const Color label = Color(0xFFC7CDE0);
-  static const Color line = Color(0x17FFFFFF);
-  static const Color glass = Color(0x0BFFFFFF);
-  static const Color glass2 = Color(0x12FFFFFF);
+  static bool get _l => MidnightThemeConfig.light;
+  static Color get bg => _l ? const Color(0xFFF6F7FB) : const Color(0xFF0B0F1C);
+  static Color get ink =>
+      _l ? const Color(0xFF111827) : const Color(0xFFEEF2FB);
+  static Color get muted =>
+      _l ? const Color(0xFF6B7280) : const Color(0xFF8D97B4);
+  static Color get label =>
+      _l ? const Color(0xFF374151) : const Color(0xFFC7CDE0);
+  static Color get line =>
+      _l ? const Color(0x1A111827) : const Color(0x17FFFFFF);
+  static Color get glass =>
+      _l ? const Color(0xFFFFFFFF) : const Color(0x0BFFFFFF);
+  static Color get glass2 =>
+      _l ? const Color(0xFFF0F2F8) : const Color(0x12FFFFFF);
   static const String font = 'NotoSansArabic';
 
   static ThemeData theme(MidnightTint tint) {
     final base = ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: MidnightThemeConfig.light
+          ? Brightness.light
+          : Brightness.dark,
       fontFamily: font,
       scaffoldBackgroundColor: tint.bg,
-      colorScheme: ColorScheme.dark(
-        primary: tint.acc,
-        secondary: tint.acc2,
-        surface: bg,
-      ),
+      colorScheme: (MidnightThemeConfig.light
+          ? ColorScheme.light(
+              primary: tint.acc,
+              secondary: tint.acc2,
+              surface: Midnight.bg,
+            )
+          : ColorScheme.dark(
+              primary: tint.acc,
+              secondary: tint.acc2,
+              surface: Midnight.bg,
+            )),
     );
     return base;
   }
@@ -190,7 +209,12 @@ class MidnightScaffold extends StatelessWidget {
                             begin: const Alignment(-.3, -1),
                             end: const Alignment(.3, 1),
                             stops: const [0, .42],
-                            colors: [const Color(0xFF16121F), tint.bg],
+                            colors: [
+                              MidnightThemeConfig.light
+                                  ? tint.bg
+                                  : const Color(0xFF16121F),
+                              tint.bg,
+                            ],
                           ),
                     color: tint.large ? tint.bg : null,
                   ),
@@ -241,7 +265,7 @@ class _Glow extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: color.withValues(alpha: .32),
+          color: color.withValues(alpha: MidnightThemeConfig.light ? .12 : .32),
         ),
       ),
     ),
@@ -416,7 +440,7 @@ class GlassField extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 7),
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Midnight.label,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
@@ -429,10 +453,10 @@ class GlassField extends StatelessWidget {
             obscureText: obscure,
             keyboardType: keyboardType,
             validator: validator,
-            style: const TextStyle(color: Midnight.ink, fontSize: 14),
+            style: TextStyle(color: Midnight.ink, fontSize: 14),
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle: const TextStyle(color: Midnight.muted, fontSize: 13.5),
+              hintStyle: TextStyle(color: Midnight.muted, fontSize: 13.5),
               filled: true,
               fillColor: const Color(0x0DFFFFFF),
               prefixText: prefixText,
@@ -492,11 +516,7 @@ class MidnightAppBar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Midnight.line),
                 ),
-                child: const Icon(
-                  Icons.chevron_right,
-                  size: 20,
-                  color: Midnight.ink,
-                ),
+                child: Icon(Icons.chevron_right, size: 20, color: Midnight.ink),
               ),
             ),
             const SizedBox(width: 12),
@@ -504,7 +524,7 @@ class MidnightAppBar extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Midnight.ink,
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
@@ -542,7 +562,7 @@ class SectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               color: Midnight.ink,
               fontSize: 15.5,
               fontWeight: FontWeight.w900,
@@ -614,7 +634,7 @@ class PlatformBrand extends StatelessWidget {
         child: Icon(Icons.terminal, size: 20, color: tint.ink),
       ),
       const SizedBox(width: 12),
-      const Column(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -712,15 +732,15 @@ class OrDivider extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(0, 18, 0, 14),
     child: Row(
       children: [
-        const Expanded(child: Divider(color: Midnight.line, height: 1)),
+        Expanded(child: Divider(color: Midnight.line, height: 1)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
             label,
-            style: const TextStyle(color: Midnight.muted, fontSize: 12),
+            style: TextStyle(color: Midnight.muted, fontSize: 12),
           ),
         ),
-        const Expanded(child: Divider(color: Midnight.line, height: 1)),
+        Expanded(child: Divider(color: Midnight.line, height: 1)),
       ],
     ),
   );
@@ -754,7 +774,7 @@ class SocialButton extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: Midnight.ink,
               fontSize: 13.5,
               fontWeight: FontWeight.w700,

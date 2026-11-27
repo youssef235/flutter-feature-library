@@ -49,7 +49,7 @@ class BookingHomeScreen extends StatelessWidget {
               if (state.status == BookingCatalogStatus.failure) {
                 return Center(
                     child: Text(state.errorMessage ?? 'حصل خطأ',
-                        style: const TextStyle(color: Midnight.muted)));
+                        style: TextStyle(color: Midnight.muted)));
               }
               return const Center(child: CircularProgressIndicator());
             }
@@ -137,7 +137,7 @@ class _SectionTitle extends StatelessWidget {
         child: Row(
           children: [
             Text(title,
-                style: const TextStyle(
+                style: TextStyle(
                     color: Midnight.ink,
                     fontSize: 14,
                     fontWeight: FontWeight.w800)),
@@ -160,7 +160,7 @@ class _SearchBar extends StatelessWidget {
             color: Midnight.glass2,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: Midnight.line)),
-        child: const Row(
+        child: Row(
           children: [
             Icon(Icons.search, size: 16, color: Midnight.muted),
             SizedBox(width: 8),
@@ -201,7 +201,7 @@ class _SpecialtyTile extends StatelessWidget {
               child: Icon(_icon(name), size: 24, color: _sky),
             ),
             Text(name,
-                style: const TextStyle(
+                style: TextStyle(
                     color: Midnight.ink,
                     fontSize: 10,
                     fontWeight: FontWeight.w700)),
@@ -246,7 +246,7 @@ class _SpecialistCard extends StatelessWidget {
             Text(specialist.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                     color: Midnight.ink,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w800)),
@@ -263,7 +263,7 @@ class _SpecialistCard extends StatelessWidget {
               ]),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Midnight.muted, fontSize: 9),
+              style: TextStyle(color: Midnight.muted, fontSize: 9),
             ),
           ],
         ),
@@ -297,14 +297,14 @@ class _VenueRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(venue.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: Midnight.ink,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800)),
                   const SizedBox(height: 3),
                   Text(
                       '${venue.tags} — ${bookingArabicDistance(venue.distanceKm)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: Midnight.muted, fontSize: 9.5)),
                 ],
               ),
@@ -318,7 +318,7 @@ class _VenueRow extends StatelessWidget {
                         fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
                 Text(venue.nextSlotLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: Midnight.muted, fontSize: 8.5)),
               ],
             ),
@@ -335,7 +335,7 @@ class _GreetingHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -386,13 +386,13 @@ class _PromoBanner extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(promo.title,
-                style: const TextStyle(
+                style: TextStyle(
                     color: Midnight.ink,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w900)),
             const SizedBox(height: 5),
             Text(promo.subtitle,
-                style: const TextStyle(color: Midnight.label, fontSize: 10.5)),
+                style: TextStyle(color: Midnight.label, fontSize: 10.5)),
             const SizedBox(height: 9),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),

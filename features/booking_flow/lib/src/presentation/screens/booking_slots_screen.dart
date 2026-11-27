@@ -58,14 +58,14 @@ class BookingSlotsScreen extends StatelessWidget {
                             children: [
                               Text(
                                   '${state.packageName} — ${state.specialistName}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       color: Midnight.ink,
                                       fontWeight: FontWeight.w800,
                                       fontSize: 13)),
                               const SizedBox(height: 6),
                               Text(
                                   '$dateLabel — $timeLabel $periodLabel — ${flowArabicDuration(state.durationMin)}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       color: Midnight.muted, fontSize: 9.5)),
                             ],
                           ),
@@ -259,7 +259,7 @@ class _SlotSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 11),
             child: Text(title,
-                style: const TextStyle(
+                style: TextStyle(
                     color: Midnight.ink,
                     fontWeight: FontWeight.w800,
                     fontSize: 14)),

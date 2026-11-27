@@ -89,7 +89,7 @@ class BookingConfirmScreen extends StatelessWidget {
                       GlassCard(
                         radius: 15,
                         padding: const EdgeInsets.all(13),
-                        child: const Row(
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
@@ -155,7 +155,7 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 11),
         child: Text(title,
-            style: const TextStyle(
+            style: TextStyle(
                 color: Midnight.ink,
                 fontWeight: FontWeight.w800,
                 fontSize: 14)),
@@ -217,7 +217,7 @@ class _DetailLine extends StatelessWidget {
       child: Row(
         children: [
           Text(label,
-              style: const TextStyle(fontSize: 11.5, color: Midnight.muted)),
+              style: TextStyle(fontSize: 11.5, color: Midnight.muted)),
           const SizedBox(width: 8),
           Expanded(
             child: Text(value,
@@ -319,13 +319,13 @@ class _PaymentOption extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: Midnight.ink,
                           fontWeight: FontWeight.w800,
                           fontSize: 12.5)),
                   const SizedBox(height: 4),
                   Text(subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 9.5, color: Midnight.muted)),
                 ],
               ),
@@ -403,19 +403,19 @@ class _ConfirmedPane extends StatelessWidget {
                   size: 44, color: Color(0xFF082F49)),
             ),
             const SizedBox(height: 18),
-            const Text('تم تأكيد الحجز!',
+            Text('تم تأكيد الحجز!',
                 style: TextStyle(
                     color: Midnight.ink,
                     fontWeight: FontWeight.w900,
                     fontSize: 21)),
             const SizedBox(height: 8),
             Text('${booking.dateLabel} — ${booking.timeLabel}',
-                style: const TextStyle(color: Midnight.ink, fontSize: 14)),
+                style: TextStyle(color: Midnight.ink, fontSize: 14)),
             const SizedBox(height: 4),
             Text(
               'اتدفع ${flowArabicPrice(booking.payNowEgp)}'
               '${booking.remainingEgp > 0 ? ' والباقي ${flowArabicPrice(booking.remainingEgp)} في الصالون' : ''}',
-              style: const TextStyle(fontSize: 12.5, color: Midnight.muted),
+              style: TextStyle(fontSize: 12.5, color: Midnight.muted),
             ),
             const SizedBox(height: 22),
             GradientButton(

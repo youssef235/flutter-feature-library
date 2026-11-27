@@ -30,18 +30,18 @@ class StoreCouponsScreen extends StatelessWidget {
         } else if (state.status == StoreCouponsStatus.failure) {
           body = Center(
               child: Text(state.errorMessage ?? 'حصل خطأ',
-                  style: const TextStyle(color: Midnight.muted)));
+                  style: TextStyle(color: Midnight.muted)));
         } else {
           final cubit = context.read<StoreCouponsCubit>();
-          const heading = TextStyle(
+          final heading = TextStyle(
               fontSize: 13, fontWeight: FontWeight.w800, color: Midnight.ink);
           body = ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
             children: [
-              const Text('متاحة ليك', style: heading),
+              Text('متاحة ليك', style: heading),
               const SizedBox(height: 10),
               if (state.available.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(16),
                   child: Center(
                       child: Text('مفيش كوبونات متاحة دلوقتي',
@@ -63,7 +63,7 @@ class StoreCouponsScreen extends StatelessWidget {
                 ),
               if (historyEnabled && state.history.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                const Text('اتستخدمتها قبل كده', style: heading),
+                Text('اتستخدمتها قبل كده', style: heading),
                 const SizedBox(height: 10),
                 for (final coupon in state.history)
                   _CouponCard(coupon: coupon),
@@ -121,7 +121,7 @@ class _CouponCard extends StatelessWidget {
             children: [
               Container(
                 width: 92,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: Color(0x14A78BFA),
                   border: BorderDirectional(
                       end: BorderSide(color: Midnight.line)),
@@ -136,7 +136,7 @@ class _CouponCard extends StatelessWidget {
                             color: _violet)),
                     if (small.isNotEmpty)
                       Text(small,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 10, color: Midnight.muted)),
                   ],
                 ),
@@ -148,13 +148,13 @@ class _CouponCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(headline,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                               color: Midnight.ink)),
                       const SizedBox(height: 5),
                       Text(coupon.terms,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 10, color: Midnight.muted)),
                       const SizedBox(height: 12),
                       Row(
@@ -210,7 +210,7 @@ class _CouponCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(coupon.state.arabicLabel,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w800,
                                       color: Midnight.muted)),

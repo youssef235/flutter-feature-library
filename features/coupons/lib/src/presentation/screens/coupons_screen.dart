@@ -36,7 +36,7 @@ class CouponsScreen extends StatelessWidget {
             body = const Center(child: CircularProgressIndicator());
           } else {
             final cubit = context.read<CouponsCubit>();
-            const heading = TextStyle(
+            final heading = TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
                 color: Midnight.ink);
@@ -51,7 +51,7 @@ class CouponsScreen extends StatelessWidget {
                       coupon: coupon, onUse: () => cubit.use(coupon.code)),
                 if (state.expired.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  const Text('منتهية',
+                  Text('منتهية',
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
@@ -113,17 +113,17 @@ class _CouponCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(coupon.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w900,
                             color: Midnight.ink)),
                     const SizedBox(height: 7),
                     Text(coupon.terms,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 10, color: Midnight.muted)),
                     const SizedBox(height: 8),
                     Text(coupon.validityLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 9.5, color: Midnight.muted)),
                   ],
                 ),
@@ -193,7 +193,7 @@ class _ProgressCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('قريب من كوبون جديد!',
+          Text('قريب من كوبون جديد!',
               style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w900,
@@ -201,7 +201,7 @@ class _ProgressCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
               'اطلب ${_arabicDigits(progress.ordersRemaining)} ${progress.ordersRemaining == 1 ? 'مرة' : 'مرات'} كمان واكسب ${progress.rewardTitle}',
-              style: const TextStyle(fontSize: 10.5, color: Midnight.label)),
+              style: TextStyle(fontSize: 10.5, color: Midnight.label)),
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(3),

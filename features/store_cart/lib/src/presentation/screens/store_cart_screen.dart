@@ -37,9 +37,9 @@ class StoreCartScreen extends StatelessWidget {
           } else if (state.status == StoreCartStatus.failure) {
             body = Center(
                 child: Text(state.errorMessage ?? 'حصل خطأ',
-                    style: const TextStyle(color: Midnight.muted)));
+                    style: TextStyle(color: Midnight.muted)));
           } else if (cart == null || cart.entries.isEmpty) {
-            body = const Center(
+            body = Center(
                 child: Text('السلة فاضية',
                     style: TextStyle(color: Midnight.muted)));
           } else {
@@ -63,7 +63,7 @@ class StoreCartScreen extends StatelessWidget {
                         const SizedBox(width: 10),
                         Text(
                           'فاضل ${cartFormatPrice(cart.remainingForFreeShipping)} لشحن مجاني',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 10.5, color: Midnight.label),
                         ),
                         const SizedBox(width: 12),
@@ -107,7 +107,7 @@ class StoreCartScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(entry.name,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         color: Midnight.ink,
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w800)),
@@ -122,7 +122,7 @@ class StoreCartScreen extends StatelessWidget {
                                         if (entry.colorLabel.isNotEmpty)
                                           entry.colorLabel,
                                       ].join(' — '),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           fontSize: 9.5,
                                           color: Midnight.muted),
                                     ),
@@ -153,7 +153,7 @@ class StoreCartScreen extends StatelessWidget {
                                             child: Text(
                                                 cartArabicDigits(
                                                     '${entry.quantity}'),
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                     color: Midnight.ink,
                                                     fontSize: 12,
                                                     fontWeight:
@@ -193,10 +193,10 @@ class StoreCartScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.card_giftcard,
+                      Icon(Icons.card_giftcard,
                           size: 16, color: Midnight.muted),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text('عندك كود خصم؟',
                             style: TextStyle(
                                 fontSize: 11, color: Midnight.muted)),
@@ -237,7 +237,7 @@ class StoreCartScreen extends StatelessWidget {
                             ? 'مجاني'
                             : cartFormatPrice(cart.shippingCost),
                       ),
-                      const Divider(height: 22, color: Midnight.line),
+                      Divider(height: 22, color: Midnight.line),
                       _SummaryRow(
                         label: 'الإجمالي',
                         value: cartFormatPrice(cart.total),

@@ -37,7 +37,7 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
           child: Row(
             children: [
               Text(k,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 11, color: Midnight.label)),
               const Spacer(),
               Text(v,
@@ -81,7 +81,7 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 22),
-          const Center(
+          Center(
             child: Text('طلبك اتأكد!',
                 style: TextStyle(
                     fontSize: 22,
@@ -92,7 +92,7 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
           Text(
               'شكرًا يا $customerName، هنجهز طلبك ونشحنه في أقرب وقت، وهيوصلك إشعار أول ما يتحرك.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 11.5, height: 1.7, color: Midnight.muted)),
           const SizedBox(height: 24),
           GlassCard(
@@ -114,7 +114,7 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
             child: Row(children: [
               const Icon(Icons.chevron_left, color: _violet, size: 20),
               const Spacer(),
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text('تتبع شحنتك لحظة بلحظة',

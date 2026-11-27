@@ -30,16 +30,16 @@ class StoreCheckoutScreen extends StatelessWidget {
                     const Icon(Icons.check_circle_outline,
                         size: 56, color: _violet),
                     const SizedBox(height: 12),
-                    const Text('تم تأكيد طلبك',
+                    Text('تم تأكيد طلبك',
                         style: TextStyle(
                             color: Midnight.ink,
                             fontSize: 16,
                             fontWeight: FontWeight.w800)),
                     const SizedBox(height: 6),
                     Text('رقم الطلب ${order.orderNumber}',
-                        style: const TextStyle(color: Midnight.label)),
+                        style: TextStyle(color: Midnight.label)),
                     Text('الإجمالي ${cartFormatPrice(order.total)}',
-                        style: const TextStyle(color: Midnight.label)),
+                        style: TextStyle(color: Midnight.label)),
                     const SizedBox(height: 16),
                     GradientButton(
                       tint: MidnightTint.violet,
@@ -57,7 +57,7 @@ class StoreCheckoutScreen extends StatelessWidget {
         if (cart == null || cart.entries.isEmpty) {
           return MidnightScaffold(
             tint: MidnightTint.violet,
-            child: const Center(
+            child: Center(
                 child: Text('السلة فاضية',
                     style: TextStyle(color: Midnight.muted))),
           );
@@ -66,7 +66,7 @@ class StoreCheckoutScreen extends StatelessWidget {
           tint: MidnightTint.violet,
           bottom: Container(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
                 color: Color(0xE6070A14),
                 border: Border(top: BorderSide(color: Midnight.line))),
             child: Column(
@@ -110,7 +110,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                                 color: Midnight.glass2,
                                 borderRadius: BorderRadius.circular(14)),
-                            child: const Icon(Icons.home_outlined,
+                            child: Icon(Icons.home_outlined,
                                 size: 20, color: Midnight.ink),
                           ),
                           const SizedBox(width: 12),
@@ -118,14 +118,14 @@ class StoreCheckoutScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('المنزل',
+                                Text('المنزل',
                                     style: TextStyle(
                                         color: Midnight.ink,
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w800)),
                                 const SizedBox(height: 6),
                                 Text(state.addressLabel,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 10,
                                         color: Midnight.muted)),
                               ],
@@ -165,13 +165,13 @@ class StoreCheckoutScreen extends StatelessWidget {
                                   child: Column(
                                     children: [
                                       Text(method.label,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                               color: Midnight.ink,
                                               fontSize: 11,
                                               fontWeight: FontWeight.w800)),
                                       const SizedBox(height: 6),
                                       Text(method.eta,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                               fontSize: 9,
                                               color: Midnight.muted)),
                                       const SizedBox(height: 10),
@@ -200,7 +200,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(14),
                       child: Row(
                         children: [
-                          const Icon(Icons.credit_card,
+                          Icon(Icons.credit_card,
                               size: 22, color: Midnight.label),
                           const SizedBox(width: 12),
                           Expanded(
@@ -208,12 +208,12 @@ class StoreCheckoutScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(state.paymentLabel,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         color: Midnight.ink,
                                         fontSize: 12,
                                         fontWeight: FontWeight.w800)),
                                 const SizedBox(height: 6),
-                                const Text('فيزا — تنتهي ٠٩/٢٨',
+                                Text('فيزا — تنتهي ٠٩/٢٨',
                                     style: TextStyle(
                                         fontSize: 9.5,
                                         color: Midnight.muted)),
@@ -243,14 +243,14 @@ class StoreCheckoutScreen extends StatelessWidget {
                                   Expanded(
                                     child: Text(
                                       '${entry.name} ×${cartArabicDigits('${entry.quantity}')}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           fontSize: 11,
                                           color: Midnight.label),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                   Text(cartFormatPrice(entry.lineTotal),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           fontSize: 11,
                                           color: Midnight.ink,
                                           fontWeight: FontWeight.w700)),
@@ -278,7 +278,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                                 ? 'مجاني'
                                 : cartFormatPrice(cart.shippingCost),
                           ),
-                          const Divider(height: 20, color: Midnight.line),
+                          Divider(height: 20, color: Midnight.line),
                           _row('الإجمالي', cartFormatPrice(cart.total),
                               bold: true),
                         ],
@@ -327,7 +327,7 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 18, bottom: 12),
         child: Text(text,
-            style: const TextStyle(
+            style: TextStyle(
                 color: Midnight.ink,
                 fontSize: 14,
                 fontWeight: FontWeight.w800)),

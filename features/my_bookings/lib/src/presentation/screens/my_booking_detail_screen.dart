@@ -30,7 +30,7 @@ class MyBookingDetailScreen extends StatelessWidget {
                   if (state.detailStatus == MyBookingsStatus.failure) {
                     return Center(
                         child: Text(state.errorMessage ?? 'حصل خطأ',
-                            style: const TextStyle(color: Midnight.muted)));
+                            style: TextStyle(color: Midnight.muted)));
                   }
                   if (state.detailStatus != MyBookingsStatus.ready ||
                       b == null) {
@@ -81,13 +81,13 @@ class MyBookingDetailScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(b.whenLabel,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           color: Midnight.ink,
                                           fontWeight: FontWeight.w900,
                                           fontSize: 14)),
                                   const SizedBox(height: 6),
                                   Text('${b.title} — ${b.venueName}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           color: Midnight.muted,
                                           fontSize: 10)),
                                 ],
@@ -103,7 +103,7 @@ class MyBookingDetailScreen extends StatelessWidget {
                           padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                           child: Column(
                             children: [
-                              const Text('فاضل على ميعادك',
+                              Text('فاضل على ميعادك',
                                   style: TextStyle(
                                       color: Midnight.muted, fontSize: 10.5)),
                               const SizedBox(height: 12),
@@ -126,7 +126,7 @@ class MyBookingDetailScreen extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: 20),
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(bottom: 11),
                         child: Text('التفاصيل',
                             style: TextStyle(
@@ -170,7 +170,7 @@ class MyBookingDetailScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 14),
-                        const GlassCard(
+                        GlassCard(
                           radius: 15,
                           padding: EdgeInsets.all(14),
                           child: Text(
@@ -184,7 +184,7 @@ class MyBookingDetailScreen extends StatelessWidget {
                       ] else if (b.note != null) ...[
                         const SizedBox(height: 14),
                         Text(b.note!,
-                            style: const TextStyle(color: Midnight.label)),
+                            style: TextStyle(color: Midnight.label)),
                       ],
                       if (state.errorMessage != null) ...[
                         const SizedBox(height: 8),
@@ -226,7 +226,7 @@ class _CountBox extends StatelessWidget {
                     color: _sky, fontSize: 21, fontWeight: FontWeight.w900)),
             const SizedBox(height: 4),
             Text(unit,
-                style: const TextStyle(color: Midnight.muted, fontSize: 9)),
+                style: TextStyle(color: Midnight.muted, fontSize: 9)),
           ],
         ),
       );
@@ -244,10 +244,10 @@ class _Line extends StatelessWidget {
         child: Row(
           children: [
             Text(label,
-                style: const TextStyle(fontSize: 11.5, color: Midnight.muted)),
+                style: TextStyle(fontSize: 11.5, color: Midnight.muted)),
             const Spacer(),
             Text(value,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 11.5,
                     color: Midnight.ink,
                     fontWeight: FontWeight.w800)),

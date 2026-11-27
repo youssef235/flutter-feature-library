@@ -50,7 +50,7 @@ class AuthShell extends StatelessWidget {
                         TextSpan(children: [
                           TextSpan(
                               text: '$switchPrompt ',
-                              style: const TextStyle(color: Midnight.muted)),
+                              style: TextStyle(color: Midnight.muted)),
                           TextSpan(
                               text: switchAction,
                               style: TextStyle(
@@ -92,7 +92,7 @@ class AuthShell extends StatelessWidget {
                     Icon(n.$1, size: 14, color: authTint.acc),
                     const SizedBox(width: 6),
                     Text(n.$2,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Midnight.muted, fontSize: 11.5)),
                     const SizedBox(width: 18),
                   ],
@@ -116,7 +116,7 @@ class AuthHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
         color: Midnight.ink, fontSize: 27, fontWeight: FontWeight.w800);
     return Column(
       children: [
@@ -146,7 +146,7 @@ class AuthHeading extends StatelessWidget {
         const SizedBox(height: 7),
         Text(subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Midnight.muted, fontSize: 13.5)),
+            style: TextStyle(color: Midnight.muted, fontSize: 13.5)),
         const SizedBox(height: 24),
       ],
     );
@@ -340,7 +340,7 @@ class SocialSignInSection extends StatelessWidget {
                 child: SocialButton(
                   label: 'Apple',
                   onTap: onPressed,
-                  icon: const Icon(Icons.apple, size: 18, color: Midnight.ink),
+                  icon: Icon(Icons.apple, size: 18, color: Midnight.ink),
                 ),
               ),
             ),

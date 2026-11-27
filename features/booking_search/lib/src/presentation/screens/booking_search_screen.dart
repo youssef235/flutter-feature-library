@@ -65,7 +65,7 @@ class BookingSearchScreen extends StatelessWidget {
                                           offset: state.query.length),
                                 onSubmitted: cubit.searchFor,
                                 textInputAction: TextInputAction.search,
-                                style: const TextStyle(
+                                style: TextStyle(
                                     color: Midnight.ink,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700),
@@ -75,13 +75,13 @@ class BookingSearchScreen extends StatelessWidget {
                                   focusedBorder: InputBorder.none,
                                   filled: false,
                                   hintText: 'ابحث عن صالون، عيادة، جيم...',
-                                  hintStyle: const TextStyle(
+                                  hintStyle: TextStyle(
                                       color: Midnight.muted, fontSize: 12),
                                   helperText: state.status ==
                                           BookingSearchStatus.ready
                                       ? '${arabicDigits('${state.venues.length}')} نتايج قريبة منك'
                                       : null,
-                                  helperStyle: const TextStyle(
+                                  helperStyle: TextStyle(
                                       color: Midnight.muted, fontSize: 10),
                                 ),
                               ),
@@ -155,14 +155,14 @@ class BookingSearchScreen extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(v.name,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                               color: Midnight.ink,
                                               fontWeight: FontWeight.w800,
                                               fontSize: 14)),
                                       const SizedBox(height: 6),
                                       Text(
                                           '${v.category} — ${ratingLabel(v.rating)} — ${distanceLabel(v.distanceM)}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                               color: Midnight.muted,
                                               fontSize: 10)),
                                     ],
@@ -178,7 +178,7 @@ class BookingSearchScreen extends StatelessWidget {
                                             fontSize: 12.5)),
                                     const SizedBox(height: 10),
                                     Text(v.availability,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                             fontSize: 9.5,
                                             color: Midnight.muted)),
                                   ],

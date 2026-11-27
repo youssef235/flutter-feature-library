@@ -62,7 +62,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                             child: TextField(
                               controller: _controller,
                               textInputAction: TextInputAction.search,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   color: Midnight.ink,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700),
@@ -72,7 +72,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                                 focusedBorder: InputBorder.none,
                                 filled: false,
                                 hintText: 'دوّر على منتج…',
-                                hintStyle: const TextStyle(
+                                hintStyle: TextStyle(
                                     color: Midnight.muted, fontSize: 12),
                               ),
                               onSubmitted: (q) => cubit.search(q),
@@ -82,7 +82,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                           if (state.searchQuery.isNotEmpty)
                             Text(
                                 '${formatCount(state.searchResults.length)} نتيجة',
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontSize: 10, color: Midnight.muted)),
                         ],
                       ),
@@ -103,7 +103,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                     ),
                     if (state.searchQuery.isEmpty) ...[
                       const SizedBox(height: 20),
-                      const Text('ترند دلوقتي',
+                      Text('ترند دلوقتي',
                           style: TextStyle(
                               color: Midnight.ink,
                               fontSize: 14,
@@ -131,16 +131,16 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                       Center(
                           child: Text(state.errorMessage ?? 'حصل خطأ',
                               style:
-                                  const TextStyle(color: Midnight.muted)))
+                                  TextStyle(color: Midnight.muted)))
                     else if (state.searchQuery.isNotEmpty) ...[
-                      const Text('نتائج مقترحة',
+                      Text('نتائج مقترحة',
                           style: TextStyle(
                               color: Midnight.ink,
                               fontSize: 14,
                               fontWeight: FontWeight.w800)),
                       const SizedBox(height: 12),
                       if (state.searchResults.isEmpty)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.symmetric(vertical: 24),
                           child: Center(
                               child: Text('مفيش نتائج مطابقة',

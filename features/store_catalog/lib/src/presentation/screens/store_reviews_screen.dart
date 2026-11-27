@@ -27,7 +27,7 @@ class StoreReviewsScreen extends StatelessWidget {
         } else if (state.status == StoreReviewsStatus.failure) {
           body = Center(
               child: Text(state.errorMessage ?? 'حصل خطأ',
-                  style: const TextStyle(color: Midnight.muted)));
+                  style: TextStyle(color: Midnight.muted)));
         } else {
           body = ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -56,7 +56,7 @@ class StoreReviewsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               if (state.reviews.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(24),
                   child: Center(
                       child: Text('مفيش تقييمات مطابقة',
@@ -142,7 +142,7 @@ class _Overview extends StatelessWidget {
           Column(
             children: [
               Text(averageText,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 34,
                       fontWeight: FontWeight.w900,
                       color: Midnight.ink)),
@@ -150,7 +150,7 @@ class _Overview extends StatelessWidget {
               _Stars(stars: summary.average.round(), size: 13),
               const SizedBox(height: 4),
               Text('${formatCount(summary.count)} تقييم',
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 9.5, color: Midnight.muted)),
             ],
           ),
@@ -188,7 +188,7 @@ class _DistributionRow extends StatelessWidget {
             width: 10,
             child: Text(arabicDigits('$star'),
                 style:
-                    const TextStyle(fontSize: 9.5, color: Midnight.muted)),
+                    TextStyle(fontSize: 9.5, color: Midnight.muted)),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -257,13 +257,13 @@ class _ReviewCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(review.author,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
                               color: Midnight.ink)),
                       const SizedBox(height: 2),
                       Text('مقاس ${review.sizeLabel} — ${review.ago}',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 9.5, color: Midnight.muted)),
                     ],
                   ),
@@ -273,14 +273,14 @@ class _ReviewCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(review.text,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12, height: 1.7, color: Midnight.label)),
             const SizedBox(height: 10),
             Row(
               children: [
                 Text('رد المتجر',
                     style:
-                        const TextStyle(fontSize: 9.5, color: Midnight.muted)),
+                        TextStyle(fontSize: 9.5, color: Midnight.muted)),
                 const Spacer(),
                 Text('${formatCount(review.helpfulCount)} مفيد',
                     style: const TextStyle(

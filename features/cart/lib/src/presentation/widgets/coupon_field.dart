@@ -45,9 +45,9 @@ class _CouponFieldState extends State<CouponField> {
                   child: TextField(
                     key: const Key('cart.coupon.field'),
                     controller: _controller,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12, color: Midnight.ink),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'عندك كود خصم؟',
                       hintStyle:
                           TextStyle(fontSize: 12, color: Midnight.muted),

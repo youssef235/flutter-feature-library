@@ -35,7 +35,7 @@ class StoreTrackingScreen extends StatelessWidget {
             order == null) {
           body = Center(
               child: Text(state.errorMessage ?? 'حصل خطأ',
-                  style: const TextStyle(color: Midnight.muted)));
+                  style: TextStyle(color: Midnight.muted)));
         } else {
           body = ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -53,14 +53,14 @@ class StoreTrackingScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('شحنتك ${order.statusLabel}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w800,
                                     color: Midnight.ink)),
                             const SizedBox(height: 4),
                             Text(
                                 '${order.courier} — رقم التتبع ${order.trackingNumber}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontSize: 10, color: Midnight.muted)),
                           ],
                         ),
@@ -73,7 +73,7 @@ class StoreTrackingScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(11),
                         ),
                         child: Text(order.etaLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w800,
                                 color: Midnight.ink)),
@@ -187,13 +187,13 @@ class _StepTile extends StatelessWidget {
                   if (step.subtitle.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(step.subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 10, color: Midnight.muted)),
                   ],
                   if (step.atLabel.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(step.atLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 9.5, color: Midnight.muted)),
                   ],
                 ],
@@ -232,14 +232,14 @@ class _LineTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(line.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         color: Midnight.ink)),
                 const SizedBox(height: 3),
                 Text(
                     '${line.optionsLabel} ×${arabicDigits('${line.quantity}')}',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 10, color: Midnight.muted)),
               ],
             ),
@@ -292,7 +292,7 @@ class _Totals extends StatelessWidget {
           row('خصم التخفيضات', '-${formatPrice(order.seasonDiscount)}',
               color: const Color(0xFF34D399)),
           row('الشحن', formatPrice(order.shippingCost)),
-          const Divider(color: Midnight.line, height: 14),
+          Divider(color: Midnight.line, height: 14),
           row('الإجمالي', formatPrice(order.total), bold: true),
         ],
       ),

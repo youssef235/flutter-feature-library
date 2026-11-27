@@ -58,14 +58,14 @@ class CartEntryTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(entry.itemName,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
                           color: Midnight.ink)),
                   if (entry.customizationSummary.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(entry.customizationSummary,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 9.5, color: Midnight.muted)),
                   ],
                   const SizedBox(height: 8),
@@ -83,7 +83,7 @@ class CartEntryTile extends StatelessWidget {
                             () => onQuantityChanged(entry.quantity + 1)),
                         const SizedBox(width: 10),
                         Text(cartDigits('${entry.quantity}'),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w900,
                                 color: Midnight.ink)),

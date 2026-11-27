@@ -36,7 +36,7 @@ class AddressesScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
             children: [
               if (state.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 32),
                   child: Center(
                       child: Text('لسه مفيش عناوين محفوظة',
@@ -152,7 +152,7 @@ class _AddressCard extends StatelessWidget {
                   Row(
                     children: [
                       Text(address.label,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                               color: Midnight.ink)),
@@ -177,15 +177,15 @@ class _AddressCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(address.details,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 10.5, height: 1.6, color: Midnight.muted)),
                   if (address.phone != null)
                     Text('موبايل: ${address.phone}',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 10.5, color: Midnight.muted)),
                   if (address.note != null)
                     Text(address.note!,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 10.5, color: Midnight.muted)),
                   if (!address.isDefault)
                     GestureDetector(
@@ -210,7 +210,7 @@ class _AddressCard extends StatelessWidget {
                 GestureDetector(
                   key: Key('addresses.edit.${address.id}'),
                   onTap: onEdit,
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 4),
                     child: Text('تعديل',
                         style: TextStyle(

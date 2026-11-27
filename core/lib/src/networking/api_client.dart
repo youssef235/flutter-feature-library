@@ -16,24 +16,34 @@ final class ApiException implements Exception {
 
 /// Networking contract for features that talk to a backend.
 abstract interface class ApiClient {
-  Future<Map<String, dynamic>> getJson(String path,
-      {Map<String, String>? headers});
-  Future<Map<String, dynamic>> postJson(String path,
-      {Object? body, Map<String, String>? headers});
-  Future<Map<String, dynamic>> putJson(String path,
-      {Object? body, Map<String, String>? headers});
+  Future<Map<String, dynamic>> getJson(
+    String path, {
+    Map<String, String>? headers,
+  });
+  Future<Map<String, dynamic>> postJson(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  });
+  Future<Map<String, dynamic>> putJson(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  });
 
   /// 204/empty bodies decode to an empty map.
-  Future<Map<String, dynamic>> deleteJson(String path,
-      {Map<String, String>? headers});
+  Future<Map<String, dynamic>> deleteJson(
+    String path, {
+    Map<String, String>? headers,
+  });
 }
 
 /// `package:http` backed implementation. Features receive whichever
 /// implementation the host configures; they never construct their own.
 final class HttpApiClient implements ApiClient {
   HttpApiClient({required String baseUrl, http.Client? client})
-      : _baseUri = Uri.parse(baseUrl),
-        _client = client ?? http.Client();
+    : _baseUri = Uri.parse(baseUrl),
+      _client = client ?? http.Client();
 
   final Uri _baseUri;
   final http.Client _client;
@@ -44,16 +54,23 @@ final class HttpApiClient implements ApiClient {
   String? bearerToken;
 
   @override
-  Future<Map<String, dynamic>> getJson(String path,
-      {Map<String, String>? headers}) async {
-    final response =
-        await _client.get(_resolve(path), headers: _headers(headers));
+  Future<Map<String, dynamic>> getJson(
+    String path, {
+    Map<String, String>? headers,
+  }) async {
+    final response = await _client.get(
+      _resolve(path),
+      headers: _headers(headers),
+    );
     return _decode(response);
   }
 
   @override
-  Future<Map<String, dynamic>> postJson(String path,
-      {Object? body, Map<String, String>? headers}) async {
+  Future<Map<String, dynamic>> postJson(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  }) async {
     final response = await _client.post(
       _resolve(path),
       headers: _headers({'content-type': 'application/json', ...?headers}),
@@ -63,8 +80,11 @@ final class HttpApiClient implements ApiClient {
   }
 
   @override
-  Future<Map<String, dynamic>> putJson(String path,
-      {Object? body, Map<String, String>? headers}) async {
+  Future<Map<String, dynamic>> putJson(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  }) async {
     final response = await _client.put(
       _resolve(path),
       headers: _headers({'content-type': 'application/json', ...?headers}),
@@ -74,10 +94,14 @@ final class HttpApiClient implements ApiClient {
   }
 
   @override
-  Future<Map<String, dynamic>> deleteJson(String path,
-      {Map<String, String>? headers}) async {
-    final response =
-        await _client.delete(_resolve(path), headers: _headers(headers));
+  Future<Map<String, dynamic>> deleteJson(
+    String path, {
+    Map<String, String>? headers,
+  }) async {
+    final response = await _client.delete(
+      _resolve(path),
+      headers: _headers(headers),
+    );
     if (response.statusCode == 204 || response.body.isEmpty) {
       return const <String, dynamic>{};
     }

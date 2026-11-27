@@ -30,7 +30,7 @@ class CartSummary extends StatelessWidget {
             _Row('التوصيل', cartPrice(cart.deliveryFee)),
             if (config.serviceFee > 0)
               _Row('رسوم الخدمة', cartPrice(cart.serviceFee)),
-            const Divider(color: Midnight.line, height: 16),
+            Divider(color: Midnight.line, height: 16),
             _Row('الإجمالي', cartPrice(cart.total), bold: true),
           ],
         ),

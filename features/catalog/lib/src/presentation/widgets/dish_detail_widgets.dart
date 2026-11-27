@@ -44,7 +44,7 @@ class SizeSelector extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [
-          const Text('الحجم',
+          Text('الحجم',
               style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
@@ -121,7 +121,7 @@ class ExtraSelector extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [
-          const Text('إضافات',
+          Text('إضافات',
               style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
@@ -164,7 +164,7 @@ class ExtraSelector extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(extra.label,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                             color: Midnight.ink)),
@@ -232,7 +232,7 @@ class AddToCartBar extends StatelessWidget {
                   () => onQuantityChanged(selection.quantity + 1)),
               const SizedBox(width: 12),
               Text(catalogDigits('${selection.quantity}'),
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
                       color: Midnight.ink)),

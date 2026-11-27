@@ -209,7 +209,7 @@ class _QuickLinks extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Midnight.line)),
               child: Text(l,
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: Midnight.ink,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700)),
@@ -239,7 +239,7 @@ class _PageHead extends StatelessWidget {
     final titles = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('تطبيقاتي',
+        Text('تطبيقاتي',
             style: TextStyle(
                 color: Midnight.ink, fontSize: 27, fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
@@ -247,7 +247,7 @@ class _PageHead extends StatelessWidget {
             first.isEmpty
                 ? 'كل تطبيقاتك وحالتها من مكان واحد'
                 : 'أهلًا $first — كل تطبيقاتك وحالتها من مكان واحد',
-            style: const TextStyle(color: Midnight.muted, fontSize: 13)),
+            style: TextStyle(color: Midnight.muted, fontSize: 13)),
       ],
     );
     final button = SizedBox(
@@ -295,14 +295,14 @@ class _Stats extends StatelessWidget {
                       style: const TextStyle(
                           fontSize: 26, fontWeight: FontWeight.w800))
                   : Text(s.$1,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: Midnight.ink,
                           fontSize: 26,
                           fontWeight: FontWeight.w800)),
               const SizedBox(height: 3),
               Text(s.$2,
                   style:
-                      const TextStyle(color: Midnight.muted, fontSize: 12)),
+                      TextStyle(color: Midnight.muted, fontSize: 12)),
             ],
           ),
         );
@@ -369,17 +369,17 @@ class _AppsGrid extends StatelessWidget {
                   color: Midnight.glass2,
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: Midnight.line)),
-              child: const Text('+',
+              child: Text('+',
                   style: TextStyle(color: Midnight.ink, fontSize: 22)),
             ),
             const SizedBox(height: 10),
-            const Text('ابنِ تطبيقًا جديدًا',
+            Text('ابنِ تطبيقًا جديدًا',
                 style: TextStyle(
                     color: Midnight.muted,
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
-            const Text('من قالب جاهز في ٤ خطوات',
+            Text('من قالب جاهز في ٤ خطوات',
                 style: TextStyle(color: Midnight.muted, fontSize: 11)),
           ],
         ),
@@ -466,13 +466,13 @@ class _AppCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(app.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Midnight.ink,
                             fontSize: 15.5,
                             fontWeight: FontWeight.w800)),
                     const SizedBox(height: 3),
                     Text('${t.kind} · أندرويد',
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Midnight.muted, fontSize: 11)),
                   ],
                 ),
@@ -504,7 +504,7 @@ class _AppCard extends StatelessWidget {
                 '${arabicDigits(app.components.length)} مكوّنات',
               ])
                 Text(m,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: Midnight.muted, fontSize: 11)),
             ],
           ),
@@ -599,14 +599,14 @@ class _Activity extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('آخر النشاطات',
+          Text('آخر النشاطات',
               style: TextStyle(
                   color: Midnight.ink,
                   fontSize: 14.5,
                   fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           if (rows.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Text('لسه مفيش نشاط. ابدأ بتطبيق جديد.',
                   style: TextStyle(color: Midnight.muted, fontSize: 12.5)),
@@ -629,11 +629,11 @@ class _Activity extends StatelessWidget {
                   const SizedBox(width: 11),
                   Expanded(
                     child: Text(rows[i].text,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Midnight.ink, fontSize: 12.5)),
                   ),
                   Text(timeLabel(rows[i].at),
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: Midnight.muted, fontSize: 10.5)),
                 ],
               ),

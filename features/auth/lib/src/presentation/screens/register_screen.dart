@@ -122,7 +122,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               content: Text(
                                   'الدخول بالحسابات الاجتماعية قريبًا.')))),
                 const SizedBox(height: 14),
-                const Text.rich(
+                Text.rich(
                   TextSpan(children: [
                     TextSpan(text: 'بإنشاء الحساب أنت توافق على '),
                     TextSpan(

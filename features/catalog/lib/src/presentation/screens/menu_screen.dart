@@ -58,7 +58,7 @@ class MenuScreen extends StatelessWidget {
                               color: Midnight.glass2,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Midnight.line)),
-                          child: const Icon(Icons.search,
+                          child: Icon(Icons.search,
                               size: 18, color: Midnight.ink),
                         ),
                       ),
@@ -70,7 +70,7 @@ class MenuScreen extends StatelessWidget {
                     const Center(child: CircularProgressIndicator()),
                   CatalogStatus.failure => Center(
                       child: Text(state.errorMessage ?? 'حصلت مشكلة',
-                          style: const TextStyle(color: Midnight.muted))),
+                          style: TextStyle(color: Midnight.muted))),
                   CatalogStatus.ready => Column(
                       children: [
                         RestaurantHeader(

@@ -26,7 +26,7 @@ class OrderTrackingScreen extends StatelessWidget {
         if (order == null) {
           return MidnightScaffold(
             tint: tint,
-            child: const Center(
+            child: Center(
                 child: Text('اختار طلب من السجل',
                     style: TextStyle(color: Midnight.muted))),
           );
@@ -52,7 +52,7 @@ class OrderTrackingScreen extends StatelessWidget {
                     child: Row(children: [
                       const Icon(Icons.two_wheeler, color: ordersAmber),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text('الطيار في الطريق إليك',
                             style: TextStyle(
                                 fontSize: 13,
@@ -200,14 +200,14 @@ class _Sheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(courier.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w800,
                             color: Midnight.ink)),
                     const SizedBox(height: 3),
                     Text(
                         '★ ${ordersDigits('${courier.rating}')} • ${courier.vehicleLabel}',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 10, color: Midnight.muted)),
                   ],
                 ),
@@ -217,10 +217,10 @@ class _Sheet extends StatelessWidget {
                   const Key('orders.chat')),
             ]),
           const SizedBox(height: 14),
-          const Divider(color: Midnight.line, height: 1),
+          Divider(color: Midnight.line, height: 1),
           const SizedBox(height: 10),
           if (order.steps.isEmpty)
-            const Text('مفيش تتبع متاح للطلب ده',
+            Text('مفيش تتبع متاح للطلب ده',
                 style: TextStyle(color: Midnight.muted))
           else
             for (final step in order.steps)
@@ -254,7 +254,7 @@ class _Sheet extends StatelessWidget {
                                 : Midnight.ink)),
                   ),
                   Text(step.timeLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 10, color: Midnight.muted)),
                 ]),
               ),

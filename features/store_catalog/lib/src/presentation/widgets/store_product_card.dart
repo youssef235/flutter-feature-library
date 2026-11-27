@@ -77,7 +77,7 @@ class StoreProductCard extends StatelessWidget {
                   decoration: BoxDecoration(
                       color: const Color(0x66000000),
                       borderRadius: BorderRadius.circular(9)),
-                  child: const Icon(Icons.favorite_border,
+                  child: Icon(Icons.favorite_border,
                       size: 13, color: Midnight.label),
                 ),
               ),
@@ -102,7 +102,7 @@ class StoreProductCard extends StatelessWidget {
           Text(product.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                   color: Midnight.ink,
                   fontSize: 12,
                   fontWeight: FontWeight.w800)),
@@ -119,7 +119,7 @@ class StoreProductCard extends StatelessWidget {
                 Flexible(
                   child: Text(formatPrice(product.oldPrice!),
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 8.5,
                           color: Midnight.muted,
                           decoration: TextDecoration.lineThrough)),
@@ -130,7 +130,7 @@ class StoreProductCard extends StatelessWidget {
                   size: 11, color: Color(0xFFFBBF24)),
               const SizedBox(width: 2),
               Text(arabicDigits(product.rating.toStringAsFixed(1)),
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 9.5, color: Midnight.muted)),
             ],
           ),

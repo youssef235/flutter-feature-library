@@ -46,7 +46,7 @@ class FavoritesScreen extends StatelessWidget {
               state.status == FavoritesStatus.initial) {
             body = const Center(child: CircularProgressIndicator());
           } else if (state.items.isEmpty) {
-            body = const Center(
+            body = Center(
                 child: Text('لسه مفيش أصناف في المفضلة',
                     style: TextStyle(color: Midnight.muted)));
           } else {
@@ -74,7 +74,7 @@ class FavoritesScreen extends StatelessWidget {
               trailing: state.items.isEmpty
                   ? null
                   : Text('${_ar('${state.items.length}')} أصناف',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 11, color: Midnight.muted)),
             ),
             Expanded(child: body),
@@ -142,7 +142,7 @@ class _FavoriteCard extends StatelessWidget {
           Text(item.itemName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
                   color: Midnight.ink)),
@@ -156,7 +156,7 @@ class _FavoriteCard extends StatelessWidget {
             const Spacer(),
             if (ratingsVisible)
               Text('★ ${_ar('${item.rating}')}',
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 9.5, color: Midnight.muted)),
           ]),
           const SizedBox(height: 8),
@@ -171,7 +171,7 @@ class _FavoriteCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(11),
                 border: Border.all(color: Midnight.line),
               ),
-              child: const Text('أضف للسلة',
+              child: Text('أضف للسلة',
                   style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,

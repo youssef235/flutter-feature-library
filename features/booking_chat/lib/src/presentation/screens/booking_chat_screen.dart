@@ -43,7 +43,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
             if (state.status == BookingChatStatus.failure && t == null) {
               return Center(
                   child: Text(state.errorMessage ?? 'حصل خطأ',
-                      style: const TextStyle(color: Midnight.muted)));
+                      style: TextStyle(color: Midnight.muted)));
             }
             if (t == null) {
               return const Center(child: CircularProgressIndicator());
@@ -73,7 +73,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(t.venueName,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       color: Midnight.ink,
                                       fontWeight: FontWeight.w800,
                                       fontSize: 13)),
@@ -93,7 +93,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                     children: [
-                      const Center(
+                      Center(
                           child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
                         child: Text('النهاردة',
@@ -192,11 +192,11 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                         child: TextField(
                           controller: _controller,
                           onSubmitted: (v) => _send(cubit, v),
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: Midnight.ink, fontSize: 12.5),
                           decoration: InputDecoration(
                             hintText: 'اكتب استفسارك...',
-                            hintStyle: const TextStyle(
+                            hintStyle: TextStyle(
                                 color: Midnight.muted, fontSize: 12),
                             filled: true,
                             fillColor: Midnight.glass,
@@ -205,11 +205,11 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                             border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16),
                                 borderSide:
-                                    const BorderSide(color: Midnight.line)),
+                                    BorderSide(color: Midnight.line)),
                             enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16),
                                 borderSide:
-                                    const BorderSide(color: Midnight.line)),
+                                    BorderSide(color: Midnight.line)),
                             focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16),
                                 borderSide: const BorderSide(color: _sky)),

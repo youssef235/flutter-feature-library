@@ -59,7 +59,7 @@ class RestaurantHeader extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('${restaurant.name} — ${restaurant.cuisines}',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                               color: Midnight.ink)),
@@ -68,14 +68,14 @@ class RestaurantHeader extends StatelessWidget {
                         if (showRating)
                           Text(
                               '★ ${catalogDigits(restaurant.rating.toString())} (${_compact(restaurant.ratingCount)})',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 9.5, color: Midnight.label)),
                         Text(catalogDigits(restaurant.deliveryTime),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 9.5, color: Midnight.muted)),
                         Text(
                             'توصيل ${catalogPrice(restaurant.deliveryFee)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 9.5, color: Midnight.muted)),
                       ]),
                     ],

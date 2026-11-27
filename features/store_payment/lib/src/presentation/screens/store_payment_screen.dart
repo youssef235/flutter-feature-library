@@ -53,14 +53,14 @@ class StorePaymentScreen extends StatelessWidget {
                   ? const CircularProgressIndicator()
                   : state.status == StorePaymentStatus.failure
                       ? Text(state.errorMessage ?? 'حصل خطأ',
-                          style: const TextStyle(color: Midnight.muted))
+                          style: TextStyle(color: Midnight.muted))
                       : Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(Icons.check_circle_outline,
                                 size: 56, color: _violet),
                             const SizedBox(height: 12),
-                            const Text('تم الدفع بنجاح',
+                            Text('تم الدفع بنجاح',
                                 style: TextStyle(
                                     color: Midnight.ink,
                                     fontSize: 16,
@@ -68,11 +68,11 @@ class StorePaymentScreen extends StatelessWidget {
                             const SizedBox(height: 6),
                             Text(state.selectedLabel,
                                 style:
-                                    const TextStyle(color: Midnight.label)),
+                                    TextStyle(color: Midnight.label)),
                             if (state.selectedMonths != null)
                               Text(
                                   'تقسيط على ${_monthsLabel(state.selectedMonths!)}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       color: Midnight.label)),
                           ],
                         ),
@@ -93,7 +93,7 @@ class StorePaymentScreen extends StatelessWidget {
                   onPressed: state.paying ? null : () => cubit.pay(),
                 ),
                 const SizedBox(height: 12),
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.lock_outline, size: 12, color: Midnight.muted),
@@ -123,7 +123,7 @@ class StorePaymentScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('إجمالي الطلب',
+                                Text('إجمالي الطلب',
                                     style: TextStyle(
                                         fontSize: 10,
                                         color: Midnight.muted)),
@@ -136,7 +136,7 @@ class StorePaymentScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const Text('تفاصيل الفاتورة',
+                          Text('تفاصيل الفاتورة',
                               style: TextStyle(
                                   fontSize: 10,
                                   color: Midnight.muted,
@@ -223,7 +223,7 @@ class StorePaymentScreen extends StatelessWidget {
                                       child: Column(
                                         children: [
                                           Text(_monthsLabel(plan.months),
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                   fontSize: 9.5,
                                                   color: Midnight.label)),
                                           const SizedBox(height: 8),
@@ -296,13 +296,13 @@ class _MethodTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: Midnight.ink,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
                   Text(subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 9.5, color: Midnight.muted)),
                 ],
               ),

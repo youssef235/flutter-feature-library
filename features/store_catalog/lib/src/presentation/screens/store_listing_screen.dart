@@ -27,7 +27,7 @@ class StoreListingScreen extends StatelessWidget {
           } else if (state.listingStatus == StoreCatalogStatus.failure) {
             body = Center(
                 child: Text(state.errorMessage ?? 'حصل خطأ',
-                    style: const TextStyle(color: Midnight.muted)));
+                    style: TextStyle(color: Midnight.muted)));
           } else {
             body = Column(
               children: [
@@ -85,7 +85,7 @@ class StoreListingScreen extends StatelessWidget {
                 trailing: c == null
                     ? null
                     : Text('${formatCount(c.productCount)} منتج',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 10.5, color: Midnight.muted)),
               ),
               Expanded(child: body),

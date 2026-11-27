@@ -19,7 +19,7 @@ String _arabicDigits(num value) {
 /// with tier badge, next-tier progress, the rewards list (استبدل نقاطك)
 /// with locked rows, and آخر الحركات. Arabic-first RTL, pure UI (rule 12).
 const Color _amber = Color(0xFFFBBF24);
-const TextStyle _heading = TextStyle(
+final TextStyle _heading = TextStyle(
     fontSize: 14, fontWeight: FontWeight.w800, color: Midnight.ink);
 
 class LoyaltyScreen extends StatelessWidget {
@@ -48,7 +48,7 @@ class LoyaltyScreen extends StatelessWidget {
                 if (account.nextTierLabel != null)
                   _TierProgressCard(account: account),
                 const SizedBox(height: 18),
-                const Text('استبدل نقاطك', style: _heading),
+                Text('استبدل نقاطك', style: _heading),
                 const SizedBox(height: 10),
                 for (final reward in state.rewards)
                   _RewardRow(
@@ -63,7 +63,7 @@ class LoyaltyScreen extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 14),
-                const Text('آخر الحركات', style: _heading),
+                Text('آخر الحركات', style: _heading),
                 const SizedBox(height: 10),
                 for (final entry in state.history) _HistoryRow(entry: entry),
                 if (state.status == LoyaltyStatus.failure &&
@@ -115,7 +115,7 @@ class _HeroCard extends StatelessWidget {
                   fontWeight: FontWeight.w900,
                   color: _amber)),
           const SizedBox(height: 6),
-          const Text('نقطة متاحة',
+          Text('نقطة متاحة',
               style: TextStyle(fontSize: 11.5, color: Midnight.muted)),
           const SizedBox(height: 14),
           Container(
@@ -156,7 +156,7 @@ class _TierProgressCard extends StatelessWidget {
         children: [
           Text(
               'باقي ${_arabicDigits(account.pointsToNextTier)} نقطة للمستوى ${account.nextTierLabel!.replaceFirst('العضوية ', '')}',
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
                   color: Midnight.ink)),
@@ -174,7 +174,7 @@ class _TierProgressCard extends StatelessWidget {
           if (account.nextTierPerks != null) ...[
             const SizedBox(height: 10),
             Text(account.nextTierPerks!,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 10, color: Midnight.muted)),
           ],
         ],
@@ -221,13 +221,13 @@ class _RewardRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(reward.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
                           color: Midnight.ink)),
                   const SizedBox(height: 4),
                   Text(reward.subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 10, color: Midnight.muted)),
                 ],
               ),
@@ -265,7 +265,7 @@ class _HistoryRow extends StatelessWidget {
         child: Row(children: [
           Expanded(
             child: Text(entry.label,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: Midnight.ink)),

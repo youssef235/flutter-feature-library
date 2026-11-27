@@ -34,7 +34,7 @@ class MenuItemCard extends StatelessWidget {
                   Row(children: [
                     Flexible(
                       child: Text(item.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                               color: Midnight.ink)),
@@ -58,7 +58,7 @@ class MenuItemCard extends StatelessWidget {
                   ]),
                   const SizedBox(height: 4),
                   Text(item.description,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 10, height: 1.5, color: Midnight.muted),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis),

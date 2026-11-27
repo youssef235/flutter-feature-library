@@ -57,7 +57,7 @@ class StoreHomeScreen extends StatelessWidget {
             if (state.status == StoreCatalogStatus.failure) {
               return Center(
                   child: Text(state.errorMessage ?? 'حصل خطأ',
-                      style: const TextStyle(color: Midnight.muted)));
+                      style: TextStyle(color: Midnight.muted)));
             }
             return const Center(child: CircularProgressIndicator());
           }
@@ -68,7 +68,7 @@ class StoreHomeScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(home.storeName,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Midnight.ink,
                             fontSize: 20,
                             fontWeight: FontWeight.w900)),
@@ -80,7 +80,7 @@ class StoreHomeScreen extends StatelessWidget {
                         color: Midnight.glass2,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: Midnight.line)),
-                    child: const Badge(
+                    child: Badge(
                         smallSize: 7,
                         backgroundColor: _violet,
                         child: Icon(Icons.notifications_outlined,
@@ -95,9 +95,9 @@ class StoreHomeScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
                 child: Row(
                   children: [
-                    const Icon(Icons.search, size: 18, color: Midnight.muted),
+                    Icon(Icons.search, size: 18, color: Midnight.muted),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text('دوّر على منتج أو ماركة...',
                           style: TextStyle(
                               fontSize: 12.5, color: Midnight.muted)),
@@ -131,13 +131,13 @@ class StoreHomeScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('تخفيضات نهاية الموسم',
+                          Text('تخفيضات نهاية الموسم',
                               style: TextStyle(
                                   color: Midnight.ink,
                                   fontSize: 17,
                                   fontWeight: FontWeight.w900)),
                           const SizedBox(height: 8),
-                          const Text('لحد ٥٠٪ على تشكيلة الشتا',
+                          Text('لحد ٥٠٪ على تشكيلة الشتا',
                               style: TextStyle(
                                   fontSize: 11, color: Midnight.label)),
                           const SizedBox(height: 14),
@@ -194,7 +194,7 @@ class StoreHomeScreen extends StatelessWidget {
                                       size: 17, color: Midnight.label),
                                   const SizedBox(height: 8),
                                   Text(c.name,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.w800,
                                           color: Midnight.ink)),
@@ -211,7 +211,7 @@ class StoreHomeScreen extends StatelessWidget {
               if (config.flashSaleEnabled) ...[
                 Row(
                   children: [
-                    const Text('عروض الفلاش',
+                    Text('عروض الفلاش',
                         style: TextStyle(
                             color: Midnight.ink,
                             fontSize: 14,
@@ -226,7 +226,7 @@ class StoreHomeScreen extends StatelessWidget {
               ],
               Row(
                 children: [
-                  const Text('وصل حديثًا',
+                  Text('وصل حديثًا',
                       style: TextStyle(
                           color: Midnight.ink,
                           fontSize: 14,

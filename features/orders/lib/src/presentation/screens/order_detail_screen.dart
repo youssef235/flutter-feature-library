@@ -38,14 +38,14 @@ class OrderDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
                           color: Midnight.ink)),
                   if (sub != null) ...[
                     const SizedBox(height: 3),
                     Text(sub,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 10, color: Midnight.muted)),
                   ],
                 ],
@@ -63,7 +63,7 @@ class OrderDetailScreen extends StatelessWidget {
         final order = state.selected;
         Widget body;
         if (order == null) {
-          body = const Center(
+          body = Center(
               child: Text('اختار طلب من السجل',
                   style: TextStyle(color: Midnight.muted)));
         } else {
@@ -79,13 +79,13 @@ class OrderDetailScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('طلب ${order.orderNumber}',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w900,
                                 color: Midnight.ink)),
                         const SizedBox(height: 5),
                         Text('${order.restaurantName} — ${order.placedLabel}',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 10.5, color: Midnight.muted)),
                       ],
                     ),
@@ -111,20 +111,20 @@ class OrderDetailScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(line.label,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w800,
                                       color: Midnight.ink)),
                               if (line.customization != null)
                                 Text(line.customization!,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 10,
                                         color: Midnight.muted)),
                             ],
                           ),
                         ),
                         Text(ordersPrice(line.lineTotal),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w900,
                                 color: Midnight.ink)),
@@ -178,7 +178,7 @@ class OrderDetailScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: Midnight.line),
                         ),
-                        child: const Text('مساعدة',
+                        child: Text('مساعدة',
                             style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,

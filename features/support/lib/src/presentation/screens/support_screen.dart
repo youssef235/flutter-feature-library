@@ -73,13 +73,13 @@ class _SupportScreenState extends State<SupportScreen> {
                     state.messages.isEmpty) {
                   return Center(
                       child: Text(state.errorMessage ?? 'حصل خطأ',
-                          style: const TextStyle(color: Midnight.muted)));
+                          style: TextStyle(color: Midnight.muted)));
                 }
                 return ListView(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   children: [
-                    const Center(
+                    Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 6),
                         child: Text('اليوم',
@@ -130,11 +130,11 @@ class _SupportScreenState extends State<SupportScreen> {
                     controller: _composer,
                     textInputAction: TextInputAction.send,
                     onSubmitted: _send,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12, color: Midnight.ink),
                     decoration: InputDecoration(
                       hintText: 'اكتب رسالتك...',
-                      hintStyle: const TextStyle(
+                      hintStyle: TextStyle(
                           fontSize: 12, color: Midnight.muted),
                       filled: true,
                       fillColor: Midnight.glass,
@@ -142,11 +142,11 @@ class _SupportScreenState extends State<SupportScreen> {
                           horizontal: 16, vertical: 16),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(15),
-                        borderSide: const BorderSide(color: Midnight.line),
+                        borderSide: BorderSide(color: Midnight.line),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(15),
-                        borderSide: const BorderSide(color: Midnight.line),
+                        borderSide: BorderSide(color: Midnight.line),
                       ),
                     ),
                   ),
@@ -199,7 +199,7 @@ class _AgentHeader extends StatelessWidget {
                   size: 18, color: MidnightTint.amber.ink),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

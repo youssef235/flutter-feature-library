@@ -47,14 +47,14 @@ class _OrdersScreenState extends State<OrdersScreen> {
           } else {
             final orders = _tab == 0 ? state.ongoing : state.past;
             body = orders.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text('مفيش طلبات هنا لسه',
                         style: TextStyle(color: Midnight.muted)))
                 : ListView(
                     padding: const EdgeInsets.only(bottom: 20),
                     children: [
                       if (_tab == 1)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.fromLTRB(22, 4, 22, 8),
                           child: Text('أحدث الطلبات السابقة',
                               style: TextStyle(

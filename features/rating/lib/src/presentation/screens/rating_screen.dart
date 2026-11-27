@@ -59,11 +59,11 @@ class RatingScreen extends StatelessWidget {
         final cubit = context.read<RatingCubit>();
         Widget body;
         if (ratingContext == null) {
-          body = const Center(
+          body = Center(
               child: Text('اختار طلب للتقييم',
                   style: TextStyle(color: Midnight.muted)));
         } else if (state.status == RatingStatus.submitted) {
-          body = const Center(
+          body = Center(
               child: Text('شكرًا على تقييمك!',
                   style: TextStyle(
                       fontSize: 16,
@@ -89,7 +89,7 @@ class RatingScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Text('عجبك الطلب من ${ratingContext.restaurantName}؟',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w900,
                       color: Midnight.ink)),
@@ -97,7 +97,7 @@ class RatingScreen extends StatelessWidget {
               Text(
                   'طلب ${ratingContext.orderNumberLabel} — ${ratingContext.deliveredLabel}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 10.5, color: Midnight.muted)),
               const SizedBox(height: 14),
               _StarRow(
@@ -123,27 +123,27 @@ class RatingScreen extends StatelessWidget {
                 onChanged: cubit.setNote,
                 minLines: 3,
                 maxLines: 4,
-                style: const TextStyle(fontSize: 12, color: Midnight.ink),
+                style: TextStyle(fontSize: 12, color: Midnight.ink),
                 decoration: InputDecoration(
                   hintText: 'اكتب ملاحظتك (اختياري)...',
                   hintStyle:
-                      const TextStyle(fontSize: 11, color: Midnight.muted),
+                      TextStyle(fontSize: 11, color: Midnight.muted),
                   filled: true,
                   fillColor: Midnight.glass,
                   contentPadding: const EdgeInsets.all(16),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: Midnight.line),
+                    borderSide: BorderSide(color: Midnight.line),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: Midnight.line),
+                    borderSide: BorderSide(color: Midnight.line),
                   ),
                 ),
               ),
               if (ratingContext.courierName != null) ...[
                 const SizedBox(height: 20),
-                const Center(
+                Center(
                   child: Text('تقييم الطيار',
                       style: TextStyle(
                           fontSize: 11, color: Midnight.muted)),
@@ -164,14 +164,14 @@ class RatingScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('م ${ratingContext.courierName}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w800,
                                   color: Midnight.ink)),
                           const SizedBox(height: 3),
                           Text(
                               'وصّل طلبك في ${_ar('${ratingContext.deliveryMinutes}')} دقيقة',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 10, color: Midnight.muted)),
                         ],
                       ),
@@ -186,7 +186,7 @@ class RatingScreen extends StatelessWidget {
                 ),
                 if (config.courierTipEnabled) ...[
                   const SizedBox(height: 16),
-                  const Text('إكرامية للطيار (اختياري)',
+                  Text('إكرامية للطيار (اختياري)',
                       style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,
@@ -238,7 +238,7 @@ class RatingScreen extends StatelessWidget {
               trailing: GestureDetector(
                 key: const Key('rating.skip'),
                 onTap: onSkip,
-                child: const Text('تخطي',
+                child: Text('تخطي',
                     style: TextStyle(fontSize: 11, color: Midnight.muted)),
               ),
             ),

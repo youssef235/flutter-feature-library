@@ -11,7 +11,9 @@ abstract final class AppTheme {
       surface: AppColors.surface,
       error: AppColors.error,
     );
-    return _base(scheme).copyWith(scaffoldBackgroundColor: AppColors.background);
+    return _base(
+      scheme,
+    ).copyWith(scaffoldBackgroundColor: AppColors.background);
   }
 
   static ThemeData dark() {

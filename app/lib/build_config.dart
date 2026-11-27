@@ -12,14 +12,19 @@ class BuildConfig {
   static const template = String.fromEnvironment('BANNA_TEMPLATE');
   static const _features = String.fromEnvironment('BANNA_FEATURES');
 
+  static const _themeMode = String.fromEnvironment('BANNA_THEME_MODE');
   static const _primary = String.fromEnvironment('BANNA_PRIMARY');
   static const _secondary = String.fromEnvironment('BANNA_SECONDARY');
 
   /// Applies the app's chosen colors before any feature builds.
-  static void applyTheme() => MidnightThemeConfig.apply({
-        'primaryColor': _primary,
-        'secondaryColor': _secondary,
-      });
+  static void applyTheme() {
+    MidnightThemeConfig.apply({
+      'primaryColor': _primary,
+      'secondaryColor': _secondary,
+    });
+    // Generated apps default to a light, neutral look; the platform is dark.
+    MidnightThemeConfig.light = isGenerated && _themeMode != 'dark';
+  }
 
   static bool get isGenerated => template.isNotEmpty;
 

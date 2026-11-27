@@ -36,7 +36,7 @@ class BookingRemindersScreen extends StatelessWidget {
                   if (state.status == BookingRemindersStatus.failure) {
                     return Center(
                         child: Text(state.errorMessage ?? 'حصل خطأ',
-                            style: const TextStyle(color: Midnight.muted)));
+                            style: TextStyle(color: Midnight.muted)));
                   }
                   if (view == null) {
                     return const Center(child: CircularProgressIndicator());
@@ -80,13 +80,13 @@ class BookingRemindersScreen extends StatelessWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(o.title,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                   color: Midnight.ink,
                                                   fontWeight: FontWeight.w800,
                                                   fontSize: 13.5)),
                                           const SizedBox(height: 4),
                                           Text(o.channel,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                   fontSize: 10,
                                                   color: Midnight.muted)),
                                         ],
@@ -107,7 +107,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 10),
                                 Text(o.description,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 10.5,
                                         color: Midnight.label,
                                         height: 1.7)),
@@ -117,7 +117,7 @@ class BookingRemindersScreen extends StatelessWidget {
                         ),
                       if (state.upcoming.isNotEmpty) ...[
                         const SizedBox(height: 8),
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(bottom: 11),
                           child: Text('حجوزاتك الجاية',
                               style: TextStyle(
@@ -155,13 +155,13 @@ class BookingRemindersScreen extends StatelessWidget {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(u.title,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                                 color: Midnight.ink,
                                                 fontWeight: FontWeight.w800,
                                                 fontSize: 12.5)),
                                         const SizedBox(height: 5),
                                         Text(u.whenLabel,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                                 fontSize: 9.5,
                                                 color: Midnight.muted)),
                                       ],

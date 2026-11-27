@@ -48,13 +48,13 @@ class CheckoutScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       color: Midnight.ink)),
               const SizedBox(height: 4),
               Text(subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 10, color: Midnight.muted)),
             ],
           ),
@@ -80,7 +80,7 @@ class CheckoutScreen extends StatelessWidget {
         final draft = state.draft;
         Widget body;
         if (draft == null) {
-          body = const Center(
+          body = Center(
               child: Text('ابدأ الطلب من السلة',
                   style: TextStyle(color: Midnight.muted)));
         } else {
@@ -115,21 +115,21 @@ class CheckoutScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 TextField(
                   key: const Key('orders.notes'),
-                  style: const TextStyle(fontSize: 12, color: Midnight.ink),
+                  style: TextStyle(fontSize: 12, color: Midnight.ink),
                   decoration: InputDecoration(
                     hintText: 'ملاحظات للمطعم أو الطيار (اختياري)...',
                     hintStyle:
-                        const TextStyle(fontSize: 11, color: Midnight.muted),
+                        TextStyle(fontSize: 11, color: Midnight.muted),
                     filled: true,
                     fillColor: Midnight.glass,
                     contentPadding: const EdgeInsets.all(16),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
-                      borderSide: const BorderSide(color: Midnight.line),
+                      borderSide: BorderSide(color: Midnight.line),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
-                      borderSide: const BorderSide(color: Midnight.line),
+                      borderSide: BorderSide(color: Midnight.line),
                     ),
                   ),
                   onChanged: (notes) =>

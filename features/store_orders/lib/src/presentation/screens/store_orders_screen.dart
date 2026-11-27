@@ -123,10 +123,10 @@ class StoreOrdersScreen extends StatelessWidget {
     if (state.status == StoreOrdersStatus.failure) {
       return Center(
           child: Text(state.errorMessage ?? 'حصل خطأ',
-              style: const TextStyle(color: Midnight.muted)));
+              style: TextStyle(color: Midnight.muted)));
     }
     if (state.orders.isEmpty) {
-      return const Center(
+      return Center(
           child: Text('لسه مفيش طلبات هنا',
               style: TextStyle(color: Midnight.muted)));
     }
@@ -166,7 +166,7 @@ class _OrderCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text('طلب #${order.number}',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                         color: Midnight.ink)),
@@ -197,7 +197,7 @@ class _OrderCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(order.etaLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 10.5, color: Midnight.muted)),
               ),
               Text(formatPrice(order.total),

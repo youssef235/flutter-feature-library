@@ -62,7 +62,7 @@ class BookingCalendarScreen extends StatelessWidget {
                     if (state.status == BookingFlowStatus.failure) {
                       return Center(
                           child: Text(state.errorMessage ?? 'حصل خطأ',
-                              style: const TextStyle(color: Midnight.muted)));
+                              style: TextStyle(color: Midnight.muted)));
                     }
                     return const Center(child: CircularProgressIndicator());
                   }
@@ -81,7 +81,7 @@ class BookingCalendarScreen extends StatelessWidget {
                           children: [
                             Expanded(
                                 child: Text(availability.closedNote,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         color: Midnight.label,
                                         fontSize: 11))),
                             const SizedBox(width: 8),
@@ -145,7 +145,7 @@ class _MonthGrid extends StatelessWidget {
           Row(
             children: [
               Text(availability.monthLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: Midnight.ink,
                       fontSize: 15,
                       fontWeight: FontWeight.w900)),
@@ -161,7 +161,7 @@ class _MonthGrid extends StatelessWidget {
                 Expanded(
                   child: Center(
                     child: Text(w,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 9.5, color: Midnight.muted)),
                   ),
                 ),
@@ -315,7 +315,7 @@ class _InfoTile extends StatelessWidget {
         children: [
           Text(title,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Midnight.muted, fontSize: 9)),
+              style: TextStyle(color: Midnight.muted, fontSize: 9)),
           const SizedBox(height: 6),
           Text(value,
               textAlign: TextAlign.center,

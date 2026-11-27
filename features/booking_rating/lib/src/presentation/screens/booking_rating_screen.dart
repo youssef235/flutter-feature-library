@@ -31,7 +31,7 @@ class BookingRatingScreen extends StatelessWidget {
             final t = state.target;
             if (t == null) return const SizedBox.shrink();
             if (state.status == BookingRatingStatus.done) {
-              return const Center(
+              return Center(
                   child: Text('شكراً على تقييمك',
                       style: TextStyle(
                           color: Midnight.ink,
@@ -59,14 +59,14 @@ class BookingRatingScreen extends StatelessWidget {
                       const SizedBox(height: 22),
                       Text(t.title,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: Midnight.ink,
                               fontWeight: FontWeight.w900,
                               fontSize: 17)),
                       const SizedBox(height: 10),
                       Text(t.subtitle,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: Midnight.muted, fontSize: 10.5)),
                       const SizedBox(height: 28),
                       Row(
@@ -109,11 +109,11 @@ class BookingRatingScreen extends StatelessWidget {
                       TextField(
                         onChanged: cubit.setComment,
                         maxLines: 3,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Midnight.ink, fontSize: 12),
                         decoration: InputDecoration(
                           hintText: 'ضيف تعليقك (اختياري)...',
-                          hintStyle: const TextStyle(
+                          hintStyle: TextStyle(
                               color: Midnight.muted, fontSize: 11.5),
                           filled: true,
                           fillColor: Midnight.glass,
@@ -121,11 +121,11 @@ class BookingRatingScreen extends StatelessWidget {
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(17),
                               borderSide:
-                                  const BorderSide(color: Midnight.line)),
+                                  BorderSide(color: Midnight.line)),
                           enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(17),
                               borderSide:
-                                  const BorderSide(color: Midnight.line)),
+                                  BorderSide(color: Midnight.line)),
                           focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(17),
                               borderSide: const BorderSide(color: _sky)),
@@ -138,7 +138,7 @@ class BookingRatingScreen extends StatelessWidget {
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                           child: Row(
                             children: [
-                              const Text('عايز تسيب بقشيش؟',
+                              Text('عايز تسيب بقشيش؟',
                                   style: TextStyle(
                                       color: Midnight.ink,
                                       fontSize: 12,
@@ -181,7 +181,7 @@ class BookingRatingScreen extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: cubit.skip,
-                  child: const Text('تخطي دلوقتي',
+                  child: Text('تخطي دلوقتي',
                       style: TextStyle(color: Midnight.muted, fontSize: 11)),
                 ),
                 const SizedBox(height: 8),

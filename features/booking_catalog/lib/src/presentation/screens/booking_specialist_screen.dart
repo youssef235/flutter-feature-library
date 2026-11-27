@@ -29,7 +29,7 @@ class BookingSpecialistScreen extends StatelessWidget {
               if (state.specialistStatus == BookingCatalogStatus.failure) {
                 return Center(
                     child: Text(state.errorMessage ?? 'حصل خطأ',
-                        style: const TextStyle(color: Midnight.muted)));
+                        style: TextStyle(color: Midnight.muted)));
               }
               return const Center(child: CircularProgressIndicator());
             }
@@ -60,13 +60,13 @@ class BookingSpecialistScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(s.name,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           color: Midnight.ink,
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w800)),
                                   const SizedBox(height: 5),
                                   Text(bookingArabicDuration(s.durationMin),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           color: Midnight.muted,
                                           fontSize: 9.5)),
                                 ],
@@ -112,7 +112,7 @@ class _Title extends StatelessWidget {
         child: Row(
           children: [
             Text(title,
-                style: const TextStyle(
+                style: TextStyle(
                     color: Midnight.ink,
                     fontSize: 14,
                     fontWeight: FontWeight.w800)),
@@ -153,7 +153,7 @@ class _ProfileHeader extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(specialist.name,
-            style: const TextStyle(
+            style: TextStyle(
                 color: Midnight.ink, fontSize: 19, fontWeight: FontWeight.w900)),
         const SizedBox(height: 6),
         Text('${specialist.title} — ${specialist.venueName}',
@@ -177,18 +177,18 @@ class _StatsRow extends StatelessWidget {
             decoration: BoxDecoration(
                 border: last
                     ? null
-                    : const Border(
+                    : Border(
                         left: BorderSide(color: Midnight.line))),
             child: Column(
               children: [
                 Text(value,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: Midnight.ink,
                         fontSize: 15,
                         fontWeight: FontWeight.w900)),
                 const SizedBox(height: 6),
                 Text(label,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: Midnight.muted, fontSize: 9)),
               ],
             ),
@@ -255,7 +255,7 @@ class _ReviewCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(review.authorName,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: Midnight.ink,
                         fontSize: 12,
                         fontWeight: FontWeight.w800)),
@@ -267,7 +267,7 @@ class _ReviewCard extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             Text(review.body,
-                style: const TextStyle(
+                style: TextStyle(
                     color: Midnight.label, fontSize: 11.5, height: 1.7)),
           ],
         ),

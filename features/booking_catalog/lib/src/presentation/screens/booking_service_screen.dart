@@ -27,7 +27,7 @@ class BookingServiceScreen extends StatelessWidget {
             if (state.serviceStatus == BookingCatalogStatus.failure) {
               return Center(
                   child: Text(state.errorMessage ?? 'حصل خطأ',
-                      style: const TextStyle(color: Midnight.muted)));
+                      style: TextStyle(color: Midnight.muted)));
             }
             return const Center(child: CircularProgressIndicator());
           }
@@ -41,7 +41,7 @@ class BookingServiceScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(service.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Midnight.ink,
                             fontSize: 20,
                             fontWeight: FontWeight.w900)),
@@ -70,14 +70,14 @@ class BookingServiceScreen extends StatelessWidget {
                                 text:
                                     '(${bookingArabicDigits('${service.reviewCount}')} تقييم)',
                                 style:
-                                    const TextStyle(color: Midnight.muted)),
+                                    TextStyle(color: Midnight.muted)),
                           ]),
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: Midnight.ink, fontSize: 11),
                         ),
                         Text.rich(
                           TextSpan(children: [
-                            const TextSpan(
+                            TextSpan(
                                 text: 'المدة: ',
                                 style: TextStyle(color: Midnight.muted)),
                             TextSpan(
@@ -86,12 +86,12 @@ class BookingServiceScreen extends StatelessWidget {
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w800)),
                           ]),
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: Midnight.ink, fontSize: 11),
                         ),
                         Text.rich(
                           TextSpan(children: [
-                            const TextSpan(
+                            TextSpan(
                                 text: 'يبعد ',
                                 style: TextStyle(color: Midnight.muted)),
                             TextSpan(
@@ -100,13 +100,13 @@ class BookingServiceScreen extends StatelessWidget {
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w800)),
                           ]),
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: Midnight.ink, fontSize: 11),
                         ),
                       ],
                     ),
                     const SizedBox(height: 20),
-                    const Text('اختار الباقة',
+                    Text('اختار الباقة',
                         style: TextStyle(
                             color: Midnight.ink,
                             fontSize: 14,
@@ -125,7 +125,7 @@ class BookingServiceScreen extends StatelessWidget {
                       radius: 17,
                       padding: const EdgeInsets.all(15),
                       child: Text(service.description,
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: Midnight.label,
                               fontSize: 11.5,
                               height: 1.8)),
@@ -162,7 +162,7 @@ class _Hero extends StatelessWidget {
         );
     return Container(
       height: 255,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
         gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -243,14 +243,14 @@ class _PackageCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(bookingPackage.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Midnight.ink,
                             fontSize: 13,
                             fontWeight: FontWeight.w800)),
                     const SizedBox(height: 4),
                     Text(
                         '${bookingPackage.description} — ${bookingArabicDuration(bookingPackage.durationMin)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Midnight.muted, fontSize: 9.5)),
                   ],
                 ),
@@ -289,11 +289,11 @@ class _ServiceFooter extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('يبدأ من',
+                    Text('يبدأ من',
                         style:
                             TextStyle(color: Midnight.muted, fontSize: 9.5)),
                     Text(bookingArabicPrice(price),
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Midnight.ink,
                             fontSize: 17,
                             fontWeight: FontWeight.w900)),

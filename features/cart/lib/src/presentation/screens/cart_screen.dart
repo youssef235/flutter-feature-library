@@ -40,7 +40,7 @@ class CartScreen extends StatelessWidget {
             state.status == CartStatus.initial) {
           body = const Center(child: CircularProgressIndicator());
         } else if (!hasEntries) {
-          body = const Center(
+          body = Center(
               child: Text('سلتك فاضية لسه',
                   style: TextStyle(color: Midnight.muted)));
         } else {

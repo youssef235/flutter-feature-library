@@ -31,7 +31,7 @@ class DishDetailScreen extends StatelessWidget {
         final selection = state.selection;
         Widget body;
         if (selection == null) {
-          body = const Center(
+          body = Center(
               child: Text('اختار طبق من المنيو',
                   style: TextStyle(color: Midnight.muted)));
         } else {
@@ -57,7 +57,7 @@ class DishDetailScreen extends StatelessWidget {
               Row(children: [
                 Flexible(
                   child: Text(item.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w900,
                           color: Midnight.ink)),
@@ -84,19 +84,19 @@ class DishDetailScreen extends StatelessWidget {
                 if (config.showRatings && item.rating != null)
                   Text(
                       '★ ${catalogDigits('${item.rating}')} (${catalogDigits('${item.ratingCount ?? 0}')} تقييم)',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 10, color: Midnight.muted)),
                 Text(catalogDigits(state.menu?.restaurant.deliveryTime ?? ''),
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 10, color: Midnight.muted)),
                 if (config.showCalories && item.calories != null)
                   Text('${catalogDigits('${item.calories}')} سعر حراري',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 10, color: Midnight.muted)),
               ]),
               const SizedBox(height: 12),
               Text(item.description,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 11.5, height: 1.8, color: Midnight.muted)),
               const SizedBox(height: 18),
               if (item.sizes.isNotEmpty)

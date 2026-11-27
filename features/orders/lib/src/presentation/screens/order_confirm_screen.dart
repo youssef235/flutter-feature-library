@@ -28,14 +28,14 @@ class OrderConfirmScreen extends StatelessWidget {
               Icon(icon, size: 20, color: ordersAmber),
               const SizedBox(height: 6),
               Text(value,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
                       color: Midnight.ink)),
               const SizedBox(height: 3),
               Text(label,
                   style:
-                      const TextStyle(fontSize: 9, color: Midnight.muted)),
+                      TextStyle(fontSize: 9, color: Midnight.muted)),
             ]),
           ),
         ),
@@ -45,7 +45,7 @@ class OrderConfirmScreen extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(children: [
           Text(label,
-              style: const TextStyle(fontSize: 11.5, color: Midnight.label)),
+              style: TextStyle(fontSize: 11.5, color: Midnight.label)),
           const SizedBox(width: 16),
           Expanded(
             child: Align(
@@ -63,12 +63,12 @@ class OrderConfirmScreen extends StatelessWidget {
         if (order == null) {
           return MidnightScaffold(
             tint: tint,
-            child: const Center(
+            child: Center(
                 child: Text('مفيش طلب حديث',
                     style: TextStyle(color: Midnight.muted))),
           );
         }
-        const valueStyle = TextStyle(
+        final valueStyle = TextStyle(
             fontSize: 12, fontWeight: FontWeight.w800, color: Midnight.ink);
         return MidnightScaffold(
           tint: tint,
@@ -90,7 +90,7 @@ class OrderConfirmScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 22),
-              const Text('تم استلام طلبك!',
+              Text('تم استلام طلبك!',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 22,
@@ -100,7 +100,7 @@ class OrderConfirmScreen extends StatelessWidget {
               Text(
                   '${order.restaurantName} أكّد طلبك وبدأ التحضير.\nهنبعتلك إشعار أول ما الطيار يتحرك.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 11.5, height: 1.7, color: Midnight.muted)),
               const SizedBox(height: 22),
               GlassCard(
@@ -155,7 +155,7 @@ class OrderConfirmScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Midnight.line),
                   ),
-                  child: const Text('العودة للرئيسية',
+                  child: Text('العودة للرئيسية',
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,

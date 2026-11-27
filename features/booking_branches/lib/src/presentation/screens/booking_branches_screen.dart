@@ -35,7 +35,7 @@ class BookingBranchesScreen extends StatelessWidget {
                   if (state.status == BookingBranchesStatus.failure) {
                     return Center(
                         child: Text(state.errorMessage ?? 'حصل خطأ',
-                            style: const TextStyle(color: Midnight.muted)));
+                            style: TextStyle(color: Midnight.muted)));
                   }
                   if (state.status == BookingBranchesStatus.loading) {
                     return const Center(child: CircularProgressIndicator());
@@ -101,7 +101,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                           children: [
                                             Expanded(
                                               child: Text(sel.name,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                       color: Midnight.ink,
                                                       fontWeight:
                                                           FontWeight.w800,
@@ -139,7 +139,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                         const SizedBox(height: 8),
                                         Text(
                                             '${sel.address} — يبعد ${_digits('${sel.distanceKm}')} كم — يقفل ${sel.closesAt}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                                 fontSize: 10,
                                                 color: Midnight.muted)),
                                         const SizedBox(height: 12),

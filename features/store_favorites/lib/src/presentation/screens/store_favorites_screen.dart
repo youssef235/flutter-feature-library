@@ -68,9 +68,9 @@ class StoreFavoritesScreen extends StatelessWidget {
         } else if (state.status == StoreFavoritesStatus.failure) {
           body = Center(
               child: Text(state.errorMessage ?? 'حصل خطأ',
-                  style: const TextStyle(color: Midnight.muted)));
+                  style: TextStyle(color: Midnight.muted)));
         } else if (state.favorites.isEmpty) {
-          body = const Center(
+          body = Center(
               child: Text('لسه مضفتش حاجة للمفضلة',
                   style: TextStyle(color: Midnight.muted)));
         } else {
@@ -100,7 +100,7 @@ class StoreFavoritesScreen extends StatelessWidget {
               trailing: state.favorites.isEmpty
                   ? null
                   : Text(countLabel(state.count),
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 11, color: Midnight.muted)),
             ),
             Expanded(child: body),
@@ -184,7 +184,7 @@ class _FavoriteCard extends StatelessWidget {
                   Text(product.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
                           color: Midnight.ink)),
@@ -192,7 +192,7 @@ class _FavoriteCard extends StatelessWidget {
                   Text(product.brand,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 9.5, color: Midnight.muted)),
                   const SizedBox(height: 8),
                   Row(

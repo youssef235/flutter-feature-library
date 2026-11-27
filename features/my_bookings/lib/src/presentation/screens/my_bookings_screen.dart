@@ -46,7 +46,7 @@ class MyBookingsScreen extends StatelessWidget {
                   if (state.status == MyBookingsStatus.failure) {
                     return Center(
                         child: Text(state.errorMessage ?? 'حصل خطأ',
-                            style: const TextStyle(color: Midnight.muted)));
+                            style: TextStyle(color: Midnight.muted)));
                   }
                   if (state.status != MyBookingsStatus.ready) {
                     return const Center(child: CircularProgressIndicator());
@@ -92,7 +92,7 @@ class MyBookingsScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: state.visible.isEmpty
-                            ? const Center(
+                            ? Center(
                                 child: Text('مفيش حجوزات هنا',
                                     style: TextStyle(color: Midnight.muted)))
                             : ListView(
@@ -187,13 +187,13 @@ class _BookingCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(booking.title,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: Midnight.ink,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 13.5)),
                         const SizedBox(height: 5),
                         Text(booking.whenLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 10, color: Midnight.muted)),
                       ],
                     ),
@@ -214,7 +214,7 @@ class _BookingCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              const Divider(height: 1, color: Midnight.line),
+              Divider(height: 1, color: Midnight.line),
               const SizedBox(height: 11),
               Row(
                 children: [
@@ -229,7 +229,7 @@ class _BookingCard extends StatelessWidget {
                   Flexible(
                     child: Text(booking.note ?? booking.venueName,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 10, color: Midnight.muted)),
                   ),
                 ],

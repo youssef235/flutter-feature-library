@@ -65,7 +65,7 @@ class ComponentsScreen extends StatelessWidget {
                   GestureDetector(
                     key: const Key('components.back'),
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const Text(
+                    child: Text(
                       '← تطبيقاتي',
                       style: TextStyle(color: Midnight.muted, fontSize: 13.5),
                     ),
@@ -75,7 +75,7 @@ class ComponentsScreen extends StatelessWidget {
             SizedBox(height: appName == null ? 28 : 36),
             Text(
               appName ?? 'المكوّنات',
-              style: const TextStyle(
+              style: TextStyle(
                 color: Midnight.ink,
                 fontSize: 27,
                 fontWeight: FontWeight.w800,
@@ -86,7 +86,7 @@ class ComponentsScreen extends StatelessWidget {
               appName == null
                   ? 'كل مكوّن جاهز يتركّب في تطبيقك — افتح أي واحد لتجربته'
                   : 'اختر القسم اللي تريده',
-              style: const TextStyle(color: Midnight.muted, fontSize: 13),
+              style: TextStyle(color: Midnight.muted, fontSize: 13),
             ),
             const SizedBox(height: 20),
             GlassCard(
@@ -113,7 +113,7 @@ class ComponentsScreen extends StatelessWidget {
                         ),
                         child: Text(
                           _arabicTitles[f.id] ?? f.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Midnight.ink,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,

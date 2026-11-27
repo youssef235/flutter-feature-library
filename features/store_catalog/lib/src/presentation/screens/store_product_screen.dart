@@ -52,7 +52,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
             child: Center(
                 child: state.detailStatus == StoreCatalogStatus.failure
                     ? Text(state.errorMessage ?? 'حصل خطأ',
-                        style: const TextStyle(color: Midnight.muted))
+                        style: TextStyle(color: Midnight.muted))
                     : const CircularProgressIndicator()),
           );
         }
@@ -62,7 +62,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           tint: MidnightTint.violet,
           bottom: Container(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
                 color: Color(0xE6070A14),
                 border: Border(top: BorderSide(color: Midnight.line))),
             child: Row(
@@ -79,7 +79,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(arabicDigits('$_quantity'),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: Midnight.ink,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800)),
@@ -119,7 +119,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                       color: Midnight.glass2,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Midnight.line)),
-                  child: const Icon(Icons.shopping_cart_outlined,
+                  child: Icon(Icons.shopping_cart_outlined,
                       size: 16, color: Midnight.ink),
                 ),
               ),
@@ -184,7 +184,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(p.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Midnight.ink,
                             fontSize: 18,
                             fontWeight: FontWeight.w900)),
@@ -202,11 +202,11 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                         Text(
                             ' ${arabicDigits(p.rating.toStringAsFixed(1))} '
                             '(${formatCount(p.ratingCount)} تقييم)',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 10.5, color: Midnight.label)),
                         const SizedBox(width: 10),
                         Text('بيع ${formatCount(p.soldCount)}+ مرة',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 10.5, color: Midnight.muted)),
                         const Spacer(),
                         Text(formatPrice(p.price),
@@ -217,7 +217,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                         if (p.oldPrice != null) ...[
                           const SizedBox(width: 8),
                           Text(formatPrice(p.oldPrice!),
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 11,
                                   color: Midnight.muted,
                                   decoration: TextDecoration.lineThrough)),
@@ -226,7 +226,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                     ),
                     if (p.sizes.isNotEmpty) ...[
                       const SizedBox(height: 22),
-                      const Text('المقاس EU — اختر مقاسك',
+                      Text('المقاس EU — اختر مقاسك',
                           style: TextStyle(
                               color: Midnight.ink,
                               fontSize: 13,
@@ -270,14 +270,14 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                       const SizedBox(height: 20),
                       Row(
                         children: [
-                          const Text('اللون',
+                          Text('اللون',
                               style: TextStyle(
                                   color: Midnight.ink,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800)),
                           const Spacer(),
                           Text(_color ?? '',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 10, color: Midnight.muted)),
                         ],
                       ),
@@ -310,7 +310,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                       radius: 16,
                       padding: const EdgeInsets.all(16),
                       child: Text(p.description,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 11,
                               height: 1.9,
                               color: Midnight.label)),
