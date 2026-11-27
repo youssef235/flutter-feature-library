@@ -101,8 +101,12 @@ class StorePaymentScreen extends StatelessWidget {
                   tint: MidnightTint.violet,
                   label: state.paying
                       ? 'جارٍ الدفع…'
+                      : state.total <= 0
+                      ? 'ادفع'
                       : 'ادفع ${_price(state.total)}',
-                  onPressed: state.paying ? null : () => cubit.pay(),
+                  onPressed: state.paying || state.total <= 0
+                      ? null
+                      : () => cubit.pay(),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -145,7 +149,7 @@ class StorePaymentScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  _price(state.total),
+                                  state.total <= 0 ? '—' : _price(state.total),
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w900,

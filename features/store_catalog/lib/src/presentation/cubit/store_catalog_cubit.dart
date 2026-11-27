@@ -15,9 +15,14 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   StoreCatalogCubit({
     required StoreCatalogRepository repository,
     required EventBus eventBus,
+    this.cartRoute,
   }) : _repository = repository,
        _eventBus = eventBus,
        super(const StoreCatalogState());
+
+  /// Host-supplied route of the cart (rule 11: no import of the cart
+  /// feature). Null hides the cart shortcut on the product screen.
+  final String? cartRoute;
 
   final StoreCatalogRepository _repository;
   final EventBus _eventBus;

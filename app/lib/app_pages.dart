@@ -1423,6 +1423,19 @@ class BuildProgressView extends StatelessWidget {
   Widget build(BuildContext context) {
     const amber = Color(0xFFFBBF24);
     final p = progress;
+    if (p != null && p.phase == 'DONE') {
+      // The backend's time numbers are not reliable for finished builds,
+      // so a DONE build shows only the outcome.
+      return const Text(
+        'اكتمل البناء',
+        key: Key('build_progress'),
+        style: TextStyle(
+          color: Color(0xFF34D399),
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       key: const Key('build_progress'),

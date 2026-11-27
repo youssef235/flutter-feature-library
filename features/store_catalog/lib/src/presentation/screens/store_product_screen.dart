@@ -128,20 +128,28 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
             children: [
               MidnightAppBar(
                 title: 'تفاصيل المنتج',
-                trailing: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: Midnight.glass2,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Midnight.line),
-                  ),
-                  child: Icon(
-                    Icons.shopping_cart_outlined,
-                    size: 16,
-                    color: Midnight.ink,
-                  ),
-                ),
+                trailing: context.read<StoreCatalogCubit>().cartRoute == null
+                    ? null
+                    : GestureDetector(
+                        key: const Key('store_product.cart'),
+                        onTap: () => Navigator.of(
+                          context,
+                        ).pushNamed(context.read<StoreCatalogCubit>().cartRoute!),
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: Midnight.glass2,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Midnight.line),
+                          ),
+                          child: Icon(
+                            Icons.shopping_cart_outlined,
+                            size: 16,
+                            color: Midnight.ink,
+                          ),
+                        ),
+                      ),
               ),
               Expanded(
                 child: ListView(

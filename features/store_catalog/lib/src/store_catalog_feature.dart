@@ -23,6 +23,7 @@ final class StoreCatalogFeature extends FeatureModule {
   StoreCatalogFeature({
     StoreCatalogRepository? repository,
     this.config = const StoreCatalogConfig(),
+    this.cartRoute,
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/store';
@@ -30,6 +31,9 @@ final class StoreCatalogFeature extends FeatureModule {
 
   /// The mounted configuration; defaults match module.yaml.
   final StoreCatalogConfig config;
+
+  /// Route the product screen's cart icon opens; null hides the icon.
+  final String? cartRoute;
 
   final StoreCatalogRepository? _repositoryOverride;
   late final StoreCatalogRepository _repository;
@@ -57,6 +61,7 @@ final class StoreCatalogFeature extends FeatureModule {
     _cubit = StoreCatalogCubit(
       repository: _repository,
       eventBus: context.eventBus,
+      cartRoute: cartRoute,
     );
     _reviewsCubit = StoreReviewsCubit(
       repository: _repository,

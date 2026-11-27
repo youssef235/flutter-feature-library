@@ -67,4 +67,25 @@ void main() {
     await tester.pump();
     expect(find.text('تم الدفع بنجاح'), findsOneWidget);
   });
+
+  testWidgets('methods loaded without an order total: no amount, pay is '
+      'disabled, nothing spins', (tester) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.loadFor('u1', total: 0));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StorePaymentScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text('ادفع'), findsOneWidget);
+  });
 }

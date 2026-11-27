@@ -156,4 +156,38 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(StoreSearchScreen), findsOneWidget);
   });
+
+  Future<void> pumpProduct(WidgetTester tester, StoreCatalogCubit c) async {
+    await tester.runAsync(() => c.openProduct('sp-air-runner'));
+    await tester.pumpWidget(
+      MaterialApp(
+        routes: {'/store-cart': (_) => const Scaffold(body: Text('CART'))},
+        home: BlocProvider.value(value: c, child: const StoreProductScreen()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+
+  testWidgets('the cart icon is hidden when the host gives no cart route', (
+    tester,
+  ) async {
+    await pumpProduct(tester, cubit);
+    expect(find.byKey(const Key('store_product.cart')), findsNothing);
+  });
+
+  testWidgets('the cart icon opens the host-supplied cart route', (
+    tester,
+  ) async {
+    final c = StoreCatalogCubit(
+      repository: FakeStoreCatalogRepository(),
+      eventBus: eventBus,
+      cartRoute: '/store-cart',
+    );
+    await pumpProduct(tester, c);
+    await tester.tap(find.byKey(const Key('store_product.cart')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('CART'), findsOneWidget);
+  });
 }

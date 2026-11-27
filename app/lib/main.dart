@@ -108,7 +108,7 @@ Future<void> main() async {
   final features = <FeatureModule>[
     AuthFeature(
       config: AuthConfig(
-        socialLogin: true,
+        socialLogin: !BuildConfig.isGenerated,
         appName: BuildConfig.isGenerated && BuildConfig.appName.isNotEmpty
             ? BuildConfig.appName
             : null,
@@ -186,6 +186,7 @@ Future<void> main() async {
           : SpringBootSupportRepository(apiClient: apiClient),
     )..init(context),
     StoreCatalogFeature(
+      cartRoute: StoreCartFeature.homeRoute,
       repository: apiClient == null
           ? null
           : SpringBootStoreCatalogRepository(apiClient: apiClient),
@@ -716,6 +717,7 @@ class _BannaAppState extends State<BannaApp> {
         _storeCartFeature?.loadFor(uid);
         f<StoreCouponsFeature>()?.loadFor(uid);
         f<StoreFavoritesFeature>()?.loadFor(uid);
+        f<StorePaymentFeature>()?.loadFor(uid, total: 0);
         f<StoreOrdersFeature>()?.loadFor(uid);
         f<StoreSupportFeature>()?.loadFor(uid);
       case 'booking':
