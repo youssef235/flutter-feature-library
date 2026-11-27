@@ -115,4 +115,37 @@ void main() {
     expect(dto.specialist.services.single.name, 'حلاقة + ذقن');
     expect(dto.specialist.reviews.single.stars, 5);
   });
+
+  test(
+    'specialty and specialist read iconKey and imageUrl; absent is null',
+    () {
+      final dto = BookingHomeDto.fromJson(const {
+        'specialties': [
+          {
+            'id': 'a',
+            'name': 'حلاقة',
+            'iconKey': 'barber',
+            'imageUrl': 'https://x/a.png',
+          },
+          {'id': 'b', 'name': 'سبا'},
+        ],
+        'featuredSpecialists': [
+          {
+            'id': 's',
+            'name': 'أ. كريم',
+            'title': 't',
+            'venueName': 'v',
+            'rating': 4.0,
+            'imageUrl': 'https://x/s.png',
+          },
+        ],
+        'nearbyVenues': [],
+        'promo': {'title': 't', 'subtitle': 's', 'cta': 'c'},
+      });
+      expect(dto.home.specialties[0].iconKey, 'barber');
+      expect(dto.home.specialties[0].imageUrl, 'https://x/a.png');
+      expect(dto.home.specialties[1].iconKey, isNull);
+      expect(dto.home.featuredSpecialists.single.imageUrl, 'https://x/s.png');
+    },
+  );
 }

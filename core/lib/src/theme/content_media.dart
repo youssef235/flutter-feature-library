@@ -25,6 +25,10 @@ const Map<String, IconData> contentIcons = {
   'shawarma': Icons.kebab_dining,
   'snack': Icons.fastfood,
   'icecream': Icons.icecream_outlined,
+  'barber': Icons.content_cut,
+  'dental': Icons.mood,
+  'spa': Icons.spa,
+  'fitness': Icons.fitness_center,
   'tag': Icons.sell_outlined,
 };
 

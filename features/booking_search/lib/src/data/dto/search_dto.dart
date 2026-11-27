@@ -18,6 +18,8 @@ final class SearchDto {
             fromEgp: (m['fromEgp'] as num).toInt(),
             availability: m['availability'] as String,
             openNow: m['openNow'] as bool,
+            iconKey: m['iconKey'] as String?,
+            imageUrl: m['imageUrl'] as String?,
           );
         })
         .toList(growable: false),

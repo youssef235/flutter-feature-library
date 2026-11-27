@@ -10,6 +10,8 @@ final class SearchVenue {
     required this.fromEgp,
     required this.availability,
     required this.openNow,
+    this.iconKey,
+    this.imageUrl,
   });
 
   final String id;
@@ -22,6 +24,8 @@ final class SearchVenue {
   /// متاح النهاردة / بكرة / السبت.
   final String availability;
   final bool openNow;
+  final String? iconKey;
+  final String? imageUrl;
 }
 
 final class SearchResults {

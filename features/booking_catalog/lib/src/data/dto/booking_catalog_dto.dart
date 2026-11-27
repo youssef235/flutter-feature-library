@@ -21,6 +21,8 @@ final class BookingHomeDto {
               return BookingSpecialty(
                 id: m['id'] as String,
                 name: m['name'] as String,
+                iconKey: m['iconKey'] as String?,
+                imageUrl: m['imageUrl'] as String?,
               );
             })
             .toList(growable: false),
@@ -34,6 +36,7 @@ final class BookingHomeDto {
                     title: m['title'] as String,
                     venueName: m['venueName'] as String,
                     rating: (m['rating'] as num).toDouble(),
+                    imageUrl: m['imageUrl'] as String?,
                   );
                 })
                 .toList(growable: false),

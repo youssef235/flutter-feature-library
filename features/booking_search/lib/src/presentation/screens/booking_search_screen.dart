@@ -20,15 +20,6 @@ class BookingSearchScreen extends StatelessWidget {
     SearchSort.open: 'مفتوح دلوقتي',
   };
 
-  static IconData _icon(String category) {
-    if (category.contains('تدريب')) return Icons.fitness_center;
-    if (category.contains('تجميل') || category.contains('أسنان')) {
-      return Icons.medical_services_outlined;
-    }
-    if (category.contains('حلاقة')) return Icons.content_cut;
-    return Icons.spa_outlined;
-  }
-
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
@@ -167,9 +158,11 @@ class BookingSearchScreen extends StatelessWidget {
                                     ),
                                     borderRadius: BorderRadius.circular(14),
                                   ),
-                                  child: Icon(
-                                    _icon(v.category),
-                                    size: 22,
+                                  clipBehavior: Clip.antiAlias,
+                                  child: ContentImage(
+                                    imageUrl: v.imageUrl,
+                                    iconKey: v.iconKey,
+                                    iconSize: 22,
                                     color: _sky,
                                   ),
                                 ),

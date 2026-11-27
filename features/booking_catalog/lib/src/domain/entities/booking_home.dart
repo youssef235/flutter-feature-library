@@ -32,8 +32,10 @@ final class SpecialistCard {
     required this.title,
     required this.venueName,
     required this.rating,
+    this.imageUrl,
   });
 
+  final String? imageUrl;
   final String id;
   final String name;
   final String title;

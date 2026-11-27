@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../booking_catalog_config.dart';
 import '../../booking_catalog_events.dart';
 import '../../domain/entities/booking_home.dart';
+import '../../domain/entities/booking_specialty.dart';
 import '../../domain/entities/booking_venue.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
@@ -109,7 +110,7 @@ class BookingHomeScreen extends StatelessWidget {
                           onTap: () => context
                               .read<BookingCatalogCubit>()
                               .navigate(BookingNavDestination.search),
-                          child: _SpecialtyTile(name: home.specialties[i].name),
+                          child: _SpecialtyTile(specialty: home.specialties[i]),
                         ),
                       ),
                     ],
@@ -222,17 +223,9 @@ class _SearchBar extends StatelessWidget {
 }
 
 class _SpecialtyTile extends StatelessWidget {
-  const _SpecialtyTile({required this.name});
+  const _SpecialtyTile({required this.specialty});
 
-  final String name;
-
-  static IconData _icon(String name) => switch (name) {
-    'حلاقة' => Icons.content_cut,
-    'أسنان' => Icons.mood,
-    'سبا' => Icons.spa,
-    'تدريب' => Icons.fitness_center,
-    _ => Icons.category_outlined,
-  };
+  final BookingSpecialty specialty;
 
   @override
   Widget build(BuildContext context) => GlassCard(
@@ -249,10 +242,16 @@ class _SpecialtyTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(15),
             border: Border.all(color: Midnight.line),
           ),
-          child: Icon(_icon(name), size: 24, color: _sky),
+          clipBehavior: Clip.antiAlias,
+          child: ContentImage(
+            imageUrl: specialty.imageUrl,
+            iconKey: specialty.iconKey,
+            iconSize: 24,
+            color: _sky,
+          ),
         ),
         Text(
-          name,
+          specialty.name,
           style: TextStyle(
             color: Midnight.ink,
             fontSize: 10,
@@ -293,13 +292,27 @@ class _SpecialistCard extends StatelessWidget {
                   colors: colors,
                 ),
               ),
-              child: Text(
-                specialist.initial,
-                style: TextStyle(
-                  color: _skyInk,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                ),
+              clipBehavior: Clip.antiAlias,
+              child: Builder(
+                builder: (_) {
+                  final initial = Text(
+                    specialist.initial,
+                    style: TextStyle(
+                      color: _skyInk,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  );
+                  final url = specialist.imageUrl;
+                  if (url == null || url.isEmpty) return initial;
+                  return Image.network(
+                    url,
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Center(child: initial),
+                  );
+                },
               ),
             ),
             Text(

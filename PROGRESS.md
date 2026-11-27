@@ -812,3 +812,4 @@ First ci.yml run failed (empty package matrix when only docs changed); fixed, aw
 
 - 27 Nov: content standard slice 1 (store catalog icons/images from iconKey/imageUrl; cart, favorites, orders and restaurant dishes still to do).
 - 27 Nov: content standard slice 2 (cart, favorites, order lines, restaurant dishes). Remaining hardcoded: booking_search/booking_home icons by category name.
+- 27 Nov: content standard slice 3 (booking specialties, specialists, search venues). All hardcoded name/id icon inference in generated-app screens is now removed; next: admin dashboard package.
