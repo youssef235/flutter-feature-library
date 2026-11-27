@@ -1,6 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/main.dart';
-import 'package:banna_app/preview_shell.dart';
+import 'package:banna_app/shell/preview_shell.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:flutter_test/flutter_test.dart';

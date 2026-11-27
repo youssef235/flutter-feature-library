@@ -38,7 +38,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'components_screen.dart';
-import 'preview_shell.dart';
+import 'shell/preview_shell.dart';
 import 'build_config.dart';
 import 'connectors/core_connector.dart';
 import 'connectors/store_connector.dart';
@@ -739,9 +739,7 @@ class _BannaAppState extends State<BannaApp> {
         ...routeMap,
         for (final e in previewTabs.entries)
           '/preview/${e.key}': (_) {
-            final tabs = e.value
-                .where((t) => routeMap.containsKey(t.route))
-                .toList();
+            final tabs = tabsWithRoutes(e.value, routeMap.keys);
             return PreviewShell(tabs: tabs, builders: routeMap);
           },
         '/home': (_) => BuildConfig.isGenerated

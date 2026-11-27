@@ -7,7 +7,7 @@ import 'build_config.dart';
 import 'component_info.dart';
 import 'components_screen.dart';
 import 'component_requires.dart';
-import 'preview_shell.dart';
+import 'shell/preview_shell.dart';
 
 MidnightTint get _tint => MidnightTint.platform;
 
