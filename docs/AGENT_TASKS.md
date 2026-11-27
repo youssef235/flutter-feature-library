@@ -218,6 +218,17 @@ Notes / deviations from spec: <none | list>
 Large output at: docs/evidence/<id>.txt
 ```
 
+### Evidence T-FE1  (status: DONE-CLAIMED)
+Commit: 7c07287      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - flutter analyze (app) -> No issues found
+  - flutter test (app) -> 345 passed, 0 failed (was 341; +4 in test/core_connector_test.dart)
+  - tools/check_rules.sh -> feature dependencies OK: 30 features, rc 0
+Files changed: 6 (+261/-106): new app/lib/connectors/core_connector.dart, new app/test/core_connector_test.dart, main.dart (core wiring replaced by CoreConnector(...).mount()), TESTS.md, PROGRESS.md, docs/AGENT_TASKS.md
+Moved: session-expired 401 hook, UserSignedIn bearer stamp + profile forwarding, ProfileSignOutRequested (preview pop rule), UserSignedOut bearer clear + profile reset, SettingsUpdated -> theme/locale, ThemeModeChanged. Widget-state parts are callbacks (onSessionStarted/onSessionEnded/onSettingsApplied/onLightChanged); the rest of the sign-in routine (lazy groups, booking forwarding, /home navigation) stays in main.dart inside onSessionStarted, same order.
+Out-of-scope edits: none
+Notes / deviations from spec: on sign-out the profile reset now runs before _sessionUserId/_loadedGroups clearing (was after bearer clear, before nav; no dependency between them). Not verified on a device or live: no deploy, behaviour parity covered by the existing 341 tests (incl. preview_signout_test) plus new unit tests. features/auth sessionExpiredMessage import unchanged.
+
 ## 7. Questions for the Architect (agents write here)
 
 *(empty)*
