@@ -110,6 +110,43 @@ has zero prior context.
     before it is treated as final.
 17. **Nothing goes live without the user's approval** of the screenshots.
 
+### Architecture rules (user directive, 27 Nov 2026)
+
+These come from the user's architectural review. They govern all new code and
+the migration of old code, in both the Flutter repo and the backend, and are
+part of the MVP foundation.
+
+18. **No duplicate feature copies.** One feature per capability. A different
+    app type (restaurant, store, booking) configures the same feature through
+    tint and config, as `addresses` does. Never create a `store_x` copy of `x`.
+    The existing `store_*` packages (cart, catalog, coupons, favorites, orders,
+    support) are debt to merge into their base features.
+19. **Real composition.** A generator (`compose.dart`) writes the host for each
+    scenario, importing only the selected features. The host must not import
+    every feature, and runtime switches such as `BANNA_FEATURES` are not
+    composition. Generated apps carry only what the user chose.
+20. **One dynamic theme layer.** Features take every color, radius and text
+    style from the shared theme in `app_core`, driven by the app's theme config
+    (`primaryColor`, `secondaryColor`, more keys later). No hardcoded
+    `Color(0x...)` or `Colors.*` inside features. The same config applies in
+    previews and in built APKs.
+21. **Shared core utilities.** Arabic digit and number formatting, `Money`,
+    date helpers and a `Result`/error type live in `app_core`. No feature may
+    define its own copy of a formatter. Amounts are `Money` (integer minor
+    units), never `double`. Time comes from an injectable clock, not
+    `DateTime.now()` inside widgets.
+22. **Clean event contracts.** Events carry data (ids, amounts, timestamps),
+    never UI strings such as labels. Every event has a `schemaVersion`.
+23. **Generated `compatible_with`.** The list in `module.yaml` is produced from
+    CI composition results, not written by hand.
+24. **CI tests every push.** `ci.yml` runs analyze and test per feature
+    (matrix, path filters on push, full matrix nightly) and composition
+    scenarios, including a negative scenario that must fail loudly on
+    conflicts or missing `requires`. A build must not ship without green tests.
+25. **Backend follows the same spirit.** One module per capability, shared
+    types in `common`, no per-template copies, contract tests for every API the
+    Flutter side reads.
+
 ## Screen map
 
 SCREEN_MAP.md is the living master inventory of every screen in the project:
