@@ -79,3 +79,7 @@ as verified only after a live re-check on the deployed build.
 | 27 Nov | LIVE on 8607b59: platform wizard, rename, delete, APK sheet | PASS: wizard (empty-name validation, template, component toggles, review), app details, rename persists after reload, delete asks confirmation, APK sheet states honestly that the build service is not connected. FAIL: ONE tap on "ابدأ البناء" created TWO apps with the SAME id (same millisecond), so rename and delete hit both. NOT REAL: apps, builds and the "جاهز للتحميل" status are local (browser storage, simulated progress), not backend |
 | 27 Nov | LOCAL, unverified live: wizard double-create guard | page guard + unique ids; test added (app 311 tests) |
 | 27 Nov | LOCAL, unverified live: honest draft wording | "جاهز للتحميل"/"قيد البناء" replaced by "مسودة جاهزة للمراجعة"/"جاري تجهيز المسودة" on the dashboard, details and activity (no real build exists) |
+
+### Live check: edit components (8607b59 deployed, mobile viewport, 2026-11-27 09:19)
+- Wizard (blank template, 5 components) -> details -> "تعديل المكوّنات": added 2 components, saved. Details list showed 7, persisted after reload. Activity log recorded the change. Delete confirm dialog works; test app removed.
+- Known gap: the screen count stays "6 شاشات" after adding components (not recomputed).
