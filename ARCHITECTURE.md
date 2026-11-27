@@ -134,3 +134,21 @@ filters so only changed packages run. A nightly job runs the full matrix.
 A negative scenario (a deliberately violating fixture) must fail loudly,
 which proves the checks can fail. Budget: 2000 free minutes per month on
 the private repo.
+
+## 9. Zero manual maintenance (owner's standing rule)
+
+No one does manual update work. Detection and fixes arrive as ready pull
+requests.
+
+- Dependency watch: `.github/dependabot.yml` opens weekly PRs for pub
+  packages (core, app and every feature, minor and patch grouped) and for
+  GitHub Actions versions.
+- Composition safety: every PR runs the `ci.yml` per-package analyze and
+  test, and the nightly run executes the full matrix. A package bump that
+  breaks one feature composing with another fails there, before merge.
+- Notification: a red run on main, nightly or manual opens (or comments
+  on) the issue "CI is red on main" with the run link, and the owner's
+  agent reports it.
+- Limits: Dependabot version PRs are not auto-merged yet, and cross-feature
+  composition is covered by the app's composition tests, not by a separate
+  per-pair matrix.

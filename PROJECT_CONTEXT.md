@@ -230,6 +230,15 @@ Confirmed by the owner in his own words on 27 Nov 2026 at 4:08 AM.
 - Build allowances and support limits are bounded per tier, because CI is
   on a free tier and finite.
 
+## Zero manual maintenance (owner's standing rule)
+
+Stated by the owner on 27 Nov 2026 (voice note, 4:22 AM): no manual update
+work. Dependency watch (Dependabot for pub and GitHub Actions) opens PRs
+automatically. The CI matrix plus the nightly run catches a package bump
+that breaks features composing together. A red run opens a GitHub issue
+and is reported to the owner. Fixes arrive as ready PRs. Not yet done:
+auto-merge of passing Dependabot PRs.
+
 ## 13. Operating constraints
 
 - Private repo: 2000 free CI minutes per month. Use path filters.
