@@ -263,6 +263,17 @@ D14 recorded in section 3: the generated store app must not depend on BANNA_AUTH
 Out-of-scope edits: none
 Notes / deviations from spec: the spec says generated apps use /app-auth/{appId}. I added a dart-define BANNA_AUTH_MODE (default `platform`) so nothing changes for existing builds and the live preview, because the backend has no app-auth endpoints yet. FE-6 (workflow) should pass BANNA_AUTH_MODE=app together with BE-2. Question for the Architect: confirm this opt-in switch, or make `app` the default for generated builds now.
 
+### Evidence T-FE3  (status: DONE-CLAIMED)
+Commit: c591261      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - flutter analyze (app) -> No issues found
+  - flutter test (app) -> 356 passed, 0 failed (was 354; +2 in test/preview_shell_test.dart)
+  - tools/check_rules.sh -> OK, rc 0
+Files changed: git mv app/lib/preview_shell.dart -> app/lib/shell/preview_shell.dart (imports only app_core and material_ui); new tabsWithRoutes(); main.dart and app_pages.dart import the new path and the platform preview uses tabsWithRoutes; preview_shell_test and preview_signout_test import path updated; TESTS.md, PROGRESS.md, AGENT_TASKS.md section 8.
+Tests: tabsWithRoutes keeps only registered routes; a widget test shows the store shell lists only the tabs whose routes exist (catalog and cart present, orders and profile absent, so those two tabs are not drawn).
+Out-of-scope edits: none
+Notes / deviations from spec: the spec line "the generated home is the store shell, not ComponentsScreen" needs the generated entry point, so it is wired in FE-5 (main_generated.dart). In FE-3 the platform main.dart still shows ComponentsScreen for generated builds, unchanged behaviour. Not verified on device or live.
+
 ## 7. Questions for the Architect (agents write here)
 
 *(empty)*
