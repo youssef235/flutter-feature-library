@@ -258,6 +258,16 @@ designed in ARCHITECTURE.md terms only.
 See ROADMAP.md at the repo root. Its eight criteria are the standing review
 criteria for every feature.
 
+## Standing rule: no new features until the foundation is done (owner, 27 Nov)
+
+Zero new feature builds until the foundation is fully done: the 5 foundation
+phases plus the readiness gates in the backend REQUIREMENTS.md, tested and
+verified. The "1-5 features daily" goal is suspended until then. Work order:
+current fixes and testing queue first, then foundation work (AAB, signing,
+schemaVersion generator support, composition tests, as the phases require).
+When the foundation is complete the owner tests it himself, and only after
+that gives the new feature and app list.
+
 ## Standing rule: TESTS.md
 
 [TESTS.md](TESTS.md) is the living test record. Read it every session and
