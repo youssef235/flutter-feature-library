@@ -11,12 +11,26 @@ final class SpringBootMyBookingsRepository implements MyBookingsRepository {
 
   final ApiClient _apiClient;
 
-  MyBookingsException _failure(ApiException e) =>
-      MyBookingsException(switch (e.statusCode) {
-        404 => 'not_found',
-        409 => 'not_cancelable',
-        _ => 'server',
-      }, e.message);
+  /// Backend machine codes first (NOT_CANCELABLE, BOOKING_NOT_FOUND), then
+  /// the HTTP status; messages are Arabic, never the raw server text.
+  MyBookingsException _failure(ApiException e) {
+    if (e.code == 'NOT_CANCELABLE' || e.statusCode == 409) {
+      return const MyBookingsException(
+        'not_cancelable',
+        'الحجز ده مينفعش يتلغى.',
+      );
+    }
+    if (e.code == 'BOOKING_NOT_FOUND' || e.statusCode == 404) {
+      return const MyBookingsException('not_found', 'الحجز ده مش موجود.');
+    }
+    if (e.statusCode == 401) {
+      return const MyBookingsException(
+        'unauthorized',
+        'سجّل دخولك تاني وجرّب.',
+      );
+    }
+    return MyBookingsException('server', e.message);
+  }
 
   @override
   Future<List<MyBooking>> list(String userId) async {
