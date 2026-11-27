@@ -41,6 +41,7 @@ import 'components_screen.dart';
 import 'preview_shell.dart';
 import 'build_config.dart';
 import 'connectors/core_connector.dart';
+import 'connectors/store_connector.dart';
 import 'home_screen.dart';
 
 /// Backend base URL, injected at build time:
@@ -406,8 +407,11 @@ class _BannaAppState extends State<BannaApp> {
   StoreCatalogFeature? get _storeCatalogFeature =>
       widget.features.whereType<StoreCatalogFeature>().firstOrNull;
 
-  StoreCartFeature? get _storeCartFeature =>
-      widget.features.whereType<StoreCartFeature>().firstOrNull;
+  late final _storeConnector = StoreConnector(
+    eventBus: widget.eventBus,
+    features: widget.features,
+    sessionUserId: () => _sessionUserId,
+  );
 
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
@@ -527,56 +531,7 @@ class _BannaAppState extends State<BannaApp> {
         setState(() => MidnightThemeConfig.light = light);
       },
     ).mount();
-    // Host-level wiring (rule 11): the catalog's heart asks, the favorites
-    // feature persists, and the real set of hearted ids flows back.
-    final favs = widget.features.whereType<StoreFavoritesFeature>().firstOrNull;
-    final catalogForFavs = _storeCatalogFeature;
-    if (favs != null && catalogForFavs != null) {
-      favs.cubit.stream.listen((s) {
-        catalogForFavs.cubit.setFavoriteIds({
-          for (final f in s.favorites) f.productId,
-        });
-      });
-      widget.eventBus.on<StoreFavoriteToggleRequested>().listen((e) async {
-        final uid = _sessionUserId;
-        if (uid == null) {
-          catalogForFavs.cubit.setFavoriteIds({
-            for (final f in favs.cubit.state.favorites) f.productId,
-          });
-          return;
-        }
-        if (e.favorite) {
-          final ok = await favs.cubit.add(
-            uid,
-            productId: e.productId,
-            name: e.productName,
-            price: e.price,
-            rating: e.rating,
-          );
-          if (!ok) {
-            catalogForFavs.cubit.setFavoriteIds({
-              for (final f in favs.cubit.state.favorites) f.productId,
-            });
-          }
-        } else {
-          await favs.cubit.remove(uid, e.productId);
-          catalogForFavs.cubit.setFavoriteIds({
-            for (final f in favs.cubit.state.favorites) f.productId,
-          });
-        }
-      });
-    }
-    // Host-level forwarding (rule 11): the store catalog never imports
-    // the store cart, so the host maps StoreProductAddedToCart onto the
-    // cart's incoming contract.
-    widget.eventBus.on<StoreProductAddedToCart>().listen((event) {
-      _storeCartFeature?.cubit.addProduct(
-        productId: event.productId,
-        quantity: event.quantity,
-        sizeLabel: event.sizeLabel,
-        colorLabel: event.colorLabel,
-      );
-    });
+    _storeConnector.mount();
     // Host-level forwarding: the cart never imports the catalog, so the
     // host maps DishAddedToCart onto the cart's incoming contract.
     widget.eventBus.on<DishAddedToCart>().listen((event) {
@@ -632,13 +587,6 @@ class _BannaAppState extends State<BannaApp> {
     widget.eventBus.on<OrderPlaced>().listen((event) {
       _cartFeature?.cubit.clearAll();
       _navigatorKey.currentState?.pushNamed(OrdersFeature.confirmRoute);
-    });
-    // Host-level reaction (rule 11): a placed store order must show up in
-    // «طلباتي» right away, so the host reloads the store orders list.
-    widget.eventBus.on<StoreOrderPlaced>().listen((_) {
-      final uid = _sessionUserId;
-      if (uid == null) return;
-      widget.features.whereType<StoreOrdersFeature>().firstOrNull?.loadFor(uid);
     });
     // Host-level forwarding (rule 11): the user's default address becomes the
     // checkout's delivery address. Read from the addresses state so loads,
@@ -712,12 +660,7 @@ class _BannaAppState extends State<BannaApp> {
         _loyaltyFeature?.loadFor(uid);
         _supportFeature?.loadFor(uid);
       case 'store':
-        _storeCartFeature?.loadFor(uid);
-        f<StoreCouponsFeature>()?.loadFor(uid);
-        f<StoreFavoritesFeature>()?.loadFor(uid);
-        f<StorePaymentFeature>()?.loadFor(uid, total: 0);
-        f<StoreOrdersFeature>()?.loadFor(uid);
-        f<StoreSupportFeature>()?.loadFor(uid);
+        _storeConnector.loadFor(uid);
       case 'booking':
         f<BookingBranchesFeature>()?.load();
         f<BookingChatFeature>()?.loadFor(uid);
@@ -748,13 +691,7 @@ class _BannaAppState extends State<BannaApp> {
         catalog.loadRestaurant(BuildConfig.restaurantId);
       }
     });
-    final store = _storeCatalogFeature;
-    wrap(store, () {
-      final s = store!.cubit.state.status;
-      if (s != StoreCatalogStatus.ready) {
-        store.load();
-      }
-    });
+    wrap(_storeCatalogFeature, _storeConnector.ensureCatalogLoaded);
     final booking = widget.features
         .whereType<BookingCatalogFeature>()
         .firstOrNull;

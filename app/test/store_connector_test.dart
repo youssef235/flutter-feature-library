@@ -1,0 +1,110 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/connectors/store_connector.dart';
+import 'package:feature_store_cart/feature_store_cart.dart';
+import 'package:feature_store_catalog/feature_store_catalog.dart';
+import 'package:feature_store_favorites/feature_store_favorites.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _added = StoreProductAddedToCart(
+  productId: 'p1',
+  productName: 'Tee',
+  sizeLabel: 'M',
+  colorLabel: 'Black',
+  quantity: 1,
+  unitPrice: 100,
+);
+const _heart = StoreFavoriteToggleRequested(
+  productId: 'p1',
+  productName: 'Tee',
+  price: 100,
+  rating: 4,
+  favorite: true,
+);
+const _placed = StoreOrderPlaced(
+  orderNumber: 'SO-1',
+  itemCount: 1,
+  total: 100,
+  shippingLabel: 'x',
+  addressLabel: 'y',
+);
+
+void main() {
+  late EventBus bus;
+  late FeatureContext ctx;
+
+  setUp(() {
+    bus = EventBus();
+    ctx = FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore());
+  });
+
+  test('does nothing and does not throw when store_cart is absent', () async {
+    final connector = StoreConnector(
+      eventBus: bus,
+      features: [StoreCatalogFeature()..init(ctx)],
+      sessionUserId: () => 'u1',
+    )..mount();
+    bus.emit(_added);
+    bus.emit(_placed);
+    connector.loadFor('u1');
+    connector.ensureCatalogLoaded();
+    await Future<void>.delayed(Duration.zero);
+  });
+
+  test('does nothing with no store feature mounted at all', () async {
+    final connector = StoreConnector(
+      eventBus: bus,
+      features: const [],
+      sessionUserId: () => null,
+    )..mount();
+    bus.emit(_added);
+    bus.emit(_heart);
+    bus.emit(_placed);
+    connector.loadFor('u1');
+    connector.ensureCatalogLoaded();
+    await Future<void>.delayed(Duration.zero);
+  });
+
+  test(
+    'a catalog add-to-cart lands on the cart when both are mounted',
+    () async {
+      final cart = StoreCartFeature()..init(ctx);
+      final connector = StoreConnector(
+        eventBus: bus,
+        features: [StoreCatalogFeature()..init(ctx), cart],
+        sessionUserId: () => 'u1',
+      )..mount();
+      connector.loadFor('u1');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      bus.emit(
+        const StoreProductAddedToCart(
+          productId: 'sp-air-runner',
+          productName: 'Runner',
+          sizeLabel: 'M',
+          colorLabel: 'Black',
+          quantity: 1,
+          unitPrice: 350,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(cart.cubit.state.errorMessage, isNull);
+      expect(cart.cubit.state.cart, isNotNull);
+    },
+  );
+
+  test('a heart tap while signed out does not persist a favorite', () async {
+    final favs = StoreFavoritesFeature()..init(ctx);
+    StoreConnector(
+      eventBus: bus,
+      features: [StoreCatalogFeature()..init(ctx), favs],
+      sessionUserId: () => null,
+    ).mount();
+    bus.emit(_heart);
+    await Future<void>.delayed(Duration.zero);
+    expect(favs.cubit.state.favorites, isEmpty);
+  });
+
+  test('declares the store features it wires', () {
+    expect(StoreConnector.requires, contains('store_cart'));
+    expect(StoreConnector.requires.length, 7);
+  });
+}

@@ -76,7 +76,9 @@ void main() {
     expect(bar.value, isNull);
   });
 
-  testWidgets('a DONE build shows only the outcome, no time numbers', (t) async {
+  testWidgets('a DONE build shows only the outcome, no time numbers', (
+    t,
+  ) async {
     await pump(t, BuildProgress.fromJson({..._json(), 'phase': 'DONE'}));
     expect(find.text('اكتمل البناء'), findsOneWidget);
     expect(find.byKey(const Key('build_elapsed')), findsNothing);
