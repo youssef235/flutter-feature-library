@@ -1,0 +1,233 @@
+# AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
+
+- **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
+- **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
+- This file is the only channel between Architect and agents. Keep it current. Write in English.
+
+---
+
+## 0. Read first
+
+1. Read `docs/feature-checklist.md` fully (law, status, known gaps). If this file contradicts it, **this file wins for the sprint**.
+2. Read sections 1 to 4 of this file before touching code.
+3. Two repos: **frontend/library** (`flutter-feature-library`) and **backend** (`app-builder-backend`). Each task says which.
+
+## 1. Protocol (binding)
+
+**Statuses:** `TODO` → `IN_PROGRESS` → `DONE-CLAIMED` (agent) → `VERIFIED` or `REJECTED: <reason>` (Architect only). Also `BLOCKED: <question>`.
+
+**Rules**
+
+1. Agents set at most `DONE-CLAIMED`. **Only the Architect sets `VERIFIED`.** Never mark VERIFIED yourself.
+2. A task is `DONE-CLAIMED` only when every acceptance line passes and its **Evidence block** (section 6) is filled with real output. No evidence, no claim.
+3. **Never edit, skip, `@Disabled`, or weaken an acceptance test** (anything marked `AT-` or `E2E-`) to make it pass. If a test is wrong, put the question in section 7 and mark `BLOCKED`.
+4. Do not touch files outside the task's scope. If you must, list them under "Out-of-scope edits" in the evidence with the reason.
+5. Never guess. When the code contradicts this spec or a decision is missing, write it in section 7 and continue with another task.
+6. **Evidence must be compact** (the Architect has limited context): test counts and failures, not full logs; at most 40 lines per task; large output goes to `docs/evidence/<task-id>.txt` and only the path plus a 5-line summary goes here. Never paste secrets, tokens, passwords, or env values.
+7. **Branches and releases:** work on branch `mvp/sprint-1` in both repos. **No push to `main` and no backend deploy** until the Architect marks the release gate (R1) open. The backend deploy quota is 5 per 12 hours; this sprint may use at most 2.
+8. One commit per task, message `T-<id>: <summary>`. Record the commit sha in the evidence.
+9. Style and law: follow section 4 of `docs/feature-checklist.md` (layers, ports, `OwnershipGuard`, no feature imports, honest UI text, zero cost).
+10. Update this file at the end of every work session: statuses, evidence, questions. Do not delete earlier evidence.
+
+## 2. Goal and the final acceptance run (E2E)
+
+Binaa is an MVP only if the owner can do this on a **real phone** against the **live** services, with data isolated per app:
+
+| ID | Step | Pass condition |
+|---|---|---|
+| E2E-1 | Owner signs in to the platform web, creates a store app from the wizard, selecting store features **without** `store_coupons`. | App exists, chosen features saved. |
+| E2E-2 | Owner opens "Manage store" and adds 2 categories and 3 products (image URLs). | Items saved and listed. |
+| E2E-3 | Owner builds the APK and downloads it. | Build `SUCCESS`, APK downloads. |
+| E2E-4 | Install on phone. | Own name and package id. Login screen shows the app name. No builder screens reachable. |
+| E2E-5 | Register as a customer in the app. | Sees exactly the 3 owner products. No demo products. |
+| E2E-6 | Add to cart and check out. | Order is created. |
+| E2E-7 | Owner sees the order in admin, changes its status. | Customer sees the new status in the app. |
+| E2E-8 | Create app B. Using customer A's credentials and token against app B (curl). | Login fails; A's token never returns B data. |
+| E2E-9 | Coupons: not selected for this app. | No coupons entry in the UI and API returns `403 FEATURE_NOT_ENABLED`. |
+| E2E-10 | Platform wizard preview of the store template. | Still works (demo content). |
+
+## 3. Architecture decisions (binding for this sprint)
+
+- **D1 Two identity pools.** `users` = platform owners (unchanged). New `app_users` = customers of one generated app. They never mix.
+- **D2 Token claims.** JWT gets `typ` (`platform` | `app`) and, for app tokens, `appId`. Tokens without `typ` (already issued) are treated as `platform`. The principal stays a `String userId` so existing controllers keep working; tenant data goes in `Authentication.details` as `TenantDetails(typ, appId)`, read through a helper `TenantContext`.
+- **D3 appId source.** For app-scoped routes the `appId` comes **only from the verified token**, never from body, path, or header. For owner admin routes the `appId` is in the path and the caller must be that app's owner (platform token).
+- **D4 Domain stays Spring-free.** Controllers read `TenantContext` and pass `appId` as an explicit parameter to services and repositories.
+- **D5 Isolation in the DB.** Every app-scoped table has `app_id` (NOT NULL, indexed). Every repository method filters by it. Unique constraints include `app_id` (for example `(app_id, email)`). Ids of `app_users` are globally unique and prefixed `au_` so they cannot collide with platform user ids.
+- **D6 Demo data.** The store tables contain demo seed data only, so the owner may approve dropping them. No Flyway in this sprint (backlog P1). Demo content lives only under reserved template app ids (`tpl-store`) and only when `app.seed.demo=true`. A newly created app starts **empty**.
+- **D7 Feature gating.** A port `EnabledFeaturesPort` (domain side, in a `common` package) with an adapter in the apps module reads the components chosen for the app. Controllers call `FeatureGate.require(appId, "<feature id>")`, which throws `403` with code `FEATURE_NOT_ENABLED`.
+- **D8 Composition scope.** Only template `store` uses composition this sprint. `docs/composition-supported.json` lists supported templates (`["store"]`). Other templates keep the legacy build path (`main.dart`).
+- **D9 Generated app.** Built from `app/lib/main_generated.dart` plus a generated registry. It must **not** import builder code (`apps_store`, `apps_api`, `components_screen`, `home_screen`, `preview_shell`, `version_guard`, or anything that pulls them in).
+- **D10 Preview.** The platform wizard preview of the store template signs in an anonymous customer of the reserved app `tpl-store` (endpoint `preview`, template apps only), swaps the bearer token for the preview, and restores the owner's token on exit.
+- **D11 Images.** URL entry only (zero cost, no uploads).
+- **D12 Route prefixes.** New routes use `/api/v1/app-auth/...` and `/api/v1/store-admin/...` to avoid collisions with the existing owner routes under `/api/v1/apps/{userId}/...`. Verify there is no collision.
+
+Route classes (document the final table in the evidence of BE-3): **PLATFORM-ONLY** (`auth`, `apps`, builds, signing, `store-admin`), **APP-ONLY** (store catalog, store cart, store orders, store payment, store favorites, store coupons, store support, as applicable), **BOTH** (profile, settings, notifications). Restaurant and booking routes are unchanged this sprint (platform tokens as today).
+
+## 4. API contract (both lanes build against this)
+
+Success shapes mirror the existing auth responses; add `appId` to app responses. Error bodies use the existing `{message, code}` shape.
+
+```
+POST /api/v1/app-auth/{appId}/register   {email, password, displayName}  -> 201 AuthResponse(+appId, token typ=app)
+POST /api/v1/app-auth/{appId}/login      {email, password}               -> 200 AuthResponse(+appId)
+POST /api/v1/app-auth/{appId}/preview    {}                              -> 200 AuthResponse   (only appId starting with "tpl-")
+   errors: APP_NOT_FOUND 404, existing auth codes unchanged (email taken, invalid credentials)
+
+# Existing store routes keep their paths; appId comes from the token.
+# Platform token on APP-ONLY route -> 403.   App token on PLATFORM-ONLY route -> 403.
+
+# Owner admin (platform token, caller must own appId, else 403)
+GET/POST          /api/v1/store-admin/{appId}/categories
+PUT/DELETE        /api/v1/store-admin/{appId}/categories/{id}
+GET/POST          /api/v1/store-admin/{appId}/products
+PUT/DELETE        /api/v1/store-admin/{appId}/products/{id}
+GET               /api/v1/store-admin/{appId}/orders
+PATCH             /api/v1/store-admin/{appId}/orders/{orderId}/status   {status}
+   DTOs mirror the existing StoreCategory / StoreProduct / StoreOrder fields (list them in BE-6 evidence).
+
+# Gate error
+403 {"message": "...", "code": "FEATURE_NOT_ENABLED"}
+```
+
+---
+
+## 5. Tasks
+
+Priority: **P0** blocks the MVP. **P1** may be cut by the Architect if time runs out. Each lane works in parallel; dependencies are listed.
+
+### Discovery (day 1, first; report in section 7 before dependent tasks start)
+
+**D-BE0 (backend, P0) — Backend map.**
+Report, max 60 lines: (a) for each store feature (`store_catalog`, `store_cart`, `store_payment`, `store_orders`, `store_favorites`, `store_coupons`, `store_support`) and shared ones (`auth`, `profile`, `settings`, `notifications`), the exact backend routes its Flutter repository calls and the module that serves them; (b) which of them have **no** backend (we know `store_favorites`, `store_support`, `admin` have no obvious module); (c) how `UserApp` stores the selected components and the template; (d) the route patterns of `AppsController` (collision check for D12); (e) the format of platform user ids.
+Acceptance: report exists and every claim cites a file path.
+
+**D-FE0 (frontend, P0) — Frontend map.**
+Report, max 60 lines: (a) every wiring block in `main.dart` that involves store or core features (event, handler, line range); (b) what `features/admin` covers and which endpoints it calls; (c) `previewTabs['store']`, `PreviewShell`, `ComponentsScreen`, and where the wizard keeps the selected components; (d) how `SpringBootAuthRepository` builds its paths; (e) the store feature classes and repository constructors (for the registry factory table).
+Acceptance: report exists with file paths and line ranges.
+
+### Backend lane (branch `mvp/sprint-1`)
+
+**BE-1 (P0) — Tenant core.** Depends: D-BE0.
+Scope: JWT issuer/verifier (`typ`, `appId` claims; legacy tokens = `platform`), `JwtAuthenticationFilter` sets `TenantDetails`, `TenantContext` helper, route-class enforcement (platform token on APP-ONLY → 403, app token on PLATFORM-ONLY → 403).
+Acceptance: `mvn -q test` passes with count ≥ previous + new tests. New tests cover: platform token claims, app token claims, legacy token treated as platform, filter populates details, both 403 directions.
+
+**BE-2 (P0) — App users and app auth.** Depends: BE-1.
+Scope: table `app_users` (`au_` ids, unique `(app_id, lower(email))`), domain/data/presentation per module law, endpoints from section 4, `SecurityConfig` permits only `/api/v1/app-auth/**`, app must exist (or be a `tpl-` template app), BCrypt via the existing `PasswordHasher`, `preview` only for `tpl-` ids.
+Acceptance: tests for register, login, wrong password, duplicate email in the same app (409/400 per existing codes), **same email in apps A and B creates two users**, unknown app 404, `preview` on a non-template app rejected.
+
+**BE-3 (P0) — Feature gate.** Depends: BE-1, D-BE0.
+Scope: `EnabledFeaturesPort` + adapter, `FeatureGate`, gate every store controller by feature id, document the route-class table.
+Acceptance: `AT-4` (section 5.1) passes; table of routes → class → required feature in the evidence.
+
+**BE-4 (P0) — Scope the store modules.** Depends: BE-1, BE-3.
+Scope: add `app_id` to entities of the store modules (`store`, `storecart`, `storeorders`, payments used by the store, `StoreCouponsController` data) and to reviews; filter every repository method; services and controllers take `appId` from `TenantContext`; unique constraints with `app_id`; indexes. List the tables the owner must drop.
+Acceptance: `AT-1`, `AT-2`, `AT-7` pass; all previous store tests updated to use app tokens (add `SecurityTestSupport.registerAppUser(mvc, appId, prefix)`), none removed.
+
+**BE-5 (P0) — Core modules for app users.** Depends: BE-2, BE-4.
+Scope: `profile`, `settings`, `notifications` (and `support` if D-BE0 says the store uses it) accept app tokens; `ProfileIdentitySource` resolves identity from `app_users` as well as `users`; per-user data stays keyed by the globally unique user id.
+Acceptance: tests with an app token for each module (200 on own id, 403 on another id); platform behaviour unchanged.
+
+**BE-6 (P0) — Store admin API.** Depends: BE-4.
+Scope: endpoints from section 4, owner check (caller owns `appId` via the apps module through a port), validation (non-blank names, price > 0, URL format for images), order status update with allowed transitions from the existing `StoreOrderStatus`, `store-admin` is PLATFORM-ONLY.
+Acceptance: `AT-5`, `AT-6` pass; DTO field lists in the evidence.
+
+**BE-7 (P0) — Seeds and template apps.** Depends: BE-4.
+Scope: demo seeders write only under `tpl-store` and only when `app.seed.demo=true`; production default is `false`; a created store app starts empty; startup creates `tpl-store` as a template app if missing (flag-guarded).
+Acceptance: test with seed on (template app has demo products, a fresh app has none); test with seed off (no demo rows).
+
+**BE-8 (P0) — Acceptance suite and full run.** Depends: BE-1..7.
+Scope: consolidate `AT-1..AT-8` in `TenantIsolationAcceptanceTest`. Run the whole suite. Run the backend **locally** and execute the `E2E-8` curl checks against it.
+Acceptance: `mvn -q test` all green (state total and failures); local curl outputs summarized in the evidence.
+
+### Frontend lane (branch `mvp/sprint-1`)
+
+**FE-1 (P0) — Core connector.** Depends: D-FE0.
+Scope: extract core wiring from `main.dart` into `app/lib/connectors/core_connector.dart`: bearer token stamping on sign-in and sign-out, session-expired sign-out, profile forwarding, settings → theme/locale, theme_mode announce, profile sign-out. Callbacks are passed in for anything that touches widget state. No behaviour change.
+Acceptance: `flutter analyze` zero issues in `app`; `flutter test` in `app` ≥ 340 passing; `tools/check_rules.sh` OK.
+
+**FE-2 (P0) — Store connectors.** Depends: D-FE0.
+Scope: move every store wiring block into `app/lib/connectors/store_connector.dart` (and any shared lazy-load group logic for `store`). Each connector declares `requires`; a missing partner is ignored without a crash. No behaviour change.
+Acceptance: same three checks as FE-1, plus a unit test that the connector does nothing and does not throw when `store_cart` is absent.
+
+**FE-3 (P0) — Shared shell and generated home.** Depends: D-FE0.
+Scope: move `PreviewShell` and `previewTabs` out of builder code into a neutral `app/lib/shell/` so the generated app can use them as its bottom-navigation home; the generated home is the store shell, not `ComponentsScreen`. Platform behaviour unchanged.
+Acceptance: analyze and tests green; a widget test shows the shell lists only tabs whose routes exist in the registered features.
+
+**FE-4 (P0) — App-user auth in the host.** Depends: D-FE0, contract (BE-2 not required to start).
+Scope: auth repository gets a configurable base path (default `/auth` for the platform; `/app-auth/{appId}` for generated apps, with `appId` from `BANNA_APP_ID`), keeping the sign-up and sign-in UI.
+Acceptance: unit tests for both path modes; platform tests untouched.
+
+**FE-5 (P0) — Composition tool and generated entry.** Depends: FE-1, FE-2, FE-3, FE-4.
+Scope: `tools/compose.dart` reads `docs/feature-dependencies.json` (resolves `requires` with `auto_add`), a factory table `docs/feature-factories.json` (feature id → import, class, repository class, constructor args, group), and writes between `# BEGIN FEATURES` / `# END FEATURES` markers in `app/pubspec.yaml` and generates `app/lib/generated/registry.g.dart`. `main_generated.dart` is a small host using the registry, the core connector, and the connectors whose `requires` are satisfied. It must not import builder code (D9).
+Acceptance: for the store preset, generated `pubspec` contains only store, core, and shared packages; `flutter analyze` zero; `flutter build apk --debug -t lib/main_generated.dart` succeeds locally; `tools/check_rules.sh` gains a check that `main_generated.dart` and `registry.g.dart` do not import the forbidden builder files (show it failing on a deliberate bad import, then passing).
+
+**FE-6 (P0) — Build workflow.** Depends: FE-5.
+Scope: `build-apk.yml` runs `compose.dart` when the template is in `docs/composition-supported.json`, builds with `-t lib/main_generated.dart`, otherwise uses the legacy path; accepts an optional `library_ref` input and records the commit sha in the release notes; stop passing a restaurant id for store; add the sha-suffix to the package id in `gen_app.sh`; build with `--target-platform android-arm,android-arm64`. Inputs still reach the shell only through env vars.
+Acceptance: dispatch the workflow on branch `mvp/sprint-1` with a store feature list: run succeeds, APK downloaded; show `unzip -l`/`aapt`-style evidence that the package id and label are correct and give the APK size; dispatch a restaurant build and show it still succeeds via the legacy path.
+
+**FE-7 (P0) — Platform preview via app-user session.** Depends: FE-4, BE-2.
+Scope: before opening the store template preview, call `preview` for `tpl-store`, swap the bearer token, restore the owner's token on exit (reuse the `withPreviewTheme` hook pattern).
+Acceptance: widget/unit tests for token swap and restore (including on error); local run against the local backend shows the store preview loading demo products (screenshot path in the evidence).
+
+**FE-8 (P0) — Owner store admin UI.** Depends: D-FE0, contract.
+Scope: in the platform app, the app page gets "Manage store" for apps whose template is `store`: categories, products (name, price, description, image URLs, stock, any fields the existing domain has), orders list with status change. Use `features/admin` if it fits; otherwise extend it following the law. Admin calls use the owner's platform token and `/store-admin/{appId}/...`. Arabic texts via existing patterns, honest empty and error states.
+Acceptance: widget tests with the in-memory API for add, edit, delete, status change, and error states; analyze zero.
+
+**FE-9 (P0) — Wizard and app page.** Depends: FE-8.
+Scope: the wizard sends the selected features; remove hard-coded restaurant values from the generated path (`BANNA_RESTAURANT_ID` default, "مطعم الشرق" in checkout stays only in the restaurant template and is moved behind that template's config); generated app texts come from `BuildConfig`/backend.
+Acceptance: tests; a grep (command in the evidence) shows no store-template code path reading `rest-sharq` or the restaurant name.
+
+**FE-10 (P1) — Composition CI check.** Depends: FE-5.
+Scope: a script that composes the store preset plus 5 random valid subsets and runs `flutter analyze` on each; wire into the existing gate.
+Acceptance: output summary of all combinations.
+
+### Release and final run
+
+**R1 (Architect opens the gate) — Coordinated release.** Preconditions: all P0 `VERIFIED`. Steps owned by the Owner and agents together: (1) owner approves dropping the listed demo tables, (2) merge backend branch, one deploy, (3) merge library branch, publish web, (4) verify with live smoke (`health`, login, a store call with an app token).
+Acceptance: smoke outputs in the evidence; the web bundle md5 matches the sent one.
+
+**E2E (Owner on phone) — run section 2.** The Owner reports pass/fail per row to the Architect with screenshots for E2E-4, 5, 7.
+
+**R2 — Fixes.** Only from failed E2E rows, one task per failure, at most one backend deploy.
+
+---
+
+### 5.1 Acceptance tests (agents implement exactly; Architect reviews the test file content)
+
+- **AT-1 Isolation:** customer of app A (token tA) lists store products of A and sees only A's rows; there is no request with tA that returns B's rows; `appId` in a body or query is ignored.
+- **AT-2 Same email, two apps:** the same email registers in A and B as different users with different ids; login on B with A's password for a user registered only on A fails.
+- **AT-3 Token classes:** platform token on APP-ONLY route → 403; app token on PLATFORM-ONLY route (apps, builds, store-admin) → 403; legacy token without `typ` works as platform.
+- **AT-4 Gate:** app created without `store_coupons`: coupons route → 403 `FEATURE_NOT_ENABLED`; app with it → 200.
+- **AT-5 Admin:** owner of A creates a product in A (201); owner of B calls A's admin routes → 403; the product appears in A's catalog for A's customers and never for B's.
+- **AT-6 Orders:** customer of A checks out; owner of A sees the order in admin and changes its status; the customer reads the new status; owner of B sees nothing.
+- **AT-7 Ownership kept:** a customer token with another user's id in the path → 403 on every store route.
+- **AT-8 Seeds:** with `app.seed.demo=false` no demo rows exist; a new app starts empty; `tpl-store` has demo rows only when the flag is true.
+
+---
+
+## 6. Evidence block (copy per task, keep it short)
+
+```
+### Evidence T-<id>  (status: DONE-CLAIMED)
+Commit: <sha>      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - <command> -> <e.g. 372 tests, 0 failures>
+Files changed: <git diff --stat summary>
+Out-of-scope edits: <none | list + reason>
+Notes / deviations from spec: <none | list>
+Large output at: docs/evidence/<id>.txt
+```
+
+## 7. Questions for the Architect (agents write here)
+
+*(empty)*
+
+## 8. Review log (Architect writes here)
+
+| Date | Task | Result | Reason / required change |
+|---|---|---|---|
+| 2026-11-28 | — | file created | Sprint starts with D-BE0 and D-FE0. |
+
+## 9. Backlog after the MVP (not in scope now)
+
+P1: Flyway; move `ErrorResponse` to `common`; transaction boundaries and DB constraints for critical rules (single default address); real signing and AAB; payments (Paymob/Stripe) and the store payment step; push notifications; app icon and splash per app; restaurant and booking composition (connectors, factory table entries, `composition-supported.json`); remaining modules scoped by `appId`; web and desktop targets via a `targets` key in `module.yaml`; ERP modules; per-app subscription tiers and limits.
