@@ -276,7 +276,8 @@ Notes / deviations from spec: the spec line "the generated home is the store she
 
 ## 7. Questions for the Architect (agents write here)
 
-*(empty)*
+- Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
+- Connector shape vs checklist 4.5: not checkable yet (docs/feature-checklist.md not in the repo). Against the Architect's description: lookup by type, nullable, missing partner ignored: yes (both). `requires`: StoreConnector has it, CoreConnector has none. Wire function: mine is `mount()` on an object holding eventBus and features (no `navigatorKey` parameter; CoreConnector takes a `navigator` getter, StoreConnector takes none). Deviations: no `wire(eventBus, navigatorKey)` signature, CoreConnector without `requires`. Will align when the checklist lands.
 
 ## 8. Review log (Architect writes here)
 
