@@ -14,9 +14,9 @@ what is real today. "Local" means stored on the device only.
    - Components: the template's preset comes pre-selected. A search box and
      filters (all / selected / not selected) help find a component; each card
      says what it adds, and a hint suggests recommended partners that are not
-     selected. At least one component is required. Requirements marked `code` in
-     `docs/feature-dependencies.md` are added automatically when you press Next, and
-     the review step lists what was added. Proposal rules are not enforced yet.
+     selected. At least one component is required. Every requirement in
+     `docs/feature-dependencies.md` is added automatically when you press Next, and
+     the review step lists what was added. The server enforces the same set.
    - Review, then "ابدأ البناء".
 3. **Details page**: the app is saved as a draft (local, per user, not on the
    backend yet). The progress bar is time-based and labelled "draft ready for
@@ -58,4 +58,4 @@ live: a just-booked slot may still show as available.
 
 Real APK build tied to the apps list, apps stored on the backend, the admin
 dashboard wired to a generated app, preview limited to the selected
-components, enforcement of the proposal dependency rules.
+components, anything beyond the current dependency rules.

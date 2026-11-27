@@ -9,8 +9,8 @@
   "customizable": "Sub-parts the user can switch on or off at mount time (module.yaml configuration keys). These are not dependencies.",
   "basis": {
    "code": "The code already depends on it (event wiring or a manifest entry).",
-   "product_rule": "A rule Youssef stated himself (none are recorded yet; his 27 Nov examples are covered by code: purchase needs cart + catalog, booking needs specialist choice, sign-up ships with sign-in).",
-   "proposal": "My suggested rule. Needs Youssef's approval before the platform enforces it."
+   "product_rule": "A product decision approved by Youssef on 27 Nov 2026. Enforced like a code rule.",
+   "proposal": "Not approved yet. Not enforced. (None right now.)"
   },
   "on_missing": "auto_add the required features when the user picked a template or a feature, and show what was added. Block only when auto_add is impossible."
  },
@@ -54,7 +54,7 @@
    "suggests": [
     {
      "id": "theme_mode",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Settings can show a theme picker; theme_mode is what applies and saves it."
     }
    ],
@@ -71,7 +71,7 @@
    "requires": [
     {
      "id": "auth",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Notifications belong to a signed-in user."
     }
    ],
@@ -154,7 +154,7 @@
     },
     {
      "id": "auth",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "An order belongs to a user."
     }
    ],
@@ -162,12 +162,12 @@
    "suggests": [
     {
      "id": "addresses",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Delivery needs an address."
     },
     {
      "id": "coupons",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Lets the customer use a coupon at checkout."
     }
    ],
@@ -183,12 +183,12 @@
    "requires": [
     {
      "id": "catalog",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Favorites are dishes from the menu. The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity."
     },
     {
      "id": "auth",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Favorites are per user."
     }
    ],
@@ -196,7 +196,7 @@
    "suggests": [
     {
      "id": "cart",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Add-to-cart from favorites needs the cart (FavoriteAddToCartRequested)."
     }
    ],
@@ -211,7 +211,7 @@
    "requires": [
     {
      "id": "orders",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Rating is of a placed order (OrderRated). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity."
     }
    ],
@@ -228,7 +228,7 @@
    "requires": [
     {
      "id": "auth",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Addresses are per user."
     }
    ],
@@ -245,7 +245,7 @@
    "requires": [
     {
      "id": "cart",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "A coupon applies to a cart."
     }
    ],
@@ -262,12 +262,12 @@
    "requires": [
     {
      "id": "auth",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Points are per user."
     },
     {
      "id": "orders",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Points are earned from orders."
     }
    ],
@@ -284,7 +284,7 @@
    "requires": [
     {
      "id": "auth",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Chat is per user."
     }
    ],
@@ -321,7 +321,7 @@
    "suggests": [
     {
      "id": "store_payment",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Checkout leads to the payment step."
     }
    ],
@@ -336,7 +336,7 @@
    "requires": [
     {
      "id": "store_cart",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Payment is for a cart that is being checked out."
     }
    ],
@@ -353,12 +353,12 @@
    "requires": [
     {
      "id": "store_cart",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Orders are created by store checkout."
     },
     {
      "id": "auth",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "An order belongs to a user."
     }
    ],
@@ -375,12 +375,12 @@
    "requires": [
     {
      "id": "store_catalog",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Favorites are store products. The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity."
     },
     {
      "id": "auth",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Favorites are per user."
     }
    ],
@@ -397,7 +397,7 @@
    "requires": [
     {
      "id": "store_cart",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "A coupon applies to a cart."
     }
    ],
@@ -414,7 +414,7 @@
    "requires": [
     {
      "id": "auth",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Chat is per user."
     }
    ],
@@ -470,7 +470,7 @@
     },
     {
      "id": "booking_flow",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Without a way to book, the list is always empty."
     }
    ],
@@ -487,7 +487,7 @@
    "requires": [
     {
      "id": "my_bookings",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Upcoming bookings feed the reminders (MyBookingsLoaded). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity."
     }
    ],
@@ -504,7 +504,7 @@
    "requires": [
     {
      "id": "my_bookings",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Rating starts from a past booking (MyBookingRateRequested). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity."
     }
    ],
@@ -521,7 +521,7 @@
    "requires": [
     {
      "id": "booking_catalog",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Search results open venues and services from the catalog."
     }
    ],
@@ -538,7 +538,7 @@
    "requires": [
     {
      "id": "booking_catalog",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Branches are venues of the catalog."
     }
    ],
@@ -555,12 +555,12 @@
    "requires": [
     {
      "id": "auth",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Chat is per user."
     },
     {
      "id": "booking_catalog",
-     "basis": "proposal",
+     "basis": "product_rule",
      "why": "Chat is with a venue or specialist."
     }
    ],

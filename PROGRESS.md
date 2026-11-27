@@ -814,5 +814,5 @@ First ci.yml run failed (empty package matrix when only docs changed); fixed, aw
 - 27 Nov: content standard slice 2 (cart, favorites, order lines, restaurant dishes). Remaining hardcoded: booking_search/booking_home icons by category name.
 - 27 Nov: content standard slice 3 (booking specialties, specialists, search venues). All hardcoded name/id icon inference in generated-app screens is now removed; next: admin dashboard package.
 - 27 Nov: admin dashboard package built against contract draft v1 (not wired into app; backend endpoints not live).
-- 27 Nov: docs/feature-dependencies.json + generated .md + tools/check_dependencies.py (wired into check_rules.sh). 25 mentions of 'proposal' basis pending Youssef's approval.
+- 27 Nov: docs/feature-dependencies.json + generated .md + tools/check_dependencies.py (wired into check_rules.sh). All requirements approved by Youssef 27 Nov (basis product_rule), enforced by the server and auto-added by the wizard.
 - 27 Nov: docs review: README (layout, live host, rules 26-30), PROJECT_CONTEXT refreshed, TESTS summary, new docs/vision.md, flows.md, pitfalls.md.

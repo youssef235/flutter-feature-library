@@ -14,10 +14,10 @@ The JSON is what the platform build validator reads.
 
 **basis** says why a requirement exists:
 - `code`: The code already depends on it (event wiring or a manifest entry).
-- `product_rule`: A rule Youssef stated himself (none are recorded yet; his 27 Nov examples are covered by code: purchase needs cart + catalog, booking needs specialist choice, sign-up ships with sign-in).
-- `proposal`: My suggested rule. Needs Youssef's approval before the platform enforces it.
+- `product_rule`: A product decision approved by Youssef on 27 Nov 2026. Enforced like a code rule.
+- `proposal`: Not approved yet. Not enforced. (None right now.)
 
-**24 requirements are proposals** and need Youssef's approval before the platform enforces them.
+**0 requirements are unapproved proposals.**
 
 ## Template presets
 
@@ -47,14 +47,14 @@ Customizable parts: `editable_fields`, `avatar`.
 Requires: nothing.
 
 Suggests:
-- `theme_mode` (proposal): Settings can show a theme picker; theme_mode is what applies and saves it.
+- `theme_mode` (product_rule): Settings can show a theme picker; theme_mode is what applies and saves it.
 
 Customizable parts: `languages`, `theme_picker`, `notifications_toggle`.
 
 ### `notifications` - Notifications
 
 Requires:
-- `auth` (proposal): Notifications belong to a signed-in user.
+- `auth` (product_rule): Notifications belong to a signed-in user.
 
 Customizable parts: `grouping`, `mark_all_button`.
 
@@ -93,58 +93,58 @@ Customizable parts: `coupons`, `service_fee`.
 
 Requires:
 - `cart` (code): Checkout snapshots the cart (CheckoutRequested).
-- `auth` (proposal): An order belongs to a user.
+- `auth` (product_rule): An order belongs to a user.
 
 Suggests:
-- `addresses` (proposal): Delivery needs an address.
-- `coupons` (proposal): Lets the customer use a coupon at checkout.
+- `addresses` (product_rule): Delivery needs an address.
+- `coupons` (product_rule): Lets the customer use a coupon at checkout.
 
 Customizable parts: `pickup`, `notes`.
 
 ### `favorites` - Restaurant favorites
 
 Requires:
-- `catalog` (proposal): Favorites are dishes from the menu. The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
-- `auth` (proposal): Favorites are per user.
+- `catalog` (product_rule): Favorites are dishes from the menu. The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
+- `auth` (product_rule): Favorites are per user.
 
 Suggests:
-- `cart` (proposal): Add-to-cart from favorites needs the cart (FavoriteAddToCartRequested).
+- `cart` (product_rule): Add-to-cart from favorites needs the cart (FavoriteAddToCartRequested).
 
 Customizable parts: `ratings`.
 
 ### `rating` - Order rating
 
 Requires:
-- `orders` (proposal): Rating is of a placed order (OrderRated). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
+- `orders` (product_rule): Rating is of a placed order (OrderRated). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
 
 Customizable parts: `courier_tip`.
 
 ### `addresses` - Addresses
 
 Requires:
-- `auth` (proposal): Addresses are per user.
+- `auth` (product_rule): Addresses are per user.
 
 Customizable parts: `max_addresses`.
 
 ### `coupons` - Restaurant coupons
 
 Requires:
-- `cart` (proposal): A coupon applies to a cart.
+- `cart` (product_rule): A coupon applies to a cart.
 
 Customizable parts: `progress_visible`.
 
 ### `loyalty` - Loyalty points
 
 Requires:
-- `auth` (proposal): Points are per user.
-- `orders` (proposal): Points are earned from orders.
+- `auth` (product_rule): Points are per user.
+- `orders` (product_rule): Points are earned from orders.
 
 Customizable parts: `redeem_enabled`.
 
 ### `support` - Restaurant support chat
 
 Requires:
-- `auth` (proposal): Chat is per user.
+- `auth` (product_rule): Chat is per user.
 
 Customizable parts: `quick_replies_enabled`.
 
@@ -163,44 +163,44 @@ Requires:
 - `store_catalog` (code): Cart lines arrive from the product page (StoreProductAddedToCart, wired by the host).
 
 Suggests:
-- `store_payment` (proposal): Checkout leads to the payment step.
+- `store_payment` (product_rule): Checkout leads to the payment step.
 
 Customizable parts: `free_shipping_threshold`.
 
 ### `store_payment` - Store payment step
 
 Requires:
-- `store_cart` (proposal): Payment is for a cart that is being checked out.
+- `store_cart` (product_rule): Payment is for a cart that is being checked out.
 
 Customizable parts: `installments_enabled`.
 
 ### `store_orders` - Store orders and tracking
 
 Requires:
-- `store_cart` (proposal): Orders are created by store checkout.
-- `auth` (proposal): An order belongs to a user.
+- `store_cart` (product_rule): Orders are created by store checkout.
+- `auth` (product_rule): An order belongs to a user.
 
 Customizable parts: `show_canceled_tab`.
 
 ### `store_favorites` - Store favorites
 
 Requires:
-- `store_catalog` (proposal): Favorites are store products. The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
-- `auth` (proposal): Favorites are per user.
+- `store_catalog` (product_rule): Favorites are store products. The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
+- `auth` (product_rule): Favorites are per user.
 
 Customizable parts: `grid_columns`.
 
 ### `store_coupons` - Store coupons
 
 Requires:
-- `store_cart` (proposal): A coupon applies to a cart.
+- `store_cart` (product_rule): A coupon applies to a cart.
 
 Customizable parts: `history_enabled`.
 
 ### `store_support` - Store support chat
 
 Requires:
-- `auth` (proposal): Chat is per user.
+- `auth` (product_rule): Chat is per user.
 
 Customizable parts: `quick_replies_enabled`.
 
@@ -227,42 +227,42 @@ Customizable parts: `deposit_option_enabled`.
 
 Requires:
 - `auth` (code): The list is the signed-in user's bookings.
-- `booking_flow` (proposal): Without a way to book, the list is always empty.
+- `booking_flow` (product_rule): Without a way to book, the list is always empty.
 
 Customizable parts: `cancel_enabled`.
 
 ### `booking_reminders` - Booking reminders
 
 Requires:
-- `my_bookings` (proposal): Upcoming bookings feed the reminders (MyBookingsLoaded). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
+- `my_bookings` (product_rule): Upcoming bookings feed the reminders (MyBookingsLoaded). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
 
 Customizable parts: `travel_alert_enabled`.
 
 ### `booking_rating` - Booking rating
 
 Requires:
-- `my_bookings` (proposal): Rating starts from a past booking (MyBookingRateRequested). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
+- `my_bookings` (product_rule): Rating starts from a past booking (MyBookingRateRequested). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
 
 Customizable parts: `tips_enabled`.
 
 ### `booking_search` - Booking search
 
 Requires:
-- `booking_catalog` (proposal): Search results open venues and services from the catalog.
+- `booking_catalog` (product_rule): Search results open venues and services from the catalog.
 
 Customizable parts: `search_sort_enabled`.
 
 ### `booking_branches` - Booking branches
 
 Requires:
-- `booking_catalog` (proposal): Branches are venues of the catalog.
+- `booking_catalog` (product_rule): Branches are venues of the catalog.
 
 Customizable parts: `directions_enabled`.
 
 ### `booking_chat` - Booking chat
 
 Requires:
-- `auth` (proposal): Chat is per user.
-- `booking_catalog` (proposal): Chat is with a venue or specialist.
+- `auth` (product_rule): Chat is per user.
+- `booking_catalog` (product_rule): Chat is with a venue or specialist.
 
 Customizable parts: `quick_replies_enabled`.

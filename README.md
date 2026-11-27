@@ -242,8 +242,7 @@ or a search bar). `docs/feature-dependencies.md` is generated from it with
 `python3 tools/check_dependencies.py --write`; `tools/check_rules.sh` fails when
 a feature has no entry, a reference is unknown, requirements form a cycle, or a
 template preset does not satisfy its own requirements. Every new feature adds
-its entry in the same commit. Requirements marked `proposal` are not enforced
-until Youssef approves them. The platform build validator rejects an incomplete
+its entry in the same commit. The platform build validator rejects an incomplete
 combination (FEATURE_DEPENDENCY_MISSING) instead of building it.
 
 ## Version locking (adopted guidance, 26 Nov 2026)

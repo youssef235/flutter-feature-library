@@ -21,10 +21,21 @@ class _Stub extends FeatureModule {
 
 void main() {
   test('missingRequirements adds what is needed, transitively, once', () {
-    expect(missingRequirements(['orders']), ['cart', 'catalog']);
+    expect(missingRequirements(['rating']).toSet(), {
+      'orders',
+      'cart',
+      'catalog',
+      'auth',
+    });
     expect(missingRequirements(['booking_flow']), ['booking_catalog', 'auth']);
     expect(missingRequirements(['cart', 'catalog']), isEmpty);
     expect(missingRequirements(['auth']), isEmpty);
+    expect(missingRequirements(['loyalty']).toSet(), {
+      'auth',
+      'orders',
+      'cart',
+      'catalog',
+    });
   });
 
   test('every template preset already satisfies its requirements', () {
