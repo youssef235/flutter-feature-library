@@ -559,29 +559,50 @@ class _ComponentPickerState extends State<_ComponentPicker> {
           ),
         ),
         const SizedBox(height: 10),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final (f, label) in [
-                (_PickFilter.all, 'الكل (${arabicDigits(all.length)})'),
-                (_PickFilter.chosen, 'المحدد (${arabicDigits(chosenCount)})'),
-                (
-                  _PickFilter.notChosen,
-                  'غير المحدد (${arabicDigits(all.length - chosenCount)})',
-                ),
-              ])
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: ChoiceChip(
+        Row(
+          children: [
+            for (final (f, label) in [
+              (_PickFilter.all, 'الكل (${arabicDigits(all.length)})'),
+              (_PickFilter.chosen, 'المحدد (${arabicDigits(chosenCount)})'),
+              (
+                _PickFilter.notChosen,
+                'غير المحدد (${arabicDigits(all.length - chosenCount)})',
+              ),
+            ])
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 6),
+                  child: InkWell(
                     key: Key('component-filter-${f.name}'),
-                    label: Text(label),
-                    selected: _filter == f,
-                    onSelected: (_) => setState(() => _filter = f),
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => setState(() => _filter = f),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: _filter == f
+                            ? const Color(0xFF7C5CFF)
+                            : Midnight.glass2,
+                        border: Border.all(
+                          color: _filter == f
+                              ? const Color(0xFF7C5CFF)
+                              : Midnight.line,
+                        ),
+                      ),
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: _filter == f ? Colors.white : Midnight.muted,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
         const SizedBox(height: 12),
         if (list.isEmpty)

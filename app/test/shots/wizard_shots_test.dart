@@ -65,4 +65,57 @@ void main() {
       });
     });
   }
+
+  testWidgets('picker search and filters', (tester) async {
+    Directory('/tmp/shots').createSync(recursive: true);
+    final t = AppTemplate.all.firstWhere((e) => e.id == 'store');
+    final ids = {...AppTemplate.core, ...t.components};
+    final store = AppsStore.memory();
+    final features = [for (final id in ids) _Stub(id)];
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: const Key('shot'),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: NewAppWizard(features: features, store: store, initial: t),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.enterText(find.byType(EditableText), 'تطبيقي');
+    await tester.tap(find.textContaining('التالي'));
+    await tester.pump(const Duration(milliseconds: 800));
+    Future<void> snap(String n) => tester.runAsync(() async {
+      final b = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(const Key('shot')),
+      );
+      final img = await b.toImage(pixelRatio: 1);
+      final d = await img.toByteData(format: ImageByteFormat.png);
+      await File('/tmp/shots/picker_$n.png')
+          .writeAsBytes(d!.buffer.asUint8List());
+    });
+    await snap('top');
+    await tester.enterText(find.byKey(const Key('component-search')), 'سلة');
+    await tester.pump(const Duration(milliseconds: 400));
+    await snap('search');
+    await tester.enterText(find.byKey(const Key('component-search')), '');
+    await tester.tap(find.byKey(const Key('component-filter-notChosen')));
+    await tester.pump(const Duration(milliseconds: 400));
+    await snap('notchosen');
+    await tester.tap(find.byKey(const Key('component-filter-all')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.enterText(
+      find.byKey(const Key('component-search')),
+      'منتجاتك',
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('منتجاتك بالتصنيفات والبحث والتقييمات.'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.enterText(find.byKey(const Key('component-search')), 'سلة');
+    await tester.pump(const Duration(milliseconds: 400));
+    await snap('hint');
+  });
 }
