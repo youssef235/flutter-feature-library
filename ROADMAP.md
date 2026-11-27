@@ -75,3 +75,11 @@ Standing criteria:
 - module.yaml declares `dependencies` and `conflicts` (extends schemaVersion work). A validation engine blocks a build with a missing dependency. Example: orders requires users, products/services, delivery addresses, notifications.
 - Versioning per feature with rollback. No breaking upgrade is forced on an existing app (a generated app pins feature versions).
 - Plan: (1) add `version`, `dependencies`, `conflicts`, `permissions` keys to module.yaml and the schema, (2) fill them for the 29 features, (3) a CI check that dependency names resolve and no conflict pair is selected together, (4) generator reads them (compose.dart, not built yet).
+
+## Standing criterion: API calls per page load (found 27 Nov)
+
+SnapDeploy limits the shared containers.snapdeploy.app domain to 100 requests per minute per IP per app. The 429 page has no CORS headers, so the browser shows "Failed to fetch" and the app looks dead. A cold start of the host app makes 23 calls, which is too many for shared mobile or office IPs.
+- Target: at most 8 calls at startup. Load a feature's data when its screen first opens, not at app start. Dedupe and cache config (home, branches, catalog) for the session. No polling loops, no per-widget fetches.
+- Add a startup call-count assertion to the Playwright/live check (count `/api/v1` calls after load).
+- Live test intensity stays under 100 calls per minute (a few page loads per minute).
+- Real fix for production is a custom domain with no limit. Parked: costs money, conflicts with zero-cost for now.
