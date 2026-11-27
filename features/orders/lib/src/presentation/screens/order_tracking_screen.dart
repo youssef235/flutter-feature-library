@@ -29,7 +29,7 @@ class OrderTrackingScreen extends StatelessWidget {
             child: Center(
               child: Text(
                 'اختار طلب من السجل',
-                style: TextStyle(color: Midnight.muted),
+                style: TextStyle(color: Midnight.onDarkMuted),
               ),
             ),
           );
@@ -63,7 +63,7 @@ class OrderTrackingScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: Midnight.ink,
+                                color: Midnight.onDark,
                               ),
                             ),
                           ),
@@ -228,13 +228,13 @@ class _Sheet extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w800,
-                            color: Midnight.ink,
+                            color: Midnight.onDark,
                           ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           '★ ${ordersDigits('${courier.rating}')} • ${courier.vehicleLabel}',
-                          style: TextStyle(fontSize: 10, color: Midnight.muted),
+                          style: TextStyle(fontSize: 10, color: Midnight.onDarkMuted),
                         ),
                       ],
                     ),
@@ -253,7 +253,7 @@ class _Sheet extends StatelessWidget {
             if (order.steps.isEmpty)
               Text(
                 'مفيش تتبع متاح للطلب ده',
-                style: TextStyle(color: Midnight.muted),
+                style: TextStyle(color: Midnight.onDarkMuted),
               )
             else
               for (final step in order.steps)
@@ -271,7 +271,7 @@ class _Sheet extends StatelessWidget {
                         },
                         size: 20,
                         color: step.state == TrackingStepState.upcoming
-                            ? Midnight.muted
+                            ? Midnight.onDarkMuted
                             : (step.state == TrackingStepState.done
                                   ? ordersGreen
                                   : ordersAmber),
@@ -286,14 +286,14 @@ class _Sheet extends StatelessWidget {
                                 ? FontWeight.w800
                                 : FontWeight.w500,
                             color: step.state == TrackingStepState.upcoming
-                                ? Midnight.muted
-                                : Midnight.ink,
+                                ? Midnight.onDarkMuted
+                                : Midnight.onDark,
                           ),
                         ),
                       ),
                       Text(
                         step.timeLabel,
-                        style: TextStyle(fontSize: 10, color: Midnight.muted),
+                        style: TextStyle(fontSize: 10, color: Midnight.onDarkMuted),
                       ),
                     ],
                   ),

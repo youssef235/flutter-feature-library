@@ -66,7 +66,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           bottom: Container(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
             decoration: BoxDecoration(
-              color: Color(0xE6070A14),
+              color: Midnight.bg.withValues(alpha: 0.92),
               border: Border(top: BorderSide(color: Midnight.line)),
             ),
             child: Row(

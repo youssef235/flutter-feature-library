@@ -36,7 +36,7 @@ class BookingBranchesScreen extends StatelessWidget {
                     return Center(
                       child: Text(
                         state.errorMessage ?? 'حصل خطأ',
-                        style: TextStyle(color: Midnight.muted),
+                        style: TextStyle(color: Midnight.onDarkMuted),
                       ),
                     );
                   }
@@ -111,7 +111,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                               child: Text(
                                                 sel.name,
                                                 style: TextStyle(
-                                                  color: Midnight.ink,
+                                                  color: Midnight.onDark,
                                                   fontWeight: FontWeight.w800,
                                                   fontSize: 13.5,
                                                 ),
@@ -154,7 +154,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                           '${sel.address} — يبعد ${_digits('${sel.distanceKm}')} كم — يقفل ${sel.closesAt}',
                                           style: TextStyle(
                                             fontSize: 10,
-                                            color: Midnight.muted,
+                                            color: Midnight.onDarkMuted,
                                           ),
                                         ),
                                         const SizedBox(height: 12),

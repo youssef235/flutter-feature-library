@@ -134,6 +134,10 @@ abstract final class MidnightThemeConfig {
 
 /// Midnight-glass color tokens.
 abstract final class Midnight {
+  /// Text on always-dark media (maps, photo headers): same in both modes.
+  static const Color onDark = Color(0xFFEEF2FB);
+  static const Color onDarkMuted = Color(0xFFB4BDD6);
+
   static bool get _l => MidnightThemeConfig.light;
   static Color get bg => _l ? const Color(0xFFF6F7FB) : const Color(0xFF0B0F1C);
   static Color get ink =>

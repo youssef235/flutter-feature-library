@@ -35,7 +35,10 @@ import 'shot_support.dart';
 /// against design/*.png. Run with `flutter test test/shots`.
 void main() {
   if (Platform.environment['SHOTS'] != '1') return;
-  setUpAll(loadShotFonts);
+  setUpAll(() async {
+    await loadShotFonts();
+    if (Platform.environment['LIGHT'] == '1') MidnightThemeConfig.light = true;
+  });
 
   testWidgets('b1 home', (tester) async {
     final bus = EventBus();
