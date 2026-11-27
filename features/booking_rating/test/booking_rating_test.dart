@@ -93,4 +93,16 @@ void main() {
                 userId: 'u1'))));
     expect(find.text('عايز تسيب بقشيش؟'), findsNothing);
   });
+
+  testWidgets('no target shows a message, not a blank screen', (tester) async {
+    final fresh = BookingRatingCubit(
+        repository: FakeBookingRatingRepository(), eventBus: eventBus);
+    addTearDown(fresh.close);
+    await tester.pumpWidget(MaterialApp(
+        home: BlocProvider.value(
+            value: fresh,
+            child: const BookingRatingScreen(
+                config: BookingRatingConfig(), userId: 'u1'))));
+    expect(find.byKey(const Key('rating_empty')), findsOneWidget);
+  });
 }

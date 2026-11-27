@@ -32,7 +32,23 @@ class BookingRatingScreen extends StatelessWidget {
           builder: (context, state) {
             final cubit = context.read<BookingRatingCubit>();
             final t = state.target;
-            if (t == null) return const SizedBox.shrink();
+            if (t == null) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Text(
+                    'اختار حجز سابق من حجوزاتي علشان تقيّمه',
+                    key: const Key('rating_empty'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Midnight.ink,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              );
+            }
             if (state.status == BookingRatingStatus.done) {
               return Center(
                 child: Text(
