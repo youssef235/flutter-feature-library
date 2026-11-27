@@ -25,7 +25,7 @@ class MenuItemCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DishGlyph(categoryId: item.categoryId, size: 62),
+            DishGlyph(iconKey: item.iconKey, imageUrl: item.imageUrl, size: 62),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

@@ -59,6 +59,8 @@ final class StoreOrderDetailDto {
                   optionsLabel: m['optionsLabel'] as String? ?? '',
                   quantity: (m['quantity'] as num? ?? 0).toInt(),
                   unitPrice: (m['unitPrice'] as num? ?? 0).toDouble(),
+                  iconKey: m['iconKey'] as String?,
+                  imageUrl: m['imageUrl'] as String?,
                 );
               })
               .toList(growable: false),

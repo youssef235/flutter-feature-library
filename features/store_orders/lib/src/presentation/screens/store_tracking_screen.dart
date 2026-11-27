@@ -8,14 +8,6 @@ import 'store_orders_screen.dart' show arabicDigits, formatPrice;
 
 Color get _violet => MidnightTint.violet.acc;
 
-IconData _lineIcon(StoreOrderLine l) {
-  final n = l.productId + l.name;
-  if (n.contains('watch') || n.contains('ساعة')) return Icons.watch_outlined;
-  if (n.contains('tee') || n.contains('تيشيرت')) return Icons.checkroom;
-  if (n.contains('buds') || n.contains('سماعة')) return Icons.headphones;
-  return Icons.snowshoeing;
-}
-
 /// The s12 tracking screen: courier + tracking number, the vertical
 /// timeline, the product lines and the totals block. Pure UI (rule 12).
 class StoreTrackingScreen extends StatelessWidget {
@@ -247,7 +239,12 @@ class _LineTile extends StatelessWidget {
               color: const Color(0xFF1B1433),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(_lineIcon(line), size: 22, color: _violet),
+            child: ContentImage(
+              imageUrl: line.imageUrl,
+              iconKey: line.iconKey,
+              iconSize: 22,
+              color: _violet,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(

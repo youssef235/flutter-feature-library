@@ -55,9 +55,11 @@ class DishDetailScreen extends StatelessWidget {
                     colors: [Color(0xFF4A2C0E), Color(0xFF1F1408)],
                   ),
                 ),
-                child: Icon(
-                  dishIcon(item.categoryId),
-                  size: 64,
+                clipBehavior: Clip.antiAlias,
+                child: ContentImage(
+                  imageUrl: item.imageUrl,
+                  iconKey: item.iconKey,
+                  iconSize: 64,
                   color: MidnightTint.amber.acc,
                 ),
               ),

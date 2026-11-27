@@ -5,6 +5,8 @@ final class StoreFavoriteProduct {
     required this.name,
     required this.brand,
     required this.price,
+    this.iconKey,
+    this.imageUrl,
   });
 
   final String productId;
@@ -13,6 +15,8 @@ final class StoreFavoriteProduct {
   /// "نايك سبورت".
   final String brand;
   final double price;
+  final String? iconKey;
+  final String? imageUrl;
 
   @override
   bool operator ==(Object other) =>

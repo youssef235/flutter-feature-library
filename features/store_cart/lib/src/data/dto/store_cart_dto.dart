@@ -19,6 +19,8 @@ final class StoreCartViewDto {
             unitPrice: (m['unitPrice'] as num).toDouble(),
             oldUnitPrice: (m['oldUnitPrice'] as num?)?.toDouble(),
             quantity: m['quantity'] as int,
+            iconKey: m['iconKey'] as String?,
+            imageUrl: m['imageUrl'] as String?,
           );
         })
         .toList(growable: false);

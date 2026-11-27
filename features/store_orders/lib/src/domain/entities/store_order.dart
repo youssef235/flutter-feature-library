@@ -70,10 +70,14 @@ final class StoreOrderLine {
     required this.optionsLabel,
     required this.quantity,
     required this.unitPrice,
+    this.iconKey,
+    this.imageUrl,
   });
 
   final String productId;
   final String name;
+  final String? iconKey;
+  final String? imageUrl;
 
   /// "مقاس ٤٢ — بنفسجي".
   final String optionsLabel;

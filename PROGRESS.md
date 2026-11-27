@@ -811,3 +811,4 @@ First ci.yml run failed (empty package matrix when only docs changed); fixed, aw
 - Still open: debug signing only (no per-app key, not installable from a store), Android namespace is still com.example.demo_app, first real run may fail on the Flutter/Gradle environment, release is created in this private repo (download needs a token), per-app icon not generated.
 
 - 27 Nov: content standard slice 1 (store catalog icons/images from iconKey/imageUrl; cart, favorites, orders and restaurant dishes still to do).
+- 27 Nov: content standard slice 2 (cart, favorites, order lines, restaurant dishes). Remaining hardcoded: booking_search/booking_home icons by category name.

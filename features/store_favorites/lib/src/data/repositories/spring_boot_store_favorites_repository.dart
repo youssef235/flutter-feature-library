@@ -47,6 +47,8 @@ final class SpringBootStoreFavoritesRepository
               name: p['name'] as String? ?? '',
               brand: p['brand'] as String? ?? '',
               price: (p['price'] as num? ?? 0).toDouble(),
+              iconKey: p['iconKey'] as String?,
+              imageUrl: p['imageUrl'] as String?,
             ),
           );
         } on ApiException {

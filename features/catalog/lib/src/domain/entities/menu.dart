@@ -117,6 +117,8 @@ final class MenuItem {
     this.calories,
     this.sizes = const [],
     this.extras = const [],
+    this.iconKey,
+    this.imageUrl,
   });
 
   final String id;
@@ -124,6 +126,8 @@ final class MenuItem {
   final String name;
   final String description;
   final double price;
+  final String? iconKey;
+  final String? imageUrl;
   final String? badge;
   final double? rating;
   final int? ratingCount;

@@ -16,6 +16,8 @@ final class StoreFavoriteDto {
       name: json['name'] as String? ?? '',
       brand: json['brand'] as String? ?? '',
       price: (json['price'] as num? ?? 0).toDouble(),
+      iconKey: json['iconKey'] as String?,
+      imageUrl: json['imageUrl'] as String?,
     ),
   );
 }

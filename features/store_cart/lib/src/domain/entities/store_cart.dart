@@ -9,6 +9,8 @@ final class StoreCartEntry {
     required this.unitPrice,
     this.oldUnitPrice,
     required this.quantity,
+    this.iconKey,
+    this.imageUrl,
   });
 
   final String id;
@@ -19,6 +21,8 @@ final class StoreCartEntry {
   final double unitPrice;
   final double? oldUnitPrice;
   final int quantity;
+  final String? iconKey;
+  final String? imageUrl;
 
   double get lineTotal => unitPrice * quantity;
 
@@ -31,6 +35,8 @@ final class StoreCartEntry {
     unitPrice: unitPrice,
     oldUnitPrice: oldUnitPrice,
     quantity: quantity ?? this.quantity,
+    iconKey: iconKey,
+    imageUrl: imageUrl,
   );
 }
 

@@ -16,24 +16,12 @@ String catalogDigits(String value) {
 String catalogPrice(num price) =>
     '${catalogDigits(price.round().toString())} ج';
 
-/// Dish glyph from its category (Material stand-in for the design art).
-IconData dishIcon(String categoryId) {
-  if (categoryId.contains('burger')) return Icons.lunch_dining;
-  if (categoryId.contains('shawarma')) return Icons.kebab_dining;
-  if (categoryId.contains('pizza')) return Icons.local_pizza;
-  if (categoryId.contains('snack') || categoryId.contains('side')) {
-    return Icons.fastfood;
-  }
-  if (categoryId.contains('drink')) return Icons.local_drink_outlined;
-  if (categoryId.contains('dessert')) return Icons.icecream_outlined;
-  return Icons.restaurant;
-}
-
 /// The dish glyph tile used on cards and heroes.
 class DishGlyph extends StatelessWidget {
-  const DishGlyph({super.key, required this.categoryId, this.size = 54});
+  const DishGlyph({super.key, this.iconKey, this.imageUrl, this.size = 54});
 
-  final String categoryId;
+  final String? iconKey;
+  final String? imageUrl;
   final double size;
 
   @override
@@ -45,9 +33,11 @@ class DishGlyph extends StatelessWidget {
         color: MidnightTint.amber.acc.withValues(alpha: 0.200),
         borderRadius: BorderRadius.circular(size * .27),
       ),
-      child: Icon(
-        dishIcon(categoryId),
-        size: size * .52,
+      clipBehavior: Clip.antiAlias,
+      child: ContentImage(
+        imageUrl: imageUrl,
+        iconKey: iconKey,
+        iconSize: size * .52,
         color: MidnightTint.amber.acc,
       ),
     );

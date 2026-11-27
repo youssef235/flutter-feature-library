@@ -45,6 +45,8 @@ final class MenuDto {
     rating: (json['rating'] as num?)?.toDouble(),
     ratingCount: json['ratingCount'] as int?,
     calories: json['calories'] as int?,
+    iconKey: json['iconKey'] as String?,
+    imageUrl: json['imageUrl'] as String?,
     sizes: [for (final s in _options(json, 'sizes')) _size(s)],
     extras: [for (final e in _options(json, 'extras')) _extra(e)],
   );

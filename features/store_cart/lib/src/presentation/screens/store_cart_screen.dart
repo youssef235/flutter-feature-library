@@ -8,16 +8,6 @@ import 'store_checkout_screen.dart';
 
 Color get _violet => MidnightTint.violet.acc;
 
-IconData _itemIcon(String name) {
-  if (name.contains('ساعة')) return Icons.watch_outlined;
-  if (name.contains('تيشيرت') || name.contains('جاكيت')) {
-    return Icons.checkroom;
-  }
-  if (name.contains('سماعة')) return Icons.headphones;
-  if (name.contains('شنطة')) return Icons.shopping_bag_outlined;
-  return Icons.snowshoeing;
-}
-
 /// The s6 cart: free-shipping progress, item lines with steppers, promo
 /// affordance, summary, and the إتمام الشراء button. Pure UI (rule 12).
 class StoreCartScreen extends StatelessWidget {
@@ -112,9 +102,11 @@ class StoreCartScreen extends StatelessWidget {
                               ),
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: Icon(
-                              _itemIcon(entry.name),
-                              size: 26,
+                            clipBehavior: Clip.antiAlias,
+                            child: ContentImage(
+                              imageUrl: entry.imageUrl,
+                              iconKey: entry.iconKey,
+                              iconSize: 26,
                               color: _violet,
                             ),
                           ),

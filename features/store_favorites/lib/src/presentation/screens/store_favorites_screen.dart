@@ -32,18 +32,6 @@ String countLabel(int n) {
 
 Color get _violet => MidnightTint.violet.acc;
 
-IconData _icon(StoreFavoriteProduct p) {
-  final n = '${p.productId} ${p.name}';
-  if (n.contains('bag') || n.contains('شنطة'))
-    return Icons.shopping_bag_outlined;
-  if (n.contains('buds') || n.contains('سماعة') || n.contains('head')) {
-    return Icons.headphones;
-  }
-  if (n.contains('watch') || n.contains('ساعة')) return Icons.watch_outlined;
-  if (n.contains('tee') || n.contains('تيشيرت')) return Icons.checkroom;
-  return Icons.snowshoeing;
-}
-
 /// The so1 favorites screen: the المفضلة header with the product count
 /// and the 2-column product grid; the heart removes a card.
 /// Pure UI (rule 12).
@@ -159,7 +147,12 @@ class _FavoriteCard extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    Icon(_icon(product), size: 46, color: _violet),
+                    ContentImage(
+                      imageUrl: product.imageUrl,
+                      iconKey: product.iconKey,
+                      iconSize: 46,
+                      color: _violet,
+                    ),
                     PositionedDirectional(
                       top: 8,
                       start: 8,
