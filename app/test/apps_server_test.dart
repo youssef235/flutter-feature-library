@@ -125,4 +125,26 @@ void main() {
     expect(await api.list('u1'), isEmpty);
     store.dispose();
   });
+
+  test('two pages loading at once upload a device app only once', () async {
+    SharedPreferences.setMockInitialValues({
+      'banna.apps.v2.u1':
+          '{"apps":[{"id":"loc-1","name":"ttffft","template":"bookings",'
+          '"components":["auth"],"createdAt":1700000000000},'
+          '{"id":"loc-2","name":"متجري","template":"store",'
+          '"components":["auth"],"createdAt":1700000000001}]}',
+    });
+    final api = MemoryAppsApi();
+    final a = AppsStore.persisted(api: api);
+    final b = AppsStore.persisted(api: api);
+    a.bindUser('u1');
+    b.bindUser('u1');
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect((await api.list('u1')).map((x) => x.name).toList()..sort(), [
+      'ttffft',
+      'متجري',
+    ]);
+    a.dispose();
+    b.dispose();
+  });
 }

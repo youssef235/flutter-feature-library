@@ -356,6 +356,18 @@ class AppsStore extends ChangeNotifier {
     final remaining = List<AppProject>.of(local);
     for (final app in local) {
       try {
+        // Another tab or an older page may have uploaded this app since we
+        // read the list: look at storage again right before sending it, so
+        // one device app becomes one server app.
+        final claim = '$uid/${app.id}';
+        // Someone else is sending it right now: leave it in storage, that
+        // run removes it once the server accepts it.
+        if (!_claimed.add(claim)) continue;
+        if (!await _stillOnDevice(app.id)) {
+          _claimed.remove(claim);
+          remaining.remove(app);
+          continue;
+        }
         final created = await api.create(
           uid,
           name: app.name,
@@ -365,7 +377,9 @@ class AppsStore extends ChangeNotifier {
         remaining.remove(app);
         uploaded++;
         await _writeDeviceOnly(remaining);
+        _claimed.remove('$uid/${app.id}');
       } catch (_) {
+        _claimed.remove('$uid/${app.id}');
         break;
       }
     }
@@ -378,6 +392,24 @@ class AppsStore extends ChangeNotifier {
         ),
       );
       await _saveActivity();
+    }
+  }
+
+  static final Set<String> _claimed = <String>{};
+
+  Future<bool> _stillOnDevice(String id) async {
+    if (!_persist) return true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      final raw = prefs.getString(_key);
+      if (raw == null) return false;
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      return (j['apps'] as List? ?? const []).any(
+        (e) => (e as Map<String, dynamic>)['id'] == id,
+      );
+    } catch (_) {
+      return true;
     }
   }
 
