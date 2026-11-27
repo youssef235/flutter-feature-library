@@ -117,7 +117,10 @@ Future<void> main() async {
       ),
       repository: apiClient == null
           ? null
-          : SpringBootAuthRepository(apiClient: apiClient),
+          : SpringBootAuthRepository(
+              apiClient: apiClient,
+              basePath: BuildConfig.authBasePath,
+            ),
     )..init(context),
     ProfileFeature(
       repository: apiClient == null

@@ -44,6 +44,60 @@ void main() {
       expect(session.token, 'jwt-123');
     });
 
+    Future<List<String>> paths(
+      SpringBootAuthRepository Function(ApiClient) make,
+    ) async {
+      final seen = <String>[];
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/',
+        client: MockClient((request) async {
+          seen.add(request.url.path);
+          return http.Response(
+            jsonEncode({
+              'userId': 'u-1',
+              'email': 'a@b.c',
+              'displayName': 'A',
+              'token': 't',
+            }),
+            200,
+          );
+        }),
+      );
+      final repo = make(client);
+      await repo.signIn(identifier: 'a@b.c', password: 'password123');
+      await repo.register(
+        displayName: 'A',
+        identifier: 'a@b.c',
+        password: 'password123',
+      );
+      return seen;
+    }
+
+    test('platform mode keeps the /api/v1/auth paths', () async {
+      expect(await paths((c) => SpringBootAuthRepository(apiClient: c)), [
+        '/api/v1/auth/login',
+        '/api/v1/auth/register',
+      ]);
+    });
+
+    test('app mode uses /api/v1/app-auth/{appId}', () async {
+      expect(
+        await paths(
+          (c) => SpringBootAuthRepository.forApp(apiClient: c, appId: 'app-1'),
+        ),
+        ['/api/v1/app-auth/app-1/login', '/api/v1/app-auth/app-1/register'],
+      );
+    });
+
+    test('a custom base path tolerates a trailing slash', () async {
+      expect(
+        await paths(
+          (c) => SpringBootAuthRepository(apiClient: c, basePath: '/x/auth/'),
+        ),
+        ['/x/auth/login', '/x/auth/register'],
+      );
+    });
+
     test(
       'rejects a malformed success body instead of a half-empty session',
       () {
