@@ -17,7 +17,7 @@ The JSON is what the platform build validator reads.
 - `product_rule`: A rule Youssef stated himself (none are recorded yet; his 27 Nov examples are covered by code: purchase needs cart + catalog, booking needs specialist choice, sign-up ships with sign-in).
 - `proposal`: My suggested rule. Needs Youssef's approval before the platform enforces it.
 
-**19 requirements are proposals** and need Youssef's approval before the platform enforces them.
+**24 requirements are proposals** and need Youssef's approval before the platform enforces them.
 
 ## Template presets
 
@@ -104,7 +104,7 @@ Customizable parts: `pickup`, `notes`.
 ### `favorites` - Restaurant favorites
 
 Requires:
-- `catalog` (code): Favorites are dishes from the menu.
+- `catalog` (proposal): Favorites are dishes from the menu. The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
 - `auth` (proposal): Favorites are per user.
 
 Suggests:
@@ -115,7 +115,7 @@ Customizable parts: `ratings`.
 ### `rating` - Order rating
 
 Requires:
-- `orders` (code): Rating is of a placed order (OrderRated).
+- `orders` (proposal): Rating is of a placed order (OrderRated). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
 
 Customizable parts: `courier_tip`.
 
@@ -185,7 +185,7 @@ Customizable parts: `show_canceled_tab`.
 ### `store_favorites` - Store favorites
 
 Requires:
-- `store_catalog` (code): Favorites are store products.
+- `store_catalog` (proposal): Favorites are store products. The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
 - `auth` (proposal): Favorites are per user.
 
 Customizable parts: `grid_columns`.
@@ -234,14 +234,14 @@ Customizable parts: `cancel_enabled`.
 ### `booking_reminders` - Booking reminders
 
 Requires:
-- `my_bookings` (code): Upcoming bookings feed the reminders (MyBookingsLoaded).
+- `my_bookings` (proposal): Upcoming bookings feed the reminders (MyBookingsLoaded). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
 
 Customizable parts: `travel_alert_enabled`.
 
 ### `booking_rating` - Booking rating
 
 Requires:
-- `my_bookings` (code): Rating starts from a past booking (MyBookingRateRequested).
+- `my_bookings` (proposal): Rating starts from a past booking (MyBookingRateRequested). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
 
 Customizable parts: `tips_enabled`.
 

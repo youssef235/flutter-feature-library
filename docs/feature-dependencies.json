@@ -183,8 +183,8 @@
    "requires": [
     {
      "id": "catalog",
-     "basis": "code",
-     "why": "Favorites are dishes from the menu."
+     "basis": "proposal",
+     "why": "Favorites are dishes from the menu. The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity."
     },
     {
      "id": "auth",
@@ -211,8 +211,8 @@
    "requires": [
     {
      "id": "orders",
-     "basis": "code",
-     "why": "Rating is of a placed order (OrderRated)."
+     "basis": "proposal",
+     "why": "Rating is of a placed order (OrderRated). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity."
     }
    ],
    "requires_any": [],
@@ -375,8 +375,8 @@
    "requires": [
     {
      "id": "store_catalog",
-     "basis": "code",
-     "why": "Favorites are store products."
+     "basis": "proposal",
+     "why": "Favorites are store products. The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity."
     },
     {
      "id": "auth",
@@ -487,8 +487,8 @@
    "requires": [
     {
      "id": "my_bookings",
-     "basis": "code",
-     "why": "Upcoming bookings feed the reminders (MyBookingsLoaded)."
+     "basis": "proposal",
+     "why": "Upcoming bookings feed the reminders (MyBookingsLoaded). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity."
     }
    ],
    "requires_any": [],
@@ -504,8 +504,8 @@
    "requires": [
     {
      "id": "my_bookings",
-     "basis": "code",
-     "why": "Rating starts from a past booking (MyBookingRateRequested)."
+     "basis": "proposal",
+     "why": "Rating starts from a past booking (MyBookingRateRequested). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity."
     }
    ],
    "requires_any": [],

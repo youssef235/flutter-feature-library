@@ -5,6 +5,7 @@ import 'apps_store.dart';
 import 'build_config.dart';
 import 'component_info.dart';
 import 'components_screen.dart';
+import 'component_requires.dart';
 import 'preview_shell.dart';
 
 MidnightTint get _tint => MidnightTint.platform;
@@ -241,6 +242,14 @@ class _NewAppWizardState extends State<NewAppWizard> {
   );
   late final Set<String> _components = {...?widget.initial?.components};
   String? _error;
+  List<String> _autoAdded = const [];
+
+  String _titleOf(String id) {
+    for (final f in widget.features) {
+      if (f.id == id) return ComponentsScreen.titleOf(f);
+    }
+    return id;
+  }
 
   static const _steps = ['القالب', 'الاسم', 'المكوّنات', 'المراجعة'];
 
@@ -272,6 +281,13 @@ class _NewAppWizardState extends State<NewAppWizard> {
     if (_step == 2 && _components.isEmpty) {
       setState(() => _error = 'اختار مكوّن واحد على الأقل');
       return;
+    }
+    if (_step == 2) {
+      // Mandatory dependencies are added before the review, never left for
+      // the build request to reject.
+      final added = missingRequirements(_components);
+      _components.addAll(added);
+      _autoAdded = added;
     }
     if (_step == 3) {
       // A double tap or a repeated submit must create one app only.
@@ -450,6 +466,15 @@ class _NewAppWizardState extends State<NewAppWizard> {
               _kv('القالب', t.title),
               _kv('المكوّنات', '${arabicDigits(_components.length)} مكوّن'),
               _kv('الشاشات', '${arabicDigits(t.screens)} شاشة تقريبًا'),
+              if (_autoAdded.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    'أضفنا تلقائيًا لأنها لازمة لمكوّنات اخترتها: '
+                    '${_autoAdded.map(_titleOf).join('، ')}',
+                    style: TextStyle(color: Midnight.muted, fontSize: 12.5),
+                  ),
+                ),
             ],
           ),
         );
@@ -1179,6 +1204,7 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
   late final Set<String> _sel = {
     ...widget.store.byId(widget.appId)!.components,
   };
+  String? _note;
 
   @override
   Widget build(BuildContext context) {
@@ -1197,11 +1223,35 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
           ),
         ),
         const SizedBox(height: 16),
+        if (_note != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              _note!,
+              style: TextStyle(color: Midnight.muted, fontSize: 12.5),
+            ),
+          ),
         GradientButton(
           tint: _tint,
           label: 'حفظ التعديلات',
           onPressed: () {
             if (_sel.isEmpty) return;
+            final added = missingRequirements(_sel);
+            if (added.isNotEmpty) {
+              final names = added.map((id) {
+                for (final f in widget.features) {
+                  if (f.id == id) return ComponentsScreen.titleOf(f);
+                }
+                return id;
+              });
+              setState(() {
+                _sel.addAll(added);
+                _note =
+                    'أضفنا تلقائيًا لأنها لازمة: ${names.join('، ')}. '
+                    'راجع ثم اضغط حفظ مرة تانية.';
+              });
+              return;
+            }
             widget.store.setComponents(widget.appId, _sel.toList());
             Navigator.of(context).pop();
           },

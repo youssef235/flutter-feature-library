@@ -8,7 +8,7 @@ the output was read.
 
 - Last counts run locally: core 24, store_catalog 26, store_cart 16, catalog
   19, favorites 8, orders 11, booking_catalog 19, booking_search 6, admin 19,
-  app 315. Analyzer clean on every package checked. `tools/check_rules.sh`
+  app 318 (adds dependencies_test: transitive add, presets satisfied, wizard auto-add notice). Analyzer clean on every package checked. `tools/check_rules.sh`
   (rules plus dependency map) passes.
 - Live on origin/main d261808 (confirmed 27 Nov, phone viewport): wizard
   components step with search, filters and the filter chip row. Search for

@@ -1,0 +1,66 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/app_pages.dart';
+import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/component_requires.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Stub extends FeatureModule {
+  _Stub(this.id);
+  @override
+  final String id;
+  @override
+  String get title => 'T-$id';
+  @override
+  Map<String, WidgetBuilder> get routes => const {};
+  @override
+  String get initialRoute => '/x';
+  @override
+  void init(FeatureContext context) {}
+}
+
+void main() {
+  test('missingRequirements adds what is needed, transitively, once', () {
+    expect(missingRequirements(['orders']), ['cart', 'catalog']);
+    expect(missingRequirements(['booking_flow']), ['booking_catalog', 'auth']);
+    expect(missingRequirements(['cart', 'catalog']), isEmpty);
+    expect(missingRequirements(['auth']), isEmpty);
+  });
+
+  test('every template preset already satisfies its requirements', () {
+    for (final t in AppTemplate.all) {
+      expect(missingRequirements(t.components), isEmpty, reason: t.id);
+    }
+  });
+
+  testWidgets('wizard adds a missing requirement before the review', (
+    tester,
+  ) async {
+    final t = AppTemplate.all.firstWhere((t) => t.id == 'store');
+    final ids = {...AppTemplate.core, ...t.components};
+    tester.view.physicalSize = const Size(390, 8000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NewAppWizard(
+          features: [for (final id in ids) _Stub(id)],
+          store: AppsStore.memory(),
+          initial: t,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.enterText(find.byType(EditableText), 'متجري');
+    await tester.tap(find.textContaining('التالي'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    // Turn the catalog off while the cart stays on.
+    await tester.tap(find.text('كتالوج المتجر'));
+    await tester.pump();
+    await tester.tap(find.textContaining('التالي'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('أضفنا تلقائيًا'), findsOneWidget);
+    expect(find.textContaining('كتالوج المتجر'), findsOneWidget);
+  });
+}
