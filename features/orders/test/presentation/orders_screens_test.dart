@@ -1,10 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_orders/feature_orders.dart';
-import 'package:feature_orders/src/presentation/screens/checkout_screen.dart';
-import 'package:feature_orders/src/presentation/screens/order_confirm_screen.dart';
-import 'package:feature_orders/src/presentation/screens/order_detail_screen.dart';
-import 'package:feature_orders/src/presentation/screens/order_tracking_screen.dart';
-import 'package:feature_orders/src/presentation/screens/orders_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
