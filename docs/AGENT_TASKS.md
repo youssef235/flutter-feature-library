@@ -241,6 +241,17 @@ Tests: connector does nothing and does not throw when store_cart (or every store
 Out-of-scope edits: none. Restaurant blocks untouched.
 Notes / deviations from spec: none. Not verified on device or live (no deploy).
 
+### Evidence T-FE4  (status: DONE-CLAIMED)
+Commit: a9cbb32      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - flutter analyze (app, features/auth) -> No issues found
+  - flutter test features/auth -> 30 passed (was 27; +3 path-mode tests)
+  - flutter test app -> 353 passed (was 350; +3 in test/auth_base_path_test.dart)
+  - tools/check_rules.sh -> OK, rc 0
+Files changed: features/auth SpringBootAuthRepository (basePath + .forApp + appBasePath), its test, app/lib/build_config.dart (authMode, authBasePathFor, authBasePath), main.dart (passes BuildConfig.authBasePath), new app/test/auth_base_path_test.dart, TESTS.md, PROGRESS.md
+Out-of-scope edits: none
+Notes / deviations from spec: the spec says generated apps use /app-auth/{appId}. I added a dart-define BANNA_AUTH_MODE (default `platform`) so nothing changes for existing builds and the live preview, because the backend has no app-auth endpoints yet. FE-6 (workflow) should pass BANNA_AUTH_MODE=app together with BE-2. Question for the Architect: confirm this opt-in switch, or make `app` the default for generated builds now.
+
 ## 7. Questions for the Architect (agents write here)
 
 *(empty)*
