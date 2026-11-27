@@ -215,6 +215,21 @@ User directive: foundation first, new features and templates wait.
   branch where the full CI matrix must pass; Flutter version pinned in
   workflows.
 
+## Business model (decided by the owner)
+
+Binaa is a subscription-based SaaS, not freelance one-off client work.
+Confirmed by the owner in his own words on 27 Nov 2026 at 4:08 AM.
+
+- Revenue is recurring subscription pricing, with tiers.
+- Source-code delivery is a separate, expensive tier. It is not part of
+  the base subscription.
+- Advisors must not design around one-time project fees or per-client
+  custom development as the main model.
+- Exact prices and tier contents are not fixed yet. Advisors propose them
+  inside the subscription frame.
+- Build allowances and support limits are bounded per tier, because CI is
+  on a free tier and finite.
+
 ## 13. Operating constraints
 
 - Private repo: 2000 free CI minutes per month. Use path filters.

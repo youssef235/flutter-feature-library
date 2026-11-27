@@ -803,4 +803,4 @@ ARCHITECTURE.md documents the feature contract with a worked example and
 the recorded delivery, publishing, upgrade and CI decisions. `ci.yml`:
 rule 11 check plus a negative fixture that must fail, per-package
 analyze and test with path filters, nightly full matrix, Flutter pinned.
-ci.yml has not run on GitHub yet (first run happens on the next push).
+First ci.yml run failed (empty package matrix when only docs changed); fixed, awaiting re-run.

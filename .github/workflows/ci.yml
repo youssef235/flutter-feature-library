@@ -44,7 +44,7 @@ jobs:
               changed=$(echo "$files" | grep -oE '^(features/[a-z_]+|app)' | sort -u | tr '\n' ' ')
             fi
           fi
-          json=$(printf '%s\n' $changed | jq -R . | jq -sc .)
+          json=$(printf '%s\n' $changed | jq -R . | jq -sc 'map(select(length>0))')
           echo "packages=$json" >> "$GITHUB_OUTPUT"
 
   test:
