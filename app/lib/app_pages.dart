@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'apps_store.dart';
 import 'build_config.dart';
+import 'component_info.dart';
 import 'components_screen.dart';
 import 'preview_shell.dart';
 
@@ -490,43 +491,126 @@ class _ComponentPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StatefulBuilder(
-      builder: (context, setState) => Wrap(
-        spacing: 9,
-        runSpacing: 9,
-        children: [
-          for (final f in features.where((f) => template.allows(f.id)))
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                setState(() {
-                  if (!selected.remove(f.id)) selected.add(f.id);
-                });
-                onChanged();
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  gradient: selected.contains(f.id) ? _tint.gradient : null,
-                  color: selected.contains(f.id) ? null : Midnight.glass2,
-                  borderRadius: BorderRadius.circular(12),
-                  border: selected.contains(f.id)
-                      ? null
-                      : Border.all(color: Midnight.line),
-                ),
-                child: Text(
-                  ComponentsScreen.titleOf(f),
-                  style: TextStyle(
-                    color: selected.contains(f.id) ? _tint.ink : Midnight.ink,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+      builder: (context, setState) {
+        final list = features.where((f) => template.allows(f.id)).toList();
+        return Column(
+          children: [
+            for (final f in list)
+              _ComponentCard(
+                title: ComponentsScreen.titleOf(f),
+                info: componentInfo[f.id],
+                on: selected.contains(f.id),
+                onTap: () {
+                  setState(() {
+                    if (!selected.remove(f.id)) selected.add(f.id);
+                  });
+                  onChanged();
+                },
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ComponentCard extends StatelessWidget {
+  const _ComponentCard({
+    required this.title,
+    required this.info,
+    required this.on,
+    required this.onTap,
+  });
+
+  final String title;
+  final ComponentInfo? info;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Semantics(
+        button: true,
+        selected: on,
+        label: title,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Midnight.glass2,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: on ? _tint.acc : Midnight.line,
+                width: on ? 1.6 : 1,
               ),
             ),
-        ],
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    gradient: on ? _tint.gradient : null,
+                    color: on ? null : Midnight.glass,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(
+                    info?.icon ?? Icons.extension_rounded,
+                    color: on ? _tint.ink : Midnight.muted,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: Midnight.ink,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (info != null) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          info!.what,
+                          style: TextStyle(
+                            color: Midnight.muted,
+                            fontSize: 12.5,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'بيضيف: ${info!.adds.join(' • ')}',
+                          style: TextStyle(
+                            color: Midnight.muted,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  on ? Icons.check_circle_rounded : Icons.add_circle_outline,
+                  color: on ? _tint.acc : Midnight.muted,
+                  size: 26,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
