@@ -66,3 +66,12 @@ against them before it is committed.
   mobile and web.
 - AI assistant: UI and design only, isolated, with no access to the backend,
   business logic or keys.
+
+## V2 feature standard (parent relay of Youssef's strategy doc, 27 Nov)
+
+Every feature is formally described by 14 components: manifest, description, version, Flutter UIs, DB/tables, backend APIs, business logic, admin dashboard components, permissions, dependencies, conflicts, configuration, tests, docs.
+
+Standing criteria:
+- module.yaml declares `dependencies` and `conflicts` (extends schemaVersion work). A validation engine blocks a build with a missing dependency. Example: orders requires users, products/services, delivery addresses, notifications.
+- Versioning per feature with rollback. No breaking upgrade is forced on an existing app (a generated app pins feature versions).
+- Plan: (1) add `version`, `dependencies`, `conflicts`, `permissions` keys to module.yaml and the schema, (2) fill them for the 29 features, (3) a CI check that dependency names resolve and no conflict pair is selected together, (4) generator reads them (compose.dart, not built yet).
