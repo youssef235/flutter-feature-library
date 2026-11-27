@@ -227,6 +227,7 @@ Large output at: docs/evidence/<id>.txt
 | Date | Task | Result | Reason / required change |
 |---|---|---|---|
 | 2026-11-28 | — | file created | Sprint starts with D-BE0 and D-FE0. |
+| 2026-11-28 | D-FE0 | VERIFIED | Notes accepted: connectors must cover the favorite-toggle block (main.dart 531-568), 569-579 and 638-646 plus the loadFor group logic (767-773, payment total 0 moved as-is). UserSignedIn/Out, session-expired and profile forwarding belong to the core connector (FE-1). Restaurant blocks (582-619, hardcoded name) stay in legacy main.dart until FE-9. feature-checklist.md missing: Owner is locating it; meanwhile use docs/pitfalls.md, feature-depth.md, vision.md and tools/check_rules.sh; if still missing at FE-5, write it as a question in section 7. features/admin is not wired and its path has no backend: section 4 wins; FE-8 repository must call /store-admin, reuse UI parts only if they fit, state the choice in evidence, platform app only. Order: FE-1, FE-2, FE-4, FE-3, FE-5, FE-6, FE-7, FE-8, FE-9, FE-10. |
 
 ## 9. Backlog after the MVP (not in scope now)
 
