@@ -1,5 +1,6 @@
 import 'apps_api.dart';
 import 'apps_store.dart';
+import 'version_guard.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
@@ -785,6 +786,8 @@ class _BannaAppState extends State<BannaApp> {
       darkTheme: Midnight.theme(MidnightTint.platform),
       themeMode: _themeMode == ThemeMode.light ? ThemeMode.dark : _themeMode,
       locale: _locale,
+      builder: (context, child) =>
+          VersionGuard(child: child ?? const SizedBox.shrink()),
       initialRoute: AuthFeature.loginRoute,
       routes: {
         ...routeMap,
