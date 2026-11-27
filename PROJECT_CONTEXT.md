@@ -219,6 +219,7 @@ User directive: foundation first, new features and templates wait.
 
 - Private repo: 2000 free CI minutes per month. Use path filters.
 - Never commit secrets. The database credential is not stored here.
+- ARCHITECTURE.md and ci.yml exist (ci.yml unproven until its first run).
 - Push to GitHub only when asked, with a short-lived token that is deleted
   right after. Deploys go through the backend side.
 - Reports are in Arabic with screenshots; honest about what is not real.

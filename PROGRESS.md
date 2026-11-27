@@ -797,3 +797,10 @@ Optional feature `features/theme_mode` (light / dark / system, persisted).
 Emits `ThemeModeChanged`; the host maps it to `MidnightThemeConfig.light`.
 Host: restaurant id now comes from `BuildConfig.restaurantId`.
 Tests: 4 in the package, 310 in the app. Not yet verified on a device.
+
+## ARCHITECTURE.md and ci.yml
+ARCHITECTURE.md documents the feature contract with a worked example and
+the recorded delivery, publishing, upgrade and CI decisions. `ci.yml`:
+rule 11 check plus a negative fixture that must fail, per-package
+analyze and test with path filters, nightly full matrix, Flutter pinned.
+ci.yml has not run on GitHub yet (first run happens on the next push).

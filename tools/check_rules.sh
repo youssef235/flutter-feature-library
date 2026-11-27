@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Rule 11: a feature never imports another feature package.
+# Usage: tools/check_rules.sh [features_dir]   (default: features)
+set -u
+root="${1:-features}"
+bad=0
+for dir in "$root"/*/; do
+  name=$(basename "$dir")
+  own="feature_${name}"
+  hits=$(grep -rnE "import ['\"]package:feature_[a-z_]+/" "$dir/lib" 2>/dev/null | grep -v "package:${own}/" || true)
+  if [ -n "$hits" ]; then
+    echo "RULE 11 VIOLATION in $name:"; echo "$hits"; bad=1
+  fi
+done
+exit $bad
