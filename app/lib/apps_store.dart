@@ -107,12 +107,20 @@ class AppTemplate {
   static const all = [restaurant, store, bookings, blank];
 
   /// Platform basics every template may use.
-  static const core = ['auth', 'profile', 'settings', 'notifications'];
+  static const core = [
+    'auth',
+    'profile',
+    'settings',
+    'notifications',
+    'theme_mode',
+  ];
 
   /// Whether [featureId] belongs to this template. The blank template is
   /// the custom one and may use anything.
   bool allows(String featureId) =>
-      id == 'blank' || core.contains(featureId) || components.contains(featureId);
+      id == 'blank' ||
+      core.contains(featureId) ||
+      components.contains(featureId);
 
   static AppTemplate byId(String id) =>
       all.firstWhere((t) => t.id == id, orElse: () => blank);
@@ -148,24 +156,24 @@ class AppProject {
   bool isReady(DateTime now) => progressAt(now) >= 1;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'template': templateId,
-        'components': components,
-        'createdAt': createdAt,
-        'buildSeconds': buildSeconds,
-        'fixedReady': fixedReady,
-      };
+    'id': id,
+    'name': name,
+    'template': templateId,
+    'components': components,
+    'createdAt': createdAt,
+    'buildSeconds': buildSeconds,
+    'fixedReady': fixedReady,
+  };
 
   factory AppProject.fromJson(Map<String, dynamic> j) => AppProject(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        templateId: j['template'] as String,
-        components: List<String>.from(j['components'] as List),
-        createdAt: j['createdAt'] as int,
-        buildSeconds: (j['buildSeconds'] as int?) ?? 40,
-        fixedReady: (j['fixedReady'] as bool?) ?? false,
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    templateId: j['template'] as String,
+    components: List<String>.from(j['components'] as List),
+    createdAt: j['createdAt'] as int,
+    buildSeconds: (j['buildSeconds'] as int?) ?? 40,
+    fixedReady: (j['fixedReady'] as bool?) ?? false,
+  );
 }
 
 class ActivityEntry {
@@ -208,8 +216,7 @@ class AppsStore extends ChangeNotifier {
   List<ActivityEntry> get activity => List.unmodifiable(_activity.reversed);
   bool get loaded => _loaded;
 
-  AppProject? byId(String id) =>
-      _apps.where((a) => a.id == id).firstOrNull;
+  AppProject? byId(String id) => _apps.where((a) => a.id == id).firstOrNull;
 
   int get readyCount {
     final now = DateTime.now();
@@ -218,8 +225,7 @@ class AppsStore extends ChangeNotifier {
 
   int get buildsCount => _apps.length;
 
-  int get componentsUsed =>
-      _apps.expand((a) => a.components).toSet().length;
+  int get componentsUsed => _apps.expand((a) => a.components).toSet().length;
 
   /// Switches the store to [userId]'s own apps. A new account starts empty.
   void bindUser(String? userId) {
@@ -241,10 +247,16 @@ class AppsStore extends ChangeNotifier {
         final raw = prefs.getString(_key);
         if (raw != null) {
           final j = jsonDecode(raw) as Map<String, dynamic>;
-          _apps.addAll((j['apps'] as List)
-              .map((e) => AppProject.fromJson(e as Map<String, dynamic>)));
-          _activity.addAll((j['activity'] as List)
-              .map((e) => ActivityEntry.fromJson(e as Map<String, dynamic>)));
+          _apps.addAll(
+            (j['apps'] as List).map(
+              (e) => AppProject.fromJson(e as Map<String, dynamic>),
+            ),
+          );
+          _activity.addAll(
+            (j['activity'] as List).map(
+              (e) => ActivityEntry.fromJson(e as Map<String, dynamic>),
+            ),
+          );
         }
       } catch (_) {}
     }
@@ -262,12 +274,18 @@ class AppsStore extends ChangeNotifier {
       if (ready != _lastReadyCount) {
         for (final a in _apps) {
           final done = a.isReady(DateTime.now());
-          if (done && !a.fixedReady && !_activity.any(
-              (e) => e.kind == 'ready' && e.text.contains('«${a.name}»'))) {
-            _activity.add(ActivityEntry(
+          if (done &&
+              !a.fixedReady &&
+              !_activity.any(
+                (e) => e.kind == 'ready' && e.text.contains('«${a.name}»'),
+              )) {
+            _activity.add(
+              ActivityEntry(
                 'اكتمل بناء «${a.name}» وهو جاهز للتحميل',
                 DateTime.now().millisecondsSinceEpoch,
-                'ready'));
+                'ready',
+              ),
+            );
           }
         }
         _lastReadyCount = ready;
@@ -291,8 +309,7 @@ class AppsStore extends ChangeNotifier {
       createdAt: now,
     );
     _apps.add(app);
-    _activity.add(
-        ActivityEntry('بدأ بناء «${app.name}»', now, 'building'));
+    _activity.add(ActivityEntry('بدأ بناء «${app.name}»', now, 'building'));
     _save();
     notifyListeners();
     return app;
@@ -301,14 +318,16 @@ class AppsStore extends ChangeNotifier {
   void setComponents(String id, List<String> components) {
     final app = byId(id);
     if (app == null) return;
-    final added =
-        components.where((c) => !app.components.contains(c)).length;
+    final added = components.where((c) => !app.components.contains(c)).length;
     app.components = List.of(components);
     if (added > 0) {
-      _activity.add(ActivityEntry(
+      _activity.add(
+        ActivityEntry(
           'أُضيفت $added مكوّنات إلى «${app.name}»',
           DateTime.now().millisecondsSinceEpoch,
-          'added'));
+          'added',
+        ),
+      );
     }
     _save();
     notifyListeners();
@@ -333,11 +352,12 @@ class AppsStore extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-          _key,
-          jsonEncode({
-            'apps': _apps.map((a) => a.toJson()).toList(),
-            'activity': _activity.map((e) => e.toJson()).toList(),
-          }));
+        _key,
+        jsonEncode({
+          'apps': _apps.map((a) => a.toJson()).toList(),
+          'activity': _activity.map((e) => e.toJson()).toList(),
+        }),
+      );
     } catch (_) {}
   }
 

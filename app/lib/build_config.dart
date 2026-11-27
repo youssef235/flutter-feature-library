@@ -12,8 +12,10 @@ class BuildConfig {
   static const template = String.fromEnvironment('BANNA_TEMPLATE');
 
   /// Restaurant whose menu the catalog loads; set per tenant at build time.
-  static const restaurantId =
-      String.fromEnvironment('BANNA_RESTAURANT_ID', defaultValue: 'rest-sharq');
+  static const restaurantId = String.fromEnvironment(
+    'BANNA_RESTAURANT_ID',
+    defaultValue: 'rest-sharq',
+  );
   static const _features = String.fromEnvironment('BANNA_FEATURES');
 
   static const _themeMode = String.fromEnvironment('BANNA_THEME_MODE');
@@ -31,6 +33,8 @@ class BuildConfig {
   }
 
   static bool get isGenerated => template.isNotEmpty;
+
+  static bool get darkByDefault => _themeMode == 'dark';
 
   static String get title => appName.isNotEmpty ? appName : 'بَنّاء';
 

@@ -27,6 +27,7 @@ import 'package:feature_orders/feature_orders.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_rating/feature_rating.dart';
 import 'package:feature_settings/feature_settings.dart';
+import 'package:feature_theme_mode/feature_theme_mode.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -119,6 +120,13 @@ Future<void> main() async {
       repository: apiClient == null
           ? null
           : SpringBootNotificationsRepository(apiClient: apiClient),
+    )..init(context),
+    ThemeModeFeature(
+      config: ThemeModeConfig(
+        defaultMode: BuildConfig.isGenerated && BuildConfig.darkByDefault
+            ? AppearanceMode.dark
+            : AppearanceMode.light,
+      ),
     )..init(context),
     CatalogFeature(
       repository: apiClient == null
@@ -456,6 +464,21 @@ class _BannaAppState extends State<BannaApp> {
         _locale = Locale(event.settings.language);
       });
     });
+    // Optional theme_mode feature: the host maps the choice onto the theme.
+    widget.eventBus.on<ThemeModeChanged>().listen((event) {
+      final light = switch (event.mode) {
+        AppearanceMode.light => true,
+        AppearanceMode.dark => false,
+        AppearanceMode.system =>
+          WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+              Brightness.light,
+      };
+      setState(() => MidnightThemeConfig.light = light);
+    });
+    if (BuildConfig.isGenerated &&
+        BuildConfig.enabledFeatures.contains('theme_mode')) {
+      widget.features.whereType<ThemeModeFeature>().firstOrNull?.announce();
+    }
     // Keep the user signed in across reloads: once every listener above is
     // registered and the navigator exists, restore the saved session.
     WidgetsBinding.instance.addPostFrameCallback((_) {

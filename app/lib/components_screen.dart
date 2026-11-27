@@ -18,6 +18,7 @@ class ComponentsScreen extends StatelessWidget {
     'profile': 'الملف الشخصي',
     'settings': 'الإعدادات',
     'notifications': 'الإشعارات',
+    'theme_mode': 'المظهر (فاتح / داكن)',
     'addresses': 'العناوين',
     'booking_branches': 'فروع الحجز',
     'booking_catalog': 'كتالوج الحجوزات',

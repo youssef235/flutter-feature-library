@@ -1,0 +1,22 @@
+module:
+  id: theme_mode
+  name: Theme mode
+  version: 0.1.0
+  category: optional
+  dependencies:
+    - core
+  compatible_with: []
+  conflicts: []
+  provides:
+    - appearance_switch
+  requires: []
+  files:
+    - lib/
+  # Rule 9: typed options passed at mount time.
+  configuration:
+    default_mode:
+      options: [light, dark, system]
+      default: light
+    persist_choice:
+      options: [enabled, disabled]
+      default: enabled

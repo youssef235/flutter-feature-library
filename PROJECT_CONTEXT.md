@@ -130,8 +130,11 @@ GITHUB_DISPATCH_TOKEN, GITHUB_REPO, GITHUB_WORKFLOW_ID, GITHUB_WEBHOOK_SECRET.
 ## 8. Theme system (in progress)
 
 - Platform stays dark (Midnight look). Generated apps default to a light
-  neutral look with the client's colors on top. Dark mode is planned as an
-  optional composable feature (`theme_mode`).
+  neutral look with the client's colors on top. Dark mode is an optional
+  composable feature, `theme_mode` (package `features/theme_mode`, v0.1.0):
+  the user picks light, dark or system; it emits `ThemeModeChanged`
+  (schemaVersion 1) and the host applies it. Config: default_mode,
+  persist_choice. Not in any template by default; add it per app.
 - `MidnightThemeConfig` (core): `light` flag, `primary`, `secondary`.
   `MidnightTint.amber/sky/violet/platform` are getters that apply the app
   colors. `Midnight.bg/ink/muted/label/line/glass` read the light flag.

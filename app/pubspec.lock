@@ -300,6 +300,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_theme_mode:
+    dependency: "direct main"
+    description:
+      path: "../features/theme_mode"
+      relative: true
+    source: path
+    version: "0.1.0"
   ffi:
     dependency: transitive
     description:

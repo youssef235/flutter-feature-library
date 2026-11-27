@@ -14,7 +14,7 @@ MidnightTint get _tint => MidnightTint.platform;
 /// cubit and lists every composed feature module as a component.
 class HomeScreen extends StatefulWidget {
   HomeScreen({super.key, required this.features, AppsStore? store})
-      : store = store ?? AppsStore.instance;
+    : store = store ?? AppsStore.instance;
 
   final List<FeatureModule> features;
   final AppsStore store;
@@ -23,11 +23,13 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-void _push(BuildContext context, Widget page) =>
-    Navigator.of(context).push(PageRouteBuilder<void>(
-        pageBuilder: (_, _, _) => page,
-        transitionDuration: Duration.zero,
-        reverseTransitionDuration: Duration.zero));
+void _push(BuildContext context, Widget page) => Navigator.of(context).push(
+  PageRouteBuilder<void>(
+    pageBuilder: (_, _, _) => page,
+    transitionDuration: Duration.zero,
+    reverseTransitionDuration: Duration.zero,
+  ),
+);
 
 class _HomeScreenState extends State<HomeScreen> {
   @override
@@ -35,19 +37,25 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
   }
 
-  void _newApp() => _push(context,
-      NewAppWizard(features: widget.features, store: widget.store));
-  void _templates() => _push(context,
-      TemplatesPage(features: widget.features, store: widget.store));
+  void _newApp() => _push(
+    context,
+    NewAppWizard(features: widget.features, store: widget.store),
+  );
+  void _templates() => _push(
+    context,
+    TemplatesPage(features: widget.features, store: widget.store),
+  );
   void _help() => _push(context, const HelpPage());
   void _components() => Navigator.of(context).pushNamed('/components');
   void _details(AppProject a, {bool dashboard = false}) => _push(
-      context,
-      AppDetailsPage(
-          features: widget.features,
-          store: widget.store,
-          appId: a.id,
-          dashboard: dashboard));
+    context,
+    AppDetailsPage(
+      features: widget.features,
+      store: widget.store,
+      appId: a.id,
+      dashboard: dashboard,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -58,53 +66,57 @@ class _HomeScreenState extends State<HomeScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: MidnightScaffold(
-      tint: _tint,
-      child: BlocBuilder<AuthCubit, AuthState>(
-        bloc: auth?.cubit,
-        builder: (context, state) {
-          final session = state is AuthSignedIn ? state.session : null;
-          final name = (session?.displayName.isNotEmpty ?? false)
-              ? session!.displayName
-              : (session?.email ?? '');
-          final first = name.split(' ').first;
-          widget.store.bindUser(session?.userId);
-          return ListenableBuilder(
-            listenable: widget.store,
-            builder: (context, _) => ListView(
-              padding: EdgeInsets.fromLTRB(pad, 18, pad, 32),
-              children: [
-                _NavBar(
+        tint: _tint,
+        child: BlocBuilder<AuthCubit, AuthState>(
+          bloc: auth?.cubit,
+          builder: (context, state) {
+            final session = state is AuthSignedIn ? state.session : null;
+            final name = (session?.displayName.isNotEmpty ?? false)
+                ? session!.displayName
+                : (session?.email ?? '');
+            final first = name.split(' ').first;
+            widget.store.bindUser(session?.userId);
+            return ListenableBuilder(
+              listenable: widget.store,
+              builder: (context, _) => ListView(
+                padding: EdgeInsets.fromLTRB(pad, 18, pad, 32),
+                children: [
+                  _NavBar(
                     name: name,
                     wide: wide,
                     onSignOut: auth?.cubit.signOut,
                     onTemplates: _templates,
                     onComponents: _components,
-                    onHelp: _help),
-                const SizedBox(height: 28),
-                _PageHead(first: first, wide: wide, onNew: _newApp),
-                if (!wide) ...[
-                  const SizedBox(height: 14),
-                  _QuickLinks(
+                    onHelp: _help,
+                  ),
+                  const SizedBox(height: 28),
+                  _PageHead(first: first, wide: wide, onNew: _newApp),
+                  if (!wide) ...[
+                    const SizedBox(height: 14),
+                    _QuickLinks(
                       onTemplates: _templates,
                       onComponents: _components,
-                      onHelp: _help),
-                ],
-                const SizedBox(height: 20),
-                _Stats(wide: wide, store: widget.store),
-                const SizedBox(height: 22),
-                _AppsGrid(
+                      onHelp: _help,
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  _Stats(wide: wide, store: widget.store),
+                  const SizedBox(height: 22),
+                  _AppsGrid(
                     wide: wide,
                     store: widget.store,
                     onNew: _newApp,
-                    onDetails: _details),
-                const SizedBox(height: 20),
-                _Activity(store: widget.store),
-              ],
-            ),
-          );
-        },
+                    onDetails: _details,
+                  ),
+                  const SizedBox(height: 20),
+                  _Activity(store: widget.store),
+                ],
+              ),
+            );
+          },
+        ),
       ),
-    ));
+    );
   }
 }
 
@@ -149,13 +161,17 @@ class _NavBar extends StatelessWidget {
               height: 36,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                  gradient: _tint.gradient,
-                  borderRadius: BorderRadius.circular(12)),
-              child: Text(initial,
-                  style: TextStyle(
-                      color: _tint.ink,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14)),
+                gradient: _tint.gradient,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                initial,
+                style: TextStyle(
+                  color: _tint.ink,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                ),
+              ),
             ),
           ),
         ),
@@ -173,23 +189,28 @@ class _NavLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-        child: Text(label,
-            style: TextStyle(
-                color: active ? Midnight.ink : Midnight.muted,
-                fontSize: 13.5,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w400)),
-      ));
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: active ? Midnight.ink : Midnight.muted,
+          fontSize: 13.5,
+          fontWeight: active ? FontWeight.w700 : FontWeight.w400,
+        ),
+      ),
+    ),
+  );
 }
 
 class _QuickLinks extends StatelessWidget {
-  const _QuickLinks(
-      {required this.onTemplates,
-      required this.onComponents,
-      required this.onHelp});
+  const _QuickLinks({
+    required this.onTemplates,
+    required this.onComponents,
+    required this.onHelp,
+  });
 
   final VoidCallback onTemplates;
   final VoidCallback onComponents;
@@ -198,37 +219,46 @@ class _QuickLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget chip(String l, VoidCallback f) => Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: f,
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                  color: Midnight.glass2,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Midnight.line)),
-              child: Text(l,
-                  style: TextStyle(
-                      color: Midnight.ink,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700)),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: f,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Midnight.glass2,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Midnight.line),
+          ),
+          child: Text(
+            l,
+            style: TextStyle(
+              color: Midnight.ink,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
             ),
           ),
-        );
-    return Row(children: [
-      chip('القوالب', onTemplates),
-      const SizedBox(width: 8),
-      chip('المكوّنات', onComponents),
-      const SizedBox(width: 8),
-      chip('المساعدة', onHelp),
-    ]);
+        ),
+      ),
+    );
+    return Row(
+      children: [
+        chip('القوالب', onTemplates),
+        const SizedBox(width: 8),
+        chip('المكوّنات', onComponents),
+        const SizedBox(width: 8),
+        chip('المساعدة', onHelp),
+      ],
+    );
   }
 }
 
 class _PageHead extends StatelessWidget {
-  const _PageHead(
-      {required this.first, required this.wide, required this.onNew});
+  const _PageHead({
+    required this.first,
+    required this.wide,
+    required this.onNew,
+  });
 
   final String first;
   final bool wide;
@@ -239,28 +269,43 @@ class _PageHead extends StatelessWidget {
     final titles = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('تطبيقاتي',
-            style: TextStyle(
-                color: Midnight.ink, fontSize: 27, fontWeight: FontWeight.w800)),
+        Text(
+          'تطبيقاتي',
+          style: TextStyle(
+            color: Midnight.ink,
+            fontSize: 27,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         const SizedBox(height: 4),
         Text(
-            first.isEmpty
-                ? 'كل تطبيقاتك وحالتها من مكان واحد'
-                : 'أهلًا $first — كل تطبيقاتك وحالتها من مكان واحد',
-            style: TextStyle(color: Midnight.muted, fontSize: 13)),
+          first.isEmpty
+              ? 'كل تطبيقاتك وحالتها من مكان واحد'
+              : 'أهلًا $first — كل تطبيقاتك وحالتها من مكان واحد',
+          style: TextStyle(color: Midnight.muted, fontSize: 13),
+        ),
       ],
     );
     final button = SizedBox(
       width: 160,
       child: GradientButton(
-          tint: _tint, label: '+ تطبيق جديد', onPressed: onNew),
+        tint: _tint,
+        label: '+ تطبيق جديد',
+        onPressed: onNew,
+      ),
     );
     if (!wide) {
       return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [titles, const SizedBox(height: 14), button]);
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [titles, const SizedBox(height: 14), button],
+      );
     }
-    return Row(children: [Expanded(child: titles), button]);
+    return Row(
+      children: [
+        Expanded(child: titles),
+        button,
+      ],
+    );
   }
 }
 
@@ -284,55 +329,67 @@ class _Stats extends StatelessWidget {
       (_d(store.componentsUsed), 'مكوّنات مستخدمة', false),
     ];
     Widget tile((String, String, bool) s) => GlassCard(
-          radius: 18,
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      radius: 18,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          s.$3
+              ? GradientText(
+                  s.$1,
+                  tint: _tint,
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                  ),
+                )
+              : Text(
+                  s.$1,
+                  style: TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+          const SizedBox(height: 3),
+          Text(s.$2, style: TextStyle(color: Midnight.muted, fontSize: 12)),
+        ],
+      ),
+    );
+    if (wide) {
+      return Row(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(width: 16),
+            Expanded(child: tile(items[i])),
+          ],
+        ],
+      );
+    }
+    return Column(
+      children: [
+        for (var r = 0; r < 2; r++) ...[
+          if (r > 0) const SizedBox(height: 12),
+          Row(
             children: [
-              s.$3
-                  ? GradientText(s.$1,
-                      tint: _tint,
-                      style: const TextStyle(
-                          fontSize: 26, fontWeight: FontWeight.w800))
-                  : Text(s.$1,
-                      style: TextStyle(
-                          color: Midnight.ink,
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800)),
-              const SizedBox(height: 3),
-              Text(s.$2,
-                  style:
-                      TextStyle(color: Midnight.muted, fontSize: 12)),
+              Expanded(child: tile(items[r * 2])),
+              const SizedBox(width: 12),
+              Expanded(child: tile(items[r * 2 + 1])),
             ],
           ),
-        );
-    if (wide) {
-      return Row(children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(width: 16),
-          Expanded(child: tile(items[i])),
         ],
-      ]);
-    }
-    return Column(children: [
-      for (var r = 0; r < 2; r++) ...[
-        if (r > 0) const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: tile(items[r * 2])),
-          const SizedBox(width: 12),
-          Expanded(child: tile(items[r * 2 + 1])),
-        ]),
       ],
-    ]);
+    );
   }
 }
 
 class _AppsGrid extends StatelessWidget {
-  const _AppsGrid(
-      {required this.wide,
-      required this.store,
-      required this.onNew,
-      required this.onDetails});
+  const _AppsGrid({
+    required this.wide,
+    required this.store,
+    required this.onNew,
+    required this.onDetails,
+  });
 
   final bool wide;
   final AppsStore store;
@@ -344,9 +401,10 @@ class _AppsGrid extends StatelessWidget {
     final cards = [
       for (final a in store.apps)
         _AppCard(
-            app: a,
-            onDetails: () => onDetails(a),
-            onDashboard: () => onDetails(a, dashboard: true)),
+          app: a,
+          onDetails: () => onDetails(a),
+          onDashboard: () => onDetails(a, dashboard: true),
+        ),
     ];
     final newCard = GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -366,52 +424,73 @@ class _AppsGrid extends StatelessWidget {
               height: 46,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                  color: Midnight.glass2,
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: Midnight.line)),
-              child: Text('+',
-                  style: TextStyle(color: Midnight.ink, fontSize: 22)),
+                color: Midnight.glass2,
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(color: Midnight.line),
+              ),
+              child: Text(
+                '+',
+                style: TextStyle(color: Midnight.ink, fontSize: 22),
+              ),
             ),
             const SizedBox(height: 10),
-            Text('ابنِ تطبيقًا جديدًا',
-                style: TextStyle(
-                    color: Midnight.muted,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700)),
+            Text(
+              'ابنِ تطبيقًا جديدًا',
+              style: TextStyle(
+                color: Midnight.muted,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 10),
-            Text('من قالب جاهز في ٤ خطوات',
-                style: TextStyle(color: Midnight.muted, fontSize: 11)),
+            Text(
+              'من قالب جاهز في ٤ خطوات',
+              style: TextStyle(color: Midnight.muted, fontSize: 11),
+            ),
           ],
         ),
       ),
     );
     final all = [...cards, newCard];
     if (!wide) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (var i = 0; i < all.length; i++) ...[
-          if (i > 0) const SizedBox(height: 16),
-          all[i],
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < all.length; i++) ...[
+            if (i > 0) const SizedBox(height: 16),
+            all[i],
+          ],
         ],
-      ]);
+      );
     }
     // Rows of three; RTL places the first child on the right.
-    return Column(children: [
-      for (var i = 0; i < all.length; i += 3) ...[
-        if (i > 0) const SizedBox(height: 18),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (var j = 0; j < 3; j++) ...[
-            if (j > 0) const SizedBox(width: 18),
-            Expanded(child: i + j < all.length ? all[i + j] : const SizedBox()),
-          ],
-        ]),
+    return Column(
+      children: [
+        for (var i = 0; i < all.length; i += 3) ...[
+          if (i > 0) const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var j = 0; j < 3; j++) ...[
+                if (j > 0) const SizedBox(width: 18),
+                Expanded(
+                  child: i + j < all.length ? all[i + j] : const SizedBox(),
+                ),
+              ],
+            ],
+          ),
+        ],
       ],
-    ]);
+    );
   }
 }
 
 class _AppCard extends StatelessWidget {
-  const _AppCard(
-      {required this.app, required this.onDetails, required this.onDashboard});
+  const _AppCard({
+    required this.app,
+    required this.onDetails,
+    required this.onDashboard,
+  });
 
   final AppProject app;
   final VoidCallback onDetails;
@@ -424,16 +503,15 @@ class _AppCard extends StatelessWidget {
     final ready = progress >= 1;
     final iconColor = Color(t.colorValue);
     final badge = ready ? '● جاهز' : '● قيد البناء';
-    final badgeColor =
-        ready ? const Color(0xFF2DD4BF) : const Color(0xFFFBBF24);
+    final badgeColor = ready
+        ? const Color(0xFF2DD4BF)
+        : const Color(0xFFFBBF24);
     final actions = ready
         ? [
             ('تفاصيل وتحميل', true, onDetails),
             ('لوحة التحكم', false, onDashboard),
           ]
-        : [
-            ('متابعة البناء', false, onDetails),
-          ];
+        : [('متابعة البناء', false, onDetails)];
     return GlassCard(
       radius: 20,
       padding: const EdgeInsets.all(18),
@@ -449,14 +527,14 @@ class _AppCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(15),
                   gradient: LinearGradient(
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
-                      colors: [
-                        iconColor.withValues(alpha: .28),
-                        const Color(0xFF140F24)
-                      ]),
-                  border:
-                      Border.all(color: iconColor.withValues(alpha: .35)),
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [
+                      iconColor.withValues(alpha: .28),
+                      const Color(0xFF140F24),
+                    ],
+                  ),
+                  border: Border.all(color: iconColor.withValues(alpha: .35)),
                 ),
                 child: Icon(templateIcon(t.id), size: 22, color: iconColor),
               ),
@@ -465,32 +543,40 @@ class _AppCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(app.name,
-                        style: TextStyle(
-                            color: Midnight.ink,
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w800)),
+                    Text(
+                      app.name,
+                      style: TextStyle(
+                        color: Midnight.ink,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const SizedBox(height: 3),
-                    Text('${t.kind} · أندرويد',
-                        style: TextStyle(
-                            color: Midnight.muted, fontSize: 11)),
+                    Text(
+                      '${t.kind} · أندرويد',
+                      style: TextStyle(color: Midnight.muted, fontSize: 11),
+                    ),
                   ],
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: badgeColor.withValues(alpha: .12),
                   borderRadius: BorderRadius.circular(999),
-                  border:
-                      Border.all(color: badgeColor.withValues(alpha: .3)),
+                  border: Border.all(color: badgeColor.withValues(alpha: .3)),
                 ),
-                child: Text(badge,
-                    style: TextStyle(
-                        color: badgeColor,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700)),
+                child: Text(
+                  badge,
+                  style: TextStyle(
+                    color: badgeColor,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
@@ -503,9 +589,7 @@ class _AppCard extends StatelessWidget {
                 timeLabel(app.createdAt),
                 '${arabicDigits(app.components.length)} مكوّنات',
               ])
-                Text(m,
-                    style: TextStyle(
-                        color: Midnight.muted, fontSize: 11)),
+                Text(m, style: TextStyle(color: Midnight.muted, fontSize: 11)),
             ],
           ),
           const SizedBox(height: 14),
@@ -514,23 +598,26 @@ class _AppCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
               child: SizedBox(
                 height: 7,
-                child: Stack(children: [
-                  const Positioned.fill(
-                      child: ColoredBox(color: Color(0x12FFFFFF))),
-                  Positioned.fill(
-                    child: FractionallySizedBox(
-                      alignment: AlignmentDirectional.centerStart,
-                      widthFactor: progress,
-                      child: const DecoratedBox(
-                        decoration: BoxDecoration(
-                            gradient: LinearGradient(colors: [
-                          Color(0xFFFBBF24),
-                          Color(0xFFF97316)
-                        ])),
+                child: Stack(
+                  children: [
+                    const Positioned.fill(
+                      child: ColoredBox(color: Color(0x12FFFFFF)),
+                    ),
+                    Positioned.fill(
+                      child: FractionallySizedBox(
+                        alignment: AlignmentDirectional.centerStart,
+                        widthFactor: progress,
+                        child: const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [Color(0xFFFBBF24), Color(0xFFF97316)],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ]),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 13),
@@ -540,8 +627,12 @@ class _AppCard extends StatelessWidget {
               for (var i = 0; i < actions.length; i++) ...[
                 if (i > 0) const SizedBox(width: 9),
                 Expanded(
-                    child: _MiniButton(actions[i].$1,
-                        primary: actions[i].$2, onTap: actions[i].$3)),
+                  child: _MiniButton(
+                    actions[i].$1,
+                    primary: actions[i].$2,
+                    onTap: actions[i].$3,
+                  ),
+                ),
               ],
             ],
           ),
@@ -560,24 +651,27 @@ class _MiniButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            gradient: primary ? _tint.gradient : null,
-            color: primary ? null : Midnight.glass2,
-            borderRadius: BorderRadius.circular(11),
-            border: primary ? null : Border.all(color: Midnight.line),
-          ),
-          child: Text(label,
-              style: TextStyle(
-                  color: primary ? _tint.ink : Midnight.ink,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700)),
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: primary ? _tint.gradient : null,
+        color: primary ? null : Midnight.glass2,
+        borderRadius: BorderRadius.circular(11),
+        border: primary ? null : Border.all(color: Midnight.line),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: primary ? _tint.ink : Midnight.ink,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _Activity extends StatelessWidget {
@@ -589,52 +683,64 @@ class _Activity extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = store.activity.take(6).toList();
     Color dot(String k) => switch (k) {
-          'ready' => const Color(0xFF2DD4BF),
-          'building' => const Color(0xFFFBBF24),
-          _ => const Color(0xFF8B5CF6),
-        };
+      'ready' => const Color(0xFF2DD4BF),
+      'building' => const Color(0xFFFBBF24),
+      _ => const Color(0xFF8B5CF6),
+    };
     return GlassCard(
       radius: 20,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('آخر النشاطات',
-              style: TextStyle(
-                  color: Midnight.ink,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w800)),
+          Text(
+            'آخر النشاطات',
+            style: TextStyle(
+              color: Midnight.ink,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 8),
           if (rows.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text('لسه مفيش نشاط. ابدأ بتطبيق جديد.',
-                  style: TextStyle(color: Midnight.muted, fontSize: 12.5)),
+              child: Text(
+                'لسه مفيش نشاط. ابدأ بتطبيق جديد.',
+                style: TextStyle(color: Midnight.muted, fontSize: 12.5),
+              ),
             ),
           for (var i = 0; i < rows.length; i++)
             Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                  border: i == rows.length - 1
-                      ? null
-                      : const Border(
-                          bottom: BorderSide(color: Color(0x0DFFFFFF)))),
+                border: i == rows.length - 1
+                    ? null
+                    : const Border(
+                        bottom: BorderSide(color: Color(0x0DFFFFFF)),
+                      ),
+              ),
               child: Row(
                 children: [
                   Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                          shape: BoxShape.circle, color: dot(rows[i].kind))),
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: dot(rows[i].kind),
+                    ),
+                  ),
                   const SizedBox(width: 11),
                   Expanded(
-                    child: Text(rows[i].text,
-                        style: TextStyle(
-                            color: Midnight.ink, fontSize: 12.5)),
+                    child: Text(
+                      rows[i].text,
+                      style: TextStyle(color: Midnight.ink, fontSize: 12.5),
+                    ),
                   ),
-                  Text(timeLabel(rows[i].at),
-                      style: TextStyle(
-                          color: Midnight.muted, fontSize: 10.5)),
+                  Text(
+                    timeLabel(rows[i].at),
+                    style: TextStyle(color: Midnight.muted, fontSize: 10.5),
+                  ),
                 ],
               ),
             ),

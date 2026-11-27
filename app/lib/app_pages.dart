@@ -7,11 +7,11 @@ import 'components_screen.dart';
 MidnightTint get _tint => MidnightTint.platform;
 
 IconData templateIcon(String id) => switch (id) {
-      'restaurant' => Icons.restaurant_menu,
-      'store' => Icons.layers_outlined,
-      'bookings' => Icons.event_available,
-      _ => Icons.add_box_outlined,
-    };
+  'restaurant' => Icons.restaurant_menu,
+  'store' => Icons.layers_outlined,
+  'bookings' => Icons.event_available,
+  _ => Icons.add_box_outlined,
+};
 
 String arabicDigits(Object n) {
   const d = '٠١٢٣٤٥٦٧٨٩';
@@ -22,7 +22,9 @@ String arabicDigits(Object n) {
 }
 
 String timeLabel(int ms) {
-  final diff = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(ms));
+  final diff = DateTime.now().difference(
+    DateTime.fromMillisecondsSinceEpoch(ms),
+  );
   if (diff.inSeconds < 60) return 'الآن';
   if (diff.inMinutes < 60) return 'منذ ${arabicDigits(diff.inMinutes)} دقيقة';
   if (diff.inHours < 24) return 'منذ ${arabicDigits(diff.inHours)} ساعة';
@@ -31,7 +33,11 @@ String timeLabel(int ms) {
 
 /// Shared frame of the inner pages: brand, back link, title, body.
 class _PageFrame extends StatelessWidget {
-  const _PageFrame({required this.title, this.subtitle, required this.children});
+  const _PageFrame({
+    required this.title,
+    this.subtitle,
+    required this.children,
+  });
 
   final String title;
   final String? subtitle;
@@ -51,31 +57,38 @@ class _PageFrame extends StatelessWidget {
             child: ListView(
               padding: EdgeInsets.fromLTRB(pad, 18, pad, 40),
               children: [
-                Row(children: [
-                  const PlatformBrand(),
-                  const Spacer(),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => Navigator.of(context).maybePop(),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Text('→ رجوع',
-                          style:
-                              TextStyle(color: Midnight.muted, fontSize: 14)),
+                Row(
+                  children: [
+                    const PlatformBrand(),
+                    const Spacer(),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => Navigator.of(context).maybePop(),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          '→ رجوع',
+                          style: TextStyle(color: Midnight.muted, fontSize: 14),
+                        ),
+                      ),
                     ),
-                  ),
-                ]),
+                  ],
+                ),
                 const SizedBox(height: 24),
-                Text(title,
-                    style: TextStyle(
-                        color: Midnight.ink,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 4),
-                  Text(subtitle!,
-                      style: TextStyle(
-                          color: Midnight.muted, fontSize: 13)),
+                  Text(
+                    subtitle!,
+                    style: TextStyle(color: Midnight.muted, fontSize: 13),
+                  ),
                 ],
                 const SizedBox(height: 20),
                 ...children,
@@ -89,9 +102,14 @@ class _PageFrame extends StatelessWidget {
 }
 
 void _toast(BuildContext context, String msg) {
-  ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+    SnackBar(
       content: Directionality(
-          textDirection: TextDirection.rtl, child: Text(msg))));
+        textDirection: TextDirection.rtl,
+        child: Text(msg),
+      ),
+    ),
+  );
 }
 
 // ───────────────────────── templates ─────────────────────────
@@ -111,10 +129,13 @@ class TemplatesPage extends StatelessWidget {
         for (final t in AppTemplate.all) ...[
           _TemplateCard(
             template: t,
-            onTap: () => Navigator.of(context).push(PageRouteBuilder(
-                pageBuilder: (_, _, _) => NewAppWizard(
-                    features: features, store: store, initial: t),
-                transitionDuration: Duration.zero)),
+            onTap: () => Navigator.of(context).push(
+              PageRouteBuilder(
+                pageBuilder: (_, _, _) =>
+                    NewAppWizard(features: features, store: store, initial: t),
+                transitionDuration: Duration.zero,
+              ),
+            ),
           ),
           const SizedBox(height: 12),
         ],
@@ -124,8 +145,11 @@ class TemplatesPage extends StatelessWidget {
 }
 
 class _TemplateCard extends StatelessWidget {
-  const _TemplateCard(
-      {required this.template, required this.onTap, this.selected = false});
+  const _TemplateCard({
+    required this.template,
+    required this.onTap,
+    this.selected = false,
+  });
 
   final AppTemplate template;
   final VoidCallback onTap;
@@ -139,37 +163,51 @@ class _TemplateCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       onTap: onTap,
       borderColor: selected ? const Color(0xFF2DD4BF) : null,
-      child: Row(children: [
-        Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
               color: color.withValues(alpha: .18),
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: color.withValues(alpha: .4))),
-          child: Icon(templateIcon(template.id), color: color),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(template.title,
-                style: TextStyle(
+              border: Border.all(color: color.withValues(alpha: .4)),
+            ),
+            child: Icon(templateIcon(template.id), color: color),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  template.title,
+                  style: TextStyle(
                     color: Midnight.ink,
                     fontSize: 15.5,
-                    fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
-            Text(template.blurb,
-                style: TextStyle(color: Midnight.muted, fontSize: 12)),
-            const SizedBox(height: 6),
-            Text('${arabicDigits(template.screens)} شاشة · '
-                '${arabicDigits(template.components.length)} مكوّنات',
-                style: TextStyle(color: color, fontSize: 11.5)),
-          ]),
-        ),
-        Icon(selected ? Icons.check_circle : Icons.chevron_left,
-            color: selected ? const Color(0xFF2DD4BF) : Midnight.muted),
-      ]),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  template.blurb,
+                  style: TextStyle(color: Midnight.muted, fontSize: 12),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${arabicDigits(template.screens)} شاشة · '
+                  '${arabicDigits(template.components.length)} مكوّنات',
+                  style: TextStyle(color: color, fontSize: 11.5),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            selected ? Icons.check_circle : Icons.chevron_left,
+            color: selected ? const Color(0xFF2DD4BF) : Midnight.muted,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -177,8 +215,12 @@ class _TemplateCard extends StatelessWidget {
 // ───────────────────────── wizard ─────────────────────────
 
 class NewAppWizard extends StatefulWidget {
-  const NewAppWizard(
-      {super.key, required this.features, required this.store, this.initial});
+  const NewAppWizard({
+    super.key,
+    required this.features,
+    required this.store,
+    this.initial,
+  });
 
   final List<FeatureModule> features;
   final AppsStore store;
@@ -191,8 +233,9 @@ class NewAppWizard extends StatefulWidget {
 class _NewAppWizardState extends State<NewAppWizard> {
   late int _step = widget.initial == null ? 0 : 1;
   late AppTemplate? _template = widget.initial;
-  late final TextEditingController _name =
-      TextEditingController(text: widget.initial == null ? '' : '');
+  late final TextEditingController _name = TextEditingController(
+    text: widget.initial == null ? '' : '',
+  );
   late final Set<String> _components = {...?widget.initial?.components};
   String? _error;
 
@@ -205,12 +248,12 @@ class _NewAppWizardState extends State<NewAppWizard> {
   }
 
   void _pick(AppTemplate t) => setState(() {
-        _template = t;
-        _components
-          ..clear()
-          ..addAll(t.components);
-        _error = null;
-      });
+    _template = t;
+    _components
+      ..clear()
+      ..addAll(t.components);
+    _error = null;
+  });
 
   void _next() {
     if (_step == 0 && _template == null) {
@@ -227,13 +270,20 @@ class _NewAppWizardState extends State<NewAppWizard> {
     }
     if (_step == 3) {
       final app = widget.store.create(
-          name: _name.text,
-          template: _template!,
-          components: _components.toList());
-      Navigator.of(context).pushReplacement(PageRouteBuilder(
+        name: _name.text,
+        template: _template!,
+        components: _components.toList(),
+      );
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
           pageBuilder: (_, _, _) => AppDetailsPage(
-              features: widget.features, store: widget.store, appId: app.id),
-          transitionDuration: Duration.zero));
+            features: widget.features,
+            store: widget.store,
+            appId: app.id,
+          ),
+          transitionDuration: Duration.zero,
+        ),
+      );
       return;
     }
     setState(() {
@@ -259,41 +309,53 @@ class _NewAppWizardState extends State<NewAppWizard> {
       title: 'تطبيق جديد',
       subtitle: 'الخطوة ${arabicDigits(_step + 1)} من ٤ · ${_steps[_step]}',
       children: [
-        Row(children: [
-          for (var i = 0; i < 4; i++) ...[
-            if (i > 0) const SizedBox(width: 6),
-            Expanded(
-              child: Container(
-                height: 5,
-                decoration: BoxDecoration(
-                  gradient: i <= _step ? _tint.gradient : null,
-                  color: i <= _step ? null : const Color(0x14FFFFFF),
-                  borderRadius: BorderRadius.circular(99),
+        Row(
+          children: [
+            for (var i = 0; i < 4; i++) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(
+                child: Container(
+                  height: 5,
+                  decoration: BoxDecoration(
+                    gradient: i <= _step ? _tint.gradient : null,
+                    color: i <= _step ? null : const Color(0x14FFFFFF),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
-        ]),
+        ),
         const SizedBox(height: 20),
         _body(),
         if (_error != null) ...[
           const SizedBox(height: 12),
-          Text(_error!,
-              style: const TextStyle(color: Color(0xFFF87171), fontSize: 13)),
+          Text(
+            _error!,
+            style: const TextStyle(color: Color(0xFFF87171), fontSize: 13),
+          ),
         ],
         const SizedBox(height: 20),
-        Row(children: [
-          Expanded(
+        Row(
+          children: [
+            Expanded(
               flex: 2,
               child: GradientButton(
-                  tint: _tint,
-                  label: _step == 3 ? 'ابدأ البناء' : 'التالي',
-                  onPressed: _next)),
-          const SizedBox(width: 10),
-          Expanded(
+                tint: _tint,
+                label: _step == 3 ? 'ابدأ البناء' : 'التالي',
+                onPressed: _next,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
               child: GradientButton(
-                  ghost: true, label: 'رجوع', onPressed: _back)),
-        ]),
+                ghost: true,
+                label: 'رجوع',
+                onPressed: _back,
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -301,95 +363,117 @@ class _NewAppWizardState extends State<NewAppWizard> {
   Widget _body() {
     switch (_step) {
       case 0:
-        return Column(children: [
-          for (final t in AppTemplate.all) ...[
-            _TemplateCard(
+        return Column(
+          children: [
+            for (final t in AppTemplate.all) ...[
+              _TemplateCard(
                 template: t,
                 selected: _template?.id == t.id,
-                onTap: () => _pick(t)),
-            const SizedBox(height: 10),
+                onTap: () => _pick(t),
+              ),
+              const SizedBox(height: 10),
+            ],
           ],
-        ]);
+        );
       case 1:
         return GlassCard(
           radius: 18,
           padding: const EdgeInsets.all(18),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('اسم تطبيقك',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'اسم تطبيقك',
                 style: TextStyle(
-                    color: Midnight.ink,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700)),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _name,
-              autofocus: true,
-              style: TextStyle(color: Midnight.ink, fontSize: 16),
-              onChanged: (_) => setState(() => _error = null),
-              onSubmitted: (_) => _next(),
-              decoration: InputDecoration(
-                hintText: 'مثال: مطعم الشرق',
-                hintStyle: TextStyle(color: Midnight.muted),
-                filled: true,
-                fillColor: Midnight.glass2,
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(13),
-                    borderSide: BorderSide(color: Midnight.line)),
-                enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(13),
-                    borderSide: BorderSide(color: Midnight.line)),
-                focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(13),
-                    borderSide: const BorderSide(color: Color(0xFF2DD4BF))),
+                  color: Midnight.ink,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-          ]),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _name,
+                autofocus: true,
+                style: TextStyle(color: Midnight.ink, fontSize: 16),
+                onChanged: (_) => setState(() => _error = null),
+                onSubmitted: (_) => _next(),
+                decoration: InputDecoration(
+                  hintText: 'مثال: مطعم الشرق',
+                  hintStyle: TextStyle(color: Midnight.muted),
+                  filled: true,
+                  fillColor: Midnight.glass2,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(13),
+                    borderSide: BorderSide(color: Midnight.line),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(13),
+                    borderSide: BorderSide(color: Midnight.line),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(13),
+                    borderSide: const BorderSide(color: Color(0xFF2DD4BF)),
+                  ),
+                ),
+              ),
+            ],
+          ),
         );
       case 2:
         return GlassCard(
           radius: 18,
           padding: const EdgeInsets.all(18),
           child: _ComponentPicker(
-              features: widget.features,
-              template: _template!,
-              selected: _components,
-              onChanged: () => setState(() => _error = null)),
+            features: widget.features,
+            template: _template!,
+            selected: _components,
+            onChanged: () => setState(() => _error = null),
+          ),
         );
       default:
         final t = _template!;
         return GlassCard(
           radius: 18,
           padding: const EdgeInsets.all(18),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _kv('الاسم', _name.text.trim()),
-            _kv('القالب', t.title),
-            _kv('المكوّنات', '${arabicDigits(_components.length)} مكوّن'),
-            _kv('الشاشات', '${arabicDigits(t.screens)} شاشة تقريبًا'),
-          ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _kv('الاسم', _name.text.trim()),
+              _kv('القالب', t.title),
+              _kv('المكوّنات', '${arabicDigits(_components.length)} مكوّن'),
+              _kv('الشاشات', '${arabicDigits(t.screens)} شاشة تقريبًا'),
+            ],
+          ),
         );
     }
   }
 
   Widget _kv(String k, String v) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Row(children: [
-          Text(k, style: TextStyle(color: Midnight.muted, fontSize: 13)),
-          const Spacer(),
-          Text(v,
-              style: TextStyle(
-                  color: Midnight.ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700)),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(
+      children: [
+        Text(k, style: TextStyle(color: Midnight.muted, fontSize: 13)),
+        const Spacer(),
+        Text(
+          v,
+          style: TextStyle(
+            color: Midnight.ink,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _ComponentPicker extends StatelessWidget {
-  const _ComponentPicker(
-      {required this.features,
-      required this.template,
-      required this.selected,
-      required this.onChanged});
+  const _ComponentPicker({
+    required this.features,
+    required this.template,
+    required this.selected,
+    required this.onChanged,
+  });
 
   final List<FeatureModule> features;
   final AppTemplate template;
@@ -413,8 +497,10 @@ class _ComponentPicker extends StatelessWidget {
                 onChanged();
               },
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   gradient: selected.contains(f.id) ? _tint.gradient : null,
                   color: selected.contains(f.id) ? null : Midnight.glass2,
@@ -423,13 +509,14 @@ class _ComponentPicker extends StatelessWidget {
                       ? null
                       : Border.all(color: Midnight.line),
                 ),
-                child: Text(ComponentsScreen.titleOf(f),
-                    style: TextStyle(
-                        color: selected.contains(f.id)
-                            ? _tint.ink
-                            : Midnight.ink,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700)),
+                child: Text(
+                  ComponentsScreen.titleOf(f),
+                  style: TextStyle(
+                    color: selected.contains(f.id) ? _tint.ink : Midnight.ink,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
         ],
@@ -477,153 +564,203 @@ class AppDetailsPage extends StatelessWidget {
               radius: 20,
               padding: const EdgeInsets.all(18),
               child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
                       Container(
                         width: 54,
                         height: 54,
                         decoration: BoxDecoration(
-                            color: color.withValues(alpha: .2),
-                            borderRadius: BorderRadius.circular(16),
-                            border:
-                                Border.all(color: color.withValues(alpha: .4))),
+                          color: color.withValues(alpha: .2),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: color.withValues(alpha: .4),
+                          ),
+                        ),
                         child: Icon(templateIcon(t.id), color: color, size: 24),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
-                          child: Text(ready ? '● جاهز للتحميل' : '● قيد البناء',
-                              style: TextStyle(
-                                  color: ready
-                                      ? const Color(0xFF2DD4BF)
-                                      : const Color(0xFFFBBF24),
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800))),
-                    ]),
-                    if (!ready) ...[
-                      const SizedBox(height: 16),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: SizedBox(
-                          height: 8,
-                          child: Stack(children: [
+                        child: Text(
+                          ready ? '● جاهز للتحميل' : '● قيد البناء',
+                          style: TextStyle(
+                            color: ready
+                                ? const Color(0xFF2DD4BF)
+                                : const Color(0xFFFBBF24),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (!ready) ...[
+                    const SizedBox(height: 16),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: SizedBox(
+                        height: 8,
+                        child: Stack(
+                          children: [
                             const Positioned.fill(
-                                child: ColoredBox(color: Color(0x12FFFFFF))),
+                              child: ColoredBox(color: Color(0x12FFFFFF)),
+                            ),
                             Positioned.fill(
                               child: FractionallySizedBox(
                                 alignment: AlignmentDirectional.centerStart,
                                 widthFactor: progress,
                                 child: const DecoratedBox(
-                                    decoration: BoxDecoration(
-                                        gradient: LinearGradient(colors: [
-                                  Color(0xFFFBBF24),
-                                  Color(0xFFF97316)
-                                ]))),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Color(0xFFFBBF24),
+                                        Color(0xFFF97316),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ]),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 7),
-                      Text(
-                          '${arabicDigits((progress * 100).round())}٪ — جاري التجميع والاختبار…',
-                          style: const TextStyle(
-                              color: Color(0xFFFBBF24), fontSize: 12)),
-                    ],
-                    const SizedBox(height: 16),
-                    Wrap(spacing: 18, runSpacing: 6, children: [
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      '${arabicDigits((progress * 100).round())}٪ — جاري التجميع والاختبار…',
+                      style: const TextStyle(
+                        color: Color(0xFFFBBF24),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 18,
+                    runSpacing: 6,
+                    children: [
                       _meta('الإصدار ١٫٠٫٠'),
                       _meta('${arabicDigits(t.screens)} شاشة'),
                       _meta('${arabicDigits(app.components.length)} مكوّنات'),
                       _meta('أُنشئ ${timeLabel(app.createdAt)}'),
-                    ]),
-                  ]),
+                    ],
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 14),
-            Row(children: [
-              Expanded(
-                child: GradientButton(
-                  tint: _tint,
-                  label: 'معاينة التطبيق',
-                  onPressed: () {
-                    final f = byId[t.previewFeature] ??
-                        app.components.map((c) => byId[c]).nonNulls.firstOrNull;
-                    if (f == null) {
-                      _toast(context, 'مفيش معاينة لهذا القالب');
-                      return;
-                    }
-                    Navigator.of(context).pushNamed(f.initialRoute);
-                  },
+            Row(
+              children: [
+                Expanded(
+                  child: GradientButton(
+                    tint: _tint,
+                    label: 'معاينة التطبيق',
+                    onPressed: () {
+                      final f =
+                          byId[t.previewFeature] ??
+                          app.components
+                              .map((c) => byId[c])
+                              .nonNulls
+                              .firstOrNull;
+                      if (f == null) {
+                        _toast(context, 'مفيش معاينة لهذا القالب');
+                        return;
+                      }
+                      Navigator.of(context).pushNamed(f.initialRoute);
+                    },
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: GradientButton(
-                  ghost: true,
-                  label: ready ? 'تحميل APK' : 'APK بعد اكتمال البناء',
-                  onPressed: ready ? () => _apkSheet(context, app) : null,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: GradientButton(
+                    ghost: true,
+                    label: ready ? 'تحميل APK' : 'APK بعد اكتمال البناء',
+                    onPressed: ready ? () => _apkSheet(context, app) : null,
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
             const SizedBox(height: 22),
-            Text('المكوّنات المركّبة',
-                style: TextStyle(
-                    color: Midnight.ink,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800)),
+            Text(
+              'المكوّنات المركّبة',
+              style: TextStyle(
+                color: Midnight.ink,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 10),
             GlassCard(
               radius: 18,
               padding: const EdgeInsets.all(16),
-              child: Wrap(spacing: 9, runSpacing: 9, children: [
-                for (final c in app.components)
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      final f = byId[c];
-                      if (f != null) {
-                        Navigator.of(context).pushNamed(f.initialRoute);
-                      }
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 13, vertical: 9),
-                      decoration: BoxDecoration(
+              child: Wrap(
+                spacing: 9,
+                runSpacing: 9,
+                children: [
+                  for (final c in app.components)
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        final f = byId[c];
+                        if (f != null) {
+                          Navigator.of(context).pushNamed(f.initialRoute);
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
                           color: Midnight.glass2,
                           borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: Midnight.line)),
-                      child: Text(
-                          byId[c] == null ? c : ComponentsScreen.titleOf(byId[c]!),
+                          border: Border.all(color: Midnight.line),
+                        ),
+                        child: Text(
+                          byId[c] == null
+                              ? c
+                              : ComponentsScreen.titleOf(byId[c]!),
                           style: TextStyle(
-                              color: Midnight.ink,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700)),
+                            color: Midnight.ink,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-              ]),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                child: GradientButton(
-                  ghost: true,
-                  label: 'تعديل المكوّنات',
-                  onPressed: () => Navigator.of(context).push(
+            Row(
+              children: [
+                Expanded(
+                  child: GradientButton(
+                    ghost: true,
+                    label: 'تعديل المكوّنات',
+                    onPressed: () => Navigator.of(context).push(
                       PageRouteBuilder(
-                          pageBuilder: (_, _, _) => EditComponentsPage(
-                              features: features, store: store, appId: appId),
-                          transitionDuration: Duration.zero)),
+                        pageBuilder: (_, _, _) => EditComponentsPage(
+                          features: features,
+                          store: store,
+                          appId: appId,
+                        ),
+                        transitionDuration: Duration.zero,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: GradientButton(
-                  ghost: true,
-                  label: 'إعادة التسمية',
-                  onPressed: () => _renameDialog(context, app),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: GradientButton(
+                    ghost: true,
+                    label: 'إعادة التسمية',
+                    onPressed: () => _renameDialog(context, app),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
             const SizedBox(height: 22),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -631,11 +768,14 @@ class AppDetailsPage extends StatelessWidget {
               child: const Padding(
                 padding: EdgeInsets.all(10),
                 child: Center(
-                  child: Text('حذف التطبيق',
-                      style: TextStyle(
-                          color: Color(0xFFF87171),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700)),
+                  child: Text(
+                    'حذف التطبيق',
+                    style: TextStyle(
+                      color: Color(0xFFF87171),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -657,25 +797,36 @@ class AppDetailsPage extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(22),
           child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('تحميل ${app.name}',
-                    style: TextStyle(
-                        color: Midnight.ink,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800)),
-                const SizedBox(height: 10),
-                Text(
-                    'ملف الـ APK بيتولّد من خدمة البناء السحابية. الخدمة دي لسه مش موصولة بالمنصة، فالتحميل هيتفعّل أول ما تتوصل. معاينة التطبيق شغالة دلوقتي من زر «معاينة التطبيق».',
-                    style: TextStyle(color: Midnight.muted, fontSize: 13.5, height: 1.6)),
-                const SizedBox(height: 16),
-                Builder(
-                    builder: (c) => GradientButton(
-                        tint: _tint,
-                        label: 'تمام',
-                        onPressed: () => Navigator.of(c).pop())),
-              ]),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'تحميل ${app.name}',
+                style: TextStyle(
+                  color: Midnight.ink,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'ملف الـ APK بيتولّد من خدمة البناء السحابية. الخدمة دي لسه مش موصولة بالمنصة، فالتحميل هيتفعّل أول ما تتوصل. معاينة التطبيق شغالة دلوقتي من زر «معاينة التطبيق».',
+                style: TextStyle(
+                  color: Midnight.muted,
+                  fontSize: 13.5,
+                  height: 1.6,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Builder(
+                builder: (c) => GradientButton(
+                  tint: _tint,
+                  label: 'تمام',
+                  onPressed: () => Navigator.of(c).pop(),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -689,22 +840,27 @@ class AppDetailsPage extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: AlertDialog(
           backgroundColor: const Color(0xFF140F24),
-          title: Text('إعادة التسمية',
-              style: TextStyle(color: Midnight.ink, fontSize: 16)),
+          title: Text(
+            'إعادة التسمية',
+            style: TextStyle(color: Midnight.ink, fontSize: 16),
+          ),
           content: TextField(
-              controller: ctrl,
-              autofocus: true,
-              style: TextStyle(color: Midnight.ink)),
+            controller: ctrl,
+            autofocus: true,
+            style: TextStyle(color: Midnight.ink),
+          ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.of(dctx).pop(),
-                child: const Text('إلغاء')),
+              onPressed: () => Navigator.of(dctx).pop(),
+              child: const Text('إلغاء'),
+            ),
             TextButton(
-                onPressed: () {
-                  store.rename(app.id, ctrl.text);
-                  Navigator.of(dctx).pop();
-                },
-                child: const Text('حفظ')),
+              onPressed: () {
+                store.rename(app.id, ctrl.text);
+                Navigator.of(dctx).pop();
+              },
+              child: const Text('حفظ'),
+            ),
           ],
         ),
       ),
@@ -718,21 +874,27 @@ class AppDetailsPage extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: AlertDialog(
           backgroundColor: const Color(0xFF140F24),
-          title: Text('حذف «${app.name}»؟',
-              style: TextStyle(color: Midnight.ink, fontSize: 16)),
-          content: Text('هيتشال من قائمة تطبيقاتك.',
-              style: TextStyle(color: Midnight.muted)),
+          title: Text(
+            'حذف «${app.name}»؟',
+            style: TextStyle(color: Midnight.ink, fontSize: 16),
+          ),
+          content: Text(
+            'هيتشال من قائمة تطبيقاتك.',
+            style: TextStyle(color: Midnight.muted),
+          ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.of(dctx).pop(),
-                child: const Text('إلغاء')),
+              onPressed: () => Navigator.of(dctx).pop(),
+              child: const Text('إلغاء'),
+            ),
             TextButton(
-                onPressed: () {
-                  Navigator.of(dctx).pop();
-                  Navigator.of(context).pop();
-                  store.remove(app.id);
-                },
-                child: const Text('حذف')),
+              onPressed: () {
+                Navigator.of(dctx).pop();
+                Navigator.of(context).pop();
+                store.remove(app.id);
+              },
+              child: const Text('حذف'),
+            ),
           ],
         ),
       ),
@@ -741,11 +903,12 @@ class AppDetailsPage extends StatelessWidget {
 }
 
 class EditComponentsPage extends StatefulWidget {
-  const EditComponentsPage(
-      {super.key,
-      required this.features,
-      required this.store,
-      required this.appId});
+  const EditComponentsPage({
+    super.key,
+    required this.features,
+    required this.store,
+    required this.appId,
+  });
 
   final List<FeatureModule> features;
   final AppsStore store;
@@ -756,7 +919,9 @@ class EditComponentsPage extends StatefulWidget {
 }
 
 class _EditComponentsPageState extends State<EditComponentsPage> {
-  late final Set<String> _sel = {...widget.store.byId(widget.appId)!.components};
+  late final Set<String> _sel = {
+    ...widget.store.byId(widget.appId)!.components,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -765,22 +930,25 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
       subtitle: 'اضغط على المكوّن لإضافته أو إزالته',
       children: [
         GlassCard(
-            radius: 18,
-            padding: const EdgeInsets.all(18),
-            child: _ComponentPicker(
-                features: widget.features,
-                template: widget.store.byId(widget.appId)!.template,
-                selected: _sel,
-                onChanged: () {})),
+          radius: 18,
+          padding: const EdgeInsets.all(18),
+          child: _ComponentPicker(
+            features: widget.features,
+            template: widget.store.byId(widget.appId)!.template,
+            selected: _sel,
+            onChanged: () {},
+          ),
+        ),
         const SizedBox(height: 16),
         GradientButton(
-            tint: _tint,
-            label: 'حفظ التعديلات',
-            onPressed: () {
-              if (_sel.isEmpty) return;
-              widget.store.setComponents(widget.appId, _sel.toList());
-              Navigator.of(context).pop();
-            }),
+          tint: _tint,
+          label: 'حفظ التعديلات',
+          onPressed: () {
+            if (_sel.isEmpty) return;
+            widget.store.setComponents(widget.appId, _sel.toList());
+            Navigator.of(context).pop();
+          },
+        ),
       ],
     );
   }
@@ -792,16 +960,26 @@ class HelpPage extends StatelessWidget {
   const HelpPage({super.key});
 
   static const _faq = [
-    ('إزاي أبدأ تطبيق جديد؟',
-        'اضغط «+ تطبيق جديد»، اختار قالب، اكتب الاسم، حدّد المكوّنات وراجع. البناء بيبدأ فورًا وتتابعه من صفحة التطبيق.'),
-    ('إيه هي المكوّنات؟',
-        'كل مكوّن ميزة جاهزة ومختبرة (سلة، دفع، حجز…). بتركّبها في تطبيقك وبتتجرّب من صفحة «المكوّنات».'),
-    ('أقدر أعدّل تطبيق بعد ما يتبني؟',
-        'أيوه. من صفحة التطبيق اختار «تعديل المكوّنات» أو «إعادة التسمية».'),
-    ('إمتى أنزّل ملف الـ APK؟',
-        'لما يكتمل البناء يظهر زر «تحميل APK». توليد الملف من خدمة البناء السحابية لسه بيتوصل بالمنصة.'),
-    ('بياناتي محفوظة فين؟',
-        'تطبيقاتك محفوظة على جهازك دلوقتي. حسابك وبيانات التطبيقات التجريبية بتتخزن على السيرفر.'),
+    (
+      'إزاي أبدأ تطبيق جديد؟',
+      'اضغط «+ تطبيق جديد»، اختار قالب، اكتب الاسم، حدّد المكوّنات وراجع. البناء بيبدأ فورًا وتتابعه من صفحة التطبيق.',
+    ),
+    (
+      'إيه هي المكوّنات؟',
+      'كل مكوّن ميزة جاهزة ومختبرة (سلة، دفع، حجز…). بتركّبها في تطبيقك وبتتجرّب من صفحة «المكوّنات».',
+    ),
+    (
+      'أقدر أعدّل تطبيق بعد ما يتبني؟',
+      'أيوه. من صفحة التطبيق اختار «تعديل المكوّنات» أو «إعادة التسمية».',
+    ),
+    (
+      'إمتى أنزّل ملف الـ APK؟',
+      'لما يكتمل البناء يظهر زر «تحميل APK». توليد الملف من خدمة البناء السحابية لسه بيتوصل بالمنصة.',
+    ),
+    (
+      'بياناتي محفوظة فين؟',
+      'تطبيقاتك محفوظة على جهازك دلوقتي. حسابك وبيانات التطبيقات التجريبية بتتخزن على السيرفر.',
+    ),
   ];
 
   @override
@@ -810,10 +988,7 @@ class HelpPage extends StatelessWidget {
       title: 'المساعدة',
       subtitle: 'إجابات سريعة على أكتر الأسئلة',
       children: [
-        for (final q in _faq) ...[
-          _Faq(q.$1, q.$2),
-          const SizedBox(height: 10),
-        ],
+        for (final q in _faq) ...[_Faq(q.$1, q.$2), const SizedBox(height: 10)],
       ],
     );
   }
@@ -834,26 +1009,38 @@ class _FaqState extends State<_Faq> {
 
   @override
   Widget build(BuildContext context) => GlassCard(
-        radius: 16,
-        padding: const EdgeInsets.all(16),
-        onTap: () => setState(() => _open = !_open),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
+    radius: 16,
+    padding: const EdgeInsets.all(16),
+    onTap: () => setState(() => _open = !_open),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
             Expanded(
-                child: Text(widget.q,
-                    style: TextStyle(
-                        color: Midnight.ink,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700))),
-            Icon(_open ? Icons.expand_less : Icons.expand_more,
-                color: Midnight.muted),
-          ]),
-          if (_open) ...[
-            const SizedBox(height: 10),
-            Text(widget.a,
+              child: Text(
+                widget.q,
                 style: TextStyle(
-                    color: Midnight.muted, fontSize: 13, height: 1.6)),
+                  color: Midnight.ink,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Icon(
+              _open ? Icons.expand_less : Icons.expand_more,
+              color: Midnight.muted,
+            ),
           ],
-        ]),
-      );
+        ),
+        if (_open) ...[
+          const SizedBox(height: 10),
+          Text(
+            widget.a,
+            style: TextStyle(color: Midnight.muted, fontSize: 13, height: 1.6),
+          ),
+        ],
+      ],
+    ),
+  );
 }
