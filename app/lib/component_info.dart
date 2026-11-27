@@ -154,3 +154,22 @@ const Map<String, ComponentInfo> componentInfo = {
     ['الدعم'],
   ),
 };
+
+/// Components that work better together. Suggestions only: features never
+/// import each other, the host wires them with events (rule 11), so no
+/// component is blocked by another.
+const Map<String, List<String>> componentPartners = {
+  'booking_flow': ['booking_catalog'],
+  'my_bookings': ['booking_flow'],
+  'booking_rating': ['my_bookings'],
+  'cart': ['catalog'],
+  'orders': ['cart'],
+  'favorites': ['catalog'],
+  'coupons': ['cart'],
+  'rating': ['orders'],
+  'store_cart': ['store_catalog'],
+  'store_orders': ['store_cart'],
+  'store_payment': ['store_cart'],
+  'store_favorites': ['store_catalog'],
+  'store_coupons': ['store_cart'],
+};

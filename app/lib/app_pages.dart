@@ -475,7 +475,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
   );
 }
 
-class _ComponentPicker extends StatelessWidget {
+class _ComponentPicker extends StatefulWidget {
   const _ComponentPicker({
     required this.features,
     required this.template,
@@ -489,27 +489,129 @@ class _ComponentPicker extends StatelessWidget {
   final VoidCallback onChanged;
 
   @override
+  State<_ComponentPicker> createState() => _ComponentPickerState();
+}
+
+enum _PickFilter { all, chosen, notChosen }
+
+class _ComponentPickerState extends State<_ComponentPicker> {
+  String _query = '';
+  _PickFilter _filter = _PickFilter.all;
+
+  List<FeatureModule> get _allowed =>
+      widget.features.where((f) => widget.template.allows(f.id)).toList();
+
+  /// Recommended partners of [id] that this template offers and the user
+  /// has not chosen yet. These are suggestions, never hard requirements:
+  /// features stay independent and talk through host-wired events.
+  List<FeatureModule> _missingPartners(String id) {
+    final partners = componentPartners[id] ?? const <String>[];
+    return [
+      for (final f in _allowed)
+        if (partners.contains(f.id) && !widget.selected.contains(f.id)) f,
+    ];
+  }
+
+  void _toggle(String id) {
+    setState(() {
+      if (!widget.selected.remove(id)) widget.selected.add(id);
+    });
+    widget.onChanged();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return StatefulBuilder(
-      builder: (context, setState) {
-        final list = features.where((f) => template.allows(f.id)).toList();
-        return Column(
-          children: [
-            for (final f in list)
-              _ComponentCard(
-                title: ComponentsScreen.titleOf(f),
-                info: componentInfo[f.id],
-                on: selected.contains(f.id),
-                onTap: () {
-                  setState(() {
-                    if (!selected.remove(f.id)) selected.add(f.id);
-                  });
-                  onChanged();
-                },
-              ),
-          ],
-        );
-      },
+    final all = _allowed;
+    final q = _query.trim();
+    final list = all.where((f) {
+      final on = widget.selected.contains(f.id);
+      if (_filter == _PickFilter.chosen && !on) return false;
+      if (_filter == _PickFilter.notChosen && on) return false;
+      if (q.isEmpty) return true;
+      final info = componentInfo[f.id];
+      final hay =
+          '${ComponentsScreen.titleOf(f)} ${info?.what ?? ''} '
+          '${info?.adds.join(' ') ?? ''}';
+      return hay.contains(q);
+    }).toList();
+    final chosenCount = all.where((f) => widget.selected.contains(f.id)).length;
+    return Column(
+      children: [
+        TextField(
+          key: const Key('component-search'),
+          onChanged: (v) => setState(() => _query = v),
+          style: TextStyle(color: Midnight.ink, fontSize: 14),
+          decoration: InputDecoration(
+            hintText: 'دوّر على مكوّن...',
+            hintStyle: TextStyle(color: Midnight.muted, fontSize: 13.5),
+            prefixIcon: Icon(Icons.search, size: 20, color: Midnight.muted),
+            isDense: true,
+            filled: true,
+            fillColor: Midnight.glass,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(13),
+              borderSide: BorderSide(color: Midnight.line),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(13),
+              borderSide: BorderSide(color: Midnight.line),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final (f, label) in [
+                (_PickFilter.all, 'الكل (${arabicDigits(all.length)})'),
+                (_PickFilter.chosen, 'المحدد (${arabicDigits(chosenCount)})'),
+                (
+                  _PickFilter.notChosen,
+                  'غير المحدد (${arabicDigits(all.length - chosenCount)})',
+                ),
+              ])
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: ChoiceChip(
+                    key: Key('component-filter-${f.name}'),
+                    label: Text(label),
+                    selected: _filter == f,
+                    onSelected: (_) => setState(() => _filter = f),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (list.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Text(
+              'مفيش مكوّن بالاسم ده.',
+              style: TextStyle(color: Midnight.muted, fontSize: 13),
+            ),
+          ),
+        for (final f in list)
+          _ComponentCard(
+            title: ComponentsScreen.titleOf(f),
+            info: componentInfo[f.id],
+            on: widget.selected.contains(f.id),
+            onTap: () => _toggle(f.id),
+            hint:
+                widget.selected.contains(f.id) &&
+                    _missingPartners(f.id).isNotEmpty
+                ? 'يشتغل أحسن مع: ${_missingPartners(f.id).map(ComponentsScreen.titleOf).join('، ')}'
+                : null,
+            onAddHint: () {
+              for (final p in _missingPartners(f.id)) {
+                widget.selected.add(p.id);
+              }
+              setState(() {});
+              widget.onChanged();
+            },
+          ),
+      ],
     );
   }
 }
@@ -520,12 +622,16 @@ class _ComponentCard extends StatelessWidget {
     required this.info,
     required this.on,
     required this.onTap,
+    this.hint,
+    this.onAddHint,
   });
 
   final String title;
   final ComponentInfo? info;
   final bool on;
   final VoidCallback onTap;
+  final String? hint;
+  final VoidCallback? onAddHint;
 
   @override
   Widget build(BuildContext context) {
@@ -597,6 +703,37 @@ class _ComponentCard extends StatelessWidget {
                             fontSize: 11.5,
                           ),
                         ),
+                        if (hint != null) ...[
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  hint!,
+                                  style: TextStyle(
+                                    color: _tint.acc,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              GestureDetector(
+                                key: const Key('component-add-partners'),
+                                onTap: onAddHint,
+                                child: Text(
+                                  'ضيفه',
+                                  style: TextStyle(
+                                    color: Midnight.ink,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ],
                   ),

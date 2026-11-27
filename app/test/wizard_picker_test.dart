@@ -1,0 +1,79 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/app_pages.dart';
+import 'package:banna_app/apps_store.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Stub extends FeatureModule {
+  _Stub(this.id);
+  @override
+  final String id;
+  @override
+  String get title => id;
+  @override
+  Map<String, WidgetBuilder> get routes => const {};
+  @override
+  String get initialRoute => '/x';
+  @override
+  void init(FeatureContext context) {}
+}
+
+Future<void> _openComponents(WidgetTester tester) async {
+  final t = AppTemplate.all.firstWhere((t) => t.id == 'store');
+  final ids = {...AppTemplate.core, ...t.components};
+  tester.view.physicalSize = const Size(390, 8000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: NewAppWizard(
+        features: [for (final id in ids) _Stub(id)],
+        store: AppsStore.memory(),
+        initial: t,
+      ),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.enterText(find.byType(EditableText), 'متجري');
+  await tester.tap(find.textContaining('التالي'));
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+void main() {
+  testWidgets('search narrows the component list and shows an empty state', (
+    tester,
+  ) async {
+    await _openComponents(tester);
+    expect(find.byKey(const Key('component-search')), findsOneWidget);
+    final before = find.textContaining('بيضيف:').evaluate().length;
+    await tester.enterText(find.byKey(const Key('component-search')), 'سلة');
+    await tester.pump();
+    final after = find.textContaining('بيضيف:').evaluate().length;
+    expect(after, greaterThan(0));
+    expect(after, lessThan(before));
+    await tester.enterText(find.byKey(const Key('component-search')), 'zzzz');
+    await tester.pump();
+    expect(find.text('مفيش مكوّن بالاسم ده.'), findsOneWidget);
+  });
+
+  testWidgets('the chosen filter shows only components that are on', (
+    tester,
+  ) async {
+    await _openComponents(tester);
+    await tester.tap(find.byKey(const Key('component-filter-chosen')));
+    await tester.pump();
+    final cards = find.textContaining('بيضيف:').evaluate().length;
+    expect(cards, greaterThan(0));
+    expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(cards));
+    expect(find.byIcon(Icons.add_circle_outline), findsNothing);
+
+    await tester.ensureVisible(
+      find.byKey(const Key('component-filter-notChosen')),
+    );
+    await tester.tap(find.byKey(const Key('component-filter-notChosen')));
+    await tester.pump();
+    expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
+    expect(find.byIcon(Icons.add_circle_outline), findsWidgets);
+  });
+}
