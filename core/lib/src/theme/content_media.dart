@@ -20,6 +20,7 @@ const Map<String, IconData> contentIcons = {
   'drink': Icons.local_cafe_outlined,
   'dessert': Icons.cake_outlined,
   'health': Icons.medical_services_outlined,
+  'tag': Icons.sell_outlined,
   'burger': Icons.lunch_dining,
   'pizza': Icons.local_pizza,
   'shawarma': Icons.kebab_dining,
@@ -29,7 +30,6 @@ const Map<String, IconData> contentIcons = {
   'dental': Icons.mood,
   'spa': Icons.spa,
   'fitness': Icons.fitness_center,
-  'tag': Icons.sell_outlined,
 };
 
 const IconData neutralContentIcon = Icons.image_outlined;

@@ -3,6 +3,37 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  test('the key table matches the backend GET /icon-keys list exactly', () {
+    expect(contentIcons.keys.toList(), [
+      'shoes',
+      'clothes',
+      'watch',
+      'bag',
+      'phone',
+      'headphones',
+      'laptop',
+      'home',
+      'beauty',
+      'toys',
+      'sports',
+      'books',
+      'food',
+      'drink',
+      'dessert',
+      'health',
+      'tag',
+      'burger',
+      'pizza',
+      'shawarma',
+      'snack',
+      'icecream',
+      'barber',
+      'dental',
+      'spa',
+      'fitness',
+    ]);
+  });
+
   test('contentIcon maps known keys and falls back to neutral', () {
     expect(contentIcon('shoes'), Icons.snowshoeing);
     expect(contentIcon(null), neutralContentIcon);
