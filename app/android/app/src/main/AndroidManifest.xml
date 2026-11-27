@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Release builds have no network without this: debug/profile add it
+         themselves, release does not. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="demo_app"
         android:name="${applicationName}"
