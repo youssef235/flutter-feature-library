@@ -98,7 +98,7 @@ class BookingConfirmScreen extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                'تقدر تلغي أو تعيد الجدولة مجانًا لحد ٣ ساعات قبل الموعد والعربون بيرجع كامل.',
+                                'تقدر تلغي حجزك من «حجوزاتي» قبل الموعد.',
                                 style: TextStyle(
                                   color: Midnight.label,
                                   fontSize: 11,

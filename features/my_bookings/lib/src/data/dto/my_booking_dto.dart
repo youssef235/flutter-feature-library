@@ -22,7 +22,7 @@ final class MyBookingDto {
         payNowEgp: (json['payNowEgp'] as num).toInt(),
         remainingEgp: (json['remainingEgp'] as num).toInt(),
         address: json['address'] as String? ?? '',
-        note: status == 'canceled' ? 'اتلغى — العربون رجع' : null,
+        note: status == 'canceled' ? 'تم إلغاء الحجز' : null,
       ),
     );
   }

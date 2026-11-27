@@ -24,9 +24,9 @@ void main() {
     expect(b.statusLabel, 'قادم');
   });
 
-  test('a canceled booking gets the refund note', () {
+  test('a canceled booking gets a plain cancellation note with no refund claim', () {
     final b = MyBookingDto.fromJson(json('canceled')).booking;
     expect(b.cancelable, isFalse);
-    expect(b.note, contains('العربون'));
+    expect(b.note, 'تم إلغاء الحجز');
   });
 }

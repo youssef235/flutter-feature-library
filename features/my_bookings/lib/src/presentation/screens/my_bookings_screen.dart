@@ -170,7 +170,6 @@ class _BookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<MyBookingsCubit>();
     final (fg, bg) = _badge(booking.statusLabel);
     Widget action(String label, VoidCallback onPressed, {bool accent = true}) =>
         GestureDetector(
@@ -261,14 +260,9 @@ class _BookingCard extends StatelessWidget {
               Row(
                 children: [
                   if (booking.cancelable) ...[
-                    action(
-                      'إعادة جدولة',
-                      () => cubit.requestReschedule(booking.id),
-                    ),
                     if (config.cancelEnabled)
                       action('إلغاء', onTap, accent: false),
-                  ] else
-                    action('احجز تاني', () => cubit.requestRebook(booking.id)),
+                  ],
                   const Spacer(),
                   Flexible(
                     child: Text(

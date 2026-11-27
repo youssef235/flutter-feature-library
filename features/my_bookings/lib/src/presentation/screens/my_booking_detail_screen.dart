@@ -199,14 +199,7 @@ class MyBookingDetailScreen extends StatelessWidget {
                         const SizedBox(height: 14),
                         Row(
                           children: [
-                            pill(
-                              'إعادة جدولة',
-                              () => cubit.requestReschedule(b.id),
-                            ),
-                            const SizedBox(width: 9),
-                            pill('الاتجاهات', null),
                             if (config.cancelEnabled) ...[
-                              const SizedBox(width: 9),
                               pill(
                                 state.canceling ? 'بنلغي...' : 'إلغاء الحجز',
                                 state.canceling
@@ -223,7 +216,7 @@ class MyBookingDetailScreen extends StatelessWidget {
                           radius: 15,
                           padding: EdgeInsets.all(14),
                           child: Text(
-                            'الإلغاء مجاني لحد ٣ ساعات قبل الموعد والعربون بيرجع لمحفظتك خلال ٢٤ ساعة. بعد كده الإلغاء بيخصم العربون.',
+                            'تقدر تلغي حجزك من هنا في أي وقت قبل الموعد.',
                             style: TextStyle(
                               fontSize: 10.5,
                               color: Midnight.label,

@@ -56,7 +56,7 @@ final class FakeMyBookingsRepository implements MyBookingsRepository {
       status: 'canceled',
       payNowEgp: 0,
       remainingEgp: 0,
-      note: 'اتلغى قبل الموعد بيوم — العربون رجع',
+      note: 'اتلغى قبل الموعد بيوم',
     ),
   ];
 
@@ -101,7 +101,7 @@ final class FakeMyBookingsRepository implements MyBookingsRepository {
       payNowEgp: b.payNowEgp,
       remainingEgp: b.remainingEgp,
       address: b.address,
-      note: 'اتلغى — العربون رجع',
+      note: 'تم إلغاء الحجز',
     );
     _items[_items.indexWhere((x) => x.id == bookingId)] = canceled;
     return canceled;
