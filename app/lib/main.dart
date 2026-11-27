@@ -353,7 +353,7 @@ class _BannaAppState extends State<BannaApp> {
       );
       _settingsFeature?.loadFor(event.session.userId);
       _notificationsFeature?.loadFor(event.session.userId);
-      _catalogFeature?.loadRestaurant(FakeCatalogRepository.sampleRestaurantId);
+      _catalogFeature?.loadRestaurant(BuildConfig.restaurantId);
       _cartFeature?.loadFor(event.session.userId);
       _ordersFeature?.loadFor(event.session.userId);
       _favoritesFeature?.loadFor(event.session.userId);
@@ -484,7 +484,7 @@ class _BannaAppState extends State<BannaApp> {
     wrap(catalog, () {
       final s = catalog!.cubit.state.status;
       if (s == CatalogStatus.initial || s == CatalogStatus.failure) {
-        catalog.loadRestaurant(FakeCatalogRepository.sampleRestaurantId);
+        catalog.loadRestaurant(BuildConfig.restaurantId);
       }
     });
     final store = _storeCatalogFeature;
