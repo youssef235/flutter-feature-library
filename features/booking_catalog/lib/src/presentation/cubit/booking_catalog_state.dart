@@ -12,6 +12,8 @@ final class BookingCatalogState {
     this.selectedPackageIndex = -1,
     this.specialistStatus = BookingCatalogStatus.loading,
     this.specialist,
+    this.venueStatus = BookingCatalogStatus.loading,
+    this.venue,
     this.errorMessage,
   });
 
@@ -25,6 +27,9 @@ final class BookingCatalogState {
   final BookingCatalogStatus specialistStatus;
   final BookingSpecialist? specialist;
 
+  final BookingCatalogStatus venueStatus;
+  final BookingVenueDetail? venue;
+
   final String? errorMessage;
 
   BookingCatalogState copyWith({
@@ -35,6 +40,9 @@ final class BookingCatalogState {
     int? selectedPackageIndex,
     BookingCatalogStatus? specialistStatus,
     BookingSpecialist? specialist,
+    BookingCatalogStatus? venueStatus,
+    BookingVenueDetail? venue,
+    bool clearVenue = false,
     String? Function()? errorMessage,
   }) => BookingCatalogState(
     status: status ?? this.status,
@@ -44,6 +52,8 @@ final class BookingCatalogState {
     selectedPackageIndex: selectedPackageIndex ?? this.selectedPackageIndex,
     specialistStatus: specialistStatus ?? this.specialistStatus,
     specialist: specialist ?? this.specialist,
+    venueStatus: venueStatus ?? this.venueStatus,
+    venue: clearVenue ? null : (venue ?? this.venue),
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
   );
 }

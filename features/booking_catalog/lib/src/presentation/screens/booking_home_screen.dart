@@ -11,6 +11,7 @@ import '../../domain/entities/booking_venue.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 import 'booking_service_screen.dart';
+import 'booking_venue_screen.dart';
 import 'booking_specialist_screen.dart';
 
 /// The bookings home (design b1): greeting, search, the promo banner,
@@ -146,9 +147,7 @@ class BookingHomeScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 9),
                     child: GestureDetector(
-                      onTap: () => v.id == 'bvn-elegance'
-                          ? _openService(context)
-                          : context.read<BookingCatalogCubit>().openVenue(v.id),
+                      onTap: () => openBookingVenue(context, v.id),
                       child: _VenueRow(venue: v),
                     ),
                   ),

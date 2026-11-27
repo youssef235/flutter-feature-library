@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/booking_home.dart';
 import '../../domain/entities/booking_service_detail.dart';
 import '../../domain/entities/booking_specialist.dart';
+import '../../domain/entities/booking_venue_detail.dart';
 import '../../domain/repositories/booking_catalog_repository.dart';
 import '../../booking_catalog_events.dart';
 
@@ -143,8 +144,38 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
     _eventBus.emit(BookingWithSpecialistRequested(specialistId: specialist.id));
   }
 
-  /// A nearby venue card tap (design b1 قريب منك).
-  void openVenue(String venueId) {
-    _eventBus.emit(BookingVenueOpened(venueId: venueId));
+  /// A nearby venue card tap (design b1 قريب منك): loads that venue's
+  /// detail. The id always comes from the tapped card, never a constant.
+  Future<void> openVenue(String venueId) async {
+    _retryLoad = () => openVenue(venueId);
+    emit(
+      state.copyWith(
+        venueStatus: BookingCatalogStatus.loading,
+        clearVenue: true,
+      ),
+    );
+    try {
+      final venue = await _repository
+          .venueDetail(venueId)
+          .timeout(const Duration(seconds: 25));
+      emit(
+        state.copyWith(venueStatus: BookingCatalogStatus.ready, venue: venue),
+      );
+      _eventBus.emit(BookingVenueOpened(venueId: venueId));
+    } on BookingCatalogException catch (e) {
+      emit(
+        state.copyWith(
+          venueStatus: BookingCatalogStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
+    } catch (_) {
+      emit(
+        state.copyWith(
+          venueStatus: BookingCatalogStatus.failure,
+          errorMessage: () => 'تعذّر تحميل المكان، جرّب مرة تانية',
+        ),
+      );
+    }
   }
 }

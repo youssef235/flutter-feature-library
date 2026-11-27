@@ -148,4 +148,61 @@ void main() {
       expect(dto.home.featuredSpecialists.single.imageUrl, 'https://x/s.png');
     },
   );
+
+  group('venue detail dto', () {
+    test('reads the contract and leaves absent optional fields null', () {
+      final v = BookingVenueDto.fromJson({
+        'id': 'bvn-elegance',
+        'name': 'صالون إليجانس',
+        'tags': 'حلاقة',
+        'distanceKm': 1.2,
+        'priceFrom': 80,
+        'nextSlotLabel': 'اليوم',
+        'iconKey': 'barber',
+        'imageUrl': null,
+        'services': [
+          {
+            'id': 's1',
+            'title': 'قصّة',
+            'durationMin': 45,
+            'priceFrom': 80,
+            'rating': 4.9,
+            'reviewCount': 12,
+          },
+        ],
+        'specialists': [
+          {
+            'id': 'p1',
+            'name': 'كريم',
+            'title': 'حلاق',
+            'rating': 4.8,
+            'yearsExperience': 8,
+            'imageUrl': null,
+          },
+        ],
+      }).venue;
+      expect(v.iconKey, 'barber');
+      expect(v.imageUrl, isNull);
+      expect(v.area, isNull);
+      expect(v.rating, isNull);
+      expect(v.description, isNull);
+      expect(v.services.single.id, 's1');
+      expect(v.specialists.single.name, 'كريم');
+    });
+
+    test('a venue with no services or specialists parses', () {
+      final v = BookingVenueDto.fromJson({
+        'id': 'bvn-smilecare',
+        'name': 'عيادة',
+        'tags': 'أسنان',
+        'distanceKm': 2,
+        'priceFrom': 300,
+        'nextSlotLabel': 'بكرة',
+        'services': <dynamic>[],
+        'specialists': <dynamic>[],
+      }).venue;
+      expect(v.services, isEmpty);
+      expect(v.specialists, isEmpty);
+    });
+  });
 }

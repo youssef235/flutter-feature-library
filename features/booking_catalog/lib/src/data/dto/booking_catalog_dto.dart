@@ -3,6 +3,7 @@ import '../../domain/entities/booking_service_detail.dart';
 import '../../domain/entities/booking_specialist.dart';
 import '../../domain/entities/booking_specialty.dart';
 import '../../domain/entities/booking_venue.dart';
+import '../../domain/entities/booking_venue_detail.dart';
 
 /// The home payload (design b1): camelCase keys, mirrored
 /// field-for-field with the backend BookingHomeResponse.
@@ -139,6 +140,64 @@ final class BookingSpecialistDto {
               );
             })
             .toList(growable: false),
+      ),
+    );
+  }
+}
+
+/// The venue detail payload (`GET booking-catalog/venues/{venueId}`).
+/// Optional fields (area, rating, description, icon, image) are read only
+/// when present; anything missing stays null instead of being invented.
+final class BookingVenueDto {
+  const BookingVenueDto({required this.venue});
+
+  final BookingVenueDetail venue;
+
+  static double? _d(Object? v) => v is num ? v.toDouble() : null;
+  static String? _s(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
+
+  factory BookingVenueDto.fromJson(Map<String, dynamic> json) {
+    final services = (json['services'] as List<dynamic>? ?? const [])
+        .map((e) {
+          final m = e as Map<String, dynamic>;
+          return VenueServiceItem(
+            id: m['id'] as String,
+            title: m['title'] as String,
+            durationMin: (m['durationMin'] as num? ?? 0).toInt(),
+            priceFrom: (m['priceFrom'] as num? ?? 0).toInt(),
+            rating: _d(m['rating']),
+            reviewCount: (m['reviewCount'] as num?)?.toInt(),
+          );
+        })
+        .toList(growable: false);
+    final specialists = (json['specialists'] as List<dynamic>? ?? const [])
+        .map((e) {
+          final m = e as Map<String, dynamic>;
+          return VenueSpecialistItem(
+            id: m['id'] as String,
+            name: m['name'] as String,
+            title: (m['title'] as String?) ?? '',
+            rating: _d(m['rating']),
+            yearsExperience: (m['yearsExperience'] as num?)?.toInt(),
+            imageUrl: _s(m['imageUrl']),
+          );
+        })
+        .toList(growable: false);
+    return BookingVenueDto(
+      venue: BookingVenueDetail(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        tags: (json['tags'] as String?) ?? '',
+        distanceKm: _d(json['distanceKm']) ?? 0,
+        priceFrom: (json['priceFrom'] as num? ?? 0).toInt(),
+        nextSlotLabel: (json['nextSlotLabel'] as String?) ?? '',
+        iconKey: _s(json['iconKey']),
+        imageUrl: _s(json['imageUrl']),
+        area: _s(json['area']),
+        rating: _d(json['rating']),
+        description: _s(json['description']),
+        services: services,
+        specialists: specialists,
       ),
     );
   }

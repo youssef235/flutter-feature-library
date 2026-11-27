@@ -3,6 +3,7 @@ import 'package:app_core/app_core.dart';
 import '../../domain/entities/booking_home.dart';
 import '../../domain/entities/booking_service_detail.dart';
 import '../../domain/entities/booking_specialist.dart';
+import '../../domain/entities/booking_venue_detail.dart';
 import '../../domain/repositories/booking_catalog_repository.dart';
 import '../dto/booking_catalog_dto.dart';
 
@@ -50,6 +51,24 @@ final class SpringBootBookingCatalogRepository
       );
       return BookingSpecialistDto.fromJson(json).specialist;
     } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
+  Future<BookingVenueDetail> venueDetail(String venueId) async {
+    try {
+      final json = await _apiClient.getJson(
+        'booking-catalog/venues/${Uri.encodeComponent(venueId)}',
+      );
+      return BookingVenueDto.fromJson(json).venue;
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) {
+        throw const BookingCatalogException(
+          'not_found',
+          'المكان ده مش موجود أو اتشال.',
+        );
+      }
       throw _failure(e);
     }
   }

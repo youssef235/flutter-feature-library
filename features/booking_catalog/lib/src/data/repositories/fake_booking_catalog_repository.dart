@@ -3,6 +3,7 @@ import '../../domain/entities/booking_service_detail.dart';
 import '../../domain/entities/booking_specialist.dart';
 import '../../domain/entities/booking_specialty.dart';
 import '../../domain/entities/booking_venue.dart';
+import '../../domain/entities/booking_venue_detail.dart';
 import '../../domain/repositories/booking_catalog_repository.dart';
 
 /// Offline booking catalog seeded with the design's exact data
@@ -189,5 +190,49 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
         'الأخصائي ده مش موجود',
       ),
     };
+  }
+
+  @override
+  Future<BookingVenueDetail> venueDetail(String venueId) async {
+    await Future<void>.delayed(_delay);
+    for (final v in _venues) {
+      if (v.id != venueId) continue;
+      final elegance = v.id == 'bvn-elegance';
+      return BookingVenueDetail(
+        id: v.id,
+        name: v.name,
+        tags: v.tags,
+        distanceKm: v.distanceKm,
+        priceFrom: v.priceFrom,
+        nextSlotLabel: v.nextSlotLabel,
+        services: elegance
+            ? const [
+                VenueServiceItem(
+                  id: 'bsvc-haircut',
+                  title: 'قصّة شعر',
+                  durationMin: 45,
+                  priceFrom: 80,
+                  rating: 4.9,
+                  reviewCount: 120,
+                ),
+              ]
+            : const [],
+        specialists: elegance
+            ? const [
+                VenueSpecialistItem(
+                  id: 'bsp-karem',
+                  name: 'أ. كريم عادل',
+                  title: 'حلاقة رجالي',
+                  rating: 4.9,
+                  yearsExperience: 8,
+                ),
+              ]
+            : const [],
+      );
+    }
+    throw const BookingCatalogException(
+      'not_found',
+      'المكان ده مش موجود أو اتشال.',
+    );
   }
 }
