@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'apps_store.dart';
 import 'build_config.dart';
 import 'components_screen.dart';
+import 'preview_shell.dart';
 
 MidnightTint get _tint => MidnightTint.platform;
 
@@ -675,9 +676,12 @@ class AppDetailsPage extends StatelessWidget {
                         _toast(context, 'مفيش معاينة لهذا القالب');
                         return;
                       }
+                      final route = previewTabs.containsKey(t.id)
+                          ? '/preview/${t.id}'
+                          : f.initialRoute;
                       BuildConfig.withPreviewTheme(
                         t.colorValue,
-                        () => Navigator.of(context).pushNamed(f.initialRoute),
+                        () => Navigator.of(context).pushNamed(route),
                       );
                     },
                   ),

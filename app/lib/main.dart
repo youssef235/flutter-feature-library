@@ -33,6 +33,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'components_screen.dart';
+import 'preview_shell.dart';
 import 'build_config.dart';
 import 'home_screen.dart';
 
@@ -743,6 +744,15 @@ class _BannaAppState extends State<BannaApp> {
 
   @override
   Widget build(BuildContext context) {
+    final routeMap = <String, WidgetBuilder>{
+      for (final feature in widget.features)
+        for (final e in feature.routes.entries)
+          e.key: (context) {
+            _ensureGroup(_groupOf(feature.id));
+            return e.value(context);
+          },
+      ..._ensureLoadedRoutes(),
+    };
     return MaterialApp(
       title: BuildConfig.title,
       navigatorKey: _navigatorKey,
@@ -752,13 +762,14 @@ class _BannaAppState extends State<BannaApp> {
       locale: _locale,
       initialRoute: AuthFeature.loginRoute,
       routes: {
-        for (final feature in widget.features)
-          for (final e in feature.routes.entries)
-            e.key: (context) {
-              _ensureGroup(_groupOf(feature.id));
-              return e.value(context);
-            },
-        ..._ensureLoadedRoutes(),
+        ...routeMap,
+        for (final e in previewTabs.entries)
+          '/preview/${e.key}': (_) {
+            final tabs = e.value
+                .where((t) => routeMap.containsKey(t.route))
+                .toList();
+            return PreviewShell(tabs: tabs, builders: routeMap);
+          },
         '/home': (_) => BuildConfig.isGenerated
             ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
             : HomeScreen(features: widget.features),
