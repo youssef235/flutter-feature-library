@@ -18,14 +18,18 @@ void main() {
   Future<void> render(WidgetTester tester, String out) async {
     final bus = EventBus();
     final cubit = BookingCatalogCubit(
-        repository: FakeBookingCatalogRepository(), eventBus: bus);
+      repository: FakeBookingCatalogRepository(),
+      eventBus: bus,
+    );
     await shoot(
       tester,
       MaterialApp(
-          debugShowCheckedModeBanner: false,
-          home: BlocProvider.value(
-              value: cubit,
-              child: const BookingHomeScreen(config: BookingCatalogConfig()))),
+        debugShowCheckedModeBanner: false,
+        home: BlocProvider.value(
+          value: cubit,
+          child: const BookingHomeScreen(config: BookingCatalogConfig()),
+        ),
+      ),
       const Size(390, 844),
       out,
       before: cubit.load,
@@ -33,16 +37,23 @@ void main() {
     await bus.dispose();
   }
 
-  testWidgets('default theme', (tester) => render(tester, '/tmp/shots/theme_default.png'));
+  testWidgets(
+    'default theme',
+    (tester) => render(tester, '/tmp/shots/theme_default.png'),
+  );
   testWidgets('light generated app', (tester) async {
     MidnightThemeConfig.light = true;
-    MidnightThemeConfig.apply(
-        {'primaryColor': '#E11D48', 'secondaryColor': '#7C3AED'});
+    MidnightThemeConfig.apply({
+      'primaryColor': '#E11D48',
+      'secondaryColor': '#7C3AED',
+    });
     await render(tester, '/tmp/shots/theme_light.png');
   });
   testWidgets('custom theme', (tester) async {
-    MidnightThemeConfig.apply(
-        {'primaryColor': '#E11D48', 'secondaryColor': '#7C3AED'});
+    MidnightThemeConfig.apply({
+      'primaryColor': '#E11D48',
+      'secondaryColor': '#7C3AED',
+    });
     await render(tester, '/tmp/shots/theme_custom.png');
   });
 }

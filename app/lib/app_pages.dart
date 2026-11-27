@@ -255,6 +255,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
     _error = null;
   });
 
+  bool _created = false;
+
   void _next() {
     if (_step == 0 && _template == null) {
       setState(() => _error = 'اختار قالب الأول');
@@ -269,6 +271,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
       return;
     }
     if (_step == 3) {
+      // A double tap or a repeated submit must create one app only.
+      if (_created) return;
+      _created = true;
       final app = widget.store.create(
         name: _name.text,
         template: _template!,

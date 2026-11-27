@@ -12,12 +12,15 @@ void main() {
     addTearDown(tester.view.reset);
     final store = AppsStore.memory();
     final features = <FeatureModule>[
-      AuthFeature()
-        ..init(FeatureContext(
-            eventBus: EventBus(), storage: InMemoryKeyValueStore()))
+      AuthFeature()..init(
+        FeatureContext(eventBus: EventBus(), storage: InMemoryKeyValueStore()),
+      ),
     ];
-    await tester.pumpWidget(MaterialApp(
-        home: HomeScreen(features: features, store: store)));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HomeScreen(features: features, store: store),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(store.apps, isEmpty, reason: 'a new account starts empty');
 
@@ -69,13 +72,35 @@ void main() {
     store.bindUser('user-a');
     await Future<void>.delayed(const Duration(milliseconds: 10));
     store.create(
-        name: 'تطبيق أ',
-        template: AppTemplate.store,
-        components: AppTemplate.store.components);
+      name: 'تطبيق أ',
+      template: AppTemplate.store,
+      components: AppTemplate.store.components,
+    );
     expect(store.apps.length, 1);
     store.bindUser('user-b');
     await Future<void>.delayed(const Duration(milliseconds: 10));
     expect(store.apps, isEmpty);
+    store.dispose();
+  });
+
+  test('two creates in the same millisecond get different ids', () async {
+    final store = AppsStore.memory();
+    store.bindUser('user-a');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    final ids = {
+      for (var i = 0; i < 5; i++)
+        store
+            .create(
+              name: 'تطبيق',
+              template: AppTemplate.store,
+              components: AppTemplate.store.components,
+            )
+            .id,
+    };
+    expect(ids.length, 5);
+    final first = ids.first;
+    store.remove(first);
+    expect(store.apps.length, 4, reason: 'delete removes exactly one app');
     store.dispose();
   });
 }

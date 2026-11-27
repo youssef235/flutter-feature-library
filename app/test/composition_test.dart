@@ -210,16 +210,13 @@ const List<MountedFeature> _mountedFeatures = [
 
 /// Builds a fresh host context per test: no shared state can leak between
 /// mounts, exactly like a cold app start.
-FeatureContext _freshContext(EventBus eventBus) => FeatureContext(
-      eventBus: eventBus,
-      storage: InMemoryKeyValueStore(),
-    );
+FeatureContext _freshContext(EventBus eventBus) =>
+    FeatureContext(eventBus: eventBus, storage: InMemoryKeyValueStore());
 
 void main() {
   group('mount contract', () {
     for (final entry in _mountedFeatures) {
-      test('${entry.create().title} inits against a fresh FeatureContext',
-          () {
+      test('${entry.create().title} inits against a fresh FeatureContext', () {
         final feature = entry.create();
         feature.init(_freshContext(EventBus()));
 
@@ -230,13 +227,22 @@ void main() {
       test('${entry.create().title} declares a valid route table', () {
         final feature = entry.create()..init(_freshContext(EventBus()));
 
-        expect(feature.routes, isNotEmpty,
-            reason: 'a mounted feature must contribute at least one route');
-        expect(feature.routes.keys, contains(feature.initialRoute),
-            reason: 'initialRoute must be one of the declared routes');
+        expect(
+          feature.routes,
+          isNotEmpty,
+          reason: 'a mounted feature must contribute at least one route',
+        );
+        expect(
+          feature.routes.keys,
+          contains(feature.initialRoute),
+          reason: 'initialRoute must be one of the declared routes',
+        );
         for (final path in feature.routes.keys) {
-          expect(path, startsWith('/'),
-              reason: 'route paths must be absolute, got "$path"');
+          expect(
+            path,
+            startsWith('/'),
+            reason: 'route paths must be absolute, got "$path"',
+          );
         }
       });
     }
@@ -245,8 +251,11 @@ void main() {
   group('cross-feature composition', () {
     test('feature ids are unique across the mounted set', () {
       final ids = _mountedFeatures.map((entry) => entry.create().id).toList();
-      expect(ids.toSet(), hasLength(ids.length),
-          reason: 'duplicate feature id in the mounted set: $ids');
+      expect(
+        ids.toSet(),
+        hasLength(ids.length),
+        reason: 'duplicate feature id in the mounted set: $ids',
+      );
     });
 
     test('route paths never collide across features', () {
@@ -255,9 +264,13 @@ void main() {
         final feature = entry.create()..init(_freshContext(EventBus()));
         for (final path in feature.routes.keys) {
           final owner = seen[path];
-          expect(owner, isNull,
-              reason: 'route "$path" is contributed by both '
-                  '"$owner" and "${feature.id}"');
+          expect(
+            owner,
+            isNull,
+            reason:
+                'route "$path" is contributed by both '
+                '"$owner" and "${feature.id}"',
+          );
           seen[path] = feature.id;
         }
       }
@@ -269,15 +282,15 @@ void main() {
       for (final entry in _mountedFeatures) {
         final feature = entry.create()..init(_freshContext(EventBus()));
         combined.addAll(
-            feature.routes.map((path, builder) => MapEntry(path, builder)));
+          feature.routes.map((path, builder) => MapEntry(path, builder)),
+        );
       }
       expect(combined.values, everyElement(isNotNull));
     });
   });
 
   group('event channel', () {
-    test('auth events reach host subscribers on the shared EventBus',
-        () async {
+    test('auth events reach host subscribers on the shared EventBus', () async {
       final eventBus = EventBus();
       addTearDown(eventBus.dispose);
       final auth = AuthFeature()..init(_freshContext(eventBus));
@@ -293,22 +306,24 @@ void main() {
       await signedIn;
     });
 
-    test('failed auth surfaces as AuthFailed, never as a silent state',
-        () async {
-      final eventBus = EventBus();
-      addTearDown(eventBus.dispose);
-      final auth = AuthFeature()..init(_freshContext(eventBus));
+    test(
+      'failed auth surfaces as AuthFailed, never as a silent state',
+      () async {
+        final eventBus = EventBus();
+        addTearDown(eventBus.dispose);
+        final auth = AuthFeature()..init(_freshContext(eventBus));
 
-      final failed = expectLater(
-        eventBus.on<AuthFailed>(),
-        emits(isA<AuthFailed>()),
-      );
+        final failed = expectLater(
+          eventBus.on<AuthFailed>(),
+          emits(isA<AuthFailed>()),
+        );
 
-      // No account was registered, so this sign-in must fail loudly on the
-      // bus - hosts and analytics features rely on that contract.
-      await auth.cubit.signIn('ghost@example.com', 'secret123');
-      await failed;
-    });
+        // No account was registered, so this sign-in must fail loudly on the
+        // bus - hosts and analytics features rely on that contract.
+        await auth.cubit.signIn('ghost@example.com', 'secret123');
+        await failed;
+      },
+    );
 
     test('checkout composes: the cart snapshot flows into orders and '
         'OrderPlaced comes back on the bus', () async {
@@ -333,23 +348,25 @@ void main() {
       orders.onDeliveryAddressChanged('المنزل — شارع التحرير');
       eventBus.on<CheckoutRequested>().listen((event) {
         final snapshot = cart.cubit.state.cart;
-        orders.onCheckoutRequested(CheckoutCart(
-          restaurantName: 'مطعم الشرق',
-          lines: [
-            for (final entry in snapshot.entries)
-              OrderLine(
-                itemName: entry.itemName,
-                quantity: entry.quantity,
-                customization: entry.customizationSummary.isEmpty
-                    ? null
-                    : entry.customizationSummary,
-                unitPrice: entry.unitPrice,
-              ),
-          ],
-          subtotal: snapshot.subtotal,
-          discount: snapshot.discount,
-          serviceFee: snapshot.serviceFee,
-        ));
+        orders.onCheckoutRequested(
+          CheckoutCart(
+            restaurantName: 'مطعم الشرق',
+            lines: [
+              for (final entry in snapshot.entries)
+                OrderLine(
+                  itemName: entry.itemName,
+                  quantity: entry.quantity,
+                  customization: entry.customizationSummary.isEmpty
+                      ? null
+                      : entry.customizationSummary,
+                  unitPrice: entry.unitPrice,
+                ),
+            ],
+            subtotal: snapshot.subtotal,
+            discount: snapshot.discount,
+            serviceFee: snapshot.serviceFee,
+          ),
+        );
       });
 
       final placed = expectLater(
@@ -372,36 +389,38 @@ void main() {
       expect(orders.cubit.state.orders, hasLength(1));
     });
 
-    test('favorites composes: أضف للسلة lands in the cart through the host',
-        () async {
-      final eventBus = EventBus();
-      addTearDown(eventBus.dispose);
-      final context = _freshContext(eventBus);
-      final cart = CartFeature()..init(context);
-      final favorites = FavoritesFeature()..init(context);
+    test(
+      'favorites composes: أضف للسلة lands in the cart through the host',
+      () async {
+        final eventBus = EventBus();
+        addTearDown(eventBus.dispose);
+        final context = _freshContext(eventBus);
+        final cart = CartFeature()..init(context);
+        final favorites = FavoritesFeature()..init(context);
 
-      await cart.loadFor('u1');
-      await favorites.loadFor('u1');
+        await cart.loadFor('u1');
+        await favorites.loadFor('u1');
 
-      // The exact host wiring from main.dart: favorites never imports
-      // the cart, so the host maps its event onto addDish.
-      eventBus.on<FavoriteAddToCartRequested>().listen((event) {
-        cart.onDishAdded(
-          itemId: event.itemId,
-          itemName: event.itemName,
-          quantity: 1,
-          unitPrice: event.unitPrice,
-        );
-      });
+        // The exact host wiring from main.dart: favorites never imports
+        // the cart, so the host maps its event onto addDish.
+        eventBus.on<FavoriteAddToCartRequested>().listen((event) {
+          cart.onDishAdded(
+            itemId: event.itemId,
+            itemName: event.itemName,
+            quantity: 1,
+            unitPrice: event.unitPrice,
+          );
+        });
 
-      favorites.cubit.addToCart(FakeFavoritesRepository.designSeed.first);
-      await Future<void>.delayed(Duration.zero);
+        favorites.cubit.addToCart(FakeFavoritesRepository.designSeed.first);
+        await Future<void>.delayed(Duration.zero);
 
-      final entries = cart.cubit.state.cart.entries;
-      expect(entries, hasLength(1));
-      expect(entries.single.itemName, 'برجر كلاسيك');
-      expect(entries.single.unitPrice, 85);
-    });
+        final entries = cart.cubit.state.cart.entries;
+        expect(entries, hasLength(1));
+        expect(entries.single.itemName, 'برجر كلاسيك');
+        expect(entries.single.unitPrice, 85);
+      },
+    );
 
     test('rating composes: the host opens the form for a delivered order '
         'and OrderRated comes back on the bus', () async {
@@ -419,14 +438,16 @@ void main() {
         emits(isA<OrderRated>()),
       );
 
-      rating.startRating(const RatingContext(
-        orderId: 1043,
-        restaurantName: 'مطعم الشرق',
-        orderNumberLabel: '#١٠٤٣',
-        deliveredLabel: 'اتسلّم أمس ٨:٤٠ م',
-        courierName: 'محمد سامي',
-        deliveryMinutes: 27,
-      ));
+      rating.startRating(
+        const RatingContext(
+          orderId: 1043,
+          restaurantName: 'مطعم الشرق',
+          orderNumberLabel: '#١٠٤٣',
+          deliveredLabel: 'اتسلّم أمس ٨:٤٠ م',
+          courierName: 'محمد سامي',
+          deliveryMinutes: 27,
+        ),
+      );
       rating.cubit.setFoodRating(5);
       rating.cubit.setCourierRating(5);
       await rating.cubit.submit();
@@ -455,24 +476,26 @@ void main() {
       await changed;
     });
 
-    test('coupons composes: using a coupon emits CouponUsed on the bus',
-        () async {
-      final eventBus = EventBus();
-      addTearDown(eventBus.dispose);
-      final context = _freshContext(eventBus);
-      final coupons = CouponsFeature()..init(context);
+    test(
+      'coupons composes: using a coupon emits CouponUsed on the bus',
+      () async {
+        final eventBus = EventBus();
+        addTearDown(eventBus.dispose);
+        final context = _freshContext(eventBus);
+        final coupons = CouponsFeature()..init(context);
 
-      coupons.loadFor('u1');
+        coupons.loadFor('u1');
 
-      final used = expectLater(
-        eventBus.on<CouponUsed>(),
-        emits(isA<CouponUsed>()),
-      );
+        final used = expectLater(
+          eventBus.on<CouponUsed>(),
+          emits(isA<CouponUsed>()),
+        );
 
-      expect(await coupons.cubit.use('SHARQ25'), isTrue);
-      expect(coupons.cubit.state.active, hasLength(2));
-      await used;
-    });
+        expect(await coupons.cubit.use('SHARQ25'), isTrue);
+        expect(coupons.cubit.state.active, hasLength(2));
+        await used;
+      },
+    );
 
     test('loyalty composes: redeeming a reward emits '
         'LoyaltyRewardRedeemed on the bus', () async {
@@ -508,8 +531,7 @@ void main() {
       );
 
       expect(await support.cubit.send('وين طلبي؟'), isTrue);
-      expect(support.cubit.state.messages.last.sender,
-          SupportSender.agent);
+      expect(support.cubit.state.messages.last.sender, SupportSender.agent);
       await sent;
     });
 
@@ -529,7 +551,10 @@ void main() {
       );
 
       storeCatalog.cubit.addToCart(
-          sizeLabel: '٤٢', colorLabel: 'بنفسجي ليلي', quantity: 1);
+        sizeLabel: '٤٢',
+        colorLabel: 'بنفسجي ليلي',
+        quantity: 1,
+      );
       await added;
     });
 
@@ -558,7 +583,10 @@ void main() {
       await storeCatalog.cubit.load();
       await storeCatalog.cubit.openProduct('sp-air-runner');
       storeCatalog.cubit.addToCart(
-          sizeLabel: '٤٢', colorLabel: 'بنفسجي ليلي', quantity: 2);
+        sizeLabel: '٤٢',
+        colorLabel: 'بنفسجي ليلي',
+        quantity: 2,
+      );
       // Let the forwarded call settle, then the cart holds the catalog's
       // product with the server-resolved price.
       await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -574,8 +602,7 @@ void main() {
       await storeCart.cubit.selectShipping(ShippingMethod.pickup);
       await storeCart.cubit.confirmOrder();
       await placed;
-      expect(storeCart.cubit.state.lastOrder!.orderNumber,
-          startsWith('SO-'));
+      expect(storeCart.cubit.state.lastOrder!.orderNumber, startsWith('SO-'));
       expect(storeCart.cubit.state.cart!.entries, isEmpty);
     });
 
@@ -622,28 +649,40 @@ void main() {
       late final YamlMap manifest;
       setUpAll(() {
         final file = File(entry.manifestPath);
-        expect(file.existsSync(), isTrue,
-            reason: 'every feature ships its module.yaml (README spec)');
+        expect(
+          file.existsSync(),
+          isTrue,
+          reason: 'every feature ships its module.yaml (README spec)',
+        );
         manifest = loadYaml(file.readAsStringSync())['module'] as YamlMap;
       });
 
       test('${feature.id}: declares every required key', () {
         for (final key in requiredKeys) {
-          expect(manifest.containsKey(key), isTrue,
-              reason: 'module.yaml of "${feature.id}" is missing "$key"');
+          expect(
+            manifest.containsKey(key),
+            isTrue,
+            reason: 'module.yaml of "${feature.id}" is missing "$key"',
+          );
         }
       });
 
       test('${feature.id}: manifest id matches the module code id', () {
-        expect(manifest['id'], feature.id,
-            reason: 'manifest id and FeatureModule.id must never drift');
+        expect(
+          manifest['id'],
+          feature.id,
+          reason: 'manifest id and FeatureModule.id must never drift',
+        );
       });
 
       test('${feature.id}: version is semver', () {
-        expect(manifest['version'].toString(),
-            matches(RegExp(r'^\d+\.\d+\.\d+$')),
-            reason: 'the manifest is the source of truth for resolved '
-                'builds, so versions must be strict semver');
+        expect(
+          manifest['version'].toString(),
+          matches(RegExp(r'^\d+\.\d+\.\d+$')),
+          reason:
+              'the manifest is the source of truth for resolved '
+              'builds, so versions must be strict semver',
+        );
       });
 
       test('${feature.id}: dependencies resolve within the mounted set', () {
@@ -651,59 +690,87 @@ void main() {
           'core',
           ..._mountedFeatures.map((entry) => entry.create().id),
         };
-        final dependencies =
-            (manifest['dependencies'] as YamlList).map((d) => d.toString());
+        final dependencies = (manifest['dependencies'] as YamlList).map(
+          (d) => d.toString(),
+        );
         for (final dependency in dependencies) {
-          expect(mountedIds, contains(dependency),
-              reason: '"${feature.id}" depends on "$dependency", which is '
-                  'not mounted - a missing dependency is a composition '
-                  'error caught here, not at build time');
+          expect(
+            mountedIds,
+            contains(dependency),
+            reason:
+                '"${feature.id}" depends on "$dependency", which is '
+                'not mounted - a missing dependency is a composition '
+                'error caught here, not at build time',
+          );
         }
       });
 
       test('${feature.id}: every required capability is provided', () {
         final provided = <String>{};
         for (final other in _mountedFeatures) {
-          final otherManifest = loadYaml(
-                  File(other.manifestPath).readAsStringSync())['module']
-              as YamlMap;
+          final otherManifest =
+              loadYaml(File(other.manifestPath).readAsStringSync())['module']
+                  as YamlMap;
           provided.addAll(
-              (otherManifest['provides'] as YamlList).map((p) => p.toString()));
+            (otherManifest['provides'] as YamlList).map((p) => p.toString()),
+          );
         }
-        final requires =
-            (manifest['requires'] as YamlList).map((r) => r.toString());
+        final requires = (manifest['requires'] as YamlList).map(
+          (r) => r.toString(),
+        );
         for (final requirement in requires) {
-          expect(provided, contains(requirement),
-              reason: '"${feature.id}" requires "$requirement" but no '
-                  'mounted feature provides it');
+          expect(
+            provided,
+            contains(requirement),
+            reason:
+                '"${feature.id}" requires "$requirement" but no '
+                'mounted feature provides it',
+          );
         }
       });
 
       test('${feature.id}: no conflict pair is mounted together', () {
-        final conflicts =
-            (manifest['conflicts'] as YamlList).map((c) => c.toString());
-        final mountedIds =
-            _mountedFeatures.map((entry) => entry.create().id).toSet();
+        final conflicts = (manifest['conflicts'] as YamlList).map(
+          (c) => c.toString(),
+        );
+        final mountedIds = _mountedFeatures
+            .map((entry) => entry.create().id)
+            .toSet();
         for (final conflict in conflicts) {
-          expect(mountedIds, isNot(contains(conflict)),
-              reason: '"${feature.id}" declares a conflict with '
-                  '"$conflict", yet both are mounted');
+          expect(
+            mountedIds,
+            isNot(contains(conflict)),
+            reason:
+                '"${feature.id}" declares a conflict with '
+                '"$conflict", yet both are mounted',
+          );
         }
       });
 
       test('${feature.id}: configuration defaults are valid options', () {
         final configuration = manifest['configuration'] as YamlMap;
-        expect(configuration, isNotEmpty,
-            reason: 'rule 9: every feature exposes a typed config contract');
+        expect(
+          configuration,
+          isNotEmpty,
+          reason: 'rule 9: every feature exposes a typed config contract',
+        );
         for (final entry_ in configuration.entries) {
           final option = entry_.value as YamlMap;
-          final options =
-              (option['options'] as YamlList).map((o) => o.toString()).toList();
-          expect(options, isNotEmpty,
-              reason: 'config "${entry_.key}" must declare its options');
-          expect(options, contains(option['default']?.toString()),
-              reason: 'default of config "${entry_.key}" must be one of '
-                  'its declared options: $options');
+          final options = (option['options'] as YamlList)
+              .map((o) => o.toString())
+              .toList();
+          expect(
+            options,
+            isNotEmpty,
+            reason: 'config "${entry_.key}" must declare its options',
+          );
+          expect(
+            options,
+            contains(option['default']?.toString()),
+            reason:
+                'default of config "${entry_.key}" must be one of '
+                'its declared options: $options',
+          );
         }
       });
 
@@ -711,9 +778,13 @@ void main() {
         final files = (manifest['files'] as YamlList).map((f) => f.toString());
         for (final path in files) {
           final resolved = Directory('${entry.packageRoot}/$path');
-          expect(resolved.existsSync(), isTrue,
-              reason: 'manifest of "${feature.id}" mounts "$path", which '
-                  'does not exist under ${entry.packageRoot}');
+          expect(
+            resolved.existsSync(),
+            isTrue,
+            reason:
+                'manifest of "${feature.id}" mounts "$path", which '
+                'does not exist under ${entry.packageRoot}',
+          );
         }
       });
     }
@@ -727,8 +798,11 @@ void main() {
       final feature = StoreOrdersFeature()..init(_freshContext(eventBus));
 
       await feature.cubit.loadFor('u1');
-      expect(feature.cubit.state.orders, hasLength(4),
-          reason: 'the fake repository mirrors the designs s11 orders');
+      expect(
+        feature.cubit.state.orders,
+        hasLength(4),
+        reason: 'the fake repository mirrors the designs s11 orders',
+      );
 
       final viewed = expectLater(
         eventBus.on<StoreOrderTrackingViewed>(),
@@ -746,8 +820,11 @@ void main() {
       final feature = StoreFavoritesFeature()..init(_freshContext(eventBus));
 
       await feature.cubit.loadFor('u1');
-      expect(feature.cubit.state.favorites, hasLength(6),
-          reason: 'the fake repository mirrors the design so1 grid');
+      expect(
+        feature.cubit.state.favorites,
+        hasLength(6),
+        reason: 'the fake repository mirrors the design so1 grid',
+      );
 
       final opened = expectLater(
         eventBus.on<StoreFavoriteProductOpened>(),
@@ -764,8 +841,11 @@ void main() {
       final feature = StoreCouponsFeature()..init(_freshContext(eventBus));
 
       await feature.cubit.loadFor('u1');
-      expect(feature.cubit.state.available, hasLength(3),
-          reason: 'the fake repository mirrors the design so2 wallet');
+      expect(
+        feature.cubit.state.available,
+        hasLength(3),
+        reason: 'the fake repository mirrors the design so2 wallet',
+      );
 
       final used = expectLater(
         eventBus.on<StoreCouponUsed>(),
@@ -783,8 +863,11 @@ void main() {
       final feature = StoreSupportFeature()..init(_freshContext(eventBus));
 
       await feature.cubit.loadFor('u1');
-      expect(feature.cubit.state.messages, hasLength(4),
-          reason: 'the fake repository mirrors the design so3 transcript');
+      expect(
+        feature.cubit.state.messages,
+        hasLength(4),
+        reason: 'the fake repository mirrors the design so3 transcript',
+      );
 
       final sent = expectLater(
         eventBus.on<StoreSupportMessageSent>(),
@@ -800,12 +883,14 @@ void main() {
         'reaches the bus', () async {
       final eventBus = EventBus();
       addTearDown(eventBus.dispose);
-      final feature = BookingCatalogFeature()
-        ..init(_freshContext(eventBus));
+      final feature = BookingCatalogFeature()..init(_freshContext(eventBus));
 
       await feature.cubit.load();
-      expect(feature.cubit.state.home!.featuredSpecialists, hasLength(3),
-          reason: 'the fake repository mirrors the design b1 sections');
+      expect(
+        feature.cubit.state.home!.featuredSpecialists,
+        hasLength(3),
+        reason: 'the fake repository mirrors the design b1 sections',
+      );
 
       final opened = expectLater(
         eventBus.on<BookingServiceOpened>(),
@@ -826,19 +911,19 @@ void main() {
         'and a confirmation reaches the bus', () async {
       final eventBus = EventBus();
       addTearDown(eventBus.dispose);
-      final catalog = BookingCatalogFeature()
-        ..init(_freshContext(eventBus));
+      final catalog = BookingCatalogFeature()..init(_freshContext(eventBus));
       final flow = BookingFlowFeature()..init(_freshContext(eventBus));
 
       // Host wiring (rule 11): bus event -> flow entry point.
       final sub = eventBus.on<BookingSlotSelectionRequested>().listen((e) {
         flow.startFlow(
-            serviceId: e.serviceId,
-            packageName: e.packageName,
-            specialistName: 'كريم عادل',
-            venueName: 'صالون إليجانس',
-            durationMin: 45,
-            priceEgp: e.priceEgp);
+          serviceId: e.serviceId,
+          packageName: e.packageName,
+          specialistName: 'كريم عادل',
+          venueName: 'صالون إليجانس',
+          durationMin: 45,
+          priceEgp: e.priceEgp,
+        );
       });
       addTearDown(sub.cancel);
 
@@ -868,8 +953,11 @@ void main() {
       final mine = MyBookingsFeature()..init(_freshContext(eventBus));
 
       await mine.cubit.loadFor('guest-user');
-      expect(mine.cubit.state.countOf(MyBookingsTab.upcoming), 2,
-          reason: 'the fake repository mirrors the design b7 cards');
+      expect(
+        mine.cubit.state.countOf(MyBookingsTab.upcoming),
+        2,
+        reason: 'the fake repository mirrors the design b7 cards',
+      );
 
       final canceled = expectLater(
         eventBus.on<MyBookingCanceled>(),
@@ -891,7 +979,7 @@ void main() {
       eventBus.on<MyBookingsLoaded>().listen((e) {
         reminders.cubit.setUpcoming([
           for (final u in e.upcoming)
-            UpcomingReminder(title: u.title, whenLabel: u.whenLabel)
+            UpcomingReminder(title: u.title, whenLabel: u.whenLabel),
         ]);
       });
 
@@ -902,10 +990,13 @@ void main() {
       await reminders.cubit.loadFor('guest-user');
       expect(reminders.cubit.state.view!.enabledCount, 3);
 
-      rating.startReview(const ReviewTarget(
-          bookingId: 'bk-0990', title: 't', subtitle: 's'));
-      final submitted = expectLater(eventBus.on<BookingReviewSubmitted>(),
-          emits(isA<BookingReviewSubmitted>()));
+      rating.startReview(
+        const ReviewTarget(bookingId: 'bk-0990', title: 't', subtitle: 's'),
+      );
+      final submitted = expectLater(
+        eventBus.on<BookingReviewSubmitted>(),
+        emits(isA<BookingReviewSubmitted>()),
+      );
       await rating.cubit.submit('guest-user');
       await submitted;
     });
@@ -919,14 +1010,18 @@ void main() {
 
       await search.searchFor('سبا');
       expect(search.cubit.state.venues, hasLength(5));
-      final picked = expectLater(eventBus.on<BookingSearchVenueSelected>(),
-          emits(isA<BookingSearchVenueSelected>()));
+      final picked = expectLater(
+        eventBus.on<BookingSearchVenueSelected>(),
+        emits(isA<BookingSearchVenueSelected>()),
+      );
       search.cubit.select(search.cubit.state.venues.first);
       await picked;
 
       await branches.cubit.load();
-      final book = expectLater(eventBus.on<BookingBranchBookRequested>(),
-          emits(isA<BookingBranchBookRequested>()));
+      final book = expectLater(
+        eventBus.on<BookingBranchBookRequested>(),
+        emits(isA<BookingBranchBookRequested>()),
+      );
       branches.cubit.requestBooking();
       await book;
 
@@ -942,8 +1037,11 @@ void main() {
       final feature = StoreCatalogFeature()..init(_freshContext(eventBus));
 
       await feature.reviewsCubit.loadFor('sp-air-runner');
-      expect(feature.reviewsCubit.state.reviews, hasLength(3),
-          reason: 'the fake repository mirrors the design s13 cards');
+      expect(
+        feature.reviewsCubit.state.reviews,
+        hasLength(3),
+        reason: 'the fake repository mirrors the design s13 cards',
+      );
 
       final requested = expectLater(
         eventBus.on<StoreReviewWriteRequested>(),

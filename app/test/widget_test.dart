@@ -15,8 +15,9 @@ void main() {
     return BannaApp(eventBus: eventBus, features: features);
   }
 
-  testWidgets('composes the auth feature: login flow reaches the home screen',
-      (tester) async {
+  testWidgets('composes the auth feature: login flow reaches the home screen', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1400, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -27,9 +28,13 @@ void main() {
     expect(find.text('أهلًا بعودتك'), findsOneWidget);
 
     await tester.enterText(
-        find.byKey(const Key('auth.identifier')), 'user@banna.app');
+      find.byKey(const Key('auth.identifier')),
+      'user@banna.app',
+    );
     await tester.enterText(
-        find.byKey(const Key('auth.password')), 'password123');
+      find.byKey(const Key('auth.password')),
+      'password123',
+    );
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pumpAndSettle();
 
@@ -39,41 +44,51 @@ void main() {
   });
 
   testWidgets(
-      'regression: registering lands on home, and the account can sign in '
-      'after signing out', (tester) async {
-    tester.view.physicalSize = const Size(1400, 1800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(buildApp());
-    await tester.pumpAndSettle();
+    'regression: registering lands on home, and the account can sign in '
+    'after signing out',
+    (tester) async {
+      tester.view.physicalSize = const Size(1400, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
 
-    // Go to the register screen and create an account.
-    await tester.tap(find.byKey(const Key('auth.toRegister')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('auth.name')), 'Youssef');
-    await tester.enterText(
-        find.byKey(const Key('auth.identifier')), 'youssef@example.com');
-    await tester.enterText(
-        find.byKey(const Key('auth.password')), 'password123');
-    await tester.tap(find.byKey(const Key('auth.submit')));
-    await tester.pumpAndSettle();
+      // Go to the register screen and create an account.
+      await tester.tap(find.byKey(const Key('auth.toRegister')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('auth.name')), 'Youssef');
+      await tester.enterText(
+        find.byKey(const Key('auth.identifier')),
+        'youssef@example.com',
+      );
+      await tester.enterText(
+        find.byKey(const Key('auth.password')),
+        'password123',
+      );
+      await tester.tap(find.byKey(const Key('auth.submit')));
+      await tester.pumpAndSettle();
 
-    // Regression check: success must land on home, never back on login.
-    expect(find.text('تطبيقاتي'), findsWidgets);
-    expect(find.text('أهلًا بعودتك'), findsNothing);
+      // Regression check: success must land on home, never back on login.
+      expect(find.text('تطبيقاتي'), findsWidgets);
+      expect(find.text('أهلًا بعودتك'), findsNothing);
 
-    // Sign out, then sign in with the account created moments ago.
-    await tester.tap(find.byKey(const Key('home.signOut')));
-    await tester.pumpAndSettle();
-    expect(find.text('أهلًا بعودتك'), findsOneWidget);
+      // Sign out, then sign in with the account created moments ago.
+      await tester.tap(find.byKey(const Key('home.signOut')));
+      await tester.pumpAndSettle();
+      expect(find.text('أهلًا بعودتك'), findsOneWidget);
 
-    await tester.enterText(
-        find.byKey(const Key('auth.identifier')), 'youssef@example.com');
-    await tester.enterText(
-        find.byKey(const Key('auth.password')), 'password123');
-    await tester.tap(find.byKey(const Key('auth.submit')));
-    await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('auth.identifier')),
+        'youssef@example.com',
+      );
+      await tester.enterText(
+        find.byKey(const Key('auth.password')),
+        'password123',
+      );
+      await tester.tap(find.byKey(const Key('auth.submit')));
+      await tester.pumpAndSettle();
 
-    expect(find.text('تطبيقاتي'), findsWidgets);
-  });
+      expect(find.text('تطبيقاتي'), findsWidgets);
+    },
+  );
 }

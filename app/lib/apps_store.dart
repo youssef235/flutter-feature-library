@@ -301,8 +301,15 @@ class AppsStore extends ChangeNotifier {
     required List<String> components,
   }) {
     final now = DateTime.now().millisecondsSinceEpoch;
+    // Two creates in the same millisecond must never share an id (rename and
+    // delete act by id), so the id carries the current count of apps.
+    var id = 'app-$now';
+    var n = 1;
+    while (byId(id) != null) {
+      id = 'app-$now-${n++}';
+    }
     final app = AppProject(
-      id: 'app-$now',
+      id: id,
       name: name.trim(),
       templateId: template.id,
       components: List.of(components),
