@@ -372,6 +372,34 @@ class _BannaAppState extends State<BannaApp> {
       _supportFeature?.loadFor(event.session.userId);
       _storeCatalogFeature?.load();
       _storeCartFeature?.loadFor(event.session.userId);
+      // Booking and store features load their data only once a session (and
+      // its bearer token) exists, never at construction.
+      final uid = event.session.userId;
+      widget.features.whereType<BookingBranchesFeature>().firstOrNull?.load();
+      widget.features.whereType<BookingCatalogFeature>().firstOrNull?.load();
+      widget.features
+          .whereType<BookingFlowFeature>()
+          .firstOrNull
+          ?.onUserSignedIn(uid);
+      widget.features
+          .whereType<BookingRatingFeature>()
+          .firstOrNull
+          ?.onUserSignedIn(uid);
+      widget.features.whereType<BookingChatFeature>().firstOrNull?.loadFor(uid);
+      widget.features.whereType<BookingRemindersFeature>().firstOrNull?.loadFor(
+        uid,
+      );
+      widget.features.whereType<MyBookingsFeature>().firstOrNull?.loadFor(uid);
+      widget.features.whereType<StoreCouponsFeature>().firstOrNull?.loadFor(
+        uid,
+      );
+      widget.features.whereType<StoreFavoritesFeature>().firstOrNull?.loadFor(
+        uid,
+      );
+      widget.features.whereType<StoreOrdersFeature>().firstOrNull?.loadFor(uid);
+      widget.features.whereType<StoreSupportFeature>().firstOrNull?.loadFor(
+        uid,
+      );
       _navigatorKey.currentState?.pushNamedAndRemoveUntil(
         '/home',
         (_) => false,

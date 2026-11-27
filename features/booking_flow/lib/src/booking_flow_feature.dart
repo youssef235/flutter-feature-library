@@ -31,7 +31,7 @@ final class BookingFlowFeature extends FeatureModule {
 
   /// The account confirming bookings; hosts pass the signed-in
   /// user's id.
-  final String userId;
+  String userId;
 
   final BookingFlowRepository? _repositoryOverride;
   late final BookingFlowRepository _repository;
@@ -77,6 +77,10 @@ final class BookingFlowFeature extends FeatureModule {
     durationMin: durationMin,
     priceEgp: priceEgp,
   );
+
+  /// Host calls this when the signed-in user changes, so screens built
+  /// afterwards act for the right account.
+  void onUserSignedIn(String id) => userId = id;
 
   @override
   Map<String, WidgetBuilder> get routes => {

@@ -22,7 +22,7 @@ final class BookingRatingFeature extends FeatureModule {
   static const String homeRoute = '/booking-rating';
 
   final BookingRatingConfig config;
-  final String userId;
+  String userId;
 
   final BookingRatingRepository? _repositoryOverride;
   late final BookingRatingCubit _cubit;
@@ -47,6 +47,10 @@ final class BookingRatingFeature extends FeatureModule {
   }
 
   void startReview(ReviewTarget target) => _cubit.startReview(target);
+
+  /// Host calls this when the signed-in user changes, so screens built
+  /// afterwards act for the right account.
+  void onUserSignedIn(String id) => userId = id;
 
   @override
   Map<String, WidgetBuilder> get routes => {
