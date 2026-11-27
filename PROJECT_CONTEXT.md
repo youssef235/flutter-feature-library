@@ -4,9 +4,10 @@ Living document. Updated with EVERY push (part of the definition of done).
 Written for a reader with zero repo access: structure, status, contracts,
 rules. No full code.
 
-Last updated: 27 Nov 2026, ~12:50 EET. Repo HEAD at update time: d034dac
-(local; last pushed commit is 8607b59, live). 7 local commits wait for the
-batch push after the J1-J4 zip is live and verified.
+Last updated: 27 Nov 2026, ~18:00 EET. Published (origin/main, live on
+Cloudflare Pages): d261808. Local commits not yet published: content-slice
+work (icon/image fields from the backend, waiting for the backend fields to
+go live), the admin package, and the dependency map.
 
 ## 1. Goal
 
@@ -37,7 +38,7 @@ core/                 app_core: events bus, navigation (FeatureModule,
                       FeatureContext), networking (ApiClient, bearer token),
                       storage (KeyValueStore), theme (Midnight tokens,
                       MidnightTint, MidnightThemeConfig)
-features/<id>/        28 feature packages, each: lib/src/{data,domain,
+features/<id>/        30 feature packages, each: lib/src/{data,domain,
                       presentation}, <id>_config.dart, <id>_events.dart,
                       <id>_feature.dart, module.yaml, test/, README
 app/                  host app (banna_app). main.dart wires features and
@@ -49,16 +50,18 @@ app/                  host app (banna_app). main.dart wires features and
 design/               reference PNGs per surface (source of truth for UI)
 tools/                gen_app.sh (package id + label), unconst.py (codemod)
 .github/workflows/    build-apk.yml (workflow_dispatch)
-README.md             standing rules 1-25
-PROGRESS.md, SCREEN_MAP.md, PROJECT_CONTEXT.md
+README.md             standing rules 1-30
+PROGRESS.md, TESTS.md, SCREEN_MAP.md, ARCHITECTURE.md, ROADMAP.md,
+PROJECT_CONTEXT.md, docs/ (dependency map, flows)
 ```
 
-Features (28): auth, profile, settings, notifications, addresses; restaurant:
+Features (30, incl. admin and theme_mode): auth, profile, settings, notifications, addresses; restaurant:
 catalog, cart, orders, favorites, rating, coupons, loyalty, support; store:
 store_catalog, store_cart, store_payment, store_orders, store_favorites,
 store_coupons, store_support; bookings: booking_catalog, booking_flow,
 my_bookings, booking_reminders, booking_rating, booking_search,
-booking_branches, booking_chat.
+booking_branches, booking_chat; theme_mode; admin (dashboard package, not
+wired to the app).
 
 ## 4. Feature contract (current)
 
@@ -88,27 +91,32 @@ Working and verified on the live site (mobile viewport, real taps):
   components, templates page, help.
 - Template previews (restaurant, store, bookings) load real data from the
   backend.
-- Backend modules live for the 28 features, all under `/api/v1/`.
+- Backend modules live for the customer-facing features, all under `/api/v1/`.
 
-Built locally, not yet live-verified (backend J1-J6 is live since 12:44):
-- Booking reschedule (PATCH, same calendar/slot screens in reschedule mode),
-  قيّم on past bookings (hidden when `reviewed`), Arabic messages for backend
-  error codes (ApiException.code), specialist name from service detail,
-  packageName sent exactly as the catalog returns it.
-- Wizard creates once with a unique id; honest draft wording ("مسودة جاهزة
-  للمراجعة") because no real build is tied to the apps list yet.
-- build-apk.yml passes inputs via env vars (no script injection).
-- Open cosmetic: details screen count does not follow edited components.
-- Rule: do not call the APK download endpoint until the backend streaming fix
-  is deployed (it crashes the container).
+Also live since the J1-J4 and preview batches: booking reschedule, rating,
+Arabic backend error messages, per-template preview shells, retry buttons on
+failed loads, and (d261808) the wizard components step with search, filters
+and partner hints (confirmed live 27 Nov, phone viewport).
+
+Built locally, not published, not live-verified:
+- Icons and images read from backend `iconKey`/`imageUrl` fields (store,
+  cart, favorites, orders, restaurant dishes, booking catalog). Publish waits
+  for the backend fields.
+- `features/admin`: admin dashboard package against the contract draft, not
+  wired to the app or to an app id (waits for per-app content separation).
+- Known gaps: details screen count goes stale after editing components; the
+  order tracking map is static; the theme_mode screen shows light on the dark
+  platform; the generator ignores schemaVersion; the profile screen has an
+  older style; the dependency rules are documented but not yet enforced by the
+  wizard or the server.
 
 Not real yet (stated honestly):
 - Apps list is stored on the device only. The backend apps module (CRUD,
   build endpoints, status, download proxy, GitHub webhook) was pushed by the
   backend side at ~01:54 and is being smoke-tested.
 - The dashboard build progress is time-based, not tied to a real build.
-- Preview is built from the whole template, not from the selected components.
-- One screen id (restaurant `rest-sharq`) is hardcoded in main.dart.
+- Preview shows the whole template, not only the selected components.
+- One restaurant screen id is hardcoded in main.dart (to be removed with the content separation).
 
 ## 6. APK pipeline
 
@@ -125,7 +133,7 @@ triggers builds via dispatch (fine-grained token, Actions scope, this repo
 only), tracks state through a workflow_run webhook (HMAC) with API polling as
 fallback, and streams the APK through a download proxy.
 
-Limit: the generated APK still contains all 28 features. The host imports
+Limit: the generated APK still contains all 30 features. The host imports
 them all; BANNA_FEATURES only selects at runtime. A real `compose.dart` that
 generates the host per scenario is planned.
 
@@ -156,7 +164,7 @@ GITHUB_DISPATCH_TOKEN, GITHUB_REPO, GITHUB_WORKFLOW_ID, GITHUB_WEBHOOK_SECRET.
 - Done (local, tested): brand accent colors (sky, violet, amber) and their
   ink colors inside 40 feature files now come from MidnightTint, so
   primary/secondary recolor every accent. Light mode renders readable on the
-  bookings home screen. All 28 feature suites, core and app tests pass.
+  bookings home screen. All feature suites, core and app tests pass.
 - Not done: about 136 hardcoded colors remain (dark surface fills such as
   0xFF0C3B5C, avatar gradients, status red/green by design). Light mode must
   be reviewed visually per template (restaurant, store, bookings) before it
@@ -169,7 +177,7 @@ GITHUB_DISPATCH_TOKEN, GITHUB_REPO, GITHUB_WORKFLOW_ID, GITHUB_WEBHOOK_SECRET.
    support/store_support. Line counts (base / store): cart 1015/1509,
    catalog 1521/2923, coupons 739/691, favorites 608/602, orders 2091/1342,
    support 739/785. To merge into one feature each, via tint and config.
-2. Host imports all 28 features statically; no real generator.
+2. Host imports all 30 features statically; no real generator.
 3. Ten `*format*` files and 8 differently named Arabic-digit helpers
    (arabicDigits, bookingArabicDigits, cartArabicDigits, cartDigits,
    catalogDigits, flowArabicDigits, myBookingsDigits, ordersDigits). Direct
@@ -250,7 +258,7 @@ work. Dependency watch (Dependabot for pub and GitHub Actions) opens PRs
 automatically. The CI matrix plus the nightly run catches a package bump
 that breaks features composing together. A red run opens a GitHub issue
 and is reported to the owner. Fixes arrive as ready PRs. Not yet done:
-auto-merge of passing Dependabot PRs.
+auto-merge was added for minor/patch; Dependabot PRs are not yet reviewed.
 
 ## The "strong MVP" bar (owner's definition)
 
@@ -290,8 +298,8 @@ update it in the same commit as any test-affecting change.
 
 - Private repo: 2000 free CI minutes per month. Use path filters.
 - Never commit secrets. The database credential is not stored here.
-- ARCHITECTURE.md and ci.yml exist (ci.yml unproven until its first run).
-- Push to GitHub only when asked, with a short-lived token that is deleted
+- ARCHITECTURE.md and ci.yml exist; the nightly run has not run yet.
+- Push to GitHub only per approved sha, with a short-lived token that is deleted
   right after. Deploys go through the backend side.
 - Reports are in Arabic with screenshots; honest about what is not real.
 
@@ -304,3 +312,10 @@ combinations at build time so generated apps are usable products. The map is
 docs/feature-dependencies.json (generated view: docs/feature-dependencies.md,
 checked by tools/check_rules.sh). Platform UX gets the same care as features,
 backend and tests.
+
+## Product directives (owner, 27 Nov 2026)
+
+Content comes from the backend and is controlled from the dashboard; features
+are built complete (frontend, backend, dashboard); responsive web-first;
+mandatory dependencies; precision over speed, no marketing wording. Full text
+is rules 26-30 in README.md. User flows per template: docs/flows.md.

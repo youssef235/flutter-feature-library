@@ -8,23 +8,21 @@ own and snaps into any host app that speaks the contract below.
 ## Layout
 
 ```
-core/            app_core - shared foundation every feature builds on
-features/auth/   feature_auth - login & registration (first feature)
-features/profile/        feature_profile - the signed-in user's profile
-features/settings/       feature_settings - theme/language/notifications prefs
-features/notifications/  feature_notifications - the notification inbox
-features/catalog/        feature_catalog - restaurant/store menu + dish customization
-features/cart/           feature_cart - cart with customization merging, coupons, totals
-features/orders/         feature_orders - checkout, confirmation, detail, tracking & history
-features/favorites/      feature_favorites - favorite dishes with add-to-cart
-features/rating/         feature_rating - order & courier rating with tags and tip
-app/             banna_app - host app that composes the features
+core/            app_core - shared foundation: event bus, navigation, ApiClient
+                 (with multipart upload), storage, theme tokens
+features/<id>/   30 independent feature packages (see docs/feature-dependencies.md
+                 for the full list, what each needs and what is customizable)
+app/             banna_app - the platform host (wizard, dashboard, previews)
+design/          reference PNGs, the source of truth for UI
+docs/            feature-dependencies.json/.md (generated), flows.md, vision.md, pitfalls.md
+tools/           gen_app.sh, check_rules.sh, check_dependencies.py
 ```
 
 ## Live
 
-- **Web build:** https://app-builder-demo.netlify.app (Netlify, rebuilt from
-  `main` on every push via `netlify.toml`, pointed at the live API)
+- **Web build:** https://app-builder-demo.pages.dev (Cloudflare Pages, the
+  only host). It is built here and published by the backend side from a zip;
+  nothing deploys on push. `netlify.toml` is a leftover and is not used.
 - **Backend API:** https://app-builder-backend-8b270.containers.snapdeploy.app
   (SnapDeploy free tier - sleeps when idle, first visit wakes it in ~60-90s)
 
@@ -146,6 +144,26 @@ part of the MVP foundation.
 25. **Backend follows the same spirit.** One module per capability, shared
     types in `common`, no per-template copies, contract tests for every API the
     Flutter side reads.
+
+### Product directives (owner, 27 Nov 2026)
+
+26. **All generated-app content comes from the backend and is controlled from
+    the dashboard.** Names, icons, images, categories and prices are never
+    hardcoded in a feature. A feature is complete only with its frontend,
+    backend and dashboard parts.
+27. **Responsive, web-first.** The platform and the generated web apps must
+    work on a phone viewport and on a wide desktop browser. A screen counts as
+    done only after a live check at phone size.
+28. **Mandatory dependencies.** Features that cannot work alone (a purchase
+    needs cart and catalog, booking needs a specialist choice, no sign-up
+    without sign-in) declare it in `docs/feature-dependencies.json`; the
+    platform rejects incomplete combinations. Customization lives in the
+    sub-parts. Features still never import each other (rule 11).
+29. **Precision over speed, no exaggeration.** No marketing wording, no claim
+    that a capability is paid, built or real when it is not. Unbuilt things
+    show a visible "قريبًا". Failed loads show an error with a retry.
+30. **Hardening first.** No new templates or websites until the base is
+    verified on the owner's phone on the deployed site.
 
 ## Screen map
 
@@ -304,10 +322,8 @@ cd app && flutter pub get && flutter test && flutter run
 
 ## Features
 
-| Feature | Package | Status |
-|---|---|---|
-| Authentication (login / register) | `feature_auth` | done |
-| Profile (view / edit) | `feature_profile` | Flutter side done; Spring Boot backend queued |
-
-See PROGRESS.md for the live tracker of done work, adopted guidance and
-the next batches.
+All 30 packages, their mandatory dependencies, suggested partners and
+customizable parts are in `docs/feature-dependencies.md` (generated from
+`docs/feature-dependencies.json`). The step-by-step user flow per template is
+in `docs/flows.md`. PROGRESS.md and TESTS.md hold the tracker and the test
+record.

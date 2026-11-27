@@ -4,13 +4,19 @@ Read this at the start of every session. Update it in the same commit as any
 change that affects tests. Nothing is marked passed unless it was run and
 the output was read.
 
-## Where we stopped (27 Nov, ~05:25)
+## Where we stopped (27 Nov, ~18:00)
 
-- Unit and widget tests: green locally for orders (20), app composition
-  (305), analyzer clean. Full CI matrix (33 jobs) green on 083b50d.
-- Live site checks done on the deployed web build (phone viewport, real taps).
-- 5f7dc9f verified live: checkout address, view-cart bar, startup calls.
-- Booking wizard verified live on 7ca0d0b; guest-user refresh after confirm fixed locally, unverified.
+- Last counts run locally: core 24, store_catalog 26, store_cart 16, catalog
+  19, favorites 8, orders 11, booking_catalog 19, booking_search 6, admin 19,
+  app 315. Analyzer clean on every package checked. `tools/check_rules.sh`
+  (rules plus dependency map) passes.
+- Live on origin/main d261808 (confirmed 27 Nov, phone viewport): wizard
+  components step with search, filters and the filter chip row. Search for
+  "سلة" shows only the store cart; "not selected" filter lists 4; API calls
+  200. Partner hints were not exercised in that pass.
+- Local only, not live-verified: backend icon/image fields, admin package,
+  dependency map.
+- The older 5f7dc9f and J1-J4 entries below are history for those builds.
 
 ## Live checks log (build 5f7dc9f on app-builder-demo.pages.dev, phone viewport, real taps)
 
