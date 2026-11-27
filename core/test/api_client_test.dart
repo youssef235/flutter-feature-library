@@ -7,6 +7,32 @@ import 'package:http/testing.dart';
 
 void main() {
   group('HttpApiClient', () {
+    test(
+      'a transport failure becomes an ApiException without a status',
+      () async {
+        final client = HttpApiClient(
+          baseUrl: 'https://api.example.com/v1/',
+          client: MockClient((request) async {
+            throw http.ClientException('Failed to fetch');
+          }),
+        );
+        await expectLater(
+          client.getJson('x'),
+          throwsA(
+            isA<ApiException>().having((e) => e.statusCode, 'statusCode', null),
+          ),
+        );
+      },
+    );
+
+    test('a 200 with a non-JSON body becomes an ApiException', () async {
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/v1/',
+        client: MockClient((request) async => http.Response('<html>', 200)),
+      );
+      await expectLater(client.getJson('x'), throwsA(isA<ApiException>()));
+    });
+
     test('patchJson sends PATCH with the JSON body', () async {
       final client = HttpApiClient(
         baseUrl: 'https://api.example.com/v1/',

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -53,7 +54,7 @@ abstract interface class ApiClient {
 final class HttpApiClient implements ApiClient {
   HttpApiClient({required String baseUrl, http.Client? client})
     : _baseUri = Uri.parse(baseUrl),
-      _client = client ?? http.Client();
+      _client = _GuardedClient(client ?? http.Client());
 
   final Uri _baseUri;
   final http.Client _client;
@@ -158,8 +159,41 @@ final class HttpApiClient implements ApiClient {
       }
       throw ApiException(message, statusCode: response.statusCode, code: code);
     }
-    final decoded = jsonDecode(response.body);
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException {
+      throw const ApiException(_unreadableMessage);
+    }
     if (decoded is Map<String, dynamic>) return decoded;
     throw const ApiException('Expected a JSON object response');
   }
+}
+
+const _offlineMessage = 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.';
+const _unreadableMessage = 'السيرفر رد برد غير مفهوم. جرّب مرة تانية.';
+
+/// Turns transport failures (no network, CORS block, DNS, timeout) into an
+/// [ApiException] so every repository and cubit shows an error with a
+/// retry instead of waiting forever. Status code stays null.
+final class _GuardedClient extends http.BaseClient {
+  _GuardedClient(this._inner);
+
+  final http.Client _inner;
+
+  static const _timeout = Duration(seconds: 30);
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    try {
+      return await _inner.send(request).timeout(_timeout);
+    } on ApiException {
+      rethrow;
+    } on Object {
+      throw const ApiException(_offlineMessage);
+    }
+  }
+
+  @override
+  void close() => _inner.close();
 }
