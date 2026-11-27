@@ -6,39 +6,6 @@ import 'store_format.dart';
 
 Color get _violet => MidnightTint.violet.acc;
 
-/// Icon for a product tile, derived from its category.
-IconData storeProductIcon(StoreProduct p) {
-  final id = p.categoryId;
-  if (id.contains('shoes')) return Icons.snowshoeing;
-  if (id.contains('clothes')) return Icons.checkroom;
-  if (id.contains('bags')) return Icons.shopping_bag_outlined;
-  if (id.contains('mobile')) return Icons.smartphone;
-  if (id.contains('electronics')) {
-    return p.name.contains('ساعة') ? Icons.watch_outlined : Icons.headphones;
-  }
-  if (id.contains('accessor')) return Icons.watch_outlined;
-  return Icons.shopping_bag_outlined;
-}
-
-String storeCategoryName(String id) {
-  if (id.contains('shoes')) return 'أحذية';
-  if (id.contains('clothes')) return 'ملابس';
-  if (id.contains('accessor')) return 'إكسسوارات';
-  if (id.contains('bags')) return 'شنط';
-  if (id.contains('electronics')) return 'إلكترونيات';
-  if (id.contains('mobile')) return 'موبايلات';
-  return id;
-}
-
-IconData storeCategoryIcon(String id) {
-  if (id.contains('shoes')) return Icons.snowshoeing;
-  if (id.contains('clothes')) return Icons.checkroom;
-  if (id.contains('accessor')) return Icons.watch_outlined;
-  if (id.contains('bags')) return Icons.shopping_bag_outlined;
-  if (id.contains('electronics')) return Icons.headphones;
-  return Icons.smartphone;
-}
-
 /// The designs' product card (s1 grid / s3 listing). Pure UI (rule 12).
 class StoreProductCard extends StatelessWidget {
   const StoreProductCard({super.key, required this.product, this.onTap});
@@ -64,12 +31,11 @@ class StoreProductCard extends StatelessWidget {
                   color: MidnightTint.violet.acc.withValues(alpha: 0.078),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Center(
-                  child: Icon(
-                    storeProductIcon(product),
-                    color: _violet,
-                    size: 34,
-                  ),
+                clipBehavior: Clip.antiAlias,
+                child: ContentImage(
+                  imageUrl: product.imageUrl,
+                  iconKey: product.iconKey,
+                  color: _violet,
                 ),
               ),
               PositionedDirectional(

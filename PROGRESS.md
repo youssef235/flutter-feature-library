@@ -809,3 +809,5 @@ First ci.yml run failed (empty package matrix when only docs changed); fixed, aw
 - build-apk.yml has NEVER run. Nothing triggers it yet: the backend must call workflow_dispatch with a token that has workflow scope, then poll the run and read the release `apk-<build_id>`.
 - Fixed: inputs reached the shell by `${{ }}` interpolation (an app name with quotes or `$( )` could inject commands). They now pass through env vars. Template input text said "booking" but the app id is "bookings"; corrected.
 - Still open: debug signing only (no per-app key, not installable from a store), Android namespace is still com.example.demo_app, first real run may fail on the Flutter/Gradle environment, release is created in this private repo (download needs a token), per-app icon not generated.
+
+- 27 Nov: content standard slice 1 (store catalog icons/images from iconKey/imageUrl; cart, favorites, orders and restaurant dishes still to do).

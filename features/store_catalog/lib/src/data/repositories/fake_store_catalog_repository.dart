@@ -8,36 +8,42 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
   static const List<StoreCategory> sampleCategories = [
     StoreCategory(
       id: 'scat-shoes',
+      iconKey: 'shoes',
       name: 'أحذية',
       subtitle: 'سنيكرز، رياضي، كلاسيك',
       productCount: 124,
     ),
     StoreCategory(
       id: 'scat-clothes',
+      iconKey: 'clothes',
       name: 'ملابس رجالي',
       subtitle: 'تيشيرتات، قمصان، بناطيل',
       productCount: 310,
     ),
     StoreCategory(
       id: 'scat-accessories',
+      iconKey: 'watch',
       name: 'إكسسوارات',
       subtitle: 'ساعات، نظارات، أحزمة',
       productCount: 86,
     ),
     StoreCategory(
       id: 'scat-bags',
+      iconKey: 'bag',
       name: 'شنط',
       subtitle: 'يد، ظهر، كروس',
       productCount: 54,
     ),
     StoreCategory(
       id: 'scat-electronics',
+      iconKey: 'headphones',
       name: 'إلكترونيات',
       subtitle: 'سماعات، شواحن، ساعات ذكية',
       productCount: 97,
     ),
     StoreCategory(
       id: 'scat-mobiles',
+      iconKey: 'phone',
       name: 'موبايلات',
       subtitle: 'أحدث الموديلات والإكسسوار',
       productCount: 42,
@@ -48,6 +54,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     StoreProduct(
       id: 'sp-air-runner',
       categoryId: 'scat-shoes',
+      iconKey: 'shoes',
       name: 'سنيكرز إير رانر',
       brand: 'نايك سبورت',
       description:
@@ -66,6 +73,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     StoreProduct(
       id: 'sp-cloud-walk',
       categoryId: 'scat-shoes',
+      iconKey: 'shoes',
       name: 'سنيكرز كلود ووك',
       brand: 'نايك سبورت',
       description: 'نعل سحابي مريح طول اليوم.',
@@ -80,6 +88,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     StoreProduct(
       id: 'sp-night-vapor',
       categoryId: 'scat-shoes',
+      iconKey: 'shoes',
       name: 'سنيكرز نايت فيبر',
       brand: 'نايك سبورت',
       description: 'خفيف وانسيابي للجري الليلي.',
@@ -93,6 +102,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     StoreProduct(
       id: 'sp-classic-leather',
       categoryId: 'scat-shoes',
+      iconKey: 'shoes',
       name: 'حذاء كلاسيك جلد',
       brand: 'كلاسيك',
       description: 'جلد طبيعي بخياطة يدوية.',
@@ -108,6 +118,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     StoreProduct(
       id: 'sp-trail-pro',
       categoryId: 'scat-shoes',
+      iconKey: 'shoes',
       name: 'سنيكرز تريل برو',
       brand: 'تريل',
       description: 'مصمم للطرق الوعرة والمشي الطويل.',
@@ -121,6 +132,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     StoreProduct(
       id: 'sp-flex-runner',
       categoryId: 'scat-shoes',
+      iconKey: 'shoes',
       name: 'حذاء رياضي فليكس',
       brand: 'فليكس',
       description: 'رياضي خفيف للاستخدام اليومي.',
@@ -134,6 +146,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     StoreProduct(
       id: 'sp-oversize-tee',
       categoryId: 'scat-clothes',
+      iconKey: 'clothes',
       name: 'تيشيرت أوفرسايز',
       brand: 'ستايل هب',
       description: 'قطن ١٠٠٪ بقصة واسعة.',
@@ -149,6 +162,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     StoreProduct(
       id: 'sp-luna-watch',
       categoryId: 'scat-accessories',
+      iconKey: 'watch',
       name: 'ساعة لونا كلاسيك',
       brand: 'لونا',
       description: 'ساعة أنيقة بسوار جلد.',
@@ -162,6 +176,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     StoreProduct(
       id: 'sp-pro-light-buds',
       categoryId: 'scat-electronics',
+      iconKey: 'headphones',
       name: 'سماعة برو لايت',
       brand: 'برو',
       description: 'عزل ضوضاء وبطارية ٣٠ ساعة.',

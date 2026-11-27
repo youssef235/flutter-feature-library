@@ -5,9 +5,15 @@ final class StoreCategory {
     required this.name,
     required this.subtitle,
     required this.productCount,
+    this.iconKey,
+    this.imageUrl,
   });
 
   final String id;
+
+  /// Dashboard-managed icon key and image; null shows a neutral placeholder.
+  final String? iconKey;
+  final String? imageUrl;
 
   /// e.g. أحذية.
   final String name;
@@ -47,10 +53,16 @@ final class StoreProduct {
     this.isNew = false,
     this.sizes = const [],
     this.colors = const [],
+    this.iconKey,
+    this.imageUrl,
   });
 
   final String id;
   final String categoryId;
+
+  /// Dashboard-managed icon key and image; null shows a neutral placeholder.
+  final String? iconKey;
+  final String? imageUrl;
 
   /// e.g. سنيكرز إير رانر.
   final String name;

@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/store_product.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
-import '../widgets/store_product_card.dart';
 import 'store_listing_screen.dart';
 
 /// The categories directory (design s2): الأقسام, the season-offer strip,
@@ -131,9 +130,11 @@ class StoreCategoriesScreen extends StatelessWidget {
                                     ),
                                     borderRadius: BorderRadius.circular(14),
                                   ),
-                                  child: Icon(
-                                    storeCategoryIcon(c.id),
-                                    size: 30,
+                                  clipBehavior: Clip.antiAlias,
+                                  child: ContentImage(
+                                    imageUrl: c.imageUrl,
+                                    iconKey: c.iconKey,
+                                    iconSize: 30,
                                     color: _violet,
                                   ),
                                 ),

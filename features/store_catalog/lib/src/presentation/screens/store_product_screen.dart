@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
-import '../widgets/store_product_card.dart';
 
 /// The product detail (design s4): image with discount badge, name,
 /// brand — category, rating and sold counts, price with strikethrough,
@@ -172,12 +171,12 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                               ),
                             ),
                           ),
-                          child: Center(
-                            child: Icon(
-                              storeProductIcon(p),
-                              color: const Color(0xFF8B5CF6),
-                              size: 84,
-                            ),
+                          clipBehavior: Clip.antiAlias,
+                          child: ContentImage(
+                            imageUrl: p.imageUrl,
+                            iconKey: p.iconKey,
+                            color: const Color(0xFF8B5CF6),
+                            iconSize: 84,
                           ),
                         ),
                         PositionedDirectional(
@@ -233,7 +232,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${p.brand} — ${storeCategoryName(p.categoryId)}',
+                      p.brand,
                       style: TextStyle(
                         fontSize: 11,
                         color: _violet,

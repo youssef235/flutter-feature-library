@@ -43,14 +43,6 @@ class StoreHomeScreen extends StatelessWidget {
     );
   }
 
-  static IconData _catIcon(String id) {
-    if (id.contains('shoes')) return Icons.snowshoeing;
-    if (id.contains('clothes')) return Icons.checkroom;
-    if (id.contains('accessor')) return Icons.watch_outlined;
-    if (id.contains('bags')) return Icons.shopping_bag_outlined;
-    return Icons.smartphone;
-  }
-
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
@@ -218,7 +210,7 @@ class StoreHomeScreen extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
-                                    _catIcon(c.id),
+                                    contentIcon(c.iconKey),
                                     size: 17,
                                     color: Midnight.label,
                                   ),

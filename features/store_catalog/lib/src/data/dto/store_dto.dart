@@ -12,6 +12,8 @@ final class StoreProductDto {
       product: StoreProduct(
         id: json['id'] as String,
         categoryId: json['categoryId'] as String,
+        iconKey: json['iconKey'] as String?,
+        imageUrl: json['imageUrl'] as String?,
         name: json['name'] as String,
         brand: json['brand'] as String? ?? '',
         description: json['description'] as String? ?? '',
@@ -58,6 +60,8 @@ final class StoreHomeDto {
                 name: c['name'] as String,
                 subtitle: c['subtitle'] as String? ?? '',
                 productCount: (c['productCount'] as num? ?? 0).toInt(),
+                iconKey: c['iconKey'] as String?,
+                imageUrl: c['imageUrl'] as String?,
               ),
             )
             .toList(growable: false),

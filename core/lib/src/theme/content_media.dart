@@ -1,0 +1,65 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Icons the dashboard can pick by key. The backend stores only the key
+/// string (`iconKey`); this table maps it to a Material icon. An unknown or
+/// null key falls back to [neutralContentIcon], never to a guess from names.
+const Map<String, IconData> contentIcons = {
+  'shoes': Icons.snowshoeing,
+  'clothes': Icons.checkroom,
+  'watch': Icons.watch_outlined,
+  'bag': Icons.shopping_bag_outlined,
+  'phone': Icons.smartphone,
+  'headphones': Icons.headphones,
+  'laptop': Icons.laptop_mac,
+  'home': Icons.chair_outlined,
+  'beauty': Icons.spa_outlined,
+  'toys': Icons.toys_outlined,
+  'sports': Icons.sports_soccer_outlined,
+  'books': Icons.menu_book_outlined,
+  'food': Icons.restaurant_outlined,
+  'drink': Icons.local_cafe_outlined,
+  'dessert': Icons.cake_outlined,
+  'health': Icons.medical_services_outlined,
+  'tag': Icons.sell_outlined,
+};
+
+const IconData neutralContentIcon = Icons.image_outlined;
+
+IconData contentIcon(String? key) =>
+    key == null ? neutralContentIcon : contentIcons[key] ?? neutralContentIcon;
+
+/// Content image from the backend (`imageUrl`) with the icon from `iconKey`
+/// (or the neutral placeholder) while it is missing, loading or broken.
+class ContentImage extends StatelessWidget {
+  const ContentImage({
+    super.key,
+    this.imageUrl,
+    this.iconKey,
+    required this.color,
+    this.iconSize = 34,
+    this.fit = BoxFit.cover,
+  });
+
+  final String? imageUrl;
+  final String? iconKey;
+  final Color color;
+  final double iconSize;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = Center(
+      child: Icon(contentIcon(iconKey), color: color, size: iconSize),
+    );
+    final url = imageUrl;
+    if (url == null || url.isEmpty) return icon;
+    return Image.network(
+      url,
+      fit: fit,
+      width: double.infinity,
+      height: double.infinity,
+      errorBuilder: (_, _, _) => icon,
+      loadingBuilder: (_, child, p) => p == null ? child : icon,
+    );
+  }
+}
