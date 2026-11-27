@@ -584,6 +584,19 @@ class _BannaAppState extends State<BannaApp> {
     });
     // Host mapping: the profile screen asks, the auth feature signs out.
     widget.eventBus.on<ProfileSignOutRequested>().listen((event) {
+      // Inside an app preview the signed-in account is the platform owner's,
+      // not the previewed app's customer. Signing out there only leaves the
+      // preview; it must never end the owner's platform session.
+      final nav = _navigatorKey.currentState;
+      var inPreview = false;
+      nav?.popUntil((route) {
+        inPreview = route.settings.name?.startsWith('/preview/') ?? false;
+        return true;
+      });
+      if (inPreview) {
+        nav?.pop();
+        return;
+      }
       widget.features.whereType<AuthFeature>().firstOrNull?.cubit.signOut();
     });
     widget.eventBus.on<UserSignedOut>().listen((event) {
