@@ -239,6 +239,20 @@ that breaks features composing together. A red run opens a GitHub issue
 and is reported to the owner. Fixes arrive as ready PRs. Not yet done:
 auto-merge of passing Dependabot PRs.
 
+## The "strong MVP" bar (owner's definition)
+
+Stated by the owner in a voice note on 27 Nov 2026 at 4:25 AM. All of this
+comes before any new feature or new app idea.
+
+- Client self-serve delivery: app, admin dashboard, backend, APK, AAB and
+  full source.
+- BYOK (bring your own keys) with automatic validation: Firebase, Maps,
+  Paymob and Stripe keys, with clear messages when a key is invalid.
+- A foundation that can be extended later to web, desktop and ERP.
+
+Status: none of the three is done yet. Keys and delivery packaging are
+designed in ARCHITECTURE.md terms only.
+
 ## 13. Operating constraints
 
 - Private repo: 2000 free CI minutes per month. Use path filters.

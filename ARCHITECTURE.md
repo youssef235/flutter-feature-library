@@ -152,3 +152,20 @@ requests.
 - Limits: Dependabot version PRs are not auto-merged yet, and cross-feature
   composition is covered by the app's composition tests, not by a separate
   per-pair matrix.
+
+## 10. Strong MVP bar and BYOK
+
+Owner's definition of the strong MVP: self-serve delivery (app, admin
+dashboard, backend, APK, AAB, full source), BYOK with automatic validation,
+and a foundation that extends later to web, desktop and ERP.
+
+- BYOK: the client supplies their own Firebase, Maps, Paymob and Stripe
+  keys. The backend validates each key with a cheap provider call when it
+  is saved and returns a clear, specific message when it is invalid. Keys
+  are stored encrypted, write-only, and injected at build time or served
+  by the backend. They never appear in the source delivery or in logs.
+- Each external provider is a feature-contract capability (section 6), so
+  swapping or adding a provider does not touch other features.
+- Extensibility: features keep presentation separate from domain and data,
+  so a web or desktop shell, or an ERP connector, can reuse the same
+  domain and repositories.
