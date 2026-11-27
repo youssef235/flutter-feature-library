@@ -28,7 +28,8 @@ final class StoreCouponsFeature extends FeatureModule {
   final StoreCouponsConfig config;
 
   /// The account whose wallet loads; hosts pass the signed-in user's id.
-  final String userId;
+  /// The signed-in user; updated by [loadFor] so routes built later use it.
+  String userId;
 
   final StoreCouponsRepository? _repositoryOverride;
   late final StoreCouponsRepository _repository;
@@ -56,7 +57,10 @@ final class StoreCouponsFeature extends FeatureModule {
   }
 
   /// Entry point for hosts: loads the wallet.
-  void loadFor(String userId) => _cubit.loadFor(userId);
+  void loadFor(String userId) {
+    this.userId = userId;
+    _cubit.loadFor(userId);
+  }
 
   @override
   Map<String, WidgetBuilder> get routes => {

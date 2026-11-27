@@ -32,7 +32,8 @@ final class StoreSupportFeature extends FeatureModule {
 
   /// The account whose conversation loads; hosts pass the signed-in
   /// user's id.
-  final String userId;
+  /// The signed-in user; updated by [loadFor] so routes built later use it.
+  String userId;
 
   final StoreSupportRepository? _repositoryOverride;
   late final StoreSupportRepository _repository;
@@ -61,7 +62,10 @@ final class StoreSupportFeature extends FeatureModule {
 
   /// Entry point for hosts: remembers the signed-in user and loads
   /// their conversation.
-  void loadFor(String userId) => _cubit.loadFor(userId);
+  void loadFor(String userId) {
+    this.userId = userId;
+    _cubit.loadFor(userId);
+  }
 
   @override
   Map<String, WidgetBuilder> get routes => {

@@ -3,19 +3,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   Map<String, dynamic> json(String status) => {
-        'id': 'bk1',
-        'number': 'BK-1024',
-        'serviceName': 'حلاقة',
-        'specialistName': 'كريم',
-        'venueName': 'إليجانس',
-        'dateLabel': 'الجمعة ٢٧ نوفمبر',
-        'timeLabel': '٦:٠٠',
-        'period': 'night',
-        'payNowEgp': 30,
-        'remainingEgp': 90,
-        'address': '١٢ ش التحرير',
-        'status': status,
-      };
+    'id': 'bk1',
+    'number': 'BK-1024',
+    'serviceName': 'حلاقة',
+    'specialistName': 'كريم',
+    'venueName': 'إليجانس',
+    'dateLabel': 'الجمعة ٢٧ نوفمبر',
+    'timeLabel': '٦:٠٠',
+    'period': 'night',
+    'payNowEgp': 30,
+    'remainingEgp': 90,
+    'address': '١٢ ش التحرير',
+    'status': status,
+  };
 
   test('maps the backend shape and the evening suffix', () {
     final b = MyBookingDto.fromJson(json('confirmed')).booking;

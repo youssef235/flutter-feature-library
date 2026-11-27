@@ -10,7 +10,7 @@ the output was read.
   (305), analyzer clean. Full CI matrix (33 jobs) green on 083b50d.
 - Live site checks done on the deployed web build (phone viewport, real taps).
 - 5f7dc9f verified live: checkout address, view-cart bar, startup calls.
-- Booking wizard was unreachable (fix local, unverified until redeployed).
+- Booking wizard verified live on 7ca0d0b; guest-user refresh after confirm fixed locally, unverified.
 
 ## Live checks log (build 5f7dc9f on app-builder-demo.pages.dev, phone viewport, real taps)
 
@@ -23,7 +23,8 @@ the output was read.
 | 27 Nov | View-cart bar after add-to-cart | FAIL on c862916. PASS on 5f7dc9f: bar shows "عرض السلة — ١ صنف" with total, opens the cart, total matches the cart screen |
 | 27 Nov | Startup calls before session | FAIL on c862916. PASS on 5f7dc9f: 23 API calls after reload, all 200, none with guest-user |
 | 27 Nov | Booking: home, service detail | PASS (renders) |
-| 27 Nov | Booking wizard: tap اختار الموعد | FAIL on 5f7dc9f: nothing happens, the host never opens the wizard route. Fix local (host opens /booking-flow), unverified |
+| 27 Nov | Booking wizard on 7ca0d0b: day, slot, confirm screen, deposit step, confirmation | PASS end to end (availability 200, booking saved 200). Fix for the wizard route confirmed live |
+| 27 Nov | After booking confirm: refresh of my bookings | FAIL on 7ca0d0b: GET bookings/guest-user returned 401 (host refreshed with the guest id). Fix local (features keep the signed-in id from loadFor, 7 features), unverified live |
 | 27 Nov | Booking home greeting | FAIL: shows a hardcoded name (يوسف) instead of the signed-in user; wizard also hardcodes specialist, venue and duration (not fixed) |
 | 27 Nov | Theme-mode screen | DOUBT: shows light selected on the dark platform |
 
@@ -36,7 +37,7 @@ the output was read.
 
 ## Not done yet (tap-tests and checks)
 
-- Booking wizard steps (blocked until the fix is deployed).
+- Booking wizard: other packages, payment of the full amount, back navigation, an unavailable slot, my-bookings list after booking, cancel and reschedule.
 - Component editing tap-test.
 - App rename and delete tap-test.
 - Playwright nightly scripts, OpenAPI contract check, composition matrix.

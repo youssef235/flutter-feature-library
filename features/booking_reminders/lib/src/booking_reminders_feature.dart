@@ -22,7 +22,9 @@ final class BookingRemindersFeature extends FeatureModule {
   static const String homeRoute = '/booking-reminders';
 
   final BookingRemindersConfig config;
-  final String userId;
+
+  /// The signed-in user; updated by [loadFor] so routes built later use it.
+  String userId;
 
   final BookingRemindersRepository? _repositoryOverride;
   late final BookingRemindersCubit _cubit;
@@ -46,7 +48,10 @@ final class BookingRemindersFeature extends FeatureModule {
     );
   }
 
-  void loadFor(String userId) => _cubit.loadFor(userId);
+  void loadFor(String userId) {
+    this.userId = userId;
+    _cubit.loadFor(userId);
+  }
 
   @override
   Map<String, WidgetBuilder> get routes => {

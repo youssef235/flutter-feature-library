@@ -11,19 +11,22 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = MyBookingsCubit(
-        repository: FakeMyBookingsRepository(), eventBus: eventBus);
+      repository: FakeMyBookingsRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
 
   Widget host(Widget child) => MaterialApp(
-      home: BlocProvider.value(value: cubit, child: child));
+    home: BlocProvider.value(value: cubit, child: child),
+  );
 
-  testWidgets('b7 lists the upcoming bookings with actions',
-      (tester) async {
+  testWidgets('b7 lists the upcoming bookings with actions', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
-    await tester.pumpWidget(host(MyBookingsScreen(
-        config: MyBookingsConfig(), userId: 'u1')));
+    await tester.pumpWidget(
+      host(MyBookingsScreen(config: MyBookingsConfig(), userId: 'u1')),
+    );
     await tester.pump();
     expect(find.text('حجوزاتي'), findsOneWidget);
     expect(find.text('حلاقة + ذقن — كريم عادل'), findsOneWidget);
@@ -38,16 +41,23 @@ void main() {
 
   testWidgets('cancel off hides the cancel buttons', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
-    await tester.pumpWidget(host(MyBookingsScreen(
-        config: MyBookingsConfig(cancelEnabled: false), userId: 'u1')));
+    await tester.pumpWidget(
+      host(
+        MyBookingsScreen(
+          config: MyBookingsConfig(cancelEnabled: false),
+          userId: 'u1',
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('إلغاء'), findsNothing);
   });
 
   testWidgets('b8 detail shows the facts and cancels', (tester) async {
     await tester.runAsync(() => cubit.openDetail('u1', 'bk-1024'));
-    await tester.pumpWidget(host(MyBookingDetailScreen(
-        config: MyBookingsConfig(), userId: 'u1')));
+    await tester.pumpWidget(
+      host(MyBookingDetailScreen(config: MyBookingsConfig(), userId: 'u1')),
+    );
     await tester.pump();
     expect(find.text('فاضل على ميعادك'), findsOneWidget);
     expect(find.text('BK-1024#'), findsOneWidget);

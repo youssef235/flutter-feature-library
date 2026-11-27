@@ -9,7 +9,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = MyBookingsCubit(
-        repository: FakeMyBookingsRepository(), eventBus: eventBus);
+      repository: FakeMyBookingsRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -24,8 +26,10 @@ void main() {
   });
 
   test('opening a booking emits the event and loads the detail', () async {
-    final opened = expectLater(eventBus.on<MyBookingOpened>(),
-        emits(isA<MyBookingOpened>()));
+    final opened = expectLater(
+      eventBus.on<MyBookingOpened>(),
+      emits(isA<MyBookingOpened>()),
+    );
     await cubit.openDetail('u1', 'bk-1024');
     await opened;
     expect(cubit.state.detail!.number, 'BK-1024');
@@ -33,8 +37,10 @@ void main() {
 
   test('cancel moves the booking to the canceled tab and emits', () async {
     await cubit.loadFor('u1');
-    final canceled = expectLater(eventBus.on<MyBookingCanceled>(),
-        emits(isA<MyBookingCanceled>()));
+    final canceled = expectLater(
+      eventBus.on<MyBookingCanceled>(),
+      emits(isA<MyBookingCanceled>()),
+    );
     await cubit.cancel('u1', 'bk-1024');
     await canceled;
     expect(cubit.state.countOf(MyBookingsTab.upcoming), 1);
@@ -48,21 +54,27 @@ void main() {
   });
 
   test('reschedule and rebook leave as events', () async {
-    final r = expectLater(eventBus.on<MyBookingRescheduleRequested>(),
-        emits(isA<MyBookingRescheduleRequested>()));
+    final r = expectLater(
+      eventBus.on<MyBookingRescheduleRequested>(),
+      emits(isA<MyBookingRescheduleRequested>()),
+    );
     cubit.requestReschedule('bk-1024');
     await r;
-    final b = expectLater(eventBus.on<MyBookingRebookRequested>(),
-        emits(isA<MyBookingRebookRequested>()));
+    final b = expectLater(
+      eventBus.on<MyBookingRebookRequested>(),
+      emits(isA<MyBookingRebookRequested>()),
+    );
     cubit.requestRebook('bk-0990');
     await b;
   });
 
   test('loading emits the upcoming bookings for the host', () async {
     final loaded = expectLater(
-        eventBus.on<MyBookingsLoaded>(),
-        emits(isA<MyBookingsLoaded>()
-            .having((e) => e.upcoming.length, 'upcoming', 2)));
+      eventBus.on<MyBookingsLoaded>(),
+      emits(
+        isA<MyBookingsLoaded>().having((e) => e.upcoming.length, 'upcoming', 2),
+      ),
+    );
     await cubit.loadFor('u1');
     await loaded;
   });

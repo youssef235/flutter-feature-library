@@ -31,7 +31,8 @@ final class StoreOrdersFeature extends FeatureModule {
   final StoreOrdersConfig config;
 
   /// The account whose orders load; hosts pass the signed-in user's id.
-  final String userId;
+  /// The signed-in user; updated by [loadFor] so routes built later use it.
+  String userId;
 
   final StoreOrdersRepository? _repositoryOverride;
   late final StoreOrdersRepository _repository;
@@ -59,7 +60,10 @@ final class StoreOrdersFeature extends FeatureModule {
   }
 
   /// Entry point for hosts: loads the orders list.
-  void loadFor(String userId) => _cubit.loadFor(userId);
+  void loadFor(String userId) {
+    this.userId = userId;
+    _cubit.loadFor(userId);
+  }
 
   @override
   Map<String, WidgetBuilder> get routes => {
