@@ -406,6 +406,9 @@ class _BannaAppState extends State<BannaApp> {
   @override
   void initState() {
     super.initState();
+    BuildConfig.rebuildHost = () {
+      if (mounted) setState(() {});
+    };
     _catalogFeature?.cartBarBuilder = _buildCartBar;
     // The catalog only emits the request; the host opens the wizard (the
     // flow is started by the listener in main()).

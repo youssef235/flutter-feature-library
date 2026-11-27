@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apps_store.dart';
+import 'build_config.dart';
 import 'components_screen.dart';
 
 MidnightTint get _tint => MidnightTint.platform;
@@ -674,7 +675,10 @@ class AppDetailsPage extends StatelessWidget {
                         _toast(context, 'مفيش معاينة لهذا القالب');
                         return;
                       }
-                      Navigator.of(context).pushNamed(f.initialRoute);
+                      BuildConfig.withPreviewTheme(
+                        t.colorValue,
+                        () => Navigator.of(context).pushNamed(f.initialRoute),
+                      );
                     },
                   ),
                 ),
