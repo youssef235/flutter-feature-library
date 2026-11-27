@@ -108,7 +108,7 @@ Requires:
 - `auth` (proposal): Favorites are per user.
 
 Suggests:
-- `cart` (code): Add-to-cart from favorites needs the cart (FavoriteAddToCartRequested).
+- `cart` (proposal): Add-to-cart from favorites needs the cart (FavoriteAddToCartRequested).
 
 Customizable parts: `ratings`.
 

@@ -196,7 +196,7 @@
    "suggests": [
     {
      "id": "cart",
-     "basis": "code",
+     "basis": "proposal",
      "why": "Add-to-cart from favorites needs the cart (FavoriteAddToCartRequested)."
     }
    ],
