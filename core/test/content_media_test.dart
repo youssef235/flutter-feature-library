@@ -18,8 +18,9 @@ void main() {
     expect(find.byIcon(Icons.shopping_bag_outlined), findsOneWidget);
   });
 
-  testWidgets('ContentImage with nothing shows the neutral placeholder',
-      (t) async {
+  testWidgets('ContentImage with nothing shows the neutral placeholder', (
+    t,
+  ) async {
     await t.pumpWidget(
       const MaterialApp(home: ContentImage(color: Color(0xFF000000))),
     );

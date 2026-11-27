@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart' as http_parser;
 
 /// Failure returned by an [ApiClient] call.
 final class ApiException implements Exception {
@@ -49,9 +50,22 @@ abstract interface class ApiClient {
   });
 }
 
+/// Optional capability: multipart file upload (admin media). Kept apart
+/// from [ApiClient] so existing implementers are unaffected.
+abstract interface class MultipartApiClient {
+  /// POSTs one file as `multipart/form-data` and decodes the JSON reply.
+  Future<Map<String, dynamic>> postMultipart(
+    String path, {
+    required String field,
+    required String filename,
+    required List<int> bytes,
+    required String contentType,
+  });
+}
+
 /// `package:http` backed implementation. Features receive whichever
 /// implementation the host configures; they never construct their own.
-final class HttpApiClient implements ApiClient {
+final class HttpApiClient implements ApiClient, MultipartApiClient {
   HttpApiClient({required String baseUrl, http.Client? client})
     : _baseUri = Uri.parse(baseUrl),
       _client = _GuardedClient(client ?? http.Client());
@@ -132,6 +146,31 @@ final class HttpApiClient implements ApiClient {
     }
     return _decode(response);
   }
+
+  @override
+  Future<Map<String, dynamic>> postMultipart(
+    String path, {
+    required String field,
+    required String filename,
+    required List<int> bytes,
+    required String contentType,
+  }) async {
+    final request = http.MultipartRequest('POST', _resolve(path))
+      ..headers.addAll(_headers(null))
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          field,
+          bytes,
+          filename: filename,
+          contentType: _mediaType(contentType),
+        ),
+      );
+    final streamed = await _client.send(request);
+    return _decode(await http.Response.fromStream(streamed));
+  }
+
+  static http_parser.MediaType _mediaType(String value) =>
+      http_parser.MediaType.parse(value);
 
   Uri _resolve(String path) => _baseUri.resolve(path);
 

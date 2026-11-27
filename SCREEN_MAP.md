@@ -103,3 +103,8 @@
 
 > ملاحظة معمارية: لوحة التحكم تُبنى على نفس عقود الـ API للمكوّنات (قاعدة 3 و11)،
 > فكل مكوّن يضيف شاشته الإدارية هنا تلقائيًا عند تركيبه.
+
+## Admin dashboard (features/admin, local, not wired into the app yet)
+- Collections home (إدارة المحتوى): store categories, products, restaurants, menu categories, menu items, specialties, specialists, venues.
+- Records list per collection: thumbnail, title, edit, delete with confirm, add; loading, empty and error + retry states.
+- Add / edit form: text, number, toggle, reference dropdown, icon grid (shared contentIcons), image (URL entry and optional host-supplied upload).
