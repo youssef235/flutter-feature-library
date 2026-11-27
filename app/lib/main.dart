@@ -401,6 +401,11 @@ class _BannaAppState extends State<BannaApp> {
   void initState() {
     super.initState();
     _catalogFeature?.cartBarBuilder = _buildCartBar;
+    // The catalog only emits the request; the host opens the wizard (the
+    // flow is started by the listener in main()).
+    widget.eventBus.on<BookingSlotSelectionRequested>().listen((_) {
+      _navigatorKey.currentState?.pushNamed(BookingFlowFeature.homeRoute);
+    });
     // Host-level routing driven by feature events: the auth feature never
     // knows what comes after login.
     // Registered last in initState (see restoreSavedSession below).

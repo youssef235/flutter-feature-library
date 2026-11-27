@@ -9,20 +9,22 @@ the output was read.
 - Unit and widget tests: green locally for orders (20), app composition
   (305), analyzer clean. Full CI matrix (33 jobs) green on 083b50d.
 - Live site checks done on the deployed web build (phone viewport, real taps).
-- Fixes after c862916 are local and NOT yet re-verified live (checkout
-  address, view-cart bar, startup calls). They count as unverified until a
-  new build is deployed and checked.
+- 5f7dc9f verified live: checkout address, view-cart bar, startup calls.
+- Booking wizard was unreachable (fix local, unverified until redeployed).
 
-## Live checks log
+## Live checks log (build 5f7dc9f on app-builder-demo.pages.dev, phone viewport, real taps)
 
 | Date | What | Result |
 |---|---|---|
 | 27 Nov | 24 routes after sign-in (c862916 build) | PASS, all 200 |
 | 27 Nov | Restaurant order flow: menu, dish, cart, checkout, confirm | PASS, POST orders 201, cart 204, order persisted |
-| 27 Nov | Checkout content | FAIL: hardcoded address and "فيزا ٤٢١٠" (fix local, unverified) |
+| 27 Nov | Checkout content | FAIL on c862916. PASS on 5f7dc9f: no address disables confirm; address added in the address book reaches the open checkout; order placed (POST orders 201, cart 204, order #3), payment shows cash on delivery |
 | 27 Nov | Order tracking | FAIL: map is a static drawing, courier status is local simulation |
-| 27 Nov | View-cart bar after add-to-cart | FAIL: missing (fix local, unverified) |
-| 27 Nov | Startup calls before session | FAIL: one extra 401 per feature (booking-branches, chat, reminders, menu) using guest-user (fix local, unverified) |
+| 27 Nov | View-cart bar after add-to-cart | FAIL on c862916. PASS on 5f7dc9f: bar shows "عرض السلة — ١ صنف" with total, opens the cart, total matches the cart screen |
+| 27 Nov | Startup calls before session | FAIL on c862916. PASS on 5f7dc9f: 23 API calls after reload, all 200, none with guest-user |
+| 27 Nov | Booking: home, service detail | PASS (renders) |
+| 27 Nov | Booking wizard: tap اختار الموعد | FAIL on 5f7dc9f: nothing happens, the host never opens the wizard route. Fix local (host opens /booking-flow), unverified |
+| 27 Nov | Booking home greeting | FAIL: shows a hardcoded name (يوسف) instead of the signed-in user; wizard also hardcodes specialist, venue and duration (not fixed) |
 | 27 Nov | Theme-mode screen | DOUBT: shows light selected on the dark platform |
 
 ## CI
@@ -34,7 +36,7 @@ the output was read.
 
 ## Not done yet (tap-tests and checks)
 
-- Booking wizard tap-test on the live site.
+- Booking wizard steps (blocked until the fix is deployed).
 - Component editing tap-test.
 - App rename and delete tap-test.
 - Playwright nightly scripts, OpenAPI contract check, composition matrix.
@@ -43,7 +45,7 @@ the output was read.
 
 ## Doubtful items that could cause problems
 
-1. Pre-session startup calls (fix local, unverified).
+1. Hardcoded booking data: greeting name, specialist, venue, duration.
 2. Theme-mode default shows light while the platform is dark.
 3. Platform apps list is stored on the device only.
 4. Platform preview does not apply an app's theme.
