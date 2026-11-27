@@ -53,13 +53,15 @@ class BookingHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MidnightScaffold(
       tint: MidnightTint.sky,
-      bottom: _HomeNavBar(
-        onTap: (i) {
-          final cubit = context.read<BookingCatalogCubit>();
-          if (i == 1) cubit.navigate(BookingNavDestination.myBookings);
-          if (i == 2) cubit.navigate(BookingNavDestination.profile);
-        },
-      ),
+      bottom: EmbeddedInShell.of(context)
+          ? null
+          : _HomeNavBar(
+              onTap: (i) {
+                final cubit = context.read<BookingCatalogCubit>();
+                if (i == 1) cubit.navigate(BookingNavDestination.myBookings);
+                if (i == 2) cubit.navigate(BookingNavDestination.profile);
+              },
+            ),
       child: SafeArea(
         child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
           builder: (context, state) {

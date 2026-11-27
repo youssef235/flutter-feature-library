@@ -59,7 +59,7 @@ class BookingSlotsScreen extends StatelessWidget {
                       radius: 17,
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        'تم تأجيل الحجز لميعاده الجديد.',
+                        'تم تغيير ميعاد الحجز.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: Midnight.ink,

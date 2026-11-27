@@ -10,13 +10,15 @@ void main() {
   });
 
   test('theme config recolors every tint', () {
-    MidnightThemeConfig.apply(
-        {'primaryColor': '#0D9488', 'secondaryColor': '#4F46E5'});
+    MidnightThemeConfig.apply({
+      'primaryColor': '#0D9488',
+      'secondaryColor': '#4F46E5',
+    });
     for (final t in [
       MidnightTint.amber,
       MidnightTint.sky,
       MidnightTint.violet,
-      MidnightTint.platform
+      MidnightTint.platform,
     ]) {
       expect(t.acc, const Color(0xFF0D9488));
       expect(t.acc2, const Color(0xFF4F46E5));

@@ -12,4 +12,5 @@ export 'src/networking/api_client.dart';
 export 'src/storage/key_value_store.dart';
 export 'src/events/event_bus.dart';
 export 'src/navigation/feature_module.dart';
+export 'src/navigation/embedded_in_shell.dart';
 export 'src/theme/midnight.dart';

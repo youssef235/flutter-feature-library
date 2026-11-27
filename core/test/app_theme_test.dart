@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('AppTheme builds light and dark Material 3 themes from the tokens',
-      () {
+  test('AppTheme builds light and dark Material 3 themes from the tokens', () {
     final light = AppTheme.light();
     final dark = AppTheme.dark();
 

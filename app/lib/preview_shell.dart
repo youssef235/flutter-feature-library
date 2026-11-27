@@ -57,62 +57,69 @@ class _PreviewShellState extends State<PreviewShell> {
   @override
   Widget build(BuildContext context) {
     _opened.add(_index);
-    return Scaffold(
-      backgroundColor: Midnight.bg,
-      body: IndexedStack(
-        index: _index,
-        children: [
-          for (var i = 0; i < widget.tabs.length; i++)
-            _opened.contains(i)
-                ? widget.builders[widget.tabs[i].route]!(context)
-                : const SizedBox.shrink(),
-        ],
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Midnight.bg,
-          border: Border(top: BorderSide(color: Midnight.muted.withAlpha(60))),
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: Midnight.bg,
+        body: IndexedStack(
+          index: _index,
+          children: [
+            for (var i = 0; i < widget.tabs.length; i++)
+              _opened.contains(i)
+                  ? EmbeddedInShell(
+                      child: widget.builders[widget.tabs[i].route]!(context),
+                    )
+                  : const SizedBox.shrink(),
+          ],
         ),
-        child: SafeArea(
-          top: false,
-          child: Row(
-            children: [
-              for (var i = 0; i < widget.tabs.length; i++)
-                Expanded(
-                  child: InkWell(
-                    onTap: () => setState(() => _index = i),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            widget.tabs[i].icon,
-                            size: 24,
-                            color: i == _index
-                                ? (MidnightThemeConfig.primary ??
-                                      MidnightTint.platform.acc)
-                                : Midnight.muted,
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            widget.tabs[i].label,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: i == _index
-                                  ? FontWeight.w800
-                                  : FontWeight.w500,
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: Midnight.bg,
+            border: Border(
+              top: BorderSide(color: Midnight.muted.withAlpha(60)),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Row(
+              children: [
+                for (var i = 0; i < widget.tabs.length; i++)
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => setState(() => _index = i),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              widget.tabs[i].icon,
+                              size: 24,
                               color: i == _index
-                                  ? Midnight.ink
+                                  ? (MidnightThemeConfig.primary ??
+                                        MidnightTint.platform.acc)
                                   : Midnight.muted,
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 3),
+                            Text(
+                              widget.tabs[i].label,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: i == _index
+                                    ? FontWeight.w800
+                                    : FontWeight.w500,
+                                color: i == _index
+                                    ? Midnight.ink
+                                    : Midnight.muted,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

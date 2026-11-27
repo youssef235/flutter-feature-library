@@ -27,23 +27,25 @@ void main() {
       await bus.dispose();
     });
 
-    test('broadcast stream supports multiple independent subscribers',
-        () async {
-      final bus = EventBus();
-      var first = 0;
-      var second = 0;
-      final subA = bus.on<_Pong>().listen((_) => first++);
-      final subB = bus.on<_Pong>().listen((_) => second++);
+    test(
+      'broadcast stream supports multiple independent subscribers',
+      () async {
+        final bus = EventBus();
+        var first = 0;
+        var second = 0;
+        final subA = bus.on<_Pong>().listen((_) => first++);
+        final subB = bus.on<_Pong>().listen((_) => second++);
 
-      bus.emit(const _Pong());
-      await Future<void>.delayed(Duration.zero);
+        bus.emit(const _Pong());
+        await Future<void>.delayed(Duration.zero);
 
-      expect(first, 1);
-      expect(second, 1);
-      await subA.cancel();
-      await subB.cancel();
-      await bus.dispose();
-    });
+        expect(first, 1);
+        expect(second, 1);
+        await subA.cancel();
+        await subB.cancel();
+        await bus.dispose();
+      },
+    );
 
     test('emit after dispose is a no-op', () async {
       final bus = EventBus();

@@ -461,6 +461,7 @@ class _BannaAppState extends State<BannaApp> {
       _navigatorKey.currentState?.popUntil(
         (route) =>
             route.isFirst ||
+            (route.settings.name?.startsWith('/preview/') ?? false) ||
             route.settings.name == '/booking-home' ||
             route.settings.name == '/my-bookings',
       );
