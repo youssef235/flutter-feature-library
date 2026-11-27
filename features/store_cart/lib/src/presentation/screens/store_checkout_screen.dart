@@ -55,9 +55,9 @@ class StoreCheckoutScreen extends StatelessWidget {
         }
         final cart = state.cart;
         if (cart == null || cart.entries.isEmpty) {
-          return const MidnightScaffold(
+          return MidnightScaffold(
             tint: MidnightTint.violet,
-            child: Center(
+            child: const Center(
                 child: Text('السلة فاضية',
                     style: TextStyle(color: Midnight.muted))),
           );

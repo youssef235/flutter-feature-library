@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+
 import 'apps_store.dart';
 
 /// Values baked in by the APK pipeline (`--dart-define`). Empty in the
@@ -9,6 +11,15 @@ class BuildConfig {
   static const appName = String.fromEnvironment('BANNA_APP_NAME');
   static const template = String.fromEnvironment('BANNA_TEMPLATE');
   static const _features = String.fromEnvironment('BANNA_FEATURES');
+
+  static const _primary = String.fromEnvironment('BANNA_PRIMARY');
+  static const _secondary = String.fromEnvironment('BANNA_SECONDARY');
+
+  /// Applies the app's chosen colors before any feature builds.
+  static void applyTheme() => MidnightThemeConfig.apply({
+        'primaryColor': _primary,
+        'secondaryColor': _secondary,
+      });
 
   static bool get isGenerated => template.isNotEmpty;
 

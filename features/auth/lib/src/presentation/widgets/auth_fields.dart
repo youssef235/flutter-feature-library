@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../auth_config.dart';
 
 /// Platform tint shared by the auth screens (design/platform 06/07).
-const MidnightTint authTint = MidnightTint.platform;
+MidnightTint get authTint => MidnightTint.platform;
 
 /// Page frame of design/platform 06-signup and 07-login: brand on the
 /// right, the switch link on the left, one centered glass card, and the

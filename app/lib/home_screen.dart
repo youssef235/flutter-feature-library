@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_pages.dart';
 import 'apps_store.dart';
 
-const MidnightTint _tint = MidnightTint.platform;
+MidnightTint get _tint => MidnightTint.platform;
 
 /// "تطبيقاتي" dashboard of بَنّاء, built from design/platform/09-myapps.
 ///

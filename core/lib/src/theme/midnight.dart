@@ -16,14 +16,15 @@ final class MidnightTint {
   });
 
   /// Platform (web) tint: teal to violet, as in design/platform.
-  static const platform = MidnightTint(
-      acc: Color(0xFF2DD4BF),
-      acc2: Color(0xFF8B5CF6),
-      ink: Color(0xFF06121A),
-      glow: Color(0xFF0E7C72),
-      glow2: Color(0xFF4C2A9E),
-      bg: Color(0xFF070B16),
-      large: true);
+  static const platformBase = MidnightTint(
+    acc: Color(0xFF2DD4BF),
+    acc2: Color(0xFF8B5CF6),
+    ink: Color(0xFF06121A),
+    glow: Color(0xFF0E7C72),
+    glow2: Color(0xFF4C2A9E),
+    bg: Color(0xFF070B16),
+    large: true,
+  );
 
   final Color glow2;
   final Color bg;
@@ -32,37 +33,99 @@ final class MidnightTint {
   final bool large;
 
   /// Restaurant / shared-core reference tint (amber).
-  static const amber = MidnightTint(
-      acc: Color(0xFFFBBF24),
-      acc2: Color(0xFFF97316),
-      ink: Color(0xFF2A1300),
-      glow: Color(0xFF7C4A10));
+  static const amberBase = MidnightTint(
+    acc: Color(0xFFFBBF24),
+    acc2: Color(0xFFF97316),
+    ink: Color(0xFF2A1300),
+    glow: Color(0xFF7C4A10),
+  );
 
   /// Bookings tint (sky).
-  static const sky = MidnightTint(
-      acc: Color(0xFF38BDF8),
-      acc2: Color(0xFF0EA5E9),
-      ink: Color(0xFF082F49),
-      glow: Color(0xFF075985));
+  static const skyBase = MidnightTint(
+    acc: Color(0xFF38BDF8),
+    acc2: Color(0xFF0EA5E9),
+    ink: Color(0xFF082F49),
+    glow: Color(0xFF075985),
+  );
 
   /// Store tint (violet), design/store.
-  static const violet = MidnightTint(
-      acc: Color(0xFFA78BFA),
-      acc2: Color(0xFF8B5CF6),
-      ink: Color(0xFF1E1040),
-      glow: Color(0xFF5B34B8),
-      glow2: Color(0xFF3A2273));
+  static const violetBase = MidnightTint(
+    acc: Color(0xFFA78BFA),
+    acc2: Color(0xFF8B5CF6),
+    ink: Color(0xFF1E1040),
+    glow: Color(0xFF5B34B8),
+    glow2: Color(0xFF3A2273),
+  );
+
+  static MidnightTint get platform => platformBase.themed();
+  static MidnightTint get amber => amberBase.themed();
+  static MidnightTint get sky => skyBase.themed();
+  static MidnightTint get violet => violetBase.themed();
 
   final Color acc;
   final Color acc2;
   final Color ink;
   final Color glow;
 
+  /// This tint with the app's own colors applied (see [MidnightThemeConfig]).
+  /// Unchanged when the app has not picked colors.
+  MidnightTint themed() {
+    final p = MidnightThemeConfig.primary;
+    final s = MidnightThemeConfig.secondary;
+    if (p == null && s == null) return this;
+    final a = p ?? acc;
+    final b = s ?? (p != null ? p : acc2);
+    Color deep(Color c) => HSLColor.fromColor(c)
+        .withLightness(
+          (HSLColor.fromColor(c).lightness * .55).clamp(0.12, 0.45),
+        )
+        .toColor();
+    return MidnightTint(
+      acc: a,
+      acc2: b,
+      ink: a.computeLuminance() > .45
+          ? const Color(0xFF111827)
+          : const Color(0xFFFFFFFF),
+      glow: deep(a),
+      glow2: deep(b),
+      bg: bg,
+      large: large,
+    );
+  }
+
   LinearGradient get gradient => LinearGradient(
-      begin: large ? Alignment.centerLeft : Alignment.topLeft,
-      end: large ? Alignment.centerRight : Alignment.bottomRight,
-      colors: [acc, acc2]);
+    begin: large ? Alignment.centerLeft : Alignment.topLeft,
+    end: large ? Alignment.centerRight : Alignment.bottomRight,
+    colors: [acc, acc2],
+  );
   Color get soft => acc.withValues(alpha: .14);
+}
+
+/// Per-app color choices (`settings.theme.primaryColor` / `secondaryColor`).
+/// Set once before the app or a preview builds; every feature reads its tint
+/// through [MidnightTint], so one call re-colors all components.
+abstract final class MidnightThemeConfig {
+  static Color? primary;
+  static Color? secondary;
+
+  /// Parses `#RRGGBB` (or `RRGGBB`). Returns null when invalid.
+  static Color? parseHex(String? hex) {
+    if (hex == null) return null;
+    final h = hex.trim().replaceFirst('#', '');
+    if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(h)) return null;
+    return Color(0xFF000000 | int.parse(h, radix: 16));
+  }
+
+  /// Applies a theme config map such as `{primaryColor: '#0D9488', ...}`.
+  static void apply(Map<String, dynamic>? theme) {
+    primary = parseHex(theme?['primaryColor'] as String?);
+    secondary = parseHex(theme?['secondaryColor'] as String?);
+  }
+
+  static void reset() {
+    primary = null;
+    secondary = null;
+  }
 }
 
 /// Midnight-glass color tokens.
@@ -83,7 +146,10 @@ abstract final class Midnight {
       fontFamily: font,
       scaffoldBackgroundColor: tint.bg,
       colorScheme: ColorScheme.dark(
-          primary: tint.acc, secondary: tint.acc2, surface: bg),
+        primary: tint.acc,
+        secondary: tint.acc2,
+        surface: bg,
+      ),
     );
     return base;
   }
@@ -94,12 +160,13 @@ class MidnightScaffold extends StatelessWidget {
   const MidnightScaffold({
     super.key,
     required this.child,
-    this.tint = MidnightTint.amber,
+    MidnightTint tint = MidnightTint.amberBase,
     this.bottom,
-  });
+  }) : _tint = tint;
 
   final Widget child;
-  final MidnightTint tint;
+  final MidnightTint _tint;
+  MidnightTint get tint => _tint.themed();
 
   /// Pinned below the body (CTA bars).
   final Widget? bottom;
@@ -123,19 +190,22 @@ class MidnightScaffold extends StatelessWidget {
                             begin: const Alignment(-.3, -1),
                             end: const Alignment(.3, 1),
                             stops: const [0, .42],
-                            colors: [const Color(0xFF16121F), tint.bg]),
+                            colors: [const Color(0xFF16121F), tint.bg],
+                          ),
                     color: tint.large ? tint.bg : null,
                   ),
                 ),
               ),
               Positioned(
-                  top: tint.large ? -180 : -120,
-                  left: tint.large ? -140 : -90,
-                  child: _Glow(tint.large ? 560 : 300, tint.glow, tint.large)),
+                top: tint.large ? -180 : -120,
+                left: tint.large ? -140 : -90,
+                child: _Glow(tint.large ? 560 : 300, tint.glow, tint.large),
+              ),
               Positioned(
-                  bottom: tint.large ? -260 : -160,
-                  right: tint.large ? -180 : -110,
-                  child: _Glow(tint.large ? 640 : 320, tint.glow2, tint.large)),
+                bottom: tint.large ? -260 : -160,
+                right: tint.large ? -180 : -110,
+                child: _Glow(tint.large ? 640 : 320, tint.glow2, tint.large),
+              ),
               SafeArea(
                 child: Column(
                   children: [
@@ -161,16 +231,21 @@ class _Glow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: large ? 90 : 70, sigmaY: large ? 90 : 70),
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-                shape: BoxShape.circle, color: color.withValues(alpha: .32)),
-          ),
+    child: ImageFiltered(
+      imageFilter: ImageFilter.blur(
+        sigmaX: large ? 90 : 70,
+        sigmaY: large ? 90 : 70,
+      ),
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color.withValues(alpha: .32),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Frosted card (.m-card).
@@ -208,7 +283,10 @@ class GlassCard extends StatelessWidget {
     );
     if (onTap == null) return box;
     return GestureDetector(
-        behavior: HitTestBehavior.opaque, onTap: onTap, child: box);
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: box,
+    );
   }
 }
 
@@ -218,19 +296,20 @@ class GradientButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-    this.tint = MidnightTint.amber,
+    MidnightTint tint = MidnightTint.amberBase,
     this.ghost = false,
     this.loading = false,
     this.icon,
     this.roomy = false,
-  });
+  }) : _tint = tint;
 
   /// Taller variant used by the web platform screens (design/platform).
   final bool roomy;
 
   final String label;
   final VoidCallback? onPressed;
-  final MidnightTint tint;
+  final MidnightTint _tint;
+  MidnightTint get tint => _tint.themed();
   final bool ghost;
   final bool loading;
   final IconData? icon;
@@ -255,9 +334,10 @@ class GradientButton extends StatelessWidget {
                 ? null
                 : [
                     BoxShadow(
-                        color: tint.acc2.withValues(alpha: .35),
-                        blurRadius: 26,
-                        offset: const Offset(0, 8))
+                      color: tint.acc2.withValues(alpha: .35),
+                      blurRadius: 26,
+                      offset: const Offset(0, 8),
+                    ),
                   ],
           ),
           child: Row(
@@ -265,22 +345,25 @@ class GradientButton extends StatelessWidget {
             children: [
               if (loading)
                 SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: fg))
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: fg),
+                )
               else ...[
                 if (icon != null) ...[
                   Icon(icon, size: 18, color: fg),
                   const SizedBox(width: 8),
                 ],
                 Flexible(
-                  child: Text(label,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          color: fg,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800)),
+                  child: Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: fg,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
               ],
             ],
@@ -331,11 +414,14 @@ class GlassField extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 7),
-            child: Text(label,
-                style: const TextStyle(
-                    color: Midnight.label,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700)),
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Midnight.label,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
           TextFormField(
             key: fieldKey,
@@ -346,8 +432,7 @@ class GlassField extends StatelessWidget {
             style: const TextStyle(color: Midnight.ink, fontSize: 14),
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle:
-                  const TextStyle(color: Midnight.muted, fontSize: 13.5),
+              hintStyle: const TextStyle(color: Midnight.muted, fontSize: 13.5),
               filled: true,
               fillColor: const Color(0x0DFFFFFF),
               prefixText: prefixText,
@@ -355,12 +440,13 @@ class GlassField extends StatelessWidget {
                   ? null
                   : Icon(icon, size: 18, color: Midnight.muted),
               suffixIcon: trailing,
-              contentPadding:
-                  EdgeInsets.symmetric(horizontal: 14, vertical: roomy ? 20.5 : 15),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: roomy ? 20.5 : 15,
+              ),
               border: _border(Midnight.line),
               enabledBorder: _border(Midnight.line),
-              focusedBorder:
-                  _border(Theme.of(context).colorScheme.primary),
+              focusedBorder: _border(Theme.of(context).colorScheme.primary),
               errorBorder: _border(const Color(0xFFF87171)),
               focusedErrorBorder: _border(const Color(0xFFF87171)),
             ),
@@ -371,13 +457,19 @@ class GlassField extends StatelessWidget {
   }
 
   static OutlineInputBorder _border(Color c) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(13),
-      borderSide: BorderSide(color: c));
+    borderRadius: BorderRadius.circular(13),
+    borderSide: BorderSide(color: c),
+  );
 }
 
 /// Back button box + title row (.m-appbar).
 class MidnightAppBar extends StatelessWidget {
-  const MidnightAppBar({super.key, required this.title, this.onBack, this.trailing});
+  const MidnightAppBar({
+    super.key,
+    required this.title,
+    this.onBack,
+    this.trailing,
+  });
 
   final String title;
   final VoidCallback? onBack;
@@ -396,21 +488,28 @@ class MidnightAppBar extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                    color: Midnight.glass2,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Midnight.line)),
-                child: const Icon(Icons.chevron_right,
-                    size: 20, color: Midnight.ink),
+                  color: Midnight.glass2,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Midnight.line),
+                ),
+                child: const Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: Midnight.ink,
+                ),
               ),
             ),
             const SizedBox(width: 12),
           ],
           Expanded(
-            child: Text(title,
-                style: const TextStyle(
-                    color: Midnight.ink,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800)),
+            child: Text(
+              title,
+              style: const TextStyle(
+                color: Midnight.ink,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
           if (trailing != null) trailing!,
         ],
@@ -421,42 +520,60 @@ class MidnightAppBar extends StatelessWidget {
 
 /// Section header: bold title with an optional accent "الكل" link.
 class SectionHeader extends StatelessWidget {
-  const SectionHeader(this.title, {super.key, this.action, this.onAction, this.tint = MidnightTint.amber});
+  const SectionHeader(
+    this.title, {
+    super.key,
+    this.action,
+    this.onAction,
+    MidnightTint tint = MidnightTint.amberBase,
+  }) : _tint = tint;
 
   final String title;
   final String? action;
   final VoidCallback? onAction;
-  final MidnightTint tint;
+  final MidnightTint _tint;
+  MidnightTint get tint => _tint.themed();
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(title,
-                  style: const TextStyle(
-                      color: Midnight.ink,
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w900)),
+    padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: Midnight.ink,
+              fontSize: 15.5,
+              fontWeight: FontWeight.w900,
             ),
-            if (action != null)
-              GestureDetector(
-                onTap: onAction,
-                child: Text(action!,
-                    style: TextStyle(
-                        color: tint.acc,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800)),
-              ),
-          ],
+          ),
         ),
-      );
+        if (action != null)
+          GestureDetector(
+            onTap: onAction,
+            child: Text(
+              action!,
+              style: TextStyle(
+                color: tint.acc,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// Gradient-filled text (the "مجانًا" word of the signup title).
 class GradientText extends StatelessWidget {
-  const GradientText(this.text, {super.key, required this.tint, required this.style});
+  const GradientText(
+    this.text, {
+    super.key,
+    required this.tint,
+    required this.style,
+  });
 
   final String text;
   final MidnightTint tint;
@@ -464,62 +581,71 @@ class GradientText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ShaderMask(
-        shaderCallback: (r) => tint.gradient.createShader(r),
-        blendMode: BlendMode.srcIn,
-        child: Text(text, style: style.copyWith(color: Colors.white)),
-      );
+    shaderCallback: (r) => tint.gradient.createShader(r),
+    blendMode: BlendMode.srcIn,
+    child: Text(text, style: style.copyWith(color: Colors.white)),
+  );
 }
 
 /// بَنّاء brand block: gradient mark plus name and subtitle.
 class PlatformBrand extends StatelessWidget {
-  const PlatformBrand({super.key, this.tint = MidnightTint.platform});
+  const PlatformBrand({
+    super.key,
+    MidnightTint tint = MidnightTint.platformBase,
+  }) : _tint = tint;
 
-  final MidnightTint tint;
+  final MidnightTint _tint;
+  MidnightTint get tint => _tint.themed();
 
   @override
   Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          gradient: tint.gradient,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(color: tint.acc.withValues(alpha: .25), blurRadius: 18),
+          ],
+        ),
+        child: Icon(Icons.terminal, size: 20, color: tint.ink),
+      ),
+      const SizedBox(width: 12),
+      const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              gradient: tint.gradient,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                    color: tint.acc.withValues(alpha: .25), blurRadius: 18)
-              ],
+          Text(
+            'بَنّاء',
+            style: TextStyle(
+              color: Midnight.ink,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              height: 1.2,
             ),
-            child: Icon(Icons.terminal, size: 20, color: tint.ink),
           ),
-          const SizedBox(width: 12),
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('بَنّاء',
-                  style: TextStyle(
-                      color: Midnight.ink,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      height: 1.2)),
-              Text('منصة توليد التطبيقات',
-                  style: TextStyle(color: Midnight.muted, fontSize: 10.5)),
-            ],
+          Text(
+            'منصة توليد التطبيقات',
+            style: TextStyle(color: Midnight.muted, fontSize: 10.5),
           ),
         ],
-      );
+      ),
+    ],
+  );
 }
 
 /// Two-option segmented control (.seg).
 class GlassSegmented extends StatelessWidget {
-  const GlassSegmented(
-      {super.key,
-      required this.labels,
-      required this.index,
-      required this.onChanged,
-      this.roomy = false});
+  const GlassSegmented({
+    super.key,
+    required this.labels,
+    required this.index,
+    required this.onChanged,
+    this.roomy = false,
+  });
 
   final bool roomy;
 
@@ -529,44 +655,50 @@ class GlassSegmented extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-            color: const Color(0x0DFFFFFF),
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: Midnight.line)),
-        child: Row(
-          children: [
-            for (var i = 0; i < labels.length; i++)
-              Expanded(
-                child: GestureDetector(
-                  key: Key('seg.$i'),
-                  onTap: () => onChanged(i),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(vertical: roomy ? 13 : 10),
-                    alignment: Alignment.center,
-                    decoration: i == index
-                        ? BoxDecoration(
-                            color: Midnight.glass2,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Midnight.line),
-                            boxShadow: const [
-                              BoxShadow(
-                                  color: Color(0x40000000),
-                                  blurRadius: 10,
-                                  offset: Offset(0, 2))
-                            ])
-                        : null,
-                    child: Text(labels[i],
-                        style: TextStyle(
-                            color: i == index ? Midnight.ink : Midnight.muted,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700)),
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: const Color(0x0DFFFFFF),
+      borderRadius: BorderRadius.circular(13),
+      border: Border.all(color: Midnight.line),
+    ),
+    child: Row(
+      children: [
+        for (var i = 0; i < labels.length; i++)
+          Expanded(
+            child: GestureDetector(
+              key: Key('seg.$i'),
+              onTap: () => onChanged(i),
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: roomy ? 13 : 10),
+                alignment: Alignment.center,
+                decoration: i == index
+                    ? BoxDecoration(
+                        color: Midnight.glass2,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Midnight.line),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x40000000),
+                            blurRadius: 10,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      )
+                    : null,
+                child: Text(
+                  labels[i],
+                  style: TextStyle(
+                    color: i == index ? Midnight.ink : Midnight.muted,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-          ],
-        ),
-      );
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// "أو تابع بـ" divider.
@@ -577,25 +709,31 @@ class OrDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(0, 18, 0, 14),
-        child: Row(
-          children: [
-            const Expanded(child: Divider(color: Midnight.line, height: 1)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(label,
-                  style: const TextStyle(color: Midnight.muted, fontSize: 12)),
-            ),
-            const Expanded(child: Divider(color: Midnight.line, height: 1)),
-          ],
+    padding: const EdgeInsets.fromLTRB(0, 18, 0, 14),
+    child: Row(
+      children: [
+        const Expanded(child: Divider(color: Midnight.line, height: 1)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            label,
+            style: const TextStyle(color: Midnight.muted, fontSize: 12),
+          ),
         ),
-      );
+        const Expanded(child: Divider(color: Midnight.line, height: 1)),
+      ],
+    ),
+  );
 }
 
 /// Google / Apple style glass social button (.soc).
 class SocialButton extends StatelessWidget {
-  const SocialButton(
-      {super.key, required this.label, required this.icon, required this.onTap});
+  const SocialButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
 
   final String label;
   final Widget icon;
@@ -603,25 +741,29 @@ class SocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 13),
-          decoration: BoxDecoration(
-              color: Midnight.glass2,
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: Midnight.line)),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(label,
-                  style: const TextStyle(
-                      color: Midnight.ink,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700)),
-              const SizedBox(width: 9),
-              icon,
-            ],
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      decoration: BoxDecoration(
+        color: Midnight.glass2,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: Midnight.line),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: Midnight.ink,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-      );
+          const SizedBox(width: 9),
+          icon,
+        ],
+      ),
+    ),
+  );
 }

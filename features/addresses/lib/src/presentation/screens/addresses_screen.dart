@@ -15,7 +15,7 @@ class AddressesScreen extends StatelessWidget {
   const AddressesScreen({
     super.key,
     required this.config,
-    this.tint = MidnightTint.amber,
+    this.tint = MidnightTint.amberBase,
     this.title = 'العناوين المحفوظة',
   });
 

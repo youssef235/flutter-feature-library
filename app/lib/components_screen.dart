@@ -1,7 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-const MidnightTint _tint = MidnightTint.platform;
+MidnightTint get _tint => MidnightTint.platform;
 
 /// "المكوّنات" page of بَنّاء: every composed feature module, each opening
 /// its own entry screen. Host code, reached from the home navigation.

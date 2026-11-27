@@ -46,6 +46,7 @@ const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 /// importing another feature.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  BuildConfig.applyTheme();
   final preferences = await SharedPreferences.getInstance();
 
   final eventBus = EventBus();

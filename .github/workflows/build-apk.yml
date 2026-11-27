@@ -8,6 +8,8 @@ on:
       app_name:     { description: "App display name", required: true }
       template:     { description: "restaurant | store | booking | blank", required: true, default: restaurant }
       features:     { description: "Comma separated enabled component ids", required: false, default: "" }
+      primary_color:   { description: "Theme primary #RRGGBB", required: false, default: "" }
+      secondary_color: { description: "Theme secondary #RRGGBB", required: false, default: "" }
       api_base_url: { description: "Backend base URL", required: true }
 permissions:
   contents: write
@@ -32,7 +34,9 @@ jobs:
             --dart-define=BANNA_APP_ID="${{ inputs.app_id }}" \
             --dart-define=BANNA_APP_NAME="${{ inputs.app_name }}" \
             --dart-define=BANNA_TEMPLATE="${{ inputs.template }}" \
-            --dart-define=BANNA_FEATURES="${{ inputs.features }}"
+            --dart-define=BANNA_FEATURES="${{ inputs.features }}" \
+            --dart-define=BANNA_PRIMARY="${{ inputs.primary_color }}" \
+            --dart-define=BANNA_SECONDARY="${{ inputs.secondary_color }}"
       - name: Publish private release
         env:
           GH_TOKEN: ${{ github.token }}

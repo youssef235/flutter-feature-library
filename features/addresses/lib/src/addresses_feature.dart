@@ -21,7 +21,7 @@ final class AddressesFeature extends FeatureModule {
   AddressesFeature({
     AddressesRepository? repository,
     this.config = const AddressesConfig(),
-    this.tint = MidnightTint.amber,
+    this.tint = MidnightTint.amberBase,
     this.screenTitle = 'العناوين المحفوظة',
   }) : _repositoryOverride = repository;
 

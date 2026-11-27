@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'apps_store.dart';
 import 'components_screen.dart';
 
-const MidnightTint _tint = MidnightTint.platform;
+MidnightTint get _tint => MidnightTint.platform;
 
 IconData templateIcon(String id) => switch (id) {
       'restaurant' => Icons.restaurant_menu,
