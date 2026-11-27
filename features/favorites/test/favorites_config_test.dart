@@ -10,15 +10,21 @@ void main() {
     });
 
     test('parses the declared options', () {
-      expect(FavoritesConfig.fromMap(const {'ratings': 'hidden'}).ratingsVisible,
-          isFalse);
-      expect(FavoritesConfig.fromMap(const {'ratings': 'visible'}).ratingsVisible,
-          isTrue);
+      expect(
+        FavoritesConfig.fromMap(const {'ratings': 'hidden'}).ratingsVisible,
+        isFalse,
+      );
+      expect(
+        FavoritesConfig.fromMap(const {'ratings': 'visible'}).ratingsVisible,
+        isTrue,
+      );
     });
 
     test('rejects an undeclared option value', () {
-      expect(() => FavoritesConfig.fromMap(const {'ratings': 'glowing'}),
-          throwsArgumentError);
+      expect(
+        () => FavoritesConfig.fromMap(const {'ratings': 'glowing'}),
+        throwsArgumentError,
+      );
     });
   });
 }

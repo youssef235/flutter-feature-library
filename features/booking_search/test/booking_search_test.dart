@@ -11,7 +11,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = BookingSearchCubit(
-        repository: FakeBookingSearchRepository(), eventBus: eventBus);
+      repository: FakeBookingSearchRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -19,11 +21,15 @@ void main() {
   test('config defaults and fromMap', () {
     expect(const BookingSearchConfig().sortEnabled, isTrue);
     expect(
-        BookingSearchConfig.fromMap(const {'search_sort_enabled': 'no'})
-            .sortEnabled,
-        isFalse);
-    expect(() => BookingSearchConfig.fromMap(const {'search_sort_enabled': 'x'}),
-        throwsArgumentError);
+      BookingSearchConfig.fromMap(const {
+        'search_sort_enabled': 'no',
+      }).sortEnabled,
+      isFalse,
+    );
+    expect(
+      () => BookingSearchConfig.fromMap(const {'search_sort_enabled': 'x'}),
+      throwsArgumentError,
+    );
   });
 
   test('DTO maps the backend shape and labels use Arabic digits', () {
@@ -38,9 +44,9 @@ void main() {
           'distanceM': 1400,
           'fromEgp': 450,
           'availability': 'بكرة',
-          'openNow': false
-        }
-      ]
+          'openNow': false,
+        },
+      ],
     });
     expect(r.venues.single.fromEgp, 450);
     expect(distanceLabel(800), '٨٠٠ م');
@@ -62,19 +68,30 @@ void main() {
 
   test('selecting a venue emits the event', () async {
     await cubit.searchFor('سبا');
-    final e = expectLater(eventBus.on<BookingSearchVenueSelected>(),
-        emits(isA<BookingSearchVenueSelected>()
-            .having((x) => x.venueName, 'name', 'سبا سيرين')));
+    final e = expectLater(
+      eventBus.on<BookingSearchVenueSelected>(),
+      emits(
+        isA<BookingSearchVenueSelected>().having(
+          (x) => x.venueName,
+          'name',
+          'سبا سيرين',
+        ),
+      ),
+    );
     cubit.select(cubit.state.venues.first);
     await e;
   });
 
   testWidgets('b11 shows the count, chips and cards', (tester) async {
     await tester.runAsync(() => cubit.searchFor('سبا'));
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: BlocProvider.value(
-            value: cubit,
-            child: const BookingSearchScreen(config: BookingSearchConfig()))));
+          value: cubit,
+          child: const BookingSearchScreen(config: BookingSearchConfig()),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('٥ نتايج قريبة منك'), findsOneWidget);
     expect(find.text('الأعلى تقييم'), findsOneWidget);
@@ -83,11 +100,16 @@ void main() {
   });
 
   testWidgets('sort off hides the chips', (tester) async {
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: BlocProvider.value(
-            value: cubit,
-            child: const BookingSearchScreen(
-                config: BookingSearchConfig(sortEnabled: false)))));
+          value: cubit,
+          child: const BookingSearchScreen(
+            config: BookingSearchConfig(sortEnabled: false),
+          ),
+        ),
+      ),
+    );
     expect(find.text('الأقرب'), findsNothing);
   });
 }

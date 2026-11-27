@@ -44,10 +44,7 @@ final class SpringBootBookingFlowRepository implements BookingFlowRepository {
         'unauthorized',
         'سجّل دخولك تاني وجرّب.',
       ),
-      403 => const BookingFlowException(
-        'forbidden',
-        'الحجز ده مش بتاعك.',
-      ),
+      403 => const BookingFlowException('forbidden', 'الحجز ده مش بتاعك.'),
       404 => BookingFlowException('not_found', e.message),
       409 => const BookingFlowException(
         'slot_taken',
@@ -114,7 +111,11 @@ final class SpringBootBookingFlowRepository implements BookingFlowRepository {
     try {
       await _apiClient.patchJson(
         'bookings/$userId/$bookingId',
-        body: {'dateId': dateId, 'dateLabel': dateLabel, 'timeLabel': timeLabel},
+        body: {
+          'dateId': dateId,
+          'dateLabel': dateLabel,
+          'timeLabel': timeLabel,
+        },
       );
     } on ApiException catch (e) {
       throw _failure(e);

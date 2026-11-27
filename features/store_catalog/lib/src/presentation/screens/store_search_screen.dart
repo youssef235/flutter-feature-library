@@ -145,11 +145,9 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                     if (state.searchStatus == StoreCatalogStatus.loading)
                       const Center(child: CircularProgressIndicator())
                     else if (state.searchStatus == StoreCatalogStatus.failure)
-                      Center(
-                        child: Text(
-                          state.errorMessage ?? 'حصل خطأ',
-                          style: TextStyle(color: Midnight.muted),
-                        ),
+                      ErrorRetry(
+                        message: state.errorMessage ?? 'حصل خطأ',
+                        onRetry: context.read<StoreCatalogCubit>().retry,
                       )
                     else if (state.searchQuery.isNotEmpty) ...[
                       Text(

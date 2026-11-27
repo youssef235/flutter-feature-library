@@ -20,36 +20,42 @@ void main() {
       await bus.dispose();
     });
 
-    test('signIn emits submitting then signed-in, and UserSignedIn on the bus',
-        () async {
-      final states = <Type>[];
-      final sub = cubit.stream.listen((s) => states.add(s.runtimeType));
-      AuthSession? session;
-      final busSub = bus.on<UserSignedIn>().listen((e) => session = e.session);
+    test(
+      'signIn emits submitting then signed-in, and UserSignedIn on the bus',
+      () async {
+        final states = <Type>[];
+        final sub = cubit.stream.listen((s) => states.add(s.runtimeType));
+        AuthSession? session;
+        final busSub = bus.on<UserSignedIn>().listen(
+          (e) => session = e.session,
+        );
 
-      await cubit.signIn('user@banna.app', 'password123');
-      await Future<void>.delayed(Duration.zero);
+        await cubit.signIn('user@banna.app', 'password123');
+        await Future<void>.delayed(Duration.zero);
 
-      expect(states, [AuthSubmitting, AuthSignedIn]);
-      expect((cubit.state as AuthSignedIn).session.email, 'user@banna.app');
-      expect(session?.email, 'user@banna.app');
-      await sub.cancel();
-      await busSub.cancel();
-    });
+        expect(states, [AuthSubmitting, AuthSignedIn]);
+        expect((cubit.state as AuthSignedIn).session.email, 'user@banna.app');
+        expect(session?.email, 'user@banna.app');
+        await sub.cancel();
+        await busSub.cancel();
+      },
+    );
 
-    test('failed signIn returns to signed-out with the error and AuthFailed',
-        () async {
-      String? failure;
-      final busSub = bus.on<AuthFailed>().listen((e) => failure = e.message);
+    test(
+      'failed signIn returns to signed-out with the error and AuthFailed',
+      () async {
+        String? failure;
+        final busSub = bus.on<AuthFailed>().listen((e) => failure = e.message);
 
-      await cubit.signIn('user@banna.app', 'bad-password');
-      await Future<void>.delayed(Duration.zero);
+        await cubit.signIn('user@banna.app', 'bad-password');
+        await Future<void>.delayed(Duration.zero);
 
-      final state = cubit.state as AuthSignedOut;
-      expect(state.errorMessage, 'Wrong credentials.');
-      expect(failure, 'Wrong credentials.');
-      await busSub.cancel();
-    });
+        final state = cubit.state as AuthSignedOut;
+        expect(state.errorMessage, 'Wrong credentials.');
+        expect(failure, 'Wrong credentials.');
+        await busSub.cancel();
+      },
+    );
 
     test('signOut clears the session and emits UserSignedOut', () async {
       await cubit.signIn('user@banna.app', 'password123');

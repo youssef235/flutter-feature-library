@@ -10,7 +10,9 @@ void main() {
     setUp(() async {
       eventBus = EventBus();
       cubit = FavoritesCubit(
-          repository: FakeFavoritesRepository(), eventBus: eventBus);
+        repository: FakeFavoritesRepository(),
+        eventBus: eventBus,
+      );
       await cubit.loadFor('u-1');
     });
 
@@ -23,11 +25,19 @@ void main() {
 
     test('the incoming contract adds without duplicating', () async {
       await cubit.onDishFavorited(
-          itemId: 'fav-new', itemName: 'بيتزا خضار', price: 95, rating: 4.4);
+        itemId: 'fav-new',
+        itemName: 'بيتزا خضار',
+        price: 95,
+        rating: 4.4,
+      );
       expect(cubit.state.items, hasLength(7));
 
       await cubit.onDishFavorited(
-          itemId: 'fav-new', itemName: 'بيتزا خضار', price: 99, rating: 4.4);
+        itemId: 'fav-new',
+        itemName: 'بيتزا خضار',
+        price: 99,
+        rating: 4.4,
+      );
       expect(cubit.state.items, hasLength(7));
       expect(cubit.state.items.last.price, 99);
     });
@@ -35,8 +45,7 @@ void main() {
     test('remove drops one dish', () async {
       await cubit.remove('fav-burger');
       expect(cubit.state.items, hasLength(5));
-      expect(
-          cubit.state.items.any((f) => f.itemId == 'fav-burger'), isFalse);
+      expect(cubit.state.items.any((f) => f.itemId == 'fav-burger'), isFalse);
     });
 
     test('addToCart emits for the host, never touching the cart', () async {

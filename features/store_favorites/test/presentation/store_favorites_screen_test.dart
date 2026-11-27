@@ -11,17 +11,21 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreFavoritesCubit(
-        repository: FakeStoreFavoritesRepository(), eventBus: eventBus);
+      repository: FakeStoreFavoritesRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
 
-  Future<void> pumpIt(WidgetTester tester) => tester.pumpWidget(MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: const StoreFavoritesScreen(userId: 'u1'),
-        ),
-      ));
+  Future<void> pumpIt(WidgetTester tester) => tester.pumpWidget(
+    MaterialApp(
+      home: BlocProvider.value(
+        value: cubit,
+        child: const StoreFavoritesScreen(userId: 'u1'),
+      ),
+    ),
+  );
 
   testWidgets('the favorites grid renders the design', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
@@ -36,8 +40,7 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsWidgets);
   });
 
-  testWidgets('the heart tap removes the card from the grid',
-      (tester) async {
+  testWidgets('the heart tap removes the card from the grid', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
     await pumpIt(tester);
     await tester.pump();

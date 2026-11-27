@@ -35,11 +35,9 @@ class StoreCartScreen extends StatelessWidget {
           if (state.status == StoreCartStatus.loading) {
             body = const Center(child: CircularProgressIndicator());
           } else if (state.status == StoreCartStatus.failure) {
-            body = Center(
-              child: Text(
-                state.errorMessage ?? 'حصل خطأ',
-                style: TextStyle(color: Midnight.muted),
-              ),
+            body = ErrorRetry(
+              message: state.errorMessage ?? 'حصل خطأ',
+              onRetry: context.read<StoreCartCubit>().retry,
             );
           } else if (cart == null || cart.entries.isEmpty) {
             body = Center(

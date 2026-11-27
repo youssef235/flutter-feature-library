@@ -16,31 +16,36 @@ void main() {
           'mark_all_button': 'disabled',
         }),
         const NotificationConfig(
-            grouping: NotificationGrouping.flat, markAllButton: false),
+          grouping: NotificationGrouping.flat,
+          markAllButton: false,
+        ),
       );
       expect(
         NotificationConfig.fromMap(const {'grouping': 'by_day'}).grouping,
         NotificationGrouping.byDay,
       );
       expect(
-        NotificationConfig.fromMap(const {'mark_all_button': 'enabled'})
-            .markAllButton,
+        NotificationConfig.fromMap(const {
+          'mark_all_button': 'enabled',
+        }).markAllButton,
         isTrue,
       );
     });
 
     test('fromMap falls back to defaults for absent keys', () {
-      expect(NotificationConfig.fromMap(const {}),
-          const NotificationConfig());
+      expect(NotificationConfig.fromMap(const {}), const NotificationConfig());
     });
 
     test('fromMap rejects values outside the declared options', () {
-      expect(() => NotificationConfig.fromMap(const {'grouping': 'weekly'}),
-          throwsArgumentError);
       expect(
-          () => NotificationConfig.fromMap(
-              const {'mark_all_button': 'sometimes'}),
-          throwsArgumentError);
+        () => NotificationConfig.fromMap(const {'grouping': 'weekly'}),
+        throwsArgumentError,
+      );
+      expect(
+        () =>
+            NotificationConfig.fromMap(const {'mark_all_button': 'sometimes'}),
+        throwsArgumentError,
+      );
     });
   });
 }

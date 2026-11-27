@@ -11,19 +11,21 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreOrdersCubit(
-        repository: FakeStoreOrdersRepository(), eventBus: eventBus);
+      repository: FakeStoreOrdersRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
 
   Future<void> pumpOrders(WidgetTester tester) => tester.pumpWidget(
-        MaterialApp(
-          home: BlocProvider.value(
-            value: cubit,
-            child: const StoreOrdersScreen(userId: 'u1'),
-          ),
-        ),
-      );
+    MaterialApp(
+      home: BlocProvider.value(
+        value: cubit,
+        child: const StoreOrdersScreen(userId: 'u1'),
+      ),
+    ),
+  );
 
   testWidgets('the orders screen renders the design list', (tester) async {
     tester.view.physicalSize = const Size(390, 1600);
@@ -51,7 +53,8 @@ void main() {
     await tester.pump();
 
     await tester.runAsync(
-        () => cubit.selectTab('u1', StoreOrdersTab.delivered));
+      () => cubit.selectTab('u1', StoreOrdersTab.delivered),
+    );
     await pumpOrders(tester);
     await tester.pump();
 
@@ -59,13 +62,18 @@ void main() {
     expect(find.textContaining('SH-2650'), findsOneWidget);
   });
 
-  testWidgets('the tracking screen renders the timeline and totals',
-      (tester) async {
+  testWidgets('the tracking screen renders the timeline and totals', (
+    tester,
+  ) async {
     await tester.runAsync(() => cubit.openTracking('u1', 'SH-2841'));
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(
-          value: cubit, child: const StoreTrackingScreen()),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreTrackingScreen(),
+        ),
+      ),
+    );
     await tester.pump();
 
     expect(find.textContaining('SH-2841'), findsOneWidget);

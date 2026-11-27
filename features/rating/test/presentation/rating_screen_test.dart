@@ -15,24 +15,31 @@ const sampleContext = RatingContext(
 
 void main() {
   group('Rating screen (r13)', () {
-    testWidgets('renders the full form: tags, note, courier, tip, submit',
-        (tester) async {
+    testWidgets('renders the full form: tags, note, courier, tip, submit', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final cubit = RatingCubit(
-          repository: FakeRatingsRepository(), eventBus: EventBus());
+        repository: FakeRatingsRepository(),
+        eventBus: EventBus(),
+      );
       cubit.loadFor('u-1');
       cubit.startRating(sampleContext);
       var skipped = false;
 
-      await tester.pumpWidget(MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: RatingScreen(
-              config: const RatingConfig(), onSkip: () => skipped = true),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: RatingScreen(
+              config: const RatingConfig(),
+              onSkip: () => skipped = true,
+            ),
+          ),
         ),
-      ));
+      );
 
       expect(find.text('تقييم الطلب'), findsOneWidget);
       expect(find.text('عجبك الطلب من مطعم الشرق؟'), findsOneWidget);
@@ -48,42 +55,50 @@ void main() {
       expect(skipped, isTrue);
     });
 
-    testWidgets('submit stays disabled until food and courier are rated',
-        (tester) async {
+    testWidgets('submit stays disabled until food and courier are rated', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final cubit = RatingCubit(
-          repository: FakeRatingsRepository(), eventBus: EventBus());
+        repository: FakeRatingsRepository(),
+        eventBus: EventBus(),
+      );
       cubit.loadFor('u-1');
       cubit.startRating(sampleContext);
 
-      await tester.pumpWidget(MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: RatingScreen(config: const RatingConfig(), onSkip: () {}),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: RatingScreen(config: const RatingConfig(), onSkip: () {}),
+          ),
         ),
-      ));
+      );
 
       final button = tester.widget<GradientButton>(
-          find.byKey(const Key('rating.submit')));
+        find.byKey(const Key('rating.submit')),
+      );
       expect(button.onPressed, isNull);
 
       await tester.tap(find.byKey(const Key('rating.food.5')));
       await tester.pump();
       expect(
-          tester
-              .widget<GradientButton>(find.byKey(const Key('rating.submit')))
-              .onPressed,
-          isNull);
+        tester
+            .widget<GradientButton>(find.byKey(const Key('rating.submit')))
+            .onPressed,
+        isNull,
+      );
 
       await tester.tap(find.byKey(const Key('rating.courier.5')));
       await tester.pump();
       expect(
-          tester
-              .widget<GradientButton>(find.byKey(const Key('rating.submit')))
-              .onPressed,
-          isNotNull);
+        tester
+            .widget<GradientButton>(find.byKey(const Key('rating.submit')))
+            .onPressed,
+        isNotNull,
+      );
     });
 
     testWidgets('disabled tip config hides the tip picker', (tester) async {
@@ -91,18 +106,23 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final cubit = RatingCubit(
-          repository: FakeRatingsRepository(), eventBus: EventBus());
+        repository: FakeRatingsRepository(),
+        eventBus: EventBus(),
+      );
       cubit.loadFor('u-1');
       cubit.startRating(sampleContext);
 
-      await tester.pumpWidget(MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: RatingScreen(
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: RatingScreen(
               config: const RatingConfig(courierTipEnabled: false),
-              onSkip: () {}),
+              onSkip: () {},
+            ),
+          ),
         ),
-      ));
+      );
 
       expect(find.text('إكرامية للطيار (اختياري)'), findsNothing);
       expect(find.byKey(const Key('rating.tip.10')), findsNothing);

@@ -11,41 +11,51 @@ void main() {
     WidgetTester tester,
     NotificationConfig config,
   ) async {
-    final feature = NotificationsFeature(
-      config: config,
-      repository: FakeNotificationsRepository(latency: Duration.zero),
-    )..init(FeatureContext(
-        eventBus: EventBus(), storage: InMemoryKeyValueStore()));
+    final feature =
+        NotificationsFeature(
+          config: config,
+          repository: FakeNotificationsRepository(latency: Duration.zero),
+        )..init(
+          FeatureContext(
+            eventBus: EventBus(),
+            storage: InMemoryKeyValueStore(),
+          ),
+        );
     final builder = feature.routes[NotificationsFeature.notificationsRoute]!;
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.light(),
-      home: Builder(builder: builder),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(builder: builder),
+      ),
+    );
     await feature.loadFor('u-1');
     await tester.pumpAndSettle();
     return feature;
   }
 
-  testWidgets('default config groups by day and shows mark-all',
-      (tester) async {
+  testWidgets('default config groups by day and shows mark-all', (
+    tester,
+  ) async {
     await pumpScreen(tester, const NotificationConfig());
 
     expect(find.text('الإشعارات'), findsOneWidget);
-    expect(find.byKey(const Key('notifications.section.اليوم')),
-        findsOneWidget);
-    expect(find.byKey(const Key('notifications.section.أمس')),
-        findsOneWidget);
-    expect(find.byKey(const Key('notifications.markAllRead')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('notifications.section.اليوم')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('notifications.section.أمس')), findsOneWidget);
+    expect(find.byKey(const Key('notifications.markAllRead')), findsOneWidget);
   });
 
-  testWidgets('flat grouping shows entries without day headers',
-      (tester) async {
-    await pumpScreen(tester,
-        const NotificationConfig(grouping: NotificationGrouping.flat));
+  testWidgets('flat grouping shows entries without day headers', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const NotificationConfig(grouping: NotificationGrouping.flat),
+    );
 
-    expect(find.byKey(const Key('notifications.section.اليوم')),
-        findsNothing);
+    expect(find.byKey(const Key('notifications.section.اليوم')), findsNothing);
     expect(find.byType(NotificationTile), findsWidgets);
   });
 
@@ -58,10 +68,10 @@ void main() {
     expect(find.byKey(const Key('notifications.markAllRead')), findsNothing);
   });
 
-  testWidgets('disabled mark_all_button never shows the action',
-      (tester) async {
-    await pumpScreen(tester,
-        const NotificationConfig(markAllButton: false));
+  testWidgets('disabled mark_all_button never shows the action', (
+    tester,
+  ) async {
+    await pumpScreen(tester, const NotificationConfig(markAllButton: false));
 
     expect(find.byKey(const Key('notifications.markAllRead')), findsNothing);
   });
@@ -70,13 +80,16 @@ void main() {
     final now = DateTime(2026, 11, 26, 14, 30);
 
     test('relativeTimeAr renders minutes, hours, yesterday and dates', () {
-      expect(relativeTimeAr(now.subtract(const Duration(minutes: 5)), now),
-          'قبل 5 د');
-      expect(relativeTimeAr(now.subtract(const Duration(hours: 3)), now),
-          'قبل 3 س');
+      expect(
+        relativeTimeAr(now.subtract(const Duration(minutes: 5)), now),
+        'قبل 5 د',
+      );
+      expect(
+        relativeTimeAr(now.subtract(const Duration(hours: 3)), now),
+        'قبل 3 س',
+      );
       expect(relativeTimeAr(DateTime(2026, 11, 25, 21, 12), now), 'أمس');
-      expect(relativeTimeAr(DateTime(2026, 11, 20, 9, 0), now),
-          '2026/11/20');
+      expect(relativeTimeAr(DateTime(2026, 11, 20, 9, 0), now), '2026/11/20');
     });
 
     test('dayLabelAr labels today, yesterday and older dates', () {
@@ -88,23 +101,26 @@ void main() {
     test('groupByDay keeps order inside stable day sections', () {
       final items = [
         AppNotification(
-            id: '1',
-            title: 'a',
-            body: 'b',
-            createdAt: now,
-            isRead: false),
+          id: '1',
+          title: 'a',
+          body: 'b',
+          createdAt: now,
+          isRead: false,
+        ),
         AppNotification(
-            id: '2',
-            title: 'a',
-            body: 'b',
-            createdAt: now.subtract(const Duration(hours: 2)),
-            isRead: false),
+          id: '2',
+          title: 'a',
+          body: 'b',
+          createdAt: now.subtract(const Duration(hours: 2)),
+          isRead: false,
+        ),
         AppNotification(
-            id: '3',
-            title: 'a',
-            body: 'b',
-            createdAt: DateTime(2026, 11, 25, 21, 0),
-            isRead: false),
+          id: '3',
+          title: 'a',
+          body: 'b',
+          createdAt: DateTime(2026, 11, 25, 21, 0),
+          isRead: false,
+        ),
       ];
 
       final sections = groupByDay(items, now);

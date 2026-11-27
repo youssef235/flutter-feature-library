@@ -71,11 +71,9 @@ class MenuScreen extends StatelessWidget {
                 child: switch (state.status) {
                   CatalogStatus.initial || CatalogStatus.loading =>
                     const Center(child: CircularProgressIndicator()),
-                  CatalogStatus.failure => Center(
-                    child: Text(
-                      state.errorMessage ?? 'حصلت مشكلة',
-                      style: TextStyle(color: Midnight.muted),
-                    ),
+                  CatalogStatus.failure => ErrorRetry(
+                    message: state.errorMessage ?? 'حصلت مشكلة',
+                    onRetry: context.read<CatalogCubit>().retry,
                   ),
                   CatalogStatus.ready => Column(
                     children: [

@@ -5,7 +5,9 @@ void main() {
   test('the defaults match module.yaml', () {
     const config = StorePaymentConfig();
     expect(config.installmentsEnabled, isTrue);
-    expect(config.copyWith(installmentsEnabled: false)
-        .installmentsEnabled, isFalse);
+    expect(
+      config.copyWith(installmentsEnabled: false).installmentsEnabled,
+      isFalse,
+    );
   });
 }

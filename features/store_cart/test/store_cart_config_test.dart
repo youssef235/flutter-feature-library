@@ -9,7 +9,9 @@ void main() {
 
   test('copyWith overrides the threshold', () {
     const config = StoreCartConfig();
-    expect(config.copyWith(freeShippingThreshold: 3000)
-        .freeShippingThreshold, 3000);
+    expect(
+      config.copyWith(freeShippingThreshold: 3000).freeShippingThreshold,
+      3000,
+    );
   });
 }

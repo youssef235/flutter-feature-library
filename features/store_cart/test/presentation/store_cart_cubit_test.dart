@@ -3,6 +3,7 @@ import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  retryTests();
   late FakeStoreCartRepository repository;
   late EventBus bus;
   late StoreCartCubit cubit;
@@ -54,24 +55,31 @@ void main() {
     await cubit.loadFor('u1');
     await cubit.clear();
     await cubit.addProduct(
-        productId: 'sp-air-runner', quantity: 2, sizeLabel: '٤٢');
+      productId: 'sp-air-runner',
+      quantity: 2,
+      sizeLabel: '٤٢',
+    );
     final cart = cubit.state.cart!;
     expect(cart.entries.single.unitPrice, 1499);
     expect(cart.subtotal, 2998);
   });
 
-  test('confirmOrder places the order, emits the bus event and clears',
-      () async {
-    await cubit.loadFor('u1');
-    final placed = expectLater(
-        bus.on<StoreOrderPlaced>(), emits(isA<StoreOrderPlaced>()));
-    await cubit.selectShipping(ShippingMethod.pickup);
-    await cubit.confirmOrder();
-    await placed;
-    expect(cubit.state.lastOrder!.orderNumber, startsWith('SO-'));
-    expect(cubit.state.lastOrder!.total, 4097);
-    expect(cubit.state.cart!.entries, isEmpty);
-  });
+  test(
+    'confirmOrder places the order, emits the bus event and clears',
+    () async {
+      await cubit.loadFor('u1');
+      final placed = expectLater(
+        bus.on<StoreOrderPlaced>(),
+        emits(isA<StoreOrderPlaced>()),
+      );
+      await cubit.selectShipping(ShippingMethod.pickup);
+      await cubit.confirmOrder();
+      await placed;
+      expect(cubit.state.lastOrder!.orderNumber, startsWith('SO-'));
+      expect(cubit.state.lastOrder!.total, 4097);
+      expect(cubit.state.cart!.entries, isEmpty);
+    },
+  );
 
   test('confirmOrder on an empty cart surfaces a friendly error', () async {
     await cubit.loadFor('u1');
@@ -79,5 +87,33 @@ void main() {
     await cubit.confirmOrder();
     expect(cubit.state.lastOrder, isNull);
     expect(cubit.state.errorMessage, 'السلة فاضية');
+  });
+}
+
+final class _FlakyRepository implements StoreCartRepository {
+  final _inner = FakeStoreCartRepository();
+  bool failing = true;
+
+  @override
+  Future<StoreCartView> view(String userId, ShippingMethod shipping) {
+    if (failing) throw const StoreCartException('server', 'تعذّر الاتصال');
+    return _inner.view(userId, shipping);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void retryTests() {
+  test('retry re-runs the failed load and recovers', () async {
+    final repo = _FlakyRepository();
+    final cubit = StoreCartCubit(repository: repo, eventBus: EventBus());
+    addTearDown(cubit.close);
+    await cubit.loadFor('u1');
+    expect(cubit.state.status, StoreCartStatus.failure);
+    repo.failing = false;
+    await cubit.retry();
+    expect(cubit.state.status, StoreCartStatus.ready);
+    expect(cubit.state.cart!.entries, isNotEmpty);
   });
 }

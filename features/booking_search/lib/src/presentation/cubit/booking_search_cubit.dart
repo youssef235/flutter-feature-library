@@ -22,6 +22,9 @@ final class BookingSearchCubit extends Cubit<BookingSearchState> {
   /// Entry point: the host may pre-fill a query.
   Future<void> searchFor(String query) => _run(query, state.sort);
 
+  /// Re-runs the last search; the screen's retry button.
+  Future<void> retry() => _run(state.query, state.sort);
+
   Future<void> setSort(SearchSort sort) => _run(state.query, sort);
 
   Future<void> _run(String query, SearchSort sort) async {

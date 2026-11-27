@@ -14,7 +14,8 @@ void main() {
       );
 
       final decoded = AppNotificationDto.fromJson(
-          AppNotificationDto.fromDomain(notification).toJson());
+        AppNotificationDto.fromDomain(notification).toJson(),
+      );
 
       expect(decoded.toDomain(), notification);
       expect(decoded.createdAt.isUtc, isTrue);

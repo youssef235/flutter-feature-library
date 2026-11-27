@@ -9,7 +9,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreReviewsCubit(
-        repository: FakeStoreCatalogRepository(), eventBus: eventBus);
+      repository: FakeStoreCatalogRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());

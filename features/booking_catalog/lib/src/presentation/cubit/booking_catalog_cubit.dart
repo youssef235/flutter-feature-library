@@ -24,8 +24,14 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
   final BookingCatalogRepository _repository;
   final EventBus _eventBus;
 
+  Future<void> Function()? _retryLoad;
+
+  /// Re-runs the last load that was started; the screen's retry button.
+  Future<void> retry() async => _retryLoad?.call();
+
   /// Loads the home bundle (design b1).
   Future<void> load() async {
+    _retryLoad = () => load();
     emit(state.copyWith(status: BookingCatalogStatus.loading));
     try {
       final home = await _repository.home().timeout(
@@ -52,6 +58,7 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
   /// Loads one service's detail (design b2) and resets the selected
   /// package to the design's middle pick.
   Future<void> openService(String serviceId) async {
+    _retryLoad = () => openService(serviceId);
     emit(state.copyWith(serviceStatus: BookingCatalogStatus.loading));
     try {
       final detail = await _repository.serviceDetail(serviceId);
@@ -108,6 +115,7 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
 
   /// Loads one specialist's profile (design b3).
   Future<void> openSpecialist(String specialistId) async {
+    _retryLoad = () => openSpecialist(specialistId);
     emit(state.copyWith(specialistStatus: BookingCatalogStatus.loading));
     try {
       final specialist = await _repository.specialist(specialistId);

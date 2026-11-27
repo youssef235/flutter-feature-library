@@ -22,7 +22,13 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   final StoreCatalogRepository _repository;
   final EventBus _eventBus;
 
+  Future<void> Function()? _retryLoad;
+
+  /// Re-runs the last load that was started; the screen's retry button.
+  Future<void> retry() async => _retryLoad?.call();
+
   Future<void> load() async {
+    _retryLoad = () => load();
     emit(state.copyWith(status: StoreCatalogStatus.loading));
     try {
       final home = await _repository.home().timeout(
@@ -51,6 +57,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     StoreCategory category, {
     StoreSort sort = StoreSort.bestSelling,
   }) async {
+    _retryLoad = () => openCategory(category, sort: sort);
     emit(
       state.copyWith(
         listingStatus: StoreCatalogStatus.loading,
@@ -85,6 +92,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
 
   /// Loads one product's detail (design s4).
   Future<void> openProduct(String productId) async {
+    _retryLoad = () => openProduct(productId);
     emit(state.copyWith(detailStatus: StoreCatalogStatus.loading));
     try {
       final product = await _repository.product(productId);
@@ -125,6 +133,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     String query, {
     StoreSort sort = StoreSort.bestSelling,
   }) async {
+    _retryLoad = () => search(query, sort: sort);
     final needle = query.trim();
     if (needle.isEmpty) {
       emit(

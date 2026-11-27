@@ -11,7 +11,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = BookingBranchesCubit(
-        repository: FakeBookingBranchesRepository(), eventBus: eventBus);
+      repository: FakeBookingBranchesRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -19,11 +21,15 @@ void main() {
   test('config defaults and fromMap', () {
     expect(const BookingBranchesConfig().directionsEnabled, isTrue);
     expect(
-        BookingBranchesConfig.fromMap(const {'directions_enabled': 'no'})
-            .directionsEnabled,
-        isFalse);
-    expect(() => BookingBranchesConfig.fromMap(const {'directions_enabled': 'x'}),
-        throwsArgumentError);
+      BookingBranchesConfig.fromMap(const {
+        'directions_enabled': 'no',
+      }).directionsEnabled,
+      isFalse,
+    );
+    expect(
+      () => BookingBranchesConfig.fromMap(const {'directions_enabled': 'x'}),
+      throwsArgumentError,
+    );
   });
 
   test('DTO maps the backend shape', () {
@@ -37,9 +43,9 @@ void main() {
           'closesAt': '١١ م',
           'open': true,
           'mapX': 0.4,
-          'mapY': 0.5
-        }
-      ]
+          'mapY': 0.5,
+        },
+      ],
     });
     expect(b.single.distanceKm, 1.2);
   });
@@ -53,23 +59,30 @@ void main() {
 
   test('book and directions leave as events', () async {
     await cubit.load();
-    final book = expectLater(eventBus.on<BookingBranchBookRequested>(),
-        emits(isA<BookingBranchBookRequested>()));
+    final book = expectLater(
+      eventBus.on<BookingBranchBookRequested>(),
+      emits(isA<BookingBranchBookRequested>()),
+    );
     cubit.requestBooking();
     await book;
-    final dir = expectLater(eventBus.on<BookingBranchDirectionsRequested>(),
-        emits(isA<BookingBranchDirectionsRequested>()));
+    final dir = expectLater(
+      eventBus.on<BookingBranchDirectionsRequested>(),
+      emits(isA<BookingBranchDirectionsRequested>()),
+    );
     cubit.requestDirections();
     await dir;
   });
 
   testWidgets('bo1 shows the card and both buttons', (tester) async {
     await tester.runAsync(cubit.load);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: BlocProvider.value(
-            value: cubit,
-            child:
-                const BookingBranchesScreen(config: BookingBranchesConfig()))));
+          value: cubit,
+          child: const BookingBranchesScreen(config: BookingBranchesConfig()),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('الفروع على الخريطة'), findsOneWidget);
     expect(find.text('صالون إليجانس — فرع الدقي'), findsOneWidget);
@@ -84,11 +97,16 @@ void main() {
 
   testWidgets('directions off hides the button', (tester) async {
     await tester.runAsync(cubit.load);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: BlocProvider.value(
-            value: cubit,
-            child: const BookingBranchesScreen(
-                config: BookingBranchesConfig(directionsEnabled: false)))));
+          value: cubit,
+          child: const BookingBranchesScreen(
+            config: BookingBranchesConfig(directionsEnabled: false),
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('الاتجاهات'), findsNothing);
   });

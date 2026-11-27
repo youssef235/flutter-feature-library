@@ -60,11 +60,9 @@ class StoreHomeScreen extends StatelessWidget {
           final home = state.home;
           if (home == null) {
             if (state.status == StoreCatalogStatus.failure) {
-              return Center(
-                child: Text(
-                  state.errorMessage ?? 'حصل خطأ',
-                  style: TextStyle(color: Midnight.muted),
-                ),
+              return ErrorRetry(
+                message: state.errorMessage ?? 'حصل خطأ',
+                onRetry: context.read<StoreCatalogCubit>().retry,
               );
             }
             return const Center(child: CircularProgressIndicator());

@@ -104,35 +104,38 @@ void main() {
       expect((await rescheduleFailure()).code, 'unauthorized');
     });
 
-    test('confirm shows the Arabic package error on PACKAGE_NOT_FOUND', () async {
-      api.failure = const ApiException(
-        'x',
-        statusCode: 404,
-        code: 'PACKAGE_NOT_FOUND',
-      );
-      expect(
-        () => repo.confirm(
-          'u1',
-          serviceId: 's',
-          packageName: 'مش موجودة',
-          specialistName: 'x',
-          venueName: 'v',
-          dateId: 'd',
-          dateLabel: 'l',
-          timeLabel: 't',
-          durationMin: 45,
-          priceEgp: 100,
-          paymentChoice: 'deposit',
-        ),
-        throwsA(
-          isA<BookingFlowException>().having(
-            (e) => e.code,
-            'code',
-            'package_not_found',
+    test(
+      'confirm shows the Arabic package error on PACKAGE_NOT_FOUND',
+      () async {
+        api.failure = const ApiException(
+          'x',
+          statusCode: 404,
+          code: 'PACKAGE_NOT_FOUND',
+        );
+        expect(
+          () => repo.confirm(
+            'u1',
+            serviceId: 's',
+            packageName: 'مش موجودة',
+            specialistName: 'x',
+            venueName: 'v',
+            dateId: 'd',
+            dateLabel: 'l',
+            timeLabel: 't',
+            durationMin: 45,
+            priceEgp: 100,
+            paymentChoice: 'deposit',
           ),
-        ),
-      );
-    });
+          throwsA(
+            isA<BookingFlowException>().having(
+              (e) => e.code,
+              'code',
+              'package_not_found',
+            ),
+          ),
+        );
+      },
+    );
   });
 
   group('cubit reschedule mode', () {

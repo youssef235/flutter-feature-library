@@ -37,11 +37,9 @@ class BookingRemindersScreen extends StatelessWidget {
                 builder: (context, state) {
                   final view = state.view;
                   if (state.status == BookingRemindersStatus.failure) {
-                    return Center(
-                      child: Text(
-                        state.errorMessage ?? 'حصل خطأ',
-                        style: TextStyle(color: Midnight.muted),
-                      ),
+                    return ErrorRetry(
+                      message: state.errorMessage ?? 'حصل خطأ',
+                      onRetry: context.read<BookingRemindersCubit>().retry,
                     );
                   }
                   if (view == null) {

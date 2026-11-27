@@ -4,12 +4,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-Widget _app(SupportCubit cubit,
-        {SupportConfig config = const SupportConfig()}) =>
-    MaterialApp(
-      home: BlocProvider.value(
-          value: cubit, child: SupportScreen(config: config)),
-    );
+Widget _app(
+  SupportCubit cubit, {
+  SupportConfig config = const SupportConfig(),
+}) => MaterialApp(
+  home: BlocProvider.value(
+    value: cubit,
+    child: SupportScreen(config: config),
+  ),
+);
 
 void main() {
   late EventBus eventBus;
@@ -18,7 +21,9 @@ void main() {
   setUp(() async {
     eventBus = EventBus();
     cubit = SupportCubit(
-        repository: FakeSupportRepository(), eventBus: eventBus);
+      repository: FakeSupportRepository(),
+      eventBus: eventBus,
+    );
     await cubit.loadFor('u1');
   });
 
@@ -26,9 +31,9 @@ void main() {
 
   testWidgets('renders the design: header, day chip, seeded bubbles, '
       'quick replies, composer', (tester) async {
-      tester.view.physicalSize = const Size(390, 2400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(cubit));
     await tester.pumpAndSettle();
 
@@ -42,11 +47,12 @@ void main() {
     expect(find.text('اكتب رسالتك...'), findsOneWidget);
   });
 
-  testWidgets('tapping a quick reply sends it and shows the reply bubble',
-      (tester) async {
-      tester.view.physicalSize = const Size(390, 2400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+  testWidgets('tapping a quick reply sends it and shows the reply bubble', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(cubit));
     await tester.pumpAndSettle();
 
@@ -55,16 +61,18 @@ void main() {
 
     expect(find.text('وين طلبي؟'), findsWidgets); // chip + bubble
     await tester.scrollUntilVisible(
-        find.textContaining('جاري مراجعته مع المطعم'), 200,
-        scrollable: find.byType(Scrollable).first);
+      find.textContaining('جاري مراجعته مع المطعم'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(find.textContaining('جاري مراجعته مع المطعم'), findsOneWidget);
   });
 
   testWidgets('typing in the composer sends on submit', (tester) async {
-      tester.view.physicalSize = const Size(390, 2400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(cubit));
     await tester.pumpAndSettle();
 
@@ -73,19 +81,22 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-        find.textContaining('فريق الدعم هيرد عليك'), 200,
-        scrollable: find.byType(Scrollable).first);
+      find.textContaining('فريق الدعم هيرد عليك'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(find.text('شكرًا ليكم'), findsOneWidget);
     expect(find.textContaining('فريق الدعم هيرد عليك'), findsOneWidget);
   });
 
   testWidgets('quick_replies_enabled: no hides the chips', (tester) async {
-      tester.view.physicalSize = const Size(390, 2400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
-        _app(cubit, config: const SupportConfig(quickRepliesEnabled: false)));
+      _app(cubit, config: const SupportConfig(quickRepliesEnabled: false)),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('وين طلبي؟'), findsNothing);

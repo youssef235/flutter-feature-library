@@ -6,19 +6,24 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('MenuScreen', () {
-    testWidgets('renders the header and category items, forwards taps',
-        (tester) async {
+    testWidgets('renders the header and category items, forwards taps', (
+      tester,
+    ) async {
       final cubit = CatalogCubit(
-          repository: const FakeCatalogRepository(), eventBus: EventBus());
+        repository: const FakeCatalogRepository(),
+        eventBus: EventBus(),
+      );
       await cubit.load(FakeCatalogRepository.sampleRestaurantId);
       final tapped = <String>[];
 
-      await tester.pumpWidget(MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: MenuScreen(onItemTap: tapped.add),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: MenuScreen(onItemTap: tapped.add),
+          ),
         ),
-      ));
+      );
 
       expect(find.text('مطعم الشرق'), findsWidgets);
       expect(find.text('برجر كلاسيك'), findsOneWidget);

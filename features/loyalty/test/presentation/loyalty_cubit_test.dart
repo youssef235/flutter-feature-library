@@ -10,7 +10,9 @@ void main() {
     setUp(() async {
       eventBus = EventBus();
       cubit = LoyaltyCubit(
-          repository: FakeLoyaltyRepository(), eventBus: eventBus);
+        repository: FakeLoyaltyRepository(),
+        eventBus: eventBus,
+      );
       await cubit.loadFor('u-1');
     });
 
@@ -43,8 +45,7 @@ void main() {
       expect(events.single.pointsSpent, 500);
     });
 
-    test('unaffordable rewards are refused with an Arabic message',
-        () async {
+    test('unaffordable rewards are refused with an Arabic message', () async {
       final ok = await cubit.redeem('FREEDLVR_WEEK'); // 800 > 720
       expect(ok, isFalse);
       expect(cubit.state.status, LoyaltyStatus.failure);

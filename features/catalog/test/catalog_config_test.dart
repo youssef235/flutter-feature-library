@@ -10,8 +10,10 @@ void main() {
     });
 
     test('fromMap parses declared values', () {
-      final config = CatalogConfig.fromMap(
-          const {'ratings': 'hidden', 'calories': 'hidden'});
+      final config = CatalogConfig.fromMap(const {
+        'ratings': 'hidden',
+        'calories': 'hidden',
+      });
       expect(config.showRatings, isFalse);
       expect(config.showCalories, isFalse);
     });
@@ -21,10 +23,14 @@ void main() {
     });
 
     test('fromMap rejects undeclared values', () {
-      expect(() => CatalogConfig.fromMap(const {'ratings': 'loud'}),
-          throwsArgumentError);
-      expect(() => CatalogConfig.fromMap(const {'calories': 'yes'}),
-          throwsArgumentError);
+      expect(
+        () => CatalogConfig.fromMap(const {'ratings': 'loud'}),
+        throwsArgumentError,
+      );
+      expect(
+        () => CatalogConfig.fromMap(const {'calories': 'yes'}),
+        throwsArgumentError,
+      );
     });
   });
 }

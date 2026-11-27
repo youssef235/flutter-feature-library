@@ -34,12 +34,14 @@ void main() {
     });
 
     test('serializes entries back to the wire shape', () {
-      final json = CartDto.entryToJson(const CartEntry(
-        itemId: 'i1',
-        itemName: 'شاورما عربي',
-        quantity: 1,
-        unitPrice: 65,
-      ));
+      final json = CartDto.entryToJson(
+        const CartEntry(
+          itemId: 'i1',
+          itemName: 'شاورما عربي',
+          quantity: 1,
+          unitPrice: 65,
+        ),
+      );
       expect(json['sizeLabel'], isNull);
       expect(json['extraLabels'], isEmpty);
       expect(json['unitPrice'], 65);

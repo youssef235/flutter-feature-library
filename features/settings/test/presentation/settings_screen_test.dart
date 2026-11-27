@@ -10,23 +10,31 @@ void main() {
     WidgetTester tester,
     SettingsConfig config,
   ) async {
-    final feature = SettingsFeature(
-      config: config,
-      repository: FakeSettingsRepository(latency: Duration.zero),
-    )..init(FeatureContext(
-        eventBus: EventBus(), storage: InMemoryKeyValueStore()));
+    final feature =
+        SettingsFeature(
+          config: config,
+          repository: FakeSettingsRepository(latency: Duration.zero),
+        )..init(
+          FeatureContext(
+            eventBus: EventBus(),
+            storage: InMemoryKeyValueStore(),
+          ),
+        );
     final builder = feature.routes[SettingsFeature.settingsRoute]!;
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.light(),
-      home: Builder(builder: builder),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(builder: builder),
+      ),
+    );
     await feature.loadFor('u-1');
     await tester.pumpAndSettle();
     return feature;
   }
 
-  testWidgets('default config shows appearance, language and notifications',
-      (tester) async {
+  testWidgets('default config shows appearance, language and notifications', (
+    tester,
+  ) async {
     await pumpScreen(tester, const SettingsConfig());
 
     expect(find.byKey(const Key('settings.theme')), findsOneWidget);
@@ -35,8 +43,10 @@ void main() {
   });
 
   testWidgets('en_only hides the language section', (tester) async {
-    await pumpScreen(tester,
-        const SettingsConfig(languages: LanguageOptions.enOnly));
+    await pumpScreen(
+      tester,
+      const SettingsConfig(languages: LanguageOptions.enOnly),
+    );
 
     expect(find.byKey(const Key('settings.language')), findsNothing);
     expect(find.byKey(const Key('settings.theme')), findsOneWidget);
@@ -44,17 +54,16 @@ void main() {
 
   testWidgets('disabled toggles hide their sections', (tester) async {
     await pumpScreen(
-        tester,
-        const SettingsConfig(
-            themePicker: false, notificationsToggle: false));
+      tester,
+      const SettingsConfig(themePicker: false, notificationsToggle: false),
+    );
 
     expect(find.byKey(const Key('settings.theme')), findsNothing);
     expect(find.byKey(const Key('settings.notifications')), findsNothing);
     expect(find.byKey(const Key('settings.language')), findsOneWidget);
   });
 
-  testWidgets('tapping dark mode persists through the cubit',
-      (tester) async {
+  testWidgets('tapping dark mode persists through the cubit', (tester) async {
     final feature = await pumpScreen(tester, const SettingsConfig());
 
     await tester.tap(find.text('Dark'));
@@ -63,8 +72,9 @@ void main() {
     expect(feature.cubit.state.settings!.themeMode, AppThemeMode.dark);
   });
 
-  testWidgets('the notifications switch persists through the cubit',
-      (tester) async {
+  testWidgets('the notifications switch persists through the cubit', (
+    tester,
+  ) async {
     final feature = await pumpScreen(tester, const SettingsConfig());
 
     await tester.tap(find.byKey(const Key('settings.notifications')));

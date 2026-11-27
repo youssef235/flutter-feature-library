@@ -9,7 +9,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = SupportCubit(
-        repository: FakeSupportRepository(), eventBus: eventBus);
+      repository: FakeSupportRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());

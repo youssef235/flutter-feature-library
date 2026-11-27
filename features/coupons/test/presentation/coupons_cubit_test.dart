@@ -10,15 +10,19 @@ void main() {
     setUp(() async {
       eventBus = EventBus();
       cubit = CouponsCubit(
-          repository: FakeCouponsRepository(), eventBus: eventBus);
+        repository: FakeCouponsRepository(),
+        eventBus: eventBus,
+      );
       await cubit.loadFor('u-1');
     });
 
-    test('loads the design wallet: three active, one expired, progress',
-        () {
+    test('loads the design wallet: three active, one expired, progress', () {
       expect(cubit.state.status, CouponsStatus.ready);
-      expect(cubit.state.active.map((c) => c.code),
-          ['SHARQ25', 'FREEDLVR', 'SWEET2']);
+      expect(cubit.state.active.map((c) => c.code), [
+        'SHARQ25',
+        'FREEDLVR',
+        'SWEET2',
+      ]);
       expect(cubit.state.expired.single.code, 'FIRST40');
       expect(cubit.state.expired.single.state, CouponState.expired);
       expect(cubit.state.progress?.ordersRemaining, 2);
@@ -33,13 +37,14 @@ void main() {
 
       expect(ok, isTrue);
       expect(cubit.state.active, hasLength(2));
-      expect(cubit.state.expired.map((c) => c.code),
-          containsAll(['SHARQ25', 'FIRST40']));
       expect(
-          cubit.state.expired
-              .firstWhere((c) => c.code == 'SHARQ25')
-              .state,
-          CouponState.used);
+        cubit.state.expired.map((c) => c.code),
+        containsAll(['SHARQ25', 'FIRST40']),
+      );
+      expect(
+        cubit.state.expired.firstWhere((c) => c.code == 'SHARQ25').state,
+        CouponState.used,
+      );
       await Future<void>.delayed(Duration.zero);
       expect(events.single.code, 'SHARQ25');
       expect(events.single.title, 'خصم ٢٥٪ على أي طلب');

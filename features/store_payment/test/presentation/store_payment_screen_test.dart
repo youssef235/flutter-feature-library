@@ -11,21 +11,26 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StorePaymentCubit(
-        repository: FakeStorePaymentRepository(), eventBus: eventBus);
+      repository: FakeStorePaymentRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
 
-  testWidgets('the payment screen renders the design and pays',
-      (tester) async {
+  testWidgets('the payment screen renders the design and pays', (tester) async {
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1', total: 4292));
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(
-          value: cubit, child: const StorePaymentScreen()),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StorePaymentScreen(),
+        ),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
@@ -37,21 +42,28 @@ void main() {
     expect(find.text('تقسيط'), findsOneWidget);
     expect(find.text('الدفع مشفر وآمن بالكامل'), findsOneWidget);
 
-    await tester.runAsync(
-        () => cubit.select(StorePaymentChoice.installments));
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(
-          value: cubit, child: const StorePaymentScreen()),
-    ));
+    await tester.runAsync(() => cubit.select(StorePaymentChoice.installments));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StorePaymentScreen(),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('٣ شهور'), findsOneWidget);
     expect(find.textContaining('١٬٤٦٣'), findsOneWidget);
 
     await tester.runAsync(() => cubit.pay());
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(
-          value: cubit, child: const StorePaymentScreen()),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StorePaymentScreen(),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('تم الدفع بنجاح'), findsOneWidget);
   });

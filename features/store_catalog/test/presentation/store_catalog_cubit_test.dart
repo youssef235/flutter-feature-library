@@ -9,7 +9,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreCatalogCubit(
-        repository: FakeStoreCatalogRepository(), eventBus: eventBus);
+      repository: FakeStoreCatalogRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -20,24 +22,25 @@ void main() {
     expect(home.storeName, 'ستايل هب');
     expect(home.categories, hasLength(6));
     expect(home.flashProducts, hasLength(2));
-    expect(home.flashProducts.every((p) => p.discountPercent != null),
-        isTrue);
+    expect(home.flashProducts.every((p) => p.discountPercent != null), isTrue);
     expect(home.newProducts.every((p) => p.isNew), isTrue);
   });
 
-  test('openCategory sorts best-selling by default, changeSort re-sorts',
-      () async {
-    final shoes = FakeStoreCatalogRepository.sampleCategories.first;
-    await cubit.openCategory(shoes);
-    expect(cubit.state.listingProducts.first.id, 'sp-flex-runner');
+  test(
+    'openCategory sorts best-selling by default, changeSort re-sorts',
+    () async {
+      final shoes = FakeStoreCatalogRepository.sampleCategories.first;
+      await cubit.openCategory(shoes);
+      expect(cubit.state.listingProducts.first.id, 'sp-flex-runner');
 
-    await cubit.changeSort(StoreSort.priceDesc);
-    expect(cubit.state.listingProducts.first.id, 'sp-trail-pro');
-    expect(cubit.state.listingSort, StoreSort.priceDesc);
+      await cubit.changeSort(StoreSort.priceDesc);
+      expect(cubit.state.listingProducts.first.id, 'sp-trail-pro');
+      expect(cubit.state.listingSort, StoreSort.priceDesc);
 
-    await cubit.changeSort(StoreSort.newest);
-    expect(cubit.state.listingProducts.first.id, 'sp-cloud-walk');
-  });
+      await cubit.changeSort(StoreSort.newest);
+      expect(cubit.state.listingProducts.first.id, 'sp-cloud-walk');
+    },
+  );
 
   test('openProduct loads the detail with the design fields', () async {
     await cubit.openProduct('sp-air-runner');
@@ -66,8 +69,10 @@ void main() {
   test('search finds the four sneakers and honors the sort', () async {
     await cubit.search('سنيكرز');
     expect(cubit.state.searchResults, hasLength(4));
-    expect(cubit.state.searchResults.first.soldCount,
-        greaterThanOrEqualTo(cubit.state.searchResults.last.soldCount));
+    expect(
+      cubit.state.searchResults.first.soldCount,
+      greaterThanOrEqualTo(cubit.state.searchResults.last.soldCount),
+    );
     await cubit.search('سنيكرز', sort: StoreSort.priceDesc);
     expect(cubit.state.searchResults.first.price, 2999);
   });

@@ -24,7 +24,13 @@ final class SupportCubit extends Cubit<SupportState> {
 
   String? get userId => _userId;
 
+  Future<void> Function()? _retryLoad;
+
+  /// Re-runs the last load that was started; the screen's retry button.
+  Future<void> retry() async => _retryLoad?.call();
+
   Future<void> loadFor(String userId) async {
+    _retryLoad = () => loadFor(userId);
     _userId = userId;
     emit(state.copyWith(status: SupportStatus.loading));
     try {

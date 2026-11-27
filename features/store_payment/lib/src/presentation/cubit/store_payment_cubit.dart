@@ -21,9 +21,15 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
   final StorePaymentRepository _repository;
   final EventBus _eventBus;
 
+  Future<void> Function()? _retryLoad;
+
+  /// Re-runs the last load that was started; the screen's retry button.
+  Future<void> retry() async => _retryLoad?.call();
+
   /// Entry point for hosts: the user's saved methods plus the order
   /// total this screen pays.
   Future<void> loadFor(String userId, {required double total}) async {
+    _retryLoad = () => loadFor(userId, total: total);
     emit(state.copyWith(status: StorePaymentStatus.loading, total: total));
     try {
       final methods = await _repository.methods(userId);

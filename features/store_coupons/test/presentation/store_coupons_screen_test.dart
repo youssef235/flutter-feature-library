@@ -11,17 +11,21 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreCouponsCubit(
-        repository: FakeStoreCouponsRepository(), eventBus: eventBus);
+      repository: FakeStoreCouponsRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
 
-  Future<void> pumpIt(WidgetTester tester) => tester.pumpWidget(MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: const StoreCouponsScreen(userId: 'u1'),
-        ),
-      ));
+  Future<void> pumpIt(WidgetTester tester) => tester.pumpWidget(
+    MaterialApp(
+      home: BlocProvider.value(
+        value: cubit,
+        child: const StoreCouponsScreen(userId: 'u1'),
+      ),
+    ),
+  );
 
   testWidgets('the wallet renders both design sections', (tester) async {
     tester.view.physicalSize = const Size(390, 2400);

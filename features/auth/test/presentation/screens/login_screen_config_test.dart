@@ -7,11 +7,16 @@ import 'package:flutter_test/flutter_test.dart';
 /// per rule 9 (typed options at mount time).
 void main() {
   Widget host(AuthConfig config) {
-    final feature = AuthFeature(
-      config: config,
-      repository: FakeAuthRepository(latency: Duration.zero),
-    )..init(FeatureContext(
-        eventBus: EventBus(), storage: InMemoryKeyValueStore()));
+    final feature =
+        AuthFeature(
+          config: config,
+          repository: FakeAuthRepository(latency: Duration.zero),
+        )..init(
+          FeatureContext(
+            eventBus: EventBus(),
+            storage: InMemoryKeyValueStore(),
+          ),
+        );
     final builder = feature.routes[AuthFeature.loginRoute]!;
     return MaterialApp(
       theme: AppTheme.light(),
@@ -31,26 +36,33 @@ void main() {
     expect(find.byKey(const Key('auth.socialSection')), findsNothing);
   });
 
-  testWidgets('phone mode relabels and revalidates the identifier field',
-      (tester) async {
+  testWidgets('phone mode relabels and revalidates the identifier field', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(host(
-        const AuthConfig(identifierMode: IdentifierMode.phone)));
+    await tester.pumpWidget(
+      host(const AuthConfig(identifierMode: IdentifierMode.phone)),
+    );
 
     expect(find.text('رقم الموبايل'), findsOneWidget);
     await tester.enterText(
-        find.byKey(const Key('auth.identifier')), 'not-a-phone');
+      find.byKey(const Key('auth.identifier')),
+      'not-a-phone',
+    );
     await tester.enterText(
-        find.byKey(const Key('auth.password')), 'password123');
+      find.byKey(const Key('auth.password')),
+      'password123',
+    );
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pump();
     expect(find.text('اكتب رقم موبايل صحيح'), findsOneWidget);
   });
 
-  testWidgets('social_login enabled surfaces the social section',
-      (tester) async {
+  testWidgets('social_login enabled surfaces the social section', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -67,8 +79,9 @@ void main() {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(host(
-        const AuthConfig(identifierMode: IdentifierMode.social)));
+    await tester.pumpWidget(
+      host(const AuthConfig(identifierMode: IdentifierMode.social)),
+    );
 
     expect(find.byKey(const Key('auth.identifier')), findsNothing);
     expect(find.byKey(const Key('auth.password')), findsNothing);

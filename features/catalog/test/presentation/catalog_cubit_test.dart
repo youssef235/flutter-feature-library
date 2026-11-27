@@ -10,7 +10,9 @@ void main() {
     setUp(() {
       eventBus = EventBus();
       cubit = CatalogCubit(
-          repository: const FakeCatalogRepository(), eventBus: eventBus);
+        repository: const FakeCatalogRepository(),
+        eventBus: eventBus,
+      );
     });
 
     test('load fills the menu and selects the first category', () async {

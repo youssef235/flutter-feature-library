@@ -6,26 +6,31 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('DishDetailScreen', () {
-    testWidgets('customization updates the live total and adds to cart',
-        (tester) async {
+    testWidgets('customization updates the live total and adds to cart', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final eventBus = EventBus();
       final cubit = CatalogCubit(
-          repository: const FakeCatalogRepository(), eventBus: eventBus);
+        repository: const FakeCatalogRepository(),
+        eventBus: eventBus,
+      );
       await cubit.load(FakeCatalogRepository.sampleRestaurantId);
       cubit.openItem('item-classic-burger');
       final events = <DishAddedToCart>[];
       final sub = eventBus.on<DishAddedToCart>().listen(events.add);
       var added = false;
 
-      await tester.pumpWidget(MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: DishDetailScreen(onAdded: () => added = true),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: DishDetailScreen(onAdded: () => added = true),
+          ),
         ),
-      ));
+      );
 
       expect(find.text('تفاصيل الطبق'), findsOneWidget);
       expect(find.text('إجباري'), findsOneWidget);

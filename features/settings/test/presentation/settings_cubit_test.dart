@@ -20,8 +20,7 @@ void main() {
     expect(cubit.state.settings, UserSettings.defaults('u-1'));
   });
 
-  test('changing a preference persists it and emits SettingsUpdated',
-      () async {
+  test('changing a preference persists it and emits SettingsUpdated', () async {
     await cubit.load('u-1');
     final emitted = expectLater(
       bus.on<SettingsUpdated>(),
@@ -33,8 +32,7 @@ void main() {
 
     expect(cubit.state.settings!.themeMode, AppThemeMode.dark);
     expect(cubit.state.status, SettingsStatus.ready);
-    expect((await repository.getSettings('u-1')).themeMode,
-        AppThemeMode.dark);
+    expect((await repository.getSettings('u-1')).themeMode, AppThemeMode.dark);
   });
 
   test('language and notification changes take the same path', () async {
@@ -48,20 +46,22 @@ void main() {
     expect(settings.notificationsEnabled, isFalse);
   });
 
-  test('a failed save keeps the last good settings and surfaces the error',
-      () async {
-    await cubit.load('u-1');
-    await cubit.setThemeMode(AppThemeMode.dark);
-    repository.failNextSave = true;
+  test(
+    'a failed save keeps the last good settings and surfaces the error',
+    () async {
+      await cubit.load('u-1');
+      await cubit.setThemeMode(AppThemeMode.dark);
+      repository.failNextSave = true;
 
-    await cubit.setLanguage('ar');
+      await cubit.setLanguage('ar');
 
-    expect(cubit.state.status, SettingsStatus.error);
-    expect(cubit.state.message, isNotEmpty);
-    // The screen keeps the last persisted settings, not the rejected edit.
-    expect(cubit.state.settings!.language, 'en');
-    expect(cubit.state.settings!.themeMode, AppThemeMode.dark);
-  });
+      expect(cubit.state.status, SettingsStatus.error);
+      expect(cubit.state.message, isNotEmpty);
+      // The screen keeps the last persisted settings, not the rejected edit.
+      expect(cubit.state.settings!.language, 'en');
+      expect(cubit.state.settings!.themeMode, AppThemeMode.dark);
+    },
+  );
 
   test('updates before a load are ignored, not crashes', () async {
     await cubit.setThemeMode(AppThemeMode.dark);

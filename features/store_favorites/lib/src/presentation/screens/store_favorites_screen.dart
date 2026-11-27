@@ -69,11 +69,9 @@ class StoreFavoritesScreen extends StatelessWidget {
             state.status == StoreFavoritesStatus.idle) {
           body = const Center(child: CircularProgressIndicator());
         } else if (state.status == StoreFavoritesStatus.failure) {
-          body = Center(
-            child: Text(
-              state.errorMessage ?? 'حصل خطأ',
-              style: TextStyle(color: Midnight.muted),
-            ),
+          body = ErrorRetry(
+            message: state.errorMessage ?? 'حصل خطأ',
+            onRetry: context.read<StoreFavoritesCubit>().retry,
           );
         } else if (state.favorites.isEmpty) {
           body = Center(

@@ -6,7 +6,11 @@ void main() {
     final dto = SupportConversationDto.fromJson({
       'messages': [
         {'sender': 'USER', 'body': 'أهلين', 'at': '2026-11-26T22:16:00Z'},
-        {'sender': 'AGENT', 'body': 'أهلًا يا فندم', 'at': '2026-11-26T22:15:00Z'},
+        {
+          'sender': 'AGENT',
+          'body': 'أهلًا يا فندم',
+          'at': '2026-11-26T22:15:00Z',
+        },
       ],
     });
     expect(dto.messages, hasLength(2));
@@ -17,8 +21,16 @@ void main() {
 
   test('send DTO parses message + reply', () {
     final dto = SupportSendDto.fromJson({
-      'message': {'sender': 'USER', 'body': 'الطلب اتأخر', 'at': '2026-11-26T22:20:00Z'},
-      'reply': {'sender': 'AGENT', 'body': 'جاري المراجعة', 'at': '2026-11-26T22:20:00Z'},
+      'message': {
+        'sender': 'USER',
+        'body': 'الطلب اتأخر',
+        'at': '2026-11-26T22:20:00Z',
+      },
+      'reply': {
+        'sender': 'AGENT',
+        'body': 'جاري المراجعة',
+        'at': '2026-11-26T22:20:00Z',
+      },
     });
     expect(dto.message.isFromUser, isTrue);
     expect(dto.reply.sender, SupportSender.agent);
@@ -26,8 +38,11 @@ void main() {
 
   test('an unknown sender is rejected', () {
     expect(
-      () => SupportMessageDto.fromJson(
-          {'sender': 'BOT', 'body': 'x', 'at': '2026-11-26T22:20:00Z'}),
+      () => SupportMessageDto.fromJson({
+        'sender': 'BOT',
+        'body': 'x',
+        'at': '2026-11-26T22:20:00Z',
+      }),
       throwsFormatException,
     );
   });

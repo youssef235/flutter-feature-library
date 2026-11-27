@@ -76,11 +76,9 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                 }
                 if (state.status == StoreSupportStatus.failure &&
                     state.messages.isEmpty) {
-                  return Center(
-                    child: Text(
-                      state.errorMessage ?? 'حصل خطأ',
-                      style: TextStyle(color: Midnight.muted),
-                    ),
+                  return ErrorRetry(
+                    message: state.errorMessage ?? 'حصل خطأ',
+                    onRetry: context.read<StoreSupportCubit>().retry,
                   );
                 }
                 return ListView(

@@ -145,9 +145,9 @@ class BookingSearchScreen extends StatelessWidget {
                           child: Center(child: CircularProgressIndicator()),
                         ),
                       if (state.status == BookingSearchStatus.failure)
-                        Text(
-                          state.errorMessage ?? 'حصل خطأ',
-                          style: const TextStyle(color: Color(0xFFF87171)),
+                        ErrorRetry(
+                          message: state.errorMessage ?? 'حصل خطأ',
+                          onRetry: cubit.retry,
                         ),
                       for (final v in state.venues)
                         Padding(

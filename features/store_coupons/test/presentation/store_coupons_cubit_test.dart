@@ -9,7 +9,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreCouponsCubit(
-        repository: FakeStoreCouponsRepository(), eventBus: eventBus);
+      repository: FakeStoreCouponsRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -18,15 +20,19 @@ void main() {
     await cubit.loadFor('u1');
     expect(cubit.state.status, StoreCouponsStatus.ready);
     expect(cubit.state.available, hasLength(3));
-    expect(cubit.state.available.map((c) => c.code),
-        ['SEASON30', 'WELCOME100', 'FREESHIP']);
+    expect(cubit.state.available.map((c) => c.code), [
+      'SEASON30',
+      'WELCOME100',
+      'FREESHIP',
+    ]);
     expect(cubit.state.history, hasLength(2));
-    expect(cubit.state.history.map((c) => c.state),
-        containsAll([StoreCouponState.expired, StoreCouponState.used]));
+    expect(
+      cubit.state.history.map((c) => c.state),
+      containsAll([StoreCouponState.expired, StoreCouponState.used]),
+    );
   });
 
-  test('استخدام moves the coupon to history and emits the event',
-      () async {
+  test('استخدام moves the coupon to history and emits the event', () async {
     await cubit.loadFor('u1');
     final used = expectLater(
       eventBus.on<StoreCouponUsed>(),

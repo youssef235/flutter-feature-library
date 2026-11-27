@@ -26,8 +26,14 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   ShippingMethod get _shipping =>
       state.cart?.shippingMethod ?? ShippingMethod.aramex;
 
+  Future<void> Function()? _retryLoad;
+
+  /// Re-runs the last load that was started; the screen's retry button.
+  Future<void> retry() async => _retryLoad?.call();
+
   /// Entry point for hosts on sign-in: loads the user's cart.
   Future<void> loadFor(String userId) async {
+    _retryLoad = () => loadFor(userId);
     emit(
       state.copyWith(
         status: StoreCartStatus.loading,

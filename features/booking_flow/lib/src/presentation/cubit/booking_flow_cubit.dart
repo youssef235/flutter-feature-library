@@ -171,12 +171,7 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
   Future<void> _refreshAvailability() async {
     try {
       final fresh = await _repository.availability(state.serviceId);
-      emit(
-        state.copyWith(
-          availability: fresh,
-          selectedTimeLabel: () => null,
-        ),
-      );
+      emit(state.copyWith(availability: fresh, selectedTimeLabel: () => null));
     } catch (_) {
       // Keep the current grid; the error message is already shown.
     }

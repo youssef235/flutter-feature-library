@@ -10,10 +10,16 @@ void main() {
     });
 
     test('parses the declared options and rejects unknowns', () {
-      expect(RatingConfig.fromMap(const {'courier_tip': 'disabled'})
-          .courierTipEnabled, isFalse);
-      expect(() => RatingConfig.fromMap(const {'courier_tip': 'golden'}),
-          throwsArgumentError);
+      expect(
+        RatingConfig.fromMap(const {
+          'courier_tip': 'disabled',
+        }).courierTipEnabled,
+        isFalse,
+      );
+      expect(
+        () => RatingConfig.fromMap(const {'courier_tip': 'golden'}),
+        throwsArgumentError,
+      );
     });
   });
 }

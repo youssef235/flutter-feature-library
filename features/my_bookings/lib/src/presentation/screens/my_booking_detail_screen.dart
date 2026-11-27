@@ -31,11 +31,9 @@ class MyBookingDetailScreen extends StatelessWidget {
                 builder: (context, state) {
                   final b = state.detail;
                   if (state.detailStatus == MyBookingsStatus.failure) {
-                    return Center(
-                      child: Text(
-                        state.errorMessage ?? 'حصل خطأ',
-                        style: TextStyle(color: Midnight.muted),
-                      ),
+                    return ErrorRetry(
+                      message: state.errorMessage ?? 'حصل خطأ',
+                      onRetry: context.read<MyBookingsCubit>().retry,
                     );
                   }
                   if (state.detailStatus != MyBookingsStatus.ready ||

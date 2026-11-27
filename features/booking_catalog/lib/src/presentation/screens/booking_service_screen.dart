@@ -25,11 +25,9 @@ class BookingServiceScreen extends StatelessWidget {
           if (state.serviceStatus != BookingCatalogStatus.ready ||
               service == null) {
             if (state.serviceStatus == BookingCatalogStatus.failure) {
-              return Center(
-                child: Text(
-                  state.errorMessage ?? 'حصل خطأ',
-                  style: TextStyle(color: Midnight.muted),
-                ),
+              return ErrorRetry(
+                message: state.errorMessage ?? 'حصل خطأ',
+                onRetry: context.read<BookingCatalogCubit>().retry,
               );
             }
             return const Center(child: CircularProgressIndicator());

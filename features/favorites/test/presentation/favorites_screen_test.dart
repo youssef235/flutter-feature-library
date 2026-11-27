@@ -6,21 +6,26 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Favorites screen (r14)', () {
-    testWidgets('renders the count, cards, prices, ratings and add buttons',
-        (tester) async {
+    testWidgets('renders the count, cards, prices, ratings and add buttons', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final cubit = FavoritesCubit(
-          repository: FakeFavoritesRepository(), eventBus: EventBus());
+        repository: FakeFavoritesRepository(),
+        eventBus: EventBus(),
+      );
       await cubit.loadFor('u-1');
 
-      await tester.pumpWidget(MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: const FavoritesScreen(config: FavoritesConfig()),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: const FavoritesScreen(config: FavoritesConfig()),
+          ),
         ),
-      ));
+      );
 
       expect(find.text('المفضلة'), findsOneWidget);
       expect(find.text('٦ أصناف'), findsOneWidget);
@@ -35,16 +40,21 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final cubit = FavoritesCubit(
-          repository: FakeFavoritesRepository(), eventBus: EventBus());
+        repository: FakeFavoritesRepository(),
+        eventBus: EventBus(),
+      );
       await cubit.loadFor('u-1');
 
-      await tester.pumpWidget(MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: const FavoritesScreen(
-              config: FavoritesConfig(ratingsVisible: false)),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: const FavoritesScreen(
+              config: FavoritesConfig(ratingsVisible: false),
+            ),
+          ),
         ),
-      ));
+      );
 
       expect(find.text('★ ٤.٨'), findsNothing);
     });
@@ -55,17 +65,21 @@ void main() {
       addTearDown(tester.view.reset);
       final eventBus = EventBus();
       final cubit = FavoritesCubit(
-          repository: FakeFavoritesRepository(), eventBus: eventBus);
+        repository: FakeFavoritesRepository(),
+        eventBus: eventBus,
+      );
       await cubit.loadFor('u-1');
       final events = <FavoriteAddToCartRequested>[];
       final sub = eventBus.on<FavoriteAddToCartRequested>().listen(events.add);
 
-      await tester.pumpWidget(MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: const FavoritesScreen(config: FavoritesConfig()),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: const FavoritesScreen(config: FavoritesConfig()),
+          ),
         ),
-      ));
+      );
 
       await tester.tap(find.byKey(const Key('favorites.addToCart.fav-burger')));
       await tester.pump();

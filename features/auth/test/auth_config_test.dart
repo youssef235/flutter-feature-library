@@ -11,19 +11,23 @@ void main() {
 
     test('fromMap parses every declared module.yaml value', () {
       expect(
-        AuthConfig.fromMap(
-            const {'identifier_mode': 'phone', 'social_login': 'enabled'}),
+        AuthConfig.fromMap(const {
+          'identifier_mode': 'phone',
+          'social_login': 'enabled',
+        }),
         const AuthConfig(
-            identifierMode: IdentifierMode.phone, socialLogin: true),
+          identifierMode: IdentifierMode.phone,
+          socialLogin: true,
+        ),
       );
       expect(
-        AuthConfig.fromMap(const {'identifier_mode': 'name_password'})
-            .identifierMode,
+        AuthConfig.fromMap(const {
+          'identifier_mode': 'name_password',
+        }).identifierMode,
         IdentifierMode.namePassword,
       );
       expect(
-        AuthConfig.fromMap(const {'identifier_mode': 'social'})
-            .identifierMode,
+        AuthConfig.fromMap(const {'identifier_mode': 'social'}).identifierMode,
         IdentifierMode.social,
       );
       expect(
@@ -37,10 +41,14 @@ void main() {
     });
 
     test('fromMap rejects values outside the declared options', () {
-      expect(() => AuthConfig.fromMap(const {'identifier_mode': 'iris'}),
-          throwsArgumentError);
-      expect(() => AuthConfig.fromMap(const {'social_login': 'maybe'}),
-          throwsArgumentError);
+      expect(
+        () => AuthConfig.fromMap(const {'identifier_mode': 'iris'}),
+        throwsArgumentError,
+      );
+      expect(
+        () => AuthConfig.fromMap(const {'social_login': 'maybe'}),
+        throwsArgumentError,
+      );
     });
 
     test('yamlValue round-trips through parse', () {

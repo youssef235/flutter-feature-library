@@ -54,9 +54,9 @@ class StorePaymentScreen extends StatelessWidget {
               child: state.status == StorePaymentStatus.loading
                   ? const CircularProgressIndicator()
                   : state.status == StorePaymentStatus.failure
-                  ? Text(
-                      state.errorMessage ?? 'حصل خطأ',
-                      style: TextStyle(color: Midnight.muted),
+                  ? ErrorRetry(
+                      message: state.errorMessage ?? 'حصل خطأ',
+                      onRetry: cubit.retry,
                     )
                   : Column(
                       mainAxisSize: MainAxisSize.min,

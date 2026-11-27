@@ -11,7 +11,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreReviewsCubit(
-        repository: FakeStoreCatalogRepository(), eventBus: eventBus);
+      repository: FakeStoreCatalogRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -21,10 +23,14 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('sp-air-runner'));
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(
-          value: cubit, child: const StoreReviewsScreen()),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreReviewsScreen(),
+        ),
+      ),
+    );
     await tester.pump();
 
     expect(find.text('التقييمات'), findsOneWidget);

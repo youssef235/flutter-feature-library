@@ -21,8 +21,14 @@ final class StoreReviewsCubit extends Cubit<StoreReviewsState> {
   final StoreCatalogRepository _repository;
   final EventBus _eventBus;
 
+  Future<void> Function()? _retryLoad;
+
+  /// Re-runs the last load that was started; the screen's retry button.
+  Future<void> retry() async => _retryLoad?.call();
+
   /// Entry point for hosts: loads the overview + newest reviews.
   Future<void> loadFor(String productId) async {
+    _retryLoad = () => loadFor(productId);
     emit(
       state.copyWith(status: StoreReviewsStatus.loading, productId: productId),
     );

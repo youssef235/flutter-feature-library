@@ -17,9 +17,11 @@ void main() {
     });
 
     test('maps used and expired states', () {
-      Coupon parse(String state) => CouponDto.fromJson(
-              {'code': 'X', 'title': 't', 'state': state})
-          .coupon;
+      Coupon parse(String state) => CouponDto.fromJson({
+        'code': 'X',
+        'title': 't',
+        'state': state,
+      }).coupon;
       expect(parse('used').state, CouponState.used);
       expect(parse('expired').state, CouponState.expired);
       expect(parse('active').state, CouponState.active);
@@ -48,8 +50,7 @@ void main() {
     });
 
     test('a missing progress block parses as zeros', () {
-      final dto = CouponWalletDto.fromJson(
-          const {'active': [], 'expired': []});
+      final dto = CouponWalletDto.fromJson(const {'active': [], 'expired': []});
       expect(dto.wallet.progress.ordersRequired, 0);
       expect(dto.wallet.progress.fraction, 0);
     });

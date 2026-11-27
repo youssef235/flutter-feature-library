@@ -19,7 +19,9 @@ void main() {
     setUp(() {
       eventBus = EventBus();
       cubit = RatingCubit(
-          repository: FakeRatingsRepository(), eventBus: eventBus);
+        repository: FakeRatingsRepository(),
+        eventBus: eventBus,
+      );
       cubit.loadFor('u-1');
       cubit.startRating(sampleContext);
     });
@@ -62,27 +64,28 @@ void main() {
 
       expect(cubit.state.status, RatingStatus.submitted);
       expect(events.single.orderId, 1039);
-      final saved =
-          await cubit.test_repository.ratingOf('u-1', 1039);
+      final saved = await cubit.test_repository.ratingOf('u-1', 1039);
       expect(saved!.foodRating, 5);
       // Tags go out in catalog order, not tap order.
       expect(saved.tags, ['الأكل طازج', 'الصوص حلو']);
       sub.cancel();
     });
 
-    test('a second rating for the same order surfaces the server failure',
-        () async {
-      cubit.setFoodRating(5);
-      cubit.setCourierRating(5);
-      await cubit.submit();
+    test(
+      'a second rating for the same order surfaces the server failure',
+      () async {
+        cubit.setFoodRating(5);
+        cubit.setCourierRating(5);
+        await cubit.submit();
 
-      cubit.startRating(sampleContext);
-      cubit.setFoodRating(4);
-      cubit.setCourierRating(4);
-      await cubit.submit();
+        cubit.startRating(sampleContext);
+        cubit.setFoodRating(4);
+        cubit.setCourierRating(4);
+        await cubit.submit();
 
-      expect(cubit.state.status, RatingStatus.failure);
-      expect(cubit.state.errorMessage, isNotNull);
-    });
+        expect(cubit.state.status, RatingStatus.failure);
+        expect(cubit.state.errorMessage, isNotNull);
+      },
+    );
   });
 }

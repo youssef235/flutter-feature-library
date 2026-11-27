@@ -6,7 +6,11 @@ import '../theme_mode_config.dart';
 
 /// Pure UI: three options, the callback does the work (rule 12).
 class ThemeModeScreen extends StatelessWidget {
-  const ThemeModeScreen({super.key, required this.mode, required this.onSelect});
+  const ThemeModeScreen({
+    super.key,
+    required this.mode,
+    required this.onSelect,
+  });
 
   final ValueListenable<AppearanceMode> mode;
   final void Function(AppearanceMode) onSelect;
@@ -47,7 +51,10 @@ class ThemeModeScreen extends StatelessWidget {
                       style: TextStyle(color: Midnight.ink),
                     ),
                     trailing: m == current
-                        ? Icon(Icons.check_circle, color: MidnightTint.platform.acc)
+                        ? Icon(
+                            Icons.check_circle,
+                            color: MidnightTint.platform.acc,
+                          )
                         : null,
                     onTap: () => onSelect(m),
                   ),

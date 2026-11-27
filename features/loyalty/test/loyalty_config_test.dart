@@ -10,18 +10,20 @@ void main() {
     test('fromMap parses every declared option', () {
       expect(LoyaltyConfig.fromMap(const {}).redeemEnabled, isTrue);
       expect(
-          LoyaltyConfig.fromMap(const {'redeem_enabled': 'yes'})
-              .redeemEnabled,
-          isTrue);
+        LoyaltyConfig.fromMap(const {'redeem_enabled': 'yes'}).redeemEnabled,
+        isTrue,
+      );
       expect(
-          LoyaltyConfig.fromMap(const {'redeem_enabled': 'no'})
-              .redeemEnabled,
-          isFalse);
+        LoyaltyConfig.fromMap(const {'redeem_enabled': 'no'}).redeemEnabled,
+        isFalse,
+      );
     });
 
     test('fromMap rejects unknown values', () {
-      expect(() => LoyaltyConfig.fromMap(const {'redeem_enabled': 'maybe'}),
-          throwsArgumentError);
+      expect(
+        () => LoyaltyConfig.fromMap(const {'redeem_enabled': 'maybe'}),
+        throwsArgumentError,
+      );
     });
   });
 }

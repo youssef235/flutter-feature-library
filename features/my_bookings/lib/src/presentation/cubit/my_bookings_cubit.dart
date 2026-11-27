@@ -20,7 +20,13 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
   final MyBookingsRepository _repository;
   final EventBus _eventBus;
 
+  Future<void> Function()? _retryLoad;
+
+  /// Re-runs the last load that was started; the screen's retry button.
+  Future<void> retry() async => _retryLoad?.call();
+
   Future<void> loadFor(String userId) async {
+    _retryLoad = () => loadFor(userId);
     emit(state.copyWith(status: MyBookingsStatus.loading));
     try {
       final items = await _repository.list(userId);
@@ -63,6 +69,7 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
   void selectTab(MyBookingsTab tab) => emit(state.copyWith(tab: tab));
 
   Future<void> openDetail(String userId, String bookingId) async {
+    _retryLoad = () => openDetail(userId, bookingId);
     emit(state.copyWith(detailStatus: MyBookingsStatus.loading));
     try {
       final booking = await _repository.detail(userId, bookingId);

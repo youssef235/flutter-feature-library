@@ -19,7 +19,13 @@ final class BookingBranchesCubit extends Cubit<BookingBranchesState> {
   final BookingBranchesRepository _repository;
   final EventBus _eventBus;
 
+  Future<void> Function()? _retryLoad;
+
+  /// Re-runs the last load that was started; the screen's retry button.
+  Future<void> retry() async => _retryLoad?.call();
+
   Future<void> load() async {
+    _retryLoad = () => load();
     emit(state.copyWith(status: BookingBranchesStatus.loading));
     try {
       final items = await _repository.list();

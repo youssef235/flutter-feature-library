@@ -14,3 +14,4 @@ export 'src/events/event_bus.dart';
 export 'src/navigation/feature_module.dart';
 export 'src/navigation/embedded_in_shell.dart';
 export 'src/theme/midnight.dart';
+export 'src/theme/error_retry.dart';

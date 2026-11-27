@@ -18,8 +18,16 @@ void main() {
 
   test('the send payload carries the message and its reply', () {
     final dto = StoreSupportSendDto.fromJson(const {
-      'message': {'sender': 'USER', 'body': 'تتبع طلبي', 'at': '2026-11-26T19:10:00Z'},
-      'reply': {'sender': 'AGENT', 'body': 'بشيك دلوقتي', 'at': '2026-11-26T19:10:01Z'},
+      'message': {
+        'sender': 'USER',
+        'body': 'تتبع طلبي',
+        'at': '2026-11-26T19:10:00Z',
+      },
+      'reply': {
+        'sender': 'AGENT',
+        'body': 'بشيك دلوقتي',
+        'at': '2026-11-26T19:10:01Z',
+      },
     });
     expect(dto.message.body, 'تتبع طلبي');
     expect(dto.reply.sender, StoreSupportSender.agent);
@@ -27,11 +35,12 @@ void main() {
 
   test('an unknown sender fails loudly', () {
     expect(
-        () => StoreSupportMessageDto.fromJson(const {
-              'sender': 'BOT',
-              'body': 'x',
-              'at': '2026-11-26T19:00:00Z'
-            }),
-        throwsFormatException);
+      () => StoreSupportMessageDto.fromJson(const {
+        'sender': 'BOT',
+        'body': 'x',
+        'at': '2026-11-26T19:00:00Z',
+      }),
+      throwsFormatException,
+    );
   });
 }

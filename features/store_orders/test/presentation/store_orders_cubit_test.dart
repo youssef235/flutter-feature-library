@@ -9,7 +9,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreOrdersCubit(
-        repository: FakeStoreOrdersRepository(), eventBus: eventBus);
+      repository: FakeStoreOrdersRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -31,8 +33,7 @@ void main() {
     expect(cubit.state.orders, isEmpty);
   });
 
-  test('opening tracking emits the event and loads the timeline',
-      () async {
+  test('opening tracking emits the event and loads the timeline', () async {
     final viewed = expectLater(
       eventBus.on<StoreOrderTrackingViewed>(),
       emits(isA<StoreOrderTrackingViewed>()),
@@ -46,8 +47,7 @@ void main() {
     expect(detail.total, 4292);
   });
 
-  test('an unknown order surfaces a failure, never a silent state',
-      () async {
+  test('an unknown order surfaces a failure, never a silent state', () async {
     await cubit.openTracking('u1', 'SH-0000');
     expect(cubit.state.detailStatus, StoreOrdersStatus.failure);
     expect(cubit.state.errorMessage, isNotEmpty);

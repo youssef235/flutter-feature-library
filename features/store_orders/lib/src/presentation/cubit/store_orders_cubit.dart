@@ -22,8 +22,14 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
   final StoreOrdersRepository _repository;
   final EventBus _eventBus;
 
+  Future<void> Function()? _retryLoad;
+
+  /// Re-runs the last load that was started; the screen's retry button.
+  Future<void> retry() async => _retryLoad?.call();
+
   /// Entry point for hosts: loads the list under the current tab.
   Future<void> loadFor(String userId) async {
+    _retryLoad = () => loadFor(userId);
     emit(state.copyWith(status: StoreOrdersStatus.loading));
     try {
       final orders = await _repository.orders(userId, state.tab.wire);
@@ -57,6 +63,7 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
 
   /// The s11 card tap: opens the s12 tracking timeline.
   Future<void> openTracking(String userId, String number) async {
+    _retryLoad = () => openTracking(userId, number);
     emit(state.copyWith(detailStatus: StoreOrdersStatus.loading));
     _eventBus.emit(StoreOrderTrackingViewed(orderNumber: number));
     try {

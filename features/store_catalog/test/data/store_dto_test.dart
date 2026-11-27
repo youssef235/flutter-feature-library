@@ -2,21 +2,21 @@ import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _product() => {
-      'id': 'sp-air-runner',
-      'categoryId': 'scat-shoes',
-      'name': 'سنيكرز إير رانر',
-      'brand': 'نايك سبورت',
-      'description': 'وصف',
-      'price': 1499.0,
-      'oldPrice': 2200.0,
-      'discountPercent': 32,
-      'rating': 4.7,
-      'ratingCount': 1240,
-      'soldCount': 320,
-      'isNew': false,
-      'sizes': ['٤٠', '٤١'],
-      'colors': ['بنفسجي ليلي'],
-    };
+  'id': 'sp-air-runner',
+  'categoryId': 'scat-shoes',
+  'name': 'سنيكرز إير رانر',
+  'brand': 'نايك سبورت',
+  'description': 'وصف',
+  'price': 1499.0,
+  'oldPrice': 2200.0,
+  'discountPercent': 32,
+  'rating': 4.7,
+  'ratingCount': 1240,
+  'soldCount': 320,
+  'isNew': false,
+  'sizes': ['٤٠', '٤١'],
+  'colors': ['بنفسجي ليلي'],
+};
 
 void main() {
   test('product DTO parses the backend wire shape', () {
@@ -33,7 +33,12 @@ void main() {
     final home = StoreHomeDto.fromJson({
       'storeName': 'ستايل هب',
       'categories': [
-        {'id': 'scat-shoes', 'name': 'أحذية', 'subtitle': 'سنيكرز', 'productCount': 124},
+        {
+          'id': 'scat-shoes',
+          'name': 'أحذية',
+          'subtitle': 'سنيكرز',
+          'productCount': 124,
+        },
       ],
       'flashProducts': [_product()],
       'flashEndsAt': '2026-11-27T00:00:00Z',

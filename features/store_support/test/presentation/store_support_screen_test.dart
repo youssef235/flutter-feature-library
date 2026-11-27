@@ -11,22 +11,28 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreSupportCubit(
-        repository: FakeStoreSupportRepository(), eventBus: eventBus);
+      repository: FakeStoreSupportRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
 
-  Future<void> pumpIt(WidgetTester tester,
-          {StoreSupportConfig config = const StoreSupportConfig()}) =>
-      tester.pumpWidget(MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: StoreSupportScreen(config: config),
-        ),
-      ));
+  Future<void> pumpIt(
+    WidgetTester tester, {
+    StoreSupportConfig config = const StoreSupportConfig(),
+  }) => tester.pumpWidget(
+    MaterialApp(
+      home: BlocProvider.value(
+        value: cubit,
+        child: StoreSupportScreen(config: config),
+      ),
+    ),
+  );
 
-  testWidgets('the chat renders the design header and transcript',
-      (tester) async {
+  testWidgets('the chat renders the design header and transcript', (
+    tester,
+  ) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
     await pumpIt(tester);
     await tester.pump();
@@ -44,8 +50,9 @@ void main() {
     expect(find.text('اكتب رسالتك...'), findsOneWidget);
   });
 
-  testWidgets('a quick reply sends a message and shows the reply',
-      (tester) async {
+  testWidgets('a quick reply sends a message and shows the reply', (
+    tester,
+  ) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
     await pumpIt(tester);
     await tester.pump();
@@ -61,16 +68,19 @@ void main() {
     await tester.drag(find.byType(ListView).first, const Offset(0, -800));
     await tester.pumpAndSettle();
 
-    expect(find.text('إرجاع منتج'),
-        findsNWidgets(2)); // the chip plus the sent bubble
+    expect(
+      find.text('إرجاع منتج'),
+      findsNWidgets(2),
+    ); // the chip plus the sent bubble
     expect(find.textContaining('تقدر تطلب الإرجاع'), findsOneWidget);
   });
 
-  testWidgets('quick_replies_enabled: no hides the chips row',
-      (tester) async {
+  testWidgets('quick_replies_enabled: no hides the chips row', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
-    await pumpIt(tester,
-        config: const StoreSupportConfig(quickRepliesEnabled: false));
+    await pumpIt(
+      tester,
+      config: const StoreSupportConfig(quickRepliesEnabled: false),
+    );
     await tester.pump();
 
     expect(find.text('تتبع طلبي'), findsNothing);

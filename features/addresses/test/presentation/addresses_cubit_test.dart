@@ -10,7 +10,9 @@ void main() {
     setUp(() async {
       eventBus = EventBus();
       cubit = AddressesCubit(
-          repository: FakeAddressesRepository(), eventBus: eventBus);
+        repository: FakeAddressesRepository(),
+        eventBus: eventBus,
+      );
       await cubit.loadFor('u-1');
     });
 
@@ -19,20 +21,22 @@ void main() {
       expect(cubit.state.isEmpty, isTrue);
     });
 
-    test('the first address becomes default and emits DefaultAddressChanged',
-        () async {
-      final events = <DefaultAddressChanged>[];
-      eventBus.on<DefaultAddressChanged>().listen(events.add);
+    test(
+      'the first address becomes default and emits DefaultAddressChanged',
+      () async {
+        final events = <DefaultAddressChanged>[];
+        eventBus.on<DefaultAddressChanged>().listen(events.add);
 
-      final ok = await cubit.add('المنزل', '١٢ شارع التحرير');
+        final ok = await cubit.add('المنزل', '١٢ شارع التحرير');
 
-      expect(ok, isTrue);
-      expect(cubit.state.addresses, hasLength(1));
-      expect(cubit.state.defaultAddress?.label, 'المنزل');
-      await Future<void>.delayed(Duration.zero);
-      expect(events, hasLength(1));
-      expect(events.single.label, 'المنزل');
-    });
+        expect(ok, isTrue);
+        expect(cubit.state.addresses, hasLength(1));
+        expect(cubit.state.defaultAddress?.label, 'المنزل');
+        await Future<void>.delayed(Duration.zero);
+        expect(events, hasLength(1));
+        expect(events.single.label, 'المنزل');
+      },
+    );
 
     test('later addresses are not default unless made so', () async {
       await cubit.add('المنزل', 'أول');
@@ -41,12 +45,10 @@ void main() {
 
       await cubit.makeDefault(2);
       expect(cubit.state.defaultAddress?.label, 'الشغل');
-      expect(
-          cubit.state.addresses.where((a) => a.isDefault), hasLength(1));
+      expect(cubit.state.addresses.where((a) => a.isDefault), hasLength(1));
     });
 
-    test('edit updates label and details, keeping the default flag',
-        () async {
+    test('edit updates label and details, keeping the default flag', () async {
       await cubit.add('المنزل', 'أول');
       final ok = await cubit.edit(1, 'بيت العيلة', 'عنوان جديد');
       expect(ok, isTrue);
@@ -54,24 +56,27 @@ void main() {
       expect(cubit.state.addresses.single.isDefault, isTrue);
     });
 
-    test('deleting the default promotes the newest remaining address',
-        () async {
-      await cubit.add('المنزل', 'أول');
-      await cubit.add('الشغل', 'ثاني');
-      await cubit.add('بيت العيلة', 'ثالث');
-      await cubit.makeDefault(1); // المنزل default
+    test(
+      'deleting the default promotes the newest remaining address',
+      () async {
+        await cubit.add('المنزل', 'أول');
+        await cubit.add('الشغل', 'ثاني');
+        await cubit.add('بيت العيلة', 'ثالث');
+        await cubit.makeDefault(1); // المنزل default
 
-      await cubit.remove(1);
+        await cubit.remove(1);
 
-      expect(cubit.state.addresses, hasLength(2));
-      expect(cubit.state.defaultAddress?.label, 'بيت العيلة');
-    });
+        expect(cubit.state.addresses, hasLength(2));
+        expect(cubit.state.defaultAddress?.label, 'بيت العيلة');
+      },
+    );
 
     test('the configured cap blocks adds with an Arabic message', () async {
       final capped = AddressesCubit(
-          repository: FakeAddressesRepository(),
-          eventBus: EventBus(),
-          config: const AddressesConfig(maxAddresses: 5));
+        repository: FakeAddressesRepository(),
+        eventBus: EventBus(),
+        config: const AddressesConfig(maxAddresses: 5),
+      );
       await capped.loadFor('u-1');
       for (var i = 0; i < 5; i++) {
         expect(await capped.add('عنوان $i', 'تفاصيل $i'), isTrue);

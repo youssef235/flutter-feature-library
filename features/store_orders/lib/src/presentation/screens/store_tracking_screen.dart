@@ -33,11 +33,9 @@ class StoreTrackingScreen extends StatelessWidget {
           body = const Center(child: CircularProgressIndicator());
         } else if (state.detailStatus == StoreOrdersStatus.failure ||
             order == null) {
-          body = Center(
-            child: Text(
-              state.errorMessage ?? 'حصل خطأ',
-              style: TextStyle(color: Midnight.muted),
-            ),
+          body = ErrorRetry(
+            message: state.errorMessage ?? 'حصل خطأ',
+            onRetry: context.read<StoreOrdersCubit>().retry,
           );
         } else {
           body = ListView(

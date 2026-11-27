@@ -11,17 +11,23 @@ void main() {
     });
 
     test('fromMap parses declared values', () {
-      final config = CartConfig.fromMap(
-          const {'coupons': 'disabled', 'service_fee': 'free'});
+      final config = CartConfig.fromMap(const {
+        'coupons': 'disabled',
+        'service_fee': 'free',
+      });
       expect(config.couponsEnabled, isFalse);
       expect(config.serviceFee, 0);
     });
 
     test('fromMap rejects undeclared values', () {
-      expect(() => CartConfig.fromMap(const {'coupons': 'sometimes'}),
-          throwsArgumentError);
-      expect(() => CartConfig.fromMap(const {'service_fee': '7'}),
-          throwsArgumentError);
+      expect(
+        () => CartConfig.fromMap(const {'coupons': 'sometimes'}),
+        throwsArgumentError,
+      );
+      expect(
+        () => CartConfig.fromMap(const {'service_fee': '7'}),
+        throwsArgumentError,
+      );
     });
   });
 }

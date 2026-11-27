@@ -7,7 +7,8 @@ void main() {
       FeatureContext(eventBus: b, storage: s);
 
   test('defaults to light, matching module.yaml', () {
-    final f = ThemeModeFeature()..init(ctx(InMemoryKeyValueStore(), EventBus()));
+    final f = ThemeModeFeature()
+      ..init(ctx(InMemoryKeyValueStore(), EventBus()));
     expect(f.mode.value, AppearanceMode.light);
   });
 

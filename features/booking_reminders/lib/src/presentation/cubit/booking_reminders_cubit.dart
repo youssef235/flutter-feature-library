@@ -19,7 +19,13 @@ final class BookingRemindersCubit extends Cubit<BookingRemindersState> {
   final BookingRemindersRepository _repository;
   final EventBus _eventBus;
 
+  Future<void> Function()? _retryLoad;
+
+  /// Re-runs the last load that was started; the screen's retry button.
+  Future<void> retry() async => _retryLoad?.call();
+
   Future<void> loadFor(String userId) async {
+    _retryLoad = () => loadFor(userId);
     emit(state.copyWith(status: BookingRemindersStatus.loading));
     try {
       final view = await _repository.load(userId);

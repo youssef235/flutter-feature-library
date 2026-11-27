@@ -25,11 +25,9 @@ class StoreReviewsScreen extends StatelessWidget {
             state.status == StoreReviewsStatus.idle) {
           body = const Center(child: CircularProgressIndicator());
         } else if (state.status == StoreReviewsStatus.failure) {
-          body = Center(
-            child: Text(
-              state.errorMessage ?? 'حصل خطأ',
-              style: TextStyle(color: Midnight.muted),
-            ),
+          body = ErrorRetry(
+            message: state.errorMessage ?? 'حصل خطأ',
+            onRetry: context.read<StoreReviewsCubit>().retry,
           );
         } else {
           body = ListView(

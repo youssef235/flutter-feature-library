@@ -7,18 +7,24 @@ void main() {
     expect(const StoreCatalogConfig().reviewsEnabled, isTrue);
     expect(StoreCatalogConfig.fromMap(const {}).flashSaleEnabled, isTrue);
     expect(StoreCatalogConfig.fromMap(const {}).reviewsEnabled, isTrue);
-    expect(StoreCatalogConfig.fromMap(const {'reviews_enabled': 'no'})
-        .reviewsEnabled, isFalse);
+    expect(
+      StoreCatalogConfig.fromMap(const {
+        'reviews_enabled': 'no',
+      }).reviewsEnabled,
+      isFalse,
+    );
   });
 
   test('fromMap parses yes/no and rejects unknown values', () {
     expect(
-        StoreCatalogConfig.fromMap(const {'flash_sale_enabled': 'no'})
-            .flashSaleEnabled,
-        isFalse);
+      StoreCatalogConfig.fromMap(const {
+        'flash_sale_enabled': 'no',
+      }).flashSaleEnabled,
+      isFalse,
+    );
     expect(
-        () =>
-            StoreCatalogConfig.fromMap(const {'flash_sale_enabled': 'maybe'}),
-        throwsArgumentError);
+      () => StoreCatalogConfig.fromMap(const {'flash_sale_enabled': 'maybe'}),
+      throwsArgumentError,
+    );
   });
 }

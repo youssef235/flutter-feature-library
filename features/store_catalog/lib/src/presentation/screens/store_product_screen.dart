@@ -51,9 +51,9 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
             tint: MidnightTint.violet,
             child: Center(
               child: state.detailStatus == StoreCatalogStatus.failure
-                  ? Text(
-                      state.errorMessage ?? 'حصل خطأ',
-                      style: TextStyle(color: Midnight.muted),
+                  ? ErrorRetry(
+                      message: state.errorMessage ?? 'حصل خطأ',
+                      onRetry: context.read<StoreCatalogCubit>().retry,
                     )
                   : const CircularProgressIndicator(),
             ),

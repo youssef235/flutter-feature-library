@@ -23,9 +23,9 @@ void main() {
   });
 
   Widget harness() => BlocProvider.value(
-        value: cubit,
-        child: MaterialApp(theme: AppTheme.light(), home: const LoginScreen()),
-      );
+    value: cubit,
+    child: MaterialApp(theme: AppTheme.light(), home: const LoginScreen()),
+  );
 
   testWidgets('shows validation errors for empty fields', (tester) async {
     tester.view.physicalSize = const Size(1200, 1800);
@@ -44,9 +44,14 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(harness());
-    await tester.enterText(find.byKey(const Key('auth.identifier')), 'user@banna.app');
     await tester.enterText(
-        find.byKey(const Key('auth.password')), 'bad-password');
+      find.byKey(const Key('auth.identifier')),
+      'user@banna.app',
+    );
+    await tester.enterText(
+      find.byKey(const Key('auth.password')),
+      'bad-password',
+    );
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pumpAndSettle();
 
@@ -59,9 +64,14 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(harness());
-    await tester.enterText(find.byKey(const Key('auth.identifier')), 'user@banna.app');
     await tester.enterText(
-        find.byKey(const Key('auth.password')), 'password123');
+      find.byKey(const Key('auth.identifier')),
+      'user@banna.app',
+    );
+    await tester.enterText(
+      find.byKey(const Key('auth.password')),
+      'password123',
+    );
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pumpAndSettle();
 

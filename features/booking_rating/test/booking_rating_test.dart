@@ -5,7 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _target = ReviewTarget(
-    bookingId: 'bk-1', title: 'إيه رأيك في حلاقة النهاردة؟', subtitle: 'كريم عادل');
+  bookingId: 'bk-1',
+  title: 'إيه رأيك في حلاقة النهاردة؟',
+  subtitle: 'كريم عادل',
+);
 
 void main() {
   late EventBus eventBus;
@@ -14,23 +17,33 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = BookingRatingCubit(
-        repository: FakeBookingRatingRepository(), eventBus: eventBus)
-      ..startReview(_target);
+      repository: FakeBookingRatingRepository(),
+      eventBus: eventBus,
+    )..startReview(_target);
   });
 
   tearDown(() => eventBus.dispose());
 
   test('config defaults and fromMap', () {
     expect(const BookingRatingConfig().tipsEnabled, isTrue);
-    expect(BookingRatingConfig.fromMap(const {'tips_enabled': 'no'}).tipsEnabled,
-        isFalse);
-    expect(() => BookingRatingConfig.fromMap(const {'tips_enabled': 'x'}),
-        throwsArgumentError);
+    expect(
+      BookingRatingConfig.fromMap(const {'tips_enabled': 'no'}).tipsEnabled,
+      isFalse,
+    );
+    expect(
+      () => BookingRatingConfig.fromMap(const {'tips_enabled': 'x'}),
+      throwsArgumentError,
+    );
   });
 
   test('DTO round trips the backend shape', () {
     const r = BookingReview(
-        bookingId: 'b', stars: 4, tags: ['السعر'], comment: 'c', tipEgp: 10);
+      bookingId: 'b',
+      stars: 4,
+      tags: ['السعر'],
+      comment: 'c',
+      tipEgp: 10,
+    );
     final json = ReviewDto.requestJson(r);
     expect(json['tipEgp'], 10);
     final back = ReviewDto.fromJson({...json, 'createdAt': 'x'});
@@ -43,10 +56,13 @@ void main() {
     cubit.toggleTag('النضافة');
     cubit.setTip(20);
     final done = expectLater(
-        eventBus.on<BookingReviewSubmitted>(),
-        emits(isA<BookingReviewSubmitted>()
+      eventBus.on<BookingReviewSubmitted>(),
+      emits(
+        isA<BookingReviewSubmitted>()
             .having((e) => e.stars, 'stars', 4)
-            .having((e) => e.tipEgp, 'tip', 20)));
+            .having((e) => e.tipEgp, 'tip', 20),
+      ),
+    );
     await cubit.submit('u1');
     await done;
     expect(cubit.state.status, BookingRatingStatus.done);
@@ -62,18 +78,25 @@ void main() {
 
   test('skip emits the skipped event', () async {
     final s = expectLater(
-        eventBus.on<BookingReviewSkipped>(), emits(isA<BookingReviewSkipped>()));
+      eventBus.on<BookingReviewSkipped>(),
+      emits(isA<BookingReviewSkipped>()),
+    );
     cubit.skip();
     await s;
   });
 
-  testWidgets('b10 shows stars, chips, tips and both buttons',
-      (tester) async {
-    await tester.pumpWidget(MaterialApp(
+  testWidgets('b10 shows stars, chips, tips and both buttons', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
         home: BlocProvider.value(
-            value: cubit,
-            child: const BookingRatingScreen(
-                config: BookingRatingConfig(), userId: 'u1'))));
+          value: cubit,
+          child: const BookingRatingScreen(
+            config: BookingRatingConfig(),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
     expect(find.text('إيه رأيك في حلاقة النهاردة؟'), findsOneWidget);
     expect(find.text('الدقة في الميعاد'), findsOneWidget);
     expect(find.text('عايز تسيب بقشيش؟'), findsOneWidget);
@@ -85,24 +108,37 @@ void main() {
   });
 
   testWidgets('tips off hides the tip choices', (tester) async {
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: BlocProvider.value(
-            value: cubit,
-            child: const BookingRatingScreen(
-                config: BookingRatingConfig(tipsEnabled: false),
-                userId: 'u1'))));
+          value: cubit,
+          child: const BookingRatingScreen(
+            config: BookingRatingConfig(tipsEnabled: false),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
     expect(find.text('عايز تسيب بقشيش؟'), findsNothing);
   });
 
   testWidgets('no target shows a message, not a blank screen', (tester) async {
     final fresh = BookingRatingCubit(
-        repository: FakeBookingRatingRepository(), eventBus: eventBus);
+      repository: FakeBookingRatingRepository(),
+      eventBus: eventBus,
+    );
     addTearDown(fresh.close);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: BlocProvider.value(
-            value: fresh,
-            child: const BookingRatingScreen(
-                config: BookingRatingConfig(), userId: 'u1'))));
+          value: fresh,
+          child: const BookingRatingScreen(
+            config: BookingRatingConfig(),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
     expect(find.byKey(const Key('rating_empty')), findsOneWidget);
   });
 }

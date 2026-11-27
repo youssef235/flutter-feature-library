@@ -9,7 +9,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreFavoritesCubit(
-        repository: FakeStoreFavoritesRepository(), eventBus: eventBus);
+      repository: FakeStoreFavoritesRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -27,8 +29,9 @@ void main() {
     await cubit.remove('u1', 'sp-trail-pro');
     expect(cubit.state.favorites, hasLength(5));
     expect(
-        cubit.state.favorites.any((f) => f.productId == 'sp-trail-pro'),
-        isFalse);
+      cubit.state.favorites.any((f) => f.productId == 'sp-trail-pro'),
+      isFalse,
+    );
     expect(cubit.state.removingId, isNull);
   });
 

@@ -9,18 +9,23 @@ void main() {
 
   test('fromMap parses yes/no', () {
     expect(
-        SupportConfig.fromMap(const {'quick_replies_enabled': 'no'})
-            .quickRepliesEnabled,
-        isFalse);
+      SupportConfig.fromMap(const {
+        'quick_replies_enabled': 'no',
+      }).quickRepliesEnabled,
+      isFalse,
+    );
     expect(
-        SupportConfig.fromMap(const {'quick_replies_enabled': 'yes'})
-            .quickRepliesEnabled,
-        isTrue);
+      SupportConfig.fromMap(const {
+        'quick_replies_enabled': 'yes',
+      }).quickRepliesEnabled,
+      isTrue,
+    );
   });
 
   test('fromMap rejects unknown values', () {
     expect(
-        () => SupportConfig.fromMap(const {'quick_replies_enabled': 'maybe'}),
-        throwsArgumentError);
+      () => SupportConfig.fromMap(const {'quick_replies_enabled': 'maybe'}),
+      throwsArgumentError,
+    );
   });
 }

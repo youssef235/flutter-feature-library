@@ -11,7 +11,7 @@ void main() {
           'terms': 'على كل الأحذية',
           'validityLabel': 'نهاية الموسم',
           'state': 'active',
-        }
+        },
       ],
       'history': [
         {
@@ -20,7 +20,7 @@ void main() {
           'terms': 'مكافأة الإحالة',
           'validityLabel': 'اتستخدمت ٨ نوفمبر',
           'state': 'used',
-        }
+        },
       ],
     });
     expect(dto.available.single.code, 'SEASON30');

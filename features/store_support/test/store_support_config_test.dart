@@ -9,15 +9,15 @@ void main() {
   });
 
   test('fromMap parses the module.yaml value strings', () {
-    expect(StoreSupportConfig.fromMap(const {}),
-        const StoreSupportConfig());
+    expect(StoreSupportConfig.fromMap(const {}), const StoreSupportConfig());
     expect(
-        StoreSupportConfig.fromMap(
-            const {'quick_replies_enabled': 'no'}),
-        const StoreSupportConfig(quickRepliesEnabled: false));
+      StoreSupportConfig.fromMap(const {'quick_replies_enabled': 'no'}),
+      const StoreSupportConfig(quickRepliesEnabled: false),
+    );
     expect(
-        () => StoreSupportConfig.fromMap(
-            const {'quick_replies_enabled': 'maybe'}),
-        throwsArgumentError);
+      () =>
+          StoreSupportConfig.fromMap(const {'quick_replies_enabled': 'maybe'}),
+      throwsArgumentError,
+    );
   });
 }

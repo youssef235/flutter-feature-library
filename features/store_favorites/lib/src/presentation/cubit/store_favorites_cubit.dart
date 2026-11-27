@@ -21,8 +21,14 @@ final class StoreFavoritesCubit extends Cubit<StoreFavoritesState> {
   final StoreFavoritesRepository _repository;
   final EventBus _eventBus;
 
+  Future<void> Function()? _retryLoad;
+
+  /// Re-runs the last load that was started; the screen's retry button.
+  Future<void> retry() async => _retryLoad?.call();
+
   /// Entry point for hosts: loads the grid.
   Future<void> loadFor(String userId) async {
+    _retryLoad = () => loadFor(userId);
     emit(state.copyWith(status: StoreFavoritesStatus.loading));
     try {
       final favorites = await _repository.favorites(userId);

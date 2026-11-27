@@ -11,18 +11,22 @@ void main() {
     test('fromMap parses every declared option', () {
       expect(CouponsConfig.fromMap(const {}).progressVisible, isTrue);
       expect(
-          CouponsConfig.fromMap(const {'progress_visible': 'yes'})
-              .progressVisible,
-          isTrue);
+        CouponsConfig.fromMap(const {
+          'progress_visible': 'yes',
+        }).progressVisible,
+        isTrue,
+      );
       expect(
-          CouponsConfig.fromMap(const {'progress_visible': 'no'})
-              .progressVisible,
-          isFalse);
+        CouponsConfig.fromMap(const {'progress_visible': 'no'}).progressVisible,
+        isFalse,
+      );
     });
 
     test('fromMap rejects unknown values', () {
-      expect(() => CouponsConfig.fromMap(const {'progress_visible': 'maybe'}),
-          throwsArgumentError);
+      expect(
+        () => CouponsConfig.fromMap(const {'progress_visible': 'maybe'}),
+        throwsArgumentError,
+      );
     });
   });
 }

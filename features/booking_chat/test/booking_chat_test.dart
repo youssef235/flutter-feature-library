@@ -11,7 +11,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = BookingChatCubit(
-        repository: FakeBookingChatRepository(), eventBus: eventBus);
+      repository: FakeBookingChatRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -19,11 +21,15 @@ void main() {
   test('config defaults and fromMap', () {
     expect(const BookingChatConfig().quickRepliesEnabled, isTrue);
     expect(
-        BookingChatConfig.fromMap(const {'quick_replies_enabled': 'no'})
-            .quickRepliesEnabled,
-        isFalse);
-    expect(() => BookingChatConfig.fromMap(const {'quick_replies_enabled': 'x'}),
-        throwsArgumentError);
+      BookingChatConfig.fromMap(const {
+        'quick_replies_enabled': 'no',
+      }).quickRepliesEnabled,
+      isFalse,
+    );
+    expect(
+      () => BookingChatConfig.fromMap(const {'quick_replies_enabled': 'x'}),
+      throwsArgumentError,
+    );
   });
 
   test('DTO maps the backend shape', () {
@@ -33,8 +39,8 @@ void main() {
       'quickReplies': ['الأسعار'],
       'messages': [
         {'id': 'm-1', 'from': 'user', 'text': 't', 'timeLabel': '٥:٤٠ م'},
-        {'id': 'm-2', 'from': 'venue', 'text': 'r', 'timeLabel': '٥:٤٠ م'}
-      ]
+        {'id': 'm-2', 'from': 'venue', 'text': 'r', 'timeLabel': '٥:٤٠ م'},
+      ],
     });
     expect(t.messages.first.fromUser, isTrue);
     expect(t.messages.last.fromUser, isFalse);
@@ -43,9 +49,12 @@ void main() {
   test('send appends the message and the reply and emits', () async {
     await cubit.loadFor('u1');
     expect(cubit.state.thread!.messages, hasLength(2));
-    final sent = expectLater(eventBus.on<BookingChatMessageSent>(),
-        emits(isA<BookingChatMessageSent>()
-            .having((e) => e.text, 'text', 'الأسعار')));
+    final sent = expectLater(
+      eventBus.on<BookingChatMessageSent>(),
+      emits(
+        isA<BookingChatMessageSent>().having((e) => e.text, 'text', 'الأسعار'),
+      ),
+    );
     await cubit.send('u1', 'الأسعار');
     await sent;
     expect(cubit.state.thread!.messages, hasLength(4));
@@ -59,11 +68,17 @@ void main() {
 
   testWidgets('bo2 shows the thread, chips and input', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: BlocProvider.value(
-            value: cubit,
-            child: const BookingChatScreen(
-                config: BookingChatConfig(), userId: 'u1'))));
+          value: cubit,
+          child: const BookingChatScreen(
+            config: BookingChatConfig(),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('استفسار'), findsOneWidget);
     expect(find.text('عندكم مكان لركن العربية؟'), findsOneWidget);
@@ -79,12 +94,17 @@ void main() {
 
   testWidgets('quick replies off hides the chips', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: BlocProvider.value(
-            value: cubit,
-            child: const BookingChatScreen(
-                config: BookingChatConfig(quickRepliesEnabled: false),
-                userId: 'u1'))));
+          value: cubit,
+          child: const BookingChatScreen(
+            config: BookingChatConfig(quickRepliesEnabled: false),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('الأسعار'), findsNothing);
   });

@@ -17,18 +17,28 @@ void main() {
     });
 
     test('missing isDefault parses as false', () {
-      final dto = AddressDto.fromJson(
-          const {'id': 1, 'label': 'الشغل', 'details': 'برج ٢'});
+      final dto = AddressDto.fromJson(const {
+        'id': 1,
+        'label': 'الشغل',
+        'details': 'برج ٢',
+      });
       expect(dto.address.isDefault, isFalse);
     });
 
     test('request body carries no id or isDefault', () {
       const address = SavedAddress(
-          id: 9, label: 'المنزل', details: 'تفاصيل', isDefault: true);
+        id: 9,
+        label: 'المنزل',
+        details: 'تفاصيل',
+        isDefault: true,
+      );
       final json = AddressDto.of(address).toRequestJson();
       expect(json, {'label': 'المنزل', 'details': 'تفاصيل'});
-      expect(AddressDto.of(address).toRequestJson(makeDefault: true),
-          {'label': 'المنزل', 'details': 'تفاصيل', 'makeDefault': true});
+      expect(AddressDto.of(address).toRequestJson(makeDefault: true), {
+        'label': 'المنزل',
+        'details': 'تفاصيل',
+        'makeDefault': true,
+      });
     });
   });
 }

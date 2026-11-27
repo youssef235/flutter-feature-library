@@ -21,8 +21,14 @@ final class CatalogCubit extends Cubit<CatalogState> {
   final CatalogRepository _repository;
   final EventBus _eventBus;
 
+  Future<void> Function()? _retryLoad;
+
+  /// Re-runs the last load that was started; the screen's retry button.
+  Future<void> retry() async => _retryLoad?.call();
+
   /// Loads the menu and selects the first category.
   Future<void> load(String restaurantId) async {
+    _retryLoad = () => load(restaurantId);
     emit(state.copyWith(status: CatalogStatus.loading));
     try {
       final menu = await _repository

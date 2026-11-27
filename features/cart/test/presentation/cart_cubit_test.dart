@@ -9,8 +9,7 @@ void main() {
 
     setUp(() async {
       eventBus = EventBus();
-      cubit = CartCubit(
-          repository: FakeCartRepository(), eventBus: eventBus);
+      cubit = CartCubit(repository: FakeCartRepository(), eventBus: eventBus);
       await cubit.loadFor('u-1');
     });
 
@@ -21,14 +20,26 @@ void main() {
 
     test('addDish merges matching customizations', () async {
       await cubit.addDish(
-          itemId: 'i1', itemName: 'برجر', sizeLabel: 'وسط',
-          quantity: 1, unitPrice: 95);
+        itemId: 'i1',
+        itemName: 'برجر',
+        sizeLabel: 'وسط',
+        quantity: 1,
+        unitPrice: 95,
+      );
       await cubit.addDish(
-          itemId: 'i1', itemName: 'برجر', sizeLabel: 'وسط',
-          quantity: 2, unitPrice: 95);
+        itemId: 'i1',
+        itemName: 'برجر',
+        sizeLabel: 'وسط',
+        quantity: 2,
+        unitPrice: 95,
+      );
       await cubit.addDish(
-          itemId: 'i1', itemName: 'برجر', sizeLabel: 'كبير',
-          quantity: 1, unitPrice: 110);
+        itemId: 'i1',
+        itemName: 'برجر',
+        sizeLabel: 'كبير',
+        quantity: 1,
+        unitPrice: 110,
+      );
 
       expect(cubit.state.cart.entries, hasLength(2));
       expect(cubit.state.cart.entries.first.quantity, 3);
@@ -36,11 +47,23 @@ void main() {
 
     test('totals follow the design example (r5)', () async {
       await cubit.addDish(
-          itemId: 'i1', itemName: 'برجر كلاسيك', quantity: 2, unitPrice: 125);
+        itemId: 'i1',
+        itemName: 'برجر كلاسيك',
+        quantity: 2,
+        unitPrice: 125,
+      );
       await cubit.addDish(
-          itemId: 'i2', itemName: 'شاورما عربي', quantity: 1, unitPrice: 70);
+        itemId: 'i2',
+        itemName: 'شاورما عربي',
+        quantity: 1,
+        unitPrice: 70,
+      );
       await cubit.addDish(
-          itemId: 'i3', itemName: 'ميلك شيك لوتس', quantity: 1, unitPrice: 60);
+        itemId: 'i3',
+        itemName: 'ميلك شيك لوتس',
+        quantity: 1,
+        unitPrice: 60,
+      );
       await cubit.applyCoupon('SHARQ25');
 
       final cart = cubit.state.cart;
@@ -51,24 +74,33 @@ void main() {
       expect(cart.total, 305);
     });
 
-    test('unknown coupon lands in couponError without touching the cart',
-        () async {
-      await cubit.addDish(
-          itemId: 'i1', itemName: 'برجر', quantity: 1, unitPrice: 85);
+    test(
+      'unknown coupon lands in couponError without touching the cart',
+      () async {
+        await cubit.addDish(
+          itemId: 'i1',
+          itemName: 'برجر',
+          quantity: 1,
+          unitPrice: 85,
+        );
 
-      await cubit.applyCoupon('FAKE50');
+        await cubit.applyCoupon('FAKE50');
 
-      expect(cubit.state.couponError, 'كود الخصم ده مش صحيح.');
-      expect(cubit.state.cart.coupon, isNull);
-    });
+        expect(cubit.state.couponError, 'كود الخصم ده مش صحيح.');
+        expect(cubit.state.cart.coupon, isNull);
+      },
+    );
 
     test('quantity edits and clear persist', () async {
       final repository = FakeCartRepository();
-      final cubit2 =
-          CartCubit(repository: repository, eventBus: EventBus());
+      final cubit2 = CartCubit(repository: repository, eventBus: EventBus());
       await cubit2.loadFor('u-9');
       await cubit2.addDish(
-          itemId: 'i1', itemName: 'برجر', quantity: 1, unitPrice: 85);
+        itemId: 'i1',
+        itemName: 'برجر',
+        quantity: 1,
+        unitPrice: 85,
+      );
 
       await cubit2.setQuantity(0, 4);
       expect(cubit2.state.cart.entries.single.quantity, 4);
@@ -81,7 +113,11 @@ void main() {
 
     test('checkout emits CheckoutRequested with the live total', () async {
       await cubit.addDish(
-          itemId: 'i1', itemName: 'برجر', quantity: 1, unitPrice: 85);
+        itemId: 'i1',
+        itemName: 'برجر',
+        quantity: 1,
+        unitPrice: 85,
+      );
       final events = <CheckoutRequested>[];
       final sub = eventBus.on<CheckoutRequested>().listen(events.add);
 

@@ -4,25 +4,32 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<LoyaltyCubit> _pumpScreen(WidgetTester tester,
-    {LoyaltyConfig config = const LoyaltyConfig()}) async {
+Future<LoyaltyCubit> _pumpScreen(
+  WidgetTester tester, {
+  LoyaltyConfig config = const LoyaltyConfig(),
+}) async {
   final cubit = LoyaltyCubit(
-      repository: FakeLoyaltyRepository(), eventBus: EventBus());
+    repository: FakeLoyaltyRepository(),
+    eventBus: EventBus(),
+  );
   await cubit.loadFor('u-1');
-  await tester.pumpWidget(MaterialApp(
-    home: BlocProvider.value(
-      value: cubit,
-      child: LoyaltyScreen(config: config),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: BlocProvider.value(
+        value: cubit,
+        child: LoyaltyScreen(config: config),
+      ),
     ),
-  ));
+  );
   await tester.pumpAndSettle();
   return cubit;
 }
 
 void main() {
   group('Loyalty screen (ro3)', () {
-    testWidgets('renders hero, tier progress, rewards and history',
-        (tester) async {
+    testWidgets('renders hero, tier progress, rewards and history', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -38,15 +45,19 @@ void main() {
       expect(find.text('خصم ٢٥ ج على طلبك'), findsOneWidget);
       expect(find.text('٥٠٠ نقطة'), findsOneWidget);
       expect(find.text('مقفلة'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('آخر الحركات'), 150,
-          scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        find.text('آخر الحركات'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('آخر الحركات'), findsOneWidget);
       expect(find.text('+٣٠'), findsOneWidget);
       expect(find.text('-٥٠٠'), findsOneWidget);
     });
 
-    testWidgets('redeem flow: confirm dialog deducts and updates the hero',
-        (tester) async {
+    testWidgets('redeem flow: confirm dialog deducts and updates the hero', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -59,8 +70,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('٢٢٠'), findsOneWidget);
       await tester.scrollUntilVisible(
-          find.text('استبدال: خصم ٢٥ ج على طلبك'), 150,
-          scrollable: find.byType(Scrollable).first);
+        find.text('استبدال: خصم ٢٥ ج على طلبك'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('استبدال: خصم ٢٥ ج على طلبك'), findsOneWidget);
     });
 
@@ -68,8 +81,10 @@ void main() {
       tester.view.physicalSize = const Size(390, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await _pumpScreen(tester,
-          config: const LoyaltyConfig(redeemEnabled: false));
+      await _pumpScreen(
+        tester,
+        config: const LoyaltyConfig(redeemEnabled: false),
+      );
       await tester.tap(find.byKey(const Key('loyalty.reward.DISCOUNT25')));
       await tester.pumpAndSettle();
       expect(find.text('استبدال النقاط'), findsNothing);

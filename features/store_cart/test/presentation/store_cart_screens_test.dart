@@ -11,20 +11,25 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreCartCubit(
-        repository: FakeStoreCartRepository(), eventBus: eventBus);
+      repository: FakeStoreCartRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
 
-  testWidgets('the cart screen renders lines, progress and the total',
-      (tester) async {
+  testWidgets('the cart screen renders lines, progress and the total', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(value: cubit, child: const StoreCartScreen()),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(value: cubit, child: const StoreCartScreen()),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
@@ -36,16 +41,21 @@ void main() {
     expect(find.textContaining('إتمام الشراء'), findsOneWidget);
   });
 
-  testWidgets('the checkout screen confirms and shows the order number',
-      (tester) async {
+  testWidgets('the checkout screen confirms and shows the order number', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(
-          value: cubit, child: const StoreCheckoutScreen()),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreCheckoutScreen(),
+        ),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
@@ -61,10 +71,14 @@ void main() {
     // BlocBuilder rebuilds only on delivered stream events; the
     // runAsync emissions land off the fake clock, so re-mount to read
     // the settled state directly.
-    await tester.pumpWidget(MaterialApp(
-      home: BlocProvider.value(
-          value: cubit, child: const StoreCheckoutScreen()),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreCheckoutScreen(),
+        ),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('تم تأكيد طلبك'), findsOneWidget);

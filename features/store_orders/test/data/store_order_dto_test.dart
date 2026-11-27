@@ -36,7 +36,7 @@ void main() {
           'optionsLabel': 'مقاس L — أسود',
           'quantity': 2,
           'unitPrice': 350,
-        }
+        },
       ],
       'steps': [
         {
@@ -50,7 +50,7 @@ void main() {
           'subtitle': 'وصل مركز توزيع الجيزة',
           'atLabel': '٦:٤٥ م',
           'state': 'CURRENT',
-        }
+        },
       ],
       'subtotal': 5098,
       'seasonDiscount': 851,

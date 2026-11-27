@@ -25,11 +25,9 @@ class StoreListingScreen extends StatelessWidget {
           if (state.listingStatus == StoreCatalogStatus.loading) {
             body = const Center(child: CircularProgressIndicator());
           } else if (state.listingStatus == StoreCatalogStatus.failure) {
-            body = Center(
-              child: Text(
-                state.errorMessage ?? 'حصل خطأ',
-                style: TextStyle(color: Midnight.muted),
-              ),
+            body = ErrorRetry(
+              message: state.errorMessage ?? 'حصل خطأ',
+              onRetry: context.read<StoreCatalogCubit>().retry,
             );
           } else {
             body = Column(

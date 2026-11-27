@@ -9,7 +9,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = StoreSupportCubit(
-        repository: FakeStoreSupportRepository(), eventBus: eventBus);
+      repository: FakeStoreSupportRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -22,8 +24,7 @@ void main() {
     expect(cubit.state.messages[1].body, contains('SH-2841'));
   });
 
-  test('sending appends the message and reply and emits the event',
-      () async {
+  test('sending appends the message and reply and emits the event', () async {
     await cubit.loadFor('u1');
     final sent = expectLater(
       eventBus.on<StoreSupportMessageSent>(),
@@ -33,8 +34,10 @@ void main() {
     await sent;
     expect(ok, isTrue);
     expect(cubit.state.messages, hasLength(6));
-    expect(cubit.state.messages[cubit.state.messages.length - 2].body,
-        'تتبع طلبي');
+    expect(
+      cubit.state.messages[cubit.state.messages.length - 2].body,
+      'تتبع طلبي',
+    );
     expect(cubit.state.messages.last.sender, StoreSupportSender.agent);
   });
 

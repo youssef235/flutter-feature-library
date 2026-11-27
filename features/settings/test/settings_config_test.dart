@@ -23,12 +23,14 @@ void main() {
           notificationsToggle: false,
         ),
       );
-      expect(SettingsConfig.fromMap(const {'languages': 'en_ar'}).languages,
-          LanguageOptions.enAr);
       expect(
-          SettingsConfig.fromMap(const {'theme_picker': 'enabled'})
-              .themePicker,
-          isTrue);
+        SettingsConfig.fromMap(const {'languages': 'en_ar'}).languages,
+        LanguageOptions.enAr,
+      );
+      expect(
+        SettingsConfig.fromMap(const {'theme_picker': 'enabled'}).themePicker,
+        isTrue,
+      );
     });
 
     test('fromMap falls back to defaults for absent keys', () {
@@ -36,14 +38,18 @@ void main() {
     });
 
     test('fromMap rejects values outside the declared options', () {
-      expect(() => SettingsConfig.fromMap(const {'languages': 'fr'}),
-          throwsArgumentError);
-      expect(() => SettingsConfig.fromMap(const {'theme_picker': 'maybe'}),
-          throwsArgumentError);
       expect(
-          () => SettingsConfig.fromMap(
-              const {'notifications_toggle': 'loud'}),
-          throwsArgumentError);
+        () => SettingsConfig.fromMap(const {'languages': 'fr'}),
+        throwsArgumentError,
+      );
+      expect(
+        () => SettingsConfig.fromMap(const {'theme_picker': 'maybe'}),
+        throwsArgumentError,
+      );
+      expect(
+        () => SettingsConfig.fromMap(const {'notifications_toggle': 'loud'}),
+        throwsArgumentError,
+      );
     });
   });
 }

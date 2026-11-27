@@ -11,7 +11,9 @@ void main() {
   setUp(() {
     eventBus = EventBus();
     cubit = BookingRemindersCubit(
-        repository: FakeBookingRemindersRepository(), eventBus: eventBus);
+      repository: FakeBookingRemindersRepository(),
+      eventBus: eventBus,
+    );
   });
 
   tearDown(() => eventBus.dispose());
@@ -19,12 +21,15 @@ void main() {
   test('config defaults and fromMap', () {
     expect(const BookingRemindersConfig().travelAlertEnabled, isTrue);
     expect(
-        BookingRemindersConfig.fromMap(const {'travel_alert_enabled': 'no'})
-            .travelAlertEnabled,
-        isFalse);
+      BookingRemindersConfig.fromMap(const {
+        'travel_alert_enabled': 'no',
+      }).travelAlertEnabled,
+      isFalse,
+    );
     expect(
-        () => BookingRemindersConfig.fromMap(const {'travel_alert_enabled': 'x'}),
-        throwsArgumentError);
+      () => BookingRemindersConfig.fromMap(const {'travel_alert_enabled': 'x'}),
+      throwsArgumentError,
+    );
   });
 
   test('DTO parses the backend shape', () {
@@ -36,9 +41,9 @@ void main() {
           'title': 't',
           'channel': 'c',
           'description': 'd',
-          'enabled': true
-        }
-      ]
+          'enabled': true,
+        },
+      ],
     });
     expect(dto.view.isEnabled('dayBefore'), isTrue);
     expect(dto.view.isEnabled('twoHours'), isFalse);
@@ -48,9 +53,15 @@ void main() {
     await cubit.loadFor('u1');
     expect(cubit.state.view!.enabledCount, 3);
     final changed = expectLater(
-        eventBus.on<BookingRemindersChanged>(),
-        emits(isA<BookingRemindersChanged>()
-            .having((e) => e.enabledCount, 'count', 2)));
+      eventBus.on<BookingRemindersChanged>(),
+      emits(
+        isA<BookingRemindersChanged>().having(
+          (e) => e.enabledCount,
+          'count',
+          2,
+        ),
+      ),
+    );
     await cubit.toggle('u1', 'twoHours', false);
     await changed;
     expect(cubit.state.view!.isEnabled('twoHours'), isFalse);
@@ -60,14 +71,21 @@ void main() {
     await tester.runAsync(() => cubit.loadFor('u1'));
     cubit.setUpcoming(const [
       UpcomingReminder(
-          title: 'حلاقة + ذقن — كريم عادل',
-          whenLabel: 'الجمعة ٢٧ نوفمبر — ٦:٠٠ م')
+        title: 'حلاقة + ذقن — كريم عادل',
+        whenLabel: 'الجمعة ٢٧ نوفمبر — ٦:٠٠ م',
+      ),
     ]);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: BlocProvider.value(
-            value: cubit,
-            child: const BookingRemindersScreen(
-                config: BookingRemindersConfig(), userId: 'u1'))));
+          value: cubit,
+          child: const BookingRemindersScreen(
+            config: BookingRemindersConfig(),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('تذكيرات المواعيد'), findsOneWidget);
     expect(find.text('تذكير قبل الموعد بيوم'), findsOneWidget);
@@ -78,12 +96,17 @@ void main() {
 
   testWidgets('travel alert off hides its card', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: BlocProvider.value(
-            value: cubit,
-            child: const BookingRemindersScreen(
-                config: BookingRemindersConfig(travelAlertEnabled: false),
-                userId: 'u1'))));
+          value: cubit,
+          child: const BookingRemindersScreen(
+            config: BookingRemindersConfig(travelAlertEnabled: false),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('تنبيه وقت التحرك'), findsNothing);
   });

@@ -36,8 +36,10 @@ void main() {
 
   test('pay emits the completed event with the chosen plan', () async {
     await cubit.loadFor('u1', total: 4292);
-    final completed = expectLater(bus.on<StorePaymentCompleted>(),
-        emits(isA<StorePaymentCompleted>()));
+    final completed = expectLater(
+      bus.on<StorePaymentCompleted>(),
+      emits(isA<StorePaymentCompleted>()),
+    );
     await cubit.select(StorePaymentChoice.installments);
     cubit.selectInstallment(6);
     await cubit.pay();
@@ -59,8 +61,8 @@ void main() {
 
   test('a bad card is rejected with a friendly error', () async {
     expect(
-      () => repository.addCard('u1', brand: 'فيزا', last4: '42',
-          expiry: '09/28'),
+      () =>
+          repository.addCard('u1', brand: 'فيزا', last4: '42', expiry: '09/28'),
       throwsA(isA<StorePaymentException>()),
     );
   });
