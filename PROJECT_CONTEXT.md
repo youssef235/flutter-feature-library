@@ -4,8 +4,9 @@ Living document. Updated with EVERY push (part of the definition of done).
 Written for a reader with zero repo access: structure, status, contracts,
 rules. No full code.
 
-Last updated: 27 Nov 2026, ~03:32 EET. Repo HEAD at update time: caeb63f
-(local, not pushed; last pushed commit is 267d856).
+Last updated: 27 Nov 2026, ~12:50 EET. Repo HEAD at update time: d034dac
+(local; last pushed commit is 8607b59, live). 7 local commits wait for the
+batch push after the J1-J4 zip is live and verified.
 
 ## 1. Goal
 
@@ -88,6 +89,18 @@ Working and verified on the live site (mobile viewport, real taps):
 - Template previews (restaurant, store, bookings) load real data from the
   backend.
 - Backend modules live for the 28 features, all under `/api/v1/`.
+
+Built locally, not yet live-verified (backend J1-J6 is live since 12:44):
+- Booking reschedule (PATCH, same calendar/slot screens in reschedule mode),
+  قيّم on past bookings (hidden when `reviewed`), Arabic messages for backend
+  error codes (ApiException.code), specialist name from service detail,
+  packageName sent exactly as the catalog returns it.
+- Wizard creates once with a unique id; honest draft wording ("مسودة جاهزة
+  للمراجعة") because no real build is tied to the apps list yet.
+- build-apk.yml passes inputs via env vars (no script injection).
+- Open cosmetic: details screen count does not follow edited components.
+- Rule: do not call the APK download endpoint until the backend streaming fix
+  is deployed (it crashes the container).
 
 Not real yet (stated honestly):
 - Apps list is stored on the device only. The backend apps module (CRUD,
