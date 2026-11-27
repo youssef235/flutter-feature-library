@@ -40,77 +40,104 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('تعديل الملف الشخصي')),
-      body: BlocConsumer<ProfileCubit, ProfileState>(
-        listener: (context, state) {
-          if (state.status == ProfileStatus.ready) {
-            Navigator.of(context).pop();
-          }
-        },
-        builder: (context, state) {
-          final profile = state.profile;
-          if (profile == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          return Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              children: [
-                TextFormField(
-                  key: const Key('profile_name_field'),
-                  controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'الاسم'),
-                  validator: (value) => (value == null || value.trim().isEmpty)
-                      ? 'الاسم مطلوب'
-                      : null,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  key: const Key('profile_phone_field'),
-                  controller: _phoneController,
-                  decoration: const InputDecoration(labelText: 'رقم الهاتف'),
-                  keyboardType: TextInputType.phone,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  key: const Key('profile_bio_field'),
-                  controller: _bioController,
-                  decoration: const InputDecoration(labelText: 'نبذة'),
-                  maxLines: 3,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                if (state.status == ProfileStatus.error &&
-                    state.message != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: Text(state.message!),
-                  ),
-                FilledButton(
-                  onPressed: state.status == ProfileStatus.saving
-                      ? null
-                      : () {
-                          if (!_formKey.currentState!.validate()) return;
-                          context.read<ProfileCubit>().save(
-                            profile.copyWith(
-                              displayName: _nameController.text.trim(),
-                              phone: _phoneController.text.trim(),
-                              bio: _bioController.text.trim(),
-                            ),
-                          );
-                        },
-                  child: Text(
-                    state.status == ProfileStatus.saving
-                        ? 'جاري الحفظ...'
-                        : 'حفظ',
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
+    final tint = MidnightTint.platform;
+    return MidnightScaffold(
+      tint: tint,
+      child: SafeArea(
+        child: Column(
+          children: [
+            const MidnightAppBar(title: 'تعديل الملف الشخصي'),
+            Expanded(child: _form(tint)),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _form(MidnightTint tint) {
+    return BlocConsumer<ProfileCubit, ProfileState>(
+      listener: (context, state) {
+        if (state.status == ProfileStatus.ready) {
+          Navigator.of(context).pop();
+        }
+      },
+      builder: (context, state) {
+        final profile = state.profile;
+        if (profile == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            children: [
+              GlassCard(
+                radius: 18,
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    TextFormField(
+                      key: const Key('profile_name_field'),
+                      controller: _nameController,
+                      decoration: const InputDecoration(labelText: 'الاسم'),
+                      validator: (value) =>
+                          (value == null || value.trim().isEmpty)
+                          ? 'الاسم مطلوب'
+                          : null,
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      key: const Key('profile_phone_field'),
+                      controller: _phoneController,
+                      decoration: const InputDecoration(
+                        labelText: 'رقم الهاتف',
+                      ),
+                      keyboardType: TextInputType.phone,
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      key: const Key('profile_bio_field'),
+                      controller: _bioController,
+                      decoration: const InputDecoration(labelText: 'نبذة'),
+                      maxLines: 3,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              if (state.status == ProfileStatus.error && state.message != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    state.message!,
+                    style: const TextStyle(
+                      color: Color(0xFFF87171),
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ),
+              GradientButton(
+                key: const Key('profile_save'),
+                tint: tint,
+                loading: state.status == ProfileStatus.saving,
+                label: 'حفظ',
+                onPressed: state.status == ProfileStatus.saving
+                    ? null
+                    : () {
+                        if (!_formKey.currentState!.validate()) return;
+                        context.read<ProfileCubit>().save(
+                          profile.copyWith(
+                            displayName: _nameController.text.trim(),
+                            phone: _phoneController.text.trim(),
+                            bio: _bioController.text.trim(),
+                          ),
+                        );
+                      },
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

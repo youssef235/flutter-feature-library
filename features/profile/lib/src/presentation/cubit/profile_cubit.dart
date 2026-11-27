@@ -21,7 +21,16 @@ final class ProfileCubit extends Cubit<ProfileState> {
   final EventBus _eventBus;
 
   /// Entry point the feature calls when the host forwards a sign-in.
+  UserIdentity? _identity;
+
+  /// Loads again after a failure (the screen's retry button).
+  Future<void> retry() async {
+    final identity = _identity;
+    if (identity != null) await loadFor(identity);
+  }
+
   Future<void> loadFor(UserIdentity identity) async {
+    _identity = identity;
     emit(state.copyWith(status: ProfileStatus.loading));
     try {
       final profile = await _repository.fetchProfile(identity.userId);
@@ -65,6 +74,7 @@ final class ProfileCubit extends Cubit<ProfileState> {
   /// Clears everything when the host reports a sign-out, so the next
   /// signed-in user never sees the previous one's data.
   void clear() {
+    _identity = null;
     emit(const ProfileState());
   }
 
