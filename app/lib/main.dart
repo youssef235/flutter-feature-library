@@ -429,24 +429,19 @@ class _BannaAppState extends State<BannaApp> {
       );
       _settingsFeature?.loadFor(event.session.userId);
       _notificationsFeature?.loadFor(event.session.userId);
-      _catalogFeature?.loadRestaurant(BuildConfig.restaurantId);
-      _cartFeature?.loadFor(event.session.userId);
-      _ordersFeature?.loadFor(event.session.userId);
-      _favoritesFeature?.loadFor(event.session.userId);
-      _ratingFeature?.loadFor(event.session.userId);
-      _addressesFeature?.loadFor(event.session.userId);
-      _couponsFeature?.loadFor(event.session.userId);
-      _loyaltyFeature?.loadFor(event.session.userId);
-      _supportFeature?.loadFor(event.session.userId);
-      _storeCatalogFeature?.load();
-      _storeCartFeature?.loadFor(event.session.userId);
-      // Booking and store features load their data only once a session (and
-      // its bearer token) exists, never at construction.
+      // Everything else loads lazily, per template, the first time one of
+      // its routes opens (see _ensureGroup): a cold start only pays for what
+      // the user actually opens, which keeps shared-IP rate limits safe.
       final uid = event.session.userId;
-      widget.features.whereType<BookingBranchesFeature>().firstOrNull?.load();
-      widget.features.whereType<BookingCatalogFeature>().firstOrNull
-        ?..userName.value = event.session.displayName
-        ..load();
+      _sessionUserId = uid;
+      _loadedGroups.clear();
+      _ensureGroup('core');
+      widget.features
+              .whereType<BookingCatalogFeature>()
+              .firstOrNull
+              ?.userName
+              .value =
+          event.session.displayName;
       widget.features
           .whereType<BookingFlowFeature>()
           .firstOrNull
@@ -455,21 +450,6 @@ class _BannaAppState extends State<BannaApp> {
           .whereType<BookingRatingFeature>()
           .firstOrNull
           ?.onUserSignedIn(uid);
-      widget.features.whereType<BookingChatFeature>().firstOrNull?.loadFor(uid);
-      widget.features.whereType<BookingRemindersFeature>().firstOrNull?.loadFor(
-        uid,
-      );
-      widget.features.whereType<MyBookingsFeature>().firstOrNull?.loadFor(uid);
-      widget.features.whereType<StoreCouponsFeature>().firstOrNull?.loadFor(
-        uid,
-      );
-      widget.features.whereType<StoreFavoritesFeature>().firstOrNull?.loadFor(
-        uid,
-      );
-      widget.features.whereType<StoreOrdersFeature>().firstOrNull?.loadFor(uid);
-      widget.features.whereType<StoreSupportFeature>().firstOrNull?.loadFor(
-        uid,
-      );
       _navigatorKey.currentState?.pushNamedAndRemoveUntil(
         '/home',
         (_) => false,
@@ -544,6 +524,8 @@ class _BannaAppState extends State<BannaApp> {
     });
     widget.eventBus.on<UserSignedOut>().listen((event) {
       widget.apiClient?.bearerToken = null;
+      _sessionUserId = null;
+      _loadedGroups.clear();
       _profileFeature?.onUserSignedOut();
       _navigatorKey.currentState?.pushNamedAndRemoveUntil(
         AuthFeature.loginRoute,
@@ -602,6 +584,62 @@ class _BannaAppState extends State<BannaApp> {
     });
   }
 
+  String? _sessionUserId;
+  final Set<String> _loadedGroups = <String>{};
+
+  /// Which template a feature belongs to for lazy loading. Auth, profile,
+  /// settings and notifications are platform-level ("core").
+  String _groupOf(String featureId) {
+    if (featureId.startsWith('booking_') || featureId == 'my_bookings') {
+      return 'booking';
+    }
+    if (featureId.startsWith('store_')) return 'store';
+    if (const {
+      'auth',
+      'profile',
+      'settings',
+      'notifications',
+    }.contains(featureId)) {
+      return 'core';
+    }
+    return 'restaurant';
+  }
+
+  /// Loads one group's data for the signed-in user, once per session, the
+  /// first time a route of that group opens. Catalog features load through
+  /// the entry-route wrappers in _ensureLoadedRoutes.
+  void _ensureGroup(String group) {
+    final uid = _sessionUserId;
+    if (uid == null || !_loadedGroups.add(group)) return;
+    T? f<T extends FeatureModule>() =>
+        widget.features.whereType<T>().firstOrNull;
+    switch (group) {
+      case 'core':
+        _settingsFeature?.loadFor(uid);
+        _notificationsFeature?.loadFor(uid);
+      case 'restaurant':
+        _cartFeature?.loadFor(uid);
+        _ordersFeature?.loadFor(uid);
+        _favoritesFeature?.loadFor(uid);
+        _ratingFeature?.loadFor(uid);
+        _addressesFeature?.loadFor(uid);
+        _couponsFeature?.loadFor(uid);
+        _loyaltyFeature?.loadFor(uid);
+        _supportFeature?.loadFor(uid);
+      case 'store':
+        _storeCartFeature?.loadFor(uid);
+        f<StoreCouponsFeature>()?.loadFor(uid);
+        f<StoreFavoritesFeature>()?.loadFor(uid);
+        f<StoreOrdersFeature>()?.loadFor(uid);
+        f<StoreSupportFeature>()?.loadFor(uid);
+      case 'booking':
+        f<BookingBranchesFeature>()?.load();
+        f<BookingChatFeature>()?.loadFor(uid);
+        f<BookingRemindersFeature>()?.loadFor(uid);
+        f<MyBookingsFeature>()?.loadFor(uid);
+    }
+  }
+
   /// Previews can be opened from the dashboard at any time, so each catalog
   /// entry route (re)loads its data when it opens without content.
   Map<String, WidgetBuilder> _ensureLoadedRoutes() {
@@ -611,6 +649,7 @@ class _BannaAppState extends State<BannaApp> {
       final base = f.routes[f.initialRoute];
       if (base == null) return;
       out[f.initialRoute] = (context) {
+        _ensureGroup(_groupOf(f.id));
         ensure();
         return base(context);
       };
@@ -658,7 +697,12 @@ class _BannaAppState extends State<BannaApp> {
       locale: _locale,
       initialRoute: AuthFeature.loginRoute,
       routes: {
-        for (final feature in widget.features) ...feature.routes,
+        for (final feature in widget.features)
+          for (final e in feature.routes.entries)
+            e.key: (context) {
+              _ensureGroup(_groupOf(feature.id));
+              return e.value(context);
+            },
         ..._ensureLoadedRoutes(),
         '/home': (_) => BuildConfig.isGenerated
             ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
