@@ -115,4 +115,28 @@ void main() {
     expect(seen, 'live-app-token');
     expect(live.bearerToken, 'owner');
   });
+
+  test('the preview token is read from the real backend body', () async {
+    final body = File('../features/auth/test/fixtures/app_auth_preview.json')
+        .readAsStringSync();
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((req) async {
+      await req.drain<void>();
+      req.response
+        ..headers.contentType = ContentType.json
+        ..write(body);
+      await req.response.close();
+    });
+    final live = HttpApiClient(baseUrl: 'http://127.0.0.1:${server.port}')
+      ..bearerToken = 'owner';
+    String? seen;
+    await PreviewSession.run(
+      api: live,
+      appId: 'tpl-store',
+      open: () async => seen = live.bearerToken,
+    );
+    expect(seen, '<jwt>');
+    expect(live.bearerToken, 'owner');
+  });
 }

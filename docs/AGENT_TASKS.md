@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (FE-6 fix review, FE-7 evidence, D18, FE-9) (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
+Last updated: 2026-11-28 by frontend agent (FE-7 contract test, owner decision) (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -364,7 +364,7 @@ Commands run + result (counts, not logs):
   - The 7 test names (app/test/preview_session_test.dart): uses the app token while open and restores the owner token; restores the owner token when the preview throws; a failed preview sign-in keeps the owner session and never opens; a 401 inside the preview does not sign the owner out; without a backend the preview just opens; the live path posts to the app-auth preview route (route and needsSession); the live path posts to the preview route and uses its token (loopback HTTP server).
 Diffstat: app/lib/preview_session.dart (new), app/lib/main.dart (+2), app/lib/app_pages.dart (store preview only), app/test/preview_session_test.dart (new), TESTS.md, PROGRESS.md, docs/AGENT_TASKS.md.
 Out-of-scope edits: none.
-Deviations / not verified: the live line (local backend, demo products, screenshot) is deferred to the BE-8 local run (Architect). The contract fixture with the exact backend JSON is pending: the backend's BE-2 test output has not reached the frontend lane (open request to the coordinator). Fixture path will be app/test/fixtures/app_auth_preview.json.
+Contract test (follow-up commit): exact backend bodies from the BE-2 MockMvc run (token replaced by <jwt>) are in features/auth/test/fixtures/app_auth_preview.json and app_auth_login.json. features/auth/test/data/app_auth_contract_test.dart reads login and preview through SpringBootAuthRepository.forApp (2 tests; auth 33 total); app/test/preview_session_test.dart reads the preview token from the preview fixture (app 375 total). The fixture is a test-run output (register flag true in the test run); production register on tpl-* returns 403 REGISTER_NOT_ALLOWED.\nDeviations / not verified: the live line (local backend, demo products, screenshot) is deferred to the BE-8 local run (Architect).
 
 ### Evidence T-FE9 (status: DONE-CLAIMED, scope per the Architect: no restaurant values on the generated path, wizard sends selected features; app page layout untouched)
 Commit: see `git log` "T-FE9: ..."      Branch: mvp/sprint-1
@@ -452,6 +452,7 @@ Baseline: the checklist says 328 tests. At a92994e my run was 329 (338-9). Now 3
 | 2026-11-28 | FE-6 | OPEN (second review) | Stable package id (short hash of appId only; library sha only in release notes and versionName), answer a/b/c, workflow prints the aapt proof block to release notes and $GITHUB_STEP_SUMMARY, finish docs/evidence/FE-6-dispatch.md, T-FE6 evidence block, dummy app_id, no push by the agent. The Owner pushes only after Architect approval. |
 | 2026-11-28 | FE-9 | START APPROVED | Scope limited to removing hard-coded restaurant values from the generated path and making the wizard send the selected features. Do not touch the app page layout (FE-8 adds "Manage store"). |
 | 2026-11-28 | FE-8 | START NOW | On the in-memory API with ONE constant for the paging base; adjust when BE-6 reports the base. |
+| 2026-11-28 | OWNER DECISION | recorded | The platform has not launched to customers, so all store and coupon data on the live DB is demo. Restaurant coupons and their usage rows are NOT migrated; the old coupon tables stay as unused orphans; the seeder fills the v2 tables. The Owner drop list is empty and needs no approval at R1. Platform tables (users, user apps) are never touched. For BE-4b question 1 (old unique constraints): if any of the 6 tables kept under their old names has an old unique constraint without app_id that would block two apps from holding the same value, do not add manual steps: give that table a new name as done for coupons, and extend OldSchemaBootTest to prove it. Report which tables (if any) changed. (Relayed by the coordinator as the Owner's direct decision.) |
 
 ## 9. Backlog after the MVP (not in scope now)
 
