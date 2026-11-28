@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 18:05 by frontend agent (Section 7: P2-K APK type picker note, R2-1 note closed; no status changes in Sections 6 or 8)
+Last updated: 2026-11-28 18:56 by frontend agent (Section 7: LIVE-1 generated home spinner fixed, LIVE-2 More tab; no status changes in Sections 6 or 8)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -585,6 +585,10 @@ Cause of R2 (white screen then close on a PC emulator): commit 8415427 pinned `-
 
 ### P2-K (part) APK type picker in the build step (frontend, 2026-11-28 18:05)
 Owner request (voice note 18:00): choose the APK type in the site before building. The app page now shows "نوع ملف الـ APK" with three options (موبايل ARM, default; محاكي x86_64; نسخة مجمّعة universal) above the build button, and after a successful build a "بناء نسخة تانية" link brings it back. `POST /apps/{userId}/{appId}/build` now sends a JSON body `{"abi":"arm"|"emulator"|"universal"}` (before: no body). BACKEND NEEDS: accept the optional `abi` (missing or empty means `arm`; reject any other value with 400), and pass it as the `abi` input of the build-apk.yml dispatch. Until the backend forwards it, every site build stays ARM. `emulator` and `universal` build the same ABIs today (arm, arm64, x86_64) because Flutter 3.50.1 cannot build x86; the labels say what the file contains. Not verified: a real universal build; the backend forwarding; the live site.
+
+### LIVE-1 and LIVE-2 generated store app (frontend, 2026-11-28 18:56)
+LIVE-1: the generated app never loaded the store catalog, so the home tab spun forever. `generated_app.dart` now calls `ensureCatalogLoaded()` after sign-in (commit c524cf8, test `app/test/generated_home_loads_catalog_test.dart` failed before, passes after). Merged to main with PR #7 (merge 7bde533).
+LIVE-2: the generated app composed settings, notifications, coupons, favorites, support, payment and theme_mode routes but nothing opened them; only the four tabs (home, cart, orders, profile) had an entry point. A fifth tab "المزيد" (`app/lib/shell/more_screen.dart`) lists every composed screen without a tab, filtered by the routes the build has; no extra screens, no tab when there is nothing to list. Test `app/test/generated_more_tab_test.dart`. The preview in `main.dart` does not add the tab (deferred). Restaurant and bookings templates are not composed in generated apps (D8), so they are out of scope.
 
 ### Owner actions pending (recorded at the Owner's request via the coordinator, 2026-11-28)
 Status (2026-11-28 03:50): steps 1 to 3 DONE by the frontend agent with the Owner's delegation (fine-grained PAT limited to the frontend repo, the classic token revoked); step 4 (pg_dump) is not mine and is not done. See the FE-6 evidence below.
