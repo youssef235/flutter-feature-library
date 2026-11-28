@@ -51,7 +51,7 @@ Manifest fields (all required unless marked optional):
 - `backend`: module name, route prefix, tables, `appId` scoping confirmation, permissions, gate id.
 - `data`: entities it owns and what it reads from other features only through contracts.
 - `integrations`: external services it needs (payments, maps, push, SMS) and whether they are optional.
-- `targets`: supported outputs (android, ios, web).
+- `targets`: supported outputs (android, ios, web, desktop).
 - `admin`: the manage-screens the owner gets for this feature's content (Section 7.4).
 - `quality`: links to its fake repository, tests, golden contracts.
 
@@ -140,7 +140,10 @@ In priority order, each its own task with its own acceptance:
 2. **Source export** (zip or git repo with README and blueprint).
 3. **AAB with real signing** for Play Store (keystore handling, secrets never in repo).
 4. **Web build** of the generated app.
-5. **iOS / desktop** only if the Owner decides; the manifest `targets` field already prepares for them.
+5. **iOS** (an ipa or an iOS build for delivery). Official target by Owner decision, 2026-11-28. Requirement, recorded explicitly: the build pipeline needs a macOS machine (for example a macOS runner) with the Apple signing setup; Linux runners cannot build iOS.
+6. **Desktop** (Windows and macOS), a later target. Official by Owner decision, 2026-11-28.
+
+Owner decision, 2026-11-28: iOS and desktop are part of the final shape of the platform, not optional. The priority order above stays (APK, source export, AAB, web, iOS, desktop); the manifest `targets` field already prepares for them.
 
 ## 11. Quality gates and Definition of Done
 
@@ -197,6 +200,6 @@ All of these, shown on real runs and real phones:
 
 1. Which first app ideas beyond store/restaurant/bookings should the presets prove (P2-H, P2-I)?
 2. Which third neutral feature besides `calendar` and `services` should P2-I build?
-3. Do you need iOS, or Android and web only (P2-K)?
+3. iOS and desktop: ANSWERED by the Owner on 2026-11-28 (both are official targets, P2-K). Still open: the macOS build machine and the Apple signing setup.
 4. Will customers publish to Play Store with their own accounts (affects signing and AAB design)?
 5. Pricing and limits model for external customers (affects P2-L).
