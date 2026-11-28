@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 19:03 by frontend agent (Section 7: LIVE-3 generated app theme fix; no status changes in Sections 6 or 8)
+Last updated: 2026-11-28 19:15 by backend agent (Section 7: BE-ABI and BE-STORENAME live notes; no status changes in Sections 6 or 8)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -592,6 +592,13 @@ LIVE-2: the generated app composed settings, notifications, coupons, favorites, 
 
 ### LIVE-3 generated app light and dark (frontend, 2026-11-28 19:03)
 `themeMode: light ? dark : mode` in `generated_app.dart` is intentional: the Midnight tokens (`MidnightThemeConfig.light`) draw light and dark, not Flutter's ThemeMode. The real bugs were two. (1) The generated host never called `ThemeModeFeature.announce()`, so a saved theme_mode choice was lost on restart (the old `main.dart` path did call it). (2) The Settings theme picker only set Flutter's ThemeMode, so it changed nothing visible. Now the host announces the saved choice at start, and when theme_mode is not composed the Settings picker sets the tokens (system follows the platform brightness). When theme_mode is composed it owns the choice and Settings does not override it. Test `app/test/generated_theme_test.dart` (two of three cases failed before the fix). Not run on a device.
+
+### BE-ABI and BE-STORENAME (backend, 2026-11-28 19:15)
+BE-ABI (commit 8325615): `POST /apps/{userId}/{appId}/build` accepts an optional JSON body `{"abi":"arm"|"emulator"|"universal"}`. Missing or empty means `arm`; any other value returns 400. It is forwarded as the `abi` input of the `build-apk.yml` dispatch. Verified live on the staging Codespace: a dispatch with `abi=emulator` ran with ABI=emulator in the job log, and the latest Owner build ran with ABI=universal.
+BE-STORENAME (commit ecd784e): `GET /api/v1/store/home` used a hard-coded demo store name. It now returns the app's own name from the apps table (port `StoreNamePort`, adapter over `AppsRepository.nameOf`). A blank or unknown name falls back to a generic Arabic word for "the store". Live check: the Owner's app returns its own name; `tpl-store` returns its row name. Full backend suite: 400 tests, 0 failures. Two assertions changed by design (the old demo name in `StoreServiceTest` and `StoreControllerTest`); one new test covers the fallback. No AT- or E2E- test was edited, skipped or weakened.
+Live diagnosis of the Owner's Home tab (frontend cause, see LIVE-1): `GET /store/home` answered 200 in about 1.3 s through the tunnel; the backend was not the cause.
+Cleanup: one diagnostic app user in the Owner's app was deleted from `app_users` (rowCount 1, verified 0 after), with the Owner's approval relayed by the coordinator.
+Deploy state: staging Codespace runs `mvp/sprint-1` at ecd784e. `origin/main` of the backend is still 927bf7f. The SnapDeploy containers are stopped (free hours exhausted until 2026-12-23). Not verified: Postgres pooler limits under real load; the Owner's APK against the new name (needs a rebuild only for the frontend fix, not for this one).
 
 ### Owner actions pending (recorded at the Owner's request via the coordinator, 2026-11-28)
 Status (2026-11-28 03:50): steps 1 to 3 DONE by the frontend agent with the Owner's delegation (fine-grained PAT limited to the frontend repo, the classic token revoked); step 4 (pg_dump) is not mine and is not done. See the FE-6 evidence below.
