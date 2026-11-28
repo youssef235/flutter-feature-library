@@ -78,6 +78,23 @@ class _PreviewShellState extends State<PreviewShell> {
   final _opened = <int>{};
 
   @override
+  void initState() {
+    super.initState();
+    ShellHome.requests.addListener(_onBackHome);
+  }
+
+  @override
+  void dispose() {
+    ShellHome.requests.removeListener(_onBackHome);
+    super.dispose();
+  }
+
+  /// A screen on top of the shell asked to go back home: show the first tab.
+  void _onBackHome() {
+    if (mounted) setState(() => _index = 0);
+  }
+
+  @override
   Widget build(BuildContext context) {
     _opened.add(_index);
     return Directionality(

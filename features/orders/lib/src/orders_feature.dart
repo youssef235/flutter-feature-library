@@ -91,8 +91,7 @@ final class OrdersFeature extends FeatureModule {
     confirmRoute: (context) => BlocProvider.value(
       value: _cubit,
       child: OrderConfirmScreen(
-        onBackHome: () =>
-            Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false),
+        onBackHome: () => ShellHome.backToHome(context, fallbackRoute: '/'),
       ),
     ),
     ordersRoute: (context) => BlocProvider.value(

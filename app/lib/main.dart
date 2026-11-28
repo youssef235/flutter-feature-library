@@ -40,6 +40,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'components_screen.dart';
 import 'preview_session.dart';
 import 'shell/preview_shell.dart';
+import 'shell/phone_frame.dart';
 import 'build_config.dart';
 import 'connectors/core_connector.dart';
 import 'connectors/store_connector.dart';
@@ -727,6 +728,38 @@ class _BannaAppState extends State<BannaApp> {
     return widget.features.where((f) => ids.contains(f.id)).toList();
   }
 
+  /// The preview as an app of its own (inside the phone frame): its routes
+  /// are the host's routes, and its first route is the tab shell, named like
+  /// the platform route so "back to home" finds it.
+  Widget _previewApp(
+    BuildContext context,
+    String shellRoute,
+    Map<String, WidgetBuilder> routeMap,
+    Widget Function() shell,
+  ) {
+    final theme = Theme.of(context);
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: theme,
+      darkTheme: theme,
+      themeMode: ThemeMode.dark,
+      locale: _locale,
+      initialRoute: shellRoute,
+      onGenerateRoute: (settings) {
+        final name = settings.name;
+        if (name == shellRoute) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => shell(),
+          );
+        }
+        final builder = name == null ? null : routeMap[name];
+        if (builder == null) return null;
+        return MaterialPageRoute<void>(settings: settings, builder: builder);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final routeMap = <String, WidgetBuilder>{
@@ -751,12 +784,20 @@ class _BannaAppState extends State<BannaApp> {
       routes: {
         ...routeMap,
         for (final e in previewTabs.entries)
-          '/preview/${e.key}': (_) {
+          '/preview/${e.key}': (ctx) {
             final tabs = tabsWithRoutes(e.value, routeMap.keys);
-            return PreviewShell(
+            Widget shell() => PreviewShell(
               tabs: tabs,
               builders: routeMap,
               notice: previewDataNotice,
+            );
+            // On a wide page the preview is its own app inside a phone
+            // frame, so everything it opens stays inside the frame.
+            return PhoneFrame(
+              onClose: () => Navigator.of(ctx).pop(),
+              narrow: shell,
+              wide: () =>
+                  _previewApp(ctx, '/preview/${e.key}', routeMap, shell),
             );
           },
         '/home': (_) => BuildConfig.isGenerated
