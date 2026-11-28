@@ -12,6 +12,7 @@ on:
       secondary_color: { description: "Theme secondary #RRGGBB", required: false, default: "" }
       theme_mode:   { description: "light | dark", required: false, default: "light" }
       api_base_url: { description: "Backend base URL", required: true }
+      abi:          { description: "arm (phones, default) | emulator (arm + x86_64, for PC emulators) | universal (every ABI Flutter supports)", required: false, type: choice, default: arm, options: [arm, emulator, universal] }
       library_ref:  { description: "Optional git ref (branch, tag or sha) of this repo to build; empty = the ref the workflow was dispatched on", required: false, default: "" }
 permissions:
   contents: write
@@ -69,8 +70,18 @@ jobs:
           COMPOSED: ${{ steps.path.outputs.composed }}
           LIB_SHA: ${{ steps.lib.outputs.sha }}
           RUN_NUMBER: ${{ github.run_number }}
+          ABI: ${{ inputs.abi }}
         run: |
           flutter pub get
+          # abi: empty (an old caller that sends no abi) behaves as arm.
+          # Flutter 3.50 supports android-arm, android-arm64 and android-x64
+          # only (no x86), so "universal" is every ABI Flutter can build.
+          case "${ABI:-arm}" in
+            arm)       PLATFORMS="android-arm,android-arm64"; SUFFIX="" ;;
+            emulator)  PLATFORMS="android-arm,android-arm64,android-x64"; SUFFIX="-emu" ;;
+            universal) PLATFORMS="android-arm,android-arm64,android-x64"; SUFFIX="-uni" ;;
+            *) echo "unknown abi: $ABI"; exit 1 ;;
+          esac
           if [ "$COMPOSED" = "true" ]; then
             # D14: a composed (store) build always runs in app auth mode.
             TARGET="lib/main_generated.dart"
@@ -83,8 +94,8 @@ jobs:
             AUTH_MODE="platform"
           fi
           flutter build apk --release -t "$TARGET" \
-            --target-platform android-arm,android-arm64 \
-            --build-name="1.0.0-${LIB_SHA:0:7}" --build-number="$RUN_NUMBER" \
+            --target-platform "$PLATFORMS" \
+            --build-name="1.0.0-${LIB_SHA:0:7}${SUFFIX}" --build-number="$RUN_NUMBER" \
             --dart-define=BANNA_AUTH_MODE="$AUTH_MODE" \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=BANNA_APP_ID="$APP_ID" \
@@ -98,6 +109,7 @@ jobs:
         env:
           APP_ID: ${{ inputs.app_id }}
           LIB_SHA: ${{ steps.lib.outputs.sha }}
+          ABI: ${{ inputs.abi }}
         run: |
           APK="app/build/app/outputs/flutter-apk/app-release.apk"
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt 2>/dev/null | sort -V | tail -1)
@@ -114,6 +126,8 @@ jobs:
             echo "apk size bytes: $SIZE"
             echo "library sha: $LIB_SHA"
             echo "app id: $APP_ID"
+            echo "abi input: ${ABI:-arm}"
+            echo "native ABIs: $(unzip -Z1 "$APK" 'lib/*/libapp.so' | cut -d/ -f2 | sort | tr '\n' ' ')"
           } | tee proof.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Publish private release
         env:

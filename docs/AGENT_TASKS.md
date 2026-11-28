@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 15:20 by frontend agent (Section 8: VERIFIED FE-6/8/9/10, BE-6/8/9 and R1 OPEN as relayed by the Owner; Section 7: PLATFORM_VISION line)
+Last updated: 2026-11-28 17:15 by frontend agent (Section 7: R2-1 abi input note; workflow build-apk.yml abi input; no status changes in Sections 6 or 8)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -491,6 +491,18 @@ Backend value `auth,store_catalog,store_cart,store_orders` is a comma-joined str
 - compose.dart now exits 2 when FEATURES is empty (baf4450, CLI test). The compose step runs under bash -e, so a non-zero exit fails the job.
 - Security: classic token revoked; a fine-grained token limited to the frontend repo (7 days) is in use and will be revoked after the last push. A ruleset protect-main exists but GitHub does not enforce it on a private repo of a free plan.
 
+### Evidence R1 (2026-11-28, numbers only; Owner R1 OPEN of 15:17; status of tasks unchanged here)
+- Backend: remote main 927bf7f = local HEAD (fast-forward from a92994e). mvn test 396 tests, 0 failures. One deploy (UPDATE 13:37:20-13:41:00 UTC), 1 of 5 slots used (4 left). Env PUT 16:02 was a rolling restart, no slot.
+- Live smoke: health 200; Owner login 200; store app register 201; same customer on another app login 401; store/home 200; store-admin with an app token 403 WRONG_TOKEN_TYPE; /apps with an app token 403.
+- Store-admin: POST category 201, GET products 200, DELETE 204. Store-coupons: own userId 200, another userId 403, preview tpl-store 200, restaurant app without the feature 403 FEATURE_NOT_ENABLED. Sequences 8 of 8 healthy.
+- After the DB password change (16:04): health 200, login 200, register 201, login 200, store/home 200.
+- Smoke accounts: app_users before 6, after 1 (the preview user). 5 deleted (4 on store app 32ab4fa5, 1 on restaurant d659763b), 0 dependent rows. Export kept before deletion.
+- Tokens at 16:08: r1e revoked (401 confirmed), r1d revoked. Still standing: banna-apk-pipeline (fine-grained, frontend repo only, Code read, Actions read/write, no expiry). ECtoken expired.
+- Frontend: main e42d6d6 (PR #5 merged, normal merge, branch mvp/sprint-1 kept at 81a85e0). CI on 81a85e0: run 46151133607 success. Frontend branch push done at 15:44 (2514860..81a85e0); no push is possible now (no token).
+- APK: build-apk run 46151551174 success on main e42d6d6. Inputs: template store, app 32ab4fa5, features auth,store_catalog,store_cart,store_orders (compose added profile), api_base_url https://app-builder-backend-8b270.containers.snapdeploy.app. Release apk-r1-32ab4fa5: package app.banna.gen.a528c3abd150c, label "متجري", versionName 1.0.0-e42d6d6, 33354272 bytes, debug signing. Not installed or run on any device by an agent.
+- Web: not deployed from main. README says the live web is https://app-builder-demo.pages.dev, built and published from a zip by the backend side, nothing deploys on push; netlify.toml is unused and its site returns 404. md5 of the published build vs a build of e42d6d6: not compared.
+- Local only, not pushed (no token): the PLATFORM_VISION dashboard decision and this evidence. Push waits for the next Owner-approved token.
+
 ## 7. Questions for the Architect (agents write here)
 
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
@@ -565,6 +577,11 @@ The backend sends build_id, app_id, app_name, template, features, api_base_url (
 ### PLATFORM_VISION recorded (frontend, 2026-11-28)
 `docs/PLATFORM_VISION.md` copied unchanged, 199 lines, sha256 d81278ffe020337f8a97298de2697601ca75a55cb62eb87ee1aa9ac1e460c381 (matches the value relayed by the coordinator). Commit `docs: add PLATFORM_VISION (reference only)`. Reference only; no Phase 2 work.
 Update 2026-11-28 15:20: current `docs/PLATFORM_VISION.md` is 205 lines, sha256 18cfa99e3f642aafa26c0fe070649db105a6ef1b4499b9debd94becea73aa5a0 (it now also records two Owner decisions: the two build paths, and iOS and desktop as official targets). Still reference only; no Phase 2 work until PHASE 1 CLOSED.
+
+Update 2026-11-28 16:25 (Owner decision, per-app dashboard, documentation only): current `docs/PLATFORM_VISION.md` is 236 lines, sha256 21c38413ce99097bbcdce2db6f7d434a94f0597743c63637afe22a220a55c78f. Same file to be copied byte-identical to the backend repo. Local commit only; push deferred until a new Owner-approved token.
+
+### R2-1 abi input for build-apk.yml (frontend, 2026-11-28 17:15)
+Cause of R2 (white screen then close on a PC emulator): commit 8415427 pinned `--target-platform android-arm,android-arm64`, so the APK had no x86_64 libraries. `build-apk.yml` now has one input `abi` (choice, default `arm`): `arm` = android-arm,android-arm64 (phones, as before, about 33 MB); `emulator` = adds android-x64, versionName suffix `-emu`; `universal` = every ABI Flutter can build, suffix `-uni`. Deviation, with reason: Flutter 3.50.1 (`flutter build apk -h`) only accepts android-arm, android-arm64 and android-x64, so `android-x86` cannot be requested and `universal` builds the same ABIs as `emulator`, only the suffix differs. The package id does not change. The release notes now print the abi input and the native ABIs found in the APK. The backend sends no `abi`, so it builds `arm`; adding `abi` to the wizard needs a backend dispatch change and a deploy, so it is deferred to P2-K (targets). Until then use a manual dispatch from GitHub Actions with abi=emulator. Local commit only until a new Owner-approved token exists.
 
 ### Owner actions pending (recorded at the Owner's request via the coordinator, 2026-11-28)
 Status (2026-11-28 03:50): steps 1 to 3 DONE by the frontend agent with the Owner's delegation (fine-grained PAT limited to the frontend repo, the classic token revoked); step 4 (pg_dump) is not mine and is not done. See the FE-6 evidence below.
