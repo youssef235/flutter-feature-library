@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (T-BE6 ProductRequest rules, FEATURES_REQUIRED and BE-9 rehearsal inserted as relayed)
+Last updated: 2026-11-28 15:20 by frontend agent (Section 8: VERIFIED FE-6/8/9/10, BE-6/8/9 and R1 OPEN as relayed by the Owner; Section 7: PLATFORM_VISION line)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -564,6 +564,7 @@ The backend sends build_id, app_id, app_name, template, features, api_base_url (
 
 ### PLATFORM_VISION recorded (frontend, 2026-11-28)
 `docs/PLATFORM_VISION.md` copied unchanged, 199 lines, sha256 d81278ffe020337f8a97298de2697601ca75a55cb62eb87ee1aa9ac1e460c381 (matches the value relayed by the coordinator). Commit `docs: add PLATFORM_VISION (reference only)`. Reference only; no Phase 2 work.
+Update 2026-11-28 15:20: current `docs/PLATFORM_VISION.md` is 205 lines, sha256 18cfa99e3f642aafa26c0fe070649db105a6ef1b4499b9debd94becea73aa5a0 (it now also records two Owner decisions: the two build paths, and iOS and desktop as official targets). Still reference only; no Phase 2 work until PHASE 1 CLOSED.
 
 ### Owner actions pending (recorded at the Owner's request via the coordinator, 2026-11-28)
 Status (2026-11-28 03:50): steps 1 to 3 DONE by the frontend agent with the Owner's delegation (fine-grained PAT limited to the frontend repo, the classic token revoked); step 4 (pg_dump) is not mine and is not done. See the FE-6 evidence below.
@@ -620,6 +621,14 @@ When the dispatches run, the Owner hands over the run URL and the proof block (a
 | 2026-11-28 | FE-7 | VERIFIED | |
 | 2026-11-28 | BE-8 | REJECTED | One hardening commit required; the backend is working on it. |
 | 2026-11-28 | BE-6 | stays DONE-CLAIMED | Open items at the backend. |
+| 2026-11-28 | FE-6 | VERIFIED | Recorded by the frontend agent as relayed by the Owner in his message of 15:17 (the Architect's original text is not in this file). Evidence: Section 6 and the FE-6 real runs block. |
+| 2026-11-28 | FE-8 | VERIFIED | Same relay, 15:17. |
+| 2026-11-28 | FE-9 | VERIFIED | Same relay, 15:17. |
+| 2026-11-28 | FE-10 | VERIFIED | Same relay, 15:17. |
+| 2026-11-28 | BE-6 | VERIFIED | Same relay, 15:17. |
+| 2026-11-28 | BE-8 | VERIFIED | Same relay, 15:17. |
+| 2026-11-28 | BE-9 | VERIFIED | Same relay, 15:17. |
+| 2026-11-28 | R1 | R1 OPEN | Same relay, 15:17. Order given: backend origin cleanup, JWT_SECRET confirmed by the Owner, R1 runbook, new fine-grained PAT from the Owner, backend push and merge and one deploy, frontend PR #5 merge, live smoke, APK dispatch. No tests or new tasks. |
 
 ## 9. Backlog after the MVP (not in scope now)
 
