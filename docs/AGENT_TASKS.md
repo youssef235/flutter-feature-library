@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (compose.dart trim/unknown-id tests)
+Last updated: 2026-11-28 by frontend agent (backend round 3 evidence, 12-file SHA256SUMS, BE-7 _shared)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -141,7 +141,7 @@ Scope: endpoints from section 4, owner check (caller owns `appId` via the apps m
 Acceptance: `AT-5`, `AT-6` pass; DTO field lists in the evidence.
 
 **BE-7 (P0) — Seeds and template apps.** Depends: BE-4.
-Scope (matches D18): startup ALWAYS ensures the `tpl-store` template app row (idempotent, not flag-guarded); the demo seeders write only under `tpl-*` ids and only when `app.seed.demo=true` (default TRUE, so the deploy needs no env change); a created app always starts empty.
+Scope (matches D18): startup ALWAYS ensures the `tpl-store` template app row (idempotent, not flag-guarded); the demo seeders write only under `tpl-*` ids, plus the shared `_shared` namespace (4 demo restaurant coupon rows, not reachable from a store app), and only when `app.seed.demo=true` (default TRUE, so the deploy needs no env change); a created app always starts empty.
 Acceptance: seed on (template app has demo products, a fresh app has none); seed off (no demo rows anywhere, the `tpl-store` row still exists); live path: the backend booting on an empty database with default properties has `tpl-store` with demo products, and preview for `tpl-store` returns a token that can list them.
 
 **BE-8 (P0) — Acceptance suite and full run.** Depends: BE-1..7.
@@ -381,7 +381,7 @@ Commands run + result (counts): flutter test app 377 passed (375 + 2), features/
 What it does: features/admin/lib/src/store_admin/ holds StoreAdminRepository (domain), FakeStoreAdminRepository (in memory, same rules as BE-6: server ids, CATEGORY_NOT_EMPTY, order transitions), SpringBootStoreAdminRepository on store-admin/{appId}/categories|products|orders with the platform owner token, StoreAdminCubit and StoreAdminScreen (tabs: الأقسام / المنتجات / الطلبات, Arabic empty, error and retry states). The generic admin was not changed. Paging: one constant storeAdminPageBase = 0 (BE-6: 0-based), size 20, the repository follows `total`. No stock field. Rating and sold are shown read-only and never sent. imageUrl must be http(s) (client check plus backend INVALID_IMAGE_URL). Only the valid next statuses are offered (PREPARING -> ON_THE_WAY|CANCELED, ON_THE_WAY -> DELIVERED|CANCELED); backend 409 INVALID_TRANSITION is mapped to Arabic.
 App page: a "إدارة المتجر" button only when the template is store (app_pages.dart, one conditional block under the preview row, layout untouched). app/pubspec.yaml gets feature_admin outside the compose markers (builder-only, not a composed feature). Repository is the Spring one when the host has the shared client, else the in-memory one.
 Tests: add, edit, delete category; delete category with products shows the error and keeps it; add (bad price refused), edit, delete product; order status change offers only valid options; load failure shows message and retry; empty states; fake refuses invalid transition and non-http image; Spring repo: paging from base 0 following total, body has no stock/rating/sold, PATCH status route, 409/403 mapped; app: button present for store, absent for restaurant.
-Golden contract (added after the backend's StoreAdminContractFixturesTest): 9 files docs/contracts/store-admin-*.json (categories-list, category-create, category-not-empty-409, invalid-name-400, invalid-transition-409, order-status, orders-list, product-create, products-list) copied byte for byte; `cd docs/contracts && sha256sum -c store-admin-SHA256SUMS.txt` -> 9 OK (official sums from the backend, same file). Parser tests: features/admin/test/store_admin_contract_test.dart (+5, admin 36). Owner never sends rating, ratingCount or soldCount (display only; the request bodies are asserted to contain none, and no stock).
+Golden contract (added after the backend's StoreAdminContractFixturesTest): 9 files docs/contracts/store-admin-*.json (categories-list, category-create, category-not-empty-409, invalid-name-400, invalid-transition-409, order-status, orders-list, product-create, products-list) copied byte for byte; `cd docs/contracts && sha256sum -c SHA256SUMS` -> 9 OK (official sums from the backend, same file). Parser tests: features/admin/test/store_admin_contract_test.dart (+5, admin 36). Owner never sends rating, ratingCount or soldCount (display only; the request bodies are asserted to contain none, and no stock).
 Transport check (not a live backend run): features/admin/test/store_admin_loopback_test.dart replays the 9 golden responses from a loopback HTTP server through the real HttpApiClient (base `.../api/v1/`, trailing slash as apiBaseWithVersion returns it) and SpringBootStoreAdminRepository: list/create/status/delete 204/409 over real HTTP, every request carries the owner bearer token, paging page=0&size=20. admin 37 tests. A LIVE check against the real backend was NOT done: no local backend runs on this box and using the live one needs a token, which is forbidden. Waiting for the BE-8 local run.
 Proof that rating/ratingCount/soldCount are display only: test `product body has no stock/rating/sold, order status is PATCHed` in features/admin/test/store_admin_test.dart asserts the POST body keys are exactly categoryId,name,brand,description,price,isNew,sizes,colors (+oldPrice/imageUrl when set).
 Out-of-scope edits: none. Decision: separate StoreAdminRepository inside features/admin (my question in section 7 is still open for the Architect).
@@ -441,6 +441,43 @@ Commands run + result (counts, not logs):
 Files changed: 19 (+558/-10) from 09fc9fd (tests, contracts, JwtSecretGuard +26 in src/main, runbook)
 Out-of-scope edits: none. No AT test weakened or removed; the 200-or-201 helper was made strict (only POST /apps expects 200, same as main)
 Notes / deviations from spec: JWT guard applies in every profile, not only prod (the live env has no profile set); golden register/login are now on a regular app with appId placeholder 00000000-0000-0000-0000-0000000000a1
+
+### Backend evidence, round 3 (inserted verbatim, heading level lowered) (branch mvp/sprint-1, HEAD at writing: fca266f). Local only, no push, no deploy.
+Suite at HEAD: 393 tests, 0 failures, 0 errors.
+
+### 1. Real `features` value in the build dispatch  [measured + src]
+Test: apps/DispatchFeaturesFormatTest (commit 80b714c). It creates an app with features ["auth","store_catalog","store_cart","store_orders"], calls POST /api/v1/apps/{userId}/{appId}/build and captures the DispatchInputs sent to the GitHub client.
+- features = `auth,store_catalog,store_cart,store_orders` (comma-joined, no spaces, same order the client sent)
+- template = `store`, signing_url = null (so the input is not sent), api_base_url = value of app.api-base-url
+- [src] AppsController.featuresOf, lines 167-181: skips blank entries, trims, returns null when the list is empty.
+- [src] Dispatch input names: build_id, app_id, app_name, template, features, api_base_url (+ signing_url only when not null), ref "main" (GithubActionsHttpClient lines 43-51).
+- Dependency check runs before the dispatch: store_orders without auth gives 400 FEATURE_DEPENDENCY_MISSING ("store_orders needs auth"). Any valid example must include auth and store_cart with store_orders.
+- features = null (empty list): the client puts null in the dispatch inputs (JSON null). The workflow must tolerate it, or the wizard must not allow an empty list. build-apk.yml is not in the backend repo; not compared here.
+
+### 2. T-BE8 tightening  (status: DONE-CLAIMED)
+Commit: d9098c4 (base 908ea71)   Branch: mvp/sprint-1
+- AT-4: asserts code = FEATURE_NOT_ENABLED as a JSON field.
+- AT-1: home returns an explicit 200; customer A sees A's product in the category product list; customer B (with appId=A in query and X-App-Id header) never does.
+- AT-6: reads orders[0].status = "ON_THE_WAY" and the order number from the customer's list instead of contains("way").
+- AT-3: real legacy token with no typ claim (jjwt, app secret): 403 on /store/home, 200 on /profiles/{id}.
+- AT-7: write check: POST /store-cart/{other}/items with another user's id = 403; the owner's own cart still 200.
+- No assertion weakened or removed. Diff vs a92994e: TenantIsolationAcceptanceTest.diff.
+
+### 3. Section 7: POSTs that return 200 (default status), same as main a92994e  [src]
+No @ResponseStatus on these, identical on main: POST /apps/{userId}, /apps/{userId}/{appId}/build, /auth/login, /bookings/{userId}, /bookings/{userId}/{bookingId}/cancel, /coupons/{userId}/{code}/use, /store-coupons/{userId}/{code}/use, /loyalty/{userId}/redeem/{rewardId}, /store-cart/{userId}/items, /store-cart/{userId}/checkout, /store-cart/{userId}/coupon, /support/{userId}/messages, /addresses/{userId}/{addressId}/default, /webhooks/github.
+New on this branch, 200 per Section 4: /app-auth/{appId}/login, /app-auth/{appId}/preview.
+New on this branch, 201: /app-auth/{appId}/register, store-admin categories and products.
+Unchanged 201 from main: /auth/register, addresses, payments methods, notifications, orders, ratings, booking-chat, booking-reviews.
+
+### 4. T-BE6 details  (status: DONE-CLAIMED)
+- ProductRequest (storeadmin/presentation/dto/ProductRequest.java): categoryId, name, brand, description, price (Double), oldPrice (Double), isNew (Boolean), sizes (List<String>), colors (List<String>), imageUrl.
+- rating, ratingCount, soldCount are not request fields. If sent they are ignored and start at 0 (0.0, 0, 0) on create and update. Test: StoreAdminAcceptanceTest.ratingFieldsInTheRequestAreIgnoredAndStartAtZero.
+- Goldens and their test: commit f97a9c3 (StoreAdminContractFixturesTest + 9 store-admin-*.json), not d3be083.
+- BE-6 range: 83a44f6 (wip) and d3be083, diff from 2a0884a: 21 files, +949/-2, excluding the AGENT_TASKS sync commit 6356213. (The earlier 22 files +965/-17 counted that sync.) BE-7 (bbdd2e9): 9 files, +181/-2.
+- docs/contracts/SHA256SUMS: 12 files, full sha256, `sha256sum -c` all OK (commit 80b714c). The 3 error-body goldens had unstable key order between runs; the fixture now writes message then code, so the shas equal the ones already sent to the frontend.
+
+### Frontend note on the real features value (2026-11-28)
+Backend value `auth,store_catalog,store_cart,store_orders` is a comma-joined string with no spaces, the shape build-apk.yml passes to `compose.dart --features` (parseFeatureList, tested). Open risk, not verified: when the features list is empty the backend puts JSON null in the dispatch inputs; whether GitHub accepts a null workflow_dispatch input (or rejects it with 422) is unverified, and build-apk.yml has default "" for features. Ask: the wizard must not allow an empty list for a composed store build, or the backend should omit the input / send "" instead of null.
 
 ## 7. Questions for the Architect (agents write here)
 
@@ -524,6 +561,9 @@ Order when the Owner is back:
 3. [ ] Dispatch `build-apk.yml` twice as in `docs/evidence/FE-6-dispatch.md` (store with the dummy app_id, and the restaurant check).
 4. [ ] Then pg_dump from the live DB and restore it locally (BE-9 item).
 When the dispatches run, the Owner hands over the run URL and the proof block (aapt output) for the evidence in Section 6.
+
+### Backend files stored (frontend, 2026-11-28)
+`docs/contracts/SHA256SUMS` (12 files, `sha256sum -c` -> 12 OK, replaces the 9-file list), `docs/evidence/R1-runbook.md` (backend runbook v4), `docs/evidence/BE-8-TenantIsolationAcceptanceTest.diff` (backend commit d9098c4) and `docs/evidence/BE-round3-features-be8-be6.md`, copied unchanged as relayed.
 
 ## 8. Review log (Architect writes here)
 
