@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:feature_admin/feature_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apps_api.dart';
@@ -974,6 +975,22 @@ class AppDetailsPage extends StatelessWidget {
                 ),
               ],
             ),
+            if (t.id == 'store') ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                key: const Key('open-store-admin'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => StoreAdminScreen.create(
+                      repository: storeAdminRepository(),
+                      appId: app.id,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.storefront_outlined),
+                label: const Text('إدارة المتجر'),
+              ),
+            ],
             const SizedBox(height: 22),
             Text(
               'المكوّنات المركّبة',

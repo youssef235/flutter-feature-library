@@ -125,3 +125,4 @@ as verified only after a live re-check on the deployed build.
 | 28 Nov | LOCAL: T-FE9 restaurant values off the generated path | RestaurantDefaults (restaurant_config.dart) only for the platform and the restaurant template; BuildConfig.restaurantId/restaurantName empty/app title for store and others; catalog load skipped without a restaurant id; wizard hint no longer names a restaurant. +3 tests, app 374 |
 | 28 Nov | LOCAL: T-FE6 fix review | Package id = a + 12 hex sha256(appId); library sha only in versionName and notes; aapt proof step; evidence/FE-6-dispatch.md |
 | 28 Nov | LOCAL: T-FE7 contract test | Exact backend login/preview bodies (BE-2 MockMvc run) as fixtures; parser tests in features/auth (+2, auth 33) and in preview_session_test (+1, app 375) |
+| 28 Nov | LOCAL: T-FE8 store admin | StoreAdminRepository (fake + Spring on /store-admin), cubit, 3-tab screen, store-only button on app page; admin +10, app +2 (app 377) |

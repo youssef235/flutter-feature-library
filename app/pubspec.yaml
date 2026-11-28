@@ -92,6 +92,9 @@ dependencies:
   feature_theme_mode:
     path: ../features/theme_mode
   # END FEATURES
+  # Builder-only screens (store owner admin). Not a composed feature.
+  feature_admin:
+    path: ../features/admin
   material_ui: ^1.1.0
   shared_preferences: ^2.3.0
   web: ^1.1.0

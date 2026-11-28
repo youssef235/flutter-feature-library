@@ -1,3 +1,4 @@
+import 'package:feature_admin/feature_admin.dart';
 import 'package:app_core/app_core.dart';
 
 /// Platform-side preview of a template that is backed by an app pool
@@ -59,4 +60,13 @@ class PreviewSession {
     }
     return token;
   }
+}
+
+/// The store-admin repository for the builder app: the real backend through
+/// the shared platform client when the host has one, else the in-memory API.
+StoreAdminRepository storeAdminRepository() {
+  final c = PreviewSession.client;
+  return c == null
+      ? FakeStoreAdminRepository()
+      : SpringBootStoreAdminRepository(apiClient: c);
 }

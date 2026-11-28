@@ -111,6 +111,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_admin:
+    dependency: "direct main"
+    description:
+      path: "../features/admin"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_auth:
     dependency: "direct main"
     description:

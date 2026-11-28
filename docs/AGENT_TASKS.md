@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (golden register/login refreshed)
+Last updated: 2026-11-28 by frontend agent (FE-8 DONE-CLAIMED)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -373,6 +373,15 @@ Commands run + result: flutter test (app) 374 passed (+3 in restaurant_config_te
 Grep (run from repo root, at 2bb32a7 and later): `grep -rn "rest-sharq\|مطعم الشرق" app/lib features/store_*/lib | grep -v restaurant_config.dart` -> output: (empty, exit 1). Test count at 2bb32a7: flutter test (app) 374 passed. The only place with the sample restaurant is app/lib/restaurant_config.dart (RestaurantDefaults), returned by BuildConfig only when template is empty (platform) or `restaurant`; an explicit BANNA_RESTAURANT_ID / BANNA_RESTAURANT_NAME wins. For store, bookings and blank builds the id is empty (catalog load is skipped) and the checkout name is the app title. Wizard hint 'مثال: مطعم الشرق' replaced by 'مثال: اسم تطبيقك'. The wizard already sends the selected components (toLocalJson 'components', AppModel features) and composed builds receive them as BANNA_FEATURES; no change was needed there.
 Diffstat: app/lib/restaurant_config.dart (new), build_config.dart, main.dart (2 spots), app_pages.dart (hint only), app/test/restaurant_config_test.dart (new), TESTS.md, PROGRESS.md.
 Out-of-scope edits: none. Not verified: no live check; test fixtures under app/test still use the sample restaurant name (restaurant tests, intended).
+
+### Evidence T-FE8 (status: DONE-CLAIMED, on the in-memory API; not run against a live backend)
+Commit: see git log (`T-FE8:`)      Branch: mvp/sprint-1
+Commands run + result (counts): flutter test app 377 passed (375 + 2), features/admin 31 passed (+10 in store_admin_test.dart), features/auth 34 passed. flutter analyze: no issues in all three. tools/check_rules.sh: OK (30 features, generated app imports OK).
+What it does: features/admin/lib/src/store_admin/ holds StoreAdminRepository (domain), FakeStoreAdminRepository (in memory, same rules as BE-6: server ids, CATEGORY_NOT_EMPTY, order transitions), SpringBootStoreAdminRepository on store-admin/{appId}/categories|products|orders with the platform owner token, StoreAdminCubit and StoreAdminScreen (tabs: الأقسام / المنتجات / الطلبات, Arabic empty, error and retry states). The generic admin was not changed. Paging: one constant storeAdminPageBase = 0 (BE-6: 0-based), size 20, the repository follows `total`. No stock field. Rating and sold are shown read-only and never sent. imageUrl must be http(s) (client check plus backend INVALID_IMAGE_URL). Only the valid next statuses are offered (PREPARING -> ON_THE_WAY|CANCELED, ON_THE_WAY -> DELIVERED|CANCELED); backend 409 INVALID_TRANSITION is mapped to Arabic.
+App page: a "إدارة المتجر" button only when the template is store (app_pages.dart, one conditional block under the preview row, layout untouched). app/pubspec.yaml gets feature_admin outside the compose markers (builder-only, not a composed feature). Repository is the Spring one when the host has the shared client, else the in-memory one.
+Tests: add, edit, delete category; delete category with products shows the error and keeps it; add (bad price refused), edit, delete product; order status change offers only valid options; load failure shows message and retry; empty states; fake refuses invalid transition and non-http image; Spring repo: paging from base 0 following total, body has no stock/rating/sold, PATCH status route, 409/403 mapped; app: button present for store, absent for restaurant.
+Out-of-scope edits: none. Decision: separate StoreAdminRepository inside features/admin (my question in section 7 is still open for the Architect).
+Not verified: no live backend call, no screenshot of the screens, no real device. Product image upload is not offered (URL only, D17). Order list shows no customer names (not in the BE-6 response).
 
 ## 7. Questions for the Architect (agents write here)
 
