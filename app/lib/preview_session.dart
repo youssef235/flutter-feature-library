@@ -1,0 +1,62 @@
+import 'package:app_core/app_core.dart';
+
+/// Platform-side preview of a template that is backed by an app pool
+/// (FE-7). The owner is signed in with a platform token; the store routes
+/// only accept an app token, so a preview signs in an anonymous customer of
+/// the template app (`POST /api/v1/app-auth/{appId}/preview`), uses that
+/// token while the preview is open and restores the owner's token on exit,
+/// also when the preview or the sign-in fails.
+class PreviewSession {
+  const PreviewSession._();
+
+  /// The shared client, set by the host. Null means the in-memory fakes.
+  static HttpApiClient? client;
+
+  /// Template ids whose preview needs an app session, mapped to the
+  /// template app id.
+  static const appIds = <String, String>{'store': 'tpl-store'};
+
+  static bool needsSession(String templateId) => appIds.containsKey(templateId);
+
+  /// Path of the preview endpoint for [appId].
+  static String previewPath(String appId) =>
+      '/api/v1/app-auth/${Uri.encodeComponent(appId)}/preview';
+
+  /// Runs [open] with an app-user token for [appId], then restores the
+  /// owner's token and expiry handler. [fetchToken] defaults to the live
+  /// preview endpoint; it is a parameter so tests need no network.
+  ///
+  /// While the preview is open a 401 does not sign the owner out: the
+  /// owner session is not the one that expired.
+  static Future<void> run({
+    required HttpApiClient? api,
+    required String appId,
+    required Future<void> Function() open,
+    Future<String> Function(String appId)? fetchToken,
+  }) async {
+    if (api == null) {
+      await open();
+      return;
+    }
+    final ownerToken = api.bearerToken;
+    final ownerExpired = api.onSessionExpired;
+    try {
+      final token = await (fetchToken ?? (id) => _fetch(api, id))(appId);
+      api.bearerToken = token;
+      api.onSessionExpired = null;
+      await open();
+    } finally {
+      api.bearerToken = ownerToken;
+      api.onSessionExpired = ownerExpired;
+    }
+  }
+
+  static Future<String> _fetch(HttpApiClient api, String appId) async {
+    final json = await api.postJson(previewPath(appId), body: const {});
+    final token = json['token'];
+    if (token is! String || token.isEmpty) {
+      throw const FormatException('preview response has no token');
+    }
+    return token;
+  }
+}

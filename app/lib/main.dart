@@ -38,6 +38,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'components_screen.dart';
+import 'preview_session.dart';
 import 'shell/preview_shell.dart';
 import 'build_config.dart';
 import 'connectors/core_connector.dart';
@@ -66,6 +67,7 @@ Future<void> main() async {
       ? null
       : HttpApiClient(baseUrl: apiBaseWithVersion(_apiBaseUrl));
   if (apiClient != null) AppsStore.instance.api = HttpAppsApi(apiClient);
+  PreviewSession.client = apiClient;
   final context = FeatureContext(
     eventBus: eventBus,
     storage: SharedPreferencesStore(preferences),

@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (FE-6, BE review rows) (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
+Last updated: 2026-11-28 by frontend agent (FE-7) (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -350,6 +350,12 @@ Commit: 6749b81 (merge commit)      Branch: mvp/sprint-1
 - gen_app.sh: optional 4th arg sha -> package id suffix. Run locally: `gen_app.sh 32ab4fa5-... متجري store 055e877aa7bc` -> applicationId app.banna.gen.a32ab4fa5_fe43_47c8_bd6e_s055e877, label متجري (files restored afterwards).
 - Local proof: compose --features store_catalog, then pub get and `flutter build web -t lib/main_generated.dart` with BANNA_AUTH_MODE=app: PASS (connectors compile with an unselected-feature subset). YAML parses. Not verified: the real GitHub run, APK, aapt output (Owner dispatch: docs/OWNER_DISPATCH_FE6.md).
 - Owner inputs (no secrets): docs/OWNER_DISPATCH_FE6.md.
+
+### T-FE7 (DONE-CLAIMED, local)
+- app/lib/preview_session.dart: PreviewSession.run signs in an anonymous customer of `tpl-store` (POST /api/v1/app-auth/tpl-store/preview), swaps the bearer token while the preview is open, restores the owner token and the expiry handler in `finally` (also on error and on a failed sign-in, in which case the preview never opens). A 401 inside the preview does not sign the owner out. main.dart sets PreviewSession.client; app_pages.dart wraps the store preview only (other templates open as before, withPreviewTheme unchanged inside). A failed sign-in shows a toast.
+- Tests (app/test/preview_session_test.dart, 7): swap and restore, restore on throw, failed sign-in keeps owner and never opens, 401 inside does not sign out, no backend just opens, route/needsSession, live path against a loopback HTTP server (POST /api/v1/app-auth/tpl-store/preview, token used, owner restored). app 371, analyze clean, check_rules OK.
+- NOT verified: the acceptance line "local run against the local backend shows demo products (screenshot)". No local backend is possible here (no maven; the backend checkout on this machine is on main without mvp/sprint-1). Needs BE-2 deployed or run elsewhere. E2E-10 (wizard preview of the store template) is therefore untested live.
+- Risk: the store routes under the preview app token also depend on BE-4 (D16 allow-list) and demo data for tpl-store.
 
 ## 7. Questions for the Architect (agents write here)
 
