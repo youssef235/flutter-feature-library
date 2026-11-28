@@ -32,6 +32,7 @@ dependencies:
     sdk: flutter
   app_core:
     path: ../core
+  # BEGIN FEATURES
   feature_auth:
     path: ../features/auth
   feature_profile:
@@ -90,6 +91,7 @@ dependencies:
     path: ../features/settings
   feature_theme_mode:
     path: ../features/theme_mode
+  # END FEATURES
   material_ui: ^1.1.0
   shared_preferences: ^2.3.0
   web: ^1.1.0

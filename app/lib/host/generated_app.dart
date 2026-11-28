@@ -1,0 +1,109 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_notifications/feature_notifications.dart';
+import 'package:feature_settings/feature_settings.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../connectors/connector.dart';
+import '../connectors/core_connector.dart';
+import '../connectors/store_connector.dart';
+import '../shell/preview_shell.dart';
+import 'generated_config.dart';
+
+/// Host of a generated store app: the registry's features, the connectors
+/// whose `requires` are composed, and the store shell as the home screen.
+/// It imports no builder code (D9).
+class GeneratedApp extends StatefulWidget {
+  const GeneratedApp({
+    super.key,
+    required this.eventBus,
+    required this.features,
+    this.apiClient,
+  });
+
+  final EventBus eventBus;
+  final List<FeatureModule> features;
+  final HttpApiClient? apiClient;
+
+  @override
+  State<GeneratedApp> createState() => _GeneratedAppState();
+}
+
+class _GeneratedAppState extends State<GeneratedApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  ThemeMode _themeMode = ThemeMode.system;
+  Locale? _locale;
+  String? _sessionUserId;
+
+  late final StoreConnector _store = StoreConnector(
+    eventBus: widget.eventBus,
+    features: widget.features,
+    sessionUserId: () => _sessionUserId,
+  );
+
+  Set<String> get _ids => {for (final f in widget.features) f.id};
+
+  T? _feature<T extends FeatureModule>() =>
+      widget.features.whereType<T>().firstOrNull;
+
+  @override
+  void initState() {
+    super.initState();
+    final connectors = <Connector>[
+      CoreConnector(
+        eventBus: widget.eventBus,
+        features: widget.features,
+        apiClient: widget.apiClient,
+        navigator: () => _navigatorKey.currentState,
+        onSessionStarted: _onSessionStarted,
+        onSessionEnding: () => _sessionUserId = null,
+        onSessionEnded: () => _navigatorKey.currentState
+            ?.pushNamedAndRemoveUntil(AuthFeature.loginRoute, (_) => false),
+        onSettingsApplied: (mode, locale) => setState(() {
+          _themeMode = mode;
+          _locale = locale;
+        }),
+        onLightChanged: (light) =>
+            setState(() => MidnightThemeConfig.light = light),
+      ),
+      _store,
+    ];
+    for (final c in connectors) {
+      if (_ids.containsAll(c.requires)) c.mount();
+    }
+    // Keep the user signed in across restarts.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _feature<AuthFeature>()?.restoreSavedSession();
+    });
+  }
+
+  void _onSessionStarted(AuthSession session) {
+    final uid = session.userId;
+    _sessionUserId = uid;
+    _feature<SettingsFeature>()?.loadFor(uid);
+    _feature<NotificationsFeature>()?.loadFor(uid);
+    if (_ids.containsAll(_store.requires)) _store.loadFor(uid);
+    _navigatorKey.currentState?.pushNamedAndRemoveUntil('/home', (_) => false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final routeMap = <String, WidgetBuilder>{
+      for (final feature in widget.features) ...feature.routes,
+    };
+    final tabs = tabsWithRoutes(previewTabs['store']!, routeMap.keys);
+    return MaterialApp(
+      title: GeneratedConfig.title,
+      navigatorKey: _navigatorKey,
+      theme: Midnight.theme(MidnightTint.platform),
+      darkTheme: Midnight.theme(MidnightTint.platform),
+      themeMode: _themeMode == ThemeMode.light ? ThemeMode.dark : _themeMode,
+      locale: _locale,
+      initialRoute: AuthFeature.loginRoute,
+      routes: {
+        ...routeMap,
+        '/home': (_) => PreviewShell(tabs: tabs, builders: routeMap),
+      },
+    );
+  }
+}

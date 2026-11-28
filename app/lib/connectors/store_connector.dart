@@ -7,13 +7,15 @@ import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_store_support/feature_store_support.dart';
 
+import 'connector.dart';
+
 /// Host wiring for the store template's features.
 ///
 /// Rule 11: store features never import each other, so the host maps their
 /// events onto each other's incoming contracts. This class holds that
 /// mapping. Every partner is optional: when a feature is not mounted its
 /// part of the wiring is skipped and nothing throws.
-final class StoreConnector {
+final class StoreConnector implements Connector {
   StoreConnector({
     required this.eventBus,
     required this.features,
@@ -21,7 +23,7 @@ final class StoreConnector {
   });
 
   /// Feature ids this connector wires. A partner that is absent is ignored.
-  static const requires = <String>{
+  static const wires = <String>{
     'store_catalog',
     'store_cart',
     'store_payment',
@@ -37,9 +39,17 @@ final class StoreConnector {
   /// The signed-in user's id, or null while signed out.
   final String? Function() sessionUserId;
 
+  @override
+  String get id => 'store';
+
+  /// Mounted whenever the store catalog is composed; every other store
+  /// feature is an optional partner.
+  @override
+  Set<String> get requires => const {'store_catalog'};
+
   T? _feature<T extends FeatureModule>() => features.whereType<T>().firstOrNull;
 
-  /// Registers the event listeners. Call once at host startup.
+  @override
   void mount() {
     final catalog = _feature<StoreCatalogFeature>();
     final favs = _feature<StoreFavoritesFeature>();

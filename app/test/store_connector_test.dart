@@ -111,7 +111,14 @@ void main() {
   });
 
   test('declares the store features it wires', () {
-    expect(StoreConnector.requires, contains('store_cart'));
-    expect(StoreConnector.requires.length, 7);
+    expect(StoreConnector.wires, contains('store_cart'));
+    expect(StoreConnector.wires.length, 7);
+    final c = StoreConnector(
+      eventBus: bus,
+      features: const [],
+      sessionUserId: () => null,
+    );
+    expect(c.id, 'store');
+    expect(c.requires, {'store_catalog'});
   });
 }

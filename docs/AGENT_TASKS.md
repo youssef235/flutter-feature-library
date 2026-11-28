@@ -274,10 +274,18 @@ Tests: tabsWithRoutes keeps only registered routes; a widget test shows the stor
 Out-of-scope edits: none
 Notes / deviations from spec: the spec line "the generated home is the store shell, not ComponentsScreen" needs the generated entry point, so it is wired in FE-5 (main_generated.dart). In FE-3 the platform main.dart still shows ComponentsScreen for generated builds, unchanged behaviour. Not verified on device or live.
 
+### T-FE5 (DONE-CLAIMED)
+- compose: tools/compose.dart + docs/feature-factories.json (data) -> app/lib/generated/registry.g.dart; Connector interface (id, requires, mount); core and store mounted per requires.
+- main_generated.dart: app auth mode hardcoded (D14), fails fast on empty BANNA_APP_ID, home = PreviewShell with tabsWithRoutes().
+- check_rules: bans builder code reachable from main_generated, registry.g and app/lib/shell/; fails on 3 deliberate bad imports, passes after restore.
+- Build: web -t main_generated PASS; bundle --debug FAIL (no Android SDK, same on main.dart). APK proof deferred to FE-6.
+- Tests: app 364, analyze clean. Details: docs/evidence/FE-5.txt
+
 ## 7. Questions for the Architect (agents write here)
 
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
 - Connector shape vs checklist 4.5: not checkable yet (docs/feature-checklist.md not in the repo). Against the Architect's description: lookup by type, nullable, missing partner ignored: yes (both). `requires`: StoreConnector has it, CoreConnector has none. Wire function: mine is `mount()` on an object holding eventBus and features (no `navigatorKey` parameter; CoreConnector takes a `navigator` getter, StoreConnector takes none). Deviations: no `wire(eventBus, navigatorKey)` signature, CoreConnector without `requires`. Will align when the checklist lands.
+- FE-5 note: `flutter analyze` on a composed subset flags the platform `main.dart` imports of absent packages (relevant to FE-10). Connectors import their feature packages directly, so compose also lists connector packages in the pubspec block. `docs/feature-checklist.md` is still missing from the repo.
 
 ## 8. Review log (Architect writes here)
 
@@ -289,6 +297,8 @@ Notes / deviations from spec: the spec line "the generated home is the store she
 | 2026-11-28 | FE-4 | ON HOLD | Until "T-FE2: fix review" lands. Add: (1) evidence that existing platform auth tests are unchanged (git diff --stat of old test files, expected empty); (2) forApp(appId) rejects an empty appId with a unit test. New decision D14 (section 3): BANNA_AUTH_MODE stays optional, default platform, legacy path and platform app only; the generated store app must not depend on it (FE-5 hardcodes app mode and fails fast without BANNA_APP_ID; FE-6 passes BANNA_AUTH_MODE=app and checks a store build never resolves to platform). |
 | 2026-11-28 | FE-2 | VERIFIED | FE-1 follow-up closed (sign-out order restored, pinned by test). |
 | 2026-11-28 | FE-4 | VERIFIED | D14 enforcement still open: FE-5 (hardcode app mode, fail fast on empty BANNA_APP_ID) and FE-6 (explicit BANNA_AUTH_MODE=app plus a check that a store build never resolves to platform). Next: FE-3, then FE-5. FE-7 may start against the BE-2 contract (section 4); BE-2 is DONE-CLAIMED, not verified, so do not depend on its internals. |
+| 2026-11-28 | FE-3 | VERIFIED | Carry-over to FE-5: the generated home is the store shell (shell/preview_shell.dart with tabsWithRoutes()), not ComponentsScreen. |
+| 2026-11-28 | FE-5 | APPROVED option (a) | Run both `flutter build bundle --debug -t lib/main_generated.dart` and `flutter build web -t lib/main_generated.dart` with the workflow's dart-defines; report which passes. APK acceptance moves to FE-6 (write under Deviations). Pushing is the Owner's job; do not try to push. |
 
 ## 9. Backlog after the MVP (not in scope now)
 

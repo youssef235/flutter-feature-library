@@ -1,0 +1,151 @@
+{
+ "schema": 1,
+ "note": "Data only. Read by tools/compose.dart to write app/lib/generated/registry.g.dart. `args` and `repository_args` map a constructor parameter to a RegistryEnv field (a string) or to a literal that is passed only when `only_if` is also selected. `repository` null means the feature has no remote repository. `group` follows docs/feature-dependencies.json. `connectors` lists the host wiring: a connector is mounted when all its `requires` are composed, and its `packages` must compile, so they are added to the pubspec block even when the feature is not selected (the registry still builds only the selected features).",
+ "features": {
+  "auth": {
+   "package": "feature_auth",
+   "path": "../features/auth",
+   "class": "AuthFeature",
+   "repository": "SpringBootAuthRepository",
+   "group": "shared",
+   "args": {
+    "config": "authConfig"
+   },
+   "repository_args": {
+    "basePath": "authBasePath"
+   }
+  },
+  "profile": {
+   "package": "feature_profile",
+   "path": "../features/profile",
+   "class": "ProfileFeature",
+   "repository": "SpringBootProfileRepository",
+   "group": "shared",
+   "args": {},
+   "repository_args": {}
+  },
+  "settings": {
+   "package": "feature_settings",
+   "path": "../features/settings",
+   "class": "SettingsFeature",
+   "repository": "SpringBootSettingsRepository",
+   "group": "shared",
+   "args": {},
+   "repository_args": {}
+  },
+  "notifications": {
+   "package": "feature_notifications",
+   "path": "../features/notifications",
+   "class": "NotificationsFeature",
+   "repository": "SpringBootNotificationsRepository",
+   "group": "shared",
+   "args": {},
+   "repository_args": {}
+  },
+  "theme_mode": {
+   "package": "feature_theme_mode",
+   "path": "../features/theme_mode",
+   "class": "ThemeModeFeature",
+   "repository": null,
+   "group": "shared",
+   "args": {
+    "config": "themeModeConfig"
+   },
+   "repository_args": {}
+  },
+  "store_catalog": {
+   "package": "feature_store_catalog",
+   "path": "../features/store_catalog",
+   "class": "StoreCatalogFeature",
+   "repository": "SpringBootStoreCatalogRepository",
+   "group": "store",
+   "args": {
+    "cartRoute": {
+     "literal": "/store-cart",
+     "only_if": "store_cart"
+    }
+   },
+   "repository_args": {}
+  },
+  "store_cart": {
+   "package": "feature_store_cart",
+   "path": "../features/store_cart",
+   "class": "StoreCartFeature",
+   "repository": "SpringBootStoreCartRepository",
+   "group": "store",
+   "args": {},
+   "repository_args": {}
+  },
+  "store_payment": {
+   "package": "feature_store_payment",
+   "path": "../features/store_payment",
+   "class": "StorePaymentFeature",
+   "repository": "SpringBootStorePaymentRepository",
+   "group": "store",
+   "args": {},
+   "repository_args": {}
+  },
+  "store_orders": {
+   "package": "feature_store_orders",
+   "path": "../features/store_orders",
+   "class": "StoreOrdersFeature",
+   "repository": "SpringBootStoreOrdersRepository",
+   "group": "store",
+   "args": {},
+   "repository_args": {}
+  },
+  "store_favorites": {
+   "package": "feature_store_favorites",
+   "path": "../features/store_favorites",
+   "class": "StoreFavoritesFeature",
+   "repository": "SpringBootStoreFavoritesRepository",
+   "group": "store",
+   "args": {},
+   "repository_args": {}
+  },
+  "store_coupons": {
+   "package": "feature_store_coupons",
+   "path": "../features/store_coupons",
+   "class": "StoreCouponsFeature",
+   "repository": "SpringBootStoreCouponsRepository",
+   "group": "store",
+   "args": {},
+   "repository_args": {}
+  },
+  "store_support": {
+   "package": "feature_store_support",
+   "path": "../features/store_support",
+   "class": "StoreSupportFeature",
+   "repository": "SpringBootStoreSupportRepository",
+   "group": "store",
+   "args": {},
+   "repository_args": {}
+  }
+ },
+ "connectors": {
+  "core": {
+   "requires": [],
+   "packages": [
+    "auth",
+    "profile",
+    "settings",
+    "notifications",
+    "theme_mode"
+   ]
+  },
+  "store": {
+   "requires": [
+    "store_catalog"
+   ],
+   "packages": [
+    "store_catalog",
+    "store_cart",
+    "store_payment",
+    "store_orders",
+    "store_favorites",
+    "store_coupons",
+    "store_support"
+   ]
+  }
+ }
+}
