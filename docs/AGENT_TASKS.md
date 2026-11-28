@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (merged backend evidence and answers) (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
+Last updated: 2026-11-28 by frontend agent (FE-5 hold response, D17) (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -10,7 +10,7 @@ Last updated: 2026-11-28 by frontend agent (merged backend evidence and answers)
 
 ## 0. Read first
 
-1. Read `docs/feature-checklist.md` fully (law, status, known gaps). If this file contradicts it, **this file wins for the sprint**.
+1. Read Section 10 of this file (engineering law). `docs/feature-checklist.md` never existed in git; Section 10 replaces it.
 2. Read sections 1 to 4 of this file before touching code.
 3. Two repos: **frontend/library** (`flutter-feature-library`) and **backend** (`app-builder-backend`). Each task says which.
 
@@ -28,7 +28,7 @@ Last updated: 2026-11-28 by frontend agent (merged backend evidence and answers)
 6. **Evidence must be compact** (the Architect has limited context): test counts and failures, not full logs; at most 40 lines per task; large output goes to `docs/evidence/<task-id>.txt` and only the path plus a 5-line summary goes here. Never paste secrets, tokens, passwords, or env values.
 7. **Branches and releases:** work on branch `mvp/sprint-1` in both repos. **No push to `main` and no backend deploy** until the Architect marks the release gate (R1) open. The backend deploy quota is 5 per 12 hours; this sprint may use at most 2.
 8. One commit per task, message `T-<id>: <summary>`. Record the commit sha in the evidence.
-9. Style and law: follow section 4 of `docs/feature-checklist.md` (layers, ports, `OwnershipGuard`, no feature imports, honest UI text, zero cost).
+9. Style and law: follow Section 10 of this file (layers, ports, `OwnershipGuard`, no feature imports, honest UI text, zero cost).
 10. Update this file at the end of every work session: statuses, evidence, questions. Do not delete earlier evidence.
 
 ## 2. Goal and the final acceptance run (E2E)
@@ -63,6 +63,7 @@ Binaa is an MVP only if the owner can do this on a **real phone** against the **
 - **D11 Images.** URL entry only (zero cost, no uploads).
 - **D14 Auth mode (Architect, 2026-11-28).** `BANNA_AUTH_MODE` stays an optional dart-define, default `platform`, for the legacy path (restaurant, booking) and the platform app only. The GENERATED store app must not depend on it: FE-5 `main_generated.dart` hardcodes app mode and fails fast with a clear error if `BANNA_APP_ID` is empty; FE-6 `build-apk.yml` passes `BANNA_AUTH_MODE=app` explicitly for composed templates, with a test or check that a store build never resolves to platform mode.
 - **D12 Route prefixes.** New routes use `/api/v1/app-auth/...` and `/api/v1/store-admin/...` to avoid collisions with the existing owner routes under `/api/v1/apps/{userId}/...`. Verify there is no collision.
+- **D17 BE-6 contract resolutions (Architect, 2026-11-28, from the admin-api-contract diff).** 1. List endpoints return {items, page, size, total} with ?page&size, as in the contract. Document the paging base (0 or 1) in the BE-6 evidence; FE-8 reads it from there. 2. Images are http(s) URLs only (D11). Ignore the contract's media upload and IMAGE_NOT_ALLOWED. 3. Owner only: no APP_PLATFORM_ADMIN_USER_IDS. 4. Error body stays {message, code}; no "fields". 5. DTOs mirror the existing Store* entity fields; list them. No new columns beyond what BE-4 added. Ids of categories and products are server-generated and globally unique (BE-4 keeps global primary keys). 6. DELETE returns 204. Orders endpoints and PATCH status exactly as in section 4. Note: BE-6 stays IN_PROGRESS until BE-4 is VERIFIED.
 - **D13 Shared tables (Architect, 2026-11-28).** favorites, payments, support are shared with the restaurant: no app_id column; app tokens pass through the gate (store_favorites, store_payment, store_support) + OwnershipGuard; platform tokens behave as today. coupons and coupon_uses get app_id.
 - **D15 Feature gate (Architect, 2026-11-28).** The APP-ONLY list may stay empty only until BE-4, then must be filled (no R1 with it empty). @RequiresFeature + interceptor is accepted if: the feature is declared on every store controller/method, appId comes only from the token, it fails closed with a reflection test (any store controller method without @RequiresFeature or an explicit @NoFeatureGate with a reason fails the build), and the annotation lives in common/presentation.
 - **D16 App tokens are allow-listed (Architect, 2026-11-28).** Only APP-ONLY, BOTH and open routes; every other route (restaurant, booking, unclassified, future modules) returns 403 WRONG_TOKEN_TYPE for app tokens. Platform tokens keep today's behaviour on non-app routes.
@@ -388,6 +389,7 @@ Q4 (backend): origin/main in the local clone is stale (e3fe4cb); mvp/sprint-1 is
 1. 65b5f1f ("Build progress: additive progress object on build status") IS an ancestor of a92994e (git merge-base --is-ancestor) and is on local main. It is already LIVE: a92994e was deployed at 00:53-00:57 EET on 28 Nov (health 200, progress field verified live, DONE elapsed 523). Nothing unreleased and nothing missing in the base. What R1 would ship on top of the live a92994e: only mvp/sprint-1 work plus the merged coupons/local (56a8b53, the cart coupon flow, tests green).
 2. foundation/app-scoping exists locally, one commit 0c5e996 "docs: appId scoping and content-in-DB foundation design", docs only: docs/appid-scoping-design.md (36 lines, +36, no code). Sections: problem measured on the live DB, decisions with a recommendation, a per-table-group migration plan with versioned scripts, admin control, out of scope, open questions for the owner. It branches from an older base (21664de), so a plain diff against main looks big; the real change is that one file. Not merged, not reused. D1-D7/BE-4 here do not need it; it is a design only.
 Baseline: the checklist says 328 tests. At a92994e my run was 329 (338-9). Now 358 green on mvp/sprint-1 (after BE-1..3 and the coupons merge).
+- FE-5 completion evidence (response to ON HOLD): commit 055e877 (20 files, +1015/-6; docs and evidence in the same commit). Changed: connectors (connector.dart new, core_connector.dart, store_connector.dart), generated/registry.g.dart, host/{registry_env,generated_config,generated_app}.dart, main_generated.dart, pubspec.yaml (2 marker lines only), tests (generated_app_test new, store_connector_test), docs (composition-supported.json, feature-factories.json, evidence/FE-5.txt, AGENT_TASKS.md, TESTS.md, PROGRESS.md), tools (compose.dart, check_generated_imports.py, check_rules.sh). Out-of-scope edits: none (core_connector.dart and store_connector_test.dart touched only for the Connector interface). Generated pubspec block for the store preset (12 packages, `compose --features <all store ids>`): feature_auth, feature_profile, feature_settings, feature_notifications, feature_theme_mode (core group); feature_store_catalog, feature_store_cart, feature_store_payment, feature_store_orders, feature_store_favorites, feature_store_coupons, feature_store_support (store). Nothing for restaurant, booking, wallet or other features. Shared packages (app_core, material_ui) sit outside the block. Note: the committed app/pubspec.yaml block still lists all features for the platform app; composition rewrites it only in the build workflow (FE-6).
 
 ## 8. Review log (Architect writes here)
 
@@ -419,6 +421,7 @@ Answers:
 - Q4 -> base a92994e is correct (it is the live commit). Do not fetch or push. The Owner will reconcile origin/main before R1.
 
 Order: BE-1, then BE-2 and BE-3, then the coupons merge, then BE-4, BE-5, BE-6, BE-7, BE-8.
+| 2026-11-28 | FE-5 | ON HOLD | Evidence incomplete: add commit sha, changed files, out-of-scope edits, and proof of the acceptance line "generated pubspec contains only store, core and shared packages" (list the packages of the generated block for the store preset, max 15 lines). Web build accepted as local proof (no Android SDK); APK proof stays in FE-6. (BE-4 REJECTED, BE-5 ON HOLD, Q1 approved: texts pending from the Architect.) |
 
 ## 9. Backlog after the MVP (not in scope now)
 
