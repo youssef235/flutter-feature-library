@@ -366,6 +366,13 @@ Diffstat: app/lib/preview_session.dart (new), app/lib/main.dart (+2), app/lib/ap
 Out-of-scope edits: none.
 Deviations / not verified: the live line (local backend, demo products, screenshot) is deferred to the BE-8 local run (Architect). The contract fixture with the exact backend JSON is pending: the backend's BE-2 test output has not reached the frontend lane (open request to the coordinator). Fixture path will be app/test/fixtures/app_auth_preview.json.
 
+### Evidence T-FE9 (status: DONE-CLAIMED, scope per the Architect: no restaurant values on the generated path, wizard sends selected features; app page layout untouched)
+Commit: see `git log` "T-FE9: ..."      Branch: mvp/sprint-1
+Commands run + result: flutter test (app) 374 passed (+3 in restaurant_config_test.dart); analyze clean; check_rules OK.
+Grep (run from repo root): `grep -rn "rest-sharq\|مطعم الشرق" app/lib features/store_*/lib | grep -v restaurant_config.dart` -> no output. The only place with the sample restaurant is app/lib/restaurant_config.dart (RestaurantDefaults), returned by BuildConfig only when template is empty (platform) or `restaurant`; an explicit BANNA_RESTAURANT_ID / BANNA_RESTAURANT_NAME wins. For store, bookings and blank builds the id is empty (catalog load is skipped) and the checkout name is the app title. Wizard hint 'مثال: مطعم الشرق' replaced by 'مثال: اسم تطبيقك'. The wizard already sends the selected components (toLocalJson 'components', AppModel features) and composed builds receive them as BANNA_FEATURES; no change was needed there.
+Diffstat: app/lib/restaurant_config.dart (new), build_config.dart, main.dart (2 spots), app_pages.dart (hint only), app/test/restaurant_config_test.dart (new), TESTS.md, PROGRESS.md.
+Out-of-scope edits: none. Not verified: no live check; test fixtures under app/test still use the sample restaurant name (restaurant tests, intended).
+
 ## 7. Questions for the Architect (agents write here)
 
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
