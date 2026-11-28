@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (Section 11 and PLATFORM_VISION addendum applied)
+Last updated: 2026-11-28 by frontend agent (FE-10 DONE-CLAIMED)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -383,6 +383,14 @@ App page: a "إدارة المتجر" button only when the template is store (ap
 Tests: add, edit, delete category; delete category with products shows the error and keeps it; add (bad price refused), edit, delete product; order status change offers only valid options; load failure shows message and retry; empty states; fake refuses invalid transition and non-http image; Spring repo: paging from base 0 following total, body has no stock/rating/sold, PATCH status route, 409/403 mapped; app: button present for store, absent for restaurant.
 Out-of-scope edits: none. Decision: separate StoreAdminRepository inside features/admin (my question in section 7 is still open for the Architect).
 Not verified: no live backend call, no screenshot of the screens, no real device. Product image upload is not offered (URL only, D17). Order list shows no customer names (not in the BE-6 response).
+
+### Evidence T-FE10 (status: DONE-CLAIMED, local run only; the CI job has not run on GitHub)
+Commit: see git log (`T-FE10:`)      Branch: mvp/sprint-1
+Added: tools/composition_matrix.sh [subsets=5] [seed] (store preset + N random non-empty subsets of the store_* features; for each: dart run tools/compose.dart, flutter pub get, flutter analyze lib/main_generated.dart lib/generated lib/host lib/connectors; restores app/pubspec.yaml, registry and lock on exit; seed printed so a run can be repeated; exit 1 on any failure). CI: new job `composition` in .github/workflows/ci.yml (also in the notify needs).
+Local run (seed 7), summary line: `summary: 6/6 combinations OK` (PRESET with 9 composed ids, SUBSET1..5 with 4 to 7 ids; every row OK).
+Negative check: with a deliberate bad import (package:nonexistent_pkg) in app/lib/connectors, seed 3 gave `summary: 0/2 combinations OK` with the analyzer error per row; file removed afterwards.
+Scope note: analyze targets the generated entry and its host/connectors, not the platform main.dart (it imports packages a subset does not have, FE-5 note).
+Not verified: the GitHub job itself (flutter-action version pinned as in the other jobs), subsets with non-store features (D8: only store composes).
 
 ## 7. Questions for the Architect (agents write here)
 
