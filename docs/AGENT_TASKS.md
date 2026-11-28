@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (FE-7 golden contracts)
+Last updated: 2026-11-28 by frontend agent (FE-6 commits, colours note)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -347,7 +347,7 @@ Commit: 6749b81 (merge commit)      Branch: mvp/sprint-1
 - Platform behaviour unchanged (existing profile/settings/notifications tests pass untouched). No deviations, no out-of-scope edits.
 
 ### Evidence T-FE6 (status: DONE-CLAIMED, local; updated after the second Architect review)
-Commit: see `git log` "T-FE6: ..." plus "T-FE6: fix review"   Branch: mvp/sprint-1
+Commits (real): 8415427 "T-FE6: build-apk composed path, library_ref, ..." (first version, sha suffix); 2bb32a7 (combined commit, message "T-FE9: ...; T-FE6: stable package id, aapt proof, dispatch doc": it holds the FE-6 stable-id fix, the aapt step and docs/evidence/FE-6-dispatch.md next to the FE-9 code); 5fc46c7 (legacy package id unchanged, conditional on composition-supported.json). Branch: mvp/sprint-1
 Commands run + result (counts, not logs):
   - YAML parse of build-apk.yml: ok. `bash -n tools/gen_app.sh`: ok. gen_app.sh twice with the same app id -> same package; different app id -> different package (below).
   - compose --features store_catalog + pub get + `flutter build web -t lib/main_generated.dart` (BANNA_AUTH_MODE=app): PASS. Tests app 374, analyze clean, check_rules OK.
@@ -433,6 +433,9 @@ features/admin (generic AdminRepository over collections, path /admin/apps/..., 
 - FE-6 task text says "sha suffix on the package id"; the later review says stable per app. Applied the review (tools/gen_app.sh).
 - FE-9 "Depends: FE-8" in section 5; started before FE-8 on the coordinator's instruction, limited to removing restaurant values and the wizard features.
 - FE-8 spec "use features/admin if it fits": it does not (see above).
+
+### Input names vs the backend dispatch (frontend, 2026-11-28)
+The backend sends build_id, app_id, app_name, template, features, api_base_url (and signing_url only when signing is on) with ref "main". It does NOT send primary_color, secondary_color or theme_mode (nor library_ref), so the workflow defaults apply and the generated APK comes out with the default colours and light theme, not the wizard's colours. signing_url is not declared in build-apk.yml (harmless while signing is OFF). See FE-6 answers above.
 
 ## 8. Review log (Architect writes here)
 
