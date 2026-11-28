@@ -1,6 +1,8 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'more_screen.dart';
+
 /// One tab of a template preview: a label, an icon and the route whose
 /// screen it shows.
 class PreviewTab {
@@ -23,6 +25,7 @@ const Map<String, List<PreviewTab>> previewTabs = {
     PreviewTab('السلة', Icons.shopping_cart_rounded, '/store-cart'),
     PreviewTab('طلباتي', Icons.receipt_long_rounded, '/store-orders'),
     PreviewTab('حسابي', Icons.person_rounded, '/profile'),
+    PreviewTab('المزيد', Icons.grid_view_rounded, moreRoute),
   ],
   'restaurant': [
     PreviewTab('المنيو', Icons.restaurant_menu_rounded, '/catalog/menu'),

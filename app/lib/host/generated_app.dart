@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../connectors/connector.dart';
 import '../connectors/core_connector.dart';
 import '../connectors/store_connector.dart';
+import '../shell/more_screen.dart';
 import '../shell/preview_shell.dart';
 import 'generated_config.dart';
 
@@ -92,9 +93,12 @@ class _GeneratedAppState extends State<GeneratedApp> {
 
   @override
   Widget build(BuildContext context) {
-    final routeMap = <String, WidgetBuilder>{
+    final featureRoutes = <String, WidgetBuilder>{
       for (final feature in widget.features) ...feature.routes,
     };
+    // Settings, notifications, coupons, favorites... have no tab of their
+    // own: the "المزيد" tab is how the user reaches them.
+    final routeMap = {...featureRoutes, ...moreRoutes(featureRoutes)};
     final tabs = tabsWithRoutes(previewTabs['store']!, routeMap.keys);
     return MaterialApp(
       title: GeneratedConfig.title,
