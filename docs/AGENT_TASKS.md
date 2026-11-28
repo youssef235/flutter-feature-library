@@ -1,5 +1,7 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
+Last updated: 2026-11-28 by frontend agent (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
+
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
 - This file is the only channel between Architect and agents. Keep it current. Write in English.
@@ -61,6 +63,9 @@ Binaa is an MVP only if the owner can do this on a **real phone** against the **
 - **D11 Images.** URL entry only (zero cost, no uploads).
 - **D14 Auth mode (Architect, 2026-11-28).** `BANNA_AUTH_MODE` stays an optional dart-define, default `platform`, for the legacy path (restaurant, booking) and the platform app only. The GENERATED store app must not depend on it: FE-5 `main_generated.dart` hardcodes app mode and fails fast with a clear error if `BANNA_APP_ID` is empty; FE-6 `build-apk.yml` passes `BANNA_AUTH_MODE=app` explicitly for composed templates, with a test or check that a store build never resolves to platform mode.
 - **D12 Route prefixes.** New routes use `/api/v1/app-auth/...` and `/api/v1/store-admin/...` to avoid collisions with the existing owner routes under `/api/v1/apps/{userId}/...`. Verify there is no collision.
+- **D13 Shared tables (Architect, 2026-11-28).** favorites, payments, support are shared with the restaurant: no app_id column; app tokens pass through the gate (store_favorites, store_payment, store_support) + OwnershipGuard; platform tokens behave as today. coupons and coupon_uses get app_id.
+- **D15 Feature gate (Architect, 2026-11-28).** The APP-ONLY list may stay empty only until BE-4, then must be filled (no R1 with it empty). @RequiresFeature + interceptor is accepted if: the feature is declared on every store controller/method, appId comes only from the token, it fails closed with a reflection test (any store controller method without @RequiresFeature or an explicit @NoFeatureGate with a reason fails the build), and the annotation lives in common/presentation.
+- **D16 App tokens are allow-listed (Architect, 2026-11-28).** Only APP-ONLY, BOTH and open routes; every other route (restaurant, booking, unclassified, future modules) returns 403 WRONG_TOKEN_TYPE for app tokens. Platform tokens keep today's behaviour on non-app routes.
 
 Route classes (document the final table in the evidence of BE-3): **PLATFORM-ONLY** (`auth`, `apps`, builds, signing, `store-admin`), **APP-ONLY** (store catalog, store cart, store orders, store payment, store favorites, store coupons, store support, as applicable), **BOTH** (profile, settings, notifications). Restaurant and booking routes are unchanged this sprint (platform tokens as today).
 
@@ -286,6 +291,7 @@ Notes / deviations from spec: the spec line "the generated home is the store she
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
 - Connector shape vs checklist 4.5: not checkable yet (docs/feature-checklist.md not in the repo). Against the Architect's description: lookup by type, nullable, missing partner ignored: yes (both). `requires`: StoreConnector has it, CoreConnector has none. Wire function: mine is `mount()` on an object holding eventBus and features (no `navigatorKey` parameter; CoreConnector takes a `navigator` getter, StoreConnector takes none). Deviations: no `wire(eventBus, navigatorKey)` signature, CoreConnector without `requires`. Will align when the checklist lands.
 - FE-5 note: `flutter analyze` on a composed subset flags the platform `main.dart` imports of absent packages (relevant to FE-10). Connectors import their feature packages directly, so compose also lists connector packages in the pubspec block. `docs/feature-checklist.md` is still missing from the repo.
+- B6 (frontend vs Section 10): deviations: none in the generated path. Connectors live in app/lib/connectors/, declare `requires`, ignore a missing partner (tests: store_connector_test, core_connector_test). Generated path has no hardcoded customer names or ids (grep of connectors, host, main_generated, shell). module.yaml vs feature-dependencies.json is covered by dependencies_test. analyze is clean incl. info. Known remaining: legacy main.dart still hardcodes 'مطعم الشرق' (restaurant blocks), planned for FE-9. Connectors import feature packages directly (host-level wiring, rule 11 holds since features never import each other). The Architect's earlier "wire function with eventBus and navigatorKey" shape is replaced by the coordinator's Connector interface (id, requires, mount).
 
 ## 8. Review log (Architect writes here)
 
@@ -299,7 +305,34 @@ Notes / deviations from spec: the spec line "the generated home is the store she
 | 2026-11-28 | FE-4 | VERIFIED | D14 enforcement still open: FE-5 (hardcode app mode, fail fast on empty BANNA_APP_ID) and FE-6 (explicit BANNA_AUTH_MODE=app plus a check that a store build never resolves to platform). Next: FE-3, then FE-5. FE-7 may start against the BE-2 contract (section 4); BE-2 is DONE-CLAIMED, not verified, so do not depend on its internals. |
 | 2026-11-28 | FE-3 | VERIFIED | Carry-over to FE-5: the generated home is the store shell (shell/preview_shell.dart with tabsWithRoutes()), not ComponentsScreen. |
 | 2026-11-28 | FE-5 | APPROVED option (a) | Run both `flutter build bundle --debug -t lib/main_generated.dart` and `flutter build web -t lib/main_generated.dart` with the workflow's dart-defines; report which passes. APK acceptance moves to FE-6 (write under Deviations). Pushing is the Owner's job; do not try to push. |
+| 2026-11-28 | BE-1, BE-2, BE-3 | VERIFIED | As relayed by the coordinator in the Architect message of 2:07 (BE texts are in the backend lane's evidence). |
+| 2026-11-28 | coupons merge | ACCEPTED | As relayed (D13: coupons and coupon_uses get app_id). |
 
 ## 9. Backlog after the MVP (not in scope now)
 
 P1: Flyway; move `ErrorResponse` to `common`; transaction boundaries and DB constraints for critical rules (single default address); real signing and AAB; payments (Paymob/Stripe) and the store payment step; push notifications; app icon and splash per app; restaurant and booking composition (connectors, factory table entries, `composition-supported.json`); remaining modules scoped by `appId`; web and desktop targets via a `targets` key in `module.yaml`; ERP modules; per-app subscription tiers and limits.
+
+---
+
+## 10. Engineering law (condensed from the Owner's feature-checklist PDF; this file wins on any conflict)
+
+**Backend (Spring Boot, Clean Architecture)**
+- Module layers: domain (records, repository interface, plain Service class, XxxException(code, message); NO Spring annotations), data (JpaEntity, Spring Data repo, RepositoryImpl mapping entity<->domain, @Repository/@Transactional only here, adapters for ports), presentation (Controller, @RestControllerAdvice(assignableTypes) handler, DTO records with @Valid), config (XxxBeansConfig wires the Service by hand).
+- Routes: /api/v1/<module>/..., JSON camelCase, error body {message, code}. *_NOT_FOUND -> 404, invalid input -> 400, bad/missing JWT -> 401, wrong user -> 403.
+- First line of every owner-scoped controller method: OwnershipGuard.requireOwner(callerId, userId); callerId comes from @AuthenticationPrincipal String, never from the body.
+- Every permitAll path needs a comment in SecurityConfig with its reason.
+- Cross-module access: port in the consumer's domain + @Component adapter in data that uses the other module's repository interface. Never import another module's entity or service. (D7's port in common stays for this sprint under the same adapter rule.)
+- Critical rules (for example one default per user) need DB constraints/indexes and a clear transaction boundary, not only a Service check. Declare explicit indexes on filter columns.
+- Tests: Service tests with an in-memory repository; controller tests with @SpringBootTest + MockMvc covering 201/400/401/403/404 and round trips.
+- No demo seed data on the production path. No Flyway this sprint (ddl-auto=update stays).
+
+**Frontend (Flutter, BLoC/Cubit)**
+- Feature package layers: domain/data/presentation + config + module.yaml. A feature never imports another feature: it talks through EventBus events/contracts; shared code lives in core.
+- Every feature has an in-memory fake repository; every configuration option declared in module.yaml is honoured in Config. module.yaml and docs/feature-dependencies.json must agree.
+- Colors from design tokens, RTL, loading/empty/error states. Honest text: nothing claims a capability that does not exist; no hardcoded customer names (for example "مطعم الشرق") or ids; no secrets in code (only --dart-define at build time).
+- flutter analyze: zero issues including info. tools/check_rules.sh must pass.
+- Connectors live in app/lib/connectors/, declare requires, and ignore a missing partner without a crash. The generated app never imports builder code.
+
+**Release and infra**
+- Any push to the backend main triggers a deploy and burns one of 5 slots per 12 hours. Never call the container restart endpoint (it burns a slot).
+- Never put tokens or secrets in the repo, workflow files, or evidence. Cost stays zero.
