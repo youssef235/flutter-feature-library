@@ -441,7 +441,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
                 onChanged: (_) => setState(() => _error = null),
                 onSubmitted: (_) => _next(),
                 decoration: InputDecoration(
-                  hintText: 'مثال: مطعم الشرق',
+                  hintText: 'مثال: اسم تطبيقك',
                   hintStyle: TextStyle(color: Midnight.muted),
                   filled: true,
                   fillColor: Midnight.glass2,

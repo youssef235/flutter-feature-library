@@ -559,7 +559,7 @@ class _BannaAppState extends State<BannaApp> {
       if (cart == null || cart.isEmpty) return;
       _ordersFeature?.onCheckoutRequested(
         CheckoutCart(
-          restaurantName: 'مطعم الشرق',
+          restaurantName: BuildConfig.restaurantName,
           lines: [
             for (final entry in cart.entries)
               OrderLine(
@@ -694,7 +694,8 @@ class _BannaAppState extends State<BannaApp> {
     final catalog = _catalogFeature;
     wrap(catalog, () {
       final s = catalog!.cubit.state.status;
-      if (s == CatalogStatus.initial || s == CatalogStatus.failure) {
+      if ((s == CatalogStatus.initial || s == CatalogStatus.failure) &&
+          BuildConfig.restaurantId.isNotEmpty) {
         catalog.loadRestaurant(BuildConfig.restaurantId);
       }
     });

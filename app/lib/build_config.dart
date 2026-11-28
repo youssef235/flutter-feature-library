@@ -1,3 +1,5 @@
+import 'restaurant_config.dart';
+
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,10 +36,22 @@ class BuildConfig {
   static String get authBasePath =>
       authBasePathFor(mode: authMode, appId: appId);
 
-  /// Restaurant whose menu the catalog loads; set per tenant at build time.
-  static const restaurantId = String.fromEnvironment(
-    'BANNA_RESTAURANT_ID',
-    defaultValue: 'rest-sharq',
+  static const _restaurantIdEnv = String.fromEnvironment('BANNA_RESTAURANT_ID');
+  static const _restaurantNameEnv = String.fromEnvironment(
+    'BANNA_RESTAURANT_NAME',
+  );
+
+  /// Restaurant whose menu the catalog loads. Empty outside the restaurant
+  /// template (and the platform app) unless set at build time.
+  static String get restaurantId =>
+      RestaurantDefaults.idFor(template: template, env: _restaurantIdEnv);
+
+  /// Name printed on the checkout summary; the app's own title outside the
+  /// restaurant template.
+  static String get restaurantName => RestaurantDefaults.nameFor(
+    template: template,
+    env: _restaurantNameEnv,
+    appTitle: title,
   );
   static const _features = String.fromEnvironment('BANNA_FEATURES');
 
