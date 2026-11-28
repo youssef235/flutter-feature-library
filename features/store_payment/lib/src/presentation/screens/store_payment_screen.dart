@@ -108,18 +108,6 @@ class StorePaymentScreen extends StatelessWidget {
                       ? null
                       : () => cubit.pay(),
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.lock_outline, size: 12, color: Midnight.muted),
-                    SizedBox(width: 6),
-                    Text(
-                      'الدفع مشفر وآمن بالكامل',
-                      style: TextStyle(fontSize: 9.5, color: Midnight.muted),
-                    ),
-                  ],
-                ),
               ],
             ),
           ),
@@ -211,7 +199,7 @@ class StorePaymentScreen extends StatelessWidget {
                     if (installmentsEnabled) ...[
                       _MethodTile(
                         title: 'تقسيط',
-                        subtitle: 'valU / سهولة — بدون مقدم',
+                        subtitle: 'خطط تقسيط',
                         icon: Icons.schedule,
                         selected:
                             state.choice == StorePaymentChoice.installments,
