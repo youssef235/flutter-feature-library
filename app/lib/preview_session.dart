@@ -13,6 +13,9 @@ class PreviewSession {
   /// The shared client, set by the host. Null means the in-memory fakes.
   static HttpApiClient? client;
 
+  /// Test seam: replaces the live preview sign-in. Null in the app.
+  static Future<String> Function(String appId)? debugFetchToken;
+
   /// Template ids whose preview needs an app session, mapped to the
   /// template app id.
   static const appIds = <String, String>{'store': 'tpl-store'};
@@ -42,7 +45,10 @@ class PreviewSession {
     final ownerToken = api.bearerToken;
     final ownerExpired = api.onSessionExpired;
     try {
-      final token = await (fetchToken ?? (id) => _fetch(api, id))(appId);
+      final token =
+          await (fetchToken ?? debugFetchToken ?? (id) => _fetch(api, id))(
+            appId,
+          );
       api.bearerToken = token;
       api.onSessionExpired = null;
       await open();

@@ -12,6 +12,10 @@ class PreviewTab {
   final String route;
 }
 
+/// The line the platform preview shows: its data is the template's.
+const String previewDataNotice =
+    'معاينة ببيانات تجريبية للقالب، مش محتوى تطبيقك';
+
 /// The tabs each template's preview shows. Only tabs whose route exists in
 /// the app are drawn, so a template never shows a tab that goes nowhere.
 const Map<String, List<PreviewTab>> previewTabs = {
@@ -54,11 +58,16 @@ class PreviewShell extends StatefulWidget {
     required this.tabs,
     required this.builders,
     this.initialIndex = 0,
+    this.notice,
   });
 
   final List<PreviewTab> tabs;
   final Map<String, WidgetBuilder> builders;
   final int initialIndex;
+
+  /// A line shown above the screens (the platform preview says the data is
+  /// the template's, not the app's). Null in a generated app.
+  final String? notice;
 
   @override
   State<PreviewShell> createState() => _PreviewShellState();
@@ -75,15 +84,47 @@ class _PreviewShellState extends State<PreviewShell> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: Midnight.bg,
-        body: IndexedStack(
-          index: _index,
+        body: Column(
           children: [
-            for (var i = 0; i < widget.tabs.length; i++)
-              _opened.contains(i)
-                  ? EmbeddedInShell(
-                      child: widget.builders[widget.tabs[i].route]!(context),
-                    )
-                  : const SizedBox.shrink(),
+            if (widget.notice != null)
+              Material(
+                color: const Color(0xFF3B2F0B),
+                child: SafeArea(
+                  bottom: false,
+                  child: Container(
+                    key: const Key('preview_notice'),
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      widget.notice!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFFBBF24),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            Expanded(
+              child: IndexedStack(
+                index: _index,
+                children: [
+                  for (var i = 0; i < widget.tabs.length; i++)
+                    _opened.contains(i)
+                        ? EmbeddedInShell(
+                            child: widget.builders[widget.tabs[i].route]!(
+                              context,
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                ],
+              ),
+            ),
           ],
         ),
         bottomNavigationBar: Container(

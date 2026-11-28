@@ -743,7 +743,11 @@ class _BannaAppState extends State<BannaApp> {
         for (final e in previewTabs.entries)
           '/preview/${e.key}': (_) {
             final tabs = tabsWithRoutes(e.value, routeMap.keys);
-            return PreviewShell(tabs: tabs, builders: routeMap);
+            return PreviewShell(
+              tabs: tabs,
+              builders: routeMap,
+              notice: previewDataNotice,
+            );
           },
         '/home': (_) => BuildConfig.isGenerated
             ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
