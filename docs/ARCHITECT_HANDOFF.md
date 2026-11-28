@@ -1,4 +1,4 @@
-# ARCHITECT_HANDOFF (SYNC 2026-11-28 04:17، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
+# ARCHITECT_HANDOFF (SYNC 2026-11-28 15:15، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
 
 إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md؛ لو الحزمة اختلفت معاه، الملف يكسب وقول على الاختلاف. Phase 2 (PLATFORM_VISION.md) مقفولة لحد ما تكتب PHASE 1 CLOSED. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
 
@@ -6,11 +6,11 @@
 
 ## A. التاريخ والـ HEADs
 - التاريخ: 2026-11-28 (الصبح، بتوقيت القاهرة).
-- Frontend (flutter-feature-library) فرع mvp/sprint-1: HEAD المحلي 53222af (+ كوميت docs الأخير)، والمدفوع على GitHub d9435d9. الفرق: إدراج T-BE6 في AGENT_TASKS.md وتحديث docs دول لسه محليين. main = ef28d99، ما اتلمسش.
+- Frontend (flutter-feature-library) فرع mvp/sprint-1: HEAD المحلي والمدفوع على GitHub 2514860 (متطابقين وقت الـ SYNC). PR #5 مفتوح وما اتدمجش. main = ef28d99، ما اتلمسش. CI على 2514860: success.
 - Frontend push: اتعمل push لـ mvp/sprint-1 بس. PR #5 مفتوح وما اتدمجش: https://github.com/youssef235/flutter-feature-library/pull/5
-- Backend (app-builder-backend) فرع mvp/sprint-1: HEAD 41935a1 (كان 18e6df8 في SYNC اللي فات)، محلي بس، من غير push ولا deploy. الـ origin عنده فيه token ميت لازم يتنضف قبل أي push.
+- Backend (app-builder-backend) فرع mvp/sprint-1: آخر HEAD وصلني 41935a1 (من الـ coordinator، ما راجعتوش بنفسي في الـ SYNC ده)، محلي بس، من غير push ولا deploy. الـ origin عنده فيه token ميت لازم يتنضف قبل أي push.
 - Deploy: ما حصلش أي deploy. R1 مقفول.
-- AGENT_TASKS.md: 663 سطر، sha256 8b95f25e90e88303a88b72599537d8d00a7063c56525358dff9327e80c5cca6c (بعد إدراج قواعد ProductRequest وFEATURES_REQUIRED ونتيجة rehearsal BE-9 في T-BE6). الـ push بتاعه معلّق على قرار token جديد (sudo من الـ Owner).
+- AGENT_TASKS.md: 663 سطر، sha256 8b95f25e90e88303a88b72599537d8d00a7063c56525358dff9327e80c5cca6c (بعد إدراج قواعد ProductRequest وFEATURES_REQUIRED ونتيجة rehearsal BE-9 في T-BE6). الملف ده مدفوع على GitHub مع الفرع (2514860).
 
 ## B. جدول المهام
 | id | الحالة | آخر كوميت / ملاحظة |
@@ -47,7 +47,7 @@
 | تأكيد JWT_SECRET في env الـ live قبل R1 | backend + Owner | مفتوح |
 | pg_dump من الـ live وrestore محلي | backend + coordinator | غير منفّذ |
 | branch protection على main | Owner | الـ ruleset اتعمل لكن GitHub مش بينفّذه على ريبو private خطة مجانية (محتاج Pro أو public) |
-| Revoke للـ PAT الحالي بعد آخر push | frontend | هيتعمل بعد push الـ handoff |
+| Revoke للـ PAT بعد آخر push | frontend | تم: كل tokens الـ frontend (classic وr1b وr1c) اتحذفوا وما فيش token نشط |
 | classic token "banna backend build dispatch (standing)" (repo+workflow، ينتهي Feb 2027) | Owner + backend | صلاحياته واسعة، يستحق قرار |
 | نقل "إدارة المتجر" لـ package منفصل ولا يفضل في features/admin | Architect | سؤال FE-8 مفتوح |
 
@@ -77,7 +77,7 @@
 
 ## F. الصلاحيات الحالية
 - مسموح للـ frontend: push لـ mvp/sprint-1 في ريبو الـ frontend بس، فتح PR من غير دمج، dispatch لـ build-apk.yml، بتفويض الـ Owner (رسالة 3:24 ص).
-- الـ PAT الحالي: fine-grained، ريبو الـ frontend بس (Actions + Contents + Pull requests، Metadata للقراءة)، ينتهي Dec 05 2026. الـ classic اتحذف.
+- ما فيش GitHub token نشط عند الـ frontend دلوقتي. أي push جديد بيحتاج fine-grained PAT جديد (ريبو الـ frontend بس، Actions + Contents + Pull requests، Metadata للقراءة) بموافقة الـ Owner، ويتحذف بعد الـ push.
 - ممنوع: push لـ main في أي ريبو، أي push في الـ backend، أي deploy، دمج فرع المكتبة، كتابة على الـ live، restart، Phase 2، لمس تطبيقات الـ Owner، نسخ أو تغيير credential الـ Neon.
 - الـ backend ممنوع عليه كمان: تعديل AGENT_TASKS.md أو وضع VERIFIED.
 - الـ frontend يضع DONE-CLAIMED بس. VERIFIED من الـ Architect بس.
