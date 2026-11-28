@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 19:15 by backend agent (Section 7: BE-ABI and BE-STORENAME live notes; no status changes in Sections 6 or 8)
+Last updated: 2026-11-28 19:25 by backend agent (DRAFT: Section 6 evidence, Section 8 rows relayed from the Owner, Section 7 live backend note)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -503,6 +503,69 @@ Backend value `auth,store_catalog,store_cart,store_orders` is a comma-joined str
 - Web: not deployed from main. README says the live web is https://app-builder-demo.pages.dev, built and published from a zip by the backend side, nothing deploys on push; netlify.toml is unused and its site returns 404. md5 of the published build vs a build of e42d6d6: not compared.
 - Local only, not pushed (no token): the PLATFORM_VISION dashboard decision and this evidence. Push waits for the next Owner-approved token.
 
+### Evidence T-BE-ABI  (status: DONE-CLAIMED)
+Commit: 8325615      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - AbiDispatchTest -> 3 tests, 0 failures: noBodyAndEmptyAndMissingMeanArm, validValuesReachTheDispatch, anyOtherValueIs400AndNeverDispatches (the 400-on-wrong-abi test)
+  - mvn -q test (at ecd784e) -> 400 tests, 0 failures, 0 errors
+  - live, staging Codespace: dispatch with abi=emulator ran with ABI=emulator in the job log; the Owner's latest build (run 46165166684) ran with ABI=universal
+Files changed: 9 (+157/-9): AppsController, AppsService, AppBuild, AppBuildJpaEntity, BuildsRepositoryImpl, GithubActionsClient, GithubActionsHttpClient, AbiDispatchTest, docs/AGENT_TASKS.md
+Out-of-scope edits: docs/AGENT_TASKS.md sync only. No AT- or E2E- test touched.
+Notes / deviations from spec: none. Not verified: a real device run of the emulator or universal APK.
+
+### Evidence T-BE-STORENAME  (status: DONE-CLAIMED)
+Commit: ecd784e      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - mvn -q test -> 400 tests, 0 failures, 0 errors (includes one new test for the fallback name)
+  - live, staging Codespace at ecd784e: /store/home returned the Owner's app name for his app and the template row name for tpl-store
+Files changed: StoreService, StoreNamePort (new), AppsStoreNameAdapter (new), AppsRepository, AppsRepositoryImpl, StoreBeansConfig, StoreServiceTest, StoreControllerTest, ...
+Out-of-scope edits: none. Two assertions changed by design (the old demo name); no AT- or E2E- test skipped or weakened.
+Notes / deviations from spec: a blank or unknown app name falls back to a generic Arabic word for "the store". Cleanup: one diagnostic app user deleted from the Owner's app with the Owner's approval (rowCount 1).
+
+### Evidence T-LIVE1  (status: DONE-CLAIMED)
+Commit: c524cf8      Branch: mvp/sprint-1 (main via PR #7, merge 7bde533)
+Commands run + result (counts, not logs):
+  - flutter test (app) -> 386 tests, 0 failures; flutter analyze -> 0 issues; tools/check_rules.sh -> OK
+  - app/test/generated_home_loads_catalog_test.dart: FAILS before the fix (home calls 0), passes after
+Files changed: app/lib/host/generated_app.dart (+5 -1: ensureCatalogLoaded after sign-in), app/test/generated_home_loads_catalog_test.dart (new)
+Out-of-scope edits: none
+Notes: cause = generated host never asked for the store catalog, so the home tab spun forever. Not run on a device or a rebuilt APK; the Owner has to confirm.
+
+### Evidence T-LIVE2  (status: DONE-CLAIMED)
+Commit: 61c9a48      Branch: mvp/sprint-1 (main via PR #8, merge 2c8652a)
+Commands run + result (counts, not logs):
+  - flutter test (app) -> 389 tests, 0 failures; flutter analyze -> 0 issues; check_rules.sh -> OK; features/admin 38, features/auth 34 (run on this change set)
+  - app/test/generated_more_tab_test.dart (3 cases: entries filtered by routes; all 7 reachable with the Owner's 12 features; no tab when nothing to list)
+Files changed: app/lib/shell/more_screen.dart (new), app/lib/shell/preview_shell.dart (+3), app/lib/host/generated_app.dart, app/test/generated_more_tab_test.dart (new)
+Out-of-scope edits: none
+Notes: the Owner's app 6de21f7b has 12 features; settings, notifications, coupons, favorites, support, payment and theme_mode had routes but no entry point. The new "المزيد" tab lists the composed ones. The preview in main.dart does not show the tab (deferred). Layout render checked (390x800); the Arabic text was not checked in the render (test font), only by the tests. Not run on a device.
+
+### Evidence T-E2E-8  (status: DONE-CLAIMED, live staging ecd784e, status codes only, 2026-11-28 19:38)
+  - A = a tpl-store preview user, B = the Owner's app 6de21f7b. A has no password, so "A credentials" is the A email with a wrong password: login on B -> 401 INVALID_CREDENTIALS
+  - A token on GET /store/home?appId=B -> 200 (bodies not compared; the unit AT-1 and BE-8 cover content)
+  - A token on /store-admin/B/products -> 403 WRONG_TOKEN_TYPE; A token on /apps/{A userId} -> 403 WRONG_TOKEN_TYPE
+  - No token on /store-admin/B/products -> 401. No live write was made (no register, no delete)
+
+### Evidence T-LIVE3  (status: DONE-CLAIMED)
+Commit: a360836      Branch: mvp/sprint-1 (main via PR #9, merge 71ad3a0)
+Commands run + result (counts, not logs):
+  - flutter test (app) -> 392 tests, 0 failures; flutter analyze -> 0 issues; check_rules.sh -> OK
+  - app/test/generated_theme_test.dart (3 cases): 2 fail before the fix (saved choice not applied, Settings picker no effect), the third guards that Settings does not override theme_mode
+Files changed: app/lib/host/generated_app.dart (announce() at start; Settings picker sets MidnightThemeConfig.light when theme_mode is absent), app/test/generated_theme_test.dart (new)
+Out-of-scope edits: none
+Notes: themeMode: light ? dark is intentional (the Midnight tokens draw light and dark). features/admin and features/auth were not re-run on this commit (no change under features/). Not run on a device.
+
+### Evidence T-R2-HON  (status: DONE-CLAIMED)
+Commit: cbb7e85      Branch: mvp/r2-hon (main via PR #11, merge 5590924)
+Commands run + result (counts, not logs):
+  - flutter test (app) -> 392 tests, 0 failures; features/store_payment 10, features/store_cart 16 -> 0 failures
+  - flutter analyze (app, features/store_payment) -> 0 issues; tools/check_rules.sh -> OK
+  - generated_more_tab_test: the 6 remaining entries still reachable; more_/store-payment and "طرق الدفع" absent
+  - CI green (run 46170715392 on cbb7e85, before the merge)
+Files changed: app/lib/shell/more_screen.dart (-1 entry), store_payment_screen.dart (lock/"مشفر وآمن" line removed, installments subtitle "خطط تقسيط"), store_payment_config.dart (comment), 2 tests
+Out-of-scope edits: none (cart, orders, checkout, composition untouched)
+Notes: route /store-payment is still composed but has no entry point. "تم الدفع بنجاح" remains in the unreachable payment screen and in order_detail for delivered orders (order state). Not run on a device.
+
 ## 7. Questions for the Architect (agents write here)
 
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
@@ -600,6 +663,26 @@ Live diagnosis of the Owner's Home tab (frontend cause, see LIVE-1): `GET /store
 Cleanup: one diagnostic app user in the Owner's app was deleted from `app_users` (rowCount 1, verified 0 after), with the Owner's approval relayed by the coordinator.
 Deploy state: staging Codespace runs `mvp/sprint-1` at ecd784e. `origin/main` of the backend is still 927bf7f. The SnapDeploy containers are stopped (free hours exhausted until 2026-12-23). Not verified: Postgres pooler limits under real load; the Owner's APK against the new name (needs a rebuild only for the frontend fix, not for this one).
 
+### E2E-10 diagnosis (backend, read-only, 2026-11-28 19:36) [measured]
+Run from inside the staging Codespace through its public URL, no restart, no deploy, no write. POST /api/v1/app-auth/tpl-store/preview -> 200 (token plus au_ user id, email preview@template.invalid). POST /api/v1/app-auth/6de21f7b-c08a-4010-9e4b-4cc57083182f/preview -> 403 {"code":"PREVIEW_NOT_ALLOWED","message":"Preview is only available for template apps."}. CORS preflight from https://app-builder-demo.pages.dev on the preview route -> 200.
+Reading: the backend answers as designed (D10: preview is for template apps only). The failure on the Owner's own store app is the web asking `preview` for a real app id. Fix belongs to the frontend lane: the wizard/app-page preview must use `tpl-store` for the store template, never the real app id. Separate fact: the Codespace was found STOPPED at about 19:24 (public URLs 404 from about 19:22 to 19:28) and was restarted; that outage may also have affected tries made in that window.
+Staging note: after any Codespace stop the Java app must be started again and port 8080 reset to Public. The Owner's APK depends on this URL.
+
+### Web publish state (frontend numbers, relayed by the coordinator, 2026-11-28 19:25)
+- Published now on app-builder-demo.pages.dev = commit 02d5a1f. Evidence: version.txt returns 02d5a1f, and the md5 of the published main.dart.js = 9652c5123b0028c7a092db4e898014b2, equal to the one in the deploy zip (app-builder-web-apps-02d5a1f.zip).
+- A new build from main (same tree as ad13593, because PR #10 is docs only): main.dart.js md5 = 2acc665e950cff17c25ab732a104bcb6, version.txt = 474af80. The md5 differs from the published one as expected (the sha is baked into the build).
+- Web code difference between 02d5a1f and main: 3 files under app/lib (generated_app.dart, more_screen.dart new, preview_shell.dart). No visible change in the web itself: the "More" tab does not show in the preview, the rest affects the generated APK. A new web publish is not needed for the fixes, but the published web does not equal main literally.
+- Publish steps are in 3 lines in docs/R1-runbook.md (section "Web publish").
+
+### Live backend state and a question for the Owner (backend, 2026-11-28 19:20)
+Numbers [measured at 19:18 unless noted]: the `api_base_url` baked into the Owner's latest APK (build 951102d2, run 46165166684, 16:26Z) is the staging Codespace URL on port 8080 (`https://<codespace-name>-8080.app.github.dev`; it is the Codespaces forwarded URL, no secret in it). `GET /api/v1/health` returns 200 in about 1.2 s. The Codespace runs `mvp/sprint-1` at ecd784e.
+Keep-alive: the Codespace stays awake only while a cloud browser session keeps its page open (no other keep-alive exists; GitHub's own idle timeout, the free monthly core-hours and the lease length are not measured). The URL stays the same while this Codespace exists, but it dies if the Codespace is deleted or the quota runs out. The SnapDeploy containers are stopped (free hours exhausted until 2026-12-23) and were not started.
+DECIDED by the Owner, 19:30 (voice note, relayed): he has not shipped an app to a real customer yet, so we wait. Work on the current version until SnapDeploy hours return (2026-12-23) or the backend moves to an always-awake server. Nothing paid, nothing changed.
+
+### Classic token question for the Owner (backend, 2026-11-28 19:28)
+Technical check in the live Codespace env at 19:28 EET on 2026-11-28 (not from the Owner): the backend's dispatch token is type `ghp` = classic (not fine-grained). No value was read or printed.
+QUESTION FOR THE OWNER: keep the existing banna-apk-pipeline token, or move to a classic-free setup? Agreed procedure if he chooses the new one: create a fine-grained token (frontend repo only, Actions + Contents read, with an expiry), put it in the backend env, run one test build from the site, then delete the classic token. No token value is printed anywhere.
+
 ### Owner actions pending (recorded at the Owner's request via the coordinator, 2026-11-28)
 Status (2026-11-28 03:50): steps 1 to 3 DONE by the frontend agent with the Owner's delegation (fine-grained PAT limited to the frontend repo, the classic token revoked); step 4 (pg_dump) is not mine and is not done. See the FE-6 evidence below.
 Order when the Owner is back:
@@ -663,8 +746,19 @@ When the dispatches run, the Owner hands over the run URL and the proof block (a
 | 2026-11-28 | BE-8 | VERIFIED | Same relay, 15:17. |
 | 2026-11-28 | BE-9 | VERIFIED | Same relay, 15:17. |
 | 2026-11-28 | R1 | R1 OPEN | Same relay, 15:17. Order given: backend origin cleanup, JWT_SECRET confirmed by the Owner, R1 runbook, new fine-grained PAT from the Owner, backend push and merge and one deploy, frontend PR #5 merge, live smoke, APK dispatch. No tests or new tasks. |
+| 2026-11-28 | BE-ABI | VERIFIED | Condition (form only): evidence in Section 6 format (added), and name the 400-on-wrong-abi test (anyOtherValueIs400AndNeverDispatches). Relayed by the Owner, 19:17. |
+| 2026-11-28 | BE-STORENAME | VERIFIED | Same relay and same form condition. |
+| 2026-11-28 | LIVE-1, LIVE-2, LIVE-3 | VERIFIED | The Owner confirmed on a real device at 19:23 (relayed). |
+| 2026-11-28 | E2E-1 to E2E-7, E2E-9 | PASS (Owner report) | Reported by the Owner at 19:23, on his device. |
+| 2026-11-28 | E2E-8 | PASS on status codes (agent run, 19:38) | See Evidence T-E2E-8 in Section 6. Response bodies were not compared. |
+| 2026-11-28 | E2E-10 | FAILED (Owner report, 19:30) | On his store app 6de21f7b the button "معاينة التطبيق" shows "تعذر فتح المعاينة حاول مرة أخرى". Diagnosis in Section 7 ("E2E-10 diagnosis"). |
+| 2026-11-28 | APK type picker | ACCEPTED as exception R2-UX | At the Owner's request, not P2-K. P2-K stays open. No Phase 2 work before PHASE 1 CLOSED. |
+| 2026-11-28 | Decisions | recorded | imageUrl message is English from the backend and the frontend translates the code; D8 confirmed (store only); FE-8 stays in features/admin; features=null is not a problem because the backend rejects an empty value with 400. |
+| 2026-11-28 | R1 | stays OPEN | Until (a) the R1 evidence block in Section 6 is complete and (b) the Owner decides on the classic token "banna backend build dispatch (standing)". |
 
 ## 9. Backlog after the MVP (not in scope now)
+
+P0 (Owner, 19:23): live refresh: pull-to-refresh and refresh on screen open in the app and the dashboard (not R2).
 
 P1: Flyway; move `ErrorResponse` to `common`; transaction boundaries and DB constraints for critical rules (single default address); real signing and AAB; payments (Paymob/Stripe) and the store payment step; push notifications; app icon and splash per app; restaurant and booking composition (connectors, factory table entries, `composition-supported.json`); remaining modules scoped by `appId`; web and desktop targets via a `targets` key in `module.yaml`; ERP modules; per-app subscription tiers and limits.
 
