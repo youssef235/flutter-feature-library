@@ -209,10 +209,18 @@ class StoreHomeScreen extends StatelessWidget {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(
-                                    contentIcon(c.iconKey),
-                                    size: 17,
-                                    color: Midnight.label,
+                                  SizedBox(
+                                    width: 28,
+                                    height: 28,
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: ContentImage(
+                                        imageUrl: c.imageUrl,
+                                        iconKey: c.iconKey,
+                                        color: Midnight.label,
+                                        iconSize: 17,
+                                      ),
+                                    ),
                                   ),
                                   const SizedBox(height: 8),
                                   Text(

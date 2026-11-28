@@ -21,6 +21,19 @@ void main() {
     expect(dto.order.productIds, hasLength(2));
   });
 
+  test('productImageUrls parse with nulls and default to empty', () {
+    const base = {
+      'number': 'SH-1',
+      'productIds': ['a', 'b'],
+    };
+    final withUrls = StoreOrderDto.fromJson({
+      ...base,
+      'productImageUrls': ['https://x/a.jpg', null],
+    });
+    expect(withUrls.order.productImageUrls, ['https://x/a.jpg', null]);
+    expect(StoreOrderDto.fromJson(base).order.productImageUrls, isEmpty);
+  });
+
   test('the detail parses lines, steps and totals', () {
     final dto = StoreOrderDetailDto.fromJson(const {
       'number': 'SH-2841',

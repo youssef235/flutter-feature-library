@@ -37,6 +37,22 @@ IconData storeOrderProductIcon(String id) {
   return Icons.snowshoeing;
 }
 
+Widget _thumb(StoreOrder order, int i, String id) {
+  final url = i < order.productImageUrls.length
+      ? order.productImageUrls[i]
+      : null;
+  final icon = Center(
+    child: Icon(storeOrderProductIcon(id), size: 22, color: _violet),
+  );
+  if (url == null || url.isEmpty) return icon;
+  return Image.network(
+    url,
+    fit: BoxFit.cover,
+    errorBuilder: (_, _, _) => icon,
+    loadingBuilder: (_, child, p) => p == null ? child : icon,
+  );
+}
+
 /// The s11 orders screen: the طلباتي header, the tab chips
 /// (الكل / قيد التوصيل / اتسلمت / ملغية) and the order cards.
 /// Pure UI (rule 12).
@@ -193,19 +209,16 @@ class _OrderCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              for (final id in order.productIds.take(3)) ...[
+              for (final entry in order.productIds.take(3).indexed) ...[
                 Container(
                   width: 44,
                   height: 44,
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     color: const Color(0xFF1B1433),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    storeOrderProductIcon(id),
-                    size: 22,
-                    color: _violet,
-                  ),
+                  child: _thumb(order, entry.$1, entry.$2),
                 ),
                 const SizedBox(width: 8),
               ],

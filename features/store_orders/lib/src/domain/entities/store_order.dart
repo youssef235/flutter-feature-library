@@ -10,6 +10,7 @@ final class StoreOrder {
     required this.itemCount,
     required this.total,
     required this.productIds,
+    this.productImageUrls = const [],
   });
 
   /// e.g. "SH-2841".
@@ -30,6 +31,9 @@ final class StoreOrder {
   final int itemCount;
   final double total;
   final List<String> productIds;
+
+  /// Optional image per product, same order as [productIds] (null = none).
+  final List<String?> productImageUrls;
 }
 
 enum StoreOrderStatus {

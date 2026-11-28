@@ -42,6 +42,11 @@ void main() {
     expect(find.text('وصل حديثًا'), findsOneWidget);
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
     expect(find.textContaining('١٬٤٩٩'), findsWidgets);
+    // Category chips go through ContentImage (imageUrl with icon fallback).
+    expect(
+      find.byWidgetPredicate((w) => w is ContentImage && w.iconKey == 'shoes'),
+      findsWidgets,
+    );
   });
 
   testWidgets('flash_sale_enabled: no hides the flash section', (tester) async {
@@ -199,7 +204,10 @@ void main() {
     addTearDown(sub.cancel);
     await tester.pumpWidget(
       MaterialApp(
-        home: BlocProvider.value(value: cubit, child: const StoreProductScreen()),
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreProductScreen(),
+        ),
       ),
     );
     await tester.pump();
