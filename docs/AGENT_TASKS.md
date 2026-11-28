@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
+Last updated: 2026-11-28 by frontend agent (merged backend evidence and answers) (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -286,12 +286,108 @@ Notes / deviations from spec: the spec line "the generated home is the store she
 - Build: web -t main_generated PASS; bundle --debug FAIL (no Android SDK, same on main.dart). APK proof deferred to FE-6.
 - Tests: app 364, analyze clean. Details: docs/evidence/FE-5.txt
 
+### Evidence T-BE-1  (status: DONE-CLAIMED)
+Commit: c10a12a      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - mvn -q test -> 338 tests, 0 failures, 0 errors (baseline a92994e = 329, +9 new in common/security/TenantCoreTest)
+  - New tests: platform token claims, app token claims, legacy token (no typ) = platform, app token without appId rejected, filter fills TenantDetails, platform helper, app token on /api/v1/apps/** -> 403 WRONG_TOKEN_TYPE (MockMvc), platform token on an app-only route -> 403 (filter with test policy), policy defaults.
+Files changed: auth/domain (TokenType new, AuthenticatedUser +type/appId, TokenIssuer +issueForApp default), auth/data (JjwtTokenIssuer, JjwtTokenVerifier), common/security (TenantDetails, TenantContext, RouteClassPolicy new; JwtAuthenticationFilter), test TenantCoreTest.
+Out-of-scope edits: none
+Notes / deviations from spec: the APP-ONLY list in RouteClassPolicy is EMPTY on purpose. Putting /store/**, /store-cart/** etc. there now would 403 every existing store test and the live platform preview (they use platform tokens). BE-4 fills the list when the store tests move to app tokens. The PLATFORM-ONLY list is active: /api/v1/apps/**, /api/v1/store-admin/**. 403 body is {"message","code":"WRONG_TOKEN_TYPE"}. TokenIssuer.issueForApp is a default method so existing lambdas still compile.
+
+### Evidence T-BE-2  (status: DONE-CLAIMED)
+Commit: 0962aca      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - mvn -q test -> 346 tests, 0 failures (+8 in appusers/AppUsersAuthTest)
+  - Covered: register returns typ=app token with appId and an au_ id; login ok / wrong password 401 INVALID_CREDENTIALS; duplicate email in the same app 409 EMAIL_TAKEN (case-insensitive); same email in apps A and B = two users with different ids, A's password fails on B; user only in A fails login on B; unknown app 404 APP_NOT_FOUND; preview works for tpl-store (same user on repeat), rejected 403 PREVIEW_NOT_ALLOWED for a normal app; invalid email 400; an app token on /api/v1/apps/** -> 403.
+Files changed: new module appusers (domain/data/presentation), apps AppsRepository.existsById (+impl, +test fake), SecurityConfig permits /api/v1/app-auth/**, AppUsersBeansConfig.
+Out-of-scope edits: AppsServiceBuildTest.FakeApps got one line (existsById) because the interface gained a method.
+Notes / deviations from spec: table app_users unique (app_id,email), emails stored lower-case (that is the lower(email) rule); the preview user is a fixed per-template user preview@template.invalid created on demand. appusers has its own request/error DTOs (no import of auth's presentation). PasswordHasher and TokenIssuer are reused from auth's domain. No Flyway: ddl-auto creates the table.
+
+### Evidence T-BE-3  (status: DONE-CLAIMED)
+Commit: d99105b      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - mvn -q test -> 351 tests, 0 failures (+5 in common/features/FeatureGateTest)
+  - AT-4: app without store_coupons -> GET /store-coupons/{au_id} = 403 {"code":"FEATURE_NOT_ENABLED"}; app with it -> 200. A catalog-only app gets 403 on cart, orders, favorites, payments, support and 200 on store/home. Platform token is not gated (as today). tpl-* apps have every feature on.
+Route table (route -> class -> required feature when the token is an app token):
+  /api/v1/auth/**, /api/v1/app-auth/** -> open
+  /api/v1/apps/**, /api/v1/store-admin/** -> PLATFORM-ONLY (enforced now) -> none
+  /api/v1/store/** -> BOTH today, APP-ONLY from BE-4 -> store_catalog
+  /api/v1/store-cart/** -> same -> store_cart
+  /api/v1/store-orders/** -> same -> store_orders
+  /api/v1/store-coupons/** -> same -> store_coupons
+  /api/v1/favorites/** -> BOTH (D13) -> store_favorites
+  /api/v1/payments/** -> BOTH (D13) -> store_payment
+  /api/v1/support/** -> BOTH (D13) -> store_support
+  /api/v1/profiles, settings, notifications -> BOTH -> none (BE-5)
+  restaurant/booking routes -> unchanged, not gated, platform tokens as today
+Files changed: common/features (port, FeatureGate, @RequiresFeature, interceptor, exception handler), FeatureGateConfig, apps/data/AppsEnabledFeaturesAdapter, @RequiresFeature on 7 controllers.
+Out-of-scope edits: none
+Notes / deviations from spec: the spec says controllers call FeatureGate.require; I used a class-level @RequiresFeature plus an interceptor that calls FeatureGate with the appId from the token (no constructor changes, one place). Say if you want explicit calls instead. The adapter reads the features string of the app row by appId only (the token already proved the app).
+
+### Evidence coupons merge (Architect Q3, before BE-4)
+Commit: 6749b81 (merge commit)      Branch: mvp/sprint-1
+  - git merge --no-ff coupons/local -> clean, no conflicts (30 files, +516/-39)
+  - mvn -q test -> 358 tests, 0 failures (351 + 7 coupon tests)
+
+### Evidence BE-4 (DONE-CLAIMED, commit see git log "T-BE-4")
+- Commands: `mvn -q test` -> 364 tests, 0 failures, 0 errors (was 358; +6: StoreScopingAcceptanceTest 5 = AT-1, AT-2, AT-3 real routes, AT-7 + D13 own 200/other 403, D13 feature-off 403; FeatureGateFailsClosedTest 1). No test removed; store/cart/orders/coupons tests moved to app tokens on tpl-store (`SecurityTestSupport.registerAppUser`) or take appId.
+- Scope: app_id on store_categories, store_products, store_reviews, store_cart_entries, store_cart_coupons, store_orders, coupons, coupon_uses (indexes/uniques on the entity). Favorites/payments/support: NO app_id (D13); gate + OwnershipGuard only.
+- APP-ONLY = /api/v1/store/**, store-cart, store-orders, store-coupons. BOTH = everything else non-platform.
+- D15 (a)-(d) done; annotations moved to common/presentation; `@NoFeatureGate(reason)` added, unused so far.
+- Owner must DROP before deploy (ddl-auto cannot add NOT NULL app_id or change the coupons key on live rows): store_categories, store_products, store_product_sizes, store_product_colors, store_reviews, store_cart_entries, store_cart_coupons, store_orders, store_order_lines, store_order_steps, coupons, coupon_uses. Dropping coupons/coupon_uses loses live percent_off edits and usage rows; seeders recreate the catalog.
+- Deviations: coupons get surrogate id `appId:code`; restaurant (food) coupons use app `_shared`; store tables keep PK `id`, lookups scoped by app_id; CouponCatalogRepository.find(code) -> find(appId, code); existsByUserId removed from StoreOrdersRepository (unused).
+- Out-of-scope edits: none beyond tests/fakes needed by the signature changes and SecurityConfig comment for /api/v1/app-auth/**.
+
+### Evidence BE-5 (DONE-CLAIMED, commit "T-BE-5")
+- `mvn -q test` -> 366 tests, 0 failures (was 364; +2 in profile/AppUserCoreModulesTest: profile seeded from app_users email; settings, notifications, profiles 200 on own id and 403 on another id with an app token).
+- Change: `AppUsersRepository.findById` (+impl); `AuthProfileIdentitySource` now looks in `users` then `app_users` (ids "au_" never collide). No controller change: these routes are BOTH, OwnershipGuard already keys on the token's user id.
+- Platform behaviour unchanged (existing profile/settings/notifications tests pass untouched). No deviations, no out-of-scope edits.
+
 ## 7. Questions for the Architect (agents write here)
 
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
 - Connector shape vs checklist 4.5: not checkable yet (docs/feature-checklist.md not in the repo). Against the Architect's description: lookup by type, nullable, missing partner ignored: yes (both). `requires`: StoreConnector has it, CoreConnector has none. Wire function: mine is `mount()` on an object holding eventBus and features (no `navigatorKey` parameter; CoreConnector takes a `navigator` getter, StoreConnector takes none). Deviations: no `wire(eventBus, navigatorKey)` signature, CoreConnector without `requires`. Will align when the checklist lands.
 - FE-5 note: `flutter analyze` on a composed subset flags the platform `main.dart` imports of absent packages (relevant to FE-10). Connectors import their feature packages directly, so compose also lists connector packages in the pubspec block. `docs/feature-checklist.md` is still missing from the repo.
 - B6 (frontend vs Section 10): deviations: none in the generated path. Connectors live in app/lib/connectors/, declare `requires`, ignore a missing partner (tests: store_connector_test, core_connector_test). Generated path has no hardcoded customer names or ids (grep of connectors, host, main_generated, shell). module.yaml vs feature-dependencies.json is covered by dependencies_test. analyze is clean incl. info. Known remaining: legacy main.dart still hardcodes 'مطعم الشرق' (restaurant blocks), planned for FE-9. Connectors import feature packages directly (host-level wiring, rule 11 holds since features never import each other). The Architect's earlier "wire function with eventBus and navigatorKey" shape is replaced by the coordinator's Connector interface (id, requires, mount).
+
+### D-BE0 backend map (executor: backend, branch mvp/sprint-1, base a92994e)
+(a) Flutter repo -> backend route -> module (Flutter files: flutter-feature-library/features/<f>/lib/src/data/repositories/spring_boot_<f>_repository.dart; backend: src/main/java/com/youssef235/appbuilder/<module>/presentation)
+- store_catalog -> GET store/home, store/categories/{id}/products, store/search, store/search/trends, store/products/{id} (+reviews, reviews/summary) -> store/StoreController
+- store_cart -> store-cart/{userId}, /items, /items/{entryId} (PUT+PATCH), DELETE {userId}, POST /checkout -> storecart/StoreCartController
+- store_orders -> store-orders/{userId}?tab=, /{number} -> storeorders/StoreOrdersController
+- store_coupons -> store-coupons/{userId}, /{code}/use -> coupons/StoreCouponsController (local-only branch coupons/local has a new cart coupon flow)
+- store_payment -> payments/{userId}/methods (GET/POST/DELETE), payments/installments -> payments/PaymentsController (SHARED with restaurant, not store-specific)
+- store_favorites -> favorites/{userId}, DELETE /{userId}/{productId} -> favorites/FavoritesController (SHARED generic module, stores itemId/itemName/price/rating, no store link)
+- store_support -> support/{userId}/messages (GET/POST) -> support/SupportController (generic)
+- auth -> POST /api/v1/auth/login, /register -> auth/presentation/AuthController
+- profile -> /api/v1/profiles/{id} GET/PUT -> profile/ProfileController; settings -> /api/v1/settings/{userId} GET/PUT -> settings/SettingsController; notifications -> /api/v1/notifications/{userId} GET/POST, /read-all -> notifications/NotificationsController
+(b) No backend: `admin`. Flutter SpringBootAdminRepository calls /api/v1/admin/apps/{appId}/{collection} and /media (flutter file spring_boot_admin_repository.dart:27,126); grep "api/v1/admin" in backend src/main = 0 hits. Spec BE-6 uses /store-admin/{appId}/..., a different contract (docs/admin-api-contract.md exists, not checked against the spec). favorites and support DO have modules, but they are generic (per user), not per store.
+(c) UserApp: apps/data/UserAppJpaEntity.java: id, userId, name, template (String), features (single String, comma separated ids, split in apps/presentation/dto/AppResponse.java:23), configJson (TEXT, builder state), createdAt/updatedAt. apps/domain/UserApp.java:8,16. Features list is the chosen component ids.
+(d) AppsController @RequestMapping /api/v1/apps: GET/POST /{userId}; GET/PUT/DELETE /{userId}/{appId}; POST /{userId}/{appId}/build, /keystore/export; GET /{userId}/{appId}/builds, /builds/{buildId}, /download-link, /download. Others: /api/v1/build-signing/{token}, /api/v1/keystore-export/{token}, /api/v1/webhooks/github. No collision with /api/v1/app-auth/** or /api/v1/store-admin/** (no existing prefix like that; apps/presentation/AppsController.java:41-150). Existing owner routes put userId in the path, the spec uses appId.
+(e) Platform user id = UUID.randomUUID().toString() (auth/domain/User.java:23). Token: auth/domain/TokenIssuer.java, auth/data/JjwtTokenIssuer.java, JjwtTokenVerifier.java; filter common/security/JwtAuthenticationFilter.java (44 lines); OwnershipGuard.requireOwner(callerId,userId) in common/security. SecurityConfig permitAll: /api/v1/auth/**, /api/v1/health, swagger (common/config/SecurityConfig.java:45-49).
+Store tables (no app_id today): store_categories, store_products, store_reviews, store_cart_entries, store_orders, coupons, coupon_uses, favorite_items, support_messages, payment_methods. Demo seeders: store/data/DemoStoreSeeder.java, coupons/data/CouponCatalogSeeder.java (ApplicationRunner, no flag today). No Flyway (ddl-auto=update).
+
+Q1 (backend, blocks BE-3/BE-4): store_favorites, store_payment and store_support use the shared modules favorites, payments, support (restaurant uses them too). Spec D7/BE-4 lists only store modules. Should they be gated/scoped by appId too, and should a store app with a platform token still work on them? Proposal: scope them by appId for app tokens, leave platform tokens as today.
+Q2 (blocks FE-8 vs BE-6): the Flutter admin repository calls /api/v1/admin/apps/{appId}/{collection}, which has no backend. The spec says /store-admin/{appId}/... Confirm the spec wins and the Flutter admin must be re-pointed.
+Q3 (backend): local commits 56a8b53 (coupon cart flow) and 7c2ce30 (docs) are on branch coupons/local, NOT in mvp/sprint-1. They touch storecart/coupons/storeorders, which BE-4 rewrites, so merging later will conflict. When should they come in (before BE-4 or after)?
+Q4 (backend): origin/main in the local clone is stale (e3fe4cb); mvp/sprint-1 is based on a92994e (the live commit). Fetch failed for lack of credentials (no standing git token, by design). Confirm that is the right base.
+
+### Diff: docs/admin-api-contract.md (draft v1, design only) vs section 4 (executor note, no implementation)
+1. Base path: contract /api/v1/admin/apps/{appId}/{collection}; section 4 /api/v1/store-admin/{appId}/{categories|products|orders}.
+2. Collections: contract has store-categories and products (plus restaurant/booking ones, out of scope); section 4 adds orders and PATCH orders/{id}/status, which the contract lacks.
+3. Update verb: contract PUT/DELETE /{id} (DELETE returns 204); section 4 the same for categories and products.
+4. List shape: contract {items,page,size,total} with ?page&size; section 4 does not say. Needs a decision (default: follow the contract shape).
+5. Images: contract allows only URLs from its media endpoint (upload, 1 MB) and rejects external URLs (IMAGE_NOT_ALLOWED); section 4/D11 is URL entry only, no upload. Conflict, section 4 wins per D11.
+6. Admin auth: contract allows a platform admin by APP_PLATFORM_ADMIN_USER_IDS; section 4 is owner only.
+7. Error body: contract {message,code,fields}; section 4 {message,code}.
+8. Fields: contract has published, position, subtitle, iconKey, oldPrice, sizes, colors; section 4 says DTOs mirror existing Store* fields (to be listed in BE-6).
+9. Contract says every app sees the same content until appId scoping; section 4 makes it per app.
+
+### Answers to Architect checks (read-only, verified in git)
+1. 65b5f1f ("Build progress: additive progress object on build status") IS an ancestor of a92994e (git merge-base --is-ancestor) and is on local main. It is already LIVE: a92994e was deployed at 00:53-00:57 EET on 28 Nov (health 200, progress field verified live, DONE elapsed 523). Nothing unreleased and nothing missing in the base. What R1 would ship on top of the live a92994e: only mvp/sprint-1 work plus the merged coupons/local (56a8b53, the cart coupon flow, tests green).
+2. foundation/app-scoping exists locally, one commit 0c5e996 "docs: appId scoping and content-in-DB foundation design", docs only: docs/appid-scoping-design.md (36 lines, +36, no code). Sections: problem measured on the live DB, decisions with a recommendation, a per-table-group migration plan with versioned scripts, admin control, out of scope, open questions for the owner. It branches from an older base (21664de), so a plain diff against main looks big; the real change is that one file. Not merged, not reused. D1-D7/BE-4 here do not need it; it is a design only.
+Baseline: the checklist says 328 tests. At a92994e my run was 329 (338-9). Now 358 green on mvp/sprint-1 (after BE-1..3 and the coupons merge).
 
 ## 8. Review log (Architect writes here)
 
@@ -305,8 +401,24 @@ Notes / deviations from spec: the spec line "the generated home is the store she
 | 2026-11-28 | FE-4 | VERIFIED | D14 enforcement still open: FE-5 (hardcode app mode, fail fast on empty BANNA_APP_ID) and FE-6 (explicit BANNA_AUTH_MODE=app plus a check that a store build never resolves to platform). Next: FE-3, then FE-5. FE-7 may start against the BE-2 contract (section 4); BE-2 is DONE-CLAIMED, not verified, so do not depend on its internals. |
 | 2026-11-28 | FE-3 | VERIFIED | Carry-over to FE-5: the generated home is the store shell (shell/preview_shell.dart with tabsWithRoutes()), not ComponentsScreen. |
 | 2026-11-28 | FE-5 | APPROVED option (a) | Run both `flutter build bundle --debug -t lib/main_generated.dart` and `flutter build web -t lib/main_generated.dart` with the workflow's dart-defines; report which passes. APK acceptance moves to FE-6 (write under Deviations). Pushing is the Owner's job; do not try to push. |
-| 2026-11-28 | BE-1, BE-2, BE-3 | VERIFIED | As relayed by the coordinator in the Architect message of 2:07 (BE texts are in the backend lane's evidence). |
-| 2026-11-28 | coupons merge | ACCEPTED | As relayed (D13: coupons and coupon_uses get app_id). |
+| 2026-11-28 | BE-1, BE-2, BE-3 | VERIFIED (evidence accepted) | Relayed by the coordinator; the Architect's original text is not in the backend file. |
+| 2026-11-28 | coupons merge | ACCEPTED | Relayed by the coordinator. |
+| 2026-11-28 | BE-4 | DONE-CLAIMED | Commits 9b7c8f6 and b8b0b3a (backend). Awaiting Architect review. |
+| 2026-11-28 | BE-5 | DONE-CLAIMED, review pending | Commit 7eda5a9 (backend). Awaiting Architect review. |
+
+| 2026-11-28 | — | file created | Sprint starts with D-BE0 and D-FE0. |
+
+ARCHITECT REVIEW (relayed verbatim by the parent agent, 2026-11-28 01:47)
+
+D-BE0: VERIFIED. Excellent report.
+
+Answers:
+- Q1 -> new decision D13 (binding). favorites, payments, support are shared with restaurant. Do NOT add app_id columns to them. Isolation comes from the globally unique `au_` user ids plus OwnershipGuard on the path userId. For these three modules: accept app tokens (class BOTH); when the token is typ=app, call FeatureGate.require(appId, store_favorites | store_payment | store_support); when the token is platform, behave exactly as today (restaurant unaffected). Add tests: app token, own id -> 200; another user's id -> 403; feature not enabled -> 403 FEATURE_NOT_ENABLED. `coupons` and `coupon_uses` ARE store data: they need app_id (BE-4).
+- Q2 -> the spec wins. /store-admin/{appId}/... is the contract. Do not implement /api/v1/admin/**. Also read docs/admin-api-contract.md and put a max 10-line diff vs section 4 in section 7 (no implementation).
+- Q3 -> Owner CONFIRMED: after BE-3 is DONE-CLAIMED and before you start BE-4, merge coupons/local into mvp/sprint-1 (one merge commit, its tests must pass, report the result). Until then: BE-1, BE-2, BE-3 only.
+- Q4 -> base a92994e is correct (it is the live commit). Do not fetch or push. The Owner will reconcile origin/main before R1.
+
+Order: BE-1, then BE-2 and BE-3, then the coupons merge, then BE-4, BE-5, BE-6, BE-7, BE-8.
 
 ## 9. Backlog after the MVP (not in scope now)
 
