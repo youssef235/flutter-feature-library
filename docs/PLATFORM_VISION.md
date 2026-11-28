@@ -106,6 +106,8 @@ Evolves `tools/compose.dart` and `docs/feature-factories.json` from Phase 1.
 
 ## 7. Frontend / platform app
 
+**Owner decision, 2026-11-28 (two ways to build an app).** The wizard offers two paths: (a) free build, with no business type or template chosen: the customer picks the features himself; (b) the customer picks a business type (store, restaurant, services, booking, pharmacy, clinic, and so on) and the platform automatically suggests the features that fit that type; the customer can add or remove any of them before building. Automatic feature suggestion by business type is required wizard behaviour, not an extra. The suggestion is only a starting set: the result is a normal blueprint, and the Resolver still decides what is valid.
+
 1. **Wizard (customer):** start from scratch or from a template; add or remove features; live resolver feedback (what was auto-added, what conflicts, why); per-feature settings forms generated from the manifest schema; branding (name, colors, theme, icon, splash); live preview of the composed app; choose targets.
 2. **Preview:** previews the actual blueprint (the composed shell with demo data via the template-app session, D10), not a hand-built template preview.
 3. **Template management:** templates are JSON presets in the library (`templates/*.json`), editable by the Owner/Architect without code changes. The wizard lists them; choosing one only fills the blueprint.
@@ -124,6 +126,7 @@ Goal: grow from about 30 to many more features, built **without app types in min
 
 ## 9. Templates (presets, not foundations)
 
+- **Owner decision, 2026-11-28:** templates are also the source of the automatic suggestion by business type in the wizard (Section 7). Choosing a business type loads its template as a suggested feature set; the customer may add or remove features, and a free build (no template) stays fully supported. The suggestion is data in the template files, never a code path that checks a type name.
 - A template file lists feature ids, default settings, default branding hints, and a `description`. It contains no code and no feature logic.
 - The initial presets are derived from existing app types (store, restaurant, bookings, and so on). They must be reproducible: building from a template and building from the same feature list by hand give identical output.
 - Customization diff: when a customer starts from a template and changes it, the blueprint stores the template id and version and the diff, so template updates can be offered without overwriting changes.

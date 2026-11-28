@@ -1,4 +1,4 @@
-# ARCHITECT_HANDOFF (ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
+# ARCHITECT_HANDOFF (SYNC 2026-11-28 04:10، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
 
 إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md؛ لو الحزمة اختلفت معاه، الملف يكسب وقول على الاختلاف. Phase 2 (PLATFORM_VISION.md) مقفولة لحد ما تكتب PHASE 1 CLOSED. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
 
@@ -6,10 +6,11 @@
 
 ## A. التاريخ والـ HEADs
 - التاريخ: 2026-11-28 (الصبح، بتوقيت القاهرة).
-- Frontend (flutter-feature-library) فرع mvp/sprint-1: HEAD وقت الكتابة 0ad42cb (الكوميت اللي بعده بيضيف الملف ده بس). main = ef28d99، ما اتلمسش.
+- Frontend (flutter-feature-library) فرع mvp/sprint-1: HEAD المحلي 53222af (+ كوميت docs الأخير)، والمدفوع على GitHub d9435d9. الفرق: إدراج T-BE6 في AGENT_TASKS.md وتحديث docs دول لسه محليين. main = ef28d99، ما اتلمسش.
 - Frontend push: اتعمل push لـ mvp/sprint-1 بس. PR #5 مفتوح وما اتدمجش: https://github.com/youssef235/flutter-feature-library/pull/5
-- Backend (app-builder-backend) فرع mvp/sprint-1: HEAD e0cc9e1، محلي بس، من غير push ولا deploy. الـ origin عنده فيه token ميت لازم يتنضف قبل أي push.
+- Backend (app-builder-backend) فرع mvp/sprint-1: HEAD 18e6df8 (كان e0cc9e1 في SYNC اللي فات)، محلي بس، من غير push ولا deploy. الـ origin عنده فيه token ميت لازم يتنضف قبل أي push.
 - Deploy: ما حصلش أي deploy. R1 مقفول.
+- AGENT_TASKS.md: 663 سطر، sha256 8b95f25e90e88303a88b72599537d8d00a7063c56525358dff9327e80c5cca6c (بعد إدراج قواعد ProductRequest وFEATURES_REQUIRED ونتيجة rehearsal BE-9 في T-BE6). الـ push بتاعه معلّق على قرار token جديد (sudo من الـ Owner).
 
 ## B. جدول المهام
 | id | الحالة | آخر كوميت / ملاحظة |
@@ -57,6 +58,8 @@
 - الـ origin الميت في الـ backend.
 - مخاطرة features=null: الـ backend بيرجّع 400 للـ store؛ GitHub ممكن يرفض input بقيمة null (ما اتجرّبش).
 
+- قرار Owner جديد (2026-11-28)، محتاج تخطيط في Phase 2 (مش دلوقتي): المنصة بتدعم أوبشنين لبناء التطبيق: (أ) بناء حر من غير نوع أو template، العميل يختار الفيتشرز بنفسه؛ (ب) العميل يختار نوع نشاط (متجر، مطعم، خدمات، حجز، صيدلية، عيادة...) والمنصة تقترح الفيتشرز المناسبة تلقائيًا، والعميل يضيف أو يشيل. الاقتراح التلقائي جزء مطلوب من الـ wizard. اتسجل في PLATFORM_VISION.md قسم 7 (Wizard) وقسم 9 (Templates). لا يغيّر أي حالة في Phase 1.
+
 ## E. المخاطر
 - Postgres الحي (Neon 18.7): اتجرّب محليًا على نفس النسخة؛ الـ pooler والـ limits ما اتجرّبوش.
 - JWT_SECRET لازم يتأكد في env الـ live قبل أي deploy.
@@ -101,4 +104,4 @@
 7. لو الـ Architect عايز APK للتجربة: dispatch جديد بالـ api_base_url الحي بعد القرار.
 
 ## I. حالة Phase 2
-- PLATFORM_VISION.md موجود كمرجع بس (199 سطر). مقفول. ما فيش شغل Phase 2 لحد ما الـ Architect يكتب PHASE 1 CLOSED.
+- PLATFORM_VISION.md موجود كمرجع بس. مقفول. اتضاف فيه قرار Owner 2026-11-28 (أوبشن البناء الحر + اقتراح الفيتشرز حسب نوع النشاط). ما فيش شغل Phase 2 لحد ما الـ Architect يكتب PHASE 1 CLOSED.
