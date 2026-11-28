@@ -68,6 +68,7 @@ final class StoreHomeDto {
         flashProducts: productsOf('flashProducts'),
         flashEndsAt: DateTime.parse(json['flashEndsAt'] as String),
         newProducts: productsOf('newProducts'),
+        banner: _bannerOf(json['banner']),
       ),
     );
   }
@@ -137,4 +138,16 @@ final class StoreReviewSummaryDto {
       ),
     );
   }
+}
+
+StoreBanner? _bannerOf(Object? raw) {
+  if (raw is! Map<String, dynamic>) return null;
+  final url = raw['imageUrl'];
+  if (url is! String || url.isEmpty) return null;
+  return StoreBanner(
+    imageUrl: url,
+    title: raw['title'] as String? ?? '',
+    subtitle: raw['subtitle'] as String? ?? '',
+    ctaLabel: raw['ctaLabel'] as String? ?? '',
+  );
 }

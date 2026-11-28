@@ -115,80 +115,93 @@ class StoreHomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: [
-                      MidnightTint.violet.acc.withValues(alpha: 0.349),
-                      Color(0x1F8B5CF6),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: MidnightTint.violet.acc.withValues(alpha: 0.302),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'تخفيضات نهاية الموسم',
-                            style: TextStyle(
-                              color: Midnight.ink,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'لحد ٥٠٪ على تشكيلة الشتا',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Midnight.label,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          GestureDetector(
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => BlocProvider.value(
-                                  value: context.read<StoreCatalogCubit>(),
-                                  child: const StoreCategoriesScreen(),
-                                ),
-                              ),
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                gradient: MidnightTint.violet.gradient,
-                                borderRadius: BorderRadius.circular(11),
-                              ),
-                              child: Text(
-                                'تسوّق دلوقتي',
-                                style: TextStyle(
-                                  color: MidnightTint.violet.ink,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+              if (home.banner != null)
+                _ImageBanner(
+                  banner: home.banner!,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => BlocProvider.value(
+                        value: context.read<StoreCatalogCubit>(),
+                        child: const StoreCategoriesScreen(),
                       ),
                     ),
-                    Icon(Icons.lock_outline, size: 54, color: _violet),
-                  ],
+                  ),
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [
+                        MidnightTint.violet.acc.withValues(alpha: 0.349),
+                        Color(0x1F8B5CF6),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: MidnightTint.violet.acc.withValues(alpha: 0.302),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'تخفيضات نهاية الموسم',
+                              style: TextStyle(
+                                color: Midnight.ink,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'لحد ٥٠٪ على تشكيلة الشتا',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Midnight.label,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            GestureDetector(
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => BlocProvider.value(
+                                    value: context.read<StoreCatalogCubit>(),
+                                    child: const StoreCategoriesScreen(),
+                                  ),
+                                ),
+                              ),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: MidnightTint.violet.gradient,
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: Text(
+                                  'تسوّق دلوقتي',
+                                  style: TextStyle(
+                                    color: MidnightTint.violet.ink,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.lock_outline, size: 54, color: _violet),
+                    ],
+                  ),
                 ),
-              ),
               const SizedBox(height: 14),
               SizedBox(
                 height: 78,
@@ -354,6 +367,101 @@ class _Countdown extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The dashboard banner: a real image with the title, subtitle and button
+/// the store owner set. Falls back to the gradient while the image loads.
+class _ImageBanner extends StatelessWidget {
+  const _ImageBanner({required this.banner, required this.onTap});
+
+  final StoreBanner banner;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: SizedBox(
+        height: 168,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(
+              color: MidnightTint.violet.acc.withValues(alpha: 0.25),
+              child: ContentImage(
+                imageUrl: banner.imageUrl,
+                color: Midnight.label,
+                iconSize: 40,
+              ),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x14000000), Color(0xB3000000)],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (banner.title.isNotEmpty)
+                    Text(
+                      banner.title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  if (banner.subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      banner.subtitle,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                  if (banner.ctaLabel.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    GestureDetector(
+                      key: const Key('store.banner.cta'),
+                      onTap: onTap,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: MidnightTint.violet.gradient,
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: Text(
+                          banner.ctaLabel,
+                          style: TextStyle(
+                            color: MidnightTint.violet.ink,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
