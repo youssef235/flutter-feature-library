@@ -545,6 +545,7 @@ Notes: the Owner's app 6de21f7b has 12 features; settings, notifications, coupon
   - A token on GET /store/home?appId=B -> 200 (bodies not compared; the unit AT-1 and BE-8 cover content)
   - A token on /store-admin/B/products -> 403 WRONG_TOKEN_TYPE; A token on /apps/{A userId} -> 403 WRONG_TOKEN_TYPE
   - No token on /store-admin/B/products -> 401. No live write was made (no register, no delete)
+  - Content check (19:51, read-only): with A's token, /store/home?appId=B (the Owner's app) -> 200, 3094 bytes, storeName "Store template", 11 ids; /store/home?appId=tpl-store with the same token -> 200, 3094 bytes, same storeName and id count. So appId comes from the token (D3): B's own content never returns to A. (md5 of the two bodies differs; the difference was not inspected.)
 
 ### Evidence T-LIVE3  (status: DONE-CLAIMED)
 Commit: a360836      Branch: mvp/sprint-1 (main via PR #9, merge 71ad3a0)
@@ -750,13 +751,18 @@ When the dispatches run, the Owner hands over the run URL and the proof block (a
 | 2026-11-28 | BE-STORENAME | VERIFIED | Same relay and same form condition. |
 | 2026-11-28 | LIVE-1, LIVE-2, LIVE-3 | VERIFIED | The Owner confirmed on a real device at 19:23 (relayed). |
 | 2026-11-28 | E2E-1 to E2E-7, E2E-9 | PASS (Owner report) | Reported by the Owner at 19:23, on his device. |
-| 2026-11-28 | E2E-8 | PASS on status codes (agent run, 19:38) | See Evidence T-E2E-8 in Section 6. Response bodies were not compared. |
+| 2026-11-28 | E2E-8 | PASS (live, status codes plus content check 19:51) | See Evidence T-E2E-8 in Section 6. Architect accepted at 19:50. |
+| 2026-11-28 | R2-HON | VERIFIED | PR #11, merge 5590924, CI green (run 46170715392). Architect, 19:50 (relayed). |
 | 2026-11-28 | E2E-10 | FAILED (Owner report, 19:30) | On his store app 6de21f7b the button "معاينة التطبيق" shows "تعذر فتح المعاينة حاول مرة أخرى". Diagnosis in Section 7 ("E2E-10 diagnosis"). |
+| 2026-11-28 | R2-PREVIEW | OPENED (R2) | Architect 19:50 (relayed): E2E-10 failed, so R2 is open for this row only. Web asks preview for tpl-store always (wizard and the real app's "معاينة التطبيق" button), Arabic honesty text that it is template demo data, a test that fails before and passes after. No backend deploy. Status: DONE-CLAIMED. Frontend PR #13 merged, merge a63566b45799c432c18fae4d6dec0369e7667b0a, CI run 46174675465 green. Published to Cloudflare Pages app-builder-demo at 20:24 [live]: version.txt = a63566b, main.dart.js md5 = 6aed43c535b36da159a6bf2a6e298366, zip md5 950c7de74fdc9abd25f4633c9e94f577. Awaiting Architect review. |
 | 2026-11-28 | APK type picker | ACCEPTED as exception R2-UX | At the Owner's request, not P2-K. P2-K stays open. No Phase 2 work before PHASE 1 CLOSED. |
 | 2026-11-28 | Decisions | recorded | imageUrl message is English from the backend and the frontend translates the code; D8 confirmed (store only); FE-8 stays in features/admin; features=null is not a problem because the backend rejects an empty value with 400. |
+| 2026-11-28 | Dispatch token | replaced (record) | Owner approved 19:53. New fine-grained token binaa-backend-dispatch-ft (frontend repo only; Actions Read and write because workflow dispatch needs write, the spec said read; Contents Read; Metadata Read; expires 2026-12-28) set in the staging env 19:54. Test build e22cc60a SUCCESS 20:09 (run 46173308458). Classic token deleted; Tokens (classic) shows none. Owner confirmed external health at 19:42 (status up). Notes: BB_ENV in the Codespace is stale, after any Codespace stop the new token must be set again; permanent fix is a Codespaces secret, pending the Owner's approval. The vault item "Binaa backend GitHub dispatch token" still holds the dead classic value (left as is by decision). Not verified: classic token behavior after deletion was not tested. |
 | 2026-11-28 | R1 | stays OPEN | Until (a) the R1 evidence block in Section 6 is complete and (b) the Owner decides on the classic token "banna backend build dispatch (standing)". |
 
 ## 9. Backlog after the MVP (not in scope now)
+
+P1 (payment honesty): the orphaned payment screen shows "تم الدفع بنجاح" with no entry point; remove or fix that text when real payment is built.
 
 P0 (Owner, 19:23): live refresh: pull-to-refresh and refresh on screen open in the app and the dashboard (not R2).
 
