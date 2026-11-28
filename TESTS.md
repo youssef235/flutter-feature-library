@@ -127,3 +127,4 @@ as verified only after a live re-check on the deployed build.
 | 28 Nov | LOCAL: T-FE7 contract test | Exact backend login/preview bodies (BE-2 MockMvc run) as fixtures; parser tests in features/auth (+2, auth 33) and in preview_session_test (+1, app 375) |
 | 28 Nov | LOCAL: T-FE8 store admin | StoreAdminRepository (fake + Spring on /store-admin), cubit, 3-tab screen, store-only button on app page; admin +10, app +2 (app 377) |
 | 28 Nov | LOCAL: T-FE10 composition matrix | tools/composition_matrix.sh + CI job; seed 7: 6/6 OK; deliberate bad import: 0/2 |
+| 28 Nov | LOCAL: T-FE8 contract test | 9 backend store-admin golden files (sha256 verified) + parser tests (admin +5 = 36) |

@@ -1,0 +1,4 @@
+{
+  "message" : "An order cannot go from ON_THE_WAY to PREPARING.",
+  "code" : "INVALID_TRANSITION"
+}

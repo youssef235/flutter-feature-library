@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (FE-10 DONE-CLAIMED)
+Last updated: 2026-11-28 by frontend agent (store-admin goldens, BE-4b/6/7/8 evidence merged)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -381,6 +381,7 @@ Commands run + result (counts): flutter test app 377 passed (375 + 2), features/
 What it does: features/admin/lib/src/store_admin/ holds StoreAdminRepository (domain), FakeStoreAdminRepository (in memory, same rules as BE-6: server ids, CATEGORY_NOT_EMPTY, order transitions), SpringBootStoreAdminRepository on store-admin/{appId}/categories|products|orders with the platform owner token, StoreAdminCubit and StoreAdminScreen (tabs: الأقسام / المنتجات / الطلبات, Arabic empty, error and retry states). The generic admin was not changed. Paging: one constant storeAdminPageBase = 0 (BE-6: 0-based), size 20, the repository follows `total`. No stock field. Rating and sold are shown read-only and never sent. imageUrl must be http(s) (client check plus backend INVALID_IMAGE_URL). Only the valid next statuses are offered (PREPARING -> ON_THE_WAY|CANCELED, ON_THE_WAY -> DELIVERED|CANCELED); backend 409 INVALID_TRANSITION is mapped to Arabic.
 App page: a "إدارة المتجر" button only when the template is store (app_pages.dart, one conditional block under the preview row, layout untouched). app/pubspec.yaml gets feature_admin outside the compose markers (builder-only, not a composed feature). Repository is the Spring one when the host has the shared client, else the in-memory one.
 Tests: add, edit, delete category; delete category with products shows the error and keeps it; add (bad price refused), edit, delete product; order status change offers only valid options; load failure shows message and retry; empty states; fake refuses invalid transition and non-http image; Spring repo: paging from base 0 following total, body has no stock/rating/sold, PATCH status route, 409/403 mapped; app: button present for store, absent for restaurant.
+Golden contract (added after the backend's StoreAdminContractFixturesTest): 9 files docs/contracts/store-admin-*.json (categories-list, category-create, category-not-empty-409, invalid-name-400, invalid-transition-409, order-status, orders-list, product-create, products-list) copied byte for byte; `cd docs/contracts && sha256sum -c store-admin-SHA256SUMS.txt` -> 9 OK (official sums from the backend, same file). Parser tests: features/admin/test/store_admin_contract_test.dart (+5, admin 36). Owner never sends rating, ratingCount or soldCount (display only; the request bodies are asserted to contain none, and no stock).
 Out-of-scope edits: none. Decision: separate StoreAdminRepository inside features/admin (my question in section 7 is still open for the Architect).
 Not verified: no live backend call, no screenshot of the screens, no real device. Product image upload is not offered (URL only, D17). Order list shows no customer names (not in the BE-6 response).
 
@@ -391,6 +392,53 @@ Local run (seed 7), summary line: `summary: 6/6 combinations OK` (PRESET with 9 
 Negative check: with a deliberate bad import (package:nonexistent_pkg) in app/lib/connectors, seed 3 gave `summary: 0/2 combinations OK` with the analyzer error per row; file removed afterwards.
 Scope note: analyze targets the generated entry and its host/connectors, not the platform main.dart (it imports packages a subset does not have, FE-5 note).
 Not verified: the GitHub job itself (flutter-action version pinned as in the other jobs), subsets with non-store features (D8: only store composes).
+
+### Evidence T-BE4b  (status: DONE-CLAIMED)
+Commit: 2a0884a      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - mvn -q test -> suite 392 tests, 0 failures, 0 errors at HEAD (OldSchemaBootTest 3 tests, all green)
+  - local Postgres 16.4: jar a92994e created the old schema (6 categories, 9 products, 9 coupons), then the branch jar booted on it -> health up, no exception
+Tables: coupons -> coupons_v2, coupon_uses -> coupon_uses_v2 (old tables stay as orphans, Owner drop list empty)
+Tests: OldSchemaBootTest.oldRowsGetTheTemplateAppIdAndTheAppBoots, .oldCouponTablesAreLeftAloneAndNewOnesAreUsed, .oldRowsAppearOnlyUnderTheTemplateApp; SeedDefaultTest.aNewAppStartsEmptyWhileTheTemplateKeepsItsDemoRows
+Proof old rows never show in a new app: [live-local PG] store_products/store_categories grouped by app_id -> tpl-store|9, tpl-store|6 only; new app B store/home -> empty lists
+Files changed: 4 (+35/-4) in the commit; the new tests are in c126a23
+Out-of-scope edits: none
+Notes / deviations from spec: none
+
+### Evidence T-BE6  (status: DONE-CLAIMED)
+Commit: d3be083      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - mvn -q test -> suite 392 tests, 0 failures, 0 errors at HEAD
+Paging base: 0 (page is 0-based), size default 20, max 100. List body {items,page,size,total}. DELETE 204, create 201, errors {message,code}
+DTO lists: CategoryRequest(name, subtitle, position, iconKey, imageUrl); ProductRequest(categoryId, name, price, sizes, colors, ... see storeadmin/presentation); responses Category(id,name,subtitle,productCount,position,iconKey,imageUrl), Product(id,categoryId,name,brand,description,price,oldPrice,rating,ratingCount,soldCount,isNew,sizes,colors,imageUrl), Order(orderId,number,userId,status,placedOn,etaLabel,itemCount,total,couponCode)
+AT-5: StoreAdminAcceptanceTest.at5OwnerManagesOnlyHisOwnCatalogAndCustomersSeeIt; TenantIsolationAcceptanceTest.at5AdminCatalogOwnerOnlyAndPerApp
+AT-6: StoreAdminAcceptanceTest.at6OrderFlowsFromCustomerToOwnerAndBack; TenantIsolationAcceptanceTest.at6OrderFlow
+Validation + 409: StoreAdminAcceptanceTest.validationRejectsBadInputWithTheMessageCodeShape; golden files docs/contracts/store-admin-*.json (9 files, StoreAdminContractFixturesTest)
+Files changed: 22 (+965/-17) from 2a0884a to d3be083 (incl. wip 83a44f6)
+Out-of-scope edits: none
+Notes / deviations from spec: none
+
+### Evidence T-BE7  (status: DONE-CLAIMED)
+Commit: bbdd2e9      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - mvn -q test -> suite 392 tests, 0 failures, 0 errors at HEAD
+Live path: SeedDefaultTest.emptyDatabaseBootsWithTheTemplateAppAndDemoProductsAndPreviewLists = empty DB, DEFAULT properties (no app.seed.demo, register flag false): tpl-store row exists, demo products (sp-air-runner), preview returns a token that lists them, tpl-made-up -> 404 APP_NOT_FOUND
+New app empty: SeedDefaultTest.aNewAppStartsEmptyWhileTheTemplateKeepsItsDemoRows (admin products/categories total 0, store_products of the new app 0, tpl-store > 0)
+Seed off: SeedOffTest.noDemoRowsAnywhereButTheTemplateRowExists
+Files changed: 9 (+181/-2): apps/data/TemplateAppsInitializer (owner system:templates, 7 store features), 5 seeders gated by app.seed.demo (default true)
+Out-of-scope edits: none
+Notes / deviations from spec: none
+
+### Evidence T-BE8  (status: DONE-CLAIMED)
+Commit: 908ea71 (+ 1d1ae20, 2277c7a, c126a23, f97a9c3)      Branch: mvp/sprint-1
+Commands run + result (counts, not logs):
+  - mvn -q test -> 392 tests, 0 failures, 0 errors (was 380 before BE-8)
+  - TenantIsolationAcceptanceTest -> 7 tests (AT-1..7 on real routes); AT-8 = SeedDefaultTest + SeedOffTest
+  - E2E-8 curl, local backend on Postgres 16.4 over the old schema -> A login on A 200; A creds on B 401 INVALID_CREDENTIALS; A token on /store/home?appId=B 200 with empty lists; on store-admin/B 403 WRONG_TOKEN_TYPE; on /apps 403; owner on admin 200
+  - rollback check: jar a92994e on the migrated schema -> health up, login 200, store/home 200, store-coupons 200, cart add ok, 0 ERROR lines
+Files changed: 19 (+558/-10) from 09fc9fd (tests, contracts, JwtSecretGuard +26 in src/main, runbook)
+Out-of-scope edits: none. No AT test weakened or removed; the 200-or-201 helper was made strict (only POST /apps expects 200, same as main)
+Notes / deviations from spec: JWT guard applies in every profile, not only prod (the live env has no profile set); golden register/login are now on a regular app with appId placeholder 00000000-0000-0000-0000-0000000000a1
 
 ## 7. Questions for the Architect (agents write here)
 

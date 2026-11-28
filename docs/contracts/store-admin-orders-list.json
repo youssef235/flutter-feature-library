@@ -1,0 +1,16 @@
+{
+  "items" : [ {
+    "orderId" : "au_00000000-0000-0000-0000-000000000000:SO-1001",
+    "number" : "SO-1001",
+    "userId" : "au_00000000-0000-0000-0000-000000000000",
+    "status" : "PREPARING",
+    "placedOn" : "2026-01-01",
+    "etaLabel" : "التوصيل خلال نفس اليوم",
+    "itemCount" : 1,
+    "total" : 99.5,
+    "couponCode" : null
+  } ],
+  "page" : 0,
+  "size" : 20,
+  "total" : 1
+}
