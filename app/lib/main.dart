@@ -39,6 +39,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'components_screen.dart';
 import 'preview_session.dart';
+import 'shell/more_screen.dart';
 import 'shell/preview_shell.dart';
 import 'shell/phone_frame.dart';
 import 'build_config.dart';
@@ -762,7 +763,7 @@ class _BannaAppState extends State<BannaApp> {
 
   @override
   Widget build(BuildContext context) {
-    final routeMap = <String, WidgetBuilder>{
+    final baseRoutes = <String, WidgetBuilder>{
       for (final feature in widget.features)
         for (final e in feature.routes.entries)
           e.key: (context) {
@@ -771,6 +772,9 @@ class _BannaAppState extends State<BannaApp> {
           },
       ..._ensureLoadedRoutes(),
     };
+    // The "المزيد" tab (settings, theme, notifications...) exists in the
+    // preview exactly as in the generated app: same entries, same rule.
+    final routeMap = {...baseRoutes, ...moreRoutes(baseRoutes)};
     return MaterialApp(
       title: BuildConfig.title,
       navigatorKey: _navigatorKey,
