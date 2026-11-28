@@ -139,4 +139,51 @@ void main() {
     expect(seen, 'PLACEHOLDER.APP_TOKEN.SIGNATURE');
     expect(live.bearerToken, 'owner');
   });
+
+  test('the au_ user of the preview reply is what the store paths carry '
+      '(owner id would be 403)', () async {
+    final body = File('../docs/contracts/app-auth-preview.json')
+        .readAsStringSync();
+    final paths = <String>[];
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((req) async {
+      await req.drain<void>();
+      paths.add('${req.method} ${req.uri.path}');
+      req.response.headers.contentType = ContentType.json;
+      if (req.method == 'POST') {
+        req.response.write(body);
+      } else {
+        req.response
+          ..statusCode = 403
+          ..write('{}');
+      }
+      await req.response.close();
+    });
+    final live = HttpApiClient(baseUrl: 'http://127.0.0.1:${server.port}')
+      ..bearerToken = 'owner';
+    final changes = <String?>[];
+    PreviewSession.onUserChanged = () => changes.add(PreviewSession.userId);
+    addTearDown(() => PreviewSession.onUserChanged = null);
+    String? inside;
+    await PreviewSession.run(
+      api: live,
+      appId: 'tpl-store',
+      open: () async {
+        inside = PreviewSession.userId;
+        try {
+          await live.getJson('store-cart/${inside!}');
+        } on ApiException {
+          // the 403 stub is irrelevant; only the path matters here
+        }
+      },
+    );
+    expect(inside, 'au_00000000-0000-0000-0000-000000000000');
+    expect(
+      paths.last,
+      'GET /store-cart/au_00000000-0000-0000-0000-000000000000',
+    );
+    expect(PreviewSession.userId, isNull);
+    expect(changes, ['au_00000000-0000-0000-0000-000000000000', null]);
+  });
 }

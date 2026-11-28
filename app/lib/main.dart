@@ -415,7 +415,9 @@ class _BannaAppState extends State<BannaApp> {
   late final _storeConnector = StoreConnector(
     eventBus: widget.eventBus,
     features: widget.features,
-    sessionUserId: () => _sessionUserId,
+    // Inside a platform preview the store routes only accept the app user
+    // (au_...) of the preview login, never the owner's platform id (403).
+    sessionUserId: () => PreviewSession.userId ?? _sessionUserId,
   );
 
   ThemeMode _themeMode = ThemeMode.system;
@@ -539,6 +541,12 @@ class _BannaAppState extends State<BannaApp> {
       },
     ).mount();
     _storeConnector.mount();
+    // A preview login changes which user the store data belongs to: reload
+    // the store group with the au_ id on open, forget it on exit.
+    PreviewSession.onUserChanged = () {
+      _loadedGroups.remove('store');
+      if (PreviewSession.userId != null) _ensureGroup('store');
+    };
     // Host-level forwarding: the cart never imports the catalog, so the
     // host maps DishAddedToCart onto the cart's incoming contract.
     widget.eventBus.on<DishAddedToCart>().listen((event) {
@@ -649,7 +657,9 @@ class _BannaAppState extends State<BannaApp> {
   /// first time a route of that group opens. Catalog features load through
   /// the entry-route wrappers in _ensureLoadedRoutes.
   void _ensureGroup(String group) {
-    final uid = _sessionUserId;
+    final uid = group == 'store'
+        ? PreviewSession.userId ?? _sessionUserId
+        : _sessionUserId;
     if (uid == null || !_loadedGroups.add(group)) return;
     T? f<T extends FeatureModule>() =>
         widget.features.whereType<T>().firstOrNull;

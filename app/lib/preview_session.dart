@@ -20,6 +20,18 @@ class PreviewSession {
   /// template app id.
   static const appIds = <String, String>{'store': 'tpl-store'};
 
+  /// Test seam: the app-user id a seamed [debugFetchToken] sign-in returns.
+  static String? debugUserId;
+
+  /// The app user (`au_...`) of the open preview, from the preview response.
+  /// The store routes only accept paths that carry this id, never the
+  /// owner's platform id. Null outside a preview.
+  static String? userId;
+
+  /// Called when [userId] is set or cleared, so the host reloads the
+  /// per-user data of the previewed template with the right id.
+  static void Function()? onUserChanged;
+
   static bool needsSession(String templateId) => appIds.containsKey(templateId);
 
   /// Path of the preview endpoint for [appId].
@@ -45,26 +57,44 @@ class PreviewSession {
     final ownerToken = api.bearerToken;
     final ownerExpired = api.onSessionExpired;
     try {
-      final token =
-          await (fetchToken ?? debugFetchToken ?? (id) => _fetch(api, id))(
-            appId,
-          );
+      final seam = fetchToken ?? debugFetchToken;
+      final String token;
+      final String? uid;
+      if (seam != null) {
+        token = await seam(appId);
+        uid = debugUserId;
+      } else {
+        final login = await _fetch(api, appId);
+        token = login.$1;
+        uid = login.$2;
+      }
       api.bearerToken = token;
       api.onSessionExpired = null;
+      userId = uid;
+      onUserChanged?.call();
       await open();
     } finally {
       api.bearerToken = ownerToken;
       api.onSessionExpired = ownerExpired;
+      if (userId != null) {
+        userId = null;
+        onUserChanged?.call();
+      }
     }
   }
 
-  static Future<String> _fetch(HttpApiClient api, String appId) async {
+  static Future<(String, String?)> _fetch(
+    HttpApiClient api,
+    String appId,
+  ) async {
     final json = await api.postJson(previewPath(appId), body: const {});
     final token = json['token'];
     if (token is! String || token.isEmpty) {
       throw const FormatException('preview response has no token');
     }
-    return token;
+    // docs/contracts/app-auth-preview.json: top-level `userId` (au_...).
+    final id = json['userId'];
+    return (token, id is String && id.isNotEmpty ? id : null);
   }
 }
 
