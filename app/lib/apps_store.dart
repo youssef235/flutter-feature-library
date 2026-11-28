@@ -547,13 +547,13 @@ class AppsStore extends ChangeNotifier {
   // ── builds ──
 
   /// Asks the server to build the app. The status then follows the server.
-  Future<void> startBuild(String id) async {
+  Future<void> startBuild(String id, {ApkAbi abi = ApkAbi.arm}) async {
     final app = byId(id);
     final uid = _userId;
     final api = this.api;
     if (app == null || uid == null || api == null) return;
     try {
-      app.build = await api.startBuild(uid, id);
+      app.build = await api.startBuild(uid, id, abi: abi);
       _log('بدأ بناء «${app.name}»', 'building');
       notifyListeners();
       _syncPoller();
@@ -769,9 +769,17 @@ class MemoryAppsApi implements AppsApi {
     (_apps[userId] ?? []).removeWhere((a) => a.id == appId);
   }
 
+  /// The abi of the last build request, so tests can see what was sent.
+  ApkAbi? lastAbi;
+
   @override
-  Future<AppBuild> startBuild(String userId, String appId) async {
+  Future<AppBuild> startBuild(
+    String userId,
+    String appId, {
+    ApkAbi abi = ApkAbi.arm,
+  }) async {
     _maybeFail('startBuild');
+    lastAbi = abi;
     final b = AppBuild(
       buildId: 'b-${++_n}',
       appId: appId,

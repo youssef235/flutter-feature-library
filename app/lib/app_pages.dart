@@ -929,50 +929,44 @@ class AppDetailsPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: GradientButton(
-                    tint: _tint,
-                    label: 'معاينة التطبيق',
-                    onPressed: () {
-                      final f =
-                          byId[t.previewFeature] ??
-                          app.components
-                              .map((c) => byId[c])
-                              .nonNulls
-                              .firstOrNull;
-                      if (f == null) {
-                        _toast(context, 'مفيش معاينة لهذا القالب');
-                        return;
+                GradientButton(
+                  tint: _tint,
+                  label: 'معاينة التطبيق',
+                  onPressed: () {
+                    final f =
+                        byId[t.previewFeature] ??
+                        app.components.map((c) => byId[c]).nonNulls.firstOrNull;
+                    if (f == null) {
+                      _toast(context, 'مفيش معاينة لهذا القالب');
+                      return;
+                    }
+                    final route = previewTabs.containsKey(t.id)
+                        ? '/preview/${t.id}'
+                        : f.initialRoute;
+                    Future<void> open() => BuildConfig.withPreviewTheme(
+                      t.colorValue,
+                      () => Navigator.of(context).pushNamed(route),
+                    );
+                    if (!PreviewSession.needsSession(t.id)) {
+                      open();
+                      return;
+                    }
+                    PreviewSession.run(
+                      api: PreviewSession.client,
+                      appId: PreviewSession.appIds[t.id]!,
+                      open: open,
+                    ).catchError((Object _) {
+                      if (context.mounted) {
+                        _toast(context, 'تعذّر فتح المعاينة، حاول مرة أخرى');
                       }
-                      final route = previewTabs.containsKey(t.id)
-                          ? '/preview/${t.id}'
-                          : f.initialRoute;
-                      Future<void> open() => BuildConfig.withPreviewTheme(
-                        t.colorValue,
-                        () => Navigator.of(context).pushNamed(route),
-                      );
-                      if (!PreviewSession.needsSession(t.id)) {
-                        open();
-                        return;
-                      }
-                      PreviewSession.run(
-                        api: PreviewSession.client,
-                        appId: PreviewSession.appIds[t.id]!,
-                        open: open,
-                      ).catchError((Object _) {
-                        if (context.mounted) {
-                          _toast(context, 'تعذّر فتح المعاينة، حاول مرة أخرى');
-                        }
-                      });
-                    },
-                  ),
+                    });
+                  },
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _BuildButton(store: store, app: app),
-                ),
+                const SizedBox(height: 10),
+                _BuildButton(store: store, app: app),
               ],
             ),
             if (t.id == 'store') ...[
@@ -1274,6 +1268,82 @@ class _BuildButton extends StatefulWidget {
 
 class _BuildButtonState extends State<_BuildButton> {
   bool _busy = false;
+  ApkAbi _abi = ApkAbi.arm;
+
+  /// After a successful build, the picker stays hidden until the user asks
+  /// for another build with a different APK type.
+  bool _another = false;
+
+  static const _abiOptions = [
+    (
+      ApkAbi.arm,
+      'موبايل (\u2066ARM\u2069)',
+      'للموبايلات الحقيقية. الأصغر حجمًا وهو الافتراضي.',
+    ),
+    (
+      ApkAbi.emulator,
+      'محاكي (\u2066x86_64\u2069)',
+      'يشتغل على محاكي الكمبيوتر، وفيه كمان \u2066ARM\u2069. أكبر حجمًا.',
+    ),
+    (
+      ApkAbi.universal,
+      'نسخة مجمّعة (\u2066universal\u2069)',
+      'ملف واحد لكل المعماريات اللي يدعمها \u2066Flutter\u2069: \u2066ARM\u2069 و\u2066x86_64\u2069.',
+    ),
+  ];
+
+  Widget _picker() {
+    return Column(
+      key: const Key('abi_picker'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(bottom: 6),
+          child: Text(
+            'نوع ملف الـ \u2066APK\u2069',
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          ),
+        ),
+        for (final o in _abiOptions)
+          InkWell(
+            key: Key('abi_${o.$1.wire}'),
+            onTap: _busy ? null : () => setState(() => _abi = o.$1),
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    _abi == o.$1
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    size: 20,
+                    color: _abi == o.$1
+                        ? Theme.of(context).colorScheme.primary
+                        : null,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          o.$2,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        Text(o.$3, style: const TextStyle(fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
 
   Future<void> _run(Future<void> Function() action, {String? done}) async {
     setState(() => _busy = true);
@@ -1285,6 +1355,39 @@ class _BuildButtonState extends State<_BuildButton> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Widget _downloadButton(AppProject app) {
+    return GradientButton(
+      key: const Key('download_apk'),
+      tint: _tint,
+      loading: _busy,
+      label: _busy ? 'جاري تجهيز التحميل' : 'تحميل APK',
+      onPressed: _busy
+          ? null
+          : () async {
+              final messenger = ScaffoldMessenger.maybeOf(context);
+              setState(() => _busy = true);
+              String msg;
+              try {
+                final saved = await widget.store.downloadApk(app.id);
+                msg = saved
+                    ? 'بدأ التحميل. المتصفح هيعرض شريط التقدّم، والملف كبير فممكن ياخد وقت.'
+                    : 'التنزيل متاح من المتصفح فقط.';
+              } on AppsFailure catch (e) {
+                msg = e.message;
+              }
+              if (mounted) setState(() => _busy = false);
+              messenger?.showSnackBar(
+                SnackBar(
+                  content: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Text(msg),
+                  ),
+                ),
+              );
+            },
+    );
   }
 
   @override
@@ -1299,46 +1402,36 @@ class _BuildButtonState extends State<_BuildButton> {
         onPressed: null,
       );
     }
-    if (status == BuildStatus.success) {
-      return GradientButton(
-        key: const Key('download_apk'),
-        tint: _tint,
-        loading: _busy,
-        label: _busy ? 'جاري تجهيز التحميل' : 'تحميل APK',
-        onPressed: _busy
-            ? null
-            : () async {
-                final messenger = ScaffoldMessenger.maybeOf(context);
-                setState(() => _busy = true);
-                String msg;
-                try {
-                  final saved = await widget.store.downloadApk(app.id);
-                  msg = saved
-                      ? 'بدأ التحميل. المتصفح هيعرض شريط التقدّم، والملف كبير فممكن ياخد وقت.'
-                      : 'التنزيل متاح من المتصفح فقط.';
-                } on AppsFailure catch (e) {
-                  msg = e.message;
-                }
-                if (mounted) setState(() => _busy = false);
-                messenger?.showSnackBar(
-                  SnackBar(
-                    content: Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: Text(msg),
-                    ),
-                  ),
-                );
-              },
+    if (status == BuildStatus.success && !_another) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _downloadButton(app),
+          TextButton(
+            key: const Key('build_another_apk'),
+            onPressed: () => setState(() => _another = true),
+            child: const Text('بناء نسخة تانية (نوع APK مختلف)'),
+          ),
+        ],
       );
     }
-    return GradientButton(
-      key: const Key('start_build'),
-      ghost: true,
-      loading: _busy,
-      label: status == null ? 'ابدأ البناء' : 'إعادة البناء',
-      onPressed: _busy
-          ? null
-          : () => _run(() => widget.store.startBuild(app.id)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _picker(),
+        GradientButton(
+          key: const Key('start_build'),
+          ghost: true,
+          loading: _busy,
+          label: status == null ? 'ابدأ البناء' : 'إعادة البناء',
+          onPressed: _busy
+              ? null
+              : () => _run(() async {
+                  await widget.store.startBuild(app.id, abi: _abi);
+                  if (mounted) setState(() => _another = false);
+                }),
+        ),
+      ],
     );
   }
 }

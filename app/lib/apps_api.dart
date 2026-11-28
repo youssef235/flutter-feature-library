@@ -166,6 +166,22 @@ class ServerApp {
   }
 }
 
+/// Which native libraries the built APK carries. `wire` is the value the
+/// build workflow's `abi` input takes.
+enum ApkAbi {
+  /// Phones: arm and arm64. The default and the smallest file.
+  arm('arm'),
+
+  /// PC emulators: adds x86_64 to the phone libraries.
+  emulator('emulator'),
+
+  /// One file for every ABI Flutter can build (arm, arm64, x86_64).
+  universal('universal');
+
+  const ApkAbi(this.wire);
+  final String wire;
+}
+
 /// The platform's apps and builds API (`/apps/{userId}/...`).
 abstract interface class AppsApi {
   Future<List<ServerApp>> list(String userId);
@@ -185,7 +201,11 @@ abstract interface class AppsApi {
 
   Future<void> delete(String userId, String appId);
 
-  Future<AppBuild> startBuild(String userId, String appId);
+  Future<AppBuild> startBuild(
+    String userId,
+    String appId, {
+    ApkAbi abi = ApkAbi.arm,
+  });
 
   Future<AppBuild> build(String userId, String appId, String buildId);
 
@@ -249,8 +269,16 @@ class HttpAppsApi implements AppsApi {
   }
 
   @override
-  Future<AppBuild> startBuild(String userId, String appId) async =>
-      AppBuild.fromJson(await _client.postJson('${_app(userId, appId)}/build'));
+  Future<AppBuild> startBuild(
+    String userId,
+    String appId, {
+    ApkAbi abi = ApkAbi.arm,
+  }) async => AppBuild.fromJson(
+    await _client.postJson(
+      '${_app(userId, appId)}/build',
+      body: {'abi': abi.wire},
+    ),
+  );
 
   @override
   Future<AppBuild> build(String userId, String appId, String buildId) async =>
