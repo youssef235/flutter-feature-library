@@ -84,4 +84,48 @@ void main() {
     expect(find.text('تم تأكيد طلبك'), findsOneWidget);
     expect(find.textContaining('SO-'), findsOneWidget);
   });
+
+  testWidgets('back to home after an order stays inside the preview', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await tester.runAsync(() => cubit.confirmOrder());
+    final before = ShellHome.requests.value;
+    await tester.pumpWidget(
+      MaterialApp(
+        initialRoute: '/preview/store',
+        onGenerateRoute: (s) => MaterialPageRoute<void>(
+          settings: s,
+          builder: (context) => s.name == '/preview/store'
+              ? Scaffold(
+                  body: TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => BlocProvider.value(
+                          value: cubit,
+                          child: const StoreCheckoutScreen(),
+                        ),
+                      ),
+                    ),
+                    child: const Text('shell open'),
+                  ),
+                )
+              : const Scaffold(body: Text('login')),
+        ),
+      ),
+    );
+    await tester.tap(find.text('shell open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('تم تأكيد طلبك'), findsOneWidget);
+
+    await tester.tap(find.text('العودة للرئيسية'));
+    await tester.pumpAndSettle();
+    expect(find.text('تم تأكيد طلبك'), findsNothing);
+    expect(find.text('shell open'), findsOneWidget);
+    expect(ShellHome.requests.value, before + 1);
+  });
 }

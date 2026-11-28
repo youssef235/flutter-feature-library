@@ -50,8 +50,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                     GradientButton(
                       tint: MidnightTint.violet,
                       label: 'العودة للرئيسية',
-                      onPressed: () =>
-                          Navigator.of(context).popUntil((r) => r.isFirst),
+                      onPressed: () => ShellHome.backToHome(context),
                     ),
                   ],
                 ),
