@@ -239,6 +239,35 @@ void main() {
         throwsA(isA<StoreAdminException>()),
       );
     });
+
+    test('product and category imageUrl: only http/https, Arabic message', () {
+      const msg = 'رابط الصورة لازم يبدأ بـ http أو https.';
+      StoreAdminProductInput p(String? u) => StoreAdminProductInput(
+        categoryId: 'c1',
+        name: 'x',
+        price: 1,
+        imageUrl: u,
+      );
+      for (final bad in [
+        'javascript:alert(1)',
+        'ftp://h/a.png',
+        'file:///etc/passwd',
+        'data:image/png;base64,AAAA',
+        '//h/a.png',
+        'not a url',
+        'https://',
+      ]) {
+        expect(validateProduct(p(bad)), msg, reason: bad);
+        expect(
+          validateCategory(StoreAdminCategoryInput(name: 'x', imageUrl: bad)),
+          msg,
+          reason: bad,
+        );
+      }
+      for (final ok in [null, '', '  ', 'http://h/a.png', ' https://h/a.png ']) {
+        expect(validateProduct(p(ok)), isNull, reason: '$ok');
+      }
+    });
   });
 
   group('SpringBootStoreAdminRepository', () {
