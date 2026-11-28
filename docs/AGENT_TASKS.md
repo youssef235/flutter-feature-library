@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (FE-8 DONE-CLAIMED)
+Last updated: 2026-11-28 by frontend agent (Section 11 and PLATFORM_VISION addendum applied)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -13,6 +13,7 @@ Last updated: 2026-11-28 by frontend agent (FE-8 DONE-CLAIMED)
 1. Read Section 10 of this file (engineering law). `docs/feature-checklist.md` never existed in git; Section 10 replaces it.
 2. Read sections 1 to 4 of this file before touching code.
 3. Two repos: **frontend/library** (`flutter-feature-library`) and **backend** (`app-builder-backend`). Each task says which.
+4. After Phase 1 (this file) is closed, work continues with `docs/PLATFORM_VISION.md` (Phase 2, Feature-First platform). That file is reference only until the Architect writes `PHASE 1 CLOSED` in Section 8. Do not start Phase 2 work before that line exists.
 
 ## 1. Protocol (binding)
 
@@ -446,6 +447,9 @@ features/admin (generic AdminRepository over collections, path /admin/apps/..., 
 ### Input names vs the backend dispatch (frontend, 2026-11-28)
 The backend sends build_id, app_id, app_name, template, features, api_base_url (and signing_url only when signing is on) with ref "main". It does NOT send primary_color, secondary_color or theme_mode (nor library_ref), so the workflow defaults apply and the generated APK comes out with the default colours and light theme, not the wizard's colours. signing_url is not declared in build-apk.yml (harmless while signing is OFF). See FE-6 answers above.
 
+### PLATFORM_VISION recorded (frontend, 2026-11-28)
+`docs/PLATFORM_VISION.md` copied unchanged, 199 lines, sha256 d81278ffe020337f8a97298de2697601ca75a55cb62eb87ee1aa9ac1e460c381 (matches the value relayed by the coordinator). Commit `docs: add PLATFORM_VISION (reference only)`. Reference only; no Phase 2 work.
+
 ## 8. Review log (Architect writes here)
 
 | Date | Task | Result | Reason / required change |
@@ -483,6 +487,7 @@ The backend sends build_id, app_id, app_name, template, features, api_base_url (
 | 2026-11-28 | FE-6 | READY for Owner dispatch (not VERIFIED) | Push of mvp/sprint-1 approved (frontend repo only). VERIFIED only after the real build succeeds and the proof block matches. Before dispatch answer in section 7: (1) does the package id scheme apply to the legacy path (must not change); (2) does versionCode increase per build; (3) input names vs what the backend dispatches (file and lines); (4) git log/diff counts for main..mvp/sprint-1 and the secrets grep summary. |
 | 2026-11-28 | FE-7 | contract golden files | The fixtures must be golden files produced by the backend (docs/contracts/app-auth-register.json, app-auth-login.json, app-auth-preview.json, token replaced by a fixed placeholder in the written file only), copied into the frontend repo with a parser test; sha256 must match in both repos. |
 | 2026-11-28 | FE-9 | ON HOLD | Until the evidence block has commit 2bb32a7, the grep command and output, and the 374 count (added, see section 6). |
+| 2026-11-28 | PLATFORM_VISION | RECORDED | Phase 2 file added as reference only. Gate: Architect writes PHASE 1 CLOSED. No Phase 2 work before it. |
 
 ## 9. Backlog after the MVP (not in scope now)
 
@@ -512,3 +517,15 @@ P1: Flyway; move `ErrorResponse` to `common`; transaction boundaries and DB cons
 **Release and infra**
 - Any push to the backend main triggers a deploy and burns one of 5 slots per 12 hours. Never call the container restart endpoint (it burns a slot).
 - Never put tokens or secrets in the repo, workflow files, or evidence. Cost stays zero.
+
+---
+
+## 11. After this checklist: Phase 2 (Final Platform Vision)
+
+- **Phase 1** is this file: finish the current foundation, fix problems, secure the infrastructure, complete the essential functions of the current version (store template end to end, R1, E2E, R2).
+- **Phase 2** is `docs/PLATFORM_VISION.md`: turn the platform into a real Feature-First platform (features are the building blocks, templates are only ready-made bundles of features, the platform understands feature compatibility, dependencies and conflicts before build, and composes real runnable, maintainable, exportable projects).
+- **Gate:** Phase 2 starts only after the Architect writes `PHASE 1 CLOSED` in Section 8. Until then no Phase 2 task, no refactor toward Phase 2, no renaming "in preparation".
+- **What Phase 1 completion does not mean:** having about 30 features does not make the platform architecturally complete.
+- **Storage:** `docs/PLATFORM_VISION.md` lives in the same repos as this file, same content and same sha256 in both. When Phase 2 opens, the coordinator creates `docs/PHASE2_TASKS.md` in the same format as this file and tracks P2 tasks there. This file stays as history (do not delete earlier evidence).
+- **Relation to Section 9 (backlog):** the Phase 2 file supersedes the composition-related P1 items (restaurant and booking composition, remaining modules scoped by `appId`, Flyway, targets key, per-app limits). They are executed as P2 tasks, not separately.
+- **Until the gate opens**, agents may only do one Phase 2 related thing: copy `docs/PLATFORM_VISION.md` into both repos, commit it as `docs: add PLATFORM_VISION (reference only)`, and report the sha256 in Section 7.
