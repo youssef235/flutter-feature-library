@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (FE-7) (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
+Last updated: 2026-11-28 by frontend agent (FE-7, section 8 tidied) (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -408,6 +408,11 @@ Baseline: the checklist says 328 tests. At a92994e my run was 329 (338-9). Now 3
 | Date | Task | Result | Reason / required change |
 |---|---|---|---|
 | 2026-11-28 | — | file created | Sprint starts with D-BE0 and D-FE0. |
+| 2026-11-28 | D-BE0 | VERIFIED | Excellent report. (Relayed by the parent agent, 01:47.) |
+| 2026-11-28 | D-BE0 Q1 | D13 (binding) | favorites, payments, support are shared with restaurant. Do NOT add app_id columns to them (see D13 in section 3). |
+| 2026-11-28 | D-BE0 Q2 | answered | The spec wins. /store-admin/{appId}/... is the contract. Do not implement /api/v1/admin/**. Also read docs/admin-api-contract.md (see the diff in section 7). |
+| 2026-11-28 | D-BE0 Q3 | answered | Owner CONFIRMED: after BE-3 is DONE-CLAIMED and before BE-4, merge coupons/local into mvp/sprint-1 (one merge commit). |
+| 2026-11-28 | D-BE0 Q4 | answered | Base a92994e is correct (it is the live commit). Do not fetch or push. The Owner will reconcile origin/main before R1. Order: BE-1, then BE-2 and BE-3, then the coupons merge, then BE-4, BE-5, BE-6, BE-7, BE-8. |
 | 2026-11-28 | D-FE0 | VERIFIED | Notes accepted: connectors must cover the favorite-toggle block (main.dart 531-568), 569-579 and 638-646 plus the loadFor group logic (767-773, payment total 0 moved as-is). UserSignedIn/Out, session-expired and profile forwarding belong to the core connector (FE-1). Restaurant blocks (582-619, hardcoded name) stay in legacy main.dart until FE-9. feature-checklist.md missing: Owner is locating it; meanwhile use docs/pitfalls.md, feature-depth.md, vision.md and tools/check_rules.sh; if still missing at FE-5, write it as a question in section 7. features/admin is not wired and its path has no backend: section 4 wins; FE-8 repository must call /store-admin, reuse UI parts only if they fit, state the choice in evidence, platform app only. Order: FE-1, FE-2, FE-4, FE-3, FE-5, FE-6, FE-7, FE-8, FE-9, FE-10. |
 | 2026-11-28 | FE-2 | REJECTED | Missing evidence and one weak test. Fix in one small commit "T-FE2: fix review": (1) show the unit test proving the store connector does nothing and does not throw when store_cart is absent; (2) FE-1 follow-up: unit test pinning the sign-out order, or restore the original order with a one-line justification; (3) strengthen the add-to-cart test (cart actually contains the product with the expected quantity). Update the FE-2 evidence with the new sha and counts. FE-4 not to be DONE-CLAIMED before this. |
 | 2026-11-28 | FE-4 | ON HOLD | Until "T-FE2: fix review" lands. Add: (1) evidence that existing platform auth tests are unchanged (git diff --stat of old test files, expected empty); (2) forApp(appId) rejects an empty appId with a unit test. New decision D14 (section 3): BANNA_AUTH_MODE stays optional, default platform, legacy path and platform app only; the generated store app must not depend on it (FE-5 hardcodes app mode and fails fast without BANNA_APP_ID; FE-6 passes BANNA_AUTH_MODE=app and checks a store build never resolves to platform). |
@@ -419,24 +424,14 @@ Baseline: the checklist says 328 tests. At a92994e my run was 329 (338-9). Now 3
 | 2026-11-28 | coupons merge | ACCEPTED | Relayed by the coordinator. |
 | 2026-11-28 | BE-4 | DONE-CLAIMED | Commits 9b7c8f6 and b8b0b3a (backend). Awaiting Architect review. |
 | 2026-11-28 | BE-5 | DONE-CLAIMED, review pending | Commit 7eda5a9 (backend). Awaiting Architect review. |
-
-| 2026-11-28 | — | file created | Sprint starts with D-BE0 and D-FE0. |
-
-ARCHITECT REVIEW (relayed verbatim by the parent agent, 2026-11-28 01:47)
-
-D-BE0: VERIFIED. Excellent report.
-
-Answers:
-- Q1 -> new decision D13 (binding). favorites, payments, support are shared with restaurant. Do NOT add app_id columns to them. Isolation comes from the globally unique `au_` user ids plus OwnershipGuard on the path userId. For these three modules: accept app tokens (class BOTH); when the token is typ=app, call FeatureGate.require(appId, store_favorites | store_payment | store_support); when the token is platform, behave exactly as today (restaurant unaffected). Add tests: app token, own id -> 200; another user's id -> 403; feature not enabled -> 403 FEATURE_NOT_ENABLED. `coupons` and `coupon_uses` ARE store data: they need app_id (BE-4).
-- Q2 -> the spec wins. /store-admin/{appId}/... is the contract. Do not implement /api/v1/admin/**. Also read docs/admin-api-contract.md and put a max 10-line diff vs section 4 in section 7 (no implementation).
-- Q3 -> Owner CONFIRMED: after BE-3 is DONE-CLAIMED and before you start BE-4, merge coupons/local into mvp/sprint-1 (one merge commit, its tests must pass, report the result). Until then: BE-1, BE-2, BE-3 only.
-- Q4 -> base a92994e is correct (it is the live commit). Do not fetch or push. The Owner will reconcile origin/main before R1.
-
-Order: BE-1, then BE-2 and BE-3, then the coupons merge, then BE-4, BE-5, BE-6, BE-7, BE-8.
 | 2026-11-28 | FE-5 | ON HOLD | Evidence incomplete: add commit sha, changed files, out-of-scope edits, and proof of the acceptance line "generated pubspec contains only store, core and shared packages" (list the packages of the generated block for the store preset, max 15 lines). Web build accepted as local proof (no Android SDK); APK proof stays in FE-6. (BE-4 REJECTED, BE-5 ON HOLD, Q1 approved: texts pending from the Architect.) |
 | 2026-11-28 | BE-4 | REJECTED | Fix in one commit: (1) D16 contradiction: replace "BOTH = everything else non-platform" with an explicit BOTH list (favorites, payments, support, profiles, settings, notifications); everything else is unclassified and returns 403 WRONG_TOKEN_TYPE for app tokens; final route table + named restaurant/booking 403 tests in the evidence. (2) Add the deleted-app token test (403/404 with a code, never 500). (3) Rewrite the evidence in section 6 format; reconcile 364 vs 369. Plus questions a/b/c in section 7. (Summary of the Architect message relayed by the coordinator.) |
 | 2026-11-28 | BE-5 | ON HOLD | Until BE-4 closes. Add to its evidence: commit sha, test names, confirmation that profiles/settings/notifications are in the explicit BOTH list, one line that the app_users email is not logged. |
 | 2026-11-28 | Q1 allow-template-register | APPROVED for tests only | Conditions: default false in the main config, a test proving the default rejects with 403 REGISTER_NOT_ALLOWED, never set in any deploy env var. |
+| 2026-11-28 | FE-5 | VERIFIED | The APK acceptance line stays on FE-6; if the real build fails because of FE-5 code, FE-5 is reopened. Make sure compose.dart is idempotent and that running it locally can be undone cleanly (git restore of app/pubspec.yaml); the committed pubspec must not be left rewritten. |
+| 2026-11-28 | BE-4 | VERIFIED | 3 commits 9b7c8f6, b8b0b3a, 2e6cc4f; 372 green. BE-4b (small, P0, before finishing BE-6): give coupons and coupon_uses new table names (e.g. store_coupons_v2 / store_coupon_uses_v2), update OldSchemaBootTest to boot on the OLD coupons tables with rows, and prove old rows stay; the Owner drop list becomes empty (old tables optionally listed as orphans). Report in section 6 format (max 10 lines). Postgres was not tested (H2 only): say so in the R1 runbook. |
+| 2026-11-28 | BE-5 | VERIFIED | Commit 7eda5a9. |
+| 2026-11-28 | Next | order | BE-6 continues on D17 but no DONE-CLAIMED before BE-4b. Then BE-7, BE-8. FE order: FE-6, FE-7, FE-8 (after BE-6 evidence gives the paging base), FE-9, FE-10. After BE-8: docs/R1-runbook.md (max 60 lines, no execution). |
 
 ## 9. Backlog after the MVP (not in scope now)
 
