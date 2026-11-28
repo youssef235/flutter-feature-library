@@ -842,3 +842,4 @@ First ci.yml run failed (empty package matrix when only docs changed); fixed, aw
 | 28 Nov | LOCAL: T-FE10 composition matrix | tools/composition_matrix.sh + CI job; seed 7: 6/6 OK; deliberate bad import: 0/2 |
 | 28 Nov | LOCAL: T-FE8 contract test | 9 backend store-admin golden files (sha256 verified) + parser tests (admin +5 = 36) |
 | 28 Nov | LOCAL: T-FE8 loopback | store_admin_loopback_test: golden responses over real HttpApiClient (admin 37) |
+| 28 Nov | LOCAL: compose hardening | parseFeatureList (trim, drop empties) + 3 tests: trim, typo/case/space fail with clear error, CLI exit 2 writes nothing (app 380) |

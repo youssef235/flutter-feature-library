@@ -29,6 +29,14 @@ class ComposeException implements Exception {
   String toString() => 'compose: $message';
 }
 
+/// Splits the comma separated `features` input: spaces around each id are
+/// trimmed and empty entries are dropped. Nothing else is changed, so a typo
+/// still reaches [resolveFeatures] and fails there.
+List<String> parseFeatureList(String raw) => [
+  for (final e in raw.split(','))
+    if (e.trim().isNotEmpty) e.trim(),
+];
+
 /// The composed ids: [selected] plus [alwaysComposed] plus every `requires`
 /// (auto_add), ordered so a feature comes after what it requires. Throws for
 /// an id that has no factory.
@@ -202,7 +210,7 @@ void main(List<String> argv) {
   }
 
   try {
-    final features = (opt('features') ?? '').split(',').map((e) => e.trim());
+    final features = parseFeatureList(opt('features') ?? '');
     final deps = _json('docs/feature-dependencies.json');
     final factories = _json('docs/feature-factories.json');
     final ids = resolveFeatures(features, deps, factories);

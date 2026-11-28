@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (FE-8 transport check, features proof)
+Last updated: 2026-11-28 by frontend agent (compose.dart trim/unknown-id tests)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -511,6 +511,7 @@ The backend sends build_id, app_id, app_name, template, features, api_base_url (
 3. Format of `features`: a plain comma-separated string of component ids, not JSON. The workflow passes it unchanged through the env var FEATURES to `dart run tools/compose.dart --features "$FEATURES"` (compose splits on commas and trims; empty entries are ignored; auth and profile are always added, requires are auto-added) and to `--dart-define=BANNA_FEATURES`. Example of a value the workflow accepts: `store_catalog,store_cart,store_orders`.
 4. Not verified by me: a REAL value from the backend dispatch. The backend repo on my box has no dispatch code, so the example above is the workflow's accepted format, not captured backend output. Request: the backend agent should paste one real `features` value from its dispatch test.
 5. Proof the ids reach compose.dart unchanged: build-apk.yml (step 'Compose features (composed templates only)') sets `FEATURES: ${{ inputs.features }}` and runs `dart run tools/compose.dart --features "$FEATURES"`; the workflow itself does no splitting, compose.dart line 205 does `split(',').map(trim)`. Run with FEATURES=store_catalog,store_cart,store_orders and `--print` gave `auth,profile,store_catalog,store_cart,store_orders`. Real backend value: still requested from the backend agent.
+6. compose.dart hardening (Architect round, tests in app/test/generated_app_test.dart): input split and trim in `parseFeatureList` (tools/compose.dart line 35, used at line 213: spaces around each id trimmed, empty entries dropped); unknown id or typo -> `ComposeException('unknown feature "<id>"')` (line 58) -> main prints it to stderr and `exit(2)` (line 235) BEFORE any file is written, so the workflow step fails and no app is built without the feature. New tests: parseFeatureList trims/drops empties; typo store_catlog, Store_Catalog and 'store catalog' all fail with the exact message; CLI test: `--features ' store_catalog , store_cart '` prints the resolved ids, and an unknown id exits 2 with the message and leaves the pubspec unchanged and the registry unwritten. app 380 tests.
 
 ### PLATFORM_VISION recorded (frontend, 2026-11-28)
 `docs/PLATFORM_VISION.md` copied unchanged, 199 lines, sha256 d81278ffe020337f8a97298de2697601ca75a55cb62eb87ee1aa9ac1e460c381 (matches the value relayed by the coordinator). Commit `docs: add PLATFORM_VISION (reference only)`. Reference only; no Phase 2 work.

@@ -42,6 +42,71 @@ void main() {
       );
     });
 
+    test('parseFeatureList trims spaces around every id and drops empties', () {
+      expect(
+        parseFeatureList(' store_catalog ,\tstore_cart\n, ,store_orders,'),
+        ['store_catalog', 'store_cart', 'store_orders'],
+      );
+      expect(parseFeatureList(''), isEmpty);
+    });
+
+    test('a typo fails with a clear message, not a silent app without it', () {
+      expect(
+        () =>
+            resolveFeatures(parseFeatureList('store_catlog'), deps, factories),
+        throwsA(
+          isA<ComposeException>().having(
+            (e) => e.message,
+            'message',
+            'unknown feature "store_catlog"',
+          ),
+        ),
+      );
+      // Case and a stray inner space are typos too, never guessed.
+      for (final bad in ['Store_Catalog', 'store catalog']) {
+        expect(
+          () => resolveFeatures(parseFeatureList(bad), deps, factories),
+          throwsA(isA<ComposeException>()),
+        );
+      }
+    });
+
+    test('the CLI trims, and exits 2 with the error and writes nothing on an unknown id', () async {
+      final tmp = Directory.systemTemp.createTempSync('compose_cli');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      final ok = await Process.run('dart', [
+        'run',
+        'tools/compose.dart',
+        '--print',
+        '--features',
+        ' store_catalog , store_cart ',
+      ], workingDirectory: '..');
+      expect(ok.exitCode, 0, reason: '${ok.stderr}');
+      expect(
+        (ok.stdout as String).trim(),
+        'auth,profile,store_catalog,store_cart',
+      );
+
+      final registry = '${tmp.path}/registry.g.dart';
+      final pubspec = File('${tmp.path}/pubspec.yaml')
+        ..writeAsStringSync(File('pubspec.yaml').readAsStringSync());
+      final before = pubspec.readAsStringSync();
+      final bad = await Process.run('dart', [
+        'run',
+        'tools/compose.dart',
+        '--features',
+        'store_catalog,store_catlog',
+        '--pubspec',
+        pubspec.path,
+        '--registry',
+        registry,
+      ], workingDirectory: '..');
+      expect(bad.exitCode, 2);
+      expect(bad.stderr as String, contains('unknown feature "store_catlog"'));
+      expect(File(registry).existsSync(), isFalse);
+      expect(pubspec.readAsStringSync(), before);
+    });
+
     test('the store connector pulls its packages into the pubspec', () {
       final pkgs = packageIds(const ['store_catalog'], factories);
       expect(pkgs.length, greaterThan(1));
