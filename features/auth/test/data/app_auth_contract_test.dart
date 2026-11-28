@@ -1,7 +1,7 @@
 /// Contract test: the frontend parser reads the EXACT bodies the backend
 /// returned from a MockMvc run of the BE-2 app-auth endpoints (token replaced
 /// by `<jwt>`; `typ=app` is inside the JWT, not a body field). Fixtures:
-/// test/fixtures/app_auth_preview.json and app_auth_login.json.
+/// docs/contracts/app-auth-*.json.
 library;
 
 import 'dart:io';
@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-String _fixture(String name) => File('test/fixtures/$name').readAsStringSync();
+String _fixture(String name) => File('../../docs/contracts/$name').readAsStringSync();
 
 SpringBootAuthRepository _repo(String body, void Function(http.Request) seen) {
   final client = MockClient((request) async {
@@ -33,7 +33,7 @@ void main() {
   test('login reads the real app-auth login body', () async {
     http.Request? req;
     final session = await _repo(
-      _fixture('app_auth_login.json'),
+      _fixture('app-auth-login.json'),
       (r) => req = r,
     ).signIn(identifier: 'Sara@example.com', password: 'pw123456');
     expect(req!.url.path, '/api/v1/app-auth/tpl-store/login');
@@ -47,7 +47,7 @@ void main() {
     'the preview body parses the same way (unknown appId field ignored)',
     () async {
       final session = await _repo(
-        _fixture('app_auth_preview.json'),
+        _fixture('app-auth-preview.json'),
         (_) {},
       ).signIn(identifier: 'x@y.z', password: 'pw123456');
       expect(session.userId, startsWith('au_'));

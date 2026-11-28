@@ -117,7 +117,7 @@ void main() {
   });
 
   test('the preview token is read from the real backend body', () async {
-    final body = File('../features/auth/test/fixtures/app_auth_preview.json')
+    final body = File('../docs/contracts/app-auth-preview.json')
         .readAsStringSync();
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
