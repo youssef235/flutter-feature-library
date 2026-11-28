@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (FE-5 hold response, D17) (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
+Last updated: 2026-11-28 by frontend agent (FE-6, BE review rows) (canonical copy lives in the frontend repo; copy unchanged to the backend repo at the end of each session, never edit separately).
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -345,6 +345,12 @@ Commit: 6749b81 (merge commit)      Branch: mvp/sprint-1
 - Change: `AppUsersRepository.findById` (+impl); `AuthProfileIdentitySource` now looks in `users` then `app_users` (ids "au_" never collide). No controller change: these routes are BOTH, OwnershipGuard already keys on the token's user id.
 - Platform behaviour unchanged (existing profile/settings/notifications tests pass untouched). No deviations, no out-of-scope edits.
 
+### T-FE6 (DONE-CLAIMED, local; the APK run is the Owner's dispatch)
+- build-apk.yml: new `library_ref` input (checkout ref), library sha recorded in release notes; composed path when the template is in composition-supported.json (`dart run tools/compose.dart` + check_rules), `-t lib/main_generated.dart`, `--target-platform android-arm,android-arm64`, `BANNA_AUTH_MODE=app` passed explicitly, and the step fails if the generated entry files mention BANNA_AUTH_MODE; legacy templates keep `lib/main.dart` and platform mode. No restaurant id is passed (the workflow never did; the rest-sharq default only exists in the legacy build_config).
+- gen_app.sh: optional 4th arg sha -> package id suffix. Run locally: `gen_app.sh 32ab4fa5-... متجري store 055e877aa7bc` -> applicationId app.banna.gen.a32ab4fa5_fe43_47c8_bd6e_s055e877, label متجري (files restored afterwards).
+- Local proof: compose --features store_catalog, then pub get and `flutter build web -t lib/main_generated.dart` with BANNA_AUTH_MODE=app: PASS (connectors compile with an unselected-feature subset). YAML parses. Not verified: the real GitHub run, APK, aapt output (Owner dispatch: docs/OWNER_DISPATCH_FE6.md).
+- Owner inputs (no secrets): docs/OWNER_DISPATCH_FE6.md.
+
 ## 7. Questions for the Architect (agents write here)
 
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
@@ -422,6 +428,9 @@ Answers:
 
 Order: BE-1, then BE-2 and BE-3, then the coupons merge, then BE-4, BE-5, BE-6, BE-7, BE-8.
 | 2026-11-28 | FE-5 | ON HOLD | Evidence incomplete: add commit sha, changed files, out-of-scope edits, and proof of the acceptance line "generated pubspec contains only store, core and shared packages" (list the packages of the generated block for the store preset, max 15 lines). Web build accepted as local proof (no Android SDK); APK proof stays in FE-6. (BE-4 REJECTED, BE-5 ON HOLD, Q1 approved: texts pending from the Architect.) |
+| 2026-11-28 | BE-4 | REJECTED | Fix in one commit: (1) D16 contradiction: replace "BOTH = everything else non-platform" with an explicit BOTH list (favorites, payments, support, profiles, settings, notifications); everything else is unclassified and returns 403 WRONG_TOKEN_TYPE for app tokens; final route table + named restaurant/booking 403 tests in the evidence. (2) Add the deleted-app token test (403/404 with a code, never 500). (3) Rewrite the evidence in section 6 format; reconcile 364 vs 369. Plus questions a/b/c in section 7. (Summary of the Architect message relayed by the coordinator.) |
+| 2026-11-28 | BE-5 | ON HOLD | Until BE-4 closes. Add to its evidence: commit sha, test names, confirmation that profiles/settings/notifications are in the explicit BOTH list, one line that the app_users email is not logged. |
+| 2026-11-28 | Q1 allow-template-register | APPROVED for tests only | Conditions: default false in the main config, a test proving the default rejects with 403 REGISTER_NOT_ALLOWED, never set in any deploy env var. |
 
 ## 9. Backlog after the MVP (not in scope now)
 
