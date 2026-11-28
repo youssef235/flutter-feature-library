@@ -8,7 +8,7 @@
 - التاريخ: 2026-11-28 (الصبح، بتوقيت القاهرة).
 - Frontend (flutter-feature-library) فرع mvp/sprint-1: HEAD المحلي والمدفوع على GitHub 2514860 (متطابقين وقت الـ SYNC). PR #5 مفتوح وما اتدمجش. main = ef28d99، ما اتلمسش. CI على 2514860: success.
 - Frontend push: اتعمل push لـ mvp/sprint-1 بس. PR #5 مفتوح وما اتدمجش: https://github.com/youssef235/flutter-feature-library/pull/5
-- Backend (app-builder-backend) فرع mvp/sprint-1: آخر HEAD وصلني 41935a1 (من الـ coordinator، ما راجعتوش بنفسي في الـ SYNC ده)، محلي بس، من غير push ولا deploy. الـ origin عنده فيه token ميت لازم يتنضف قبل أي push.
+- Backend (app-builder-backend) فرع mvp/sprint-1: HEAD 3ef0e1b (متأكد من الـ backend في SYNC 15:15، الشجرة نضيفة؛ كان 41935a1 قبله)، محلي بس، من غير push ولا deploy. الـ origin عنده فيه token ميت لازم يتنضف قبل أي push.
 - Deploy: ما حصلش أي deploy. R1 مقفول.
 - AGENT_TASKS.md: 663 سطر، sha256 8b95f25e90e88303a88b72599537d8d00a7063c56525358dff9327e80c5cca6c (بعد إدراج قواعد ProductRequest وFEATURES_REQUIRED ونتيجة rehearsal BE-9 في T-BE6). الملف ده مدفوع على GitHub مع الفرع (2514860).
 
