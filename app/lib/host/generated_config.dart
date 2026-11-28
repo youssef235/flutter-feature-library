@@ -16,7 +16,7 @@ class GeneratedConfig {
   static const _secondary = String.fromEnvironment('BANNA_SECONDARY');
 
   /// A generated app always signs its customers in on the app pool
-  /// `/api/v1/app-auth/{appId}` (D14); it never reads BANNA_AUTH_MODE.
+  /// `/api/v1/app-auth/{appId}` (D14); it never reads the auth-mode build define.
   static String authBasePathFor(String appId) =>
       SpringBootAuthRepository.appBasePath(appId);
 
