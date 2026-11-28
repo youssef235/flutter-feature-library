@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (review decisions recorded, BE-7 text per D18, input-names comparison)
+Last updated: 2026-11-28 by frontend agent (Owner actions pending recorded)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -511,6 +511,15 @@ The backend sends build_id, app_id, app_name, template, features, api_base_url (
 
 ### PLATFORM_VISION recorded (frontend, 2026-11-28)
 `docs/PLATFORM_VISION.md` copied unchanged, 199 lines, sha256 d81278ffe020337f8a97298de2697601ca75a55cb62eb87ee1aa9ac1e460c381 (matches the value relayed by the coordinator). Commit `docs: add PLATFORM_VISION (reference only)`. Reference only; no Phase 2 work.
+
+### Owner actions pending (recorded at the Owner's request via the coordinator, 2026-11-28)
+Status: NOT DONE YET (the Owner is away from the laptop). Nothing below has been executed by any agent.
+Order when the Owner is back:
+1. [ ] Push the frontend branch `mvp/sprint-1` only (frontend repo; no push to main, no backend push).
+2. [ ] Open a PR from `mvp/sprint-1` WITHOUT merging it.
+3. [ ] Dispatch `build-apk.yml` twice as in `docs/evidence/FE-6-dispatch.md` (store with the dummy app_id, and the restaurant check).
+4. [ ] Then pg_dump from the live DB and restore it locally (BE-9 item).
+When the dispatches run, the Owner hands over the run URL and the proof block (aapt output) for the evidence in Section 6.
 
 ## 8. Review log (Architect writes here)
 
