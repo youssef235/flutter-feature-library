@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 16:25 by frontend agent (Section 6: R1 evidence, numbers only; Section 7: PLATFORM_VISION dashboard decision line; no status changes in Sections 6 or 8)
+Last updated: 2026-11-28 17:15 by frontend agent (Section 7: R2-1 abi input note; workflow build-apk.yml abi input; no status changes in Sections 6 or 8)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -579,6 +579,9 @@ The backend sends build_id, app_id, app_name, template, features, api_base_url (
 Update 2026-11-28 15:20: current `docs/PLATFORM_VISION.md` is 205 lines, sha256 18cfa99e3f642aafa26c0fe070649db105a6ef1b4499b9debd94becea73aa5a0 (it now also records two Owner decisions: the two build paths, and iOS and desktop as official targets). Still reference only; no Phase 2 work until PHASE 1 CLOSED.
 
 Update 2026-11-28 16:25 (Owner decision, per-app dashboard, documentation only): current `docs/PLATFORM_VISION.md` is 236 lines, sha256 21c38413ce99097bbcdce2db6f7d434a94f0597743c63637afe22a220a55c78f. Same file to be copied byte-identical to the backend repo. Local commit only; push deferred until a new Owner-approved token.
+
+### R2-1 abi input for build-apk.yml (frontend, 2026-11-28 17:15)
+Cause of R2 (white screen then close on a PC emulator): commit 8415427 pinned `--target-platform android-arm,android-arm64`, so the APK had no x86_64 libraries. `build-apk.yml` now has one input `abi` (choice, default `arm`): `arm` = android-arm,android-arm64 (phones, as before, about 33 MB); `emulator` = adds android-x64, versionName suffix `-emu`; `universal` = every ABI Flutter can build, suffix `-uni`. Deviation, with reason: Flutter 3.50.1 (`flutter build apk -h`) only accepts android-arm, android-arm64 and android-x64, so `android-x86` cannot be requested and `universal` builds the same ABIs as `emulator`, only the suffix differs. The package id does not change. The release notes now print the abi input and the native ABIs found in the APK. The backend sends no `abi`, so it builds `arm`; adding `abi` to the wizard needs a backend dispatch change and a deploy, so it is deferred to P2-K (targets). Until then use a manual dispatch from GitHub Actions with abi=emulator. Local commit only until a new Owner-approved token exists.
 
 ### Owner actions pending (recorded at the Owner's request via the coordinator, 2026-11-28)
 Status (2026-11-28 03:50): steps 1 to 3 DONE by the frontend agent with the Owner's delegation (fine-grained PAT limited to the frontend repo, the classic token revoked); step 4 (pg_dump) is not mine and is not done. See the FE-6 evidence below.
