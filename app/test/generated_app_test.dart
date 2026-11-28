@@ -107,6 +107,31 @@ void main() {
       expect(pubspec.readAsStringSync(), before);
     });
 
+    test('the CLI fails (exit 2, writes nothing) when FEATURES is empty or blank', () async {
+      final tmp = Directory.systemTemp.createTempSync('compose_empty');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      final registry = '${tmp.path}/registry.g.dart';
+      final pubspec = File('${tmp.path}/pubspec.yaml')
+        ..writeAsStringSync(File('pubspec.yaml').readAsStringSync());
+      final before = pubspec.readAsStringSync();
+      for (final raw in ['', ' , ,']) {
+        final r = await Process.run('dart', [
+          'run',
+          'tools/compose.dart',
+          '--features',
+          raw,
+          '--pubspec',
+          pubspec.path,
+          '--registry',
+          registry,
+        ], workingDirectory: '..');
+        expect(r.exitCode, 2, reason: 'raw="$raw"');
+        expect(r.stderr as String, contains('features is empty'));
+      }
+      expect(File(registry).existsSync(), isFalse);
+      expect(pubspec.readAsStringSync(), before);
+    });
+
     test('the store connector pulls its packages into the pubspec', () {
       final pkgs = packageIds(const ['store_catalog'], factories);
       expect(pkgs.length, greaterThan(1));

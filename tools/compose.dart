@@ -211,6 +211,12 @@ void main(List<String> argv) {
 
   try {
     final features = parseFeatureList(opt('features') ?? '');
+    if (features.isEmpty) {
+      throw ComposeException(
+        'features is empty: a composed build needs at least one feature id '
+        '(an app of only auth and profile is not a store)',
+      );
+    }
     final deps = _json('docs/feature-dependencies.json');
     final factories = _json('docs/feature-factories.json');
     final ids = resolveFeatures(features, deps, factories);
