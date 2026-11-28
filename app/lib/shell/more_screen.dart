@@ -12,7 +12,8 @@ class MoreEntry {
   final String route;
 }
 
-/// Everything a store app can reach that has no tab of its own. An entry is
+/// Everything a store app can reach that has no tab of its own. Payment is
+/// deliberately absent: the screen does not charge anything (R2-HON). An entry is
 /// shown only when its route exists in the app, so a build never lists a
 /// screen it does not contain. Routes are plain strings: the shell knows
 /// route names, never feature code (rule 11).
@@ -20,7 +21,6 @@ const List<MoreEntry> storeMoreEntries = [
   MoreEntry('الإشعارات', Icons.notifications_rounded, '/notifications'),
   MoreEntry('المفضلة', Icons.favorite_rounded, '/store-favorites'),
   MoreEntry('الكوبونات', Icons.local_offer_rounded, '/store-coupons'),
-  MoreEntry('طرق الدفع', Icons.credit_card_rounded, '/store-payment'),
   MoreEntry('الدعم', Icons.support_agent_rounded, '/store-support'),
   MoreEntry('المظهر', Icons.brightness_6_rounded, '/theme-mode'),
   MoreEntry('الإعدادات', Icons.settings_rounded, '/settings'),

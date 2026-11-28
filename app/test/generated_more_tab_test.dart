@@ -83,13 +83,15 @@ void main() {
       '/notifications',
       '/store-favorites',
       '/store-coupons',
-      '/store-payment',
       '/store-support',
       '/theme-mode',
       '/settings',
     ]) {
       expect(find.byKey(Key('more_$route')), findsOneWidget, reason: route);
     }
+    // R2-HON: payment is composed (route exists) but never listed.
+    expect(find.byKey(const Key('more_/store-payment')), findsNothing);
+    expect(find.text('طرق الدفع'), findsNothing);
     await tester.tap(find.byKey(const Key('more_/store-coupons')));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(seconds: 1));

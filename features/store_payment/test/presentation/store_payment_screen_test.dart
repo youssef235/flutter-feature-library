@@ -40,7 +40,11 @@ void main() {
     expect(find.text('الدفع عند الاستلام'), findsOneWidget);
     expect(find.text('محفظة إلكترونية'), findsWidgets);
     expect(find.text('تقسيط'), findsOneWidget);
-    expect(find.text('الدفع مشفر وآمن بالكامل'), findsOneWidget);
+    expect(find.text('خطط تقسيط'), findsOneWidget);
+    expect(find.textContaining('مشفر'), findsNothing);
+    expect(find.textContaining('valU'), findsNothing);
+    expect(find.textContaining('سهولة'), findsNothing);
+    expect(find.byIcon(Icons.lock_outline), findsNothing);
 
     await tester.runAsync(() => cubit.select(StorePaymentChoice.installments));
     await tester.pumpWidget(

@@ -3,7 +3,7 @@
 final class StorePaymentConfig {
   const StorePaymentConfig({this.installmentsEnabled = true});
 
-  /// Whether the تقسيط (valU / سهولة) option and its 3/6/12-month chips
+  /// Whether the تقسيط option and its 3/6/12-month chips
   /// appear (design s9).
   final bool installmentsEnabled;
 
