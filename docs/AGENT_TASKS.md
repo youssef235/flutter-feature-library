@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (real FE-6 runs, compose empty-features guard, imageUrl goldens, token hygiene)
+Last updated: 2026-11-28 by frontend agent (T-BE6 ProductRequest rules, FEATURES_REQUIRED and BE-9 rehearsal inserted as relayed)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -419,6 +419,9 @@ Validation + 409: StoreAdminAcceptanceTest.validationRejectsBadInputWithTheMessa
 Files changed: 22 (+965/-17) from 2a0884a to d3be083 (incl. wip 83a44f6)
 Out-of-scope edits: none
 Notes / deviations from spec: none
+- ProductRequest validation (src: StoreAdminService.validateProduct, requireName, requireUrl; test StoreAdminAcceptanceTest): name required, trimmed length 1..120, else 400 INVALID_NAME. price required and > 0, else 400 INVALID_PRICE. oldPrice optional; if sent it must be > 0, else 400 INVALID_PRICE. categoryId must be a category of the same app, else 400 CATEGORY_NOT_FOUND. imageUrl optional (null or blank accepted); if present it must be an http or https link, else 400 INVALID_IMAGE_URL (message today in English: "Image must be an http or https link."; Arabic wording waits for the Architect). The same imageUrl rule applies to CategoryRequest. Goldens docs/contracts/store-admin-product-create.json and store-admin-products-list.json carry imageUrl https://cdn.example.com/runner.png (sha256 in SHA256SUMS: 23086f4a1c7e... and 52956b1c1ac9...).
+- Store build with null/empty features: the app template "store" with no features is refused by POST /apps/{userId}/{appId}/build with 400 FEATURES_REQUIRED before any build row or dispatch (commit af9a006, 3 tests). Legacy templates unchanged. This answers the "Frontend note on the real features value" ask for the backend side.
+- BE-9 rehearsal (PG 18.7 local, live read-only): 50 tables, 283 rows live = local; old jar before (A) and after (C) the branch migration: the same 88 routes, identical status codes, 0 ERROR. The earlier 500 on store-coupons was a rehearsal artifact (\copy does not advance identity sequences; live coupon_uses_id_seq = 3); runbook updated (e0cc9e1, T-BE-9c).
 
 ### Evidence T-BE7  (status: DONE-CLAIMED)
 Commit: bbdd2e9      Branch: mvp/sprint-1
