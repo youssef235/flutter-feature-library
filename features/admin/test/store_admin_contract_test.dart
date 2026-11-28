@@ -103,6 +103,7 @@ void main() {
       expect(p.sizes, ['M', 'L']);
       expect(p.colors, ['red']);
       expect([p.rating, p.ratingCount, p.soldCount], [0, 0, 0]);
+      expect(p.imageUrl, 'https://cdn.example.com/runner.png');
       final created =
           await SpringBootStoreAdminRepository(
             apiClient: _Api(_golden('product-create')),
@@ -115,6 +116,7 @@ void main() {
             ),
           );
       expect(created.id, 'sp-00000000-0000-0000-0000-000000000001');
+      expect(created.imageUrl, 'https://cdn.example.com/runner.png');
     },
   );
 

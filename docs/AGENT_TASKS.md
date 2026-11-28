@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (backend round 3 evidence, 12-file SHA256SUMS, BE-7 _shared)
+Last updated: 2026-11-28 by frontend agent (real FE-6 runs, compose empty-features guard, imageUrl goldens, token hygiene)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -381,7 +381,7 @@ Commands run + result (counts): flutter test app 377 passed (375 + 2), features/
 What it does: features/admin/lib/src/store_admin/ holds StoreAdminRepository (domain), FakeStoreAdminRepository (in memory, same rules as BE-6: server ids, CATEGORY_NOT_EMPTY, order transitions), SpringBootStoreAdminRepository on store-admin/{appId}/categories|products|orders with the platform owner token, StoreAdminCubit and StoreAdminScreen (tabs: الأقسام / المنتجات / الطلبات, Arabic empty, error and retry states). The generic admin was not changed. Paging: one constant storeAdminPageBase = 0 (BE-6: 0-based), size 20, the repository follows `total`. No stock field. Rating and sold are shown read-only and never sent. imageUrl must be http(s) (client check plus backend INVALID_IMAGE_URL). Only the valid next statuses are offered (PREPARING -> ON_THE_WAY|CANCELED, ON_THE_WAY -> DELIVERED|CANCELED); backend 409 INVALID_TRANSITION is mapped to Arabic.
 App page: a "إدارة المتجر" button only when the template is store (app_pages.dart, one conditional block under the preview row, layout untouched). app/pubspec.yaml gets feature_admin outside the compose markers (builder-only, not a composed feature). Repository is the Spring one when the host has the shared client, else the in-memory one.
 Tests: add, edit, delete category; delete category with products shows the error and keeps it; add (bad price refused), edit, delete product; order status change offers only valid options; load failure shows message and retry; empty states; fake refuses invalid transition and non-http image; Spring repo: paging from base 0 following total, body has no stock/rating/sold, PATCH status route, 409/403 mapped; app: button present for store, absent for restaurant.
-Golden contract (added after the backend's StoreAdminContractFixturesTest): 9 files docs/contracts/store-admin-*.json (categories-list, category-create, category-not-empty-409, invalid-name-400, invalid-transition-409, order-status, orders-list, product-create, products-list) copied byte for byte; `cd docs/contracts && sha256sum -c SHA256SUMS` -> 9 OK (official sums from the backend, same file). Parser tests: features/admin/test/store_admin_contract_test.dart (+5, admin 36). Owner never sends rating, ratingCount or soldCount (display only; the request bodies are asserted to contain none, and no stock).
+Golden contract (added after the backend's StoreAdminContractFixturesTest): 9 files docs/contracts/store-admin-*.json (categories-list, category-create, category-not-empty-409, invalid-name-400, invalid-transition-409, order-status, orders-list, product-create, products-list) copied byte for byte; `cd docs/contracts && sha256sum -c SHA256SUMS` -> 9 OK (official sums from the backend, same file). Parser tests: features/admin/test/store_admin_contract_test.dart (+5, admin 36). Update 2026-11-28: product-create and products-list goldens now carry imageUrl https://cdn.example.com/runner.png (backend files byte for byte, 12 OK, parser test asserts it; admin 38). Owner never sends rating, ratingCount or soldCount (display only; the request bodies are asserted to contain none, and no stock).
 Transport check (not a live backend run): features/admin/test/store_admin_loopback_test.dart replays the 9 golden responses from a loopback HTTP server through the real HttpApiClient (base `.../api/v1/`, trailing slash as apiBaseWithVersion returns it) and SpringBootStoreAdminRepository: list/create/status/delete 204/409 over real HTTP, every request carries the owner bearer token, paging page=0&size=20. admin 37 tests. A LIVE check against the real backend was NOT done: no local backend runs on this box and using the live one needs a token, which is forbidden. Waiting for the BE-8 local run.
 Proof that rating/ratingCount/soldCount are display only: test `product body has no stock/rating/sold, order status is PATCHed` in features/admin/test/store_admin_test.dart asserts the POST body keys are exactly categoryId,name,brand,description,price,isNew,sizes,colors (+oldPrice/imageUrl when set).
 Out-of-scope edits: none. Decision: separate StoreAdminRepository inside features/admin (my question in section 7 is still open for the Architect).
@@ -479,6 +479,15 @@ Unchanged 201 from main: /auth/register, addresses, payments methods, notificati
 ### Frontend note on the real features value (2026-11-28)
 Backend value `auth,store_catalog,store_cart,store_orders` is a comma-joined string with no spaces, the shape build-apk.yml passes to `compose.dart --features` (parseFeatureList, tested). Open risk, not verified: when the features list is empty the backend puts JSON null in the dispatch inputs; whether GitHub accepts a null workflow_dispatch input (or rejects it with 422) is unverified, and build-apk.yml has default "" for features. Ask: the wizard must not allow an empty list for a composed store build, or the backend should omit the input / send "" instead of null.
 
+### FE-6 real runs (frontend, 2026-11-28 03:50, branch mvp/sprint-1; status stays DONE-CLAIMED, only the Architect sets VERIFIED)
+- PR #5 (OPEN, not merged): https://github.com/youssef235/flutter-feature-library/pull/5 . CI on the PR (run 46094058596, commit 1cd03b0): composition, rules, plan, test(app), test(features/admin), test(features/auth) all pass.
+- fe6-proof-1 (store) FAILED: run 46093735248. Cause: the D14 grep guard in build-apk.yml found the text BANNA_AUTH_MODE in a doc comment of app/lib/host/generated_config.dart. Fix: comment reworded (92b68cb), no behaviour change.
+- fe6-proof-2 (restaurant, legacy) SUCCESS: run 46093737304. package id app.banna.gen.aproof_rest_1, label Restaurant Proof, versionName 1.0.0-1cd03b0, size 36291572, library sha 1cd03b092a535dbc5d8ea34bdfe1eb0def68d636, app id proof-rest-1.
+- fe6-proof-3 (store) SUCCESS after the fix: run 46094053523. package id app.banna.gen.a6b97141a9cb4, label Store Proof, versionName 1.0.0-92b68cb, size 33682140, library sha 92b68cb00adaa0f01bd2c4ab5b9c570d4ef22085 (= branch head at dispatch), app id proof-store-1.
+- Dispatched on ref mvp/sprint-1 with library_ref empty. Runs 1 and 2 used a placeholder api_base_url; run 3 used the live backend URL. No APK was installed or run against a backend.
+- compose.dart now exits 2 when FEATURES is empty (baf4450, CLI test). The compose step runs under bash -e, so a non-zero exit fails the job.
+- Security: classic token revoked; a fine-grained token limited to the frontend repo (7 days) is in use and will be revoked after the last push. A ruleset protect-main exists but GitHub does not enforce it on a private repo of a free plan.
+
 ## 7. Questions for the Architect (agents write here)
 
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
@@ -554,11 +563,11 @@ The backend sends build_id, app_id, app_name, template, features, api_base_url (
 `docs/PLATFORM_VISION.md` copied unchanged, 199 lines, sha256 d81278ffe020337f8a97298de2697601ca75a55cb62eb87ee1aa9ac1e460c381 (matches the value relayed by the coordinator). Commit `docs: add PLATFORM_VISION (reference only)`. Reference only; no Phase 2 work.
 
 ### Owner actions pending (recorded at the Owner's request via the coordinator, 2026-11-28)
-Status: NOT DONE YET (the Owner is away from the laptop). Nothing below has been executed by any agent.
+Status (2026-11-28 03:50): steps 1 to 3 DONE by the frontend agent with the Owner's delegation (fine-grained PAT limited to the frontend repo, the classic token revoked); step 4 (pg_dump) is not mine and is not done. See the FE-6 evidence below.
 Order when the Owner is back:
-1. [ ] Push the frontend branch `mvp/sprint-1` only (frontend repo; no push to main, no backend push).
-2. [ ] Open a PR from `mvp/sprint-1` WITHOUT merging it.
-3. [ ] Dispatch `build-apk.yml` twice as in `docs/evidence/FE-6-dispatch.md` (store with the dummy app_id, and the restaurant check).
+1. [x] Push the frontend branch `mvp/sprint-1` only (frontend repo; no push to main, no backend push).
+2. [x] Open a PR from `mvp/sprint-1` WITHOUT merging it.
+3. [x] Dispatch `build-apk.yml` twice as in `docs/evidence/FE-6-dispatch.md` (store with the dummy app_id, and the restaurant check).
 4. [ ] Then pg_dump from the live DB and restore it locally (BE-9 item).
 When the dispatches run, the Owner hands over the run URL and the proof block (aapt output) for the evidence in Section 6.
 

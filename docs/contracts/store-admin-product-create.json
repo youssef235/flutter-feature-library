@@ -12,5 +12,5 @@
   "isNew" : false,
   "sizes" : [ "M", "L" ],
   "colors" : [ "red" ],
-  "imageUrl" : null
+  "imageUrl" : "https://cdn.example.com/runner.png"
 }
