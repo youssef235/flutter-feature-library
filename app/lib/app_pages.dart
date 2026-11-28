@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:feature_admin/feature_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apps_api.dart';
@@ -7,7 +8,8 @@ import 'build_config.dart';
 import 'component_info.dart';
 import 'components_screen.dart';
 import 'component_requires.dart';
-import 'preview_shell.dart';
+import 'preview_session.dart';
+import 'shell/preview_shell.dart';
 
 MidnightTint get _tint => MidnightTint.platform;
 
@@ -440,7 +442,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
                 onChanged: (_) => setState(() => _error = null),
                 onSubmitted: (_) => _next(),
                 decoration: InputDecoration(
-                  hintText: 'مثال: مطعم الشرق',
+                  hintText: 'مثال: اسم تطبيقك',
                   hintStyle: TextStyle(color: Midnight.muted),
                   filled: true,
                   fillColor: Midnight.glass2,
@@ -947,10 +949,23 @@ class AppDetailsPage extends StatelessWidget {
                       final route = previewTabs.containsKey(t.id)
                           ? '/preview/${t.id}'
                           : f.initialRoute;
-                      BuildConfig.withPreviewTheme(
+                      Future<void> open() => BuildConfig.withPreviewTheme(
                         t.colorValue,
                         () => Navigator.of(context).pushNamed(route),
                       );
+                      if (!PreviewSession.needsSession(t.id)) {
+                        open();
+                        return;
+                      }
+                      PreviewSession.run(
+                        api: PreviewSession.client,
+                        appId: PreviewSession.appIds[t.id]!,
+                        open: open,
+                      ).catchError((Object _) {
+                        if (context.mounted) {
+                          _toast(context, 'تعذّر فتح المعاينة، حاول مرة أخرى');
+                        }
+                      });
                     },
                   ),
                 ),
@@ -960,6 +975,22 @@ class AppDetailsPage extends StatelessWidget {
                 ),
               ],
             ),
+            if (t.id == 'store') ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                key: const Key('open-store-admin'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => StoreAdminScreen.create(
+                      repository: storeAdminRepository(),
+                      appId: app.id,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.storefront_outlined),
+                label: const Text('إدارة المتجر'),
+              ),
+            ],
             const SizedBox(height: 22),
             Text(
               'المكوّنات المركّبة',

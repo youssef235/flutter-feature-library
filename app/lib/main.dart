@@ -38,8 +38,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'components_screen.dart';
-import 'preview_shell.dart';
+import 'preview_session.dart';
+import 'shell/preview_shell.dart';
 import 'build_config.dart';
+import 'connectors/core_connector.dart';
+import 'connectors/store_connector.dart';
 import 'home_screen.dart';
 
 /// Backend base URL, injected at build time:
@@ -64,6 +67,7 @@ Future<void> main() async {
       ? null
       : HttpApiClient(baseUrl: apiBaseWithVersion(_apiBaseUrl));
   if (apiClient != null) AppsStore.instance.api = HttpAppsApi(apiClient);
+  PreviewSession.client = apiClient;
   final context = FeatureContext(
     eventBus: eventBus,
     storage: SharedPreferencesStore(preferences),
@@ -115,7 +119,10 @@ Future<void> main() async {
       ),
       repository: apiClient == null
           ? null
-          : SpringBootAuthRepository(apiClient: apiClient),
+          : SpringBootAuthRepository(
+              apiClient: apiClient,
+              basePath: BuildConfig.authBasePath,
+            ),
     )..init(context),
     ProfileFeature(
       repository: apiClient == null
@@ -316,9 +323,6 @@ String _arDigits(Object n) => n.toString().split('').map((c) {
 class _BannaAppState extends State<BannaApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
 
-  ProfileFeature? get _profileFeature =>
-      widget.features.whereType<ProfileFeature>().firstOrNull;
-
   SettingsFeature? get _settingsFeature =>
       widget.features.whereType<SettingsFeature>().firstOrNull;
 
@@ -408,8 +412,11 @@ class _BannaAppState extends State<BannaApp> {
   StoreCatalogFeature? get _storeCatalogFeature =>
       widget.features.whereType<StoreCatalogFeature>().firstOrNull;
 
-  StoreCartFeature? get _storeCartFeature =>
-      widget.features.whereType<StoreCartFeature>().firstOrNull;
+  late final _storeConnector = StoreConnector(
+    eventBus: widget.eventBus,
+    features: widget.features,
+    sessionUserId: () => _sessionUserId,
+  );
 
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
@@ -419,13 +426,6 @@ class _BannaAppState extends State<BannaApp> {
     super.initState();
     BuildConfig.rebuildHost = () {
       if (mounted) setState(() {});
-    };
-    // A 401 on a signed-in request means the session is over: sign out and
-    // show the sign-in screen with an explanation, not a generic error.
-    widget.apiClient?.onSessionExpired = () {
-      widget.features.whereType<AuthFeature>().firstOrNull?.cubit.signOut(
-        message: sessionExpiredMessage,
-      );
     };
     _catalogFeature?.cartBarBuilder = _buildCartBar;
     // The catalog only emits the request; the host opens the wizard (the
@@ -486,97 +486,59 @@ class _BannaAppState extends State<BannaApp> {
     // Host-level routing driven by feature events: the auth feature never
     // knows what comes after login.
     // Registered last in initState (see restoreSavedSession below).
-    widget.eventBus.on<UserSignedIn>().listen((event) {
-      // The backend verifies this JWT on every feature call; the host
-      // stamps it on the shared client so features never handle tokens.
-      widget.apiClient?.bearerToken = event.session.token;
-      // Host-level forwarding: the profile feature never imports the auth
-      // feature, so the host maps the session onto its incoming contract.
-      _profileFeature?.onUserSignedIn(
-        UserIdentity(
-          userId: event.session.userId,
-          email: event.session.email,
-          displayName: event.session.displayName,
-        ),
-      );
-      // Everything else loads lazily, per template, the first time one of
-      // its routes opens (see _ensureGroup): a cold start only pays for what
-      // the user actually opens, which keeps shared-IP rate limits safe.
-      final uid = event.session.userId;
-      _sessionUserId = uid;
-      _loadedGroups.clear();
-      _ensureGroup('core');
-      widget.features
-              .whereType<BookingCatalogFeature>()
-              .firstOrNull
-              ?.userName
-              .value =
-          event.session.displayName;
-      widget.features
-          .whereType<BookingFlowFeature>()
-          .firstOrNull
-          ?.onUserSignedIn(uid);
-      widget.features
-          .whereType<BookingRatingFeature>()
-          .firstOrNull
-          ?.onUserSignedIn(uid);
-      _navigatorKey.currentState?.pushNamedAndRemoveUntil(
-        '/home',
-        (_) => false,
-      );
-    });
-    // Host-level wiring (rule 11): the catalog's heart asks, the favorites
-    // feature persists, and the real set of hearted ids flows back.
-    final favs = widget.features
-        .whereType<StoreFavoritesFeature>()
-        .firstOrNull;
-    final catalogForFavs = _storeCatalogFeature;
-    if (favs != null && catalogForFavs != null) {
-      favs.cubit.stream.listen((s) {
-        catalogForFavs.cubit.setFavoriteIds({
-          for (final f in s.favorites) f.productId,
+    CoreConnector(
+      eventBus: widget.eventBus,
+      features: widget.features,
+      apiClient: widget.apiClient,
+      navigator: () => _navigatorKey.currentState,
+      onSessionStarted: (session) {
+        // Everything else loads lazily, per template, the first time one of
+        // its routes opens (see _ensureGroup): a cold start only pays for what
+        // the user actually opens, which keeps shared-IP rate limits safe.
+        final uid = session.userId;
+        _sessionUserId = uid;
+        _loadedGroups.clear();
+        _ensureGroup('core');
+        widget.features
+                .whereType<BookingCatalogFeature>()
+                .firstOrNull
+                ?.userName
+                .value =
+            session.displayName;
+        widget.features
+            .whereType<BookingFlowFeature>()
+            .firstOrNull
+            ?.onUserSignedIn(uid);
+        widget.features
+            .whereType<BookingRatingFeature>()
+            .firstOrNull
+            ?.onUserSignedIn(uid);
+        _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+          '/home',
+          (_) => false,
+        );
+      },
+      onSessionEnding: () {
+        _sessionUserId = null;
+        _loadedGroups.clear();
+      },
+      onSessionEnded: () {
+        _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+          AuthFeature.loginRoute,
+          (_) => false,
+        );
+      },
+      onSettingsApplied: (mode, locale) {
+        setState(() {
+          _themeMode = mode;
+          _locale = locale;
         });
-      });
-      widget.eventBus.on<StoreFavoriteToggleRequested>().listen((e) async {
-        final uid = _sessionUserId;
-        if (uid == null) {
-          catalogForFavs.cubit.setFavoriteIds({
-            for (final f in favs.cubit.state.favorites) f.productId,
-          });
-          return;
-        }
-        if (e.favorite) {
-          final ok = await favs.cubit.add(
-            uid,
-            productId: e.productId,
-            name: e.productName,
-            price: e.price,
-            rating: e.rating,
-          );
-          if (!ok) {
-            catalogForFavs.cubit.setFavoriteIds({
-              for (final f in favs.cubit.state.favorites) f.productId,
-            });
-          }
-        } else {
-          await favs.cubit.remove(uid, e.productId);
-          catalogForFavs.cubit.setFavoriteIds({
-            for (final f in favs.cubit.state.favorites) f.productId,
-          });
-        }
-      });
-    }
-    // Host-level forwarding (rule 11): the store catalog never imports
-    // the store cart, so the host maps StoreProductAddedToCart onto the
-    // cart's incoming contract.
-    widget.eventBus.on<StoreProductAddedToCart>().listen((event) {
-      _storeCartFeature?.cubit.addProduct(
-        productId: event.productId,
-        quantity: event.quantity,
-        sizeLabel: event.sizeLabel,
-        colorLabel: event.colorLabel,
-      );
-    });
+      },
+      onLightChanged: (light) {
+        setState(() => MidnightThemeConfig.light = light);
+      },
+    ).mount();
+    _storeConnector.mount();
     // Host-level forwarding: the cart never imports the catalog, so the
     // host maps DishAddedToCart onto the cart's incoming contract.
     widget.eventBus.on<DishAddedToCart>().listen((event) {
@@ -597,7 +559,7 @@ class _BannaAppState extends State<BannaApp> {
       if (cart == null || cart.isEmpty) return;
       _ordersFeature?.onCheckoutRequested(
         CheckoutCart(
-          restaurantName: 'مطعم الشرق',
+          restaurantName: BuildConfig.restaurantName,
           lines: [
             for (final entry in cart.entries)
               OrderLine(
@@ -633,55 +595,6 @@ class _BannaAppState extends State<BannaApp> {
       _cartFeature?.cubit.clearAll();
       _navigatorKey.currentState?.pushNamed(OrdersFeature.confirmRoute);
     });
-    // Host-level reaction (rule 11): a placed store order must show up in
-    // «طلباتي» right away, so the host reloads the store orders list.
-    widget.eventBus.on<StoreOrderPlaced>().listen((_) {
-      final uid = _sessionUserId;
-      if (uid == null) return;
-      widget.features
-          .whereType<StoreOrdersFeature>()
-          .firstOrNull
-          ?.loadFor(uid);
-    });
-    // Host mapping: the profile screen asks, the auth feature signs out.
-    widget.eventBus.on<ProfileSignOutRequested>().listen((event) {
-      // Inside an app preview the signed-in account is the platform owner's,
-      // not the previewed app's customer. Signing out there only leaves the
-      // preview; it must never end the owner's platform session.
-      final nav = _navigatorKey.currentState;
-      var inPreview = false;
-      nav?.popUntil((route) {
-        inPreview = route.settings.name?.startsWith('/preview/') ?? false;
-        return true;
-      });
-      if (inPreview) {
-        nav?.pop();
-        return;
-      }
-      widget.features.whereType<AuthFeature>().firstOrNull?.cubit.signOut();
-    });
-    widget.eventBus.on<UserSignedOut>().listen((event) {
-      widget.apiClient?.bearerToken = null;
-      _sessionUserId = null;
-      _loadedGroups.clear();
-      _profileFeature?.onUserSignedOut();
-      _navigatorKey.currentState?.pushNamedAndRemoveUntil(
-        AuthFeature.loginRoute,
-        (_) => false,
-      );
-    });
-    // Host-level application of preference changes: the settings feature
-    // emits; the host applies theme and locale to the whole app.
-    widget.eventBus.on<SettingsUpdated>().listen((event) {
-      setState(() {
-        _themeMode = switch (event.settings.themeMode) {
-          AppThemeMode.system => ThemeMode.system,
-          AppThemeMode.light => ThemeMode.light,
-          AppThemeMode.dark => ThemeMode.dark,
-        };
-        _locale = Locale(event.settings.language);
-      });
-    });
     // Host-level forwarding (rule 11): the user's default address becomes the
     // checkout's delivery address. Read from the addresses state so loads,
     // adds and deletes are all covered.
@@ -697,17 +610,6 @@ class _BannaAppState extends State<BannaApp> {
       forward(addressesCubit.state);
       addressesCubit.stream.listen(forward);
     }
-    // Optional theme_mode feature: the host maps the choice onto the theme.
-    widget.eventBus.on<ThemeModeChanged>().listen((event) {
-      final light = switch (event.mode) {
-        AppearanceMode.light => true,
-        AppearanceMode.dark => false,
-        AppearanceMode.system =>
-          WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-              Brightness.light,
-      };
-      setState(() => MidnightThemeConfig.light = light);
-    });
     if (BuildConfig.isGenerated &&
         BuildConfig.enabledFeatures.contains('theme_mode')) {
       widget.features.whereType<ThemeModeFeature>().firstOrNull?.announce();
@@ -765,12 +667,7 @@ class _BannaAppState extends State<BannaApp> {
         _loyaltyFeature?.loadFor(uid);
         _supportFeature?.loadFor(uid);
       case 'store':
-        _storeCartFeature?.loadFor(uid);
-        f<StoreCouponsFeature>()?.loadFor(uid);
-        f<StoreFavoritesFeature>()?.loadFor(uid);
-        f<StorePaymentFeature>()?.loadFor(uid, total: 0);
-        f<StoreOrdersFeature>()?.loadFor(uid);
-        f<StoreSupportFeature>()?.loadFor(uid);
+        _storeConnector.loadFor(uid);
       case 'booking':
         f<BookingBranchesFeature>()?.load();
         f<BookingChatFeature>()?.loadFor(uid);
@@ -797,17 +694,12 @@ class _BannaAppState extends State<BannaApp> {
     final catalog = _catalogFeature;
     wrap(catalog, () {
       final s = catalog!.cubit.state.status;
-      if (s == CatalogStatus.initial || s == CatalogStatus.failure) {
+      if ((s == CatalogStatus.initial || s == CatalogStatus.failure) &&
+          BuildConfig.restaurantId.isNotEmpty) {
         catalog.loadRestaurant(BuildConfig.restaurantId);
       }
     });
-    final store = _storeCatalogFeature;
-    wrap(store, () {
-      final s = store!.cubit.state.status;
-      if (s != StoreCatalogStatus.ready) {
-        store.load();
-      }
-    });
+    wrap(_storeCatalogFeature, _storeConnector.ensureCatalogLoaded);
     final booking = widget.features
         .whereType<BookingCatalogFeature>()
         .firstOrNull;
@@ -850,9 +742,7 @@ class _BannaAppState extends State<BannaApp> {
         ...routeMap,
         for (final e in previewTabs.entries)
           '/preview/${e.key}': (_) {
-            final tabs = e.value
-                .where((t) => routeMap.containsKey(t.route))
-                .toList();
+            final tabs = tabsWithRoutes(e.value, routeMap.keys);
             return PreviewShell(tabs: tabs, builders: routeMap);
           },
         '/home': (_) => BuildConfig.isGenerated

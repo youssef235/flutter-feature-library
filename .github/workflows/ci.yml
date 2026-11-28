@@ -25,6 +25,16 @@ jobs:
             echo "::error::rule checker accepted a known violation"; exit 1
           fi
 
+  composition:
+    # FE-10: store preset plus 5 random valid subsets, each composed and analyzed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
+      - name: Composition matrix
+        run: tools/composition_matrix.sh 5
+
   plan:
     runs-on: ubuntu-latest
     outputs:
@@ -49,8 +59,8 @@ jobs:
 
   notify:
     # A red run opens (or comments on) an issue automatically.
-    needs: [rules, plan, test]
-    if: always() && (needs.rules.result == 'failure' || needs.plan.result == 'failure' || needs.test.result == 'failure') && github.event_name != 'pull_request'
+    needs: [rules, plan, test, composition]
+    if: always() && (needs.rules.result == 'failure' || needs.plan.result == 'failure' || needs.test.result == 'failure' || needs.composition.result == 'failure') && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       issues: write

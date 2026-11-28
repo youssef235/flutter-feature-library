@@ -14,4 +14,6 @@ for dir in "$root"/*/; do
 done
 # Feature dependency map must match the features on disk and the templates.
 if ! python3 "$(dirname "$0")/check_dependencies.py"; then bad=1; fi
+# D9: the generated app and the neutral shell never reach builder code.
+if ! python3 "$(dirname "$0")/check_generated_imports.py"; then bad=1; fi
 exit $bad

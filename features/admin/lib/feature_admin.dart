@@ -16,3 +16,8 @@ export 'src/presentation/cubit/admin_form_cubit.dart';
 export 'src/presentation/screens/admin_collections_screen.dart';
 export 'src/presentation/screens/admin_records_screen.dart';
 export 'src/presentation/screens/admin_form_screen.dart';
+export 'src/store_admin/store_admin.dart';
+export 'src/store_admin/fake_store_admin_repository.dart';
+export 'src/store_admin/spring_boot_store_admin_repository.dart';
+export 'src/store_admin/store_admin_cubit.dart';
+export 'src/store_admin/store_admin_screen.dart';

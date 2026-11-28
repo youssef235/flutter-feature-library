@@ -1,0 +1,16 @@
+{
+  "id" : "sp-00000000-0000-0000-0000-000000000001",
+  "categoryId" : "scat-00000000-0000-0000-0000-000000000001",
+  "name" : "Runner",
+  "brand" : null,
+  "description" : null,
+  "price" : 99.5,
+  "oldPrice" : null,
+  "rating" : 0.0,
+  "ratingCount" : 0,
+  "soldCount" : 0,
+  "isNew" : false,
+  "sizes" : [ "M", "L" ],
+  "colors" : [ "red" ],
+  "imageUrl" : "https://cdn.example.com/runner.png"
+}

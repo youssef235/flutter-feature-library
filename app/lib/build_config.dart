@@ -1,4 +1,7 @@
+import 'restaurant_config.dart';
+
 import 'package:app_core/app_core.dart';
+import 'package:feature_auth/feature_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apps_store.dart';
@@ -12,10 +15,43 @@ class BuildConfig {
   static const appName = String.fromEnvironment('BANNA_APP_NAME');
   static const template = String.fromEnvironment('BANNA_TEMPLATE');
 
-  /// Restaurant whose menu the catalog loads; set per tenant at build time.
-  static const restaurantId = String.fromEnvironment(
-    'BANNA_RESTAURANT_ID',
-    defaultValue: 'rest-sharq',
+  /// Which identity pool a generated app signs in against: `app` (customers
+  /// of this app, `/app-auth/{appId}`) or the default `platform`. Stays
+  /// `platform` until the backend serves app-auth and the build workflow
+  /// passes `BANNA_AUTH_MODE=app`.
+  static const authMode = String.fromEnvironment(
+    'BANNA_AUTH_MODE',
+    defaultValue: 'platform',
+  );
+
+  /// Path prefix of the sign-in repository for [mode] and [appId].
+  static String authBasePathFor({
+    required String mode,
+    required String appId,
+  }) => mode == 'app' && appId.isNotEmpty
+      ? SpringBootAuthRepository.appBasePath(appId)
+      : SpringBootAuthRepository.platformBasePath;
+
+  /// The prefix this build uses.
+  static String get authBasePath =>
+      authBasePathFor(mode: authMode, appId: appId);
+
+  static const _restaurantIdEnv = String.fromEnvironment('BANNA_RESTAURANT_ID');
+  static const _restaurantNameEnv = String.fromEnvironment(
+    'BANNA_RESTAURANT_NAME',
+  );
+
+  /// Restaurant whose menu the catalog loads. Empty outside the restaurant
+  /// template (and the platform app) unless set at build time.
+  static String get restaurantId =>
+      RestaurantDefaults.idFor(template: template, env: _restaurantIdEnv);
+
+  /// Name printed on the checkout summary; the app's own title outside the
+  /// restaurant template.
+  static String get restaurantName => RestaurantDefaults.nameFor(
+    template: template,
+    env: _restaurantNameEnv,
+    appTitle: title,
   );
   static const _features = String.fromEnvironment('BANNA_FEATURES');
 

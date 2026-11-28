@@ -1,0 +1,30 @@
+T-FE5 evidence (local, branch mvp/sprint-1)
+Files: app/lib/connectors/connector.dart, tools/compose.dart, docs/feature-factories.json (data only),
+ docs/composition-supported.json, app/lib/generated/registry.g.dart (generated), app/lib/host/{registry_env,generated_config,generated_app}.dart,
+ app/lib/main_generated.dart, tools/check_generated_imports.py (called by tools/check_rules.sh), app/test/generated_app_test.dart
+Order built: compose + factory table -> registry.g.dart -> main_generated.dart -> check_rules -> local build proof.
+
+check_rules, deliberate bad imports:
+ baseline                                  -> rc=0 "generated-app imports OK"
+ main_generated.dart imports apps_store    -> rc=1 "main_generated.dart reaches apps_store.dart"
+ shell/preview_shell.dart imports ../home_screen.dart -> rc=1 "shell/preview_shell.dart reaches home_screen.dart"
+ generated_app.dart imports ../preview_shell.dart (outside shell/) -> rc=1
+ restored                                  -> rc=0
+ (follows imports transitively from main_generated.dart, registry.g.dart and every file in app/lib/shell/)
+
+Build proof (same dart-defines: BANNA_APP_ID, BANNA_APP_NAME, API_BASE_URL):
+ flutter build web -t lib/main_generated.dart        -> PASS (build/web/main.dart.js produced, 96 s)
+ flutter build bundle --debug -t lib/main_generated.dart -> FAIL: "Target build_hooks failed: Error: Android SDK could not be found."
+ Same failure for lib/main.dart (the existing platform entry) => environment, not FE-5 code. No code changed to hide it.
+
+Tests: app 364 (was 356; +8 in generated_app_test.dart), analyze clean, check_rules OK.
+
+Deviations:
+ 1. APK acceptance line deferred to FE-6 (Architect option (a), condition 2): dispatch on mvp/sprint-1, run succeeds, APK downloaded, package id, label, size.
+    If the real build fails because of FE-5 code, FE-5 is reopened.
+ 2. Kernel compile via `flutter build bundle` could not run locally (no Android SDK). Web compile of the same entry passed. Not verified: Android kernel/APK.
+ 3. StoreConnector.requires is now an instance getter ({'store_catalog'}) plus a static `wires` (7 store ids); store_connector_test updated for it.
+ 4. Connectors import their feature packages directly, so compose adds connector packages to the pubspec block even for unselected features (registry still builds only the selected ones).
+ 5. flutter analyze on a composed subset will flag platform main.dart imports of absent packages (see section 7, relevant to FE-10).
+
+Generated pubspec block, store preset (12 packages): feature_auth, feature_profile, feature_settings, feature_notifications, feature_theme_mode, feature_store_catalog, feature_store_cart, feature_store_payment, feature_store_orders, feature_store_favorites, feature_store_coupons, feature_store_support. No restaurant/booking/wallet packages.

@@ -32,6 +32,17 @@ const Map<String, List<PreviewTab>> previewTabs = {
   ],
 };
 
+/// The tabs of [all] whose route exists in [routes]: a shell never draws a
+/// tab that goes nowhere. Used by the platform preview and by the generated
+/// app's home alike.
+List<PreviewTab> tabsWithRoutes(List<PreviewTab> all, Iterable<String> routes) {
+  final have = routes.toSet();
+  return [
+    for (final t in all)
+      if (have.contains(t.route)) t,
+  ];
+}
+
 /// A bottom-tab frame around a template's real screens, so the preview
 /// feels like the app and every tab reaches a real screen.
 class PreviewShell extends StatefulWidget {
