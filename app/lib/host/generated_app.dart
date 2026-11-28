@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_settings/feature_settings.dart';
+import 'package:feature_theme_mode/feature_theme_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../connectors/connector.dart';
@@ -63,6 +64,18 @@ class _GeneratedAppState extends State<GeneratedApp> {
         onSettingsApplied: (mode, locale) => setState(() {
           _themeMode = mode;
           _locale = locale;
+          // The Midnight tokens, not Flutter's ThemeMode, draw light and
+          // dark. When theme_mode is composed it owns the choice; without
+          // it the Settings picker has to set it.
+          if (_feature<ThemeModeFeature>() == null) {
+            MidnightThemeConfig.light = switch (mode) {
+              ThemeMode.light => true,
+              ThemeMode.dark => false,
+              ThemeMode.system =>
+                WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                    Brightness.light,
+            };
+          }
         }),
         onLightChanged: (light) =>
             setState(() => MidnightThemeConfig.light = light),
@@ -72,6 +85,8 @@ class _GeneratedAppState extends State<GeneratedApp> {
     for (final c in connectors) {
       if (_ids.containsAll(c.requires)) c.mount();
     }
+    // Apply the saved appearance choice now that its listener exists.
+    _feature<ThemeModeFeature>()?.announce();
     // Keep the user signed in across restarts.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _feature<AuthFeature>()?.restoreSavedSession();

@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 18:56 by frontend agent (Section 7: LIVE-1 generated home spinner fixed, LIVE-2 More tab; no status changes in Sections 6 or 8)
+Last updated: 2026-11-28 19:03 by frontend agent (Section 7: LIVE-3 generated app theme fix; no status changes in Sections 6 or 8)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -589,6 +589,9 @@ Owner request (voice note 18:00): choose the APK type in the site before buildin
 ### LIVE-1 and LIVE-2 generated store app (frontend, 2026-11-28 18:56)
 LIVE-1: the generated app never loaded the store catalog, so the home tab spun forever. `generated_app.dart` now calls `ensureCatalogLoaded()` after sign-in (commit c524cf8, test `app/test/generated_home_loads_catalog_test.dart` failed before, passes after). Merged to main with PR #7 (merge 7bde533).
 LIVE-2: the generated app composed settings, notifications, coupons, favorites, support, payment and theme_mode routes but nothing opened them; only the four tabs (home, cart, orders, profile) had an entry point. A fifth tab "المزيد" (`app/lib/shell/more_screen.dart`) lists every composed screen without a tab, filtered by the routes the build has; no extra screens, no tab when there is nothing to list. Test `app/test/generated_more_tab_test.dart`. The preview in `main.dart` does not add the tab (deferred). Restaurant and bookings templates are not composed in generated apps (D8), so they are out of scope.
+
+### LIVE-3 generated app light and dark (frontend, 2026-11-28 19:03)
+`themeMode: light ? dark : mode` in `generated_app.dart` is intentional: the Midnight tokens (`MidnightThemeConfig.light`) draw light and dark, not Flutter's ThemeMode. The real bugs were two. (1) The generated host never called `ThemeModeFeature.announce()`, so a saved theme_mode choice was lost on restart (the old `main.dart` path did call it). (2) The Settings theme picker only set Flutter's ThemeMode, so it changed nothing visible. Now the host announces the saved choice at start, and when theme_mode is not composed the Settings picker sets the tokens (system follows the platform brightness). When theme_mode is composed it owns the choice and Settings does not override it. Test `app/test/generated_theme_test.dart` (two of three cases failed before the fix). Not run on a device.
 
 ### Owner actions pending (recorded at the Owner's request via the coordinator, 2026-11-28)
 Status (2026-11-28 03:50): steps 1 to 3 DONE by the frontend agent with the Owner's delegation (fine-grained PAT limited to the frontend repo, the classic token revoked); step 4 (pg_dump) is not mine and is not done. See the FE-6 evidence below.
