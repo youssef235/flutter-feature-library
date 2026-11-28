@@ -1,7 +1,7 @@
-/// Contract test: the frontend parser reads the EXACT bodies the backend
-/// returned from a MockMvc run of the BE-2 app-auth endpoints (token replaced
-/// by `<jwt>`; `typ=app` is inside the JWT, not a body field). Fixtures:
-/// docs/contracts/app-auth-*.json.
+/// Contract test: the frontend parser reads the golden bodies written by the
+/// backend's AppAuthContractFixturesTest (docs/contracts/app-auth-*.json;
+/// token and user id are fixed placeholders; `typ=app` is inside the JWT).
+/// The same files, with the same sha256, live in the backend repo.
 library;
 
 import 'dart:io';
@@ -12,48 +12,71 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-String _fixture(String name) => File('../../docs/contracts/$name').readAsStringSync();
+String _golden(String name) =>
+    File('../../docs/contracts/$name').readAsStringSync();
 
-SpringBootAuthRepository _repo(String body, void Function(http.Request) seen) {
+({SpringBootAuthRepository repo, List<http.Request> seen}) _repo(
+  String body, {
+  int status = 200,
+}) {
+  final seen = <http.Request>[];
   final client = MockClient((request) async {
-    seen(request);
+    seen.add(request);
     return http.Response(
       body,
-      200,
+      status,
       headers: {'content-type': 'application/json'},
     );
   });
-  return SpringBootAuthRepository.forApp(
-    apiClient: HttpApiClient(baseUrl: 'https://x.test', client: client),
-    appId: 'tpl-store',
+  return (
+    repo: SpringBootAuthRepository.forApp(
+      apiClient: HttpApiClient(baseUrl: 'https://x.test', client: client),
+      appId: 'tpl-store',
+    ),
+    seen: seen,
   );
 }
 
+void _expectPlaceholderSession(
+  AuthSession s, {
+  required String email,
+  required String name,
+}) {
+  expect(s.userId, 'au_00000000-0000-0000-0000-000000000000');
+  expect(s.email, email);
+  expect(s.displayName, name);
+  expect(s.token, 'PLACEHOLDER.APP_TOKEN.SIGNATURE');
+}
+
 void main() {
-  test('login reads the real app-auth login body', () async {
-    http.Request? req;
-    final session = await _repo(
-      _fixture('app-auth-login.json'),
-      (r) => req = r,
-    ).signIn(identifier: 'Sara@example.com', password: 'pw123456');
-    expect(req!.url.path, '/api/v1/app-auth/tpl-store/login');
-    expect(session.userId, 'au_537841a1-c77d-4030-a4f5-94e5dcc15be2');
-    expect(session.email, 'sara@example.com');
-    expect(session.displayName, 'Sara');
-    expect(session.token, '<jwt>');
+  test('login reads the golden login body', () async {
+    final r = _repo(_golden('app-auth-login.json'));
+    final s = await r.repo.signIn(
+      identifier: 'Sara@example.com',
+      password: 'pw123456',
+    );
+    expect(r.seen.single.url.path, '/api/v1/app-auth/tpl-store/login');
+    _expectPlaceholderSession(s, email: 'contract@example.com', name: 'Sara');
   });
 
-  test(
-    'the preview body parses the same way (unknown appId field ignored)',
-    () async {
-      final session = await _repo(
-        _fixture('app-auth-preview.json'),
-        (_) {},
-      ).signIn(identifier: 'x@y.z', password: 'pw123456');
-      expect(session.userId, startsWith('au_'));
-      expect(session.email, 'preview@template.invalid');
-      expect(session.displayName, 'Preview');
-      expect(session.token, '<jwt>');
-    },
-  );
+  test('register reads the golden register body', () async {
+    final r = _repo(_golden('app-auth-register.json'), status: 201);
+    final s = await r.repo.register(
+      displayName: 'Sara',
+      identifier: 'contract@example.com',
+      password: 'pw123456',
+    );
+    expect(r.seen.single.url.path, '/api/v1/app-auth/tpl-store/register');
+    _expectPlaceholderSession(s, email: 'contract@example.com', name: 'Sara');
+  });
+
+  test('the golden preview body parses (extra appId field ignored)', () async {
+    final r = _repo(_golden('app-auth-preview.json'));
+    final s = await r.repo.signIn(identifier: 'x@y.z', password: 'pw123456');
+    _expectPlaceholderSession(
+      s,
+      email: 'preview@template.invalid',
+      name: 'Preview',
+    );
+  });
 }

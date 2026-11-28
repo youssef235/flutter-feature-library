@@ -136,7 +136,7 @@ void main() {
       appId: 'tpl-store',
       open: () async => seen = live.bearerToken,
     );
-    expect(seen, '<jwt>');
+    expect(seen, 'PLACEHOLDER.APP_TOKEN.SIGNATURE');
     expect(live.bearerToken, 'owner');
   });
 }

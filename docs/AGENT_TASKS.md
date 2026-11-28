@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (FE-6 Q3 comparison)
+Last updated: 2026-11-28 by frontend agent (FE-7 golden contracts)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -364,7 +364,8 @@ Commands run + result (counts, not logs):
   - The 7 test names (app/test/preview_session_test.dart): uses the app token while open and restores the owner token; restores the owner token when the preview throws; a failed preview sign-in keeps the owner session and never opens; a 401 inside the preview does not sign the owner out; without a backend the preview just opens; the live path posts to the app-auth preview route (route and needsSession); the live path posts to the preview route and uses its token (loopback HTTP server).
 Diffstat: app/lib/preview_session.dart (new), app/lib/main.dart (+2), app/lib/app_pages.dart (store preview only), app/test/preview_session_test.dart (new), TESTS.md, PROGRESS.md, docs/AGENT_TASKS.md.
 Out-of-scope edits: none.
-Contract test (follow-up commit): exact backend bodies from the BE-2 MockMvc run (token replaced by <jwt>) are in docs/contracts/app-auth-preview.json and app-auth-login.json (golden files from the backend are requested; register file pending; sha256 login 040f56e3f6f6738eba690a031b06cd2350942a07b4da19b6309db2d68e4f4bd0, preview d2eb35ae4d2a6a0f9c3bddf42926405548387ffd76e437c9c7a062a850ec7c27). features/auth/test/data/app_auth_contract_test.dart reads login and preview through SpringBootAuthRepository.forApp (2 tests; auth 33 total); app/test/preview_session_test.dart reads the preview token from the preview fixture (app 375 total). The fixture is a test-run output (register flag true in the test run); production register on tpl-* returns 403 REGISTER_NOT_ALLOWED.\nDeviations / not verified: the live line (local backend, demo products, screenshot) is deferred to the BE-8 local run (Architect).
+Contract test (complete): golden files written by the backend (AppAuthContractFixturesTest, commit 04e41bc... as reported) are in docs/contracts/app-auth-register.json, app-auth-login.json, app-auth-preview.json (token PLACEHOLDER.APP_TOKEN.SIGNATURE, user id au_00000000-...). sha256: register and login 283096999f4d2d7ecd2f7fa31df974965fea19bb5d1af8370f155b65a19baf52 (identical files), preview 27d69207cb016c2f4d463e6be1478fe0e5f3c400a28f9fa0cbcfe31596676204; both match the values the backend reported. Parser tests: features/auth/test/data/app_auth_contract_test.dart (login, register, preview through SpringBootAuthRepository.forApp; auth 33 total) and app/test/preview_session_test.dart (preview token read from the golden preview file; app 375 total). Production note: register on tpl-* returns 403 REGISTER_NOT_ALLOWED.
+Deviations / not verified: the live line (local backend, demo products, screenshot) is deferred to the BE-8 local run (Architect).
 
 ### Evidence T-FE9 (status: DONE-CLAIMED, scope per the Architect: no restaurant values on the generated path, wizard sends selected features; app page layout untouched)
 Commit: 2bb32a7 (code and tests; evidence block added in 7389bf1)      Branch: mvp/sprint-1
