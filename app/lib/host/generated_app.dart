@@ -82,7 +82,11 @@ class _GeneratedAppState extends State<GeneratedApp> {
     _sessionUserId = uid;
     _feature<SettingsFeature>()?.loadFor(uid);
     _feature<NotificationsFeature>()?.loadFor(uid);
-    if (_ids.containsAll(_store.requires)) _store.loadFor(uid);
+    if (_ids.containsAll(_store.requires)) {
+      _store.loadFor(uid);
+      // Nothing else asks for the catalog, so the home tab spun forever.
+      _store.ensureCatalogLoaded();
+    }
     _navigatorKey.currentState?.pushNamedAndRemoveUntil('/home', (_) => false);
   }
 
