@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 by frontend agent (store-admin goldens, BE-4b/6/7/8 evidence merged)
+Last updated: 2026-11-28 by frontend agent (review decisions recorded, BE-7 text per D18, input-names comparison)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -141,8 +141,8 @@ Scope: endpoints from section 4, owner check (caller owns `appId` via the apps m
 Acceptance: `AT-5`, `AT-6` pass; DTO field lists in the evidence.
 
 **BE-7 (P0) — Seeds and template apps.** Depends: BE-4.
-Scope: demo seeders write only under `tpl-store` and only when `app.seed.demo=true`; production default is `false`; a created store app starts empty; startup creates `tpl-store` as a template app if missing (flag-guarded).
-Acceptance: test with seed on (template app has demo products, a fresh app has none); test with seed off (no demo rows).
+Scope (matches D18): startup ALWAYS ensures the `tpl-store` template app row (idempotent, not flag-guarded); the demo seeders write only under `tpl-*` ids and only when `app.seed.demo=true` (default TRUE, so the deploy needs no env change); a created app always starts empty.
+Acceptance: seed on (template app has demo products, a fresh app has none); seed off (no demo rows anywhere, the `tpl-store` row still exists); live path: the backend booting on an empty database with default properties has `tpl-store` with demo products, and preview for `tpl-store` returns a token that can list them.
 
 **BE-8 (P0) — Acceptance suite and full run.** Depends: BE-1..7.
 Scope: consolidate `AT-1..AT-8` in `TenantIsolationAcceptanceTest`. Run the whole suite. Run the backend **locally** and execute the `E2E-8` curl checks against it.
@@ -503,6 +503,12 @@ features/admin (generic AdminRepository over collections, path /admin/apps/..., 
 ### Input names vs the backend dispatch (frontend, 2026-11-28)
 The backend sends build_id, app_id, app_name, template, features, api_base_url (and signing_url only when signing is on) with ref "main". It does NOT send primary_color, secondary_color or theme_mode (nor library_ref), so the workflow defaults apply and the generated APK comes out with the default colours and light theme, not the wizard's colours. signing_url is not declared in build-apk.yml (harmless while signing is OFF). See FE-6 answers above.
 
+### Input names comparison and features format (frontend, 2026-11-28, for Section 7)
+1. Backend dispatch inputs (build_id, app_id, app_name, template, features, api_base_url; signing_url only when signing is on) against `.github/workflows/build-apk.yml` inputs: build_id, app_id, app_name, template, features, api_base_url all match by name. The workflow also declares primary_color, secondary_color, theme_mode (defaults "", "", light) and library_ref (default empty); the backend sends none of them. signing_url is not declared (harmless while signing is OFF; a dispatch with an undeclared input is rejected by GitHub with 422, so declare it before turning signing on).
+2. primary_color, secondary_color and theme_mode are NOT sent, so the APK comes out with the default colours and the light theme, not the wizard's choice. Accepted for the MVP; fixing it needs the backend to send them.
+3. Format of `features`: a plain comma-separated string of component ids, not JSON. The workflow passes it unchanged through the env var FEATURES to `dart run tools/compose.dart --features "$FEATURES"` (compose splits on commas and trims; empty entries are ignored; auth and profile are always added, requires are auto-added) and to `--dart-define=BANNA_FEATURES`. Example of a value the workflow accepts: `store_catalog,store_cart,store_orders`.
+4. Not verified by me: a REAL value from the backend dispatch. The backend repo on my box has no dispatch code, so the example above is the workflow's accepted format, not captured backend output. Request: the backend agent should paste one real `features` value from its dispatch test.
+
 ### PLATFORM_VISION recorded (frontend, 2026-11-28)
 `docs/PLATFORM_VISION.md` copied unchanged, 199 lines, sha256 d81278ffe020337f8a97298de2697601ca75a55cb62eb87ee1aa9ac1e460c381 (matches the value relayed by the coordinator). Commit `docs: add PLATFORM_VISION (reference only)`. Reference only; no Phase 2 work.
 
@@ -544,6 +550,11 @@ The backend sends build_id, app_id, app_name, template, features, api_base_url (
 | 2026-11-28 | FE-7 | contract golden files | The fixtures must be golden files produced by the backend (docs/contracts/app-auth-register.json, app-auth-login.json, app-auth-preview.json, token replaced by a fixed placeholder in the written file only), copied into the frontend repo with a parser test; sha256 must match in both repos. |
 | 2026-11-28 | FE-9 | ON HOLD | Until the evidence block has commit 2bb32a7, the grep command and output, and the 374 count (added, see section 6). |
 | 2026-11-28 | PLATFORM_VISION | RECORDED | Phase 2 file added as reference only. Gate: Architect writes PHASE 1 CLOSED. No Phase 2 work before it. |
+| 2026-11-28 | BE-4b | VERIFIED | Backlog note: the column DEFAULT 'tpl-store' hides an insert without app_id; Flyway (P1) fixes it. |
+| 2026-11-28 | BE-7 | VERIFIED (code) | Matches D18. Section 5 text for BE-7 updated to D18. |
+| 2026-11-28 | FE-7 | VERIFIED | |
+| 2026-11-28 | BE-8 | REJECTED | One hardening commit required; the backend is working on it. |
+| 2026-11-28 | BE-6 | stays DONE-CLAIMED | Open items at the backend. |
 
 ## 9. Backlog after the MVP (not in scope now)
 
