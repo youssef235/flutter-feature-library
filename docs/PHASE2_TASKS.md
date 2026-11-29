@@ -66,7 +66,9 @@ Out-of-scope edits: none.
 |------|------|---------|-------|
 | 2026-11-29 | P2-A | DONE-CLAIMED by the backend agent | Report in Section 6. Awaiting Architect verification. |
 | 2026-11-29 | P2-A | VERIFIED (both halves, backend and frontend; relayed 03:15) | Architect verdict as relayed by the coordinator. |
+| 2026-11-29 | Phase 1 carry-over | closed (Architect SYNC update 11, relayed 03:28) | R2-SETTINGS-PUT VERIFIED; row in AGENT_TASKS Section 8. |
 
 ## 9. Backlog
 
 - Frontend half of the P2-A audit (see Section 6, item K).
+- Carried from AGENT_TASKS Section 9 (Architect SYNC update 11): verify that the profile tab inside a template preview does not show the Owner's own data and fix it if it does; investigate (read-only first) why a fresh browser with no cookies shows "انتهت الجلسة" before any login. Arabic settings localization stays on the frozen branch fix/settings-ar.
