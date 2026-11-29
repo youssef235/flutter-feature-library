@@ -10,7 +10,7 @@ Created: 2026-11-29 03:10 by backend agent, at the opening of Phase 2 (Architect
 
 | ID | Title | Priority | Depends on | Status |
 |----|-------|----------|-----------|--------|
-| P2-A | Audit (report only) | P0 | none | DONE-CLAIMED (report in Section 6) |
+| P2-A | Audit (report only) | P0 | none | VERIFIED (see Section 8) |
 | P2-B | Manifest and capability model | P0 | P2-A | NOT OPENED |
 | P2-C | Resolver | P0 | P2-B | NOT OPENED |
 | P2-D | Backend generalization | P0 | P2-B | NOT OPENED |
@@ -28,11 +28,16 @@ Created: 2026-11-29 03:10 by backend agent, at the opening of Phase 2 (Architect
 
 Suggested order (PLATFORM_VISION Section 12): A, B, C, D, E, F, J, N, G, H, I, then K, O, L, M.
 
-## 2. Notes recorded per task (Architect review of the P2-A backend half, relayed 2026-11-29 03:02; recorded only, not work now, no code change)
+## 2. Notes recorded per task (Architect review of P2-A, relayed 2026-11-29 03:02 and 03:15; recorded only, not work now, no code change)
 
 - P2-D: the tables profiles, user_settings and notifications have no app_id and are isolated only by the unique au_ user id. Add app_id per the Phase 2 rule (PLATFORM_VISION Section 6, item 1). The same for every restaurant and booking table and for favorite_items, payment_methods and support_messages (D13 retired). Evidence: P2-A, Section 6, items B, D and E.
 - P2-B: capability candidates from the duplicated pairs catalog/store, cart/storecart and orders/storeorders (one capability each: item catalog, cart, order with status steps). Evidence: P2-A, Section 6, items C and J.
 - P2-D: introduce Flyway and a Postgres lane in CI (today `ddl-auto=update` in `src/main/resources/application.properties` and CI on H2 only), and rehearse pg_dump/restore before the first big schema change. Evidence: P2-A, Section 6, item I; AGENT_TASKS Section 9 P1.
+
+- P2-B (new finding, P2-A frontend half): the tools `check_dependencies.py` do not compare `module.yaml` with `feature-dependencies.json`. The manifest task must close this gap (one source, generated compatibility files, consistency test).
+- P2-F (new finding): the `features/admin` package is not neutral: 6 files mention the store. The generic admin must remove them.
+- P2-E, P2-G, P2-H (new finding): template branches in Dart, as in the frontend half of the P2-A report: `main.dart` (`_groupOf`, `_ensureGroup`), `shell/preview_shell.dart` (`previewTabs`), `apps_store.dart`, `app_pages.dart`, `preview_session.dart` (`appIds`), `restaurant_config.dart`, `build_config.dart`, `store_connector.dart`, `generated_app.dart`, `tools/gen_app.sh`, `tools/build_web_generated.sh`. Paths as the coordinator relayed them; the backend lane did not read these files.
+- P2-D: app_id for profile, settings and notifications (already recorded above).
 
 ## 6. Evidence blocks
 
@@ -60,6 +65,7 @@ Out-of-scope edits: none.
 | Date | Task | Verdict | Notes |
 |------|------|---------|-------|
 | 2026-11-29 | P2-A | DONE-CLAIMED by the backend agent | Report in Section 6. Awaiting Architect verification. |
+| 2026-11-29 | P2-A | VERIFIED (both halves, backend and frontend; relayed 03:15) | Architect verdict as relayed by the coordinator. |
 
 ## 9. Backlog
 
