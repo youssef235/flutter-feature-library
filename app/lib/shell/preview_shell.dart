@@ -23,6 +23,7 @@ const Map<String, List<PreviewTab>> previewTabs = {
     PreviewTab('الرئيسية', Icons.home_rounded, '/booking-home'),
     PreviewTab('حجوزاتي', Icons.event_note_rounded, '/my-bookings'),
     PreviewTab('حسابي', Icons.person_rounded, '/profile'),
+    PreviewTab('المزيد', Icons.grid_view_rounded, moreRoute),
   ],
   'store': [
     PreviewTab('الرئيسية', Icons.storefront_rounded, '/store'),
@@ -36,6 +37,7 @@ const Map<String, List<PreviewTab>> previewTabs = {
     PreviewTab('طلباتي', Icons.receipt_long_rounded, '/orders'),
     PreviewTab('المفضلة', Icons.favorite_rounded, '/favorites'),
     PreviewTab('حسابي', Icons.person_rounded, '/profile'),
+    PreviewTab('المزيد', Icons.grid_view_rounded, moreRoute),
   ],
 };
 
