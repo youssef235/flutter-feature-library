@@ -1,8 +1,8 @@
-# ARCHITECT_HANDOFF (2026-11-29 04:10، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
+# ARCHITECT_HANDOFF (2026-11-29 04:51، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
 
 إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED للمهام الكبيرة. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md و PHASE2_TASKS.md؛ لو الحزمة اختلفت معاهم، الملفات تكسب وقول على الاختلاف. Phase 1 اتقفل (PHASE 1 CLOSED). Phase 2 شغالة حسب PHASE2_TASKS.md، وقواعد التوازي والمراجعة (Section 0) ملزمة. الـ coordinator بيعلّم المهام الصغيرة VERIFIED (pre-approved) بالشروط، وإنت بتراجع الكبيرة بس. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
 
-> الملف ده ملخص بيتحدّث بس لما الـ Owner يطلب حزمة تسليم (مش عند كل SYNC). ممنوع تغيّر أي حالة في Section 6 أو 8 أو في PHASE2_TASKS.md بسببه. أي قيمة مش متسجلة "غير معروف". المرفقات 4: ARCHITECT_HANDOFF.md وAGENT_TASKS.md وPHASE2_TASKS.md وPLATFORM_VISION.md.
+> الملف ده ملخص بيتحدّث بعد كل محطة (تعليمة الـ Owner 04:46، مش بس عند حزمة تسليم). ممنوع تغيّر أي حالة في Section 6 أو 8 أو في PHASE2_TASKS.md بسببه، والحالات في الجدول B ما اتغيرتش؛ الوقائع الجديدة في Section J. أي قيمة مش متسجلة "غير معروف".
 
 ## A. التاريخ والـ HEADs والـ deploy
 - التاريخ: 2026-11-29 حوالي 04:10 بتوقيت القاهرة.
@@ -78,3 +78,14 @@
 - NOT OPENED: P2-C، P2-D (الخطة جاهزة)، P2-E..P2-O، وكل بنود OS-* (Section 0b).
 - الـ lane الـ backend: P2-D part 1 بس، BIG، الـ Architect بيراجع الخطة الأول.
 - ترتيب التنفيذ: PHASE2_TASKS Section 0c. المرجع الوحيد AGENT_TASKS.md وPHASE2_TASKS.md.
+
+## J. تحديث 04:51 بعد محطة P2-D part 1 (وقائع بس، مفيش تغيير حالة؛ التفاصيل في PHASE2_TASKS Section 6 "Evidence P2-D part 1")
+- صلاحيات جديدة (Owner، voice note 04:31، اتنقلت من الـ coordinator 04:32): يمشي في Phase 2 بنفس الترتيب بدون موافقة على كل خطوة؛ push كود للـ backend و`.github/workflows` مسموحين ضمن Phase 2؛ الاستثناء: أي تغيير نهائي على Neon الحية (الترحيل الفعلي) واقف لحد ما يرجع؛ ممنوع deploy/restart للـ backend الحي. الشروط المسجلة (Section 0 كامله) سارية. القسم F فوق قبل التعديل ده.
+- P2-D part 1: الـ backend agent سجّل DONE-CLAIMED (BIG، الـ Architect هو اللي يراجع). الجدول B فوق لسه بيقول NOT OPENED، والـ evidence هو المرجع.
+- فرع `p2d-flyway` (5 ملفات، sha256 متطابقة) وPR #1 https://github.com/youssef235/app-builder-backend/pull/1 مفتوح بدون merge. الـ merge ممنوع لحد ما الـ Owner يرجع (بيفعّل Flyway على mvp/sprint-1، وأول restart للجار هيختم القاعدة الحية). الجار الحي لسه 373ac9e. ddl-auto=validate في كوميت محلي 1813540 غير مدفوع.
+- V1 مبني من schema الـ Hibernate، مش pg_dump. Flyway 12.4.0 (بيدعم PostgreSQL 12 لـ 18 [src Redgate]). CI على Postgres 16.16. Neon الحية: PostgreSQL 18.7 [live، read-only]. غير معروف: V1 على PG 18.
+- CI: postgres-lane run 46217335969 Success (boot على Postgres 16 فاضية). backend-tests #9 على الـ PR: لسه بيشتغل وقت التسجيل (غير معروف).
+- Live schema diff (read-only على information_schema): 359 عمود بدون الجدولين المهجورين coupons وcoupon_uses، md5 db1bfd78... = نفس V1 على PG 16.16. غير معروف: أسماء الـ constraints والـ indexes على الـ live.
+- الـ suite كامل على PG 16.16: 404 تشتغل، 397 تنجح، 1 failure (data isolation) و6 errors (اختبارات مثبّتة على H2). H2: 404 خضرا. ما اتعدّلش أي اختبار.
+- أسئلة للـ Architect: (1) baseline = schema الـ Hibernate اتنفّذ فعلًا، وتأكيدك مطلوب. (2) هل تقبل إن الـ full suite يفضل على H2 والـ Postgres lane = boot proof بس.
+- التحديث ده مش بيغيّر أي حالة.
