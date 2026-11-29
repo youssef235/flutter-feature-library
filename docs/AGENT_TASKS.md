@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-29 02:55 by backend agent (Architect SYNC updates 5 and 6 done: productImageUrls test + evidence, banner evidence, R1 smokes, Section 9 P1 entries)
+Last updated: 2026-11-29 03:00 by backend agent (Architect SYNC update 7 closing batch: rulings recorded, banner test added, evidence blocks trimmed)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -604,24 +604,25 @@ Done 2026-11-29 01:36-01:48 by direct idempotent writes to the live Neon DB, wit
   - Banner row for tpl-store added 2026-11-29 02:23 by direct upsert in the Neon SQL editor (table store_banners, created by Hibernate at boot): image Unsplash photo-1483985988355-763728e1935b (200, access-control-allow-origin *, viewed), title "تخفيضات نهاية الموسم", subtitle "لحد ٥٠٪ على تشكيلة الشتا", ctaLabel "تسوّق دلوقتي". Mistake, fixed: pressing Run in the Neon editor first executed Neon's sample script, which created the demo table playing_with_neon (10 rows) in the app DB; it was dropped within the same minute (DROP TABLE IF EXISTS). No app table was touched.
   - Not done: restaurant and reservations template data. productCount values of categories are unchanged (124 and so on). Electronics has 1 product. Images are external Unsplash URLs.
 
-### Evidence T-ORDERS-IMG productImageUrls on the store-orders list  (status: DONE-CLAIMED, requested by the Owner, recorded, not reviewed)
-Commits: 25215d0a55 (DTO) and 822547843f (controller; resolves images through the existing StoreService.mediaOf, so old orders work). Test-only commit on top: 3703a983564ef73e8f6584413a83a2ad44abe3fd. Branch mvp/sprint-1.
-  - New test: StoreOrdersControllerTest.theOrdersListCarriesOneImageUrlPerProductIdEvenWhenNoneIsStored. It checks, on the orders list after a real checkout of 3 products: productIds has 3 entries, productImageUrls has 3 entries, and the first entry is null (a product with no stored image resolves to null through mediaOf, which is the old-order case).
-  - Fails before, passes after [local, JDK 17]: with the two main files (StoreOrdersController, StoreOrdersResponse) reverted to the pre-feature version, StoreOrdersControllerTest: 5 tests, 1 failure: `No value at JSON path "$.orders[0].productImageUrls.length()"`. With the feature: the class passes.
-  - Count at HEAD with the new test: `mvnw -o test` run in four package groups (the full run exceeds the sandbox time limit): 102 + 130 + 82 + 87 = 401 tests, 0 failures, 0 errors (was 400).
-  - Live [Worker, preview token, 2026-11-29 02:23]: every order in the list has productImageUrls of the same length as productIds; non-null for the seeded rows.
-  - Running jar: unchanged, built from 373ac9e (code 02ba3ec) at 02:12:43. HEAD now has a test-only commit on top (3703a98) plus docs commits. No rebuild, no redeploy, no restart for it.
+### Evidence T-ORDERS-IMG productImageUrls on the store-orders list  (status: DONE-CLAIMED, Owner request, recorded)
+Commits on mvp/sprint-1: 25215d0a55 (DTO), 822547843f (controller, images via the existing mediaOf so old orders work), test-only 3703a983564ef73e8f6584413a83a2ad44abe3fd.
+  - Test: StoreOrdersControllerTest.theOrdersListCarriesOneImageUrlPerProductIdEvenWhenNoneIsStored. After a real checkout of 3 products: productIds has 3 entries, productImageUrls has 3, the first is null (no stored image, the old-order case).
+  - Fails before, passes after [local JDK 17]: with StoreOrdersController and StoreOrdersResponse reverted, the class gives 5 tests, 1 failure: No value at JSON path $.orders[0].productImageUrls.length(). With the feature it passes.
+  - Count at HEAD: see the banner block (404 after the banner test; 401 right after this test, 0 failures). Run in four package groups because one full run exceeds the sandbox time limit.
+  - Live [Worker, preview token, 02:23]: every order in the list has productImageUrls with the same length as productIds, non-null for the seeded rows.
+  - The running jar is unchanged (built from 373ac9e, code 02ba3ec, 02:12:43). HEAD has test-only commits and docs on top. No rebuild, redeploy or restart.
 Out-of-scope edits: none.
 
-### Evidence R2-UX banner on store/home  (status: DONE-CLAIMED, exception R2-UX, requested by the Owner)
-Owner request: his message of 2026-11-29 01:54 said the banner is wrong because those things will have their data loaded through the dashboard; his 02:01 message said to execute it and record that the Owner requested it (relayed with the originals by the coordinator). Architect SYNC update 6 records that the Owner confirmed the request and the go for the tpl-store seed and banner row.
-Commits on mvp/sprint-1, in order: a0fecc80c1 (StoreBanner domain record), 48c10efcd3 (store_banners entity, one banner per app), 60d103a2c0 (banner repository), 878cdbd01b (StoreRepository.banner default), 36a151a72b (banner on StoreHomeView, compat constructor kept), 04f9a67b6a (home carries the banner), 5d20b479c0 (banner lookup from store_banners), 02ba3ecd1c (banner object on the store/home response).
-  - Table store_banners: app_id is the primary key, so NOT NULL and indexed (one row per app); columns image_url, title, subtitle, cta_label. Lookup is `banners.findById(appId)` where appId comes from the token (TenantContext), per D5. The table was created by Hibernate at boot; the tpl-store row was written by direct upsert (Section 6, tpl-store seed).
-  - Gate: GET store/home is in StoreController, which carries @RequiresFeature("store_catalog") (D15), and /api/v1/store/** is APP-ONLY (D16), so a platform token gets 403 WRONG_TOKEN_TYPE and an app token without the feature is refused.
-  - Backend tests: NO test targets the banner object or the store_banners table. The existing store tests (StoreControllerTest, StoreServiceTest) pass with the compat constructor, so the banner is null there. Count of the suite at HEAD: 401, 0 failures. Gap, stated plainly: a banner test (row present gives the object, no row gives null, another app's row is not returned) is not written.
-  - Live [Worker, 2026-11-29 02:23 and 02:46, preview token]: store/home returns the banner object for tpl-store (title "تخفيضات نهاية الموسم").
-  - Frontend part [relayed from the frontend lane, verified from source by it]: parser StoreHomeDto.fromJson in features/store_catalog/lib/src/data/dto/store_dto.dart (fields imageUrl, title, subtitle, ctaLabel; empty imageUrl means no banner); entity StoreBanner in domain/entities/store_product.dart. Parser tests in features/store_catalog/test/data/store_dto_test.dart: "home banner parses from the dashboard fields" and "home without a banner (or with an empty imageUrl) has none". Render test in features/store_catalog/test/presentation/store_screens_test.dart: "a dashboard banner renders its title and button instead of the built-in offer". No golden file. features/store_catalog suite: 32 passing on c24c893.
-  - Not built: the dashboard write path for the banner (Section 9 P1).
+### Evidence R2-UX banner on store/home  (status: DONE-CLAIMED, exception R2-UX, Owner request)
+Owner request: his 01:54 message (the banner data will be loaded through the dashboard) and his 02:01 message (execute it and record that the Owner requested it), relayed by the coordinator; the Owner confirmed it to the Architect (SYNC update 6).
+Commits on mvp/sprint-1: a0fecc80c1, 48c10efcd3, 60d103a2c0, 878cdbd01b, 36a151a72b, 04f9a67b6a, 5d20b479c0, 02ba3ecd1c (banner), and test-only cd3957716f5608fc7a9ad8f8fb8ac714eb2feb42.
+  - Tests (StoreBannerTest, 3): theTemplateStoreHomeReturnsItsBannerObject; anAppWithoutABannerGetsAHomeWithoutOneAndNoError (200, no banner, no 500); aBannerOfOneAppNeverAppearsInAnotherApp (appId from the token). Passed [local JDK 17].
+  - Count at HEAD: 404 tests, 0 failures (102 + 130 + 82 + 90, four package groups).
+  - Table store_banners: app_id is the primary key (NOT NULL, indexed), one row per app; lookup is findById(appId) with the appId from the token (D5).
+  - Gate: @RequiresFeature("store_catalog") on StoreController (D15); /api/v1/store/** is APP-ONLY (D16), so a platform token gets 403 WRONG_TOKEN_TYPE.
+  - Live [Worker, preview token, 02:23 and 02:46]: store/home returns the banner object for tpl-store.
+  - Frontend [relayed, verified from source by the frontend lane]: features/store_catalog/test/data/store_dto_test.dart "home banner parses from the dashboard fields" and "home without a banner (or with an empty imageUrl) has none"; render test in store_screens_test.dart "a dashboard banner renders its title and button instead of the built-in offer". Suite 32 passing on c24c893.
+  - The running jar is unchanged (373ac9e). No rebuild, redeploy or restart. The dashboard write path for the banner is not built (Section 9 P1).
 Out-of-scope edits: none.
 
 ## 7. Questions for the Architect (agents write here)
@@ -828,6 +829,13 @@ When the dispatches run, the Owner hands over the run URL and the proof block (a
 | 2026-11-29 | productImageUrls (store-orders list) | implemented and deployed at the Owner's explicit request, recorded, not reviewed by the Architect | Commits 25215d0a55 and 822547843f on mvp/sprint-1. `mvnw test` 400 tests, 0 failures (local JDK 17). Live 02:23: every order in the list has productImageUrls of the same length as productIds, non-null for the seeded rows. |
 | 2026-11-29 | tpl-store seed (live Neon writes) | VERIFIED, no condition left (Architect SYNC update 6) | Owner go confirmed 2026-11-29: the Owner confirmed to the Architect that he gave the explicit go for the tpl-store seed writes and the banner row on the live Neon DB. |
 | 2026-11-29 | Store home banner | exception R2-UX (Owner request), status DONE-CLAIMED (Architect SYNC update 6) | The Owner confirmed he requested the banner feature himself. Evidence block in Section 6 (Evidence R2-UX banner on store/home). |
+| 2026-11-29 | R2-PREVIEW | VERIFIED (Architect SYNC update 7) | E2E-10 PASS on the Owner's live report (2026-11-29 01:39). |
+| 2026-11-29 | R2-PREVIEW-2 | VERIFIED (Architect SYNC update 7) | |
+| 2026-11-29 | R2-UX | VERIFIED (Architect SYNC update 7) | The fails-before/passes-after test name is WAIVED by the Architect for speed: Owner live-confirmed, CI green. |
+| 2026-11-29 | E2E-10 | PASS (Architect SYNC update 7) | Owner report, live, 2026-11-29 01:39. |
+| 2026-11-29 | Web diff c723e9e to c24c893 | accepted as record (Architect SYNC update 7) | Pages serves c24c893 (Section 6, R1 update). |
+| 2026-11-29 | Settings PUT 403 in preview | R2 item, FRONTEND ONLY (Architect SYNC update 7) | One small frontend commit with a fails-before/passes-after test, no backend change. Everything else on fix/settings-ar stays frozen as Section 9 P1 and is NOT merged. |
+| 2026-11-29 | BE-9 pg_dump/restore | deferred to Phase 2 by the Owner (Architect SYNC update 7) | Hosting stays local until Phase 2 ends (temporary decision, zero cost). |
 | 2026-11-29 | store/home banner | implemented and deployed at the Owner's explicit request, recorded, not reviewed by the Architect | New table store_banners (Hibernate ddl-auto, no Flyway), tpl-store row seeded by SQL; store/home returns banner {imageUrl,title,subtitle,ctaLabel} [live 02:23]; null when a store has no row. |
 | 2026-11-29 | Laptop backend restart | recorded, not reviewed | About 02:13 to 02:21 the Worker returned 502 while the laptop backend restarted with the new jar (Tomcat 8081, started in 27 s). It runs from a manual run.ps1 window; the scheduled task BinaaBackend did not start java (state Ready, no process): fix deferred. |
 
