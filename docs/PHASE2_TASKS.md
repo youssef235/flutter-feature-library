@@ -35,7 +35,7 @@ BIG = only the Architect sets VERIFIED: anything that changes the DB schema, the
 | ID | Title | Priority | Depends on | Status |
 |----|-------|----------|-----------|--------|
 | P2-A | Audit (report only) | P0 | none | VERIFIED (see Section 8) |
-| P2-B | Manifest and capability model | P0 | P2-A | NOT OPENED |
+| P2-B | Manifest and capability model | P0 | P2-A | DONE-CLAIMED (frontend lane, BIG: Architect reviews; evidence in Section 6) |
 | P2-C | Resolver | P0 | P2-B | NOT OPENED |
 | P2-D | Backend generalization | P0 | P2-B | NOT OPENED |
 | P2-E | Composer v2 | P0 | P2-C | NOT OPENED |
@@ -114,6 +114,13 @@ J. Capability candidates (backend evidence): tenancy by token (`M/common/securit
 K. Not audited: frontend feature folders and `module.yaml` files [fe-unread]; the platform app and wizard; `docs/feature-dependencies.json` (not present in the backend repo). Open facts for the frontend lane: which of the 30 feature packages are neutral in code, and where template names are branched in the Dart code.
 Out-of-scope edits: none.
 
+### Evidence P2-B  (status: DONE-CLAIMED, frontend lane, BIG; source: the frontend agent's report as relayed by the coordinator at 03:42; not re-run by the backend agent)
+- Pull request #20 (`p2b-manifests`) merged into frontend `main`: merge commit `d653e3d` (content `95b82d7` after rebase).
+- CI on the PR: run 46212133191 success (rules + composition + test for all packages), as relayed.
+- `ci.yml` unchanged. No Pages deploy.
+- [live, read by the backend agent 03:42] the push run on main, 46212363977 (commit d653e3d, ci #65): plan success, rules success, composition running, test matrix 0/30 completed at the read. Final result NOT yet known when this was written.
+- Awaiting Architect verification (BIG). The coordinator does not mark it VERIFIED.
+
 ### Plan P2-D part 1 (BIG; plan only, execution NOT started; awaiting Architect review)
 
 Facts (src): `application.properties` has `ddl-auto=update` and a Postgres URL; tests run on H2; `src/test/resources/old-schema-categories.sql` exists; the repo has no `.github/workflows` folder (a `test.yml` sits at the repo root).
@@ -139,6 +146,7 @@ Facts (src): `application.properties` has `ddl-auto=update` and a Postgres URL; 
 | 2026-11-29 | P2-A | DONE-CLAIMED by the backend agent | Report in Section 6. Awaiting Architect verification. |
 | 2026-11-29 | P2-A | VERIFIED (both halves, backend and frontend; relayed 03:15) | Architect verdict as relayed by the coordinator. |
 | 2026-11-29 | Protocol amendments (updates 12+13, relayed 03:40) | recorded | Section 0 (A to E), Section 5 design briefs (calendar, services, content), P2-D part 1 plan in Section 6 awaiting Architect review. Coordinator does not mark any BIG task VERIFIED. |
+| 2026-11-29 | P2-B | DONE-CLAIMED (relayed 03:42) | PR #20, merge d653e3d, PR CI run 46212133191 success. Block in Section 6. Awaiting Architect verification. |
 | 2026-11-29 | Phase 1 carry-over | closed (Architect SYNC update 11, relayed 03:28) | R2-SETTINGS-PUT VERIFIED; row in AGENT_TASKS Section 8. |
 
 ## 9. Backlog
