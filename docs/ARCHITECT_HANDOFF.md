@@ -129,3 +129,6 @@
 - 10:10 step 4 phase S1 (secrets store) اتدفع على p2d-flyway: V6 + package secrets + 10 اختبار جديد (H2 451 كلهم نجحوا) + PG 16.16 boot سليم (history 1..6، cascade شغال) + CI postgres-lane #87 وbackend-tests #95 Success. PRELIMINARY ومستني المهندس. الدليل في PHASE2_TASKS (Evidence step 4 phase S1).
 - فجوة: ciphertext في الـ row الفعلي اتثبت بـ unit test مش بقراءة الـ row. المفتاح APP_SECRETS_MASTER_KEY مش متظبط في أي مكان حقيقي، فالـ store مقفول لحد ما المالك يقرر.
 - مفيش تغيير حالة في التحديث ده.
+- 10:20 خطة P2-I1 phase SV1 (services backend module، PRELIMINARY) اتسجلت في PHASE2_TASKS ولسه NOT started. اتخطّى: P2-C وP2-E وP2-J (frontend/معتمدين على P2-C) وP2-F (مسارات المدير مستنية M3). نقطتين للمهندس غير معطّلتين: (1) P2-I معتمد رسميًا على P2-E، والموديول الباكند مش محتاجه، قول لو عايز نوقف. (2) هل services وcatalog على item model واحد؟ المأخوذ: جداول منفصلة.
+- أسئلة مستنية المهندس: قاعدة /store-admin/** للمدير (M3)، سياسة تدوير مفتاح الـ secrets، ونقطتا P2-I1 فوق.
+- مفيش تغيير حالة في التحديث ده.
