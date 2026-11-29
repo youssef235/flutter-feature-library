@@ -1,0 +1,60 @@
+# PHASE2_TASKS.md — Binaa Phase 2: Feature-First platform
+
+Created: 2026-11-29 03:10 by backend agent, at the opening of Phase 2 (Architect SYNC update 8: PHASE 1 CLOSED). Same file and same sha256 in both repos, like `docs/AGENT_TASKS.md`.
+
+- Owner: Youssef. Architect and reviewer: Claude (specs and verification only). Executors: the AI agents; the coordinator pushes.
+- Reference: `docs/PLATFORM_VISION.md` (Section 12 holds the task IDs, Section 14 the rules, Section 15 the Owner questions). Protocol: `docs/AGENT_TASKS.md` Section 1 (statuses, evidence blocks, no self-VERIFIED, one commit per task, no secrets). Write in English.
+- Standing constraints: tasks open ONE AT A TIME, opened by the Architect. Zero cost. No secrets in the repo. Agents set at most DONE-CLAIMED. No edits to AT-/E2E- tests. No live DB writes without an explicit Owner go. No renames or refactors before the task that asks for them. The Phase 1 store build keeps working.
+
+## 1. Task list (IDs from PLATFORM_VISION Section 12)
+
+| ID | Title | Priority | Depends on | Status |
+|----|-------|----------|-----------|--------|
+| P2-A | Audit (report only) | P0 | none | DONE-CLAIMED (report in Section 6) |
+| P2-B | Manifest and capability model | P0 | P2-A | NOT OPENED |
+| P2-C | Resolver | P0 | P2-B | NOT OPENED |
+| P2-D | Backend generalization | P0 | P2-B | NOT OPENED |
+| P2-E | Composer v2 | P0 | P2-C | NOT OPENED |
+| P2-F | Generic admin | P0 | P2-B, P2-D | NOT OPENED |
+| P2-J | Composition CI matrix | P0 | P2-C | NOT OPENED |
+| P2-N | Dashboard composer and shell | P0 | P2-E, P2-F | NOT OPENED |
+| P2-G | Wizard v2 | P0 | P2-C, P2-E | NOT OPENED |
+| P2-H | Convert the existing templates | P0 | P2-E, P2-F | NOT OPENED |
+| P2-I | First new neutral features | P0 | P2-E | NOT OPENED |
+| P2-K | Branding and outputs | P1 | P2-E | NOT OPENED |
+| P2-O | Hosting and delivery bundle | P0 | P2-N, P2-K | NOT OPENED |
+| P2-L | Open-platform readiness | P0 before external customers | P2-D | NOT OPENED |
+| P2-M | Beta | P0 before general opening | P2-L | NOT OPENED |
+
+Suggested order (PLATFORM_VISION Section 12): A, B, C, D, E, F, J, N, G, H, I, then K, O, L, M.
+
+## 6. Evidence blocks
+
+### Evidence P2-A Audit  (status: DONE-CLAIMED, report only, no code, no rename, no refactor)
+Scope: backend repo `app-builder-backend`, branch mvp/sprint-1, read from the code at HEAD (running jar 373ac9e). Paths are relative to `src/main/java/com/youssef235/appbuilder/` (call it `M/`) unless they start with `docs/`, `src/` or `.github/`. FRONTEND: the backend lane did not read the frontend repo files; frontend facts below come from `docs/feature-dependencies.md` and are marked [fe-unread]. The frontend lane should confirm them.
+A. Inventory. 28 backend packages (`M/*`). Entity tables: 41 (counted by `@Table`). Features in `docs/feature-dependencies.md`: 6 shared (auth, profile, settings, notifications, theme_mode, admin), 9 restaurant (catalog, cart, orders, favorites, rating, addresses, coupons, loyalty, support), 7 store (store_catalog .. store_support), 8 booking (booking_catalog, booking_flow, my_bookings, booking_reminders, booking_rating, booking_search, booking_branches, booking_chat). Templates: 3 presets in `docs/feature-dependencies.md` (restaurant, store, bookings).
+B. Neutral already (no template meaning in code): auth (`M/auth`), appusers (`M/appusers`, app_id on `app_users`), profile (`M/profile`), settings (`M/settings`), notifications (`M/notifications`). Caveat: profile, settings, notifications tables have no app_id; they are keyed by user id and an au_ id is unique, so isolation holds by id only (`M/profile/data/ProfileJpaEntity.java`, `M/settings/data/SettingsJpaEntity.java`, `M/notifications/data/NotificationJpaEntity.java`). theme_mode and admin have no backend module [fe-unread for the frontend side].
+C. Template-specific, built per app type (duplicated shape): restaurant `M/catalog`, `M/cart`, `M/orders`, `M/ratings`, `M/addresses`, `M/loyalty`; store `M/store`, `M/storecart`, `M/storeorders`, `M/coupons`, `M/storeadmin`; booking `M/bookingcatalog`, `M/bookings`, `M/bookingsearch`, `M/bookingbranches`, `M/bookingchat`, `M/bookingreminders`, `M/bookingreviews`. Pairs with the same capability and two modules: catalog vs store, cart vs storecart, orders vs storeorders (capability candidates: item catalog, cart, order with status steps).
+D. Split needed (shared module, store-only gate): favorites (`M/favorites/presentation/FavoritesController.java` gated store_favorites), payments (`M/payments/presentation/PaymentsController.java` gated store_payment), support (`M/support/presentation/SupportController.java` gated store_support). Their tables have no app_id: favorite_items, payment_methods, support_messages (decision D13, `docs/AGENT_TASKS.md` Section 3). They are in the BOTH route list (`M/common/security/RouteClassPolicy.java`). Coupons exist twice: store coupons_v2/coupon_uses_v2 with app_id (`M/coupons/data/CouponJpaEntity.java`) and a separate restaurant coupon policy in `M/cart/domain/CouponPolicy.java`.
+E. Shared tables without app_id (28 entity files show no appId field; two of them, users and user_apps, are platform tables where that is correct): all restaurant and booking tables (carts, cart_entries, catalog_*, orders, order_ratings, saved_addresses, loyalty_*, booking_*, bookings, booking_days) plus favorite_items, payment_methods, support_messages, notifications, profiles, user_settings. Store tables have app_id: store_categories, store_products, store_reviews, store_cart_entries, store_cart_coupons, store_orders, store_banners, coupons_v2, coupon_uses_v2, app_users. Restaurant and booking routes are closed to app tokens (D16, `M/common/security/RouteClassPolicy.java`), so only owner tokens reach them.
+F. Hard-coded template and app names in Java: `M/apps/domain/AppsService.java:127` (`"store".equals(app.template())`), `M/apps/data/TemplateAppsInitializer.java:19` (STORE_TEMPLATE_ID tpl-store) and `:21` (ALL_STORE_FEATURES), `M/store/data/DemoStoreSeeder.java:16` (APP_ID tpl-store), `M/coupons/data/CouponCatalogSeeder.java:22` (STORE_TEMPLATE_APP), `M/coupons/domain/Coupon.java:18` (KIND_STORE), `M/appusers/domain/AppUsersService.java:12` (TEMPLATE_PREFIX "tpl-", preview). Three other seeders hard-code content: `M/catalog/data/DemoCatalogSeeder.java`, `M/bookingcatalog/data/DemoBookingSeeder.java`, `M/bookings/data/DemoBookingsSeeder.java`.
+G. Hard-coded content in services (not in the DB): `M/bookingsearch/domain/BookingSearchService.java` (search venues), `M/bookingbranches/domain/BookingBranchesService.java` (branches), loyalty tiers in `M/loyalty/domain/LoyaltyOverview.java`, shipping methods (Aramex 45, Bosta 65) in `M/storecart/domain/ShippingMethod.java` (`docs/backend-audit-2026-11-27.md` finding 2, which is open for restaurant and booking content).
+H. Gate and tenancy: `@RequiresFeature` is on 7 controllers (store, storecart, storeorders, coupons, payments, favorites, support); `M/storeadmin/presentation/StoreAdminController.java` has `@NoFeatureGate` (owner tokens only). The 13 restaurant and booking controllers have neither, because app tokens never reach them. The gate reads the app's features from one comma string: `M/apps/data/UserAppJpaEntity.java` (fields template, features, configJson); there is no blueprint record. Dependency validation: `M/apps/domain/FeatureDependencies.java`.
+I. DB and tests: `src/main/resources/application.properties:6` has `ddl-auto=update`; no Flyway (not in `pom.xml`). CI (`.github/workflows/test.yml`) runs on H2 only, no Postgres lane. Live DB is Postgres (Neon), so every column change is first proven on live.
+J. Capability candidates (backend evidence): tenancy by token (`M/common/security/TenantContext.java`); item catalog with categories and media (`M/store`, `M/catalog`); cart and checkout (`M/storecart`, `M/cart`); order with status steps (`M/storeorders`, `M/orders`); coupons (`M/coupons`); favorites (`M/favorites`); support chat and booking chat (`M/support`, `M/bookingchat`); payment methods (`M/payments`); reviews and ratings (`M/store`, `M/ratings`, `M/bookingreviews`); scheduling slots (`M/bookings`, `M/bookingcatalog`); venues and branches (`M/bookingbranches`); search (`M/bookingsearch`); loyalty (`M/loyalty`); home banner (`M/store/data/StoreBannerJpaEntity.java`); notifications, profile, settings.
+K. Not audited: frontend feature folders and `module.yaml` files [fe-unread]; the platform app and wizard; `docs/feature-dependencies.json` (not present in the backend repo). Open facts for the frontend lane: which of the 30 feature packages are neutral in code, and where template names are branched in the Dart code.
+Out-of-scope edits: none.
+
+## 7. Questions for the Architect (agents write here)
+
+- None yet. PLATFORM_VISION Section 15 questions stay with the Owner; none blocks P2-A.
+
+## 8. Review log (Architect writes here)
+
+| Date | Task | Verdict | Notes |
+|------|------|---------|-------|
+| 2026-11-29 | P2-A | DONE-CLAIMED by the backend agent | Report in Section 6. Awaiting Architect verification. |
+
+## 9. Backlog
+
+- Frontend half of the P2-A audit (see Section 6, item K).
