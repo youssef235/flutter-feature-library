@@ -8,9 +8,9 @@
 - التاريخ: 2026-11-29 حوالي 04:10 بتوقيت القاهرة.
 - HEAD لكل ريبو: الكوميت الأخير هو كوميت docs الخاص بالحزمة دي، والـ sha بتاعه في رد التسليم (الملف نفسه بيغيّر الـ HEAD).
 - Backend (app-builder-backend، فرع mvp/sprint-1): آخر كوميت كود/اختبار cd3957716f5608fc7a9ad8f8fb8ac714eb2feb42 (StoreBannerTest). main على origin ما اتدمجش. اختبارات: 404 خضرا، 0 failures [src، مجموعات 102+130+82+90].
-- Frontend (flutter-feature-library، main): آخر merge كود d653e3d (PR #20 = P2-B). CI على main run 46212363977 Success، 30/30 [live 03:44]. فرع p2b-strings-keys (تعديل Architect (a)) شغال عند الـ frontend agent، لسه مش مدموج.
+- Frontend (flutter-feature-library، main): آخر merge كود 980218d (PR #21 = تعديل (a) مفاتيح النصوص)، قبله d653e3d (PR #20 = P2-B). CI على main لـ d653e3d: run 46212363977 Success 30/30 [live 03:44]. CI لـ PR #21 وmain بعده: غير معروف (مش اتقرا).
 - Live دلوقتي: الـ backend بيشتغل من جار مبني من 373ac9e (كود 02ba3ec) على لابتوب الـ Owner (port 8081، Neon)، قدام Cloudflare Worker binaa-api-proxy بـ quick tunnel. الـ health 200 [live 03:51]. الـ web على Cloudflare Pages = c24c893 [live 02:28].
-- الـ docs التلاتة + PLATFORM_VISION + ARCHITECT_HANDOFF متطابقين في الريبوين (الـ frontend canonical).
+- الـ 4 ملفات + ARCHITECT_HANDOFF متطابقين في الريبوين (الـ frontend canonical)، والتحقق بالـ sha في رد التسليم.
 
 ## B. جدول المهام
 | id | الحالة | lane | آخر كوميت | شرط مفتوح |
@@ -18,7 +18,7 @@
 | Phase 1 كله (FE-1..10، BE-1..9، LIVE، E2E-1..10، R2-*، R1) | VERIFIED / PASS، PHASE 1 CLOSED (SYNC 8) | الاتنين | بدون | بدون |
 | T-ORDERS-IMG، R2-UX banner، R2-SETTINGS-PUT | VERIFIED | backend/frontend | 25215d0a55، 822547843f | بدون |
 | P2-A Audit | VERIFIED (النصفين) | backend | بدون كود | ملاحظات P2-B مسجلة |
-| P2-B Manifest + capabilities | DONE-CLAIMED (BIG، مستني Architect) | frontend | d653e3d (PR #20) | تعديل (a) مفاتيح النصوص ar/en قيد التنفيذ |
+| P2-B Manifest + capabilities | DONE-CLAIMED (BIG، مستني Architect) | frontend | d653e3d (PR #20) + 980218d (PR #21، تعديل (a)) | الـ addendum مسجل في PHASE2_TASKS من الـ frontend agent |
 | P2-C Resolver | NOT OPENED | frontend + backend | بدون | يعتمد على P2-B |
 | P2-D part 1 (Flyway + Postgres CI) | NOT OPENED، خطة من 10 أسطر مستنية مراجعة | backend | بدون | Flyway على الـ live بعد pg_dump rehearsal + "go" |
 | P2-E..P2-O | NOT OPENED | حسب Section 0c | بدون | واحد في كل lane |
@@ -26,7 +26,7 @@
 | OS-* (12 بند) | NOT OPENED، BIG | بدون | بدون | Section 0b |
 
 ## C. المفتوح في كل lane وطلبات الـ Architect
-- Frontend lane: P2-B DONE-CLAIMED ومستني مراجعتك؛ تعديل (a) على فرع p2b-strings-keys؛ المسؤول frontend agent. محتاج نسخة token من الـ vault بموافقة Allow once من الـ Owner (طلب مفتوح) [relayed].
+- Frontend lane: P2-B DONE-CLAIMED ومستني مراجعتك؛ تعديل (a) اتدمج (PR #21، 980218d) وأضاف الـ frontend agent addendum في PHASE2_TASKS؛ المسؤول frontend agent. موافقة Allow once للـ token كانت طلب مفتوح [relayed]، حالته غير معروف.
 - Backend lane: P2-D part 1 مش بدأ. الخطة في PHASE2_TASKS Section 6، مستنية مراجعتك، والسؤال المفتوح: baseline من schema الـ Hibernate (المقترح) ولا من pg_dump -s للـ live (محتاج go).
 - طلبات لسه ما اتنفذتش: الأرشفة evidence/ARCHIVE.md (متكرر)، تنضيف origin الميت في الـ backend (متكرر، الـ sandbox بيمنع)، جدولة BinaaBackend scheduled task بتبدأ java (متكرر)، البحث الـ read-only في "انتهت الجلسة" والـ profile tab في preview (P1)، تعريب settings على fix/settings-ar (متجمد).
 - المسؤولين: backend = كود وdocs الـ backend؛ frontend = الـ Flutter والـ Pages؛ Owner = أي go على الـ live DB وأي token.
@@ -68,7 +68,6 @@
 ## H. الخطوة الجاية المقترحة
 1. الـ Architect يراجع P2-B (BIG) ويقرر أثر تعديل (a).
 2. الـ Architect يراجع خطة P2-D part 1 ويجاوب سؤال الـ baseline.
-3. الـ frontend يخلّص p2b-strings-keys بـ PR وCI أخضر.
 4. بعد موافقتك: backend يبدأ P2-D part 1 (Flyway + Postgres CI، من غير لمس Neon الحية).
 5. بعدها P2-C، وبالتوازي باقي P2-D، حسب Section 0c.
 6. الـ Owner يقرر مزود الـ AI المجاني قبل OS-DESIGN-AI، وحل ثابت لاستضافة الـ backend قبل P2-L.
