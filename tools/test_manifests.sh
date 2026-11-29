@@ -39,6 +39,8 @@ scenario "constraint on a setting that does not exist" \
  "import json; p='features/store_cart/feature.manifest.json'; m=json.load(open(p)); m['constraints']=[{'setting':'nope','equals':'x','requiresFeature':'auth'}]; json.dump(m,open(p,'w'))"
 scenario "constraint with both requiresFeature and forbidsFeature" \
  "import json; p='features/store_cart/feature.manifest.json'; m=json.load(open(p)); k=list(m['settings'])[0]; m['constraints']=[{'setting':k,'equals':m['settings'][k]['options'][0],'requiresFeature':'auth','forbidsFeature':'cart'}]; json.dump(m,open(p,'w'))"
+scenario "requiresAny not empty (the Resolver does not support it yet)" \
+ "import json; p='features/cart/feature.manifest.json'; m=json.load(open(p)); m['requiresAny']=[{'oneOf':['auth','catalog'],'basis':'code','why':'x'}]; json.dump(m,open(p,'w'))"
 scenario "requires an unknown feature" \
  "import json; p='features/cart/feature.manifest.json'; m=json.load(open(p)); m['requires'].append({'id':'ghost','kind':'feature','autoAdd':True,'basis':'code','why':'x'}); json.dump(m,open(p,'w'))"
 scenario "admin action uses an undeclared permission" \

@@ -165,6 +165,17 @@ final Resolver _resolver = Resolver([
     },
 ]);
 
+/// The selection cannot be resolved (an unknown or conflicting feature). The
+/// wizard shows [message] instead of failing the build later.
+class RequirementsUnresolved implements Exception {
+  RequirementsUnresolved(this.errors);
+  final List<ResolveError> errors;
+
+  String get message =>
+      'الاختيار ده مش هينفع يتبني: ${errors.map((e) => '${e.code} ${e.feature} ${e.ref}'.trim()).join('، ')}. '
+      'شيل المكوّن المتعارض أو غير المعروف وجرّب تاني.';
+}
+
 /// The features [selected] needs but does not contain, transitively, in the
 /// order the Resolver found them. Adding them is what the wizard does before
 /// a build request. The logic is the shared Resolver, the same package the
@@ -181,7 +192,7 @@ List<String> missingRequirements(Iterable<String> selected) {
     'template': null,
   });
   if (!result.ok) {
-    throw StateError('requirements cannot be resolved: ${result.errors}');
+    throw RequirementsUnresolved(result.errors);
   }
   return [
     for (final id in result.discovery)

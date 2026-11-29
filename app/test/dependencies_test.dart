@@ -20,6 +20,7 @@ class _Stub extends FeatureModule {
 }
 
 void main() {
+  _unresolved();
   test('missingRequirements adds what is needed, transitively, once', () {
     expect(missingRequirements(['rating']).toSet(), {
       'orders',
@@ -74,5 +75,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.textContaining('أضفنا تلقائيًا'), findsOneWidget);
     expect(find.textContaining('كتالوج المتجر'), findsOneWidget);
+  });
+}
+
+void _unresolved() {
+  test('an unresolvable selection throws a message the wizard can show', () {
+    expect(
+      () => missingRequirements(['not_a_feature']),
+      throwsA(
+        isA<RequirementsUnresolved>().having(
+          (e) => e.message,
+          'message',
+          allOf(contains('UNKNOWN_FEATURE'), contains('not_a_feature')),
+        ),
+      ),
+    );
   });
 }

@@ -111,6 +111,7 @@ def semantic(ms, caps, base):
         refs = [r['id'] for r in m['requires'] if r['kind'] == 'feature'] + [r['id'] for r in m['optionalWith']]
         refs += [c['id'] for c in m['conflicts'] if c.get('kind', 'feature') == 'feature']
         for g in m['requiresAny']: refs += g['oneOf']
+        if m['requiresAny']: errs.append(f'{fid}: requiresAny is not supported by the Resolver yet (docs/contracts/resolver-vectors.json): keep it empty')
         for k in m.get('constraints', []):
             if k['setting'] not in m['settings']: errs.append(f'{fid}: constraint on unknown setting "{k["setting"]}"')
             elif k['equals'] not in m['settings'][k['setting']]['options']: errs.append(f'{fid}: constraint value "{k["equals"]}" is not an option of "{k["setting"]}"')
