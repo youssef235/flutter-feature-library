@@ -1,95 +1,81 @@
-# ARCHITECT_HANDOFF (SYNC 2026-11-29 01:55، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
+# ARCHITECT_HANDOFF (2026-11-29 04:10، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
 
-إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md؛ لو الحزمة اختلفت معاه، الملف يكسب وقول على الاختلاف. Phase 2 (PLATFORM_VISION.md) مقفولة لحد ما تكتب PHASE 1 CLOSED. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
+إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED للمهام الكبيرة. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md و PHASE2_TASKS.md؛ لو الحزمة اختلفت معاهم، الملفات تكسب وقول على الاختلاف. Phase 1 اتقفل (PHASE 1 CLOSED). Phase 2 شغالة حسب PHASE2_TASKS.md، وقواعد التوازي والمراجعة (Section 0) ملزمة. الـ coordinator بيعلّم المهام الصغيرة VERIFIED (pre-approved) بالشروط، وإنت بتراجع الكبيرة بس. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
 
-> الملف ده ملخص بيتحدّث عند كل SYNC. ممنوع تغيّر أي حالة في Section 6 أو 8 بسببه. أي قيمة مش عندنا متسجلة "غير معروف".
+> الملف ده ملخص بيتحدّث بس لما الـ Owner يطلب حزمة تسليم (مش عند كل SYNC). ممنوع تغيّر أي حالة في Section 6 أو 8 أو في PHASE2_TASKS.md بسببه. أي قيمة مش متسجلة "غير معروف". المرفقات 4: ARCHITECT_HANDOFF.md وAGENT_TASKS.md وPHASE2_TASKS.md وPLATFORM_VISION.md.
 
 ## A. التاريخ والـ HEADs والـ deploy
-- التاريخ: 2026-11-29 (01:55 بتوقيت القاهرة). SYNC بعد 2026-11-28 20:26.
-- Frontend (flutter-feature-library): main = c723e9e (دمج PR #16: فريم موبايل للمعاينة + زرار العودة جوه المعاينة)، قبله 3648c68 (PR #15 = R2-PREVIEW-2). CI خضرا: run 46198743499 (#15) و46201582131 (#16) [live].
-- Backend (app-builder-backend): mvp/sprint-1 = 34c5a0d قبل commit الـ docs الجديد (sha الجديد في رد التسليم). main على origin لسه 927bf7f، ما اتدمجش.
-- Deploy الـ web: Cloudflare Pages app-builder-demo، version.txt = c723e9e، main.dart.js md5 = 14678080e56c8570357bbb87605b51b2، اتأكد بـ curl من برّه 01:36 [live].
-- Deploy الـ backend (تغيير عن 20:26): الـ production دلوقتي على لابتوب الـ Owner (port 8081، Neon DB)، والـ Cloudflare Worker binaa-api-proxy بيعدّي عليه عبر quick tunnel. الـ Worker health 200 [live 01:50]. الـ tunnel بيتغير عنوانه عند أي restart، ومفيش failover تلقائي (لو وقع الـ Worker بيرجّع 530). الـ Codespace احتياطي بس. حاويات SnapDeploy واقفة لحد 2026-12-23.
-- AGENT_TASKS.md: 806 سطر، آخر تحديث 2026-11-28 19:25. sha256 في رد التسليم، مش هنا.
+- التاريخ: 2026-11-29 حوالي 04:10 بتوقيت القاهرة.
+- HEAD لكل ريبو: الكوميت الأخير هو كوميت docs الخاص بالحزمة دي، والـ sha بتاعه في رد التسليم (الملف نفسه بيغيّر الـ HEAD).
+- Backend (app-builder-backend، فرع mvp/sprint-1): آخر كوميت كود/اختبار cd3957716f5608fc7a9ad8f8fb8ac714eb2feb42 (StoreBannerTest). main على origin ما اتدمجش. اختبارات: 404 خضرا، 0 failures [src، مجموعات 102+130+82+90].
+- Frontend (flutter-feature-library، main): آخر merge كود d653e3d (PR #20 = P2-B). CI على main run 46212363977 Success، 30/30 [live 03:44]. فرع p2b-strings-keys (تعديل Architect (a)) شغال عند الـ frontend agent، لسه مش مدموج.
+- Live دلوقتي: الـ backend بيشتغل من جار مبني من 373ac9e (كود 02ba3ec) على لابتوب الـ Owner (port 8081، Neon)، قدام Cloudflare Worker binaa-api-proxy بـ quick tunnel. الـ health 200 [live 03:51]. الـ web على Cloudflare Pages = c24c893 [live 02:28].
+- الـ docs التلاتة + PLATFORM_VISION + ARCHITECT_HANDOFF متطابقين في الريبوين (الـ frontend canonical).
 
-## B. جدول المهام (من Section 6 و8، الحالات كما هي)
-| id | الحالة | ملاحظة |
-|---|---|---|
-| D-FE0، FE-1..FE-10، D-BE0، BE-1..BE-9، BE-4b | VERIFIED | زي ما هي في Section 8 |
-| BE-ABI (8325615)، BE-STORENAME (ecd784e) | VERIFIED | الـ Architect 19:17 |
-| LIVE-1..3 | VERIFIED | الـ Owner على جهاز حقيقي 19:23 |
-| E2E-1..7 و9، E2E-8 | PASS | Section 8 / Evidence T-E2E-8 |
-| E2E-10 | FAILED (19:30) | الـ Owner أعاد الاختبار بعد الـ Worker وقال "اشتغل" 01:39؛ مش مسجل في Section 8 لسه |
-| R2-HON (5590924) | VERIFIED | 19:50 |
-| R2-PREVIEW (a63566b) | DONE-CLAIMED | مستني مراجعة الـ Architect |
-| R2-PREVIEW-2 (3648c68، PR #15) | DONE-CLAIMED | الـ frontend agent اتأكد live: 11/11 request 200 [live] |
-| R2-UX فريم الموبايل + زرار العودة (c723e9e، PR #16) | DONE-CLAIMED | اتأكد live بالـ cloud browser 01:39 (فريم، snackbar جوه الفريم، العودة للرئيسية جوه المعاينة) |
-| Seed صور ومنتجات tpl-store (backend، 01:48) | DONE-CLAIMED | داتا بس في Neon، مفيش تغيير كود. imageUrl لكل الفئات والمنتجات [live] |
-| R1 | OPEN | مستني evidence block كامل |
-| P2-K (جزء) | DONE-CLAIMED | منتقي الـ APK، باقي P2-K مفتوح |
-- الأحداث بعد 19:54 (R2-PREVIEW-2، c723e9e، seed، تحويل الـ production للابتوب) مش مسجلة في Section 8 ولا 6. الملف ده بيلخصها بس.
-- الاختبارات: backend 400 خضرا (آخر رقم مسجل)، frontend CI خضرا.
+## B. جدول المهام
+| id | الحالة | lane | آخر كوميت | شرط مفتوح |
+|---|---|---|---|---|
+| Phase 1 كله (FE-1..10، BE-1..9، LIVE، E2E-1..10، R2-*، R1) | VERIFIED / PASS، PHASE 1 CLOSED (SYNC 8) | الاتنين | بدون | بدون |
+| T-ORDERS-IMG، R2-UX banner، R2-SETTINGS-PUT | VERIFIED | backend/frontend | 25215d0a55، 822547843f | بدون |
+| P2-A Audit | VERIFIED (النصفين) | backend | بدون كود | ملاحظات P2-B مسجلة |
+| P2-B Manifest + capabilities | DONE-CLAIMED (BIG، مستني Architect) | frontend | d653e3d (PR #20) | تعديل (a) مفاتيح النصوص ar/en قيد التنفيذ |
+| P2-C Resolver | NOT OPENED | frontend + backend | بدون | يعتمد على P2-B |
+| P2-D part 1 (Flyway + Postgres CI) | NOT OPENED، خطة من 10 أسطر مستنية مراجعة | backend | بدون | Flyway على الـ live بعد pg_dump rehearsal + "go" |
+| P2-E..P2-O | NOT OPENED | حسب Section 0c | بدون | واحد في كل lane |
+| Design briefs: calendar، services، content، payments | VERIFIED (pre-approved) | docs | PHASE2_TASKS Section 5 | بدون |
+| OS-* (12 بند) | NOT OPENED، BIG | بدون | بدون | Section 0b |
 
-## C. طلبات الـ Architect اللي لسه مش مقفولة
-| الطلب | المسؤول | الحالة |
-|---|---|---|
-| مراجعة R2-PREVIEW وإعادة E2E-10 | Architect + Owner | مستني (جديد) |
-| الأرشفة (evidence blocks لـ docs/evidence/ARCHIVE.md) | backend | ما اتعملتش (متكرر) |
-| pg_dump من الـ live وrestore محلي (بند BE-9) | backend + coordinator | غير منفّذ، محتاج "go" (متكرر) |
-| تأكيد JWT_SECRET في env الـ live قبل أي deploy | Owner + backend | غير معروف (متكرر) |
-| تنضيف origin في الـ backend (token ميت في الـ remote) | backend | الـ push بـ token مؤقت بيتحذف؛ الـ remote لسه فيه token ميت (متكرر) |
-| branch protection على main | Owner | الخطة المجانية على ريبو private مش بتنفّذه |
-| Codespaces secret للـ dispatch token (الحل الدايم) | Owner | مستني موافقته؛ BB_ENV قديم بعد أي stop |
-| قرار الـ Owner في الـ classic token | Owner | اتحل: اتحذف، والـ fine-grained بديله |
-| صور thumbnails الطلبات (productImageUrls في store-orders) | backend (كود، محتاج rebuild وrestart) | طلب جديد، لسه ما اتنفذش |
-| فحص المطعم/الحجوزات (seed + preview) | backend + frontend | ما اتجرّبش |
+## C. المفتوح في كل lane وطلبات الـ Architect
+- Frontend lane: P2-B DONE-CLAIMED ومستني مراجعتك؛ تعديل (a) على فرع p2b-strings-keys؛ المسؤول frontend agent. محتاج نسخة token من الـ vault بموافقة Allow once من الـ Owner (طلب مفتوح) [relayed].
+- Backend lane: P2-D part 1 مش بدأ. الخطة في PHASE2_TASKS Section 6، مستنية مراجعتك، والسؤال المفتوح: baseline من schema الـ Hibernate (المقترح) ولا من pg_dump -s للـ live (محتاج go).
+- طلبات لسه ما اتنفذتش: الأرشفة evidence/ARCHIVE.md (متكرر)، تنضيف origin الميت في الـ backend (متكرر، الـ sandbox بيمنع)، جدولة BinaaBackend scheduled task بتبدأ java (متكرر)، البحث الـ read-only في "انتهت الجلسة" والـ profile tab في preview (P1)، تعريب settings على fix/settings-ar (متجمد).
+- المسؤولين: backend = كود وdocs الـ backend؛ frontend = الـ Flutter والـ Pages؛ Owner = أي go على الـ live DB وأي token.
 
-## D. أسئلة Section 7 المستنية قرار
-- E2E-10 diagnosis: الـ preview لـ tpl-store بيرجّع 200، ولتطبيق حقيقي 403 PREVIEW_NOT_ALLOWED (بالتصميم D10). السبب الأرجح للفشل الـ Codespace الواقف، مش مؤكد.
-- الـ dispatch token محتاج Actions Read وWrite (الـ spec قال Read)، اتعمل Write وبُلّغ.
-- Owner decisions لـ Phase 2 فقط: أوبشن البناء الحر، iOS وdesktop، لوحة تحكم لكل تطبيق.
+## D. الأسئلة المفتوحة
+- Section 7 في AGENT_TASKS: مفيش أسئلة مفتوحة من الـ backend دلوقتي.
+- Section 7 في PHASE2_TASKS: مزود الـ AI المجاني (قبل OS-DESIGN-AI)؛ بنود 7 و8 و9 في PLATFORM_VISION Section 15؛ سؤال baseline لـ P2-D؛ هل تعديل (a) يفتح P2-B تاني ولا follow-up.
+- اتجاوبوا: تكلفة AI (مجاني)، credentials المتاجر (إرشاد بس)، iOS (على جهاز العميل)، التسعير (لاحقًا، المنصة مجانية)، التحصيل (يدوي + أونلاين).
 
 ## E. المخاطر
-- الـ production على لابتوب الـ Owner بـ quick tunnel: أي restart للـ cloudflared أو نوم اللابتوب يوقع الموقع، والـ Worker محتاج redeploy بعنوان جديد (بتوكن Cloudflare مؤقت) [live].
-- أي تعديل كود في الـ backend = rebuild وrestart على اللابتوب = downtime قصير للموقع الحي.
-- Postgres الحي (Neon): الـ pooler والـ limits تحت حمل حقيقي ما اتجرّبوش.
-- JWT_SECRET: اتولّد جديد للابتوب (في الـ vault) والتأكيد على الـ Codespace غير معروف.
-- الـ dispatch tokens: اتنين fine-grained شغالين (ريبو الـ frontend بس، Actions Read+Write، بينتهوا 2026-12-28/29). الـ slots المتبقية من الـ 5: غير معروف بالظبط، ft3 وft4 اتحذفوا. الـ webhook لسه على URL SnapDeploy الميت (مش اتغير).
-- الـ Codespace بينام ويحتاج relaunch يدوي؛ Codespaces secret للـ dispatch token لسه مستني قرار الـ Owner (BB_ENV قديم بعد أي stop).
-- SnapDeploy واقفة لحد 2026-12-23. Cloudflare Pages هو host الـ web الوحيد.
-- المنتجات في tpl-store صور Unsplash (مصدر خارجي)، ومتجر الـ Owner الحقيقي لسه فاضي.
-- "تغيير" في checkout مبيعملش حاجة (ملاحظة frontend). restaurant r1/r4/r7/r8 والـ wallet PARKED. الـ dialogs الـ root-navigator والـ restaurant preview ما اتجرّبوش مع الفريم.
-- cart وorders للمستخدم au_be9be227 اتزرعوا في Neon، وظهورهم في الشاشات لسه غير متحقق.
+- الـ production على لابتوب الـ Owner بـ quick tunnel: نوم اللابتوب أو restart لـ cloudflared بيوقع الموقع، والـ Worker بيتعمله redeploy بعنوان جديد (بـ token Cloudflare مؤقت).
+- أي تغيير كود في الـ backend = rebuild وrestart على اللابتوب = downtime قصير. الـ jar الحالي 373ac9e.
+- Neon الحي: تحت حمل حقيقي ما اتجرّبش. لا Flyway لسه (ddl-auto=update). لا pg_dump rehearsal.
+- JWT_SECRET على الـ Codespace: غير معروف. الـ Codespace fallback بس.
+- الـ tokens القايمة وتواريخ انتهائها والـ slots المتبقية: غير معروف (بنعمل mint-use-delete، ومفيش token دايم للـ backend).
+- SnapDeploy واقفة لحد 2026-12-23، ما نبدأهاش. Cloudflare هو الـ host الوحيد للـ web.
+- غير مجرّب على حقيقة: restaurant/bookings preview، الـ profile tab في preview (هل بيعرض بيانات الـ Owner)، تعدد الأجهزة.
 
 ## F. الصلاحيات الحالية
-- Backend agent: push لـ mvp/sprint-1 بس بـ PAT قصير العمر، بيتحذف ويتأكد إنه ميت. ممنوع push لـ main، ممنوع تعديل أي AT-/E2E- test.
-- الـ dispatch token الحالي: fine-grained، ريبو الـ frontend بس، بينتهي 2026-12-28. الـ classic اتحذف. مفيش tokens دايمة تانية للـ backend.
-- نشر الـ web على Cloudflare Pages بـ upload مباشر من الـ zip، من غير auto-publish.
-- Live DB: كتابة أو مسح بس بـ "go" صريح من الـ Owner عن طريق الـ coordinator.
-- ممنوع: أي كارت أو تكلفة، restart أو start لحاويات SnapDeploy، لمس حاوية booking-system، تفعيل signing، كود دفع أو اشتراكات أو تسعير، Phase 2، تعديل LinkedIn، سر في الريبو أو الرسايل.
-- الـ agents يضعوا DONE-CLAIMED بس. VERIFIED من الـ Architect بس. الـ docs التلاتة canonical في ريبو الـ frontend.
-- الـ production على اللابتوب: تغيير الـ Worker upstream بيحتاج توكن Cloudflare مؤقت (Workers Scripts Edit) بيتعمل ويتحذف في نفس العملية. Live DB: seed اتعمل بـ "go" صريح، على tpl-store بس.
+- Docs: دفع AGENT_TASKS وPHASE2_TASKS وتسجيلات docs لريبو الـ backend بدون سؤال في كل مرة (Owner، 03:44). أي كود للـ backend بيحتاج موافقته الصريحة كل مرة.
+- Frontend: token fine-grained خاص بريبو الـ frontend بس (Contents + PR read/write، 7 أيام، vault بس، بدون admin)؛ شغل على branches وPR وCI أخضر، ممنوع push مباشر لـ main. نشر Pages بـ token مؤقت بيتحذف بعد الاستخدام [relayed].
+- Live DB: كتابة أو مسح بس بـ "go" صريح. ممنوع restart/rebuild قبل ما أبلّغ. ممنوع تعديل AT-/E2E-، أي secret في الريبو أو الرسايل، كارت أو تكلفة، SnapDeploy start/restart، booking-system، signing، كود دفع/اشتراكات/تسعير، LinkedIn.
+- الـ agents بيحطوا DONE-CLAIMED بس. VERIFIED للمهام الكبيرة من الـ Architect بس.
+- SMALL (pre-approved): الـ coordinator يعلّم VERIFIED (pre-approved) لو: Section 6 block (15 سطر max)، اختبار fails-before/passes-after أو تغيير docs، counts، analyze 0 وcheck_rules OK، بدون edits برا النطاق أو AT-/E2E- أو live write أو أسرار. SMALL = bug fixes، P1 من Section 9، docs، briefs، test-only.
+- BIG: أي تغيير في schema أو build pipeline أو auth/tenancy أو live deploy، وP2-B..P2-I وP2-N وP2-O، وأي حاجة مش متأكد منها.
 
-## G. آخر 10 قرارات في Section 8 (2026-11-28)
-1. BE-ABI وBE-STORENAME: VERIFIED، شرط الشكل، 19:17.
-2. LIVE-1..3: VERIFIED، الـ Owner على جهاز حقيقي 19:23.
-3. E2E-1..7 و9: PASS بتقرير الـ Owner 19:23.
-4. E2E-10: FAILED، 19:30.
-5. E2E-8: PASS (status codes + فحص محتوى 19:51)، الـ Architect قبله 19:50.
-6. R2-HON: VERIFIED، PR #11، 19:50.
-7. R2-PREVIEW: OPENED 19:50، بعدها DONE-CLAIMED (PR #13، a63566b، منشور 20:24).
-8. APK type picker: ACCEPTED كاستثناء R2-UX.
-9. قرارات: imageUrl بالإنجليزي من الـ backend، D8 مؤكد، FE-8 يفضل في features/admin، features=null مش مشكلة.
-10. R1: يفضل OPEN لحد evidence block كامل وقرار الـ classic token (اتحذف، التسجيل في Section 8).
+## G. آخر 10 قرارات (2026-11-29)
+1. 03:03 / 03:15 P2-A VERIFIED (النصفين) وPHASE 1 CLOSED (SYNC 8).
+2. SYNC 11: R2-SETTINGS-PUT VERIFIED (live 200)، وPhase 1 carry-over اتقفل.
+3. 03:38 Section 0 (A..E): lanes متوازية، tiers SMALL/BIG، token، handoff.
+4. 03:42 P2-B DONE-CLAIMED (PR #20، d653e3d، CI success).
+5. 03:45 briefs calendar وservices وcontent: VERIFIED (pre-approved).
+6. 03:44 الـ Owner: docs لريبو الـ backend تمشي بدون سؤال.
+7. 04:01 Section 0b: 12 بند OS-* كلهم NOT OPENED وBIG.
+8. 04:01 Section 0c: ترتيب التنفيذ v1 (FIRM حتى P2-I، P2-I اتقسم 4)، وتعديلات (a)(b)(c) مقبولة إلا لو الـ Owner اعترض.
+9. 04:03 brief payments (5.4): VERIFIED (pre-approved).
+10. قبلها (SYNC 7): R2-PREVIEW وR2-PREVIEW-2 وR2-UX VERIFIED، وE2E-10 PASS، وBE-9 اتأجل لـ Phase 2.
 
-## H. الخطوة الجاية المقترحة بالترتيب
-1. الـ Architect يراجع R2-PREVIEW وR2-PREVIEW-2 وR2-UX ويحط الحالات في Section 8.
-2. الـ Owner يعيد E2E-10 على الموقع وسجّل النتيجة.
-3. الـ frontend يتأكد live إن الصور والسلة والطلبات بتظهر في المعاينة.
-4. الـ backend يضيف productImageUrls لـ store-orders (كود، بعد تنبيه الـ Owner قبل الـ restart).
-5. الـ Owner يقرر Codespaces secret للـ dispatch token وحل ثابت لاستضافة الـ backend (tunnel ثابت بدل quick tunnel).
-6. الـ backend ينفّذ pg_dump/restore بعد "go" ويأكد JWT_SECRET.
-7. أرشفة الـ evidence، وإقفال R1 بعد الـ evidence block الكامل.
+## H. الخطوة الجاية المقترحة
+1. الـ Architect يراجع P2-B (BIG) ويقرر أثر تعديل (a).
+2. الـ Architect يراجع خطة P2-D part 1 ويجاوب سؤال الـ baseline.
+3. الـ frontend يخلّص p2b-strings-keys بـ PR وCI أخضر.
+4. بعد موافقتك: backend يبدأ P2-D part 1 (Flyway + Postgres CI، من غير لمس Neon الحية).
+5. بعدها P2-C، وبالتوازي باقي P2-D، حسب Section 0c.
+6. الـ Owner يقرر مزود الـ AI المجاني قبل OS-DESIGN-AI، وحل ثابت لاستضافة الـ backend قبل P2-L.
 
 ## I. حالة Phase 2
-- PLATFORM_VISION.md (236 سطر) مرجع بس ومقفول. ما فيش شغل Phase 2 لحد ما الـ Architect يكتب PHASE 1 CLOSED في Section 8. الـ phrase دي مش موجودة لسه في Section 8.
+- اتقفل: P2-A (VERIFIED)، 4 briefs (calendar، services، content، payments).
+- مفتوح: P2-B (DONE-CLAIMED، مستني مراجعة) على lane الـ frontend.
+- NOT OPENED: P2-C، P2-D (الخطة جاهزة)، P2-E..P2-O، وكل بنود OS-* (Section 0b).
+- الـ lane الـ backend: P2-D part 1 بس، BIG، الـ Architect بيراجع الخطة الأول.
+- ترتيب التنفيذ: PHASE2_TASKS Section 0c. المرجع الوحيد AGENT_TASKS.md وPHASE2_TASKS.md.
