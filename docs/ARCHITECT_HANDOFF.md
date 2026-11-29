@@ -111,3 +111,7 @@
 - لسه مفتوح: schema_version 1 مش متجمّد لحد vectors الـ P2-C. فجوة إثبات: pg_dump rehearsal مستني المالك. V4 على live بتحذف صفوف ديمو الـ 6 جداول (قرار المالك 1، مستني رجوعه).
 - أسئلة مستنية المهندس: مفيش.
 - مفيش تغيير حالة في التحديث ده.
+- 09:30 خطة step 3 (app_managers + MANAGER route class) اتسجلت في PHASE2_TASKS (3 مراحل: M1 جدول وtoken type، M2 login وإنشاء مدير، M3 route class). لسه NOT started. مصدر التصميم: PLATFORM_VISION Section 5 قرار 8.
+- مفتوح غير معطّل: إزاي أول password للمدير بيوصل للعميل (handover وreset مش داخلين في M2). وقائمة الـ MANAGER routes مقترحة /store-admin/** بشرط إنها تتفلتر بالـ appId، لو لأ M3 بيقف ويصعّد.
+- أسئلة مستنية المهندس: مفيش.
+- مفيش تغيير حالة في التحديث ده.
