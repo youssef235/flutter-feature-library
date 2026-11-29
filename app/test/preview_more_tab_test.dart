@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/main.dart';
+import 'package:banna_app/shell/embed_route.dart';
 import 'package:banna_app/shell/more_screen.dart';
 import 'package:banna_app/shell/preview_shell.dart';
 import 'package:feature_auth/feature_auth.dart';
@@ -27,10 +28,15 @@ void main() {
       SettingsFeature()..init(context),
       ThemeModeFeature()..init(context),
     ];
-    await tester.pumpWidget(BannaApp(eventBus: eventBus, features: features));
-    await tester.pumpAndSettle();
-    Navigator.of(tester.element(find.byType(Scaffold).first))
-        .pushNamed('/preview/store');
+    await tester.pumpWidget(
+      BannaApp(
+        eventBus: eventBus,
+        features: features,
+        embed: EmbedRoute.parse(
+          Uri.parse('https://x.test/#/preview-embed/tpl-store'),
+        ),
+      ),
+    );
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -67,10 +73,15 @@ void main() {
       SettingsFeature()..init(context),
       ThemeModeFeature()..init(context),
     ];
-    await tester.pumpWidget(BannaApp(eventBus: eventBus, features: features));
-    await tester.pumpAndSettle();
-    Navigator.of(tester.element(find.byType(Scaffold).first))
-        .pushNamed('/preview/restaurant');
+    await tester.pumpWidget(
+      BannaApp(
+        eventBus: eventBus,
+        features: features,
+        embed: EmbedRoute.parse(
+          Uri.parse('https://x.test/#/preview-embed/tpl-restaurant'),
+        ),
+      ),
+    );
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

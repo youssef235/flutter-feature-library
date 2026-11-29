@@ -1,7 +1,7 @@
 import 'package:app_core/app_core.dart';
-import 'package:banna_app/app_pages.dart';
-import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/main.dart';
 import 'package:banna_app/preview_session.dart';
+import 'package:banna_app/shell/embed_route.dart';
 import 'package:banna_app/shell/preview_shell.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
@@ -17,53 +17,41 @@ void main() {
     PreviewSession.debugFetchToken = null;
   });
 
-  testWidgets('معاينة التطبيق on a real store app signs in to tpl-store', (
+  testWidgets('the embedded store preview signs in to tpl-store on its own', (
     t,
   ) async {
-    t.view.physicalSize = const Size(390, 2400);
+    t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    final ctx = FeatureContext(
-      eventBus: EventBus(),
-      storage: InMemoryKeyValueStore(),
-    );
+    final bus = EventBus();
+    final ctx = FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore());
     final auth = AuthFeature()..init(ctx);
     final catalog = StoreCatalogFeature()..init(ctx);
-    await t.runAsync(() => auth.cubit.signIn('user@banna.app', 'password123'));
-    final store = AppsStore.memory()..bindUser('user-1');
-    final app = await t.runAsync(
-      () => store.create(
-        name: 'متجري',
-        template: AppTemplate.store,
-        components: const [],
-      ),
-    );
     final asked = <String>[];
-    PreviewSession.client = HttpApiClient(baseUrl: 'https://x.test');
+    // The embed's client never held the owner's token.
+    final client = HttpApiClient(baseUrl: 'https://x.test');
+    expect(client.bearerToken, isNull);
+    PreviewSession.client = client;
     PreviewSession.debugFetchToken = (id) async {
       asked.add(id);
       return 'appuser';
     };
     await t.pumpWidget(
-      MaterialApp(
-        routes: {
-          '/preview/store': (_) => const Scaffold(body: Text('preview open')),
-          for (final r in catalog.routes.keys) r: (_) => const SizedBox(),
-        },
-        home: AppDetailsPage(
-          features: [auth, catalog],
-          store: store,
-          appId: app!.id,
+      BannaApp(
+        eventBus: bus,
+        features: [auth, catalog],
+        apiClient: client,
+        embed: EmbedRoute.parse(
+          Uri.parse('https://x.test/#/preview-embed/tpl-store'),
         ),
       ),
     );
-    await t.pump(const Duration(milliseconds: 100));
-    await t.ensureVisible(find.text('معاينة التطبيق'));
-    await t.tap(find.text('معاينة التطبيق'));
-    await t.pump(const Duration(milliseconds: 300));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
     expect(asked, ['tpl-store']);
-    expect(asked, isNot(contains(app.id)));
-    store.dispose();
+    expect(client.bearerToken, 'appuser');
+    expect(find.byType(PreviewShell), findsOneWidget);
   });
 
   testWidgets('the platform preview says the data is the template\'s', (
