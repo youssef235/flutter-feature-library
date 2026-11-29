@@ -254,6 +254,17 @@ Facts [src, V1 on branch p2d-flyway]: 13 of 53 tables already carry `app_id` (ap
 8. HARD LIMITS: no live Neon change, no deploy, no restart, no merge of PR #1 or later PRs to `mvp/sprint-1`, no payment/subscription/pricing/legal code.
 9. OPEN design questions (escalated to the coordinator): (a) for the 40 tables, which `app_id` default/backfill per table family (restaurant and booking templates have their own template app ids?); (b) is `app_users` the identity source that `app_managers` points to; (c) blueprint JSON schema comes from P2-B's manifest (frontend); (d) secrets key rotation policy.
 
+### Plan P2-D part 2 step 2: blueprint storage (BIG; plan recorded 05:32 under the Owner 04:31 general permission, coordinator go-ahead 05:29; NOT started until this plan is pushed; no live change)
+1. New table `app_blueprints(app_id varchar NOT NULL, version int NOT NULL, manifest_json text NOT NULL, created_at timestamp NOT NULL, PK(app_id, version))`. app_id has no DEFAULT (Owner decision 1, relayed). A new table, so no backfill and no old rows.
+2. Delivered as new Flyway file `V2__app_blueprints.sql` on branch p2d-flyway only (V1 untouched). Applied by the CI postgres lane on an empty DB. NOT merged, NOT applied to Neon.
+3. JPA entity + repository + service in a new package `blueprints` (same layering as the other modules). Hibernate validate must match V2 on the empty PG.
+4. API proposal: `PUT /api/v1/apps/{appId}/blueprint` writes the next version; `GET /api/v1/apps/{appId}/blueprint` reads the latest; `GET .../blueprint/{version}` reads one. Only the app owner (user_apps ownership check already used by the apps module) may write or read. No live use yet.
+5. manifest_json is stored as opaque text with a size cap (proposal 256 KB) and a JSON-syntax check only. The schema belongs to P2-B (frontend); the backend does not interpret it. OPEN (not blocking): does the Architect want a schema_version field?
+6. Tests, new only: write then read, version increments, another user's app is denied, oversize and invalid JSON rejected, app A cannot read app B. Existing 407 stay green on H2; no AT-/E2E- edit. The allow-list test gets no new entry (the table has app_id).
+7. Evidence block "Evidence P2-D part 2 step 2" (DONE-CLAIMED, max 15 lines): test counts, CI run ids, jar sha, PG 16.16, no live contact.
+8. HARD LIMITS: no Neon change, no deploy or restart, no merge to mvp/sprint-1 or main, no payment/subscription/pricing/legal code, no secrets.
+9. Order after this step: app_managers + MANAGER route class, then the secrets store (env key, marked "preliminary, awaiting the Architect").
+
 ## 7. Questions for the Architect (agents write here)
 
 - None from agents yet. Recorded from the Architect SYNC update 15 (relayed 04:01):
