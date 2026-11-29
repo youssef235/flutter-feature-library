@@ -34,7 +34,7 @@ BIG = only the Architect sets VERIFIED: anything that changes the DB schema, the
 
 ## 0b. Owner scope additions (Architect SYNC update 15, relayed 04:01)
 
-Recorded only. All 12 rows: status NOT OPENED, tier BIG. Nothing is opened. Costs (payment fees, Apple account, macOS) are the customer's, on the customer's accounts. The platform must in the end cover every kind of app idea.
+Recorded only. All 13 rows: status NOT OPENED, tier BIG. Nothing is opened. Costs (payment fees, Apple account, macOS) are the customer's, on the customer's accounts. The platform must in the end cover every kind of app idea.
 - Round 1 (start after P2-I): OS-PAY, OS-IOS, OS-DESK, OS-ERP, OS-PUBLISH-KIT. Note: per Section 0c, P2-I2 REPLACES the row OS-PAY.
 - Round 2 (order not decided; the Architect asks the Owner when P2-I closes): OS-PUSH, OS-WL, OS-PLAN, OS-I18N, OS-ROLES, OS-BACKUP, OS-DESIGN-AI.
 
@@ -52,6 +52,7 @@ Recorded only. All 12 rows: status NOT OPENED, tier BIG. Nothing is opened. Cost
 | NOT OPENED | BIG | OS-ROLES  Roles and team per app (builds on app_managers.role from P2-D). |
 | NOT OPENED | BIG | OS-BACKUP Backup and data export for the customer (also a source-export companion); needs the Postgres rehearsal knowledge from P2-D. |
 | NOT OPENED | BIG | OS-DESIGN-AI Design assistant (UI/UX only). DECISION: uses a FREE AI (zero cost kept). Binding conditions: (1) reads and edits ONLY the generated design layer: design tokens, theme, assets, screen layouts; no access to domain, data, backend, DB, tokens, env or user data; isolation is STRUCTURAL: P2-E must generate a separate design layer with a path allow-list, enforced by tool permissions and by tools/check_rules.sh, not by prompt instructions alone. (2) Works on an isolated copy; output is a diff; no direct writes. (3) Nothing is applied without the app owner's approval of the diff. (4) Every change must pass flutter analyze, tests and check_rules, else rejected automatically. (5) Full audit log of files read and edited. (6) No network except the model call itself. (7) The model sits behind an ADAPTER so the free provider can be replaced without touching the platform; before opening, the Architect reviews the provider's data-use terms and the Owner picks the provider. (8) Opens only after P2-E (design layer) and P2-G (wizard). |
+| NOT OPENED | BIG | OS-UI-PLATFORM (relayed by the coordinator 05:15 from the Owner voice note 05:14; recorded only) Usability of the platform itself: clear, easy, modern. Priority: web and large screens, with a modern layout at any size. The mobile preview frame is embedded inside the same screen as the "معاينة التطبيق" button instead of a separate tab. Lane: frontend. Role in the order: after the P1 checks. |
 
 ## 0c. Execution order v1 (Owner ranking, 2026-11-29; Architect SYNC update 16, relayed 04:01)
 
@@ -230,6 +231,16 @@ Schema diff:
 
 HARD LIMITS observed: no live DB change (only the read-only SELECTs above), no deploy, no restart, no AT-/E2E- edit, nothing merged, nothing pushed to `mvp/sprint-1`.
 
+### Evidence P2-D part 2 step 1  (status: DONE-CLAIMED, backend lane, BIG; the Architect verifies; recorded 2026-11-29 ~05:25; pushes to the side branch p2d-flyway only, under the Owner 04:31 general permission as the coordinator relayed at 05:11; markers: [live] I ran it, [src] source)
+1. [live] V2 deleted: V2__store_children_app_id.sql and src/test/sql/v2_store_children_app_id.sql removed from p2d-flyway; postgres-lane.yml restored to sha256 af6e74f3672f7a0e3d68f1b6f256a65cbcdc49678ef76aadcee372ec39a4ad97 (no V2 step). Branch unmerged, PR #1 stays open.
+2. [live] Allow-list test src/test/java/com/youssef235/appbuilder/tenancy/TenancyAllowListTest.java (sha256 4495f24f618d3899aeaed7e1ceb1c21da44e8dd96e0bc3dc68d94a047145e486, 3 tests). Failing run: with support_messages removed from the list, everyTableWithoutAppIdIsListed failed ("Expecting empty but was: [support_messages]"), and a deliberate unlisted table zz_deliberate_unlisted is caught. Passing run: 3 tests, 0 failures.
+3. [live] Full suite on H2 at HEAD plus the new test: 407 tests, 0 failures, 0 errors. No AT-/E2E- edited.
+4. [live] FK check for the 4 tables (V1 lines 74-77): order_id references store_orders, product_id references store_products. FINDING: no ON DELETE CASCADE anywhere in V1 (grep count 0) and no @OnDelete in source, so P2-D1 (a) is NOT met for any of the 12 CHILD tables. Not fixed; see Q2 in Section 7.
+5. [live grep] The 4 tables and their embeddables appear only in StoreOrderJpaEntity and StoreProductJpaEntity (CollectionTable), the 2 embeddable classes, and StoreOrdersRepositoryImpl lines 45, 52, 91 (mapping during save or read of an order). No @Query or native query names them. Condition (b) holds.
+6. [live] Classification (update 21), full table in docs/evidence/TENANCY_CLASSIFICATION.md (jar sha256 5b4a32bb2af403c598b37cd0ed5a777ff51572e64fc2ed36730c02d8d88427bb built from local HEAD without V2; empty PostgreSQL 16.16; Flyway 12.4.0). Counts of the 53 tables the jar creates: PLATFORM 4 (users, user_apps, app_builds, app_keystores), SCOPED 11 (already have app_id), CHILD 12, NEEDS app_id 26, ORPHAN 0 (coupons and coupon_uses are not created by the jar; they exist only in the snapshot and the live DB). Row counts per NEEDS table are from the LOCAL snapshot copy, counts only.
+7. [live] The jar booted on empty PG 16.16 with ddl validate: health 200, 53 tables plus the Flyway history table. Neon was not touched in this step. The live jar stays 373ac9e.
+8. CI after the push: see the PR #1 checks (reported separately).
+
 ### Plan P2-D part 2 (BIG; plan only, NOT started; written 04:55 under the Owner's 04:31 general permission; no live change; design points below are PROPOSALS awaiting a decision)
 
 Facts [src, V1 on branch p2d-flyway]: 13 of 53 tables already carry `app_id` (app_builds, app_keystores, app_users, coupons_v2, coupon_uses_v2, signing_tokens, store_banners, store_cart_coupons, store_cart_entries, store_categories, store_orders, store_products, store_reviews). 40 do not (booking_*, bookings, cart*, catalog_*, favorite_items, loyalty_*, notifications, order*, payment_methods, profiles, saved_addresses, store_order_*, store_product_*, support_messages, user_apps, user_settings, users). No `app_managers`, no blueprint table, no secrets table exist.
@@ -253,7 +264,15 @@ Facts [src, V1 on branch p2d-flyway]: 13 of 53 tables already carry `app_id` (ap
 - Architect SYNC update 22 (relayed by the coordinator 05:02, Owner decision recorded 2026-11-29), recorded as relayed:
   - OWNER DECISION 1: there is no real or important customer data on the platform. All store, restaurant, booking and app-user rows are demo/test data, including the Owner's app 6de21f7b. No exceptions.
   - Effect on P2-D part 2 (app_id): for tables classified "needs app_id", old rows may be deleted or reseeded under tpl-*; NO backfill logic is to be written. Platform tables (users, user_apps, builds, keystores) are NOT covered by this decision: no touching without a pg_dump and the Owner's explicit OK. Orphans (coupons, coupon_uses): untouched until cleanup is decided. Column form: `app_id NOT NULL` with NO DEFAULT. This answers open design question 9(a) of "Plan P2-D part 2" (no backfill). The read-only classification task from update 21 stands.
-  - OPEN (backend agent, 05:04), P2-D part 2 step 1 (the 4 store child tables): the first draft V2 on branch p2d-flyway (pushed 05:01, not merged) was written BEFORE update 22 and violates it: it backfills from the parent row. Also, the 4 tables are JPA element collections (no entity maps the column), so `app_id NOT NULL` without a DEFAULT makes Hibernate inserts fail unless something fills the value. Proposed fix, needs a decision: (1) drop the backfill updates and the coalesce fallback; (2) `delete` the demo rows of the 4 child tables before adding the NOT NULL column (demo data per Owner decision 1; the parent orders/products stay, so existing demo orders would lose their lines until reseeded); (3) keep a BEFORE INSERT trigger that copies `app_id` from the parent row (it is not a DEFAULT and not a backfill; the alternative is converting the 4 collections to entities, a bigger code change). Status of step 1: NOT claimed.
+  - RESOLVED 05:06 by Architect update 23 (relayed): see decision P2-D1 and "Evidence P2-D part 2 step 1". The V2 draft was deleted from the branch p2d-flyway at ~05:22 (parent message 05:11, covered by the Owner 04:31 permission for the side branch).
+
+- Architect SYNC update 23 (relayed 05:06), recorded as relayed: P2-D part 2 step 1 = Option A. No app_id on the 4 element-collection tables (store_order_lines, store_order_steps, store_product_colors, store_product_sizes), class CHILD; the parent row enforces isolation; a BEFORE INSERT trigger is a hidden DEFAULT and is rejected.
+  - DECISION P2-D1 (PLATFORM_VISION not edited): a CHILD table may have no app_id only if (a) an FK with ON DELETE CASCADE to a parent that has app_id, (b) it is loaded only through the parent, (c) it is on the allow-list. If any code path must read a CHILD table on its own, convert it to an entity with app_id first.
+- QUESTIONS WAITING FOR THE ARCHITECT (backend agent, 05:25; work continues elsewhere):
+  - Q1: 26 tables need app_id by the classification; many are user-owned (profiles, saved_addresses, payment_methods, user_settings, notifications, favorite_items, loyalty_accounts, loyalty_transactions, support_messages). app_id on them, or stay user-scoped?
+  - Q2: condition (a) of P2-D1 is NOT met today: V1 has the FKs for the 12 CHILD tables but none has ON DELETE CASCADE, and no @OnDelete exists in the source. Fix with @OnDelete(CASCADE) on the 12 collections (code, then V1 regenerated or a new migration) or a migration only? Not changed yet.
+  - Note: the class SCOPED (11 tables that already have app_id) and the bucket NEEDS_APP_ID in the allow-list test are my additions to the update 21 classes; the Architect may rename.
+
 
 ## 8. Review log (Architect writes here)
 
