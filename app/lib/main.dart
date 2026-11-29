@@ -301,6 +301,15 @@ final class SharedPreferencesStore implements KeyValueStore {
   Future<void> delete(String key) => _preferences.remove(key);
 }
 
+/// The user id a lazy-loaded group fetches with. During a preview the HTTP
+/// client carries the au_ preview token, so every group (store, and core:
+/// settings, notifications, profile) loads with that au_ id, not the Owner's.
+String? groupUserId(
+  String group,
+  String? previewUserId,
+  String? sessionUserId,
+) => previewUserId ?? sessionUserId;
+
 class BannaApp extends StatefulWidget {
   const BannaApp({
     super.key,
@@ -659,9 +668,7 @@ class _BannaAppState extends State<BannaApp> {
   /// first time a route of that group opens. Catalog features load through
   /// the entry-route wrappers in _ensureLoadedRoutes.
   void _ensureGroup(String group) {
-    final uid = group == 'store'
-        ? PreviewSession.userId ?? _sessionUserId
-        : _sessionUserId;
+    final uid = groupUserId(group, PreviewSession.userId, _sessionUserId);
     if (uid == null || !_loadedGroups.add(group)) return;
     T? f<T extends FeatureModule>() =>
         widget.features.whereType<T>().firstOrNull;
