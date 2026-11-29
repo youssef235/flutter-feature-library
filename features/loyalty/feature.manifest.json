@@ -1,0 +1,90 @@
+{
+ "$schema": "../../docs/feature.manifest.schema.json",
+ "manifestVersion": 1,
+ "id": "loyalty",
+ "version": "0.1.0",
+ "name": "Loyalty",
+ "label": "Loyalty points",
+ "description": "Loyalty points feature module - balance, tiers, reward redemption and history (design restaurant/ro3), composable into any host app.",
+ "category": "template",
+ "group": "restaurant",
+ "dependencies": [
+  "core"
+ ],
+ "files": [
+  "lib/"
+ ],
+ "requires": [
+  {
+   "id": "auth",
+   "kind": "feature",
+   "autoAdd": true,
+   "basis": "product_rule",
+   "why": "Points are per user."
+  },
+  {
+   "id": "orders",
+   "kind": "feature",
+   "autoAdd": true,
+   "basis": "product_rule",
+   "why": "Points are earned from orders."
+  }
+ ],
+ "requiresAny": [],
+ "optionalWith": [],
+ "conflicts": [],
+ "provides": [
+  "loyalty_points"
+ ],
+ "consumes": [],
+ "compatibleWith": [
+  "auth",
+  "profile",
+  "settings",
+  "notifications",
+  "catalog",
+  "cart",
+  "orders",
+  "favorites",
+  "rating",
+  "addresses",
+  "coupons"
+ ],
+ "settings": {
+  "redeem_enabled": {
+   "options": [
+    "yes",
+    "no"
+   ],
+   "default": "yes"
+  }
+ },
+ "surfaces": {
+  "status": "not_declared",
+  "reason": "Not migrated: neither module.yaml nor feature-dependencies.json carried this information. To be filled when the feature gets its design brief."
+ },
+ "backend": {
+  "status": "not_declared",
+  "reason": "Not migrated: neither module.yaml nor feature-dependencies.json carried this information. To be filled when the feature gets its design brief."
+ },
+ "data": {
+  "status": "not_declared",
+  "reason": "Not migrated: neither module.yaml nor feature-dependencies.json carried this information. To be filled when the feature gets its design brief."
+ },
+ "integrations": {
+  "status": "not_declared",
+  "reason": "Not migrated: neither module.yaml nor feature-dependencies.json carried this information. To be filled when the feature gets its design brief."
+ },
+ "targets": [
+  "android",
+  "web"
+ ],
+ "admin": {
+  "status": "not_declared",
+  "reason": "No dashboard module declared yet (P2-F builds the generic admin)."
+ },
+ "quality": {
+  "status": "not_declared",
+  "reason": "Not migrated: neither module.yaml nor feature-dependencies.json carried this information. To be filled when the feature gets its design brief."
+ }
+}

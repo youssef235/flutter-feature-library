@@ -1,6 +1,5 @@
-# Module manifest - the machine-readable contract the platform's
-# composition engine resolves builds from. Spec lives in the repo README
-# ("Module manifest" section).
+# GENERATED from feature.manifest.json by tools/manifests.py --write. Do not edit by hand.
+# Module manifest - the machine-readable contract the platform's composition engine resolves builds from.
 module:
   id: booking_flow
   name: Booking Flow
@@ -42,11 +41,9 @@ module:
   requires: []
 
   files:
-    - lib/
+    - 'lib/'
 
-  # Declared configuration contract (standing rule 9): typed options
-  # passed at mount time, never by editing code. Implemented by
-  # BookingFlowConfig from day one.
+  # Declared configuration contract (standing rule 9).
   configuration:
     deposit_option_enabled:
       options: ['yes', 'no']

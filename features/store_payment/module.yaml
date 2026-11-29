@@ -1,6 +1,5 @@
-# Module manifest - the machine-readable contract the platform's
-# composition engine resolves builds from. Spec lives in the repo README
-# ("Module manifest" section).
+# GENERATED from feature.manifest.json by tools/manifests.py --write. Do not edit by hand.
+# Module manifest - the machine-readable contract the platform's composition engine resolves builds from.
 module:
   id: store_payment
   name: Store Payment
@@ -8,11 +7,9 @@ module:
   schemaVersion: 1
   category: template
 
-  # Packages this module builds on. app_core is "core".
   dependencies:
     - core
 
-  # Features this module is proven to compose with.
   compatible_with:
     - auth
     - profile
@@ -30,23 +27,17 @@ module:
     - store_catalog
     - store_cart
 
-  # Features this module must never be mounted with.
   conflicts: []
 
-  # Capabilities other modules may rely on via their own `requires`.
   provides:
     - store_payment
 
-  # Capabilities another module must supply.
   requires: []
 
-  # Paths the composition engine copies/mounts.
   files:
-    - lib/
+    - 'lib/'
 
-  # Declared configuration contract (standing rule 9): typed options
-  # passed at mount time, never by editing code. Implemented by
-  # StorePaymentConfig from day one.
+  # Declared configuration contract (standing rule 9).
   configuration:
     installments_enabled:
       options: ['yes', 'no']

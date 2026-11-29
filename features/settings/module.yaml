@@ -1,6 +1,5 @@
-# Module manifest - the machine-readable contract the platform's
-# composition engine resolves builds from. Spec lives in the repo README
-# ("Module manifest" section).
+# GENERATED from feature.manifest.json by tools/manifests.py --write. Do not edit by hand.
+# Module manifest - the machine-readable contract the platform's composition engine resolves builds from.
 module:
   id: settings
   name: Settings
@@ -8,32 +7,24 @@ module:
   schemaVersion: 1
   category: core
 
-  # Packages this module builds on. app_core is "core".
   dependencies:
     - core
 
-  # Features this module is proven to compose with.
   compatible_with:
     - auth
     - profile
 
-  # Features this module must never be mounted with.
   conflicts: []
 
-  # Capabilities other modules may rely on via their own `requires`.
   provides:
     - user_settings
 
-  # Capabilities another module must supply. Settings is self-contained.
   requires: []
 
-  # Paths the composition engine copies/mounts.
   files:
-    - lib/
+    - 'lib/'
 
-  # Declared configuration contract (standing rule 9): typed options
-  # passed at mount time, never by editing code. Implemented by
-  # SettingsConfig from day one (same discipline as AuthConfig).
+  # Declared configuration contract (standing rule 9).
   configuration:
     languages:
       options: [en_ar, en_only]

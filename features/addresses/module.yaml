@@ -1,6 +1,5 @@
-# Module manifest - the machine-readable contract the platform's
-# composition engine resolves builds from. Spec lives in the repo README
-# ("Module manifest" section).
+# GENERATED from feature.manifest.json by tools/manifests.py --write. Do not edit by hand.
+# Module manifest - the machine-readable contract the platform's composition engine resolves builds from.
 module:
   id: addresses
   name: Addresses
@@ -8,11 +7,9 @@ module:
   schemaVersion: 1
   category: template
 
-  # Packages this module builds on. app_core is "core".
   dependencies:
     - core
 
-  # Features this module is proven to compose with.
   compatible_with:
     - auth
     - profile
@@ -24,23 +21,17 @@ module:
     - favorites
     - rating
 
-  # Features this module must never be mounted with.
   conflicts: []
 
-  # Capabilities other modules may rely on via their own `requires`.
   provides:
     - saved_addresses
 
-  # Capabilities another module must supply.
   requires: []
 
-  # Paths the composition engine copies/mounts.
   files:
-    - lib/
+    - 'lib/'
 
-  # Declared configuration contract (standing rule 9): typed options
-  # passed at mount time, never by editing code. Implemented by
-  # AddressesConfig from day one.
+  # Declared configuration contract (standing rule 9).
   configuration:
     max_addresses:
       options: ['5', '10', unlimited]

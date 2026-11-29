@@ -12,6 +12,10 @@ for dir in "$root"/*/; do
     echo "RULE 11 VIOLATION in $name:"; echo "$hits"; bad=1
   fi
 done
+# P2-B: manifests are valid and every generated file matches them.
+if ! python3 "$(dirname "$0")/manifests.py"; then bad=1; fi
+# P2-B: tampered manifest inputs must be rejected (real tree only).
+if [ "$root" = "features" ] && ! bash "$(dirname "$0")/test_manifests.sh" >/dev/null; then echo "manifest negative scenarios FAILED"; bad=1; fi
 # Feature dependency map must match the features on disk and the templates.
 if ! python3 "$(dirname "$0")/check_dependencies.py"; then bad=1; fi
 # D9: the generated app and the neutral shell never reach builder code.
