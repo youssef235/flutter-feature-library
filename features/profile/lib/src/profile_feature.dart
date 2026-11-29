@@ -62,6 +62,18 @@ final class ProfileFeature extends FeatureModule {
     _cubit.clear();
   }
 
+  /// Incoming contract: the host calls this while a template preview is
+  /// open. The profile shows [sample] from memory, not the owner's account,
+  /// and an edit never reaches the backend.
+  void enterPreview(UserIdentity sample) {
+    final repository = FakeProfileRepository(store: InMemoryKeyValueStore())
+      ..registerIdentity(sample);
+    _cubit.enterPreview(sample, repository);
+  }
+
+  /// Incoming contract: the preview closed, the owner's profile returns.
+  void exitPreview() => _cubit.exitPreview();
+
   @override
   Map<String, WidgetBuilder> get routes => {
     profileRoute: (_) =>

@@ -558,6 +558,19 @@ class _BannaAppState extends State<BannaApp> {
     // loaded with the owner's id at sign-in: under the au_ token that PUT is
     // a 403, so it reloads with the au_ id on open and with the owner's id
     // again on exit.
+    // The profile has no app-user id, so inside any preview it shows a
+    // sample customer from memory: the owner's name, email and account are
+    // never shown or edited there.
+    PreviewSession.onPreviewOpened = () =>
+        widget.features.whereType<ProfileFeature>().firstOrNull?.enterPreview(
+          const UserIdentity(
+            userId: 'preview-customer',
+            email: 'preview@example.invalid',
+            displayName: 'عميل المعاينة',
+          ),
+        );
+    PreviewSession.onPreviewClosed = () =>
+        widget.features.whereType<ProfileFeature>().firstOrNull?.exitPreview();
     PreviewSession.onUserChanged = () {
       _loadedGroups
         ..remove('store')

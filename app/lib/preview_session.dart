@@ -32,6 +32,22 @@ class PreviewSession {
   /// per-user data of the previewed template with the right id.
   static void Function()? onUserChanged;
 
+  /// Called when any template preview opens and closes, so per-owner data
+  /// that has no app-user id (the profile) shows a sample customer instead
+  /// of the owner while the preview is open.
+  static void Function()? onPreviewOpened;
+  static void Function()? onPreviewClosed;
+
+  /// Runs [open] (the pushed preview route) between the two hooks above.
+  static Future<void> scope(Future<void> Function() open) async {
+    onPreviewOpened?.call();
+    try {
+      await open();
+    } finally {
+      onPreviewClosed?.call();
+    }
+  }
+
   static bool needsSession(String templateId) => appIds.containsKey(templateId);
 
   /// Path of the preview endpoint for [appId].
