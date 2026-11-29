@@ -12,8 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs/contracts/resolver-vectors.json")
 CODES = ["UNKNOWN_FEATURE", "MISSING_REQUIREMENT", "CONFLICT", "CYCLE",
          "AMBIGUOUS_PROVIDER", "SETTING_INVALID", "SETTING_CONSTRAINT",
-         "TARGET_UNSUPPORTED", "SCHEMA_TOO_NEW"]
-WARNING_CODES = ["UNUSED_CAPABILITY_CHOICE"]
+         "TARGET_UNSUPPORTED", "SCHEMA_TOO_NEW", "SCHEMA_INVALID"]
 ALL_TARGETS = ["android", "ios", "web", "desktop"]
 
 
@@ -30,9 +29,21 @@ def resolve(catalog, bp):
                          "errors": sorted(errs, key=lambda e: (e["code"], e["feature"], e["ref"])),
                          "warnings": []}
     E = lambda c, f, r="": {"code": c, "feature": f, "ref": r}
-    if bp["schema_version"] > 1:
+    if isinstance(bp.get("schema_version"), int) and bp["schema_version"] > 1:
         return fail([E("SCHEMA_TOO_NEW", "", str(bp["schema_version"]))])
     errs = []
+    keys = {"schema_version": int, "features": list, "capabilityChoices": dict, "targets": list}
+    for k in sorted(bp):
+        if k == "template":
+            if bp[k] is not None and not isinstance(bp[k], dict):
+                errs.append(E("SCHEMA_INVALID", "", k))
+        elif k not in keys or isinstance(bp[k], bool) or not isinstance(bp[k], keys[k]):
+            errs.append(E("SCHEMA_INVALID", "", k))
+    for k in list(keys) + ["template"]:
+        if k not in bp:
+            errs.append(E("SCHEMA_INVALID", "", k))
+    if errs:
+        return fail(errs)
     chosen = {}
     for f in bp["features"]:
         if f["id"] not in cat:
@@ -130,11 +141,9 @@ def resolve(catalog, bp):
     if errs:
         return fail(list({(e["code"], e["feature"], e["ref"]): e for e in errs}.values()))
     feats = [{"id": i, "reason": reason[i], "settings": dict(sorted(out_settings[i].items()))} for i in final]
-    warns = [{"code": "UNUSED_CAPABILITY_CHOICE", "feature": fid, "ref": cap}
-             for cap, fid in sorted(choices.items()) if cap not in used_caps]
     return {"ok": True, "features": feats,
             "added": [{"id": f["id"], "reason": f["reason"]} for f in feats if f["reason"] != "chosen"],
-            "errors": [], "warnings": warns}
+            "errors": [], "warnings": []}
 
 
 def F(i, req=(), conflicts=(), provides=(), settings=None, constraints=(), targets=None):
@@ -187,7 +196,6 @@ def build():
     add("r4-fail-ambiguous-provider", 4, "two providers, no choice", cap2, BP(["a"]))
     add("r4-ok-provider-by-choice", 4, "capabilityChoices resolves the ambiguity", cap2, BP(["a"], {"cap1": "q"}))
     add("r4-ok-provider-already-chosen", 4, "a provider is already chosen: nothing is added", cap2, BP(["a", "p"]))
-    add("r4-ok-unused-choice-warning", 4, "a choice nobody requires produces a warning, not an error", cap2, BP(["p"], {"cap1": "p"}))
     st = {"mode": {"options": ["x", "y"], "default": "x"}, "size": {"options": ["s", "m"], "default": "m"}}
     cs = [F("a", settings=st, constraints=[{"setting": "mode", "equals": "y", "requiresFeature": "b"}, {"setting": "size", "equals": "s", "forbidsFeature": "c"}]), F("b"), F("c")]
     add("r5-ok-default-filled", 5, "unset settings get their default", cs, BP(["a"]))
@@ -210,6 +218,9 @@ def build():
     add("r8-ok-template-ignored", 8, "template is carried, never branched on: same output as r8-ok-template-null", [F("a", [("b",)]), F("b")], BP(["a"], template={"id": "tpl-one", "version": 3}))
     add("r8-ok-template-null", 8, "template null", [F("a", [("b",)]), F("b")], BP(["a"]))
     add("r8-ok-template-other-name", 8, "a different template name, same result", [F("a", [("b",)]), F("b")], BP(["a"], template={"id": "anything-else", "version": 1}))
+    add("r8-fail-schema-invalid-unknown-key", 8, "unknown top-level key is rejected, one error per key", [F("a")], {"schema_version": 1, "features": [], "capabilityChoices": {}, "targets": [], "template": None, "zeta": 1, "extra": True})
+    add("r8-fail-schema-invalid-features-not-list", 8, "features is not a list", [F("a")], {"schema_version": 1, "features": {"id": "a"}, "capabilityChoices": {}, "targets": [], "template": None})
+    add("r8-fail-schema-invalid-wrong-types", 8, "wrong-typed fields and a missing key, sorted by key", [F("a")], {"schema_version": 1, "features": [], "capabilityChoices": [], "targets": "web"})
     add("r8-fail-schema-too-new", 8, "schema_version 2 is rejected before anything else", [F("a")], BP(["a"], sv=2))
     # real catalog group (real manifests are the catalog)
     rc = real_catalog()
@@ -230,8 +241,9 @@ def build():
     addr("real-fail-unsupported-target", "real manifests only support android and web: ios is rejected", BP(["store_cart"], targets=["ios"]), 6)
     addr("real-fail-bad-setting", "auth identifier_mode with a value outside its options", BP([("auth", {"identifier_mode": "fax"})]), 5)
     return {"schema_version": 1, "kind": "resolver-vectors", "blueprint_schema_version": 1,
-            "error_codes": CODES, "warning_codes": WARNING_CODES,
-            "notes": ["Compared fields: ok, features[id,reason,settings], added[id,reason], errors[code,feature,ref], warnings[code,feature,ref]. Messages are never compared.",
+            "error_codes": CODES, 
+            "notes": ["Reason rule: an added feature gets required_by:<id> of the FIRST requirer in breadth-first order starting from the chosen ids sorted by id (capability:<cap> when added as a provider); a chosen feature always keeps reason chosen.",
+                      "SCHEMA_INVALID: feature='', ref=<key>, one error per unknown top-level key, wrong-typed field or missing key, sorted. Checked after SCHEMA_TOO_NEW and before everything else.","Compared fields: ok, features[id,reason,settings], added[id,reason], errors[code,feature,ref]. warnings is always [] in v1. Messages are never compared.",
                       "Failing results carry ok=false, features=[], added=[]. SCHEMA_TOO_NEW carries feature='' and ref=<version>.",
                       "runs>1: execute the same input that many times; every output must equal expect.",
                       "group real-catalog: catalog is read from features/*/feature.manifest.json (requires, conflicts, provides, settings options/default, targets).",

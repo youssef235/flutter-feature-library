@@ -11,13 +11,13 @@
   "SETTING_INVALID",
   "SETTING_CONSTRAINT",
   "TARGET_UNSUPPORTED",
-  "SCHEMA_TOO_NEW"
- ],
- "warning_codes": [
-  "UNUSED_CAPABILITY_CHOICE"
+  "SCHEMA_TOO_NEW",
+  "SCHEMA_INVALID"
  ],
  "notes": [
-  "Compared fields: ok, features[id,reason,settings], added[id,reason], errors[code,feature,ref], warnings[code,feature,ref]. Messages are never compared.",
+  "Reason rule: an added feature gets required_by:<id> of the FIRST requirer in breadth-first order starting from the chosen ids sorted by id (capability:<cap> when added as a provider); a chosen feature always keeps reason chosen.",
+  "SCHEMA_INVALID: feature='', ref=<key>, one error per unknown top-level key, wrong-typed field or missing key, sorted. Checked after SCHEMA_TOO_NEW and before everything else.",
+  "Compared fields: ok, features[id,reason,settings], added[id,reason], errors[code,feature,ref]. warnings is always [] in v1. Messages are never compared.",
   "Failing results carry ok=false, features=[], added=[]. SCHEMA_TOO_NEW carries feature='' and ref=<version>.",
   "runs>1: execute the same input that many times; every output must equal expect.",
   "group real-catalog: catalog is read from features/*/feature.manifest.json (requires, conflicts, provides, settings options/default, targets).",
@@ -1711,82 +1711,6 @@
    }
   },
   {
-   "id": "r4-ok-unused-choice-warning",
-   "rule": 4,
-   "description": "a choice nobody requires produces a warning, not an error",
-   "group": "mini",
-   "catalog": [
-    {
-     "id": "a",
-     "requires": [
-      {
-       "id": "cap1",
-       "kind": "capability",
-       "autoAdd": true
-      }
-     ],
-     "conflicts": [],
-     "provides": [],
-     "settings": {},
-     "constraints": []
-    },
-    {
-     "id": "p",
-     "requires": [],
-     "conflicts": [],
-     "provides": [
-      "cap1"
-     ],
-     "settings": {},
-     "constraints": []
-    },
-    {
-     "id": "q",
-     "requires": [],
-     "conflicts": [],
-     "provides": [
-      "cap1"
-     ],
-     "settings": {},
-     "constraints": []
-    }
-   ],
-   "input": {
-    "schema_version": 1,
-    "features": [
-     {
-      "id": "p",
-      "settings": {}
-     }
-    ],
-    "capabilityChoices": {
-     "cap1": "p"
-    },
-    "targets": [],
-    "template": null
-   },
-   "runs": 1,
-   "expect": {
-    "ok": true,
-    "features": [
-     {
-      "id": "p",
-      "reason": "chosen",
-      "settings": {}
-     }
-    ],
-    "added": [],
-    "errors": [],
-    "warnings": [
-     {
-      "code": "UNUSED_CAPABILITY_CHOICE",
-      "feature": "p",
-      "ref": "cap1"
-     }
-    ]
-   }
-  },
-  {
    "id": "r5-ok-default-filled",
    "rule": 5,
    "description": "unset settings get their default",
@@ -3340,6 +3264,135 @@
      }
     ],
     "errors": [],
+    "warnings": []
+   }
+  },
+  {
+   "id": "r8-fail-schema-invalid-unknown-key",
+   "rule": 8,
+   "description": "unknown top-level key is rejected, one error per key",
+   "group": "mini",
+   "catalog": [
+    {
+     "id": "a",
+     "requires": [],
+     "conflicts": [],
+     "provides": [],
+     "settings": {},
+     "constraints": []
+    }
+   ],
+   "input": {
+    "schema_version": 1,
+    "features": [],
+    "capabilityChoices": {},
+    "targets": [],
+    "template": null,
+    "zeta": 1,
+    "extra": true
+   },
+   "runs": 1,
+   "expect": {
+    "ok": false,
+    "features": [],
+    "added": [],
+    "errors": [
+     {
+      "code": "SCHEMA_INVALID",
+      "feature": "",
+      "ref": "extra"
+     },
+     {
+      "code": "SCHEMA_INVALID",
+      "feature": "",
+      "ref": "zeta"
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "r8-fail-schema-invalid-features-not-list",
+   "rule": 8,
+   "description": "features is not a list",
+   "group": "mini",
+   "catalog": [
+    {
+     "id": "a",
+     "requires": [],
+     "conflicts": [],
+     "provides": [],
+     "settings": {},
+     "constraints": []
+    }
+   ],
+   "input": {
+    "schema_version": 1,
+    "features": {
+     "id": "a"
+    },
+    "capabilityChoices": {},
+    "targets": [],
+    "template": null
+   },
+   "runs": 1,
+   "expect": {
+    "ok": false,
+    "features": [],
+    "added": [],
+    "errors": [
+     {
+      "code": "SCHEMA_INVALID",
+      "feature": "",
+      "ref": "features"
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "r8-fail-schema-invalid-wrong-types",
+   "rule": 8,
+   "description": "wrong-typed fields and a missing key, sorted by key",
+   "group": "mini",
+   "catalog": [
+    {
+     "id": "a",
+     "requires": [],
+     "conflicts": [],
+     "provides": [],
+     "settings": {},
+     "constraints": []
+    }
+   ],
+   "input": {
+    "schema_version": 1,
+    "features": [],
+    "capabilityChoices": [],
+    "targets": "web"
+   },
+   "runs": 1,
+   "expect": {
+    "ok": false,
+    "features": [],
+    "added": [],
+    "errors": [
+     {
+      "code": "SCHEMA_INVALID",
+      "feature": "",
+      "ref": "capabilityChoices"
+     },
+     {
+      "code": "SCHEMA_INVALID",
+      "feature": "",
+      "ref": "targets"
+     },
+     {
+      "code": "SCHEMA_INVALID",
+      "feature": "",
+      "ref": "template"
+     }
+    ],
     "warnings": []
    }
   },

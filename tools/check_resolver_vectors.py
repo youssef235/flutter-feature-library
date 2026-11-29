@@ -11,13 +11,13 @@ p = os.path.join(ROOT, "docs/contracts/resolver-vectors.json")
 d = json.load(open(p))
 codes = set(d["error_codes"])
 if d.get("schema_version") != 1 or d.get("blueprint_schema_version") != 1: fail("schema versions must be 1")
-if len(codes) != 9: fail("error code list must have 9 codes")
+if len(codes) != 10: fail("error code list must have 10 codes")
 V = d["vectors"]
 ids = [v["id"] for v in V]
 if len(ids) != len(set(ids)): fail("duplicate vector ids")
 for v in V:
     ex, bp = v["expect"], v["input"]
-    if set(bp) != {"schema_version", "features", "capabilityChoices", "targets", "template"}: fail(v["id"] + ": blueprint keys")
+    if "schema-invalid" not in v["id"] and set(bp) != {"schema_version", "features", "capabilityChoices", "targets", "template"}: fail(v["id"] + ": blueprint keys")
     if [f["id"] for f in ex["features"]] != sorted(f["id"] for f in ex["features"]): fail(v["id"] + ": features unsorted")
     keys = [(e["code"], e["feature"], e["ref"]) for e in ex["errors"]]
     if keys != sorted(keys) or len(keys) != len(set(keys)): fail(v["id"] + ": errors unsorted/duplicated")
@@ -45,10 +45,15 @@ if not has(lambda v: v["expect"]["ok"] and v["input"]["capabilityChoices"] and a
 if not has(lambda v: v["expect"]["ok"] and v["input"]["features"] and any(s for f in v["expect"]["features"] for s in f["settings"].values())): fail("default filled")
 if not has(lambda v: v["runs"] >= 2): fail("same input twice")
 if not has(lambda v: not v["input"]["features"] and v["expect"]["ok"]): fail("empty blueprint")
+if any(v["expect"]["warnings"] for v in V): fail("warnings are not part of the contract")
+if not has(lambda v: any(e["code"]=="SCHEMA_INVALID" for e in v["expect"]["errors"])): fail("SCHEMA_INVALID vectors")
 if sum(1 for v in V if v["group"] == "real-catalog") < 4: fail("real-catalog group needs store preset + 3 combinations")
 if not has(lambda v: v["id"] == "real-store-preset"): fail("real-store-preset missing")
+import hashlib
+sums = dict(l.split("  ", 1)[::-1] for l in open(os.path.join(ROOT, "docs/contracts/SHA256SUMS")).read().split("\n") if l)
+if sums.get("resolver-vectors.json") != hashlib.sha256(open(p, "rb").read()).hexdigest(): fail("SHA256SUMS entry for resolver-vectors.json does not match the file: regenerate vectors + sha in both repos")
 # generated file is current
-if subprocess.call([sys.executable, os.path.join(ROOT, "tools/gen_resolver_vectors.py"), "--check"]) != 0: fail("stale vectors")
+if subprocess.call([sys.executable, os.path.join(ROOT, "tools/gen_resolver_vectors.py"), "--check"]) != 0: fail("stale vectors: regenerate vectors + sha in both repos (python3 tools/gen_resolver_vectors.py, update docs/contracts/SHA256SUMS; real-catalog vectors drift when manifests change)")
 # template-name ban: nothing that resolves may branch on template.id
 pat = re.compile(r"template(\?|!)?(\.|\[['\"])id|\btemplateId\b|\.template\[['\"]id")
 for base in ("core", "app/lib", "tools"):
