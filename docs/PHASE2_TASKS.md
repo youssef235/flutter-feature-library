@@ -6,12 +6,36 @@ Created: 2026-11-29 03:10 by backend agent, at the opening of Phase 2 (Architect
 - Reference: `docs/PLATFORM_VISION.md` (Section 12 holds the task IDs, Section 14 the rules, Section 15 the Owner questions). Protocol: `docs/AGENT_TASKS.md` Section 1 (statuses, evidence blocks, no self-VERIFIED, one commit per task, no secrets). Write in English.
 - Standing constraints: tasks open ONE AT A TIME, opened by the Architect. Zero cost. No secrets in the repo. Agents set at most DONE-CLAIMED. No edits to AT-/E2E- tests. No live DB writes without an explicit Owner go. No renames or refactors before the task that asks for them. The Phase 1 store build keeps working.
 
+## 0. Protocol amendments (Owner decisions 2026-11-29)
+
+Recorded from the Architect SYNC updates 12 and 13 as relayed by the coordinator (03:40). Record only, no code. Text below is the relayed text.
+
+**(A) PARALLEL LANES** (replaces "one task open at a time"; now ONE PER LANE).
+- Frontend lane: P2-B (scope unchanged).
+- Backend lane: P2-D part 1 only: (a) introduce Flyway with a baseline migration equal to the CURRENT schema; (b) a Postgres test lane in CI (service container, zero cost) running the existing suite incl. AT-1..AT-7; (c) the app starts on an empty Postgres and on a Postgres holding the old schema. NOT in this task: new app_id columns, blueprint storage, app_managers. HARD LIMITS: no change to the live Neon DB, no deploy, no restart. Flyway reaches the live DB only after (1) a pg_dump/restore rehearsal and (2) an explicit Owner "go". This task is BIG (Architect reviews).
+
+**(B) REVIEW TIERS.**
+SMALL = pre-approved. The coordinator may mark VERIFIED (pre-approved, conditions met) in Section 8 ONLY IF ALL hold: Section 6 block (max 15 lines); a test that fails before and passes after (or a doc-only change); counts at HEAD; analyze 0 and check_rules OK on the frontend; no out-of-scope edits; no AT-/E2E- edits; no live write; no secrets. SMALL = bug fixes for a failed row, Section 9 P1 items, docs, design briefs, test-only commits.
+BIG = only the Architect sets VERIFIED: anything that changes the DB schema, the build pipeline or workflow, auth/tenancy/gates, or a live deploy; plus P2-B, P2-C, P2-D, P2-E, P2-F, P2-G, P2-H, P2-I, P2-N, P2-O. If unsure, treat it as BIG. One complete message per task: all blocks in Section 6 format, self-checked before sending.
+
+**(C) TOKEN.** Owner creates it; never asked per push. Fine-grained, frontend repo only, Contents + Pull requests read/write, NO admin, NO other repos, expiry 7 days, stored in the vault only (never in a repo, workflow, evidence or message). Work on branches, PR with CI green, no direct push to main. NOT covered: backend repo pushes (still need the Owner's approval) and the Cloudflare Pages deploy token (temporary, deleted after use). At expiry or when work pauses: delete it and confirm 401.
+
+**(D) DESIGN BRIEFS** (SMALL, doc-only, start now): one page each for calendar, services, content (pages/news) per PLATFORM_VISION Section 8.2. Direction from the Owner: the platform must cover EVERY kind of app idea, so prioritize by REUSE value, not by one app type. No code, no renames. Briefs are in Section 5 below.
+
+**(E) HANDOFF PROTOCOL (update 13).**
+- The handoff package is updated ONLY when the Owner asks for a handoff package (a new chat), not at every SYNC.
+- Same rules as the previous handoff file: at most 150 lines, Egyptian Arabic, no secrets, the same commit message, the same sha in both repos.
+- Attachments are now 4: `ARCHITECT_HANDOFF.md`, `AGENT_TASKS.md`, `PHASE2_TASKS.md`, `PLATFORM_VISION.md`.
+- Handoff sections C, F, H and I must show: the current paths, the review levels, the token rules, and the Phase 2 status.
+- At that update the old line "Phase 2 locked until PHASE 1 CLOSED" must be deleted.
+- The opening text of the new handoff will arrive from the Owner with the next handoff request and is used then. It is NOT recorded here. No handoff package is built now.
+
 ## 1. Task list (IDs from PLATFORM_VISION Section 12)
 
 | ID | Title | Priority | Depends on | Status |
 |----|-------|----------|-----------|--------|
 | P2-A | Audit (report only) | P0 | none | VERIFIED (see Section 8) |
-| P2-B | Manifest and capability model | P0 | P2-A | DONE-CLAIMED |
+| P2-B | Manifest and capability model | P0 | P2-A | NOT OPENED |
 | P2-C | Resolver | P0 | P2-B | NOT OPENED |
 | P2-D | Backend generalization | P0 | P2-B | NOT OPENED |
 | P2-E | Composer v2 | P0 | P2-C | NOT OPENED |
@@ -39,6 +63,40 @@ Suggested order (PLATFORM_VISION Section 12): A, B, C, D, E, F, J, N, G, H, I, t
 - P2-E, P2-G, P2-H (new finding): template branches in Dart, as in the frontend half of the P2-A report: `main.dart` (`_groupOf`, `_ensureGroup`), `shell/preview_shell.dart` (`previewTabs`), `apps_store.dart`, `app_pages.dart`, `preview_session.dart` (`appIds`), `restaurant_config.dart`, `build_config.dart`, `store_connector.dart`, `generated_app.dart`, `tools/gen_app.sh`, `tools/build_web_generated.sh`. Paths as the coordinator relayed them; the backend lane did not read these files.
 - P2-D: app_id for profile, settings and notifications (already recorded above).
 
+## 5. Design briefs (SMALL, doc-only; PLATFORM_VISION Section 8.2 format; no code, no renames)
+
+Ordered by reuse value. Each brief names three different app ideas so none is a template detail.
+
+### 5.1 `calendar` (scheduling base, reuse: highest)
+- **Problem:** an owner and their users need a shared view of time: what is happening, when, and what is free.
+- **Provides:** `time-slots` (list free/busy by day and range), `events-feed`, `reminders` request. **Requires:** `identity`. Optional: `notifications`.
+- **Events:** `slot.reserved`, `slot.released`, `event.created`, `event.updated`, `event.cancelled`.
+- **Settings:** timezone, week start, slot length, opening hours per weekday, lead time, max days ahead.
+- **Surfaces:** user: month/week/day view, event detail. Manager: availability editor, event list, create/edit/cancel.
+- **Backend:** `calendar_events(app_id, id, title, starts_at, ends_at, status, capacity)`, `availability_rules(app_id, weekday, from, to)`, `exceptions(app_id, date, closed)`. Times stored UTC, shown in the app timezone.
+- **Admin:** today and next-7-days widget, availability editor, cancel with reason.
+- **Three apps:** clinic or salon appointments; gym or class schedule; event or community meetups.
+
+### 5.2 `services` (what is offered, reuse: high)
+- **Problem:** owners list what they offer (a bookable or quotable thing) with a price or "ask", duration and options.
+- **Provides:** `service-list`, `service-detail`. **Requires:** `identity`. Optional: `calendar` (booking), `media` (photos), `payments` (later).
+- **Events:** `service.viewed`, `service.requested`.
+- **Settings:** currency display, price mode (fixed, from, ask), categories on/off, request form fields.
+- **Surfaces:** user: list by category, detail, request or book button. Manager: CRUD, reorder, hide, photos.
+- **Backend:** `services(app_id, id, name, description, duration_min, price_minor, price_mode, category_id, active, sort)`, `service_requests(app_id, id, service_id, user_id, note, status)`. Same shape idea as `catalog` items; the audit (P2-A) decides whether both sit on one neutral item model.
+- **Admin:** requests inbox with status, top-requested services widget.
+- **Three apps:** barber or salon; home repair or freelancer portfolio; tutoring or coaching.
+
+### 5.3 `content` (pages and news, reuse: high)
+- **Problem:** owners publish information that is not a product: about, policies, offers, news, FAQs.
+- **Provides:** `pages` (static, by slug), `posts` (dated feed). **Requires:** none. Optional: `media`, `notifications` (new post).
+- **Events:** `post.published`, `page.updated`.
+- **Settings:** home feed length, show dates, allow sharing, languages (RTL aware).
+- **Surfaces:** user: feed, post detail, page by slug. Manager: rich-text-lite editor (headings, paragraphs, image), publish/unpublish, schedule.
+- **Backend:** `content_pages(app_id, slug, title, body, updated_at)`, `content_posts(app_id, id, title, body, image_url, published_at, status)`. Body is sanitized text with a small block format, no raw HTML.
+- **Admin:** drafts and published counts, last published.
+- **Three apps:** restaurant or shop announcements; school or mosque or club news; local business info site.
+
 ## 6. Evidence blocks
 
 ### Evidence P2-A Audit  (status: DONE-CLAIMED, report only, no code, no rename, no refactor)
@@ -56,6 +114,20 @@ J. Capability candidates (backend evidence): tenancy by token (`M/common/securit
 K. Not audited: frontend feature folders and `module.yaml` files [fe-unread]; the platform app and wizard; `docs/feature-dependencies.json` (not present in the backend repo). Open facts for the frontend lane: which of the 30 feature packages are neutral in code, and where template names are branched in the Dart code.
 Out-of-scope edits: none.
 
+### Plan P2-D part 1 (BIG; plan only, execution NOT started; awaiting Architect review)
+
+Facts (src): `application.properties` has `ddl-auto=update` and a Postgres URL; tests run on H2; `src/test/resources/old-schema-categories.sql` exists; the repo has no `.github/workflows` folder (a `test.yml` sits at the repo root).
+1. Add `flyway-core` plus the Postgres module. Baseline `V1__baseline.sql` generated from the CURRENT schema (dump of an empty Postgres after the app creates it, schema only).
+2. `spring.flyway.baseline-on-migrate=true`, `baseline-version=1`: an existing database is stamped, not rewritten. For the empty lane V1 runs. `ddl-auto` changes from `update` to `validate` only after the lane is green. This is a schema/pipeline change and is BIG.
+3. CI: new workflow with a `postgres:16` service container (free, no card). Profile `pg-test` points the existing suite at it. Runs all tests including AT-1..AT-7. The H2 lane stays as is.
+4. Lane (c), empty: start the app on an empty Postgres, check `/api/v1/health` and the Flyway history table.
+5. Lane (c), old schema: load a schema-only dump of the pre-Flyway live shape (taken from the test snapshot, never from live Neon), start the app, check health plus one AT smoke.
+6. Evidence: Section 6 block with test counts on both lanes, the baseline file sha256, and the CI run id.
+7. HARD LIMITS: no change to live Neon, no deploy, no restart, no AT-/E2E- edits.
+8. Live DB is reached only after a pg_dump/restore rehearsal (restore into a scratch Postgres, start the app on it, run the suite) and an explicit Owner "go".
+9. Open question for the Architect: baseline from a dump of the live schema (read-only `pg_dump -s`, needs the Owner go) or from the Hibernate-generated schema (no live contact). Proposed: the Hibernate-generated one.
+10. Not in this task: new `app_id` columns, blueprint storage, `app_managers`.
+
 ## 7. Questions for the Architect (agents write here)
 
 - None yet. PLATFORM_VISION Section 15 questions stay with the Owner; none blocks P2-A.
@@ -66,16 +138,10 @@ Out-of-scope edits: none.
 |------|------|---------|-------|
 | 2026-11-29 | P2-A | DONE-CLAIMED by the backend agent | Report in Section 6. Awaiting Architect verification. |
 | 2026-11-29 | P2-A | VERIFIED (both halves, backend and frontend; relayed 03:15) | Architect verdict as relayed by the coordinator. |
+| 2026-11-29 | Protocol amendments (updates 12+13, relayed 03:40) | recorded | Section 0 (A to E), Section 5 design briefs (calendar, services, content), P2-D part 1 plan in Section 6 awaiting Architect review. Coordinator does not mark any BIG task VERIFIED. |
 | 2026-11-29 | Phase 1 carry-over | closed (Architect SYNC update 11, relayed 03:28) | R2-SETTINGS-PUT VERIFIED; row in AGENT_TASKS Section 8. |
 
 ## 9. Backlog
 
 - Frontend half of the P2-A audit (see Section 6, item K).
 - Carried from AGENT_TASKS Section 9 (Architect SYNC update 11): verify that the profile tab inside a template preview does not show the Owner's own data and fix it if it does; investigate (read-only first) why a fresh browser with no cookies shows "انتهت الجلسة" before any login. Arabic settings localization stays on the frozen branch fix/settings-ar.
-
-## P2-B evidence (frontend, 2026-11-29, DONE-CLAIMED)
-- Schema `docs/feature.manifest.schema.json`, capability catalog `docs/capabilities.json` (31 concrete, 3 abstract: item_catalog, shopping_cart, order_lifecycle; 1 dashboard: dashboard_statistics), 30 `features/*/feature.manifest.json`.
-- `module.yaml` (30) and `docs/feature-dependencies.json` are generated by `tools/manifests.py --write`. The JSON is byte-identical to before; every module.yaml parses to the same data as before (30/30).
-- `tools/check_rules.sh` (so CI) validates all manifests and fails when a generated file differs. `tools/test_manifests.sh` runs 10 tampered copies that must be rejected (CI rules job).
-- Full `admin` block schema defined. Declared for store_catalog and store_orders only; the other 28 say `not_declared` with a reason. Same for surfaces, backend, data, integrations, quality (not in the old files, not invented).
-- app: flutter analyze 0, 402 tests green, check_rules OK, composition matrix 3/3 OK. No code under lib/ changed.
