@@ -132,3 +132,6 @@
 - 10:20 خطة P2-I1 phase SV1 (services backend module، PRELIMINARY) اتسجلت في PHASE2_TASKS ولسه NOT started. اتخطّى: P2-C وP2-E وP2-J (frontend/معتمدين على P2-C) وP2-F (مسارات المدير مستنية M3). نقطتين للمهندس غير معطّلتين: (1) P2-I معتمد رسميًا على P2-E، والموديول الباكند مش محتاجه، قول لو عايز نوقف. (2) هل services وcatalog على item model واحد؟ المأخوذ: جداول منفصلة.
 - أسئلة مستنية المهندس: قاعدة /store-admin/** للمدير (M3)، سياسة تدوير مفتاح الـ secrets، ونقطتا P2-I1 فوق.
 - مفيش تغيير حالة في التحديث ده.
+- 10:30 P2-I1 SV1 اتدفع على p2d-flyway: V7 + package services + 5 اختبار جديد (H2 456 كلهم نجحوا) + PG 16.16 boot سليم (history 1..7، cascade شغال). الدليل في PHASE2_TASKS (Evidence P2-I1 phase SV1). DONE-CLAIMED وPRELIMINARY.
+- مشكلة: الـ CI على GitHub مش بيشتغل دلوقتي. الـ jobs بتفشل في ثانيتين برسالة إن الحساب فيه مشكلة دفع أو حد صرف (Actions billing). آخر نجاح #87 وبعده #95 الساعة 10:09. مفيش كارت هيتضاف (zero cost). اللي اتثبت بدل CI: الاختبارات المحلية وboot على PG 16.16 وشيكات الـ lane بـ psql. SV1 مثبت محليًا بس مش بـ CI.
+- مفيش تغيير حالة في التحديث ده.
