@@ -54,6 +54,39 @@ void main() {
     expect(find.byType(PreviewShell), findsOneWidget);
   });
 
+  testWidgets('the embed opens when the browser URL is the first route', (
+    t,
+  ) async {
+    // On web the URL fragment is the first route name; before the fix it was
+    // an unknown route and the iframe stayed blank (live bug).
+    t.binding.platformDispatcher.defaultRouteNameTestValue =
+        '/preview-embed/tpl-store';
+    addTearDown(t.binding.platformDispatcher.clearDefaultRouteNameTestValue);
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final bus = EventBus();
+    final ctx = FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore());
+    final auth = AuthFeature()..init(ctx);
+    final catalog = StoreCatalogFeature()..init(ctx);
+    PreviewSession.debugFetchToken = (id) async => 'appuser';
+    await t.pumpWidget(
+      BannaApp(
+        eventBus: bus,
+        features: [auth, catalog],
+        apiClient: HttpApiClient(baseUrl: 'https://x.test'),
+        embed: EmbedRoute.parse(
+          Uri.parse('https://x.test/#/preview-embed/tpl-store'),
+        ),
+      ),
+    );
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(t.takeException(), isNull);
+    expect(find.byType(PreviewShell), findsOneWidget);
+  });
+
   testWidgets('the platform preview says the data is the template\'s', (
     t,
   ) async {
