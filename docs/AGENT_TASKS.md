@@ -433,6 +433,43 @@ Run: Owner laptop, 2026-11-29 23:15 EET, backend HEAD 5d1037cc8a3f477772675992d1
 6. Tokens: banna-sprint-r1e revoked (401 confirmed), banna-sprint-r1d revoked, ECtoken expired, banna-apk-pipeline deleted by the Owner 23:49. No live tokens remain with the lanes.
 Hosting risks and current running sha: see the R1 evidence block above.
 
+### Evidence archive of Phase 1 evidence blocks  (status: DONE-CLAIMED, SMALL, docs only; Architect SYNC update 2 item C, repeated request; PR #38, merge 73dd707d)
+Commit: archive branch, merged 73dd707da574bfd7d709270998e5d4971def1bca.
+  - docs/evidence/ARCHIVE.md (327 lines): 33 Phase 1 evidence blocks moved verbatim, from T-FE1 through R2-UX banner on store/home (the Phase 1 task, LIVE, E2E-8 and R2 blocks).
+  - Check: every archived block was found byte-for-byte in the pre-move AGENT_TASKS.md (33 of 33). Headings and status labels are kept unchanged.
+  - AGENT_TASKS.md in Section 6: each moved block is now its heading plus one line "Archived to docs/evidence/ARCHIVE.md". 949 -> 724 lines.
+  - Kept in place (not moved): the template, Evidence R1 (both blocks), OS-16, the v4 block, the R1 six-point summary.
+  - No statuses changed. No other file touched. No AT-/E2E- file touched. Which blocks count as Phase 1 was the frontend lane's call (every block from T-FE1 to R2-UX banner except R1); say if you want a different cut.
+Out-of-scope edits: none.
+
+### Plan P2-D-ENFORCE  (status: PLAN ONLY, NOT OPENED, BIG; backend lane draft relayed by the coordinator 2026-11-30 00:05; paper only, no execution)
+1. الهدف: تنفيذ الـ Resolver فعليًا في مسار الـ build request. الصياغة تفضل "contract-tested" لحد ما يتنفّذ ويتحقق.
+2. انقل الـ validator من test tree (ResolverContract) لـ package domain بدون Spring.
+3. Catalog: ملف sha-controlled بيتحدّث بـ PR صريح بس. الـ blueprint المخزّن بيسجّل الـ catalog sha اللي اتحلّ عليه.
+4. نفس الـ vectors ونفس فحوص الـ sha (SHA256SUMS + drift guard). ولا لمس لـ vectors d5d94244. ده بيقفل بند "schema_version 1 frozen with the vectors".
+5. الاستدعاء من blueprint PUT ومن build request.
+6. Dispatch: الـ build dispatch بياخد الـ resolved feature list (شامل autoAdd) مش قائمة العميل.
+7. Errors: يفضل top-level 400 FEATURE_DEPENDENCY_MISSING، وتتضاف القائمة المنظمة (code, feature, ref) جواه. FeatureDependencies القديمة تتشال بعد parity بس.
+8. الـ builds والـ blueprints الصالحة سلوكها ما يتغيّرش (store: auth, store_catalog, store_cart, store_orders).
+9. نسخة الـ test tree تفضل لحد ما parity تتثبت.
+10. اختبارات: كل فئة خطأ من الـ vectors على PUT وعلى build = 400 بالـ code + القائمة؛ الصالح ينجح؛ الـ dispatch input = resolved list؛ AT-/E2E- بدون تعديل.
+11. Evidence: أعداد H2 وPG، sha الـ vectors وsha الـ catalog، matrix الأخطاء، موسوم "local, not CI".
+12. Rollback: مفيش flag، rollback = revert الكوميت.
+13. BIG: لا كود قبل فتحه صراحة. مطلوب قبل أي عميل خارجي. الترتيب: P2-D-ENFORCE ثم P2-F.
+
+### One-pager rate limit on app-auth and manager-auth login  (status: DRAFT, not a spec, NOT OPENED, BIG; backend lane, relayed by the coordinator 2026-11-30 00:05; paper only)
+1. Routes [src]: POST /api/v1/app-auth/{appId}/login و/register، POST /api/v1/manager-auth/{appId}/login، وكمان /api/v1/auth/login و/register (المنصة). حاليًا مفيش rate limit على أي منها [src PHASE2_TASKS Evidence M2/M3].
+2. Buckets: (route class + appId + email مطبّع) ضد credential stuffing، و(route class + appId + IP) ضد scan واسع.
+3. حدود مقترحة (تتعدّل): login 5 فاشلة/15 دقيقة لكل (appId,email)، و20/15 دقيقة لكل IP. register 10/ساعة لكل IP.
+4. تنفيذ: in-memory (Caffeine أو map بـ TTL) في filter قبل الـ controller، من غير خدمة خارجية (صفر تكلفة). instance واحد (اللابتوب) كفاية؛ لو اتعدّد، جدول DB بـ app_id NOT NULL (قرار مستقل).
+5. الرد: 429 + Retry-After، ومن غير كشف وجود الإيميل (نفس INVALID_CREDENTIALS بعد الحد). النجاح بيصفّر counter الإيميل بس.
+6. مشكلة الـ IP [unproven]: الـ backend وراء Worker ثم tunnel، فـ remote address مش العميل. لازم نتأكد إن الـ Worker بيمرر CF-Connecting-IP وإن الـ backend بيقراه من header موثوق بس لما الطلب جاي من الـ tunnel. لحد ما نتأكد، limit الإيميل هو الفعّال وlimit الـ IP مش موثوق.
+7. اختبارات: 6 محاولات غلط = 429 في السادسة؛ محاولة صح قبل الحد بتصفّر؛ appين مختلفين من غير تداخل؛ manager login نفس السلوك؛ باقي الـ routes ما تتأثرش؛ ولا لمس لأي AT-.
+8. Out of scope: CAPTCHA، قفل حساب دائم، password reset (Section 15 بند 9).
+9. تصنيف: بيغيّر auth/tenancy path، فهو BIG ويحتاج Architect ruling. Backlog قرار 6. مش مفتوح.
+10. Evidence لما يتنفّذ: أعداد H2/PG، matrix الـ 429، موسوم "local, not CI".
+أسئلة مستنية المهندس: (1) حدود (c) البند 3 أرقام مقترحة ولا ثابتة؟ (2) تأكيد إن الـ Worker بيمرر CF-Connecting-IP (محتاج الـ Owner أو فرونت/Worker lane، ما أقدرش أتأكد من هنا).
+
 ## 7. Questions for the Architect (agents write here)
 
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
