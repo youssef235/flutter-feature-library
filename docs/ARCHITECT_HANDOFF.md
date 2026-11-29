@@ -1,4 +1,4 @@
-# ARCHITECT_HANDOFF (2026-11-29 04:56، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
+# ARCHITECT_HANDOFF (2026-11-29 05:05، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
 
 إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED للمهام الكبيرة. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md و PHASE2_TASKS.md؛ لو الحزمة اختلفت معاهم، الملفات تكسب وقول على الاختلاف. Phase 1 اتقفل (PHASE 1 CLOSED). Phase 2 شغالة حسب PHASE2_TASKS.md، وقواعد التوازي والمراجعة (Section 0) ملزمة. الـ coordinator بيعلّم المهام الصغيرة VERIFIED (pre-approved) بالشروط، وإنت بتراجع الكبيرة بس. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
 
@@ -90,3 +90,5 @@
 - أسئلة للـ Architect: (1) baseline = schema الـ Hibernate اتنفّذ فعلًا، وتأكيدك مطلوب. (2) هل تقبل إن الـ full suite يفضل على H2 والـ Postgres lane = boot proof بس.
 - التحديث ده مش بيغيّر أي حالة.
 - 04:55 اتسجلت خطة P2-D part 2 (plan only، NOT started) في PHASE2_TASKS Section 6: app_id على 40 جدول ناقصهم (13 من 53 عندهم)، app_managers + MANAGER، blueprint storage، secrets store مشفّر. بتتنفذ كـ migrations V2..Vn جديدة، والـ live مش بيتلمس. أسئلة تصميم مفتوحة (غير معروف): default/backfill لـ app_id لكل عائلة جداول، وهل app_users هو مصدر الهوية لـ app_managers. التحديث ده مش بيغيّر أي حالة.
+- 05:02 قرار Owner (SYNC 22، اتنقل من الـ coordinator): مفيش بيانات عملاء حقيقية، كل الصفوف ديمو؛ في app_id: ممنوع backfill، العمود NOT NULL من غير DEFAULT؛ جداول المنصة (users, user_apps, builds, keystores) والأيتام (coupons, coupon_uses) ممنوع لمسها. اتسجل في PHASE2_TASKS Section 7.
+- 05:04 P2-D part 2 step 1 (4 جداول فرعية للمتجر): V2 مسودة على فرع p2d-flyway اتكتبت قبل القرار وفيها backfill، فمش متقدّمة كـ DONE-CLAIMED. مستني قرار على: مسح صفوف الديمو + trigger يورّث app_id من الأب (غير معروف). مفيش تغيير حالة.
