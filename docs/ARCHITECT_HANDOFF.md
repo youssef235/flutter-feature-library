@@ -118,3 +118,7 @@
 - 09:40 M1 من step 3 اتنفّذ وعليه DONE-CLAIMED (M1 بس): V5 app_managers + TokenType.MANAGER + سياسة route مقفولة للـ manager (ولقيت ثغرة: أي token مش APP كان مسموح له على كل المسارات، اتقفلت). H2: 435، 0 فشل. PG 16.16 boot: history 1..5. CI: postgres-lane #68 وbackend-tests #76 Success. M2 وM3 لسه NOT started.
 - أسئلة مستنية المهندس: مفيش.
 - مفيش تغيير حالة في التحديث ده.
+- 09:50 M2 من step 3 اتنفّذ وعليه DONE-CLAIMED (M2 بس): إنشاء مدير (للـ owner بس) + login للمدير (route مفتوح، نفس الـ 401 للأنواع التلاتة). BCrypt، مفيش password في أي response. H2: 441، 0 فشل. على PG 16.16 جرّبت الـ flow بـ curl: create 201، login 200، غلط 401، وحذف الـ app مسح المدير (cascade شغال). CI: postgres-lane #74 وbackend-tests #82 Success. M3 لسه NOT started.
+- مفتوح: مفيش reset ولا handover للـ password الأول، ومفيش rate limit على login (زي app-auth).
+- أسئلة مستنية المهندس: مفيش.
+- مفيش تغيير حالة في التحديث ده.
