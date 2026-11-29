@@ -208,6 +208,7 @@ def build():
     ct = [F("a", [("b",)], targets=["android", "web"]), F("b", targets=["android"]), F("c")]
     add("r6-ok-targets-supported", 6, "all features support the target", ct, BP(["c"], targets=["web", "ios"]))
     add("r6-ok-empty-targets-no-check", 6, "blueprint with no targets is not checked", ct, BP(["a"]))
+    add("r6-ok-no-targets-supports-all", 6, "a feature that declares no targets supports every target", [F("n")], BP(["n"], targets=["android", "ios", "web", "desktop"]))
     add("r6-fail-unsupported-target", 6, "added feature b does not support web", ct, BP(["a"], targets=["web"]))
     add("r6-fail-multiple-targets", 6, "each unsupported (feature,target) pair is reported", ct, BP(["a"], targets=["android", "web", "ios"]))
     add("r7-ok-order-independent-a", 7, "input order a,b", [F("a", [("x",)]), F("b", [("x",)]), F("x")], BP(["a", "b"]))
@@ -234,7 +235,7 @@ def build():
          BP(["store_orders"], targets=["android", "web"]))
     addr("real-restaurant-preset", "restaurant preset",
          BP(["auth", "catalog", "cart", "orders", "favorites", "rating", "addresses", "coupons", "loyalty", "support"]))
-    addr("real-bookings-from-reminders", "booking_reminders alone pulls my_bookings, booking_flow, booking_catalog, auth",
+    addr("real-bookings-from-reminders", "booking_reminders and booking_rating chosen: my_bookings is required_by:booking_rating (first in order), booking_flow by my_bookings, booking_catalog by booking_flow, auth by my_bookings",
          BP(["booking_reminders", "booking_rating"]))
     addr("real-blank-plus-support", "blank template contents plus store_support",
          BP(["auth", "profile", "settings", "notifications", "store_support"]))
@@ -242,7 +243,8 @@ def build():
     addr("real-fail-bad-setting", "auth identifier_mode with a value outside its options", BP([("auth", {"identifier_mode": "fax"})]), 5)
     return {"schema_version": 1, "kind": "resolver-vectors", "blueprint_schema_version": 1,
             "error_codes": CODES, 
-            "notes": ["Reason rule: an added feature gets required_by:<id> of the FIRST requirer in breadth-first order starting from the chosen ids sorted by id (capability:<cap> when added as a provider); a chosen feature always keeps reason chosen.",
+            "notes": ["Setting values are strings in v1 (e.g. \"5000\"), matching the manifest options and defaults; every real manifest declares string options (checked).",
+                      "A feature that declares no targets supports every target (android, ios, web, desktop). An empty blueprint targets list means no target check.","Reason rule: an added feature gets required_by:<id> of the FIRST requirer in breadth-first order starting from the chosen ids sorted by id (capability:<cap> when added as a provider); a chosen feature always keeps reason chosen.",
                       "SCHEMA_INVALID: feature='', ref=<key>, one error per unknown top-level key, wrong-typed field or missing key, sorted. Checked after SCHEMA_TOO_NEW and before everything else.","Compared fields: ok, features[id,reason,settings], added[id,reason], errors[code,feature,ref]. warnings is always [] in v1. Messages are never compared.",
                       "Failing results carry ok=false, features=[], added=[]. SCHEMA_TOO_NEW carries feature='' and ref=<version>.",
                       "runs>1: execute the same input that many times; every output must equal expect.",

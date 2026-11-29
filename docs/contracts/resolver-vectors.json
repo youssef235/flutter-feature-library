@@ -15,6 +15,8 @@
   "SCHEMA_INVALID"
  ],
  "notes": [
+  "Setting values are strings in v1 (e.g. \"5000\"), matching the manifest options and defaults; every real manifest declares string options (checked).",
+  "A feature that declares no targets supports every target (android, ios, web, desktop). An empty blueprint targets list means no target check.",
   "Reason rule: an added feature gets required_by:<id> of the FIRST requirer in breadth-first order starting from the chosen ids sorted by id (capability:<cap> when added as a provider); a chosen feature always keeps reason chosen.",
   "SCHEMA_INVALID: feature='', ref=<key>, one error per unknown top-level key, wrong-typed field or missing key, sorted. Checked after SCHEMA_TOO_NEW and before everything else.",
   "Compared fields: ok, features[id,reason,settings], added[id,reason], errors[code,feature,ref]. warnings is always [] in v1. Messages are never compared.",
@@ -2488,6 +2490,53 @@
    }
   },
   {
+   "id": "r6-ok-no-targets-supports-all",
+   "rule": 6,
+   "description": "a feature that declares no targets supports every target",
+   "group": "mini",
+   "catalog": [
+    {
+     "id": "n",
+     "requires": [],
+     "conflicts": [],
+     "provides": [],
+     "settings": {},
+     "constraints": []
+    }
+   ],
+   "input": {
+    "schema_version": 1,
+    "features": [
+     {
+      "id": "n",
+      "settings": {}
+     }
+    ],
+    "capabilityChoices": {},
+    "targets": [
+     "android",
+     "ios",
+     "web",
+     "desktop"
+    ],
+    "template": null
+   },
+   "runs": 1,
+   "expect": {
+    "ok": true,
+    "features": [
+     {
+      "id": "n",
+      "reason": "chosen",
+      "settings": {}
+     }
+    ],
+    "added": [],
+    "errors": [],
+    "warnings": []
+   }
+  },
+  {
    "id": "r6-fail-unsupported-target",
    "rule": 6,
    "description": "added feature b does not support web",
@@ -3769,7 +3818,7 @@
   {
    "id": "real-bookings-from-reminders",
    "rule": 1,
-   "description": "booking_reminders alone pulls my_bookings, booking_flow, booking_catalog, auth",
+   "description": "booking_reminders and booking_rating chosen: my_bookings is required_by:booking_rating (first in order), booking_flow by my_bookings, booking_catalog by booking_flow, auth by my_bookings",
    "group": "real-catalog",
    "catalogSource": "features/*/feature.manifest.json",
    "input": {
