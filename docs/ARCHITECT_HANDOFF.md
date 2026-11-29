@@ -135,3 +135,5 @@
 - 10:30 P2-I1 SV1 اتدفع على p2d-flyway: V7 + package services + 5 اختبار جديد (H2 456 كلهم نجحوا) + PG 16.16 boot سليم (history 1..7، cascade شغال). الدليل في PHASE2_TASKS (Evidence P2-I1 phase SV1). DONE-CLAIMED وPRELIMINARY.
 - مشكلة: الـ CI على GitHub مش بيشتغل دلوقتي. الـ jobs بتفشل في ثانيتين برسالة إن الحساب فيه مشكلة دفع أو حد صرف (Actions billing). آخر نجاح #87 وبعده #95 الساعة 10:09. مفيش كارت هيتضاف (zero cost). اللي اتثبت بدل CI: الاختبارات المحلية وboot على PG 16.16 وشيكات الـ lane بـ psql. SV1 مثبت محليًا بس مش بـ CI.
 - مفيش تغيير حالة في التحديث ده.
+- 10:33 خطة P2-I1 phase SV2 (categories للخدمات، PRELIMINARY) اتسجلت. من SV1 وطالع التحقق محلي (H2 + PG16 boot + شيكات psql) لأن CI على GitHub واقف بسبب فوترة الحساب، ولما يرجع هشغّل الـ lane على آخر push.
+- أسئلة مستنية المهندس: قاعدة /store-admin/** للمدير (M3)، سياسة تدوير مفتاح الـ secrets، تبعية P2-I على P2-E، وservices/catalog على item model واحد. مفيش تغيير حالة.
