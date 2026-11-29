@@ -20,4 +20,6 @@ if [ "$root" = "features" ] && ! bash "$(dirname "$0")/test_manifests.sh" >/dev/
 if ! python3 "$(dirname "$0")/check_dependencies.py"; then bad=1; fi
 # D9: the generated app and the neutral shell never reach builder code.
 if ! python3 "$(dirname "$0")/check_generated_imports.py"; then bad=1; fi
+# P2-C: vector file is well formed and current; no template-name branching.
+if [ "$root" = "features" ] && ! python3 "$(dirname "$0")/check_resolver_vectors.py"; then bad=1; fi
 exit $bad
