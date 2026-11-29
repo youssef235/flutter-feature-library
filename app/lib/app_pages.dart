@@ -946,9 +946,11 @@ class AppDetailsPage extends StatelessWidget {
                     final route = previewTabs.containsKey(t.id)
                         ? '/preview/${t.id}'
                         : f.initialRoute;
-                    Future<void> open() => BuildConfig.withPreviewTheme(
-                      t.colorValue,
-                      () => Navigator.of(context).pushNamed(route),
+                    Future<void> open() => PreviewSession.scope(
+                      () => BuildConfig.withPreviewTheme(
+                        t.colorValue,
+                        () => Navigator.of(context).pushNamed(route),
+                      ),
                     );
                     if (!PreviewSession.needsSession(t.id)) {
                       open();

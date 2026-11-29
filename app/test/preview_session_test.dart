@@ -186,4 +186,23 @@ void main() {
     expect(PreviewSession.userId, isNull);
     expect(changes, ['au_00000000-0000-0000-0000-000000000000', null]);
   });
+
+  test('scope runs the opened and closed hooks around the preview', () async {
+    final calls = <String>[];
+    PreviewSession.onPreviewOpened = () => calls.add('open');
+    PreviewSession.onPreviewClosed = () => calls.add('close');
+    addTearDown(() {
+      PreviewSession.onPreviewOpened = null;
+      PreviewSession.onPreviewClosed = null;
+    });
+    await PreviewSession.scope(() async => calls.add('inside'));
+    expect(calls, ['open', 'inside', 'close']);
+    // The closed hook also runs when the preview fails to open.
+    calls.clear();
+    await expectLater(
+      PreviewSession.scope(() async => throw StateError('x')),
+      throwsStateError,
+    );
+    expect(calls, ['open', 'close']);
+  });
 }
