@@ -66,7 +66,7 @@ class PhoneFrame extends StatelessWidget {
                       height: (screen.height + 2 * _bezel) * scale,
                       child: FittedBox(
                         fit: BoxFit.contain,
-                        child: _device(context, screen),
+                        child: PhoneDevice(screen: screen, child: wide()),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -79,8 +79,21 @@ class PhoneFrame extends StatelessWidget {
       },
     );
   }
+}
 
-  Widget _device(BuildContext context, Size screen) {
+/// The phone body (bezel, notch, status strip) around [child]. Shared by the
+/// full-page frame and the side-by-side preview.
+class PhoneDevice extends StatelessWidget {
+  const PhoneDevice({super.key, required this.screen, required this.child});
+
+  final Size screen;
+  final Widget child;
+
+  static const double _bezel = PhoneFrame._bezel;
+  static const double _topBar = PhoneFrame._topBar;
+
+  @override
+  Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     return Container(
       key: const Key('preview.phoneFrame'),
@@ -119,7 +132,7 @@ class PhoneFrame extends StatelessWidget {
                   child: Container(
                     color: Midnight.bg,
                     padding: const EdgeInsets.only(top: _topBar),
-                    child: wide(),
+                    child: child,
                   ),
                 ),
                 // Dynamic island.

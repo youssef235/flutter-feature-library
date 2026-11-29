@@ -41,6 +41,7 @@ import 'components_screen.dart';
 import 'preview_session.dart';
 import 'shell/more_screen.dart';
 import 'shell/preview_shell.dart';
+import 'shell/inline_preview.dart';
 import 'shell/phone_frame.dart';
 import 'build_config.dart';
 import 'connectors/core_connector.dart';
@@ -802,6 +803,19 @@ class _BannaAppState extends State<BannaApp> {
     // The "المزيد" tab (settings, theme, notifications...) exists in the
     // preview exactly as in the generated app: same entries, same rule.
     final routeMap = {...baseRoutes, ...moreRoutes(baseRoutes)};
+    // The wide details page shows the preview beside it, built exactly like
+    // the framed full-page one.
+    PreviewHost.inline = (ctx, id) {
+      final tabsFor = previewTabs[id];
+      if (tabsFor == null) return const SizedBox.shrink();
+      final tabs = tabsWithRoutes(tabsFor, routeMap.keys);
+      Widget shell() => PreviewShell(
+        tabs: tabs,
+        builders: routeMap,
+        notice: previewDataNotice,
+      );
+      return _previewApp(ctx, '/preview/$id', routeMap, shell);
+    };
     return MaterialApp(
       title: BuildConfig.title,
       navigatorKey: _navigatorKey,

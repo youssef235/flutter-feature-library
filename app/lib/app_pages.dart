@@ -9,6 +9,7 @@ import 'component_info.dart';
 import 'components_screen.dart';
 import 'component_requires.dart';
 import 'preview_session.dart';
+import 'shell/inline_preview.dart';
 import 'shell/preview_shell.dart';
 
 MidnightTint get _tint => MidnightTint.platform;
@@ -821,7 +822,10 @@ class _ComponentCard extends StatelessWidget {
 
 // ───────────────────────── details / dashboard ─────────────────────────
 
-class AppDetailsPage extends StatelessWidget {
+/// The app's details page. On a wide screen the preview opens beside the
+/// details (the platform turns light while it is open); on a narrow one it is
+/// a full-screen route.
+class AppDetailsPage extends StatefulWidget {
   const AppDetailsPage({
     super.key,
     required this.features,
@@ -834,6 +838,63 @@ class AppDetailsPage extends StatelessWidget {
   final AppsStore store;
   final String appId;
   final bool dashboard;
+
+  @override
+  State<AppDetailsPage> createState() => _AppDetailsPageState();
+}
+
+class _AppDetailsPageState extends State<AppDetailsPage> {
+  final _inline = InlinePreviewController();
+
+  @override
+  void dispose() {
+    _inline.release();
+    _inline.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final body = _AppDetailsBody(
+      features: widget.features,
+      store: widget.store,
+      appId: widget.appId,
+      dashboard: widget.dashboard,
+      inline: _inline,
+    );
+    return ListenableBuilder(
+      listenable: _inline,
+      builder: (context, _) {
+        if (!_inline.isOpen) return body;
+        return Row(
+          textDirection: TextDirection.rtl,
+          children: [
+            Expanded(child: body),
+            SizedBox(
+              width: 440,
+              child: InlinePreviewPanel(controller: _inline),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _AppDetailsBody extends StatelessWidget {
+  const _AppDetailsBody({
+    required this.features,
+    required this.store,
+    required this.appId,
+    required this.inline,
+    this.dashboard = false,
+  });
+
+  final List<FeatureModule> features;
+  final AppsStore store;
+  final String appId;
+  final bool dashboard;
+  final InlinePreviewController inline;
 
   @override
   Widget build(BuildContext context) {
@@ -946,10 +1007,18 @@ class AppDetailsPage extends StatelessWidget {
                     final route = previewTabs.containsKey(t.id)
                         ? '/preview/${t.id}'
                         : f.initialRoute;
+                    final sideBySide =
+                        MediaQuery.sizeOf(context).width >=
+                            PreviewHost.sideBySideMinWidth &&
+                        PreviewHost.inline != null &&
+                        previewTabs.containsKey(t.id);
+                    if (sideBySide && inline.isOpen) return;
                     Future<void> open() => PreviewSession.scope(
                       () => BuildConfig.withPreviewTheme(
                         t.colorValue,
-                        () => Navigator.of(context).pushNamed(route),
+                        () => sideBySide
+                            ? inline.open(t.id)
+                            : Navigator.of(context).pushNamed(route),
                       ),
                     );
                     if (!PreviewSession.needsSession(t.id)) {
