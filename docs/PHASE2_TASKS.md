@@ -250,6 +250,11 @@ Facts [src, V1 on branch p2d-flyway]: 13 of 53 tables already carry `app_id` (ap
   - OPEN: choice of the free AI provider (before OS-DESIGN-AI); PLATFORM_VISION Section 15 items 7, 8 and 9.
   - Note: Section 15 items 3 and 5 of PLATFORM_VISION are now answered or deferred as listed above. PLATFORM_VISION.md was NOT edited.
 
+- Architect SYNC update 22 (relayed by the coordinator 05:02, Owner decision recorded 2026-11-29), recorded as relayed:
+  - OWNER DECISION 1: there is no real or important customer data on the platform. All store, restaurant, booking and app-user rows are demo/test data, including the Owner's app 6de21f7b. No exceptions.
+  - Effect on P2-D part 2 (app_id): for tables classified "needs app_id", old rows may be deleted or reseeded under tpl-*; NO backfill logic is to be written. Platform tables (users, user_apps, builds, keystores) are NOT covered by this decision: no touching without a pg_dump and the Owner's explicit OK. Orphans (coupons, coupon_uses): untouched until cleanup is decided. Column form: `app_id NOT NULL` with NO DEFAULT. This answers open design question 9(a) of "Plan P2-D part 2" (no backfill). The read-only classification task from update 21 stands.
+  - OPEN (backend agent, 05:04), P2-D part 2 step 1 (the 4 store child tables): the first draft V2 on branch p2d-flyway (pushed 05:01, not merged) was written BEFORE update 22 and violates it: it backfills from the parent row. Also, the 4 tables are JPA element collections (no entity maps the column), so `app_id NOT NULL` without a DEFAULT makes Hibernate inserts fail unless something fills the value. Proposed fix, needs a decision: (1) drop the backfill updates and the coalesce fallback; (2) `delete` the demo rows of the 4 child tables before adding the NOT NULL column (demo data per Owner decision 1; the parent orders/products stay, so existing demo orders would lose their lines until reseeded); (3) keep a BEFORE INSERT trigger that copies `app_id` from the parent row (it is not a DEFAULT and not a backfill; the alternative is converting the 4 collections to entities, a bigger code change). Status of step 1: NOT claimed.
+
 ## 8. Review log (Architect writes here)
 
 | Date | Task | Verdict | Notes |
