@@ -1,4 +1,4 @@
-# ARCHITECT_HANDOFF (2026-11-29 05:50، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
+# ARCHITECT_HANDOFF (2026-11-29 06:10، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
 
 إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED للمهام الكبيرة. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md و PHASE2_TASKS.md؛ لو الحزمة اختلفت معاهم، الملفات تكسب وقول على الاختلاف. Phase 1 اتقفل (PHASE 1 CLOSED). Phase 2 شغالة حسب PHASE2_TASKS.md، وقواعد التوازي والمراجعة (Section 0) ملزمة. الـ coordinator بيعلّم المهام الصغيرة VERIFIED (pre-approved) بالشروط، وإنت بتراجع الكبيرة بس. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
 
@@ -101,5 +101,10 @@
 - مفيش تغيير حالة في التحديث ده.
 - 05:50 P2-D part 2 step 2 (blueprint storage): اتسجل DONE-CLAIMED (الـ Architect هو اللي يراجع) في PHASE2_TASKS Section 6. V2__app_blueprints.sql + package blueprints + 5 اختبارات جديدة على فرع p2d-flyway بس. الـ suite على H2: 412 بدون فشل. boot على PostgreSQL 16.16 فاضية: Flyway 1+2 نجحوا والـ validate تمام. CI: postgres-lane #16 وbackend-tests #24 Success. الـ API على مسار /api/v1/apps/{userId}/{appId}/blueprint (اختلاف بسيط عن الخطة، مسجل).
 - أسئلة مستنية المهندس: Q1 وQ2 زي ما هم، وسؤال غير معطّل: هل المانيفست يحتاج schema_version.
+- مفيش تغيير حالة في التحديث ده.
+- 06:10 تحديث 24 و25 (اتنقلوا من الـ coordinator، قرارات Owner): Q1 كل جداول اليوزر ياخدوا app_id (batch 1: profiles, user_settings, notifications, favorite_items, payment_methods, support_messages؛ batch 2 مؤجل لـ P2-H كـ PENDING بيصغر بس). Q2 migration مش @OnDelete. Q3 schema_version. القرار P2-D2 (Option C): الـ scope من التوكن في مكان واحد (TenantContext): app token = appId بتاعه، platform token = "_platform"؛ ids بتبدأ بـ "_" محجوزة.
+- 06:10 step 2 اتحدّث: V2 فيه schema_version وblueprint_hash وcreated_by، وV3 بيحوّل الـ 12 FK لـ ON DELETE CASCADE (بيلاقيهم من pg_constraint). الـ lane بيفحص confdeltype='c' للـ 12 وhistory = 1,2,3. الـ suite على H2: 419، 0 فشل. التفاصيل في PHASE2_TASKS Section 6. لسه ما اتعملش pg_dump rehearsal.
+- 06:10 خطة batch 1 (10 بنود) اتسجلت في PHASE2_TASKS، لسه NOT started.
+- أسئلة مستنية المهندس: مفيش.
 - مفيش تغيير حالة في التحديث ده.
 
