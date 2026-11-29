@@ -126,3 +126,6 @@
 - M3 واقف على قرار المهندس لقاعدة تفويض /store-admin/** للمدير (requireAccess بمقارنة appId التوكن بالـ path، أو القايمة تفضل فاضية لحد P2-N).
 - أسئلة مستنية المهندس: قاعدة تفويض /store-admin/** للمدير (M3)، وسياسة تدوير مفتاح الـ secrets (سؤال d، مش معطّل).
 - مفيش تغيير حالة في التحديث ده.
+- 10:10 step 4 phase S1 (secrets store) اتدفع على p2d-flyway: V6 + package secrets + 10 اختبار جديد (H2 451 كلهم نجحوا) + PG 16.16 boot سليم (history 1..6، cascade شغال) + CI postgres-lane #87 وbackend-tests #95 Success. PRELIMINARY ومستني المهندس. الدليل في PHASE2_TASKS (Evidence step 4 phase S1).
+- فجوة: ciphertext في الـ row الفعلي اتثبت بـ unit test مش بقراءة الـ row. المفتاح APP_SECRETS_MASTER_KEY مش متظبط في أي مكان حقيقي، فالـ store مقفول لحد ما المالك يقرر.
+- مفيش تغيير حالة في التحديث ده.
