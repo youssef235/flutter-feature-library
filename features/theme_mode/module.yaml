@@ -1,19 +1,28 @@
+# GENERATED from feature.manifest.json by tools/manifests.py --write. Do not edit by hand.
+# Module manifest - the machine-readable contract the platform's composition engine resolves builds from.
 module:
   id: theme_mode
   name: Theme mode
   version: 0.1.0
   schemaVersion: 1
   category: optional
+
   dependencies:
     - core
+
   compatible_with: []
+
   conflicts: []
+
   provides:
     - appearance_switch
+
   requires: []
+
   files:
-    - lib/
-  # Rule 9: typed options passed at mount time.
+    - 'lib/'
+
+  # Declared configuration contract (standing rule 9).
   configuration:
     default_mode:
       options: [light, dark, system]

@@ -1,6 +1,5 @@
-# Module manifest - the machine-readable contract the platform's
-# composition engine resolves builds from. Spec lives in the repo README
-# ("Module manifest" section). Adopted 26 Nov 2026.
+# GENERATED from feature.manifest.json by tools/manifests.py --write. Do not edit by hand.
+# Module manifest - the machine-readable contract the platform's composition engine resolves builds from.
 module:
   id: auth
   name: Authentication
@@ -8,31 +7,23 @@ module:
   schemaVersion: 1
   category: core
 
-  # Packages this module builds on. app_core is "core".
   dependencies:
     - core
 
-  # Features this module is known to compose with. Empty until a second
-  # feature lands and composition is proven in the host app (rule 6).
   compatible_with: []
 
-  # Features this module must never be mounted with.
   conflicts: []
 
-  # Capabilities other modules may rely on via their own `requires`.
   provides:
     - user_identity
     - auth_service
 
-  # Capabilities another module must supply. Auth is self-contained.
   requires: []
 
-  # Paths the composition engine copies/mounts.
   files:
-    - lib/
+    - 'lib/'
 
-  # Declared configuration contract (standing rule 9): typed options
-  # passed at mount time, never by editing code.
+  # Declared configuration contract (standing rule 9).
   configuration:
     identifier_mode:
       options: [email, phone, name_password, social]

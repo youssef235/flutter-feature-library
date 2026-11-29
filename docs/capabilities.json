@@ -1,0 +1,157 @@
+{
+ "schema": 1,
+ "capabilities": {
+  "admin": {
+   "kind": "concrete",
+   "description": "Admin dashboard (provided by the admin feature)."
+  },
+  "appearance_switch": {
+   "kind": "concrete",
+   "description": "Light / dark mode (provided by the theme_mode feature)."
+  },
+  "auth_service": {
+   "kind": "concrete",
+   "description": "Accounts: sign in and sign up (provided by the auth feature)."
+  },
+  "booking_branches": {
+   "kind": "concrete",
+   "description": "Booking branches (provided by the booking_branches feature)."
+  },
+  "booking_catalog": {
+   "kind": "concrete",
+   "description": "Booking: specialties, specialists, venues, services (provided by the booking_catalog feature)."
+  },
+  "booking_chat": {
+   "kind": "concrete",
+   "description": "Booking chat (provided by the booking_chat feature)."
+  },
+  "booking_flow": {
+   "kind": "concrete",
+   "description": "Booking: pick a time and confirm (provided by the booking_flow feature)."
+  },
+  "booking_rating": {
+   "kind": "concrete",
+   "description": "Booking rating (provided by the booking_rating feature)."
+  },
+  "booking_reminders": {
+   "kind": "concrete",
+   "description": "Booking reminders (provided by the booking_reminders feature)."
+  },
+  "booking_search": {
+   "kind": "concrete",
+   "description": "Booking search (provided by the booking_search feature)."
+  },
+  "cart": {
+   "kind": "concrete",
+   "description": "Restaurant cart (provided by the cart feature)."
+  },
+  "coupon_wallet": {
+   "kind": "concrete",
+   "description": "Restaurant coupons (provided by the coupons feature)."
+  },
+  "favorites": {
+   "kind": "concrete",
+   "description": "Restaurant favorites (provided by the favorites feature)."
+  },
+  "loyalty_points": {
+   "kind": "concrete",
+   "description": "Loyalty points (provided by the loyalty feature)."
+  },
+  "menu_browsing": {
+   "kind": "concrete",
+   "description": "Restaurant menu and dishes (provided by the catalog feature)."
+  },
+  "my_bookings": {
+   "kind": "concrete",
+   "description": "My bookings (provided by the my_bookings feature)."
+  },
+  "notification_inbox": {
+   "kind": "concrete",
+   "description": "Notifications (provided by the notifications feature)."
+  },
+  "order_history": {
+   "kind": "concrete",
+   "description": "Restaurant checkout and orders (provided by the orders feature)."
+  },
+  "order_rating": {
+   "kind": "concrete",
+   "description": "Order rating (provided by the rating feature)."
+  },
+  "saved_addresses": {
+   "kind": "concrete",
+   "description": "Addresses (provided by the addresses feature)."
+  },
+  "store_cart": {
+   "kind": "concrete",
+   "description": "Store cart (provided by the store_cart feature)."
+  },
+  "store_catalog": {
+   "kind": "concrete",
+   "description": "Store products and categories (provided by the store_catalog feature)."
+  },
+  "store_coupons": {
+   "kind": "concrete",
+   "description": "Store coupons (provided by the store_coupons feature)."
+  },
+  "store_favorites": {
+   "kind": "concrete",
+   "description": "Store favorites (provided by the store_favorites feature)."
+  },
+  "store_orders": {
+   "kind": "concrete",
+   "description": "Store orders and tracking (provided by the store_orders feature)."
+  },
+  "store_payment": {
+   "kind": "concrete",
+   "description": "Store payment step (provided by the store_payment feature)."
+  },
+  "store_support": {
+   "kind": "concrete",
+   "description": "Store support chat (provided by the store_support feature)."
+  },
+  "support_chat": {
+   "kind": "concrete",
+   "description": "Restaurant support chat (provided by the support feature)."
+  },
+  "user_identity": {
+   "kind": "concrete",
+   "description": "Accounts: sign in and sign up (provided by the auth feature)."
+  },
+  "user_profile": {
+   "kind": "concrete",
+   "description": "Profile (provided by the profile feature)."
+  },
+  "user_settings": {
+   "kind": "concrete",
+   "description": "Settings (provided by the settings feature)."
+  },
+  "item_catalog": {
+   "kind": "abstract",
+   "description": "A browsable list of items (menu entries, products) with categories. The Phase 1 pair is catalog and store_catalog.",
+   "realizedBy": [
+    "menu_browsing",
+    "store_catalog"
+   ]
+  },
+  "shopping_cart": {
+   "kind": "abstract",
+   "description": "A cart of selected items with quantities and a total. The Phase 1 pair is cart and store_cart.",
+   "realizedBy": [
+    "cart",
+    "store_cart"
+   ]
+  },
+  "order_lifecycle": {
+   "kind": "abstract",
+   "description": "An order with status steps, placed from a cart. The Phase 1 pair is orders and store_orders.",
+   "realizedBy": [
+    "order_history",
+    "store_orders"
+   ]
+  },
+  "dashboard_statistics": {
+   "kind": "dashboard",
+   "description": "The dashboard shell renders the statistics widgets a feature declares in its admin block (count, sum, avg over its own collections). Provided by the dashboard, not by a feature; no manifest lists it in provides."
+  }
+ }
+}

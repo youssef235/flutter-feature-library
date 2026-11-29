@@ -1,3 +1,5 @@
+# GENERATED from feature.manifest.json by tools/manifests.py --write. Do not edit by hand.
+# Module manifest - the machine-readable contract the platform's composition engine resolves builds from.
 module:
   id: admin
   name: Admin Dashboard
@@ -22,10 +24,9 @@ module:
   requires: []
 
   files:
-    - lib/
+    - 'lib/'
 
-  # Declared configuration contract (standing rule 9). Implemented by
-  # AdminConfig from day one.
+  # Declared configuration contract (standing rule 9).
   configuration:
     allow_image_url_entry:
       options: ['true', 'false']

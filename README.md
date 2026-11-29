@@ -195,6 +195,17 @@ Three rules keep every feature independently composable:
 
 ## Module manifest (adopted guidance, 26 Nov 2026)
 
+> **P2-B update (29 Nov 2026).** The source of truth is now
+> `features/<id>/feature.manifest.json`, validated by
+> `docs/feature.manifest.schema.json` and `docs/capabilities.json` (the capability
+> catalog). `features/<id>/module.yaml` and `docs/feature-dependencies.json` are
+> **generated** from the manifests: edit the manifest, then run
+> `python3 tools/manifests.py --write` and `python3 tools/check_dependencies.py --write`.
+> `tools/check_rules.sh` (and CI) fail when a manifest is invalid or a generated
+> file differs from its manifest. What is not per feature (semantics, template presets,
+> feature order) lives in `docs/feature-dependencies.base.json`. The `module.yaml`
+> description below is still the format of the generated file.
+
 Every feature ships a `module.yaml` at its package root - a machine-readable
 manifest. It is the contract the platform's composition engine will resolve
 builds from, and the human-readable statement of what the feature needs and
