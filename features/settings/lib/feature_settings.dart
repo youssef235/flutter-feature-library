@@ -22,6 +22,7 @@
 library;
 
 export 'src/settings_config.dart';
+export 'src/settings_strings.dart';
 export 'src/settings_events.dart';
 export 'src/settings_feature.dart';
 export 'src/presentation/cubit/settings_cubit.dart';

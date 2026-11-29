@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'settings_config.dart';
+import 'settings_strings.dart';
 import 'domain/repositories/settings_repository.dart';
 import 'data/repositories/fake_settings_repository.dart';
 import 'presentation/cubit/settings_cubit.dart';
@@ -21,12 +22,16 @@ final class SettingsFeature extends FeatureModule {
   SettingsFeature({
     SettingsRepository? repository,
     this.config = const SettingsConfig(),
+    this.strings = SettingsStrings.ar,
   }) : _repositoryOverride = repository;
 
   static const String settingsRoute = '/settings';
 
   /// The mounted configuration; defaults match module.yaml.
   final SettingsConfig config;
+
+  /// The words the screen shows (Arabic unless the host passes English).
+  final SettingsStrings strings;
 
   final SettingsRepository? _repositoryOverride;
   late final SettingsRepository _repository;
@@ -39,7 +44,7 @@ final class SettingsFeature extends FeatureModule {
   String get id => 'settings';
 
   @override
-  String get title => 'Settings';
+  String get title => strings.title;
 
   @override
   String get initialRoute => settingsRoute;
@@ -59,7 +64,7 @@ final class SettingsFeature extends FeatureModule {
   Map<String, WidgetBuilder> get routes => {
     settingsRoute: (_) => BlocProvider.value(
       value: _cubit,
-      child: SettingsScreen(config: config),
+      child: SettingsScreen(config: config, strings: strings),
     ),
   };
 }
