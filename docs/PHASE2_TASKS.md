@@ -312,6 +312,14 @@ Facts [src, V1 on branch p2d-flyway]: 13 of 53 tables already carry `app_id` (ap
 9. Delivery: push to p2d-flyway only; lane history becomes 1..6 in the same push as V6; one Section 6 block, DONE-CLAIMED, marked PRELIMINARY; handoff update.
 10. HARD LIMITS: no Neon change, no deploy or restart, no merge, PR #1 stays open, no payment code, no real secret anywhere, no touching APP_KEYSTORE_MASTER_KEY or the signing switch.
 
+### Evidence step 4 phase S1 (per-app secrets store; DONE-CLAIMED, PRELIMINARY, awaiting the Architect; pushed 10:05 to p2d-flyway under the Owner 04:31 general permission [relayed])
+- [src] Commit 99dc20b (local), 13 files by name, raw sha of all 13 verified on GitHub: V6__app_secrets.sql; package `secrets` (SecretsCipher AES-256-GCM with app id + name as AAD, SecretsService, SecretsController, entity, repo); application.properties `app.secrets.master-key=${APP_SECRETS_MASTER_KEY:}`; lane history 1..6 plus FK cascade and NOT NULL/no DEFAULT checks on app_secrets.
+- [live] H2 full suite: 451 tests, 0 failures (441 old + 10 new: cipher 4, API 5, disabled 1). No AT-/E2E- test touched.
+- [live] PG 16.16 boot with Flyway + ddl-auto=validate: history 1..6; PUT 204; GET list returns names and updatedAt only; DELETE of the app left 0 rows in app_secrets (cascade); the plaintext marker is absent from the boot log. Key was a random throwaway.
+- [live] CI on p2d-flyway: postgres-lane #87 Success, backend-tests #95 Success.
+- Behaviour: no key set = SECRETS_DISABLED (503), app boots. Owner route class only: other user 404/403, manager token 403, app token 403 (tested). No route returns a value (tested); `reveal` has no controller.
+- [unproven] ciphertext-at-rest was checked by the cipher unit test, not by reading the PG row (the psql check returned only the last statement); key rotation policy not built (Architect question d); V6 applies to live only after the Owner returns (PR #1 merge step). Nothing touched Neon, the live jar (373ac9e), or the signing key.
+
 ### Plan P2-D part 2 step 3: app_managers + MANAGER route class (BIG; plan recorded 09:30 under the Owner 04:31 general permission [relayed]; NOT started until pushed; no live change; spec source: PLATFORM_VISION Section 5 decision 8, line 116, read not edited)
 1. Spec [src]: a third identity pool `app_managers`, scoped by app_id, column `role` (one value `manager` now). Token claim typ=manager plus appId; appId only from the verified token. Owner tokens keep owner-of-app access. Route-class allow-list (D16) gets a MANAGER class.
 2. Phase M1 (one cycle): V5__app_managers.sql: `app_managers(id varchar PK, app_id varchar NOT NULL, email varchar NOT NULL, password_hash varchar NOT NULL, display_name, role varchar NOT NULL, created_at)`, unique (app_id, email), no DEFAULT on app_id, FK to user_apps(id) ON DELETE CASCADE (the app_blueprints rule). Entity, repository, domain record; new table so no backfill; allow-list: has app_id, so no entry.
