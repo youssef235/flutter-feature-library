@@ -80,15 +80,15 @@ Recorded from the coordinator relay at 04:14 and Architect SYNC update 19 (OWNER
 |----|-------|----------|-----------|--------|
 | P2-A | Audit (report only) | P0 | none | VERIFIED (see Section 8) |
 | P2-B | Manifest and capability model | P0 | P2-A | VERIFIED (Architect SYNC update 19: PR #20 + PR #21 as one package, no reopen; conditions in Section 8) |
-| P2-C | Resolver | P0 | P2-B | NOT OPENED |
-| P2-D | Backend generalization | P0 | P2-B | NOT OPENED |
+| P2-C | Resolver | P0 | P2-B | OPENED (BIG, Architect decision relayed 2026-11-29 14:32); STEP 1 = resolver-vectors.json in review, no Dart code before the Architect accepts it |
+| P2-D | Backend generalization | P0 | P2-B | IN PROGRESS (backend lane, side branch p2d-flyway, local verification since 10:09). DONE-CLAIMED, awaiting the Architect: part 1, part 2 steps 1 and 2, batch 1, step 3 M1 to M3 (M3 approved 14:32), step 4 S1 (PRELIMINARY). Live Flyway and PR #1 merge wait for the pg_dump rehearsal and the Owner go (see Section 6) |
 | P2-E | Composer v2 | P0 | P2-C | NOT OPENED |
 | P2-F | Generic admin | P0 | P2-B, P2-D | NOT OPENED |
 | P2-J | Composition CI matrix | P0 | P2-C | NOT OPENED |
 | P2-N | Dashboard composer and shell | P0 | P2-E, P2-F | NOT OPENED |
 | P2-G | Wizard v2 | P0 | P2-C, P2-E | NOT OPENED |
 | P2-H | Convert the existing templates | P0 | P2-E, P2-F | NOT OPENED |
-| P2-I | First new neutral features | P0 | P2-E | NOT OPENED |
+| P2-I | First new neutral features | P0 | P2-E | IN PROGRESS, backend only, PRELIMINARY (Architect 14:32: accepted as backend-only, no SV3, manifest and admin block wait for P2-E). DONE-CLAIMED: I1 SV1 and SV2 (Section 6) |
 | P2-K | Branding and outputs | P1 | P2-E | NOT OPENED |
 | P2-O | Hosting and delivery bundle | P0 | P2-N, P2-K | NOT OPENED |
 | P2-L | Open-platform readiness | P0 before external customers | P2-D | NOT OPENED |
@@ -300,6 +300,20 @@ Facts [src, V1 on branch p2d-flyway]: 13 of 53 tables already carry `app_id` (ap
 9. OPEN: schema_version 1 freeze with P2-C vectors; pg_dump rehearsal proof gap; V4 and V5 apply to live only after the Owner returns (PR #1 merge step).
 10. Questions for the Architect: none.
 
+### Evidence P2-D part 2 step 3 phase M3: manager route list for /store-admin/**  (status: DONE-CLAIMED for M3; backend lane, BIG; the Architect verifies; recorded 2026-11-29 ~14:46; pushed to p2d-flyway only, under the Owner 04:31 general permission [relayed]; VERIFICATION IS LOCAL, NOT CI; markers: [live] I ran it, [src] source)
+1. [src] Decision: Architect update relayed 14:32: requireAccess for /store-admin/** (platform token = owns(); manager token = token appId equals path appId); the MANAGER list is /store-admin/** only. Condition "first verify every store-admin query filters by appId": checked in source, every call in StoreAdminPortAdapter passes appId to repositories that filter by app_id (categories, products, product, orders page and count, order find, status update, category and product writes). No query without appId was found, so no STOP.
+2. [live] Pushed to p2d-flyway, 8 files (commit 15626d9 local): RouteClassPolicy (MANAGER list = /api/v1/store-admin/**), AppsAppOwnerAdapter (a manager token passes only when its appId equals the path appId; other tokens use the unchanged ownership lookup), StoreAdminService (requireOwner renamed requireAccess, no logic change), ManagerIdentityTest (the interim "manager closed on store-admin" case is replaced by an allowed case; this is the M1 interim rule, not an AT-/E2E- test), new ManagerStoreAdminTest. Branch unmerged, PR #1 open, Neon not touched, no deploy.
+3. [live] ManagerStoreAdminTest, 5 new: allow own app (list, create, delete) and the owner sees the same rows; deny app B for a manager of app A on every admin route; deny /apps/** (3 routes) and every other route class (store, cart, orders, coupons, services, favorites, payments, support, profiles, settings, notifications); isolation between two apps and two owners, unknown app denied; app token and no token stay out. Fails before the change: 2 of 5 fail on the old policy (the 3 deny tests pass on both, since default is closed).
+4. [live] Full H2 suite: 465 tests, 0 failures (459 + 5 + 1 from the blueprint fix below). No AT-/E2E- edited.
+5. Known limits: no rate limit on manager login; a manager token stays valid until it expires even if the manager row is later deleted (no revocation check): OPEN, not covered by this phase. [unproven] on PostgreSQL and CI: no migration changed, but the lane was not re-run (CI outage, see SV1/SV2 blocks).
+6. Questions for the Architect: none.
+
+### Evidence P2-D part 2 step 2 fix: concurrent blueprint write answers 409  (status: DONE-CLAIMED, SMALL; backend lane; recorded 2026-11-29 ~14:46; same push as M3)
+1. [src] Decision: Architect update relayed 14:32, item 1e: a concurrent blueprint write must return 409, not 500, with a fails-before/passes-after test.
+2. [live] Change: BlueprintService.write uses saveAndFlush and maps a key violation (two writers took the same next version) to BlueprintException BLUEPRINT_CONFLICT; BlueprintController maps it to 409 with code BLUEPRINT_CONFLICT. No schema change.
+3. [live] Test BlueprintConflictTest (1 new, deterministic: the repository is made to raise the key violation): before the change the test errors (the violation reaches the client as a 500); after the change it passes and a retry stores version 2. The 8 existing blueprint tests stay green. Full H2 suite 465, 0 failures.
+4. [unproven] a real two-thread race on PostgreSQL was not run; the mapping covers the key violation and the optimistic-lock exception. CI not run (outage).
+
 ### Evidence P2-I1 phase SV1 (services backend module; DONE-CLAIMED, PRELIMINARY, awaiting the Architect; pushed 10:25 to p2d-flyway under the Owner 04:31 general permission [relayed])
 - [src] Commit e9fd40a (local), 11 files by name, raw sha of all 11 verified on GitHub: V7__services.sql (services, service_requests, app_id NOT NULL no DEFAULT, FK cascade, 3 cascade FKs); package `services` (owner CRUD + request inbox under /apps/**, end-user routes under /api/v1/services/** with the app from the token only); RouteClassPolicy: `/api/v1/services/**` added to APP_ONLY (platform and manager tokens refused); lane history 1..7 plus FK and NOT NULL checks.
 - [live] H2 full suite: 456 tests, 0 failures (451 + 5 new: isolation A/B, active filter, owner-only, token classes, request binding, validation). No AT-/E2E- test touched.
@@ -396,6 +410,7 @@ SKIPPED in the order, with reasons (recorded as the coordinator asked): P2-C res
 
 ## 7. Questions for the Architect (agents write here)
 
+- Architect decisions relayed by the Owner 2026-11-29 14:32, recorded as relayed (answers to the 4 open questions): M3 approved (see Evidence M3); secrets key rotation deferred to the P2-L backlog; SV1 and SV2 accepted as backend-only PRELIMINARY, no SV3; services and catalog stay separate tables. Also: re-run the lane on the latest p2d-flyway push when CI returns and report run ids; before any merge or live Flyway a pg_dump rehearsal including V3 and V4 plus the Owner's explicit go. Open for the Owner: PLATFORM_VISION Section 15 items 7, 8 and 9; GitHub Actions billing with no card (the frontend repo CI also fails jobs in 2s without steps, same pattern).
 - None from agents yet. Recorded from the Architect SYNC update 15 (relayed 04:01):
   - ANSWERED: AI cost (a FREE AI, zero cost kept); store credentials model (guidance only, no keys held: OS-PUBLISH-KIT); iOS build (on the customer's device, no macOS runner: OS-IOS); pricing (decided later, the platform is free now); collection (manual first, plus online on the platform's own account when OS-PLAN opens).
   - OPEN: choice of the free AI provider (before OS-DESIGN-AI); PLATFORM_VISION Section 15 items 7, 8 and 9.
@@ -430,6 +445,9 @@ SKIPPED in the order, with reasons (recorded as the coordinator asked): P2-C res
 | 2026-11-29 | Phase 1 carry-over | closed (Architect SYNC update 11, relayed 03:28) | R2-SETTINGS-PUT VERIFIED; row in AGENT_TASKS Section 8. |
 
 ## 9. Backlog
+
+- P2-L (Architect decision relayed 2026-11-29 14:32): secrets key rotation is deferred. Needs a key ring and key_version use. Not built now; the S1 store only reserves key_version.
+- P2-I (same decision): services and catalog stay separate tables; revisit after P2-C defines catalog-items.
 
 - Frontend half of the P2-A audit (see Section 6, item K).
 - Carried from AGENT_TASKS Section 9 (Architect SYNC update 11): verify that the profile tab inside a template preview does not show the Owner's own data and fix it if it does; investigate (read-only first) why a fresh browser with no cookies shows "انتهت الجلسة" before any login. Arabic settings localization stays on the frozen branch fix/settings-ar.
