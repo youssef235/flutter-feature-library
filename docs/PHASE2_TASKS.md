@@ -222,3 +222,8 @@ Facts (src): `application.properties` has `ddl-auto=update` and a Postgres URL; 
 
 - Frontend half of the P2-A audit (see Section 6, item K).
 - Carried from AGENT_TASKS Section 9 (Architect SYNC update 11): verify that the profile tab inside a template preview does not show the Owner's own data and fix it if it does; investigate (read-only first) why a fresh browser with no cookies shows "انتهت الجلسة" before any login. Arabic settings localization stays on the frozen branch fix/settings-ar.
+
+## P2-B addendum (Architect update 16 (a), 2026-11-29): UI strings are keys
+- Manifest schema: new required `strings` block (`catalog` key to `{en, ar}`, keys prefixed with the feature id, `coverage` admin_only or full). The `admin` block refers to strings by `{"key": ...}`; inline labels are rejected.
+- Definition of Done in code: `tools/manifests.py` fails for a feature outside `docs/feature-dod-baseline.json` that lacks a declared `admin` block or `strings` with coverage full. The 30 existing features are grandfathered (none has full coverage today); the list can only shrink.
+- store_catalog and store_orders now declare admin strings (coverage admin_only). 7 more negative scenarios in `tools/test_manifests.sh` (17 in total).

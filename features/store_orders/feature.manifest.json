@@ -90,8 +90,7 @@
    {
     "id": "orders",
     "label": {
-     "en": "Orders",
-     "ar": "الطلبات"
+     "key": "store_orders.admin.orders.label"
     },
     "titleKey": "number",
     "subtitleKey": "placedOn",
@@ -102,8 +101,7 @@
       "key": "number",
       "type": "text",
       "label": {
-       "en": "Order number",
-       "ar": "رقم الطلب"
+       "key": "store_orders.admin.orders.field.number"
       },
       "required": true,
       "editable": false
@@ -112,8 +110,7 @@
       "key": "status",
       "type": "enum",
       "label": {
-       "en": "Status",
-       "ar": "الحالة"
+       "key": "store_orders.admin.orders.field.status"
       },
       "required": true,
       "editable": false,
@@ -128,8 +125,7 @@
       "key": "userId",
       "type": "text",
       "label": {
-       "en": "Customer",
-       "ar": "العميل"
+       "key": "store_orders.admin.orders.field.userId"
       },
       "required": false,
       "editable": false
@@ -138,8 +134,7 @@
       "key": "placedOn",
       "type": "text",
       "label": {
-       "en": "Placed on",
-       "ar": "تاريخ الطلب"
+       "key": "store_orders.admin.orders.field.placedOn"
       },
       "required": false,
       "editable": false
@@ -148,8 +143,7 @@
       "key": "etaLabel",
       "type": "text",
       "label": {
-       "en": "Delivery estimate",
-       "ar": "موعد التسليم"
+       "key": "store_orders.admin.orders.field.etaLabel"
       },
       "required": false,
       "editable": false
@@ -158,8 +152,7 @@
       "key": "itemCount",
       "type": "number",
       "label": {
-       "en": "Items",
-       "ar": "عدد العناصر"
+       "key": "store_orders.admin.orders.field.itemCount"
       },
       "required": false,
       "editable": false
@@ -168,8 +161,7 @@
       "key": "total",
       "type": "money",
       "label": {
-       "en": "Total",
-       "ar": "الإجمالي"
+       "key": "store_orders.admin.orders.field.total"
       },
       "required": false,
       "editable": false
@@ -178,8 +170,7 @@
       "key": "couponCode",
       "type": "text",
       "label": {
-       "en": "Coupon",
-       "ar": "كود الخصم"
+       "key": "store_orders.admin.orders.field.couponCode"
       },
       "required": false,
       "editable": false
@@ -211,8 +202,7 @@
     "id": "set_order_status",
     "collection": "orders",
     "label": {
-     "en": "Change status",
-     "ar": "تغيير الحالة"
+     "key": "store_orders.admin.action.set_order_status"
     },
     "permission": "orders.status.update",
     "field": "status",
@@ -234,8 +224,7 @@
    {
     "id": "order_count",
     "label": {
-     "en": "Orders",
-     "ar": "الطلبات"
+     "key": "store_orders.admin.stat.order_count"
     },
     "collection": "orders",
     "aggregate": "count"
@@ -243,8 +232,7 @@
    {
     "id": "preparing_count",
     "label": {
-     "en": "Preparing",
-     "ar": "قيد التجهيز"
+     "key": "store_orders.admin.stat.preparing_count"
     },
     "collection": "orders",
     "aggregate": "count",
@@ -255,8 +243,7 @@
    {
     "id": "revenue",
     "label": {
-     "en": "Order total",
-     "ar": "إجمالي الطلبات"
+     "key": "store_orders.admin.stat.revenue"
     },
     "collection": "orders",
     "aggregate": "sum",
@@ -265,8 +252,7 @@
   ],
   "navigation": {
    "label": {
-    "en": "Orders",
-    "ar": "الطلبات"
+    "key": "store_orders.admin.nav"
    },
    "icon": "receipt",
    "order": 20
@@ -274,6 +260,68 @@
   "permissions": [
    "orders.status.update"
   ]
+ },
+ "strings": {
+  "status": "declared",
+  "coverage": "admin_only",
+  "catalog": {
+   "store_orders.admin.orders.label": {
+    "en": "Orders",
+    "ar": "الطلبات"
+   },
+   "store_orders.admin.orders.field.number": {
+    "en": "Order number",
+    "ar": "رقم الطلب"
+   },
+   "store_orders.admin.orders.field.status": {
+    "en": "Status",
+    "ar": "الحالة"
+   },
+   "store_orders.admin.orders.field.userId": {
+    "en": "Customer",
+    "ar": "العميل"
+   },
+   "store_orders.admin.orders.field.placedOn": {
+    "en": "Placed on",
+    "ar": "تاريخ الطلب"
+   },
+   "store_orders.admin.orders.field.etaLabel": {
+    "en": "Delivery estimate",
+    "ar": "موعد التسليم"
+   },
+   "store_orders.admin.orders.field.itemCount": {
+    "en": "Items",
+    "ar": "عدد العناصر"
+   },
+   "store_orders.admin.orders.field.total": {
+    "en": "Total",
+    "ar": "الإجمالي"
+   },
+   "store_orders.admin.orders.field.couponCode": {
+    "en": "Coupon",
+    "ar": "كود الخصم"
+   },
+   "store_orders.admin.action.set_order_status": {
+    "en": "Change status",
+    "ar": "تغيير الحالة"
+   },
+   "store_orders.admin.stat.order_count": {
+    "en": "Orders",
+    "ar": "الطلبات"
+   },
+   "store_orders.admin.stat.preparing_count": {
+    "en": "Preparing",
+    "ar": "قيد التجهيز"
+   },
+   "store_orders.admin.stat.revenue": {
+    "en": "Order total",
+    "ar": "إجمالي الطلبات"
+   },
+   "store_orders.admin.nav": {
+    "en": "Orders",
+    "ar": "الطلبات"
+   }
+  }
  },
  "quality": {
   "status": "not_declared",

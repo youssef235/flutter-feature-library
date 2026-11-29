@@ -79,8 +79,7 @@
    {
     "id": "categories",
     "label": {
-     "en": "Categories",
-     "ar": "الأقسام"
+     "key": "store_catalog.admin.categories.label"
     },
     "titleKey": "name",
     "subtitleKey": "subtitle",
@@ -91,8 +90,7 @@
       "key": "name",
       "type": "text",
       "label": {
-       "en": "Name",
-       "ar": "الاسم"
+       "key": "store_catalog.admin.categories.field.name"
       },
       "required": true,
       "editable": true
@@ -101,8 +99,7 @@
       "key": "subtitle",
       "type": "text",
       "label": {
-       "en": "Subtitle",
-       "ar": "وصف قصير"
+       "key": "store_catalog.admin.categories.field.subtitle"
       },
       "required": false,
       "editable": true
@@ -111,8 +108,7 @@
       "key": "position",
       "type": "number",
       "label": {
-       "en": "Position",
-       "ar": "الترتيب"
+       "key": "store_catalog.admin.categories.field.position"
       },
       "required": false,
       "editable": true
@@ -121,8 +117,7 @@
       "key": "iconKey",
       "type": "icon",
       "label": {
-       "en": "Icon",
-       "ar": "الأيقونة"
+       "key": "store_catalog.admin.categories.field.iconKey"
       },
       "required": false,
       "editable": true
@@ -131,8 +126,7 @@
       "key": "imageUrl",
       "type": "image",
       "label": {
-       "en": "Image",
-       "ar": "الصورة"
+       "key": "store_catalog.admin.categories.field.imageUrl"
       },
       "required": false,
       "editable": true
@@ -141,8 +135,7 @@
       "key": "productCount",
       "type": "number",
       "label": {
-       "en": "Products",
-       "ar": "عدد المنتجات"
+       "key": "store_catalog.admin.categories.field.productCount"
       },
       "required": false,
       "editable": false
@@ -152,8 +145,7 @@
    {
     "id": "products",
     "label": {
-     "en": "Products",
-     "ar": "المنتجات"
+     "key": "store_catalog.admin.products.label"
     },
     "titleKey": "name",
     "subtitleKey": "brand",
@@ -164,8 +156,7 @@
       "key": "categoryId",
       "type": "reference",
       "label": {
-       "en": "Category",
-       "ar": "القسم"
+       "key": "store_catalog.admin.products.field.categoryId"
       },
       "required": true,
       "editable": true,
@@ -175,8 +166,7 @@
       "key": "name",
       "type": "text",
       "label": {
-       "en": "Name",
-       "ar": "الاسم"
+       "key": "store_catalog.admin.products.field.name"
       },
       "required": true,
       "editable": true
@@ -185,8 +175,7 @@
       "key": "brand",
       "type": "text",
       "label": {
-       "en": "Brand",
-       "ar": "الماركة"
+       "key": "store_catalog.admin.products.field.brand"
       },
       "required": false,
       "editable": true
@@ -195,8 +184,7 @@
       "key": "description",
       "type": "multiline",
       "label": {
-       "en": "Description",
-       "ar": "الوصف"
+       "key": "store_catalog.admin.products.field.description"
       },
       "required": false,
       "editable": true
@@ -205,8 +193,7 @@
       "key": "price",
       "type": "money",
       "label": {
-       "en": "Price",
-       "ar": "السعر"
+       "key": "store_catalog.admin.products.field.price"
       },
       "required": true,
       "editable": true
@@ -215,8 +202,7 @@
       "key": "oldPrice",
       "type": "money",
       "label": {
-       "en": "Old price",
-       "ar": "السعر القديم"
+       "key": "store_catalog.admin.products.field.oldPrice"
       },
       "required": false,
       "editable": true
@@ -225,8 +211,7 @@
       "key": "isNew",
       "type": "toggle",
       "label": {
-       "en": "New",
-       "ar": "جديد"
+       "key": "store_catalog.admin.products.field.isNew"
       },
       "required": false,
       "editable": true
@@ -235,8 +220,7 @@
       "key": "sizes",
       "type": "list",
       "label": {
-       "en": "Sizes",
-       "ar": "المقاسات"
+       "key": "store_catalog.admin.products.field.sizes"
       },
       "required": false,
       "editable": true
@@ -245,8 +229,7 @@
       "key": "colors",
       "type": "list",
       "label": {
-       "en": "Colors",
-       "ar": "الألوان"
+       "key": "store_catalog.admin.products.field.colors"
       },
       "required": false,
       "editable": true
@@ -255,8 +238,7 @@
       "key": "imageUrl",
       "type": "image",
       "label": {
-       "en": "Image",
-       "ar": "الصورة"
+       "key": "store_catalog.admin.products.field.imageUrl"
       },
       "required": false,
       "editable": true
@@ -265,8 +247,7 @@
       "key": "rating",
       "type": "number",
       "label": {
-       "en": "Rating",
-       "ar": "التقييم"
+       "key": "store_catalog.admin.products.field.rating"
       },
       "required": false,
       "editable": false
@@ -275,8 +256,7 @@
       "key": "ratingCount",
       "type": "number",
       "label": {
-       "en": "Rating count",
-       "ar": "عدد التقييمات"
+       "key": "store_catalog.admin.products.field.ratingCount"
       },
       "required": false,
       "editable": false
@@ -285,8 +265,7 @@
       "key": "soldCount",
       "type": "number",
       "label": {
-       "en": "Sold",
-       "ar": "المبيع"
+       "key": "store_catalog.admin.products.field.soldCount"
       },
       "required": false,
       "editable": false
@@ -384,8 +363,7 @@
    {
     "id": "category_count",
     "label": {
-     "en": "Categories",
-     "ar": "الأقسام"
+     "key": "store_catalog.admin.stat.category_count"
     },
     "collection": "categories",
     "aggregate": "count"
@@ -393,8 +371,7 @@
    {
     "id": "product_count",
     "label": {
-     "en": "Products",
-     "ar": "المنتجات"
+     "key": "store_catalog.admin.stat.product_count"
     },
     "collection": "products",
     "aggregate": "count"
@@ -402,8 +379,7 @@
   ],
   "navigation": {
    "label": {
-    "en": "Catalog",
-    "ar": "الكتالوج"
+    "key": "store_catalog.admin.nav"
    },
    "icon": "category",
    "order": 10
@@ -411,6 +387,108 @@
   "permissions": [
    "catalog.manage"
   ]
+ },
+ "strings": {
+  "status": "declared",
+  "coverage": "admin_only",
+  "catalog": {
+   "store_catalog.admin.categories.label": {
+    "en": "Categories",
+    "ar": "الأقسام"
+   },
+   "store_catalog.admin.categories.field.name": {
+    "en": "Name",
+    "ar": "الاسم"
+   },
+   "store_catalog.admin.categories.field.subtitle": {
+    "en": "Subtitle",
+    "ar": "وصف قصير"
+   },
+   "store_catalog.admin.categories.field.position": {
+    "en": "Position",
+    "ar": "الترتيب"
+   },
+   "store_catalog.admin.categories.field.iconKey": {
+    "en": "Icon",
+    "ar": "الأيقونة"
+   },
+   "store_catalog.admin.categories.field.imageUrl": {
+    "en": "Image",
+    "ar": "الصورة"
+   },
+   "store_catalog.admin.categories.field.productCount": {
+    "en": "Products",
+    "ar": "عدد المنتجات"
+   },
+   "store_catalog.admin.products.label": {
+    "en": "Products",
+    "ar": "المنتجات"
+   },
+   "store_catalog.admin.products.field.categoryId": {
+    "en": "Category",
+    "ar": "القسم"
+   },
+   "store_catalog.admin.products.field.name": {
+    "en": "Name",
+    "ar": "الاسم"
+   },
+   "store_catalog.admin.products.field.brand": {
+    "en": "Brand",
+    "ar": "الماركة"
+   },
+   "store_catalog.admin.products.field.description": {
+    "en": "Description",
+    "ar": "الوصف"
+   },
+   "store_catalog.admin.products.field.price": {
+    "en": "Price",
+    "ar": "السعر"
+   },
+   "store_catalog.admin.products.field.oldPrice": {
+    "en": "Old price",
+    "ar": "السعر القديم"
+   },
+   "store_catalog.admin.products.field.isNew": {
+    "en": "New",
+    "ar": "جديد"
+   },
+   "store_catalog.admin.products.field.sizes": {
+    "en": "Sizes",
+    "ar": "المقاسات"
+   },
+   "store_catalog.admin.products.field.colors": {
+    "en": "Colors",
+    "ar": "الألوان"
+   },
+   "store_catalog.admin.products.field.imageUrl": {
+    "en": "Image",
+    "ar": "الصورة"
+   },
+   "store_catalog.admin.products.field.rating": {
+    "en": "Rating",
+    "ar": "التقييم"
+   },
+   "store_catalog.admin.products.field.ratingCount": {
+    "en": "Rating count",
+    "ar": "عدد التقييمات"
+   },
+   "store_catalog.admin.products.field.soldCount": {
+    "en": "Sold",
+    "ar": "المبيع"
+   },
+   "store_catalog.admin.stat.category_count": {
+    "en": "Categories",
+    "ar": "الأقسام"
+   },
+   "store_catalog.admin.stat.product_count": {
+    "en": "Products",
+    "ar": "المنتجات"
+   },
+   "store_catalog.admin.nav": {
+    "en": "Catalog",
+    "ar": "الكتالوج"
+   }
+  }
  },
  "quality": {
   "status": "not_declared",
