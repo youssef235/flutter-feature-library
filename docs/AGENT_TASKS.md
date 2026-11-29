@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-28 19:25 by backend agent (DRAFT: Section 6 evidence, Section 8 rows relayed from the Owner, Section 7 live backend note)
+Last updated: 2026-11-29 02:10 by backend agent (Architect SYNC update 2: Section 6 evidence for R2-PREVIEW, R2-PREVIEW-2, R2-UX and the tpl-store seed, R1 evidence update, Section 8 rows after 19:54 recorded not reviewed, Section 9 rows)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -501,6 +501,13 @@ Backend value `auth,store_catalog,store_cart,store_orders` is a comma-joined str
 - Frontend: main e42d6d6 (PR #5 merged, normal merge, branch mvp/sprint-1 kept at 81a85e0). CI on 81a85e0: run 46151133607 success. Frontend branch push done at 15:44 (2514860..81a85e0); no push is possible now (no token).
 - APK: build-apk run 46151551174 success on main e42d6d6. Inputs: template store, app 32ab4fa5, features auth,store_catalog,store_cart,store_orders (compose added profile), api_base_url https://app-builder-backend-8b270.containers.snapdeploy.app. Release apk-r1-32ab4fa5: package app.banna.gen.a528c3abd150c, label "متجري", versionName 1.0.0-e42d6d6, 33354272 bytes, debug signing. Not installed or run on any device by an agent.
 - Web: not deployed from main. README says the live web is https://app-builder-demo.pages.dev, built and published from a zip by the backend side, nothing deploys on push; netlify.toml is unused and its site returns 404. md5 of the published build vs a build of e42d6d6: not compared.
+- R1 UPDATE (2026-11-29 02:00, backend agent): [live] unless marked.
+  - Running sha: not measured here. The live backend is a jar built on the Owner's laptop; its commit sha was not read back in this update. [unknown]
+  - Host: the Owner's laptop, port 8081, Neon DB, behind a Cloudflare quick tunnel and the Worker binaa-api-proxy.ynader2017.workers.dev. SnapDeploy containers are stopped until 2026-12-23 and were not started. Cloudflare Pages is the only web host.
+  - Smoke through the Worker (status codes only): health 200 at 01:50 and 02:00; preview store categories and products 200.
+  - JWT_SECRET: YES for the live host, a new secret was generated for the laptop and stored in the vault (value never printed). Not confirmed for the old Codespace and SnapDeploy envs.
+  - Web: published main.dart.js md5 14678080e56c8570357bbb87605b51b2 = version c723e9e (see Evidence R2-UX). md5 of the zip: not recorded.
+  - Hosting risks (Owner decision 2026-11-29: hosting stays LOCAL until Phase 2 is finished, a TEMPORARY decision, zero cost, not a fix): laptop sleep takes the site down; the tunnel address changes on any cloudflared restart and the Worker then needs a redeploy; a tunnel failure gives Worker 530 with no failover; any backend code change needs a rebuild and a laptop restart (short downtime on the live site). A stable host must be decided BEFORE P2-L and P2-M (first external customer). No work on a new host now.
 - Local only, not pushed (no token): the PLATFORM_VISION dashboard decision and this evidence. Push waits for the next Owner-approved token.
 
 ### Evidence T-BE-ABI  (status: DONE-CLAIMED)
@@ -566,6 +573,32 @@ Commands run + result (counts, not logs):
 Files changed: app/lib/shell/more_screen.dart (-1 entry), store_payment_screen.dart (lock/"مشفر وآمن" line removed, installments subtitle "خطط تقسيط"), store_payment_config.dart (comment), 2 tests
 Out-of-scope edits: none (cart, orders, checkout, composition untouched)
 Notes: route /store-payment is still composed but has no entry point. "تم الدفع بنجاح" remains in the unreachable payment screen and in order_detail for delivered orders (order state). Not run on a device.
+
+### Evidence T-R2-PREVIEW  (status: DONE-CLAIMED)
+Commit: a63566b45799c432c18fae4d6dec0369e7667b0a (frontend main, PR #13 merge). CI run 46174675465 green.
+  - Published to Cloudflare Pages app-builder-demo at 2026-11-28 20:24 [live]: version.txt = a63566b, main.dart.js md5 = 6aed43c535b36da159a6bf2a6e298366, zip md5 = 950c7de74fdc9abd25f4633c9e94f577.
+  - Behavior: the web asks preview for tpl-store always (wizard and the app's "معاينة التطبيق" button), with the Arabic honesty text that it is template demo data.
+  - E2E-10 re-test: the Owner reported (relayed by the coordinator, 2026-11-29 01:39) that it works after the Worker. Not reviewed by the Architect. The row E2E-10 in Section 8 stays as the Architect wrote it.
+Out-of-scope edits: none known. No backend deploy.
+
+### Evidence T-R2-PREVIEW-2  (status: DONE-CLAIMED)
+Commit: 3648c68 (frontend main, PR #15). CI run 46198743499.
+  - The frontend agent reported a live check through the Worker: 11 of 11 requests returned 200 [live, relayed by the coordinator, not re-run by the backend agent].
+Out-of-scope edits: none known.
+
+### Evidence R2-UX phone frame and back button  (status: DONE-CLAIMED, requested by the Owner)
+Commit: c723e9e (frontend main, PR #16). CI run 46201582131. Architect update 2 (relayed 2026-11-29 01:59): exception R2-UX, like the APK type picker; status stays DONE-CLAIMED until this block is in.
+  - Published to Cloudflare Pages app-builder-demo at 2026-11-29 01:36 by the backend agent [live]: version.txt = c723e9e, main.dart.js md5 = 14678080e56c8570357bbb87605b51b2. Zip md5: not recorded.
+  - The frontend agent reported a live check at 01:39 with the cloud browser: phone frame, snackbar inside the frame, back to home inside the preview [relayed].
+  - The temporary Cloudflare Pages token used for the deploy was deleted from the dashboard and shredded.
+
+### Evidence tpl-store seed  (status: DONE-CLAIMED, data only, app id tpl-store only)
+Done 2026-11-29 01:36-01:48 by direct idempotent writes to the live Neon DB, with the coordinator's go. No code change, no redeploy, no restart. App ids touched: tpl-store only. Snapshot ~/secure/db-snapshot-20261128-1535 untouched.
+  - store_categories: 6 rows got image_url (Unsplash). store_products: 9 existing rows got image_url.
+  - store_products: 7 rows inserted: sp-denim-jeans, sp-red-handbag, sp-city-backpack, sp-chic-crossbag, sp-phone-x, sp-phone-ultra, sp-smart-watch.
+  - Cart: 2 entries for the preview user au_be9be227-fb81-40df-8376-7e1053a28f1e. Orders SH-3101 DELIVERED, SH-3102 ON_THE_WAY, SH-3103 PREPARING with lines and steps.
+  - Check through the Worker with a preview token: GET store categories and products 200, every category and product has imageUrl [live].
+  - Not proven: the cart and orders screens (the preview token is rejected there with WRONG_TOKEN_TYPE). Not done: restaurant and reservations template data. productCount values of categories are unchanged (124 and so on). Electronics has 1 product. Images are external Unsplash URLs.
 
 ## 7. Questions for the Architect (agents write here)
 
@@ -759,12 +792,25 @@ When the dispatches run, the Owner hands over the run URL and the proof block (a
 | 2026-11-28 | Decisions | recorded | imageUrl message is English from the backend and the frontend translates the code; D8 confirmed (store only); FE-8 stays in features/admin; features=null is not a problem because the backend rejects an empty value with 400. |
 | 2026-11-28 | Dispatch token | replaced (record) | Owner approved 19:53. New fine-grained token binaa-backend-dispatch-ft (frontend repo only; Actions Read and write because workflow dispatch needs write, the spec said read; Contents Read; Metadata Read; expires 2026-12-28) set in the staging env 19:54. Test build e22cc60a SUCCESS 20:09 (run 46173308458). Classic token deleted; Tokens (classic) shows none. Owner confirmed external health at 19:42 (status up). Notes: BB_ENV in the Codespace is stale, after any Codespace stop the new token must be set again; permanent fix is a Codespaces secret, pending the Owner's approval. The vault item "Binaa backend GitHub dispatch token" still holds the dead classic value (left as is by decision). Not verified: classic token behavior after deletion was not tested. |
 | 2026-11-28 | R1 | stays OPEN | Until (a) the R1 evidence block in Section 6 is complete and (b) the Owner decides on the classic token "banna backend build dispatch (standing)". |
+| 2026-11-28 | E2E-10 | Owner retest (relayed, not reviewed) | Owner reported 2026-11-29 01:39 that the preview works after the Worker. Recorded, not reviewed. |
+| 2026-11-28 | R2-PREVIEW-2 | recorded, not reviewed | PR #15, merge 3648c68, CI run 46198743499. DONE-CLAIMED. Evidence in Section 6. |
+| 2026-11-29 | R2-UX | exception recorded (Architect update 2, relayed 01:59) | Phone frame and back button, requested by the Owner. PR #16, merge c723e9e, CI run 46201582131, Pages deploy 01:36. Status DONE-CLAIMED until the Section 6 evidence block is reviewed. |
+| 2026-11-29 | tpl-store seed | recorded, not reviewed | Data only in Neon (tpl-store), no code change. Evidence in Section 6. |
+| 2026-11-29 | Production host | recorded, not reviewed | The live backend runs on the Owner's laptop behind the Worker binaa-api-proxy. Owner decision (Architect update 2, relayed 01:59): hosting stays LOCAL until Phase 2 is finished, TEMPORARY, zero cost, not a fix. A stable host before P2-L. |
+| 2026-11-29 | Docs | recorded, not reviewed | docs: add ARCHITECT_HANDOFF in both repos (backend mvp/sprint-1 0f1d897, frontend main 35dc4d3), same blob. |
+| 2026-11-29 | pg_dump/restore | no go | The Architect gave no go (update 2). Live DB not touched for this. |
 
 ## 9. Backlog after the MVP (not in scope now)
 
 P1 (payment honesty): the orphaned payment screen shows "تم الدفع بنجاح" with no entry point; remove or fix that text when real payment is built.
 
 P0 (Owner, 19:23): live refresh: pull-to-refresh and refresh on screen open in the app and the dashboard (not R2).
+
+P1 (store-orders images): `productImageUrls` on the orders list. TRUE STATE at 2026-11-29 02:00: code is committed on backend mvp/sprint-1 (25215d0a55 DTO, 822547843f controller, 2 files, resolves from products.image_url via the existing mediaOf), NOT built, NOT tested (no CI on mvp/sprint-1), NOT deployed. A build and a laptop restart are held until the Owner decides (Architect update 2 said no backend code change now; the commits were made before it arrived). Frontend shows an icon until the field exists.
+
+P1 (store home banner): a `banner` object on store/home (imageUrl, title, subtitle, ctaLabel) from a per-store field, seeded for tpl-store. Requested by the frontend agent, NOT written, no code, no data.
+
+P1: stable backend host before the first external customer (P2-L precondition).
 
 P1: Flyway; move `ErrorResponse` to `common`; transaction boundaries and DB constraints for critical rules (single default address); real signing and AAB; payments (Paymob/Stripe) and the store payment step; push notifications; app icon and splash per app; restaurant and booking composition (connectors, factory table entries, `composition-supported.json`); remaining modules scoped by `appId`; web and desktop targets via a `targets` key in `module.yaml`; ERP modules; per-app subscription tiers and limits.
 
