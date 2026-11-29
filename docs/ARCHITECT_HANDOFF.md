@@ -115,3 +115,6 @@
 - مفتوح غير معطّل: إزاي أول password للمدير بيوصل للعميل (handover وreset مش داخلين في M2). وقائمة الـ MANAGER routes مقترحة /store-admin/** بشرط إنها تتفلتر بالـ appId، لو لأ M3 بيقف ويصعّد.
 - أسئلة مستنية المهندس: مفيش.
 - مفيش تغيير حالة في التحديث ده.
+- 09:40 M1 من step 3 اتنفّذ وعليه DONE-CLAIMED (M1 بس): V5 app_managers + TokenType.MANAGER + سياسة route مقفولة للـ manager (ولقيت ثغرة: أي token مش APP كان مسموح له على كل المسارات، اتقفلت). H2: 435، 0 فشل. PG 16.16 boot: history 1..5. CI: postgres-lane #68 وbackend-tests #76 Success. M2 وM3 لسه NOT started.
+- أسئلة مستنية المهندس: مفيش.
+- مفيش تغيير حالة في التحديث ده.
