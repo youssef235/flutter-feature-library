@@ -122,3 +122,7 @@
 - مفتوح: مفيش reset ولا handover للـ password الأول، ومفيش rate limit على login (زي app-auth).
 - أسئلة مستنية المهندس: مفيش.
 - مفيش تغيير حالة في التحديث ده.
+- 09:55 خطة step 4 (secrets store لكل app، PRELIMINARY ومستني المهندس) اتسجلت في PHASE2_TASKS. لسه NOT started. مفتاح جديد APP_SECRETS_MASTER_KEY منفصل عن مفتاح التوقيع (التوقيع OFF ومش بيتلمس). مفيش route بيرجّع قيمة، والـ manager token مقفول.
+- M3 واقف على قرار المهندس لقاعدة تفويض /store-admin/** للمدير (requireAccess بمقارنة appId التوكن بالـ path، أو القايمة تفضل فاضية لحد P2-N).
+- أسئلة مستنية المهندس: قاعدة تفويض /store-admin/** للمدير (M3)، وسياسة تدوير مفتاح الـ secrets (سؤال d، مش معطّل).
+- مفيش تغيير حالة في التحديث ده.
