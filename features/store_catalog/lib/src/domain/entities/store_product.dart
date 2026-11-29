@@ -108,6 +108,7 @@ final class StoreHome {
     required this.flashProducts,
     required this.flashEndsAt,
     required this.newProducts,
+    this.banner,
   });
 
   /// e.g. ستايل هب.
@@ -116,4 +117,22 @@ final class StoreHome {
   final List<StoreProduct> flashProducts;
   final DateTime flashEndsAt;
   final List<StoreProduct> newProducts;
+
+  /// Dashboard-managed home banner; null keeps the built-in one.
+  final StoreBanner? banner;
+}
+
+/// The home banner the store owner uploads in the dashboard.
+final class StoreBanner {
+  const StoreBanner({
+    required this.imageUrl,
+    this.title = '',
+    this.subtitle = '',
+    this.ctaLabel = '',
+  });
+
+  final String imageUrl;
+  final String title;
+  final String subtitle;
+  final String ctaLabel;
 }

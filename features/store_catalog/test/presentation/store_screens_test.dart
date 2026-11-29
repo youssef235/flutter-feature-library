@@ -42,6 +42,36 @@ void main() {
     expect(find.text('وصل حديثًا'), findsOneWidget);
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
     expect(find.textContaining('١٬٤٩٩'), findsWidgets);
+    // Category chips go through ContentImage (imageUrl with icon fallback).
+    expect(
+      find.byWidgetPredicate((w) => w is ContentImage && w.iconKey == 'shoes'),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('a dashboard banner renders its title and button instead of the '
+      'built-in offer', (tester) async {
+    final withBanner = StoreCatalogCubit(
+      repository: _BannerRepository(),
+      eventBus: eventBus,
+    );
+    await tester.runAsync(() => withBanner.load());
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: withBanner,
+          child: const StoreHomeScreen(config: StoreCatalogConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('عرض الجمعة'), findsOneWidget);
+    expect(find.byKey(const Key('store.banner.cta')), findsOneWidget);
+    expect(find.text('تخفيضات نهاية الموسم'), findsNothing);
   });
 
   testWidgets('flash_sale_enabled: no hides the flash section', (tester) async {
@@ -199,7 +229,10 @@ void main() {
     addTearDown(sub.cancel);
     await tester.pumpWidget(
       MaterialApp(
-        home: BlocProvider.value(value: cubit, child: const StoreProductScreen()),
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreProductScreen(),
+        ),
       ),
     );
     await tester.pump();
@@ -218,4 +251,33 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
   });
+}
+
+class _BannerRepository implements StoreCatalogRepository {
+  final _fake = FakeStoreCatalogRepository();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Function.apply(
+    // Everything but home() is the fake's (a final class, so no subclass).
+    // ignore: avoid_dynamic_calls
+    (_fake as dynamic).noSuchMethod,
+    [invocation],
+  );
+
+  @override
+  Future<StoreHome> home() async {
+    final h = await _fake.home();
+    return StoreHome(
+      storeName: h.storeName,
+      categories: h.categories,
+      flashProducts: h.flashProducts,
+      flashEndsAt: h.flashEndsAt,
+      newProducts: h.newProducts,
+      banner: const StoreBanner(
+        imageUrl: '',
+        title: 'عرض الجمعة',
+        ctaLabel: 'تسوّق دلوقتي',
+      ),
+    );
+  }
 }

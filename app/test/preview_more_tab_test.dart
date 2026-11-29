@@ -1,0 +1,42 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/main.dart';
+import 'package:banna_app/shell/preview_shell.dart';
+import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_settings/feature_settings.dart';
+import 'package:feature_theme_mode/feature_theme_mode.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The platform preview of a store app shows the same "المزيد" tab as the
+/// generated app (settings, theme...), not only the APK host.
+void main() {
+  testWidgets('the store preview has a المزيد tab listing settings and theme', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final eventBus = EventBus();
+    final context = FeatureContext(
+      eventBus: eventBus,
+      storage: InMemoryKeyValueStore(),
+    );
+    final features = <FeatureModule>[
+      AuthFeature()..init(context),
+      SettingsFeature()..init(context),
+      ThemeModeFeature()..init(context),
+    ];
+    await tester.pumpWidget(BannaApp(eventBus: eventBus, features: features));
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(Scaffold).first))
+        .pushNamed('/preview/store');
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(PreviewShell), findsWidgets);
+    // Tab label + the More screen's own title.
+    expect(find.text('المزيد'), findsNWidgets(2));
+    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('المظهر'), findsOneWidget);
+  });
+}

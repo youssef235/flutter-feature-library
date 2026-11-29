@@ -62,4 +62,37 @@ void main() {
     expect(p.discountPercent, isNull);
     expect(p.sizes, isEmpty);
   });
+
+  Map<String, dynamic> homeJson({Object? banner}) => {
+    'storeName': 'ستايل هب',
+    'categories': <dynamic>[],
+    'flashProducts': <dynamic>[],
+    'flashEndsAt': '2026-11-29T10:00:00Z',
+    'newProducts': <dynamic>[],
+    if (banner != null) 'banner': banner,
+  };
+
+  test('home banner parses from the dashboard fields', () {
+    final home = StoreHomeDto.fromJson(
+      homeJson(
+        banner: {
+          'imageUrl': 'https://x/b.jpg',
+          'title': 'عرض',
+          'subtitle': 'خصم',
+          'ctaLabel': 'تسوّق',
+        },
+      ),
+    ).home;
+    expect(home.banner?.imageUrl, 'https://x/b.jpg');
+    expect(home.banner?.title, 'عرض');
+    expect(home.banner?.ctaLabel, 'تسوّق');
+  });
+
+  test('home without a banner (or with an empty imageUrl) has none', () {
+    expect(StoreHomeDto.fromJson(homeJson()).home.banner, isNull);
+    expect(
+      StoreHomeDto.fromJson(homeJson(banner: {'imageUrl': ''})).home.banner,
+      isNull,
+    );
+  });
 }
