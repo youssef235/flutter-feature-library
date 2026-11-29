@@ -470,6 +470,17 @@ Out-of-scope edits: none.
 10. Evidence لما يتنفّذ: أعداد H2/PG، matrix الـ 429، موسوم "local, not CI".
 أسئلة مستنية المهندس (answered, Architect ruling relayed by the Owner 2026-11-30 00:06): (1) rate-limit numbers in item 3: ANSWERED, they are proposals; the final values are decided in P2-L with the Owner. (2) CF-Connecting-IP forwarding by the Worker: ANSWERED, unconfirmed, do not assume it; it is measured in P2-L.
 
+### Evidence pg_dump rehearsal on PG 18 (Neon copy), local, Owner-run  (status: [relayed] from the Architect relay of 2026-11-30 00:34; run by the Owner on his laptop about 00:30; not re-run by any agent; not CI; no go given for the live DB)
+  - Dump: pg_dump, read only from Neon, with the postgres:18 Docker tool. A second dump was needed because PowerShell corrupted the first. No write to Neon.
+  - Restore into a temporary postgres:18: 55 tables, users=23, user_apps=10. Only error: role neon_superuser does not exist (Neon permission, no data impact).
+  - Jar: built from a fresh clone of p2d-flyway at HEAD 932b633b9dc323637055f39b19944e5642db6934. Ran on the restored copy, port 8082, ddl-auto=validate: health up.
+  - flyway_schema_history: baseline at 1, then V2..V8 all success=t. After the migrations: users=23, user_apps=10.
+  - Live site (port 8081) stayed up the whole time. The test jar was stopped.
+  - NOT yet verified: (1) row counts of the six tables V4 wipes, before and after V4. (2) the 12 FK cascade checks on the PG 18 copy.
+  - Open: 932b633 vs 5e65466 (the commit named in the handoff) is being compared by the backend lane, read-only; result not recorded here yet.
+  - Still forbidden: merging PR #1, deploy, restart, any Neon change. The Owner go on the live DB has NOT been given. The old sentence "pg_dump rehearsal passed locally between throwaway containers" (v4 block) refers to a different, earlier run.
+Out-of-scope edits: none.
+
 ## 7. Questions for the Architect (agents write here)
 
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
