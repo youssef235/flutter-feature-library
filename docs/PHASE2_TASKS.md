@@ -214,7 +214,7 @@ Facts (src): `application.properties` has `ddl-auto=update` and a Postgres URL; 
 | 2026-11-29 | D-calendar, D-services, D-content (design briefs) | VERIFIED (pre-approved) by coordinator (per Section 0 (B), relayed 03:45) | SMALL, doc-only; Section 6 block present; no frontend code so analyze/check_rules not applicable; no out-of-scope edits; no AT-/E2E- edits; no live write; no secrets. |
 | 2026-11-29 | Owner scope additions (update 15, relayed 04:01) | recorded | Section 0b: 12 rows OS-*, all NOT OPENED, BIG. Questions answered/open in Section 7. Nothing opened. |
 | 2026-11-29 | Execution order v1 (update 16, relayed 04:01) | Owner ranking recorded; Architect adjustments (a)(b)(c) recorded as accepted unless vetoed | Section 0c. Nothing opened. |
-| 2026-11-29 | D-payments (design brief 5.4) | DONE-CLAIMED, SMALL, doc-only | Section 6 block present. Coordinator marks VERIFIED (pre-approved) per Section 0 (B) after checking the conditions. |
+| 2026-11-29 | D-payments (design brief 5.4) | VERIFIED (pre-approved) by coordinator (per Section 0 (B), relayed 04:03) | SMALL, doc-only; Section 6 block present; no frontend code so analyze/check_rules not applicable; no out-of-scope edits; no AT-/E2E- edits; no live write; no secrets. |
 | 2026-11-29 | P2-B | DONE-CLAIMED (relayed 03:42) | PR #20, merge d653e3d, PR CI run 46212133191 success. Block in Section 6. Awaiting Architect verification. |
 | 2026-11-29 | Phase 1 carry-over | closed (Architect SYNC update 11, relayed 03:28) | R2-SETTINGS-PUT VERIFIED; row in AGENT_TASKS Section 8. |
 
