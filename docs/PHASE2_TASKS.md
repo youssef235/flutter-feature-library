@@ -28,6 +28,12 @@ Created: 2026-11-29 03:10 by backend agent, at the opening of Phase 2 (Architect
 
 Suggested order (PLATFORM_VISION Section 12): A, B, C, D, E, F, J, N, G, H, I, then K, O, L, M.
 
+## 2. Notes recorded per task (Architect review of the P2-A backend half, relayed 2026-11-29 03:02; recorded only, not work now, no code change)
+
+- P2-D: the tables profiles, user_settings and notifications have no app_id and are isolated only by the unique au_ user id. Add app_id per the Phase 2 rule (PLATFORM_VISION Section 6, item 1). The same for every restaurant and booking table and for favorite_items, payment_methods and support_messages (D13 retired). Evidence: P2-A, Section 6, items B, D and E.
+- P2-B: capability candidates from the duplicated pairs catalog/store, cart/storecart and orders/storeorders (one capability each: item catalog, cart, order with status steps). Evidence: P2-A, Section 6, items C and J.
+- P2-D: introduce Flyway and a Postgres lane in CI (today `ddl-auto=update` in `src/main/resources/application.properties` and CI on H2 only), and rehearse pg_dump/restore before the first big schema change. Evidence: P2-A, Section 6, item I; AGENT_TASKS Section 9 P1.
+
 ## 6. Evidence blocks
 
 ### Evidence P2-A Audit  (status: DONE-CLAIMED, report only, no code, no rename, no refactor)
