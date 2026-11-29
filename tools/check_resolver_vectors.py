@@ -52,6 +52,23 @@ if not has(lambda v: v["id"] == "real-store-preset"): fail("real-store-preset mi
 import hashlib
 sums = dict(l.split("  ", 1)[::-1] for l in open(os.path.join(ROOT, "docs/contracts/SHA256SUMS")).read().split("\n") if l)
 if sums.get("resolver-vectors.json") != hashlib.sha256(open(p, "rb").read()).hexdigest(): fail("SHA256SUMS entry for resolver-vectors.json does not match the file: regenerate vectors + sha in both repos")
+# real-catalog drift guard: combined sha of the manifests the real-catalog
+# vectors were generated from. Listing = sha256sum-style lines sorted by path;
+# combined = sha256 of that listing text.
+import glob
+def real_catalog_listing():
+    rows = []
+    for mp in sorted(glob.glob(os.path.join(ROOT, "features/*/feature.manifest.json"))):
+        rows.append("%s  %s" % (hashlib.sha256(open(mp, "rb").read()).hexdigest(), os.path.relpath(mp, ROOT)))
+    return "\n".join(rows) + "\n"
+listing = real_catalog_listing()
+combined = hashlib.sha256(listing.encode()).hexdigest()
+if "--write-real-catalog-sha" in sys.argv:
+    open(os.path.join(ROOT, "docs/contracts/real-catalog.sha"), "w").write(combined + "\n" + listing)
+    print("wrote docs/contracts/real-catalog.sha", combined)
+rp = os.path.join(ROOT, "docs/contracts/real-catalog.sha")
+if not os.path.exists(rp) or open(rp).read().split("\n", 1)[0] != combined:
+    fail("real-catalog drift: the manifests changed. Regenerate real-catalog.json in the backend repo + regenerate real-catalog vectors (new vectors sha = Architect decision), then run tools/check_resolver_vectors.py --write-real-catalog-sha")
 # generated file is current
 if subprocess.call([sys.executable, os.path.join(ROOT, "tools/gen_resolver_vectors.py"), "--check"]) != 0: fail("stale vectors: regenerate vectors + sha in both repos (python3 tools/gen_resolver_vectors.py, update docs/contracts/SHA256SUMS; real-catalog vectors drift when manifests change)")
 # template-name ban: nothing that resolves may branch on template.id
