@@ -649,6 +649,15 @@ Run: Owner laptop, 2026-11-29 23:15 EET, backend HEAD 5d1037cc8a3f477772675992d1
   - Label: local Docker lane, not CI. GitHub Actions is not used for this result.
   - Not recorded here (unknown to the frontend lane): per-class PG counts, run duration, the raw result file pgl-result-v4.txt.
 
+### Evidence R1 six-point summary  (2026-11-29, numbers only; points 1,3,5,6 relayed from the backend lane, 2,4 from the frontend lane; supersedes nothing above)
+1. Backend: main 927bf7f (fast-forward a92994e..927bf7f). mvn test 396 tests, 0 failures. One deploy, one slot (UPDATE 13:37:20 UTC, COMPLETED 13:41:00 UTC). Smoke: health 200, login 200, register 201, store/home 200, store-admin POST/GET/DELETE 201/200/204, app token on store-admin 403 WRONG_TOKEN_TYPE, store-coupons 200 (other userId 403, feature off 403 FEATURE_NOT_ENABLED).
+2. Frontend: main e42d6d6 (PR #5 merged). CI run 46151133607 success (on 81a85e0).
+3. Web (app-builder-demo): built from a zip at 42cf50b (same code as e42d6d6, docs-only diff). Built md5 = published md5 = b9fee42ae7bf6e4886be0a179a3a402a. Later publishes (c24c893, ea5782a) are separate and recorded elsewhere, not folded here.
+4. APK: run 46151551174 success on e42d6d6. Package app.banna.gen.a528c3abd150c, label "متجري", versionName 1.0.0-e42d6d6, 33354272 bytes, debug signing. api_base_url (build input) https://app-builder-backend-8b270.containers.snapdeploy.app (stopped until 2026-12-23; live API is the Worker). Not installed on any device by an agent.
+5. Smoke accounts: app_users before 6, after 1. Exactly 5 deleted (4 on 32ab4fa5, 1 on d659763b), by email r1-smoke-%@example.invalid and display_name "R1 smoke". 0 dependent rows. Export kept.
+6. Tokens: banna-sprint-r1e revoked (401 confirmed), banna-sprint-r1d revoked, ECtoken expired, banna-apk-pipeline deleted by the Owner 23:49. No live tokens remain with the lanes.
+Hosting risks and current running sha: see the R1 evidence block above.
+
 ## 7. Questions for the Architect (agents write here)
 
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
