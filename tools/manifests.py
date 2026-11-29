@@ -111,6 +111,11 @@ def semantic(ms, caps, base):
         refs = [r['id'] for r in m['requires'] if r['kind'] == 'feature'] + [r['id'] for r in m['optionalWith']]
         refs += [c['id'] for c in m['conflicts'] if c.get('kind', 'feature') == 'feature']
         for g in m['requiresAny']: refs += g['oneOf']
+        for k in m.get('constraints', []):
+            if k['setting'] not in m['settings']: errs.append(f'{fid}: constraint on unknown setting "{k["setting"]}"')
+            elif k['equals'] not in m['settings'][k['setting']]['options']: errs.append(f'{fid}: constraint value "{k["equals"]}" is not an option of "{k["setting"]}"')
+            if ('requiresFeature' in k) == ('forbidsFeature' in k): errs.append(f'{fid}: a constraint needs exactly one of requiresFeature / forbidsFeature')
+            refs += [k[x] for x in ('requiresFeature', 'forbidsFeature') if x in k]
         for r in refs:
             if r not in ids: errs.append(f'{fid}: references unknown feature "{r}"')
             if r == fid: errs.append(f'{fid}: references itself')

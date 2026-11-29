@@ -3446,6 +3446,87 @@
    }
   },
   {
+   "id": "r8-fail-schema-invalid-version-type",
+   "rule": 8,
+   "description": "schema_version of the wrong type (string)",
+   "group": "mini",
+   "catalog": [
+    {
+     "id": "a",
+     "requires": [],
+     "conflicts": [],
+     "provides": [],
+     "settings": {},
+     "constraints": []
+    }
+   ],
+   "input": {
+    "schema_version": "1",
+    "features": [
+     {
+      "id": "a",
+      "settings": {}
+     }
+    ],
+    "capabilityChoices": {},
+    "targets": [],
+    "template": null
+   },
+   "runs": 1,
+   "expect": {
+    "ok": false,
+    "features": [],
+    "added": [],
+    "errors": [
+     {
+      "code": "SCHEMA_INVALID",
+      "feature": "",
+      "ref": "schema_version"
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "r8-fail-schema-invalid-feature-item",
+   "rule": 8,
+   "description": "a features item that is not an object with a string id",
+   "group": "mini",
+   "catalog": [
+    {
+     "id": "a",
+     "requires": [],
+     "conflicts": [],
+     "provides": [],
+     "settings": {},
+     "constraints": []
+    }
+   ],
+   "input": {
+    "schema_version": 1,
+    "features": [
+     "a"
+    ],
+    "capabilityChoices": {},
+    "targets": [],
+    "template": null
+   },
+   "runs": 1,
+   "expect": {
+    "ok": false,
+    "features": [],
+    "added": [],
+    "errors": [
+     {
+      "code": "SCHEMA_INVALID",
+      "feature": "",
+      "ref": "features"
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
    "id": "r8-fail-schema-too-new",
    "rule": 8,
    "description": "schema_version 2 is rejected before anything else",

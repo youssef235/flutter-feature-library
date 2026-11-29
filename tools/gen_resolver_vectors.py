@@ -39,6 +39,12 @@ def resolve(catalog, bp):
                 errs.append(E("SCHEMA_INVALID", "", k))
         elif k not in keys or isinstance(bp[k], bool) or not isinstance(bp[k], keys[k]):
             errs.append(E("SCHEMA_INVALID", "", k))
+        elif k == "features" and any(not isinstance(f, dict) or not isinstance(f.get("id"), str) or not isinstance(f.get("settings", {}), dict) for f in bp[k]):
+            errs.append(E("SCHEMA_INVALID", "", k))
+        elif k == "capabilityChoices" and any(not isinstance(v, str) for v in bp[k].values()):
+            errs.append(E("SCHEMA_INVALID", "", k))
+        elif k == "targets" and any(not isinstance(v, str) for v in bp[k]):
+            errs.append(E("SCHEMA_INVALID", "", k))
     for k in list(keys) + ["template"]:
         if k not in bp:
             errs.append(E("SCHEMA_INVALID", "", k))
@@ -222,6 +228,8 @@ def build():
     add("r8-fail-schema-invalid-unknown-key", 8, "unknown top-level key is rejected, one error per key", [F("a")], {"schema_version": 1, "features": [], "capabilityChoices": {}, "targets": [], "template": None, "zeta": 1, "extra": True})
     add("r8-fail-schema-invalid-features-not-list", 8, "features is not a list", [F("a")], {"schema_version": 1, "features": {"id": "a"}, "capabilityChoices": {}, "targets": [], "template": None})
     add("r8-fail-schema-invalid-wrong-types", 8, "wrong-typed fields and a missing key, sorted by key", [F("a")], {"schema_version": 1, "features": [], "capabilityChoices": [], "targets": "web"})
+    add("r8-fail-schema-invalid-version-type", 8, "schema_version of the wrong type (string)", [F("a")], BP(["a"], sv="1"))
+    add("r8-fail-schema-invalid-feature-item", 8, "a features item that is not an object with a string id", [F("a")], {"schema_version": 1, "features": ["a"], "capabilityChoices": {}, "targets": [], "template": None})
     add("r8-fail-schema-too-new", 8, "schema_version 2 is rejected before anything else", [F("a")], BP(["a"], sv=2))
     # real catalog group (real manifests are the catalog)
     rc = real_catalog()
