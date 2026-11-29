@@ -128,7 +128,7 @@ Out-of-scope edits: none.
 - Pull request #20 (`p2b-manifests`) merged into frontend `main`: merge commit `d653e3d` (content `95b82d7` after rebase).
 - CI on the PR: run 46212133191 success (rules + composition + test for all packages), as relayed.
 - `ci.yml` unchanged. No Pages deploy.
-- [live, read by the backend agent 03:42] the push run on main, 46212363977 (commit d653e3d, ci #65): plan success, rules success, composition running, test matrix 0/30 completed at the read. Final result NOT yet known when this was written.
+- [live, read by the backend agent] the push run on main, 46212363977 (commit d653e3d, ci #65): Success, 30/30 jobs completed (read 03:44; at 03:42 it was still running).
 - Awaiting Architect verification (BIG). The coordinator does not mark it VERIFIED.
 
 ### Plan P2-D part 1 (BIG; plan only, execution NOT started; awaiting Architect review)
@@ -156,6 +156,7 @@ Facts (src): `application.properties` has `ddl-auto=update` and a Postgres URL; 
 | 2026-11-29 | P2-A | DONE-CLAIMED by the backend agent | Report in Section 6. Awaiting Architect verification. |
 | 2026-11-29 | P2-A | VERIFIED (both halves, backend and frontend; relayed 03:15) | Architect verdict as relayed by the coordinator. |
 | 2026-11-29 | Protocol amendments (updates 12+13, relayed 03:40) | recorded | Section 0 (A to E), Section 5 design briefs (calendar, services, content), P2-D part 1 plan in Section 6 awaiting Architect review. Coordinator does not mark any BIG task VERIFIED. |
+| 2026-11-29 | D-calendar, D-services, D-content (design briefs) | VERIFIED (pre-approved) by coordinator (per Section 0 (B), relayed 03:45) | SMALL, doc-only; Section 6 block present; no frontend code so analyze/check_rules not applicable; no out-of-scope edits; no AT-/E2E- edits; no live write; no secrets. |
 | 2026-11-29 | P2-B | DONE-CLAIMED (relayed 03:42) | PR #20, merge d653e3d, PR CI run 46212133191 success. Block in Section 6. Awaiting Architect verification. |
 | 2026-11-29 | Phase 1 carry-over | closed (Architect SYNC update 11, relayed 03:28) | R2-SETTINGS-PUT VERIFIED; row in AGENT_TASKS Section 8. |
 
