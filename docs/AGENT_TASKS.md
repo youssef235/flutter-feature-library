@@ -468,7 +468,7 @@ Out-of-scope edits: none.
 8. Out of scope: CAPTCHA، قفل حساب دائم، password reset (Section 15 بند 9).
 9. تصنيف: بيغيّر auth/tenancy path، فهو BIG ويحتاج Architect ruling. Backlog قرار 6. مش مفتوح.
 10. Evidence لما يتنفّذ: أعداد H2/PG، matrix الـ 429، موسوم "local, not CI".
-أسئلة مستنية المهندس: (1) حدود (c) البند 3 أرقام مقترحة ولا ثابتة؟ (2) تأكيد إن الـ Worker بيمرر CF-Connecting-IP (محتاج الـ Owner أو فرونت/Worker lane، ما أقدرش أتأكد من هنا).
+أسئلة مستنية المهندس (answered, Architect ruling relayed by the Owner 2026-11-30 00:06): (1) rate-limit numbers in item 3: ANSWERED, they are proposals; the final values are decided in P2-L with the Owner. (2) CF-Connecting-IP forwarding by the Worker: ANSWERED, unconfirmed, do not assume it; it is measured in P2-L.
 
 ## 7. Questions for the Architect (agents write here)
 
@@ -690,6 +690,8 @@ When the dispatches run, the Owner hands over the run URL and the proof block (a
 | 2026-11-29 | store/home banner | implemented and deployed at the Owner's explicit request, recorded, not reviewed by the Architect | New table store_banners (Hibernate ddl-auto, no Flyway), tpl-store row seeded by SQL; store/home returns banner {imageUrl,title,subtitle,ctaLabel} [live 02:23]; null when a store has no row. |
 | 2026-11-29 | Laptop backend restart | recorded, not reviewed | About 02:13 to 02:21 the Worker returned 502 while the laptop backend restarted with the new jar (Tomcat 8081, started in 27 s). It runs from a manual run.ps1 window; the scheduled task BinaaBackend did not start java (state Ready, no process): fix deferred. |
 | 2026-11-29 | Protocol amendment (Architect SYNC update 13, relayed 03:38) | Owner/Architect decision, recorded only | Rule 1 in Section 1 now has the Phase 2 line for SMALL tasks (VERIFIED (pre-approved) by the coordinator per PHASE2_TASKS.md Section 0). The new handoff protocol is recorded in PHASE2_TASKS.md Section 0 (E). |
+| 2026-11-30 | Evidence archive (a) | VERIFIED (pre-approved, conditions met; coordinator per PHASE2_TASKS Section 0 (B), Architect SYNC 2026-11-30 00:06 relayed) | Docs only. Block 8 lines. Check: 33 of 33 archived blocks found byte-for-byte in the pre-move file, 33 Archived lines each under its own unchanged heading (id) pointing to docs/evidence/ARCHIVE.md. frontend check_rules OK, flutter analyze in app/ 0 issues [live 00:07, plain analyze at the repo root also scans tools/ and reports 2 issues in files this change did not touch]. No AT-/E2E- edit, no live write, no secrets. |
+| 2026-11-30 | P2-D-ENFORCE plan (b), rate-limit one-pager (c) | recorded, NOT marked VERIFIED | They are paper plans for BIG work that is NOT OPENED (auth/tenancy path, build pipeline). The frontend lane did not set VERIFIED on them. Block c open questions answered by the Architect: numbers are proposals (final in P2-L), CF-Connecting-IP unconfirmed (measured in P2-L). |
 
 ## 9. Backlog after the MVP (not in scope now)
 
