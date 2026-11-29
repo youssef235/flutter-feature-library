@@ -107,4 +107,7 @@
 - 06:10 خطة batch 1 (10 بنود) اتسجلت في PHASE2_TASKS، لسه NOT started.
 - أسئلة مستنية المهندس: مفيش.
 - مفيش تغيير حالة في التحديث ده.
-
+- 06:35 batch 1 (app_id على الـ 6 جداول) اتنفّذ وعليه DONE-CLAIMED (الدليل في PHASE2_TASKS Section 6): V4 + الـ scope من TenantContext ("_platform" للـ platform token) + الـ ids بالـ "_" محجوزة. H2: 429، 0 فشل. boot على PG 16.16 مع validate: history 1..4. CI على p2d-flyway: postgres-lane #54 وbackend-tests #62 Success. الرفع على p2d-flyway بس، PR #1 لسه مفتوح، مفيش لمس لـ live.
+- لسه مفتوح: schema_version 1 مش متجمّد لحد vectors الـ P2-C. فجوة إثبات: pg_dump rehearsal مستني المالك. V4 على live بتحذف صفوف ديمو الـ 6 جداول (قرار المالك 1، مستني رجوعه).
+- أسئلة مستنية المهندس: مفيش.
+- مفيش تغيير حالة في التحديث ده.
