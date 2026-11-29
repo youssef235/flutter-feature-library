@@ -205,6 +205,8 @@ Three rules keep every feature independently composable:
 > file differs from its manifest. What is not per feature (semantics, template presets,
 > feature order) lives in `docs/feature-dependencies.base.json`. The `module.yaml`
 > description below is still the format of the generated file.
+>
+> **UI strings are keys, never inline.** The manifest has a `strings` block (`catalog`: key to `{en, ar}`, keys start with the feature id) and the `admin` block refers to strings by `{"key": ...}`. Definition of Done for a feature: `admin` declared and `strings` declared with `coverage: full`. Features that predate the rule are listed in `docs/feature-dod-baseline.json`; the list may only shrink, and `tools/manifests.py` fails for any other feature that does not meet it.
 
 Every feature ships a `module.yaml` at its package root - a machine-readable
 manifest. It is the contract the platform's composition engine will resolve

@@ -25,6 +25,7 @@ if '--root' in sys.argv:
 SCHEMA = os.path.join(ROOT, 'docs/feature.manifest.schema.json')
 CAPS = os.path.join(ROOT, 'docs/capabilities.json')
 BASE = os.path.join(ROOT, 'docs/feature-dependencies.base.json')
+DOD = os.path.join(ROOT, 'docs/feature-dod-baseline.json')
 DEPS = os.path.join(ROOT, 'docs/feature-dependencies.json')
 
 
@@ -70,6 +71,7 @@ def check(v, s, root, path, errs):
         for i, x in enumerate(v):
             if 'items' in s: check(x, s['items'], root, f'{path}[{i}]', errs)
     if isinstance(v, dict):
+        if len(v) < s.get('minProperties', 0): errs.append(f'{path}: needs at least {s["minProperties"]} entries')
         props = s.get('properties', {})
         for k in s.get('required', []):
             if k not in v: errs.append(f'{path}: missing "{k}"')
@@ -116,8 +118,15 @@ def semantic(ms, caps, base):
             if r['kind'] == 'capability' and r['id'] not in cat: errs.append(f'{fid}: requires unknown capability "{r["id"]}"')
         for c in m['compatibleWith']:
             if c not in ids: errs.append(f'{fid}: compatibleWith unknown feature "{c}"')
+        cat_s = m['strings'].get('catalog', {}) if m['strings'].get('status') == 'declared' else {}
+        for k in cat_s:
+            if not k.startswith(fid + '.'): errs.append(f'{fid}: string key "{k}" must start with "{fid}."')
         if m['admin'].get('status') == 'declared':
             a = m['admin']
+            refs_s = [c['label']['key'] for c in a['collections']] + [f['label']['key'] for c in a['collections'] for f in c['fields']]
+            refs_s += [x['label']['key'] for x in a['actions']] + [x['label']['key'] for x in a['statistics']] + [a['navigation']['label']['key']]
+            for k in refs_s:
+                if k not in cat_s: errs.append(f'{fid}: admin uses string key "{k}" that is not in strings.catalog')
             cols = {c['id']: {f['key'] for f in c['fields']} for c in a['collections']}
             for c in a['collections']:
                 keys = [f['key'] for f in c['fields']]
@@ -159,6 +168,15 @@ def semantic(ms, caps, base):
     for fid, (_, m) in ms.items():
         for c in m['consumes']:
             if c in concrete and c not in providers: errs.append(f'{fid}: consumes "{c}" but no manifest provides it')
+    # Definition of Done: admin block and string keys (full coverage) for every feature outside the baseline
+    exempt = set(json.load(open(DOD))['exempt']) if os.path.exists(DOD) else set()
+    for fid in sorted(exempt - ids): errs.append(f'docs/feature-dod-baseline.json lists unknown feature "{fid}"')
+    for fid, (_, m) in ms.items():
+        ok = m['admin'].get('status') == 'declared' and m['strings'].get('status') == 'declared' and m['strings'].get('coverage') == 'full'
+        if not ok and fid not in exempt:
+            errs.append(f'{fid}: fails the Definition of Done (admin declared, strings declared with coverage full) and is not in the baseline')
+        if ok and fid in exempt:
+            errs.append(f'{fid}: meets the Definition of Done, remove it from docs/feature-dod-baseline.json')
     return errs
 
 
@@ -239,7 +257,8 @@ def main():
         for b in bad: print('FAIL: generated file differs from its manifest (run tools/manifests.py --write):', b)
         sys.exit(1)
     declared = sum(1 for _, m in ms.values() if m['admin'].get('status') == 'declared')
-    print(f'manifests OK: {len(ms)} manifests, {len(caps["capabilities"])} capabilities, admin declared in {declared}, generated files in sync')
+    sfull = sum(1 for _, m in ms.values() if m['strings'].get('coverage') == 'full')
+    print(f'manifests OK: {len(ms)} manifests, {len(caps["capabilities"])} capabilities, admin declared in {declared}, strings full in {sfull}, generated files in sync')
 
 
 main()

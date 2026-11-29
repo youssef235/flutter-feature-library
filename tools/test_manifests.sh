@@ -43,4 +43,18 @@ scenario "admin transition to a status that is not an option" \
  "import json; p='features/store_orders/feature.manifest.json'; m=json.load(open(p)); m['admin']['actions'][0]['transitions']['PREPARING'].append('LOST'); json.dump(m,open(p,'w'))"
 scenario "capability provided by two features" \
  "import json; p='features/cart/feature.manifest.json'; m=json.load(open(p)); m['provides'].append('store_cart'); json.dump(m,open(p,'w'))"
+scenario "admin label written inline instead of a string key" \
+ "import json; p='features/store_orders/feature.manifest.json'; m=json.load(open(p)); m['admin']['navigation']['label']={'en':'Orders','ar':'x'}; json.dump(m,open(p,'w'))"
+scenario "admin uses a string key that is not in the catalog" \
+ "import json; p='features/store_orders/feature.manifest.json'; m=json.load(open(p)); m['admin']['navigation']['label']['key']='store_orders.admin.nope'; json.dump(m,open(p,'w'))"
+scenario "string key without the feature id prefix" \
+ "import json; p='features/store_orders/feature.manifest.json'; m=json.load(open(p)); c=m['strings']['catalog']; c['other.admin.x']=c.pop('store_orders.admin.nav'); m['admin']['navigation']['label']['key']='other.admin.x'; json.dump(m,open(p,'w'))"
+scenario "string catalog entry without Arabic" \
+ "import json; p='features/store_orders/feature.manifest.json'; m=json.load(open(p)); del m['strings']['catalog']['store_orders.admin.nav']['ar']; json.dump(m,open(p,'w'))"
+scenario "manifest without the strings block" \
+ "import json; p='features/cart/feature.manifest.json'; m=json.load(open(p)); del m['strings']; json.dump(m,open(p,'w'))"
+scenario "feature leaves the DoD baseline without meeting the Definition of Done" \
+ "import json; p='docs/feature-dod-baseline.json'; d=json.load(open(p)); d['exempt'].remove('cart'); json.dump(d,open(p,'w'))"
+scenario "feature meets the Definition of Done but stays in the baseline" \
+ "import json; p='features/store_orders/feature.manifest.json'; m=json.load(open(p)); m['strings']['coverage']='full'; json.dump(m,open(p,'w'))"
 exit $fail

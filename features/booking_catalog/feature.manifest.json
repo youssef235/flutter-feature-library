@@ -78,6 +78,10 @@
   "status": "not_declared",
   "reason": "No dashboard module declared yet (P2-F builds the generic admin)."
  },
+ "strings": {
+  "status": "not_declared",
+  "reason": "The feature still has user-visible strings written in its code. They move to keys when the feature is brought up to the Definition of Done."
+ },
  "quality": {
   "status": "not_declared",
   "reason": "Not migrated: neither module.yaml nor feature-dependencies.json carried this information. To be filled when the feature gets its design brief."
