@@ -866,13 +866,16 @@ class _AppDetailsPageState extends State<AppDetailsPage> {
           textDirection: TextDirection.rtl,
           children: [
             Expanded(child: body),
-            SizedBox(
-              width: 440,
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: EmbeddedPreviewPanel(
-                  key: ValueKey('details.preview.$id'),
-                  templateId: id,
+            ColoredBox(
+              color: Midnight.bg,
+              child: SizedBox(
+                width: 440,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: EmbeddedPreviewPanel(
+                    key: ValueKey('details.preview.$id'),
+                    templateId: id,
+                  ),
                 ),
               ),
             ),

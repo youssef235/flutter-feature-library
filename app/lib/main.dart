@@ -806,7 +806,10 @@ class _BannaAppState extends State<BannaApp> {
       initialRoute: shellRoute,
       onGenerateRoute: (settings) {
         final name = settings.name;
-        if (name == shellRoute) {
+        // On web the browser URL (`/preview-embed/tpl-x`) is the first route
+        // name, so it is the shell too.
+        if (name == shellRoute ||
+            (name != null && name.startsWith(EmbedRoute.prefix))) {
           return MaterialPageRoute<void>(
             settings: settings,
             builder: (_) => EmbedGate(
