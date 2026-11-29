@@ -137,3 +137,4 @@
 - مفيش تغيير حالة في التحديث ده.
 - 10:33 خطة P2-I1 phase SV2 (categories للخدمات، PRELIMINARY) اتسجلت. من SV1 وطالع التحقق محلي (H2 + PG16 boot + شيكات psql) لأن CI على GitHub واقف بسبب فوترة الحساب، ولما يرجع هشغّل الـ lane على آخر push.
 - أسئلة مستنية المهندس: قاعدة /store-admin/** للمدير (M3)، سياسة تدوير مفتاح الـ secrets، تبعية P2-I على P2-E، وservices/catalog على item model واحد. مفيش تغيير حالة.
+- 10:42 P2-I1 SV2 (categories للخدمات) اتدفع على p2d-flyway: V8 + 3 اختبار جديد (H2 459 كلهم نجحوا) + PG 16.16 boot سليم (history 1..8). التحقق محلي مش CI (Actions واقف بسبب فوترة الحساب). الدليل في PHASE2_TASKS (Evidence P2-I1 phase SV2). DONE-CLAIMED وPRELIMINARY. مفيش تغيير حالة.
