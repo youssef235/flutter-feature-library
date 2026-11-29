@@ -65,12 +65,20 @@ RULES: Blocked-item rule: if an item waits on a decision (OS-PLAN on pricing, OS
 
 Note (coordinator): adjustment (a) touches P2-B, which is already DONE-CLAIMED and in Architect review. No code was touched. The Architect decides whether (a) reopens P2-B or becomes a follow-up.
 
+## 0d. Token register (names and expiry only, never values)
+
+Recorded from the coordinator relay at 04:14 and Architect SYNC update 19 (OWNER ITEM). No secret is stored here.
+
+| Token | Scope | Expires | At expiry |
+|---|---|---|---|
+| `ffl-p2b-temp` (GitHub fine-grained, frontend repo only) | Contents + Pull requests read/write, no admin, no other repos | Sun 2026-12-06 01:35:13 UTC (03:35 Cairo), read from the `github-authentication-token-expiration` header of a live request | Delete it on GitHub, confirm it returns 401, remove it from the vault |
+
 ## 1. Task list (IDs from PLATFORM_VISION Section 12)
 
 | ID | Title | Priority | Depends on | Status |
 |----|-------|----------|-----------|--------|
 | P2-A | Audit (report only) | P0 | none | VERIFIED (see Section 8) |
-| P2-B | Manifest and capability model | P0 | P2-A | DONE-CLAIMED (frontend lane, BIG: Architect reviews; evidence in Section 6) |
+| P2-B | Manifest and capability model | P0 | P2-A | VERIFIED (Architect SYNC update 19: PR #20 + PR #21 as one package, no reopen; conditions in Section 8) |
 | P2-C | Resolver | P0 | P2-B | NOT OPENED |
 | P2-D | Backend generalization | P0 | P2-B | NOT OPENED |
 | P2-E | Composer v2 | P0 | P2-C | NOT OPENED |
@@ -216,6 +224,7 @@ Facts (src): `application.properties` has `ddl-auto=update` and a Postgres URL; 
 | 2026-11-29 | Execution order v1 (update 16, relayed 04:01) | Owner ranking recorded; Architect adjustments (a)(b)(c) recorded as accepted unless vetoed | Section 0c. Nothing opened. |
 | 2026-11-29 | D-payments (design brief 5.4) | VERIFIED (pre-approved) by coordinator (per Section 0 (B), relayed 04:03) | SMALL, doc-only; Section 6 block present; no frontend code so analyze/check_rules not applicable; no out-of-scope edits; no AT-/E2E- edits; no live write; no secrets. |
 | 2026-11-29 | P2-B | DONE-CLAIMED (relayed 03:42) | PR #20, merge d653e3d, PR CI run 46212133191 success. Block in Section 6. Awaiting Architect verification. |
+| 2026-11-29 | P2-B (PR #20 + PR #21, one package, no reopen) | VERIFIED (Architect SYNC update 19, relayed 04:16) | Conditions carried forward (recorded, not blockers): (1) `docs/feature-dod-baseline.json` exempt list (30 features) may only SHRINK; any addition = REJECTED; owners: P2-F (admin, store_*) and P2-H (restaurant, booking). (2) `admin` is declared in 2 of 30 features; P2-F does not close until every feature has an admin block or a written not_declared reason. (3) Permissions, icons and ar admin labels are provisional and are reviewed in P2-F. (4) surfaces/backend/data/integrations/quality are not_declared today; P2-C will define which of them the Resolver requires (provides/consumes/requires at minimum). Frontend lane: P2-C is NOT opened (its spec comes after the P2-D review so both lanes share test vectors); until then only SMALL items from AGENT_TASKS Section 9 P1, read-only investigations first, or idle. |
 | 2026-11-29 | Phase 1 carry-over | closed (Architect SYNC update 11, relayed 03:28) | R2-SETTINGS-PUT VERIFIED; row in AGENT_TASKS Section 8. |
 
 ## 9. Backlog
