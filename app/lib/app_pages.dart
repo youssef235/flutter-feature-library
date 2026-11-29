@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'apps_api.dart';
 import 'apps_store.dart';
-import 'build_config.dart';
 import 'component_info.dart';
 import 'components_screen.dart';
 import 'component_requires.dart';
@@ -844,35 +843,38 @@ class AppDetailsPage extends StatefulWidget {
 }
 
 class _AppDetailsPageState extends State<AppDetailsPage> {
-  final _inline = InlinePreviewController();
-
-  @override
-  void dispose() {
-    _inline.release();
-    _inline.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
+    final wide =
+        MediaQuery.sizeOf(context).width >= PreviewHost.sideBySideMinWidth;
     final body = _AppDetailsBody(
       features: widget.features,
       store: widget.store,
       appId: widget.appId,
       dashboard: widget.dashboard,
-      inline: _inline,
+      previewBelow: !wide,
     );
+    if (!wide) return body;
     return ListenableBuilder(
-      listenable: _inline,
+      listenable: widget.store,
       builder: (context, _) {
-        if (!_inline.isOpen) return body;
+        final id = widget.store.byId(widget.appId)?.template.id;
+        if (id == null || !previewTabs.containsKey(id)) return body;
+        // The preview is always there, beside the details. It loads its own
+        // session; this page never holds a token for it.
         return Row(
           textDirection: TextDirection.rtl,
           children: [
             Expanded(child: body),
             SizedBox(
               width: 440,
-              child: InlinePreviewPanel(controller: _inline),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: EmbeddedPreviewPanel(
+                  key: ValueKey('details.preview.$id'),
+                  templateId: id,
+                ),
+              ),
             ),
           ],
         );
@@ -886,7 +888,7 @@ class _AppDetailsBody extends StatelessWidget {
     required this.features,
     required this.store,
     required this.appId,
-    required this.inline,
+    required this.previewBelow,
     this.dashboard = false,
   });
 
@@ -894,7 +896,7 @@ class _AppDetailsBody extends StatelessWidget {
   final AppsStore store;
   final String appId;
   final bool dashboard;
-  final InlinePreviewController inline;
+  final bool previewBelow;
 
   @override
   Widget build(BuildContext context) {
@@ -992,53 +994,7 @@ class _AppDetailsBody extends StatelessWidget {
             const SizedBox(height: 14),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                GradientButton(
-                  tint: _tint,
-                  label: 'معاينة التطبيق',
-                  onPressed: () {
-                    final f =
-                        byId[t.previewFeature] ??
-                        app.components.map((c) => byId[c]).nonNulls.firstOrNull;
-                    if (f == null) {
-                      _toast(context, 'مفيش معاينة لهذا القالب');
-                      return;
-                    }
-                    final route = previewTabs.containsKey(t.id)
-                        ? '/preview/${t.id}'
-                        : f.initialRoute;
-                    final sideBySide =
-                        MediaQuery.sizeOf(context).width >=
-                            PreviewHost.sideBySideMinWidth &&
-                        PreviewHost.inline != null &&
-                        previewTabs.containsKey(t.id);
-                    if (sideBySide && inline.isOpen) return;
-                    Future<void> open() => PreviewSession.scope(
-                      () => BuildConfig.withPreviewTheme(
-                        t.colorValue,
-                        () => sideBySide
-                            ? inline.open(t.id)
-                            : Navigator.of(context).pushNamed(route),
-                      ),
-                    );
-                    if (!PreviewSession.needsSession(t.id)) {
-                      open();
-                      return;
-                    }
-                    PreviewSession.run(
-                      api: PreviewSession.client,
-                      appId: PreviewSession.appIds[t.id]!,
-                      open: open,
-                    ).catchError((Object _) {
-                      if (context.mounted) {
-                        _toast(context, 'تعذّر فتح المعاينة، حاول مرة أخرى');
-                      }
-                    });
-                  },
-                ),
-                const SizedBox(height: 10),
-                _BuildButton(store: store, app: app),
-              ],
+              children: [_BuildButton(store: store, app: app)],
             ),
             if (t.id == 'store') ...[
               const SizedBox(height: 10),
@@ -1056,6 +1012,14 @@ class _AppDetailsBody extends StatelessWidget {
                 label: const Text('إدارة المتجر'),
               ),
             ],
+            if (!previewTabs.containsKey(t.id))
+              const NoPreviewNote()
+            else if (previewBelow)
+              EmbeddedPreviewPanel(
+                key: ValueKey('details.preview.${t.id}'),
+                templateId: t.id,
+                lazy: true,
+              ),
             const SizedBox(height: 22),
             Text(
               'المكوّنات المركّبة',

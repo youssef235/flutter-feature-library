@@ -73,21 +73,7 @@ class PreviewSession {
     final ownerToken = api.bearerToken;
     final ownerExpired = api.onSessionExpired;
     try {
-      final seam = fetchToken ?? debugFetchToken;
-      final String token;
-      final String? uid;
-      if (seam != null) {
-        token = await seam(appId);
-        uid = debugUserId;
-      } else {
-        final login = await _fetch(api, appId);
-        token = login.$1;
-        uid = login.$2;
-      }
-      api.bearerToken = token;
-      api.onSessionExpired = null;
-      userId = uid;
-      onUserChanged?.call();
+      await start(api: api, appId: appId, fetchToken: fetchToken);
       await open();
     } finally {
       api.bearerToken = ownerToken;
@@ -97,6 +83,32 @@ class PreviewSession {
         onUserChanged?.call();
       }
     }
+  }
+
+  /// Signs the preview in as an anonymous customer of the template app
+  /// [appId] on [api]: stamps its token, sets [userId] and tells the host.
+  /// The embedded preview calls this on its own client, which never held
+  /// the owner's token, and never restores one. A 401 on it signs nobody out.
+  static Future<void> start({
+    required HttpApiClient api,
+    required String appId,
+    Future<String> Function(String appId)? fetchToken,
+  }) async {
+    final seam = fetchToken ?? debugFetchToken;
+    final String token;
+    final String? uid;
+    if (seam != null) {
+      token = await seam(appId);
+      uid = debugUserId;
+    } else {
+      final login = await _fetch(api, appId);
+      token = login.$1;
+      uid = login.$2;
+    }
+    api.bearerToken = token;
+    api.onSessionExpired = null;
+    userId = uid;
+    onUserChanged?.call();
   }
 
   static Future<(String, String?)> _fetch(

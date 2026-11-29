@@ -42,7 +42,8 @@ import 'preview_session.dart';
 import 'shell/more_screen.dart';
 import 'shell/preview_shell.dart';
 import 'shell/inline_preview.dart';
-import 'shell/phone_frame.dart';
+import 'shell/embed_host.dart';
+import 'shell/embed_route.dart';
 import 'build_config.dart';
 import 'connectors/core_connector.dart';
 import 'connectors/store_connector.dart';
@@ -60,20 +61,44 @@ const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 /// importing another feature.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The preview embedded in the platform is this same app loaded in an
+  // iframe at `/#/preview-embed/tpl-<template>`. It never reads the owner's
+  // saved state: no stored session, in-memory storage, its own client.
+  final embed = EmbedRoute.parse(Uri.base);
+  if (embed != null && !embed.isValid) {
+    runApp(const EmbedRejectedApp());
+    return;
+  }
   BuildConfig.applyTheme();
-  final preferences = await SharedPreferences.getInstance();
+  if (embed != null) {
+    BuildConfig.applyEmbedTheme(
+      AppTemplate.all.firstWhere((t) => t.id == embed.templateId).colorValue,
+    );
+  }
+  final preferences = embed == null
+      ? await SharedPreferences.getInstance()
+      : null;
 
   final eventBus = EventBus();
   // One shared client per host: features never build their own, and the
   // host stamps the signed-in user's bearer token on it (see below).
-  final apiClient = _apiBaseUrl.isEmpty
+  // The embedded preview talks to the backend only when its template needs a
+  // session of its own (the store); the others show the template's sample
+  // data and never call the backend with anyone's token.
+  final embedNeedsApi =
+      embed != null && PreviewSession.needsSession(embed.templateId!);
+  final apiClient = _apiBaseUrl.isEmpty || (embed != null && !embedNeedsApi)
       ? null
       : HttpApiClient(baseUrl: apiBaseWithVersion(_apiBaseUrl));
-  if (apiClient != null) AppsStore.instance.api = HttpAppsApi(apiClient);
+  if (apiClient != null && embed == null) {
+    AppsStore.instance.api = HttpAppsApi(apiClient);
+  }
   PreviewSession.client = apiClient;
   final context = FeatureContext(
     eventBus: eventBus,
-    storage: SharedPreferencesStore(preferences),
+    storage: preferences == null
+        ? InMemoryKeyValueStore()
+        : SharedPreferencesStore(preferences),
     apiClient: apiClient,
   );
 
@@ -280,7 +305,12 @@ Future<void> main() async {
   });
 
   runApp(
-    BannaApp(eventBus: eventBus, features: features, apiClient: apiClient),
+    BannaApp(
+      eventBus: eventBus,
+      features: features,
+      apiClient: apiClient,
+      embed: embed,
+    ),
   );
 }
 
@@ -317,11 +347,15 @@ class BannaApp extends StatefulWidget {
     required this.eventBus,
     required this.features,
     this.apiClient,
+    this.embed,
   });
 
   final EventBus eventBus;
   final List<FeatureModule> features;
   final HttpApiClient? apiClient;
+
+  /// Set when this page is the embedded preview (an iframe of the platform).
+  final EmbedRoute? embed;
 
   @override
   State<BannaApp> createState() => _BannaAppState();
@@ -438,9 +472,6 @@ class _BannaAppState extends State<BannaApp> {
   @override
   void initState() {
     super.initState();
-    BuildConfig.rebuildHost = () {
-      if (mounted) setState(() {});
-    };
     _catalogFeature?.cartBarBuilder = _buildCartBar;
     // The catalog only emits the request; the host opens the wizard (the
     // flow is started by the listener in main()).
@@ -505,6 +536,7 @@ class _BannaAppState extends State<BannaApp> {
       features: widget.features,
       apiClient: widget.apiClient,
       navigator: () => _navigatorKey.currentState,
+      embedded: widget.embed != null,
       onSessionStarted: (session) {
         // Everything else loads lazily, per template, the first time one of
         // its routes opens (see _ensureGroup): a cold start only pays for what
@@ -757,21 +789,19 @@ class _BannaAppState extends State<BannaApp> {
     return widget.features.where((f) => ids.contains(f.id)).toList();
   }
 
-  /// The preview as an app of its own (inside the phone frame): its routes
-  /// are the host's routes, and its first route is the tab shell, named like
-  /// the platform route so "back to home" finds it.
-  Widget _previewApp(
-    BuildContext context,
-    String shellRoute,
-    Map<String, WidgetBuilder> routeMap,
-    Widget Function() shell,
-  ) {
-    final theme = Theme.of(context);
+  /// The embedded preview: the template's tabs as an app of its own, in the
+  /// light template look, after its own session started (store only).
+  Widget _embedApp(String id, Map<String, WidgetBuilder> routeMap) {
+    final tabs = tabsWithRoutes(previewTabs[id]!, routeMap.keys);
+    final shellRoute = '/preview/$id';
+    final theme = Midnight.theme(MidnightTint.platform);
+    final client = widget.apiClient;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      navigatorKey: _navigatorKey,
       theme: theme,
       darkTheme: theme,
-      themeMode: ThemeMode.dark,
+      themeMode: ThemeMode.light,
       locale: _locale,
       initialRoute: shellRoute,
       onGenerateRoute: (settings) {
@@ -779,7 +809,19 @@ class _BannaAppState extends State<BannaApp> {
         if (name == shellRoute) {
           return MaterialPageRoute<void>(
             settings: settings,
-            builder: (_) => shell(),
+            builder: (_) => EmbedGate(
+              start: () async {
+                PreviewSession.onPreviewOpened?.call();
+                final appId = PreviewSession.appIds[id];
+                if (appId == null || client == null) return;
+                await PreviewSession.start(api: client, appId: appId);
+              },
+              builder: (_) => PreviewShell(
+                tabs: tabs,
+                builders: routeMap,
+                notice: previewDataNotice,
+              ),
+            ),
           );
         }
         final builder = name == null ? null : routeMap[name];
@@ -805,17 +847,8 @@ class _BannaAppState extends State<BannaApp> {
     final routeMap = {...baseRoutes, ...moreRoutes(baseRoutes)};
     // The wide details page shows the preview beside it, built exactly like
     // the framed full-page one.
-    PreviewHost.inline = (ctx, id) {
-      final tabsFor = previewTabs[id];
-      if (tabsFor == null) return const SizedBox.shrink();
-      final tabs = tabsWithRoutes(tabsFor, routeMap.keys);
-      Widget shell() => PreviewShell(
-        tabs: tabs,
-        builders: routeMap,
-        notice: previewDataNotice,
-      );
-      return _previewApp(ctx, '/preview/$id', routeMap, shell);
-    };
+    final embed = widget.embed;
+    if (embed != null) return _embedApp(embed.templateId!, routeMap);
     return MaterialApp(
       title: BuildConfig.title,
       navigatorKey: _navigatorKey,
@@ -828,23 +861,9 @@ class _BannaAppState extends State<BannaApp> {
       initialRoute: AuthFeature.loginRoute,
       routes: {
         ...routeMap,
+        // Deep link to a preview: the same iframe panel, on its own page.
         for (final e in previewTabs.entries)
-          '/preview/${e.key}': (ctx) {
-            final tabs = tabsWithRoutes(e.value, routeMap.keys);
-            Widget shell() => PreviewShell(
-              tabs: tabs,
-              builders: routeMap,
-              notice: previewDataNotice,
-            );
-            // On a wide page the preview is its own app inside a phone
-            // frame, so everything it opens stays inside the frame.
-            return PhoneFrame(
-              onClose: () => Navigator.of(ctx).pop(),
-              narrow: shell,
-              wide: () =>
-                  _previewApp(ctx, '/preview/${e.key}', routeMap, shell),
-            );
-          },
+          '/preview/${e.key}': (ctx) => EmbeddedPreviewPage(templateId: e.key),
         '/home': (_) => BuildConfig.isGenerated
             ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
             : HomeScreen(features: widget.features),

@@ -3,107 +3,249 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'embed_frame.dart';
+import 'embed_route.dart';
 import 'phone_frame.dart';
 
-/// Lets the host (main.dart) say how a template's preview is built as an app
-/// of its own, so a wide details page can show it next to its button.
+/// Test seam: how the preview frame is built. Null in the app, which then
+/// uses the iframe ([buildEmbedFrame]).
 class PreviewHost {
   PreviewHost._();
 
-  /// Builds the preview app for a template id. Null until the host is built.
-  static Widget Function(BuildContext context, String templateId)? inline;
+  static Widget Function(
+    BuildContext context,
+    String templateId,
+    int attempt,
+    void Function(String event) onEvent,
+  )?
+  frameBuilder;
 
-  /// Pages at least this wide show the preview beside the details.
+  /// Pages at least this wide show the preview beside the details; narrower
+  /// pages show it below the details card.
   static const double sideBySideMinWidth = 1100;
+
+  /// How long the page waits for the preview to say it is ready.
+  static Duration loadTimeout = const Duration(seconds: 25);
 }
 
-/// Open/close state of the side-by-side preview. [open] returns a future that
-/// completes when the preview is closed, so the theme and session wrappers
-/// restore exactly as they do for the full-page preview.
-class InlinePreviewController extends ChangeNotifier {
-  Completer<void>? _done;
-  String? _templateId;
+/// The phone with the preview inside it. The preview is an iframe that makes
+/// its own session; this widget only waits for "ready", shows a loading
+/// state, and offers a retry when the preview failed or never answered. It
+/// holds no token and passes none.
+class EmbeddedPreviewPanel extends StatefulWidget {
+  const EmbeddedPreviewPanel({
+    super.key,
+    required this.templateId,
+    this.lazy = false,
+  });
 
-  bool get isOpen => _done != null;
-  String? get templateId => _templateId;
+  final String templateId;
 
-  Future<void> open(String templateId) {
-    final existing = _done;
-    if (existing != null) return existing.future;
-    final c = Completer<void>();
-    _done = c;
-    _templateId = templateId;
-    notifyListeners();
-    return c.future;
-  }
+  /// Below the details the page scrolls: the iframe (and its session) only
+  /// start once the panel has come into view.
+  final bool lazy;
 
-  void close() {
-    final c = _done;
-    if (c == null) return;
-    _done = null;
-    _templateId = null;
-    notifyListeners();
-    c.complete();
-  }
-
-  /// Page is going away: finish the pending future (restores the theme)
-  /// after this frame, without notifying a dead tree.
-  void release() {
-    final c = _done;
-    _done = null;
-    _templateId = null;
-    if (c != null) scheduleMicrotask(c.complete);
-  }
+  @override
+  State<EmbeddedPreviewPanel> createState() => _EmbeddedPreviewPanelState();
 }
 
-/// The phone with the preview app and a close button, beside the details.
-class InlinePreviewPanel extends StatelessWidget {
-  const InlinePreviewPanel({super.key, required this.controller});
+enum _Phase { loading, ready, failed }
 
-  final InlinePreviewController controller;
+class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
+  _Phase _phase = _Phase.loading;
+  int _attempt = 0;
+  Timer? _timer;
+  bool _timedOut = false;
+  bool _started = false;
+  ScrollPosition? _position;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.lazy) {
+      _started = true;
+      _arm();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _position?.removeListener(_checkVisible);
+    _position = Scrollable.maybeOf(context)?.position
+      ?..addListener(_checkVisible);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkVisible());
+  }
+
+  void _checkVisible() {
+    if (!mounted || _started) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    if (top < MediaQuery.sizeOf(context).height) {
+      _position?.removeListener(_checkVisible);
+      setState(() => _started = true);
+      _arm();
+    }
+  }
+
+  void _arm() {
+    _timer?.cancel();
+    _timer = Timer(PreviewHost.loadTimeout, () {
+      if (!mounted || _phase == _Phase.ready) return;
+      setState(() {
+        _phase = _Phase.failed;
+        _timedOut = true;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_checkVisible);
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _onEvent(String event) {
+    if (!mounted) return;
+    if (event == EmbedMessage.ready) {
+      _timer?.cancel();
+      setState(() => _phase = _Phase.ready);
+    } else if (event == EmbedMessage.failed) {
+      // The frame shows its own failure and retry; stop waiting for it.
+      _timer?.cancel();
+      setState(() => _phase = _Phase.ready);
+    }
+  }
+
+  void _retry() {
+    setState(() {
+      _attempt++;
+      _phase = _Phase.loading;
+      _timedOut = false;
+    });
+    _arm();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final id = controller.templateId;
-    final build = PreviewHost.inline;
-    if (id == null || build == null) return const SizedBox.shrink();
+    final build = PreviewHost.frameBuilder ?? _defaultFrame;
     return LayoutBuilder(
       builder: (context, c) {
-        final h = (c.maxHeight - 76).clamp(420.0, 1200.0);
+        final h = (c.hasBoundedHeight ? c.maxHeight - 40 : 900.0).clamp(
+          420.0,
+          1200.0,
+        );
         final scale = (h / (PhoneFrame.screenHeight + 20)).clamp(0.5, 1.0);
+        const screen = Size(PhoneFrame.screenWidth, PhoneFrame.screenHeight);
         return Directionality(
           textDirection: TextDirection.rtl,
-          child: Material(
-            key: const Key('preview.inline'),
-            color: Midnight.bg,
-            child: Center(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextButton.icon(
-                      key: const Key('preview.close'),
-                      onPressed: controller.close,
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      label: const Text('إغلاق المعاينة'),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: (PhoneFrame.screenWidth + 20) * scale,
-                      height: (PhoneFrame.screenHeight + 20) * scale,
-                      child: FittedBox(
-                        fit: BoxFit.contain,
-                        child: PhoneDevice(
-                          screen: const Size(
-                            PhoneFrame.screenWidth,
-                            PhoneFrame.screenHeight,
-                          ),
-                          child: build(context, id),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: SizedBox(
+                key: const Key('preview.inline'),
+                width: (PhoneFrame.screenWidth + 20) * scale,
+                height: (PhoneFrame.screenHeight + 20) * scale,
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  child: PhoneDevice(
+                    screen: screen,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: (_phase == _Phase.failed || !_started)
+                              ? const SizedBox.shrink()
+                              : build(
+                                  context,
+                                  widget.templateId,
+                                  _attempt,
+                                  _onEvent,
+                                ),
                         ),
-                      ),
+                        if (_phase == _Phase.loading)
+                          const Positioned.fill(
+                            child: IgnorePointer(
+                              child: ColoredBox(
+                                color: Color(0xFFFFFFFF),
+                                child: Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        width: 28,
+                                        height: 28,
+                                        child: CircularProgressIndicator(
+                                          key: Key('preview.loading'),
+                                          strokeWidth: 3,
+                                        ),
+                                      ),
+                                      SizedBox(height: 14),
+                                      Text(
+                                        'جاري تحميل المعاينة…',
+                                        style: TextStyle(
+                                          color: Color(0xFF374151),
+                                          fontSize: 13,
+                                          decoration: TextDecoration.none,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (_phase == _Phase.failed)
+                          Positioned.fill(
+                            child: ColoredBox(
+                              color: const Color(0xFFFFFFFF),
+                              child: Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text(
+                                        'تعذّر تحميل المعاينة',
+                                        key: Key('preview.failed'),
+                                        style: TextStyle(
+                                          color: Color(0xFF111827),
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                          decoration: TextDecoration.none,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        _timedOut
+                                            ? 'المعاينة اتأخرت في التحميل'
+                                            : 'حصل خطأ أثناء التحميل',
+                                        style: const TextStyle(
+                                          color: Color(0xFF4B5563),
+                                          fontSize: 12.5,
+                                          decoration: TextDecoration.none,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 14),
+                                      Material(
+                                        color: const Color(0x00000000),
+                                        child: OutlinedButton(
+                                          key: const Key('preview.retry'),
+                                          onPressed: _retry,
+                                          child: const Text('إعادة المحاولة'),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -112,4 +254,56 @@ class InlinePreviewPanel extends StatelessWidget {
       },
     );
   }
+
+  Widget _defaultFrame(
+    BuildContext context,
+    String templateId,
+    int attempt,
+    void Function(String) onEvent,
+  ) => buildEmbedFrame(templateId, attempt, onEvent);
+}
+
+/// Shown for a template that has no preview.
+class NoPreviewNote extends StatelessWidget {
+  const NoPreviewNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(vertical: 12),
+    child: Text(
+      'مفيش معاينة لهذا النوع من التطبيقات',
+      key: Key('preview.none'),
+      style: TextStyle(color: Color(0xFF8D97B4), fontSize: 12.5),
+    ),
+  );
+}
+
+/// The deep link `/preview/<template>`: the same panel on its own page.
+class EmbeddedPreviewPage extends StatelessWidget {
+  const EmbeddedPreviewPage({super.key, required this.templateId});
+
+  final String templateId;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Material(
+      color: Midnight.bg,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              TextButton.icon(
+                key: const Key('preview.close'),
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.close_rounded, size: 18),
+                label: const Text('إغلاق المعاينة'),
+              ),
+              EmbeddedPreviewPanel(templateId: templateId),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

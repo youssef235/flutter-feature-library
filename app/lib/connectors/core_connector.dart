@@ -25,7 +25,12 @@ final class CoreConnector implements Connector {
     required this.onSessionEnded,
     required this.onSettingsApplied,
     required this.onLightChanged,
+    this.embedded = false,
   });
+
+  /// True inside the embedded preview (an iframe): there is no platform
+  /// session in that page, so a sign-out request only returns to the tabs.
+  final bool embedded;
 
   final EventBus eventBus;
   final List<FeatureModule> features;
@@ -95,6 +100,10 @@ final class CoreConnector implements Connector {
       // not the previewed app's customer. Signing out there only leaves the
       // preview; it must never end the owner's platform session.
       final nav = navigator();
+      if (embedded) {
+        nav?.popUntil((route) => route.isFirst);
+        return;
+      }
       var inPreview = false;
       nav?.popUntil((route) {
         inPreview = route.settings.name?.startsWith('/preview/') ?? false;

@@ -1,0 +1,91 @@
+import 'dart:js_interop';
+import 'dart:ui_web' as ui_web;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:web/web.dart' as web;
+
+import 'embed_route.dart';
+
+int _frames = 0;
+
+/// The preview as an iframe of this same origin. The session is made inside
+/// the iframe: this side passes no token and learns none. Messages from it
+/// are accepted only from this origin, from this iframe's own window and
+/// from the allowed event list ([EmbedMessage]).
+Widget buildEmbedFrame(
+  String templateId,
+  int attempt,
+  void Function(String event) onEvent,
+) => _EmbedFrame(
+  key: ValueKey('embed.$templateId.$attempt'),
+  templateId: templateId,
+  onEvent: onEvent,
+);
+
+/// Tells the parent page that the preview is ready or failed. Only the event
+/// name is sent, to this origin only.
+void notifyParent(String event) {
+  final parent = web.window.parent;
+  if (parent == null) return;
+  final msg = {'type': EmbedMessage.type, 'event': event}.jsify();
+  parent.postMessage(msg, web.window.location.origin.toJS);
+}
+
+class _EmbedFrame extends StatefulWidget {
+  const _EmbedFrame({
+    super.key,
+    required this.templateId,
+    required this.onEvent,
+  });
+
+  final String templateId;
+  final void Function(String event) onEvent;
+
+  @override
+  State<_EmbedFrame> createState() => _EmbedFrameState();
+}
+
+class _EmbedFrameState extends State<_EmbedFrame> {
+  late final String _viewType;
+  late final web.HTMLIFrameElement _iframe;
+  late final JSFunction _listener;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewType = 'binaa-preview-embed-${_frames++}';
+    _iframe = web.HTMLIFrameElement()
+      ..src = EmbedRoute.urlFor(widget.templateId)
+      ..title = 'معاينة التطبيق'
+      ..referrerPolicy = 'no-referrer';
+    _iframe.style
+      ..border = '0'
+      ..width = '100%'
+      ..height = '100%';
+    _iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    ui_web.platformViewRegistry.registerViewFactory(
+      _viewType,
+      (int _) => _iframe,
+    );
+    _listener = ((web.MessageEvent e) {
+      if (e.source != _iframe.contentWindow) return;
+      final event = EmbedMessage.accept(
+        origin: e.origin,
+        ownOrigin: web.window.location.origin,
+        data: e.data.dartify(),
+      );
+      if (event != null) widget.onEvent(event);
+    }).toJS;
+    web.window.addEventListener('message', _listener);
+  }
+
+  @override
+  void dispose() {
+    web.window.removeEventListener('message', _listener);
+    _iframe.src = 'about:blank';
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => HtmlElementView(viewType: _viewType);
+}
