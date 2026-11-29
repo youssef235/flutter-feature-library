@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-29 03:10 by backend agent (Architect SYNC update 8: PHASE 1 CLOSED recorded; Phase 2 tracked in docs/PHASE2_TASKS.md)
+Last updated: 2026-11-29 03:35 by backend agent (Architect SYNC update 11 recorded: R2-SETTINGS-PUT VERIFIED, Phase 1 carry-over closed)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -841,6 +841,7 @@ When the dispatches run, the Owner hands over the run URL and the proof block (a
 | 2026-11-29 | R2-SETTINGS-PUT | VERIFIED (code and test) | Live check of PUT /settings/{au_} = 200 after publish; if it fails, R2 reopens. |
 | 2026-11-29 | R1 | VERIFIED (closed) | Running sha accepted as relayed (not read from the jar). Hosting local = temporary Owner decision. Risk: BinaaBackend scheduled task does not start java. |
 | 2026-11-29 | PHASE 1 | PHASE 1 CLOSED | All P0 VERIFIED, E2E-1..10 PASS, R2 items closed. Carry-over: publish of the settings fix, then its live check. |
+| 2026-11-29 | R2-SETTINGS-PUT | VERIFIED (live check 200, Architect SYNC update 11) | Deviation accepted: the profile was not touched, its identity comes from CoreConnector. The Phase 1 carry-over (publish of the settings fix, then its live check) is closed. |
 | 2026-11-29 | store/home banner | implemented and deployed at the Owner's explicit request, recorded, not reviewed by the Architect | New table store_banners (Hibernate ddl-auto, no Flyway), tpl-store row seeded by SQL; store/home returns banner {imageUrl,title,subtitle,ctaLabel} [live 02:23]; null when a store has no row. |
 | 2026-11-29 | Laptop backend restart | recorded, not reviewed | About 02:13 to 02:21 the Worker returned 502 while the laptop backend restarted with the new jar (Tomcat 8081, started in 27 s). It runs from a manual run.ps1 window; the scheduled task BinaaBackend did not start java (state Ready, no process): fix deferred. |
 
@@ -867,6 +868,12 @@ P1: (c) productCount of categories computed from the real product COUNT instead 
 P1 (Architect SYNC update 8): banner write path from the dashboard (the store_banners row is written by hand today).
 
 P1 (Architect SYNC update 8): pg_dump/restore BEFORE the first big schema change in Phase 2 (BE-9 deferred by the Owner). The BinaaBackend scheduled-task item is already in this section (P1 operations), not repeated.
+
+P1 (Architect SYNC update 11): check that the profile tab inside a template preview does not show the Owner's own data (honest display), and fix it if it does.
+
+P1 (Architect SYNC update 11): a fresh browser with no cookies shows "انتهت الجلسة" (session expired) before any login, which is misleading text. Read-only investigation first.
+
+P1 (Architect SYNC update 11): Arabic localization of the settings screen stays on the frozen branch fix/settings-ar (already listed as item (a) above, not duplicated).
 
 P1: Flyway; move `ErrorResponse` to `common`; transaction boundaries and DB constraints for critical rules (single default address); real signing and AAB; payments (Paymob/Stripe) and the store payment step; push notifications; app icon and splash per app; restaurant and booking composition (connectors, factory table entries, `composition-supported.json`); remaining modules scoped by `appId`; web and desktop targets via a `targets` key in `module.yaml`; ERP modules; per-app subscription tiers and limits.
 
