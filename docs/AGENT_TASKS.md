@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-29 02:10 by backend agent (Architect SYNC update 2: Section 6 evidence for R2-PREVIEW, R2-PREVIEW-2, R2-UX and the tpl-store seed, R1 evidence update, Section 8 rows after 19:54 recorded not reviewed, Section 9 rows)
+Last updated: 2026-11-29 02:30 by backend agent (Architect SYNC update 2 done; productImageUrls and store/home banner deployed at the Owner's explicit request, recorded, not reviewed)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -598,7 +598,9 @@ Done 2026-11-29 01:36-01:48 by direct idempotent writes to the live Neon DB, wit
   - store_products: 7 rows inserted: sp-denim-jeans, sp-red-handbag, sp-city-backpack, sp-chic-crossbag, sp-phone-x, sp-phone-ultra, sp-smart-watch.
   - Cart: 2 entries for the preview user au_be9be227-fb81-40df-8376-7e1053a28f1e. Orders SH-3101 DELIVERED, SH-3102 ON_THE_WAY, SH-3103 PREPARING with lines and steps.
   - Check through the Worker with a preview token: GET store categories and products 200, every category and product has imageUrl [live].
-  - Not proven: the cart and orders screens (the preview token is rejected there with WRONG_TOKEN_TYPE). Not done: restaurant and reservations template data. productCount values of categories are unchanged (124 and so on). Electronics has 1 product. Images are external Unsplash URLs.
+  - Update 2026-11-29 02:23 [live, through the Worker, preview token]: GET store-orders list for the preview user returns the seeded orders SH-3101, SH-3102, SH-3103 (and the older SO-1001, SO-1002) with `productImageUrls`; the order detail SH-3102 has imageUrl on both lines. The earlier WRONG_TOKEN_TYPE note was about the cart/other routes and was not re-checked; cart screen: not re-checked in this update.
+  - Banner row for tpl-store added 2026-11-29 02:23 by direct upsert in the Neon SQL editor (table store_banners, created by Hibernate at boot): image Unsplash photo-1483985988355-763728e1935b (200, access-control-allow-origin *, viewed), title "تخفيضات نهاية الموسم", subtitle "لحد ٥٠٪ على تشكيلة الشتا", ctaLabel "تسوّق دلوقتي". Mistake, fixed: pressing Run in the Neon editor first executed Neon's sample script, which created the demo table playing_with_neon (10 rows) in the app DB; it was dropped within the same minute (DROP TABLE IF EXISTS). No app table was touched.
+  - Not done: restaurant and reservations template data. productCount values of categories are unchanged (124 and so on). Electronics has 1 product. Images are external Unsplash URLs.
 
 ## 7. Questions for the Architect (agents write here)
 
@@ -799,6 +801,9 @@ When the dispatches run, the Owner hands over the run URL and the proof block (a
 | 2026-11-29 | Production host | recorded, not reviewed | The live backend runs on the Owner's laptop behind the Worker binaa-api-proxy. Owner decision (Architect update 2, relayed 01:59): hosting stays LOCAL until Phase 2 is finished, TEMPORARY, zero cost, not a fix. A stable host before P2-L. |
 | 2026-11-29 | Docs | recorded, not reviewed | docs: add ARCHITECT_HANDOFF in both repos (backend mvp/sprint-1 0f1d897, frontend main 35dc4d3), same blob. |
 | 2026-11-29 | pg_dump/restore | no go | The Architect gave no go (update 2). Live DB not touched for this. |
+| 2026-11-29 | productImageUrls (store-orders list) | implemented and deployed at the Owner's explicit request, recorded, not reviewed by the Architect | Commits 25215d0a55 and 822547843f on mvp/sprint-1. `mvnw test` 400 tests, 0 failures (local JDK 17). Live 02:23: every order in the list has productImageUrls of the same length as productIds, non-null for the seeded rows. |
+| 2026-11-29 | store/home banner | implemented and deployed at the Owner's explicit request, recorded, not reviewed by the Architect | New table store_banners (Hibernate ddl-auto, no Flyway), tpl-store row seeded by SQL; store/home returns banner {imageUrl,title,subtitle,ctaLabel} [live 02:23]; null when a store has no row. |
+| 2026-11-29 | Laptop backend restart | recorded, not reviewed | About 02:13 to 02:21 the Worker returned 502 while the laptop backend restarted with the new jar (Tomcat 8081, started in 27 s). It runs from a manual run.ps1 window; the scheduled task BinaaBackend did not start java (state Ready, no process): fix deferred. |
 
 ## 9. Backlog after the MVP (not in scope now)
 
@@ -806,9 +811,11 @@ P1 (payment honesty): the orphaned payment screen shows "تم الدفع بنج�
 
 P0 (Owner, 19:23): live refresh: pull-to-refresh and refresh on screen open in the app and the dashboard (not R2).
 
-P1 (store-orders images): `productImageUrls` on the orders list. TRUE STATE at 2026-11-29 02:00: code is committed on backend mvp/sprint-1 (25215d0a55 DTO, 822547843f controller, 2 files, resolves from products.image_url via the existing mediaOf), NOT built, NOT tested (no CI on mvp/sprint-1), NOT deployed. A build and a laptop restart are held until the Owner decides (Architect update 2 said no backend code change now; the commits were made before it arrived). Frontend shows an icon until the field exists.
+DONE, not reviewed (store-orders images): `productImageUrls` on the orders list was implemented and deployed at the Owner's explicit request, recorded, not reviewed by the Architect. Backend mvp/sprint-1 commits 25215d0a55 (DTO) and 822547843f (controller, resolves from products.image_url via the existing mediaOf, so old orders work). Local `mvnw test`: 400 tests, 0 failures. Deployed on the Owner's laptop at about 02:21 and checked live at 02:23 (see Section 8).
 
-P1 (store home banner): a `banner` object on store/home (imageUrl, title, subtitle, ctaLabel) from a per-store field, seeded for tpl-store. Requested by the frontend agent, NOT written, no code, no data.
+DONE, not reviewed (store home banner): a `banner` object on store/home (imageUrl, title, subtitle, ctaLabel), from a per-store row in the new table store_banners, was implemented and deployed at the Owner's explicit request, recorded, not reviewed by the Architect. tpl-store row seeded (Section 6). The dashboard write path for the banner is not built (P1).
+
+P1 (operations): the scheduled task BinaaBackend does not start the backend after a logon or restart; the backend currently runs from a manual run.ps1 window.
 
 P1: stable backend host before the first external customer (P2-L precondition).
 
