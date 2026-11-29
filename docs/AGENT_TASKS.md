@@ -1,6 +1,6 @@
 # AGENT_TASKS.md — Binaa MVP sprint: store template, end to end
 
-Last updated: 2026-11-29 03:35 by backend agent (Architect SYNC update 11 recorded: R2-SETTINGS-PUT VERIFIED, Phase 1 carry-over closed)
+Last updated: 2026-11-29 03:40 by backend agent (Architect SYNC update 13 recorded: rule 1 Phase 2 amendment)
 
 - **Owner:** Youssef. **Architect and reviewer:** Claude (never edits code, only specs and verifies). **Executors:** the AI agents reading this file.
 - **Created:** 2026-11-28. **Target:** 3 days. **Scope:** ONE template (`store`) works end to end as a real client app. Nothing else.
@@ -22,6 +22,7 @@ Last updated: 2026-11-29 03:35 by backend agent (Architect SYNC update 11 record
 **Rules**
 
 1. Agents set at most `DONE-CLAIMED`. **Only the Architect sets `VERIFIED`.** Never mark VERIFIED yourself.
+   In Phase 2, SMALL tasks may be marked 'VERIFIED (pre-approved)' by the coordinator per PHASE2_TASKS.md Section 0. BIG tasks: only the Architect sets VERIFIED.
 2. A task is `DONE-CLAIMED` only when every acceptance line passes and its **Evidence block** (section 6) is filled with real output. No evidence, no claim.
 3. **Never edit, skip, `@Disabled`, or weaken an acceptance test** (anything marked `AT-` or `E2E-`) to make it pass. If a test is wrong, put the question in section 7 and mark `BLOCKED`.
 4. Do not touch files outside the task's scope. If you must, list them under "Out-of-scope edits" in the evidence with the reason.
@@ -844,6 +845,7 @@ When the dispatches run, the Owner hands over the run URL and the proof block (a
 | 2026-11-29 | R2-SETTINGS-PUT | VERIFIED (live check 200, Architect SYNC update 11) | Deviation accepted: the profile was not touched, its identity comes from CoreConnector. The Phase 1 carry-over (publish of the settings fix, then its live check) is closed. |
 | 2026-11-29 | store/home banner | implemented and deployed at the Owner's explicit request, recorded, not reviewed by the Architect | New table store_banners (Hibernate ddl-auto, no Flyway), tpl-store row seeded by SQL; store/home returns banner {imageUrl,title,subtitle,ctaLabel} [live 02:23]; null when a store has no row. |
 | 2026-11-29 | Laptop backend restart | recorded, not reviewed | About 02:13 to 02:21 the Worker returned 502 while the laptop backend restarted with the new jar (Tomcat 8081, started in 27 s). It runs from a manual run.ps1 window; the scheduled task BinaaBackend did not start java (state Ready, no process): fix deferred. |
+| 2026-11-29 | Protocol amendment (Architect SYNC update 13, relayed 03:38) | Owner/Architect decision, recorded only | Rule 1 in Section 1 now has the Phase 2 line for SMALL tasks (VERIFIED (pre-approved) by the coordinator per PHASE2_TASKS.md Section 0). The new handoff protocol is recorded in PHASE2_TASKS.md Section 0 (E). |
 
 ## 9. Backlog after the MVP (not in scope now)
 
