@@ -28,7 +28,9 @@ BIG = only the Architect sets VERIFIED: anything that changes the DB schema, the
 - Attachments are now 4: `ARCHITECT_HANDOFF.md`, `AGENT_TASKS.md`, `PHASE2_TASKS.md`, `PLATFORM_VISION.md`.
 - Handoff sections C, F, H and I must show: the current paths, the review levels, the token rules, and the Phase 2 status.
 - At that update the old line "Phase 2 locked until PHASE 1 CLOSED" must be deleted.
-- The opening text of the new handoff will arrive from the Owner with the next handoff request and is used then. It is NOT recorded here. No handoff package is built now.
+- Opening text of the new handoff (relayed by the coordinator 03:44 to be recorded now, used at the first handoff update; the old line "Phase 2 locked until PHASE 1 CLOSED" is deleted at that update). No handoff package is built now:
+
+> إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED للمهام الكبيرة. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md و PHASE2_TASKS.md؛ لو الحزمة اختلفت معاهم، الملفات تكسب وقول على الاختلاف. Phase 1 اتقفل (PHASE 1 CLOSED). Phase 2 شغالة حسب PHASE2_TASKS.md، وقواعد التوازي والمراجعة (Section 0) ملزمة. الـ coordinator بيعلّم المهام الصغيرة VERIFIED (pre-approved) بالشروط، وإنت بتراجع الكبيرة بس. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
 
 ## 1. Task list (IDs from PLATFORM_VISION Section 12)
 
@@ -113,6 +115,14 @@ I. DB and tests: `src/main/resources/application.properties:6` has `ddl-auto=upd
 J. Capability candidates (backend evidence): tenancy by token (`M/common/security/TenantContext.java`); item catalog with categories and media (`M/store`, `M/catalog`); cart and checkout (`M/storecart`, `M/cart`); order with status steps (`M/storeorders`, `M/orders`); coupons (`M/coupons`); favorites (`M/favorites`); support chat and booking chat (`M/support`, `M/bookingchat`); payment methods (`M/payments`); reviews and ratings (`M/store`, `M/ratings`, `M/bookingreviews`); scheduling slots (`M/bookings`, `M/bookingcatalog`); venues and branches (`M/bookingbranches`); search (`M/bookingsearch`); loyalty (`M/loyalty`); home banner (`M/store/data/StoreBannerJpaEntity.java`); notifications, profile, settings.
 K. Not audited: frontend feature folders and `module.yaml` files [fe-unread]; the platform app and wizard; `docs/feature-dependencies.json` (not present in the backend repo). Open facts for the frontend lane: which of the 30 feature packages are neutral in code, and where template names are branched in the Dart code.
 Out-of-scope edits: none.
+
+### Evidence design briefs D-calendar, D-services, D-content  (status: DONE-CLAIMED, SMALL, doc-only)
+- Change: Section 5 of this file, three briefs (5.1 calendar, 5.2 services, 5.3 content), PLATFORM_VISION Section 8.2 format.
+- Each brief has: problem, provides/requires, events, settings, surfaces, backend model, admin needs, three different app ideas.
+- Ordered by reuse value; no app type is the base. services notes the open question whether it shares one item model with `catalog` (P2-A decides).
+- Doc-only: no code, no rename, no test needed (no behaviour changes). Counts at HEAD, analyze and check_rules: not applicable, not run.
+- Out-of-scope edits: none. AT-/E2E- edits: none. Live write: none. Secrets: none.
+- Files: docs/PHASE2_TASKS.md only (same sha256 in both repos, see the sha in the coordinator report).
 
 ### Evidence P2-B  (status: DONE-CLAIMED, frontend lane, BIG; source: the frontend agent's report as relayed by the coordinator at 03:42; not re-run by the backend agent)
 - Pull request #20 (`p2b-manifests`) merged into frontend `main`: merge commit `d653e3d` (content `95b82d7` after rebase).
