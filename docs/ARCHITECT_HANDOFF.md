@@ -1,4 +1,4 @@
-# ARCHITECT_HANDOFF (2026-11-29 05:05، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
+# ARCHITECT_HANDOFF (2026-11-29 05:25، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
 
 إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED للمهام الكبيرة. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md و PHASE2_TASKS.md؛ لو الحزمة اختلفت معاهم، الملفات تكسب وقول على الاختلاف. Phase 1 اتقفل (PHASE 1 CLOSED). Phase 2 شغالة حسب PHASE2_TASKS.md، وقواعد التوازي والمراجعة (Section 0) ملزمة. الـ coordinator بيعلّم المهام الصغيرة VERIFIED (pre-approved) بالشروط، وإنت بتراجع الكبيرة بس. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
 
@@ -23,7 +23,7 @@
 | P2-D part 1 (Flyway + Postgres CI) | NOT OPENED، خطة من 10 أسطر مستنية مراجعة | backend | بدون | Flyway على الـ live بعد pg_dump rehearsal + "go" |
 | P2-E..P2-O | NOT OPENED | حسب Section 0c | بدون | واحد في كل lane |
 | Design briefs: calendar، services، content، payments | VERIFIED (pre-approved) | docs | PHASE2_TASKS Section 5 | بدون |
-| OS-* (12 بند) | NOT OPENED، BIG | بدون | بدون | Section 0b |
+| OS-* (13 بند) | NOT OPENED، BIG | بدون | بدون | Section 0b |
 
 ## C. المفتوح في كل lane وطلبات الـ Architect
 - Frontend lane: P2-B DONE-CLAIMED ومستني مراجعتك؛ تعديل (a) اتدمج (PR #21، 980218d) وأضاف الـ frontend agent addendum في PHASE2_TASKS؛ المسؤول frontend agent. موافقة Allow once للـ token كانت طلب مفتوح [relayed]، حالته غير معروف.
@@ -92,3 +92,10 @@
 - 04:55 اتسجلت خطة P2-D part 2 (plan only، NOT started) في PHASE2_TASKS Section 6: app_id على 40 جدول ناقصهم (13 من 53 عندهم)، app_managers + MANAGER، blueprint storage، secrets store مشفّر. بتتنفذ كـ migrations V2..Vn جديدة، والـ live مش بيتلمس. أسئلة تصميم مفتوحة (غير معروف): default/backfill لـ app_id لكل عائلة جداول، وهل app_users هو مصدر الهوية لـ app_managers. التحديث ده مش بيغيّر أي حالة.
 - 05:02 قرار Owner (SYNC 22، اتنقل من الـ coordinator): مفيش بيانات عملاء حقيقية، كل الصفوف ديمو؛ في app_id: ممنوع backfill، العمود NOT NULL من غير DEFAULT؛ جداول المنصة (users, user_apps, builds, keystores) والأيتام (coupons, coupon_uses) ممنوع لمسها. اتسجل في PHASE2_TASKS Section 7.
 - 05:04 P2-D part 2 step 1 (4 جداول فرعية للمتجر): V2 مسودة على فرع p2d-flyway اتكتبت قبل القرار وفيها backfill، فمش متقدّمة كـ DONE-CLAIMED. مستني قرار على: مسح صفوف الديمو + trigger يورّث app_id من الأب (غير معروف). مفيش تغيير حالة.
+- 05:25 P2-D part 2 step 1: اتسجل DONE-CLAIMED (الـ Architect هو اللي يراجع) في PHASE2_TASKS Section 6 "Evidence P2-D part 2 step 1". V2 اتمسح من الفرع p2d-flyway، والـ workflow رجع للأصلي. اتضاف اختبار allow-list (3 اختبارات، فشل في التجربة المتعمدة ونجح بعدها). الـ suite على H2: 407 بدون فشل.
+- قرار P2-D1 (SYNC 23، اتنقل): جدول CHILD ممكن يبقى من غير app_id بشرط FK مع ON DELETE CASCADE + يتحمّل من الأب بس + في الـ allow-list. القرار اتسجل في PHASE2_TASKS Section 7.
+- التصنيف (update 21) في docs/evidence/TENANCY_CLASSIFICATION.md: PLATFORM 4، SCOPED 11 (تصنيف إضافي مني)، CHILD 12، NEEDS app_id 26، ORPHAN 0 (من 53 جدول). الجدولين coupons وcoupon_uses مش بيتعملوا من الجار، موجودين في الـ live بس.
+- اكتشاف: مفيش ON DELETE CASCADE على أي FK من الـ 12 CHILD (شرط (a) مش متحقق). ما اتصلحش.
+- أسئلة مستنية المهندس: Q1 (الجداول الخاصة باليوزر في الـ 26: app_id ولا user-scoped؟) وQ2 (@OnDelete في الكود ولا migration؟). التفاصيل في Section 7.
+- 05:15 بند OS جديد (متنقل من الـ coordinator): تحسين usability المنصة نفسها (ويب وشاشات كبيرة أولًا، المعاينة جوه نفس الشاشة)، NOT OPENED، frontend، بعد فحوص P1. كل بنود OS بقت 13.
+- مفيش تغيير حالة في التحديث ده.
