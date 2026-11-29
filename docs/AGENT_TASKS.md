@@ -639,6 +639,16 @@ Commits on main: 4af90df (PR #28, merge 5adfde8), b3d1480 (PR #29, merge ef2fb24
   - Incident (2026-11-29, about 10 minutes): PR #28 reached production with a bug found only by the live check. On web the browser URL is the first route name, so `/preview-embed/tpl-x` was an unknown route, the iframe rendered nothing, and every app-details page showed a spinner forever; the phone column also had no dark background. Found by me in the live check right after deploy, fixed in PR #29 (one fix commit, regression test that fails without it), redeployed. Cause: the tests passed a route directly and never the browser-URL-first-route case; the live check should have run before reporting, not after.
 Out-of-scope edits: none.
 
+### Evidence Docker lane v4 on the Owner's laptop  (status: local, not CI; recorded 2026-11-29 23:5x, relayed by the coordinator)
+Run: Owner laptop, 2026-11-29 23:15 EET, backend HEAD 5d1037cc8a3f477772675992d19cead67ba48a37 (p2d-flyway), script pg-lane-local-v4. Numbers below are as relayed from the Owner's run, not re-run by the frontend lane.
+  - H2 suite: 528 tests, 528 passed (93 classes).
+  - PG 16.16 isolation lane: 33 of 33 (6 classes, ManagerIdentityTest included after the fixture fix).
+  - CRLF check: 0 files with CRLF in the contract directories. Boot on PG: up. Migration checks: 12 of 12.
+  - SQL proof (app_managers: same email in two apps accepted, same app rejected, cascade): PASS.
+  - pg_dump/restore rehearsal between two throwaway containers: passed locally (row 42 restored in the second DB; both containers removed). This is NOT the live Neon rehearsal: no Neon access, no V1..V8 apply, no live change.
+  - Label: local Docker lane, not CI. GitHub Actions is not used for this result.
+  - Not recorded here (unknown to the frontend lane): per-class PG counts, run duration, the raw result file pgl-result-v4.txt.
+
 ## 7. Questions for the Architect (agents write here)
 
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
