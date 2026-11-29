@@ -32,6 +32,39 @@ BIG = only the Architect sets VERIFIED: anything that changes the DB schema, the
 
 > إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED للمهام الكبيرة. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md و PHASE2_TASKS.md؛ لو الحزمة اختلفت معاهم، الملفات تكسب وقول على الاختلاف. Phase 1 اتقفل (PHASE 1 CLOSED). Phase 2 شغالة حسب PHASE2_TASKS.md، وقواعد التوازي والمراجعة (Section 0) ملزمة. الـ coordinator بيعلّم المهام الصغيرة VERIFIED (pre-approved) بالشروط، وإنت بتراجع الكبيرة بس. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
 
+## 0b. Owner scope additions (Architect SYNC update 15, relayed 04:01)
+
+Recorded only. All 12 rows: status NOT OPENED, tier BIG. Nothing is opened. Costs (payment fees, Apple account, macOS) are the customer's, on the customer's accounts. The platform must in the end cover every kind of app idea.
+- Round 1 (start after P2-I): OS-PAY, OS-IOS, OS-DESK, OS-ERP, OS-PUBLISH-KIT. Note: per Section 0c, P2-I2 REPLACES the row OS-PAY.
+- Round 2 (order not decided; the Architect asks the Owner when P2-I closes): OS-PUSH, OS-WL, OS-PLAN, OS-I18N, OS-ROLES, OS-BACKUP, OS-DESIGN-AI.
+
+| Status | Tier | Row (relayed text) |
+|---|---|---|
+| NOT OPENED | BIG | OS-PAY    Real payments. Each app uses its OWNER's own merchant account (Paymob/Stripe); the platform never touches app money; keys stored server-side per app, never in the app or repo. Design brief first. Depends on P2-D, P2-E. |
+| NOT OPENED | BIG | OS-IOS    iOS target, DECISION: same model as Google Play (no macOS runner on the platform). The platform delivers iOS-ready source and a guided publishing kit; the customer builds, signs and uploads on his own Mac and Apple account. (Architect's reading of "same decision as Google Play"; the Owner corrects if wrong.) |
+| NOT OPENED | BIG | OS-DESK   Desktop target (Windows, macOS), later. |
+| NOT OPENED | BIG | OS-ERP    ERP modules (inventory, invoices, accounting) as neutral features via manifests; design briefs first; depends on P2-I proving the model. |
+| NOT OPENED | BIG | OS-PUBLISH-KIT (replaces "automatic upload to stores") A guided publishing assistant for Google Play and App Store. NO automatic upload and the platform holds NO customer store keys or accounts. Contents: detailed step-by-step instructions, screenshots generated from the app at the required store sizes (method to be designed, zero cost), drafted listing text and description, every data field the stores ask for in a copy-ready page (copy button per field), and links that open the relevant console pages. Two honesty rules, binding: (1) a link can open a console page but CANNOT fill its form without the customer's credentials, so data is shown copy-ready, never claimed as auto-filled; (2) store requirements change: every instruction cites an official source and shows a "last verified" date. Privacy-policy and data-safety drafts are marked as the customer's responsibility. Relation to AAB signing stays in P2-K (the keystore belongs to the customer; the Architect decides the signing model there). |
+| NOT OPENED | BIG | OS-PUSH   Real push notifications per app (customer's own project/keys). |
+| NOT OPENED | BIG | OS-WL     White-label: custom domain and full identity per customer; depends on P2-O (hosting) and per-app CORS origins. |
+| NOT OPENED | BIG | OS-PLAN   Subscriptions and plans for platform customers. DECISIONS: pricing model decided LATER, the platform is FREE for now. When opened, collection supports BOTH manual (bank transfer or wallet) at the start AND Stripe/Paymob on the platform's own account (processing fees are a platform cost; revisit at pricing time). The Phase 1 restriction on pricing/subscription code STAYS until the Architect opens this item. No code now. |
+| NOT OPENED | BIG | OS-I18N   Multi-language and multi-currency in generated apps (manifest settings, RTL kept). |
+| NOT OPENED | BIG | OS-ROLES  Roles and team per app (builds on app_managers.role from P2-D). |
+| NOT OPENED | BIG | OS-BACKUP Backup and data export for the customer (also a source-export companion); needs the Postgres rehearsal knowledge from P2-D. |
+| NOT OPENED | BIG | OS-DESIGN-AI Design assistant (UI/UX only). DECISION: uses a FREE AI (zero cost kept). Binding conditions: (1) reads and edits ONLY the generated design layer: design tokens, theme, assets, screen layouts; no access to domain, data, backend, DB, tokens, env or user data; isolation is STRUCTURAL: P2-E must generate a separate design layer with a path allow-list, enforced by tool permissions and by tools/check_rules.sh, not by prompt instructions alone. (2) Works on an isolated copy; output is a diff; no direct writes. (3) Nothing is applied without the app owner's approval of the diff. (4) Every change must pass flutter analyze, tests and check_rules, else rejected automatically. (5) Full audit log of files read and edited. (6) No network except the model call itself. (7) The model sits behind an ADAPTER so the free provider can be replaced without touching the platform; before opening, the Architect reviews the provider's data-use terms and the Owner picks the provider. (8) Opens only after P2-E (design layer) and P2-G (wizard). |
+
+## 0c. Execution order v1 (Owner ranking, 2026-11-29; Architect SYNC update 16, relayed 04:01)
+
+Recorded only. No item is opened by this section.
+
+FIRM (up to P2-I): 0. Running now: frontend P2-B; backend P2-D part 1; design briefs (calendar, services, content) + a payments brief. 1. P2-C Resolver, in parallel with the rest of P2-D (blueprint storage, app_id on every table, app_managers + MANAGER route class, per-app encrypted secrets store for merchant keys, Flyway on the live DB only after pg_dump rehearsal + explicit Owner "go"). 2. P2-E Composer v2 (must generate a separate design layer, see OS-DESIGN-AI condition 1), then P2-F generic admin. 3. P2-I split into four BIG tasks, in this order: P2-I1 services; P2-I2 real payments (this REPLACES row OS-PAY; each app uses its owner's merchant account, sandbox-tested at zero cost; starts only after the per-app secrets store exists); P2-I3 calendar/bookings; P2-I4 content (pages, news). Each ships with manifest, backend module, admin block, tests, goldens, Definition of Done, and is combined in at least two app ideas. P2-J (CI matrix) runs in parallel with P2-I1.
+
+PROVISIONAL (after P2-I; the Architect re-confirms with the Owner when P2-I2 closes): 4. P2-N dashboard composer, P2-G wizard v2, P2-H convert existing templates. 5. P2-K branding/AAB/web, P2-O hosting + delivery bundle. 6. App features: OS-PUSH, OS-ROLES, OS-ERP, OS-I18N (in this order). 7. Platform items: OS-PUBLISH-KIT, OS-DESIGN-AI, OS-WL, OS-BACKUP. 8. OS-IOS, OS-DESK, OS-PLAN. 9. P2-L open-platform readiness (a stable backend host is decided BEFORE it), then P2-M Beta.
+
+RULES: Blocked-item rule: if an item waits on a decision (OS-PLAN on pricing, OS-DESIGN-AI on the AI provider), SKIP to the next item and report it; never idle. Architect adjustments (Owner may veto): (a) "UI strings as keys, not hard-coded in code" becomes part of P2-B and of the Feature Definition of Done NOW (cheap now, costly to retrofit when OS-I18N arrives). Add it to the manifest schema (string keys, ar/en). (b) The payments design brief starts early; P2-I2 implementation waits for the per-app secrets store. (c) P2-I is four tasks, each reviewed separately. Each item keeps its tier (BIG) and the Section 0 review rules.
+
+Note (coordinator): adjustment (a) touches P2-B, which is already DONE-CLAIMED and in Architect review. No code was touched. The Architect decides whether (a) reopens P2-B or becomes a follow-up.
+
 ## 1. Task list (IDs from PLATFORM_VISION Section 12)
 
 | ID | Title | Priority | Depends on | Status |
@@ -99,6 +132,18 @@ Ordered by reuse value. Each brief names three different app ideas so none is a 
 - **Admin:** drafts and published counts, last published.
 - **Three apps:** restaurant or shop announcements; school or mosque or club news; local business info site.
 
+### 5.4 `payments` (money in, per app owner; reuse: highest after identity) [brief only, implementation waits for the per-app secrets store]
+- **Problem:** an app owner must take real money from the app's users into the OWNER's own merchant account. The platform never touches app money.
+- **Provides:** `checkout` (create a payment for an amount and a reference), `payment-status`, `refund-request`. **Requires:** `identity`, an item source (`catalog`, `services`, or `bookings`), per-app secrets store (P2-D). Optional: `orders`, `notifications`.
+- **Events:** `payment.created`, `payment.succeeded`, `payment.failed`, `payment.refunded`. Owners of other features listen; they never call a provider.
+- **Settings:** provider (Paymob or Stripe, via an adapter), currency, accepted methods, test or live mode, success and cancel return paths. Keys are NOT settings: they live in the per-app encrypted store, server-side only.
+- **Surfaces:** user: pay button, pending/success/failed screen, receipt. Manager: provider connect form (write-only key fields), payment list with status, refund action.
+- **Backend:** `payments(app_id, id, reference_type, reference_id, amount_minor, currency, status, provider, provider_ref, created_at)`, `payment_events(app_id, payment_id, type, at)`. Webhook endpoint per app with signature check. Provider behind an adapter port (Section 10 law: ports and adapters), a fake adapter for tests.
+- **Admin:** revenue-today and failed-payments widgets, refund with reason, test/live badge.
+- **Zero cost:** built and tested on provider sandboxes and the fake adapter only; no live merchant account, no card.
+- **Out of scope:** platform subscriptions (OS-PLAN, still restricted), payouts, invoices.
+- **Three apps:** store checkout; salon or clinic booking deposit; course, event or membership fee.
+
 ## 6. Evidence blocks
 
 ### Evidence P2-A Audit  (status: DONE-CLAIMED, report only, no code, no rename, no refactor)
@@ -124,6 +169,13 @@ Out-of-scope edits: none.
 - Out-of-scope edits: none. AT-/E2E- edits: none. Live write: none. Secrets: none.
 - Files: docs/PHASE2_TASKS.md only (same sha256 in both repos, see the sha in the coordinator report).
 
+### Evidence design brief D-payments  (status: DONE-CLAIMED, SMALL, doc-only)
+- Change: Section 5.4 of this file, one page, Section 5 format (problem, provides/requires, events, settings, surfaces, backend, admin, three apps), reuse-first.
+- Key points: owner's own merchant account (Paymob/Stripe) via an adapter; keys only in the per-app encrypted secrets store; webhook per app; fake adapter and sandboxes only (zero cost).
+- Implementation (P2-I2) waits for the secrets store (Section 0c (b)); this brief opens nothing.
+- Doc-only: no code, no rename, no test needed. Counts at HEAD, analyze, check_rules: not applicable, not run.
+- Out-of-scope edits none; AT-/E2E- edits none; live write none; secrets none; PLATFORM_VISION.md untouched.
+
 ### Evidence P2-B  (status: DONE-CLAIMED, frontend lane, BIG; source: the frontend agent's report as relayed by the coordinator at 03:42; not re-run by the backend agent)
 - Pull request #20 (`p2b-manifests`) merged into frontend `main`: merge commit `d653e3d` (content `95b82d7` after rebase).
 - CI on the PR: run 46212133191 success (rules + composition + test for all packages), as relayed.
@@ -147,7 +199,10 @@ Facts (src): `application.properties` has `ddl-auto=update` and a Postgres URL; 
 
 ## 7. Questions for the Architect (agents write here)
 
-- None yet. PLATFORM_VISION Section 15 questions stay with the Owner; none blocks P2-A.
+- None from agents yet. Recorded from the Architect SYNC update 15 (relayed 04:01):
+  - ANSWERED: AI cost (a FREE AI, zero cost kept); store credentials model (guidance only, no keys held: OS-PUBLISH-KIT); iOS build (on the customer's device, no macOS runner: OS-IOS); pricing (decided later, the platform is free now); collection (manual first, plus online on the platform's own account when OS-PLAN opens).
+  - OPEN: choice of the free AI provider (before OS-DESIGN-AI); PLATFORM_VISION Section 15 items 7, 8 and 9.
+  - Note: Section 15 items 3 and 5 of PLATFORM_VISION are now answered or deferred as listed above. PLATFORM_VISION.md was NOT edited.
 
 ## 8. Review log (Architect writes here)
 
@@ -157,6 +212,9 @@ Facts (src): `application.properties` has `ddl-auto=update` and a Postgres URL; 
 | 2026-11-29 | P2-A | VERIFIED (both halves, backend and frontend; relayed 03:15) | Architect verdict as relayed by the coordinator. |
 | 2026-11-29 | Protocol amendments (updates 12+13, relayed 03:40) | recorded | Section 0 (A to E), Section 5 design briefs (calendar, services, content), P2-D part 1 plan in Section 6 awaiting Architect review. Coordinator does not mark any BIG task VERIFIED. |
 | 2026-11-29 | D-calendar, D-services, D-content (design briefs) | VERIFIED (pre-approved) by coordinator (per Section 0 (B), relayed 03:45) | SMALL, doc-only; Section 6 block present; no frontend code so analyze/check_rules not applicable; no out-of-scope edits; no AT-/E2E- edits; no live write; no secrets. |
+| 2026-11-29 | Owner scope additions (update 15, relayed 04:01) | recorded | Section 0b: 12 rows OS-*, all NOT OPENED, BIG. Questions answered/open in Section 7. Nothing opened. |
+| 2026-11-29 | Execution order v1 (update 16, relayed 04:01) | Owner ranking recorded; Architect adjustments (a)(b)(c) recorded as accepted unless vetoed | Section 0c. Nothing opened. |
+| 2026-11-29 | D-payments (design brief 5.4) | DONE-CLAIMED, SMALL, doc-only | Section 6 block present. Coordinator marks VERIFIED (pre-approved) per Section 0 (B) after checking the conditions. |
 | 2026-11-29 | P2-B | DONE-CLAIMED (relayed 03:42) | PR #20, merge d653e3d, PR CI run 46212133191 success. Block in Section 6. Awaiting Architect verification. |
 | 2026-11-29 | Phase 1 carry-over | closed (Architect SYNC update 11, relayed 03:28) | R2-SETTINGS-PUT VERIFIED; row in AGENT_TASKS Section 8. |
 
