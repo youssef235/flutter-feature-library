@@ -32,6 +32,14 @@ BIG = only the Architect sets VERIFIED: anything that changes the DB schema, the
 
 > إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED للمهام الكبيرة. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md و PHASE2_TASKS.md؛ لو الحزمة اختلفت معاهم، الملفات تكسب وقول على الاختلاف. Phase 1 اتقفل (PHASE 1 CLOSED). Phase 2 شغالة حسب PHASE2_TASKS.md، وقواعد التوازي والمراجعة (Section 0) ملزمة. الـ coordinator بيعلّم المهام الصغيرة VERIFIED (pre-approved) بالشروط، وإنت بتراجع الكبيرة بس. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
 
+**(F) ZERO-COST RULE AND HOSTING (Owner decision 2026-11-29 22:00, relayed).**
+- The zero-cost rule applies DURING DEVELOPMENT: free hosting and free tools only until launch.
+- From LAUNCH DAY the backend runs on a PAID server paid by the platform. The purchase is made by the Owner on his own account; no card, payment detail or key is ever shared with agents. At that point the laptop, the quick tunnel and the Worker proxy are retired.
+- Web and dashboard stay on Cloudflare Pages. PLATFORM_VISION Section 15 item 6 is answered as option (a): one shared multi-tenant backend; a self-hostable backend in the bundle stays optional and later.
+- P2-L is still required before any external customer (backups with a tested restore, rate limits, JWT_SECRET policy, monitoring, secrets policy).
+- Related SMALL doc task (backend lane, draft only, no purchase): a hosting comparison against: no cold start, region near Egypt, daily backups with a restore test, portable (Docker), exit path. Every price or limit cites the official page with a "last verified" date.
+- PLATFORM_VISION.md is not changed by this decision.
+
 ## 0b. Owner scope additions (Architect SYNC update 15, relayed 04:01)
 
 Recorded only. All 13 rows: status NOT OPENED, tier BIG. Nothing is opened. Costs (payment fees, Apple account, macOS) are the customer's, on the customer's accounts. The platform must in the end cover every kind of app idea.
