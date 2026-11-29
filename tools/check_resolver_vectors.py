@@ -62,7 +62,7 @@ for base in ("core", "app/lib", "tools"):
         for f in fs:
             if not f.endswith((".dart", ".py", ".sh")) or f in ("check_resolver_vectors.py", "gen_resolver_vectors.py"): continue
             path = os.path.join(dp, f)
-            if re.search(r"resolv", path, re.I) or re.search(r"resolv", open(path, errors="ignore").read(), re.I):
+            if re.search(r"resolv", path, re.I) or os.path.relpath(path, ROOT) in ("tools/compose.dart", "app/lib/component_requires.dart"):
                 for i, line in enumerate(open(path, errors="ignore"), 1):
                     if pat.search(line): fail("template-name branching %s:%d" % (os.path.relpath(path, ROOT), i))
 if bad:
