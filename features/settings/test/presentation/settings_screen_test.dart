@@ -13,6 +13,7 @@ void main() {
     final feature =
         SettingsFeature(
           config: config,
+          strings: SettingsStrings.en,
           repository: FakeSettingsRepository(latency: Duration.zero),
         )..init(
           FeatureContext(
@@ -81,5 +82,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(feature.cubit.state.settings!.notificationsEnabled, isFalse);
+  });
+
+  testWidgets('the default screen is Arabic and reads right to left', (
+    tester,
+  ) async {
+    final feature =
+        SettingsFeature(
+          repository: FakeSettingsRepository(latency: Duration.zero),
+        )..init(
+          FeatureContext(
+            eventBus: EventBus(),
+            storage: InMemoryKeyValueStore(),
+          ),
+        );
+    final builder = feature.routes[SettingsFeature.settingsRoute]!;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(builder: builder),
+      ),
+    );
+    await feature.loadFor('u-1');
+    await tester.pumpAndSettle();
+
+    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('المظهر'), findsOneWidget);
+    expect(find.text('داكن'), findsOneWidget);
+    expect(find.text('الإشعارات'), findsOneWidget);
+    expect(find.text('Settings'), findsNothing);
+    expect(find.text('Dark'), findsNothing);
+    final dir = Directionality.of(tester.element(find.text('المظهر')));
+    expect(dir, TextDirection.rtl);
   });
 }

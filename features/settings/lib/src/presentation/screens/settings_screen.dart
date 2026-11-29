@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/user_settings.dart';
 import '../../settings_config.dart';
+import '../../settings_strings.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/settings_state.dart';
 
@@ -14,77 +15,85 @@ import '../cubit/settings_state.dart';
 /// taps to the cubit; applying theme/locale changes is the host's job,
 /// wired through the `SettingsUpdated` event.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, this.config = const SettingsConfig()});
+  const SettingsScreen({
+    super.key,
+    this.config = const SettingsConfig(),
+    this.strings = SettingsStrings.ar,
+  });
 
   final SettingsConfig config;
+  final SettingsStrings strings;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
-      body: SafeArea(
-        child: BlocBuilder<SettingsCubit, SettingsState>(
-          builder: (context, state) {
-            final settings = state.settings;
-            return switch (state.status) {
-              SettingsStatus.initial || SettingsStatus.loading => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              SettingsStatus.error when settings == null => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Text(
-                    state.message ?? 'Settings are unavailable right now.',
+    final rtl = strings == SettingsStrings.ar;
+    return Directionality(
+      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
+        appBar: AppBar(title: Text(strings.title)),
+        body: SafeArea(
+          child: BlocBuilder<SettingsCubit, SettingsState>(
+            builder: (context, state) {
+              final settings = state.settings;
+              return switch (state.status) {
+                SettingsStatus.initial || SettingsStatus.loading =>
+                  const Center(child: CircularProgressIndicator()),
+                SettingsStatus.error when settings == null => Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Text(state.message ?? strings.unavailable),
                   ),
                 ),
-              ),
-              _ => ListView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                children: [
-                  if (config.themePicker) ...[
-                    const SettingsSectionHeader(title: 'Appearance'),
-                    ThemeModeSelector(
-                      selected: settings!.themeMode,
-                      onSelected: (mode) =>
-                          context.read<SettingsCubit>().setThemeMode(mode),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
-                  if (config.languages == LanguageOptions.enAr) ...[
-                    const SettingsSectionHeader(title: 'Language'),
-                    LanguageSelector(
-                      selected: settings!.language,
-                      onSelected: (language) =>
-                          context.read<SettingsCubit>().setLanguage(language),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
-                  if (config.notificationsToggle)
-                    NotificationsTile(
-                      enabled: settings!.notificationsEnabled,
-                      onChanged: (enabled) => context
-                          .read<SettingsCubit>()
-                          .setNotificationsEnabled(enabled),
-                    ),
-                  if (state.status == SettingsStatus.saving)
-                    const Padding(
-                      padding: EdgeInsets.only(top: AppSpacing.md),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                  if (state.status == SettingsStatus.error &&
-                      state.message != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.md),
-                      child: Text(
-                        state.message!,
-                        style: TextStyle(color: AppColors.error),
-                        textAlign: TextAlign.center,
+                _ => ListView(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  children: [
+                    if (config.themePicker) ...[
+                      SettingsSectionHeader(title: strings.appearance),
+                      ThemeModeSelector(
+                        strings: strings,
+                        selected: settings!.themeMode,
+                        onSelected: (mode) =>
+                            context.read<SettingsCubit>().setThemeMode(mode),
                       ),
-                    ),
-                ],
-              ),
-            };
-          },
+                      const SizedBox(height: AppSpacing.lg),
+                    ],
+                    if (config.languages == LanguageOptions.enAr) ...[
+                      SettingsSectionHeader(title: strings.language),
+                      LanguageSelector(
+                        selected: settings!.language,
+                        onSelected: (language) =>
+                            context.read<SettingsCubit>().setLanguage(language),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                    ],
+                    if (config.notificationsToggle)
+                      NotificationsTile(
+                        strings: strings,
+                        enabled: settings!.notificationsEnabled,
+                        onChanged: (enabled) => context
+                            .read<SettingsCubit>()
+                            .setNotificationsEnabled(enabled),
+                      ),
+                    if (state.status == SettingsStatus.saving)
+                      const Padding(
+                        padding: EdgeInsets.only(top: AppSpacing.md),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                    if (state.status == SettingsStatus.error &&
+                        state.message != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.md),
+                        child: Text(
+                          state.message!,
+                          style: TextStyle(color: AppColors.error),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                  ],
+                ),
+              };
+            },
+          ),
         ),
       ),
     );
@@ -115,10 +124,12 @@ class SettingsSectionHeader extends StatelessWidget {
 class ThemeModeSelector extends StatelessWidget {
   const ThemeModeSelector({
     super.key,
+    required this.strings,
     required this.selected,
     required this.onSelected,
   });
 
+  final SettingsStrings strings;
   final AppThemeMode selected;
   final ValueChanged<AppThemeMode> onSelected;
 
@@ -126,20 +137,20 @@ class ThemeModeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return SegmentedButton<AppThemeMode>(
       key: const Key('settings.theme'),
-      segments: const [
+      segments: [
         ButtonSegment(
           value: AppThemeMode.system,
-          label: Text('System'),
+          label: Text(strings.system),
           icon: Icon(Icons.settings_suggest),
         ),
         ButtonSegment(
           value: AppThemeMode.light,
-          label: Text('Light'),
+          label: Text(strings.light),
           icon: Icon(Icons.light_mode),
         ),
         ButtonSegment(
           value: AppThemeMode.dark,
-          label: Text('Dark'),
+          label: Text(strings.dark),
           icon: Icon(Icons.dark_mode),
         ),
       ],
@@ -178,10 +189,12 @@ class LanguageSelector extends StatelessWidget {
 class NotificationsTile extends StatelessWidget {
   const NotificationsTile({
     super.key,
+    required this.strings,
     required this.enabled,
     required this.onChanged,
   });
 
+  final SettingsStrings strings;
   final bool enabled;
   final ValueChanged<bool> onChanged;
 
@@ -189,8 +202,8 @@ class NotificationsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return SwitchListTile(
       key: const Key('settings.notifications'),
-      title: const Text('Notifications'),
-      subtitle: const Text('App updates and announcements'),
+      title: Text(strings.notifications),
+      subtitle: Text(strings.notificationsHint),
       value: enabled,
       onChanged: onChanged,
     );
