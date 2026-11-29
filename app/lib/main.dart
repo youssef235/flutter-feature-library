@@ -554,9 +554,16 @@ class _BannaAppState extends State<BannaApp> {
     _storeConnector.mount();
     // A preview login changes which user the store data belongs to: reload
     // the store group with the au_ id on open, forget it on exit.
+    // The core group (settings, notifications) is per user too and was
+    // loaded with the owner's id at sign-in: under the au_ token that PUT is
+    // a 403, so it reloads with the au_ id on open and with the owner's id
+    // again on exit.
     PreviewSession.onUserChanged = () {
-      _loadedGroups.remove('store');
+      _loadedGroups
+        ..remove('store')
+        ..remove('core');
       if (PreviewSession.userId != null) _ensureGroup('store');
+      _ensureGroup('core');
     };
     // Host-level forwarding: the cart never imports the catalog, so the
     // host maps DishAddedToCart onto the cart's incoming contract.
