@@ -205,6 +205,31 @@ Facts (src): `application.properties` has `ddl-auto=update` and a Postgres URL; 
 9. Open question for the Architect: baseline from a dump of the live schema (read-only `pg_dump -s`, needs the Owner go) or from the Hibernate-generated schema (no live contact). Proposed: the Hibernate-generated one.
 10. Not in this task: new `app_id` columns, blueprint storage, `app_managers`.
 
+### Evidence P2-D part 1  (status: DONE-CLAIMED, backend lane, BIG; the Architect verifies; recorded 2026-11-29 ~04:50; markers: [live] I ran it, [src] source page, [unproven] not checked)
+
+Authority: work done under the Owner's general permission (WhatsApp voice note 04:31, relayed by the coordinator 04:32): code push and `.github/workflows` allowed within Phase 2; live-DB migration, deploy and restart stay forbidden. Pushed branch only, never `mvp/sprint-1`.
+
+Where: branch `p2d-flyway` (https://github.com/youssef235/app-builder-backend/tree/p2d-flyway), PR https://github.com/youssef235/app-builder-backend/pull/1 (title says DO NOT MERGE). 5 files, byte-verified by sha256 against the local commit 942c54f: `pom.xml` (flyway starter + flyway-database-postgresql), `src/main/resources/application.properties` (flyway on, baseline-on-migrate, baseline-version=1; ddl-auto still `update`), `src/test/resources/application.properties` (flyway off for H2), `db/migration/V1__baseline.sql` (sha256 0d4ae907f003a503713a8dfb47d1fde1ec166c0391e8aa14ae20bda4fd2122c1, 53 tables), `.github/workflows/postgres-lane.yml` (sha256 af6e74f3672f7a0e3d68f1b6f256a65cbcdc49678ef76aadcee372ec39a4ad97). A `test.yml` already existed at `.github/workflows`; the Plan above was wrong on that point.
+ddl-auto=validate: separate local commit 1813540, NOT pushed (condition d). Reason: validate must not reach the live jar before the Owner returns.
+MERGE is forbidden until the Owner returns: merging turns Flyway on in `application.properties` on `mvp/sprint-1`, and the next restart of the laptop jar would stamp the live DB. That is the live-migration step. Running jar stays 373ac9e.
+
+Versions: V1 is built from the Hibernate-generated schema, NOT from pg_dump output [live]. pg_dump/psql in the sandbox are 14.24, used only for scratch dumps [live]. CI Postgres 16.16 (embedded here, `postgres:16` service container in CI) [live]. Flyway 12.4.0 [live]; Redgate lists PostgreSQL 12 to 18 as supported [src: https://documentation.red-gate.com/flyway/getting-started-with-flyway/system-requirements/supported-databases-and-versions]. Neon major 18.7 [live, read-only `SHOW server_version`, Owner OK 04:21]. [unproven] V1 applied on PG 18 (no PG 18 binary here).
+
+Lanes [live]:
+- Empty lane PG 16.16: jar boots, Flyway applies "1 baseline", 53 tables, health 200. CI: postgres-lane run 46217335969 SUCCESS (https://github.com/youssef235/app-builder-backend/actions/runs/46217335969), empty Postgres 16 service container, Flyway V1 + ddl validate, health OK.
+- Old-schema lane (schema-only dump of the jar a92994e booted on an empty PG 14, 1723 lines): new jar stamps "Flyway Baseline" at v1, ddl update adds the missing tables, 55 tables, health 200. Orphans `coupons` and `coupon_uses` untouched.
+- ddl-auto=validate on the pristine a92994e schema fails with "missing column [abi] in table app_builds": that schema predates HEAD. Expected.
+- H2 lane: 404 tests, 0 failures, 0 errors locally. CI backend-tests #9 on the PR: https://github.com/youssef235/app-builder-backend/actions/runs/46217335882 (result not yet recorded here).
+- Full suite on PG 16.16 with Flyway + validate: 404 run, 397 pass, 1 failure + 6 errors. 6 errors are tests that pin an H2 URL (SeedDefaultTest 2, SeedOffTest 1, OldSchemaBootTest 3). 1 failure is data isolation (BookingCatalogControllerTest.aVenueWithoutServicesStillOpens: expected 0 services, got 1, Postgres keeps rows across test classes). No test edited. So CI does only the empty-PG16 boot proof; the full suite stays on H2.
+
+Schema diff:
+- V1 (PG 16) vs HEAD built by ddl update (PG 14): 359 vs 359 columns, 0 column diffs, 0 check/FK diffs; 20 rows of unique-constraint/index NAME differences only (Hibernate `uk...` vs Postgres `*_key`). Caused by create vs update, not by 14 vs 16.
+- V1 vs pristine a92994e: only in old: `coupons`, `coupon_uses`. Only in V1: `app_users`, `coupons_v2`, `coupon_uses_v2`, `store_banners`, `store_cart_coupons`, plus columns `app_builds.abi`, `store_cart_entries.app_id`, `store_categories.app_id`, `store_orders.app_id/coupon_code/coupon_discount`, `store_products.app_id`, `store_reviews.app_id`. All REAL differences (old schema predates later commits), none version-only.
+- V1 vs LIVE Neon [live, read-only, 2 SELECTs on information_schema.columns, project app-builder, production]: live has 55 public tables and 371 columns. Without the 2 orphans: 359 columns, md5 of the ordered "table.column:type:length:nullable" list = db1bfd7814358965d243a65d94cc7401, identical to V1 on PG 16.16. So live columns equal V1. [unproven] constraint and index names on live, and V1 on PG 18.
+- The snapshot `db-snapshot-20261128-1535` is CSV row data, not a schema; it was not used for the diff (condition c said "restored-snapshot schema"; the live read-only diff replaces it).
+
+HARD LIMITS observed: no live DB change (only the read-only SELECTs above), no deploy, no restart, no AT-/E2E- edit, nothing merged, nothing pushed to `mvp/sprint-1`.
+
 ## 7. Questions for the Architect (agents write here)
 
 - None from agents yet. Recorded from the Architect SYNC update 15 (relayed 04:01):
