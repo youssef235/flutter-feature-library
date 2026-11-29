@@ -1,4 +1,4 @@
-# ARCHITECT_HANDOFF (2026-11-29 05:25، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
+# ARCHITECT_HANDOFF (2026-11-29 05:50، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
 
 إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED للمهام الكبيرة. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md و PHASE2_TASKS.md؛ لو الحزمة اختلفت معاهم، الملفات تكسب وقول على الاختلاف. Phase 1 اتقفل (PHASE 1 CLOSED). Phase 2 شغالة حسب PHASE2_TASKS.md، وقواعد التوازي والمراجعة (Section 0) ملزمة. الـ coordinator بيعلّم المهام الصغيرة VERIFIED (pre-approved) بالشروط، وإنت بتراجع الكبيرة بس. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
 
@@ -99,3 +99,7 @@
 - أسئلة مستنية المهندس: Q1 (الجداول الخاصة باليوزر في الـ 26: app_id ولا user-scoped؟) وQ2 (@OnDelete في الكود ولا migration؟). التفاصيل في Section 7.
 - 05:15 بند OS جديد (متنقل من الـ coordinator): تحسين usability المنصة نفسها (ويب وشاشات كبيرة أولًا، المعاينة جوه نفس الشاشة)، NOT OPENED، frontend، بعد فحوص P1. كل بنود OS بقت 13.
 - مفيش تغيير حالة في التحديث ده.
+- 05:50 P2-D part 2 step 2 (blueprint storage): اتسجل DONE-CLAIMED (الـ Architect هو اللي يراجع) في PHASE2_TASKS Section 6. V2__app_blueprints.sql + package blueprints + 5 اختبارات جديدة على فرع p2d-flyway بس. الـ suite على H2: 412 بدون فشل. boot على PostgreSQL 16.16 فاضية: Flyway 1+2 نجحوا والـ validate تمام. CI: postgres-lane #16 وbackend-tests #24 Success. الـ API على مسار /api/v1/apps/{userId}/{appId}/blueprint (اختلاف بسيط عن الخطة، مسجل).
+- أسئلة مستنية المهندس: Q1 وQ2 زي ما هم، وسؤال غير معطّل: هل المانيفست يحتاج schema_version.
+- مفيش تغيير حالة في التحديث ده.
+
