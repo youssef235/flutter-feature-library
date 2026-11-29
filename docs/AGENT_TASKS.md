@@ -626,6 +626,17 @@ Commits on mvp/sprint-1: a0fecc80c1, 48c10efcd3, 60d103a2c0, 878cdbd01b, 36a151a
   - The running jar is unchanged (373ac9e). No rebuild, redeploy or restart. The dashboard write path for the banner is not built (Section 9 P1).
 Out-of-scope edits: none.
 
+### Evidence OS-16 always-embedded preview  (status: DONE-CLAIMED, BIG, Architect verifies; accepted as DONE-CLAIMED 2026-11-29)
+Commits on main: 4af90df (PR #28, merge 5adfde8), b3d1480 (PR #29, merge ef2fb24). Deployed to production under the Owner's general permission; version.txt ef2fb24.
+  - Local: app 427 tests, core 30, check_rules exit 0. `flutter analyze` shows the same 2 issues under tools/ (not compared with main before my change).
+  - live-verified (production, 1280x720): platform dark and phone light with real store data; owner still signed in after the preview opened; the iframe holds no owner token.
+  - live-verified: /#/preview-embed/tpl-store, tpl-restaurant and tpl-bookings render with the "template demo data" notice; /#/preview-embed/app-1234 shows "المعاينة دي مش متاحة".
+  - NOT verified live: 401 inside the iframe does not sign the owner out; failure + retry state; narrow (<1100px) stacked layout; lazy load via the Network tab. The /preview/<id> deep link, when opened on the platform, ends on /home (not a preview page); not checked against the earlier build, so unknown if this is new.
+  - Known limit: restaurant and bookings embeds use template demo data, no API session until P2-H (D16). Nothing implies a real order.
+  - Checklist for future embed PRs: docs/evidence/EMBED-CHECKLIST.md.
+  - Incident (2026-11-29, about 10 minutes): PR #28 reached production with a bug found only by the live check. On web the browser URL is the first route name, so `/preview-embed/tpl-x` was an unknown route, the iframe rendered nothing, and every app-details page showed a spinner forever; the phone column also had no dark background. Found by me in the live check right after deploy, fixed in PR #29 (one fix commit, regression test that fails without it), redeployed. Cause: the tests passed a route directly and never the browser-URL-first-route case; the live check should have run before reporting, not after.
+Out-of-scope edits: none.
+
 ## 7. Questions for the Architect (agents write here)
 
 - Base check: `git merge-base --is-ancestor 3ade301 ef28d99` is true (3ade301 is an ancestor; chain 3ade301 -> 098b720 -> ef28d99). Baseline on ef28d99 itself: app 341 tests (run before FE-1; core 27 and the 30 features were not changed since 3ade301, full suite not re-run on ef28d99).
