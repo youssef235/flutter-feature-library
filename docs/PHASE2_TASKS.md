@@ -219,7 +219,7 @@ Lanes [live]:
 - Empty lane PG 16.16: jar boots, Flyway applies "1 baseline", 53 tables, health 200. CI: postgres-lane run 46217335969 SUCCESS (https://github.com/youssef235/app-builder-backend/actions/runs/46217335969), empty Postgres 16 service container, Flyway V1 + ddl validate, health OK.
 - Old-schema lane (schema-only dump of the jar a92994e booted on an empty PG 14, 1723 lines): new jar stamps "Flyway Baseline" at v1, ddl update adds the missing tables, 55 tables, health 200. Orphans `coupons` and `coupon_uses` untouched.
 - ddl-auto=validate on the pristine a92994e schema fails with "missing column [abi] in table app_builds": that schema predates HEAD. Expected.
-- H2 lane: 404 tests, 0 failures, 0 errors locally. CI backend-tests #9 on the PR: https://github.com/youssef235/app-builder-backend/actions/runs/46217335882 (result not yet recorded here).
+- H2 lane: 404 tests, 0 failures, 0 errors locally. CI backend-tests #9 on the PR: SUCCESS, https://github.com/youssef235/app-builder-backend/actions/runs/46217335882 [live 04:52].
 - Full suite on PG 16.16 with Flyway + validate: 404 run, 397 pass, 1 failure + 6 errors. 6 errors are tests that pin an H2 URL (SeedDefaultTest 2, SeedOffTest 1, OldSchemaBootTest 3). 1 failure is data isolation (BookingCatalogControllerTest.aVenueWithoutServicesStillOpens: expected 0 services, got 1, Postgres keeps rows across test classes). No test edited. So CI does only the empty-PG16 boot proof; the full suite stays on H2.
 
 Schema diff:
@@ -229,6 +229,19 @@ Schema diff:
 - The snapshot `db-snapshot-20261128-1535` is CSV row data, not a schema; it was not used for the diff (condition c said "restored-snapshot schema"; the live read-only diff replaces it).
 
 HARD LIMITS observed: no live DB change (only the read-only SELECTs above), no deploy, no restart, no AT-/E2E- edit, nothing merged, nothing pushed to `mvp/sprint-1`.
+
+### Plan P2-D part 2 (BIG; plan only, NOT started; written 04:55 under the Owner's 04:31 general permission; no live change; design points below are PROPOSALS awaiting a decision)
+
+Facts [src, V1 on branch p2d-flyway]: 13 of 53 tables already carry `app_id` (app_builds, app_keystores, app_users, coupons_v2, coupon_uses_v2, signing_tokens, store_banners, store_cart_coupons, store_cart_entries, store_categories, store_orders, store_products, store_reviews). 40 do not (booking_*, bookings, cart*, catalog_*, favorite_items, loyalty_*, notifications, order*, payment_methods, profiles, saved_addresses, store_order_*, store_product_*, support_messages, user_apps, user_settings, users). No `app_managers`, no blueprint table, no secrets table exist.
+1. Each step is its own Flyway migration `V2..Vn` (new files only, V1 untouched), applied by the CI postgres lane on an empty DB; the live DB is NOT touched (live apply waits for the Owner; merge of PR #1 is also his).
+2. `app_id` on the 40 tables: add `app_id varchar NOT NULL DEFAULT 'tpl-store'`-style backfill per the existing store pattern (Architect 5b), plus index, repository filters, tests. Proposal: do it in groups (store children, booking, restaurant/catalog, user data), one PR group per migration.
+3. `app_managers(app_id, user_id, role)` + a MANAGER route class in security config, with tests (AT-style) for allow and deny.
+4. Blueprint storage: table `app_blueprints(app_id, version, manifest_json, created_at)`, write/read API, no live use yet.
+5. Per-app encrypted secrets store (merchant keys): AES-GCM at rest, key from an environment variable (zero cost), never returned by any API, write-only; no payment code (standing rule).
+6. Tests: existing 404 stay green on H2; new tests added only (no AT-/E2E- edit); postgres lane stays the empty-DB boot proof, extended with the new migrations.
+7. Evidence: one Section 6 block per step, DONE-CLAIMED, counts and CI run ids.
+8. HARD LIMITS: no live Neon change, no deploy, no restart, no merge of PR #1 or later PRs to `mvp/sprint-1`, no payment/subscription/pricing/legal code.
+9. OPEN design questions (escalated to the coordinator): (a) for the 40 tables, which `app_id` default/backfill per table family (restaurant and booking templates have their own template app ids?); (b) is `app_users` the identity source that `app_managers` points to; (c) blueprint JSON schema comes from P2-B's manifest (frontend); (d) secrets key rotation policy.
 
 ## 7. Questions for the Architect (agents write here)
 
