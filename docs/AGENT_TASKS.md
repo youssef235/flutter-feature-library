@@ -506,7 +506,7 @@ Backend value `auth,store_catalog,store_cart,store_orders` is a comma-joined str
   - Host: the Owner's laptop, port 8081, Neon DB, behind a Cloudflare quick tunnel and the Worker binaa-api-proxy.ynader2017.workers.dev. SnapDeploy containers are stopped until 2026-12-23 and were not started. Cloudflare Pages is the only web host.
   - Smoke through the Worker (status codes only): health 200 at 01:50 and 02:00; preview store categories and products 200.
   - JWT_SECRET: YES for the live host, a new secret was generated for the laptop and stored in the vault (value never printed). Not confirmed for the old Codespace and SnapDeploy envs.
-  - Web: published main.dart.js md5 14678080e56c8570357bbb87605b51b2 = version c723e9e (see Evidence R2-UX). md5 of the zip: not recorded.
+  - Web (updated 2026-11-29 02:39, backend agent) [live]: Cloudflare Pages app-builder-demo serves c24c893, deployed 2026-11-29 02:28. version.txt = c24c893; published main.dart.js md5 = 8f56e134a8275903e35699707b68face = the zip's main.dart.js md5; zip md5 = 4a525d1c92e663b32d646173c6c05545. Temp Pages token deleted, verified dead, shredded. (The older c723e9e line is superseded; see Evidence R2-UX.)
   - Hosting risks (Owner decision 2026-11-29: hosting stays LOCAL until Phase 2 is finished, a TEMPORARY decision, zero cost, not a fix): laptop sleep takes the site down; the tunnel address changes on any cloudflared restart and the Worker then needs a redeploy; a tunnel failure gives Worker 530 with no failover; any backend code change needs a rebuild and a laptop restart (short downtime on the live site). A stable host must be decided BEFORE P2-L and P2-M (first external customer). No work on a new host now.
 - Local only, not pushed (no token): the PLATFORM_VISION dashboard decision and this evidence. Push waits for the next Owner-approved token.
 
@@ -730,6 +730,8 @@ When the dispatches run, the Owner hands over the run URL and the proof block (a
 
 ### Backend files stored (frontend, 2026-11-28)
 `docs/contracts/SHA256SUMS` (12 files, `sha256sum -c` -> 12 OK, replaces the 9-file list), `docs/evidence/R1-runbook.md` (backend runbook v4), `docs/evidence/BE-8-TenantIsolationAcceptanceTest.diff` (backend commit d9098c4) and `docs/evidence/BE-round3-features-be8-be6.md`, copied unchanged as relayed.
+
+- D13 fact for the settings question (backend agent, 2026-11-29 02:39) [src, not re-tested live]: `/api/v1/settings/{id}`, `/api/v1/notifications/{id}` and `/api/v1/profiles/{id}` are in the BOTH list of RouteClassPolicy (D13), so an au_ app token may call them, and OwnershipGuard requires the path id to equal the token subject. An au_ token with its OWN au_ id works; an au_ token with the owner's platform id gets 403 by design. So the preview settings 403 is fixed on the frontend by sending PreviewSession.userId; no backend change. No backend edit was made for it.
 
 ## 8. Review log (Architect writes here)
 
