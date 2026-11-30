@@ -430,6 +430,17 @@ SKIPPED in the order, with reasons (recorded as the coordinator asked): P2-C res
 9. Evidence: one Section 6 block, DONE-CLAIMED, counts, CI run ids, jar sha, PG 16.16.
 10. HARD LIMITS: no Neon change, no deploy or restart, no merge to mvp/sprint-1 or main, no payment, subscription, pricing or legal code, no secrets.
 
+### Evidence Docker rehearsal v5 on PG 18  (status: DONE-CLAIMED, SMALL; backend lane; local, not CI, JDK 17.0.12 build and run, dump 12:21; recorded 2026-11-30 ~03:15; numbers are [relayed] from the Owner's pasted outputs, not run by the backend agent; the rehearsal ran on the 12:21 dump copy, not on live Neon)
+- HEAD rehearsed: 932b633b9dc323637055f39b19944e5642db6934, clone `C:/binaa-rehearsal/p2d-flyway`, status empty, clone deleted afterwards. Built with the cached Maven 3.10.1 dist (the mvnw fetch failed), JDK 17.0.12, `-DskipTests package`, BUILD SUCCESS.
+- Jar sha256 4fe25f3726c7e40dd0a1d431d38d7d1685d7fd01b7a0cf5d883efe1b93dc39cc (live jar 373ac9e is 139f969f59cedb749d19b4d0b4eae7cf6b18e1909f0e74cc8464ed6e7a42b021). It contains migrations V1..V8. jar-932b633.jar is kept OUTSIDE the repo, at `C:/binaa-rehearsal/jar-932b633.jar`.
+- Target: container postgres:18 `v4-throwaway-pg18`, host port 5434, restored from the 12:21 dump (55 tables, flyway_schema_history absent before boot, users 23, user_apps 10). Boot on `--server.port=8082`, ddl-auto=validate, Flyway JDBC line showed localhost:5434/appbuilder_copy. Port 8081 stayed up.
+- Flyway history 1..8, all success=t. Boot time "Started ... in 22.519 seconds"; migrations ran 02:53:04.107 to 02:53:05.203 (about 1.1 s).
+- The 10 rows before > after: profiles 10>0, user_settings 3>0, notifications 1>0, favorite_items 1>0, payment_methods 0>0, support_messages 6>0. V4 deleted 21 demo rows in total (payment_methods was already 0). The seeders wrote nothing back into them.
+- Platform tables unchanged: users 23, user_apps 10, app_builds 21, app_keystores 0.
+- The 12 checks, actual values: 12, 0, "1,2,3,4,5,6,7,8", 1, 1, 1, 3, 2, 1, 1, 1, 6, all as expected.
+- SQL proof of the app-managers flow: exit=0, no ERROR. `count(1)` was used for steps 3, 5, 6 (WhatsApp stripped the asterisks; the counts are the same).
+- Neon was not touched. The live jar 373ac9e was not touched. Not a CI result.
+
 ## 7. Questions for the Architect (agents write here)
 
 - Architect decisions relayed by the Owner 2026-11-29 14:32, recorded as relayed (answers to the 4 open questions): M3 approved (see Evidence M3); secrets key rotation deferred to the P2-L backlog; SV1 and SV2 accepted as backend-only PRELIMINARY, no SV3; services and catalog stay separate tables. Also: re-run the lane on the latest p2d-flyway push when CI returns and report run ids; before any merge or live Flyway a pg_dump rehearsal including V3 and V4 plus the Owner's explicit go. Open for the Owner: PLATFORM_VISION Section 15 items 7, 8 and 9; GitHub Actions billing with no card (the frontend repo CI also fails jobs in 2s without steps, same pattern).
