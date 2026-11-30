@@ -1,16 +1,19 @@
-# ARCHITECT_HANDOFF (2026-11-30 00:45، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
+# ARCHITECT_HANDOFF (2026-11-30 04:05، ملخص فقط، المرجع الوحيد AGENT_TASKS.md)
 
 إنت Claude بتشتغل Architect ومراجع لمشروع Binaa (منصة بناء تطبيقات: Flutter library + Spring Boot backend). ما بتكتبش كود. بتكتب specs وقرارات، وبتراجع evidence، وبتحط الحالات VERIFIED أو REJECTED للمهام الكبيرة. الـ agents (coordinator واحد بيوزّع على backend وfrontend) بينفذوا بس، والـ Owner (Youssef) بينقل الرسايل بينكم. المرجع الوحيد AGENT_TASKS.md و PHASE2_TASKS.md؛ لو الحزمة اختلفت معاهم، الملفات تكسب وقول على الاختلاف. Phase 1 اتقفل (PHASE 1 CLOSED). Phase 2 شغالة حسب PHASE2_TASKS.md، وقواعد التوازي والمراجعة (Section 0) ملزمة. الـ coordinator بيعلّم المهام الصغيرة VERIFIED (pre-approved) بالشروط، وإنت بتراجع الكبيرة بس. ما تقبلش 'خلص' من غير evidence حسب Section 6، والملخصات مش evidence. اتكلم بالمصري، واكتب رسايل الـ agents جاهزة للنسخ في كتلة كود. ابدأ بمراجعة الملفات وقول: الحالة، والمفتوح، ونسبة التقدم، والرسالة الجاية للـ coordinator.
 
-> ملخص بس (حزمة تسليم محدثة 2026-11-30 حوالي 00:45 بتوقيت القاهرة، بطلب الـ Owner). ما غيّرتش أي حالة في Section 6 أو 8 ولا في PHASE2_TASKS.md بسببه. أي قيمة مش متسجلة مكتوبة "غير معروف". [live] = اتقاس النهارده، [src] = من الملفات، [relayed] = من الـ coordinator أو lane تانية أو الـ Owner، ما اتعادش قياسه هنا.
+> ملخص بس (حزمة تسليم محدثة 2026-11-30 حوالي 04:05 بتوقيت القاهرة، بطلب الـ Architect عن طريق الـ Owner). ما غيّرتش أي حالة في Section 6 أو 8 ولا في PHASE2_TASKS.md بسببه. أي قيمة مش متسجلة مكتوبة "غير معروف". [live] = اتقاس الليلة، [src] = من الملفات، [relayed] = من الـ coordinator أو lane تانية أو الـ Owner، ما اتعادش قياسه هنا.
 
 ## A. التاريخ والـ HEADs والـ deploy
-- التاريخ: 2026-11-30 ~00:45 (القاهرة).
-- Frontend (flutter-feature-library، main): HEAD قبل كوميت الحزمة = a42193de (PR #41، docs فقط) [live 00:34]. آخر كود: PR #29 (fix OS-16 embed route) و#28. docs اتدمجت بعدها: PR #32 (zero-cost + paid hosting)، #33 (handoff)، #34 (v4 local)، #35 (R1 six-point)، #36 (3 أسطر قديمة)، #38 (أرشفة Phase 1 في docs/evidence/ARCHIVE.md)، #39 (بلوكات الأرشفة وخطة P2-D-ENFORCE وورقة rate-limit)، #40 (verification row)، #41 (بروفة PG 18). الـ production web = ef2fb24 على app-builder-demo.pages.dev (آخر deploy، OS-16).
-- Backend (app-builder-backend) [relayed]: فرع p2d-flyway. الـ Owner بنى jar البروفة من clone نضيف عند 932b633b9dc323637055f39b19944e5642db6934، وفرقه عن 5e65466 ملفين docs فقط (حكم الـ Architect 00:39 [relayed]). آخر كوميت docs للـ backend بعد مزامنة الملفات: غير معروف (آخر مؤكد 7ff61605 وقت مزامنة الـ handoff). remote main = 927bf7f (R1)؛ PR #1 مش متدمج، DO NOT MERGE.
-- الريبوين الاتنين PRIVATE (اتحوّلوا لـ public حوالي 10 دقايق ورجعوا private 15:32 بعد ما الـ deep scan لقى استراتيجية/تسعير داخلي؛ 0 stars/watchers). مفيش history rewrite ولا repo عام منفصل من غير قرار Owner صريح.
-- الـ live: الـ backend بيشتغل من jar مبني من 373ac9e على لابتوب الـ Owner (port 8081، Neon PostgreSQL، غالبًا 18.7 [src قديم]) ورا Worker binaa-api-proxy بـ quick tunnel (بيتغيّر مع كل restart لـ cloudflared). الـ sha الفعلي الجاري ما اتعادش قياسه دلوقتي [unproven]. SnapDeploy مش مستخدمة ومفيش restart. أي deploy جديد ممنوع لحد go الـ Owner بعد pg_dump rehearsal على Neon. جزء الـ web: Pages بيخدم الـ build بتاع OS-16 (ef2fb24). بروفة PG 18 على نسخة مؤقتة (port 8082) ما لمستش الـ live ولا Neon بكتابة [relayed].
-- تطابق الملفات: الـ canonical للـ 4 ملفات = ريبو الـ frontend (حكم الـ Architect، relayed). آخر نسخ مؤكدة متطابقة بين الريبوين (حساب الـ backend من clone نضيف [relayed]): AGENT_TASKS 43ca39c8... (763 سطر)، PHASE2_TASKS f049bcf1... (481)، PLATFORM_VISION 21c38413... (236)، ARCHITECT_HANDOFF 8f02108a... (98). بعد كده الـ frontend ضاف بلوك PG 18 فبقى AGENT_TASKS عنده 774 سطر sha 28683f88...؛ مزامنة الـ backend لده: غير معروف. الـ shas الكاملة للحزمة دي في رد التسليم.
+- التاريخ: 2026-11-30 ~04:05 (القاهرة). حزمة بطلب الـ Owner/Architect (03:49). الحالة وقت الكتابة؛ أي تغيير بعدها مش هنا.
+- Frontend (flutter-feature-library، main): HEAD = b26a9783 [live 04:04]. آخر كوميتات الكود زي ما هي في AGENT_TASKS؛ الـ production web = ef2fb24 على app-builder-demo.pages.dev (آخر deploy، OS-16) [relayed، ما اتعادش قياسه].
+- Backend (app-builder-backend) [live 04:04]: p2d-flyway = 892e2b07 (docs فقط؛ src وpom نفس 932b633). main = 927bf7f4 (R1). mvp/sprint-1 = 4ee388af. PR #1 مش متدمج.
+- نتيجة go الـ Neon (نُفّذ 04:00-04:01 من sandbox مش من اللابتوب): Flyway طبّق V2..V8 على Neon الـ production من jar مبني من 932b633 (sha256 8dc28513f4fbd697b3a3532cd6cdd8c5fc314568a140abc33ba4b3b41aaf3437، غير jar البروفة لأن البناء مش reproducible). الـ boot "Started in 45.708 seconds" (تعدّى checkpoint الـ 45s بـ 0.7s على sandbox بـ 1 CPU، تحت حد الـ 120s). الستة جداول قبل = (10,3,1,1,0,6) مطابق للبروفة، بعد V4 = 0 كلهم؛ users 23 / user_apps 10 / app_builds 21 / app_keystores 0 بدون تغيير؛ history 1..8 كلها success=t؛ الـ 12 فحص = 12,0,"1,2,3,4,5,6,7,8",1,1,1,3,2,1,1,1,6 مطابقة. بعدها العملية اتقتلت. السجل: /downloads/mig-boot-932b633.log (workspace).
+- Rollback artifact قبل البوت: Neon branch pre-v2v8-migration-2026-11-30 (id br-shy-wildflower-bgku2mtl، من production، Expires = Never، اتعمل 03:53). الـ counts عليه = production قبل البوت. restore فعلي ما اتجرّبش [unproven]. فوقه PITR 6 ساعات.
+- الـ live دلوقتي: مفيش backend شغال. اللابتوب مقفول والـ jar القديم 373ac9e واقف؛ الموقع واقف. Worker binaa-api-proxy لسه على upstream القديم (ما اتلمسش). health عبر الـ Worker، login الـ Owner، preview tpl-store: مؤجلة لحد ما يتوفر host عام (مش متخطّاة).
+- الريبوين PRIVATE. مفيش history rewrite.
+- تطابق الملفات (sha256 كامل، أسطر) [live 04:03، من الريبوين مباشرة، frontend main مقابل backend p2d-flyway]:
+  AGENT_TASKS 774 سطر 28683f884cc020490835711ab73317fea02039130d0af00d44a060a9857677c0 (متطابق)؛ PLATFORM_VISION 236 سطر 21c38413ce99097bbcdce2db6f7d434a94f0597743c63637afe22a220a55c78f (متطابق)؛ PHASE2_TASKS مختلف: frontend 481 سطر f049bcf1a13e7a9fd51dc833ce074f0c0de44ca20a2d52380dd26263c5933fdb، backend 492 سطر a380d4291ddc8a99d6a4ff484adac9fb5e92babfb69e7ca23661653f8d157589 (الـ backend فيه 11 سطر زيادة: بلوك بروفة PG 18 v5؛ مزامنته للـ frontend الـ canonical لسه). ARCHITECT_HANDOFF: sha الملف ده في رد التسليم.
 
 ## B. جدول المهام
 | id | الحالة | lane | آخر كوميت | شرط مفتوح |
@@ -19,9 +22,9 @@
 | P2-A Audit | VERIFIED | الاتنين | بدون كود | ملاحظات مسجلة |
 | P2-B Manifest + capabilities | VERIFIED (SYNC 19) | frontend | d653e3d + 980218d | exempt list يتقلّص بس |
 | P2-C Resolver | OPENED، BIG. STEP 1 vectors متجمدة (sha d5d94244، 57 vector). STEP 3 Java validator DONE-CLAIMED (قبله Architect محليًا 15:04، VERIFIED النهائي بعد CI أخضر) | backend + frontend (Dart) | 20086b5 | CI ما اتجرّبش على الـ push ده. الـ validator "contract-tested" مش "authoritative" |
-| P2-D part 1 (Flyway V1 + Postgres CI) | DONE-CLAIMED، BIG | backend | p2d-flyway | Flyway على الـ live بعد pg_dump rehearsal + go |
-| P2-D step 1 (allow-list)، step 2 (V2 blueprints، V3 cascade) | DONE-CLAIMED | backend | p2d-flyway | V3 يغيّر FK على 12 جدول child |
-| P2-D batch 1 (app_id على 6 جداول، V4) | DONE-CLAIMED | backend | p2d-flyway | V4 بتمسح صفوف ديمو لما تتطبق على live |
+| P2-D part 1 (Flyway V1 + Postgres CI) | DONE-CLAIMED، BIG | backend | p2d-flyway | اتطبق على Neon 04:01 (V1..V8، شوف A)؛ مستني مراجعتك |
+| P2-D step 1 (allow-list)، step 2 (V2 blueprints، V3 cascade) | DONE-CLAIMED | backend | p2d-flyway | V3 اتطبق على Neon (12 FK cascade مطابقة) |
+| P2-D batch 1 (app_id على 6 جداول، V4) | DONE-CLAIMED | backend | p2d-flyway | V4 اتطبق على Neon ومسح 21 صف ديمو (بروفة مطابقة) |
 | P2-D step 3 M1 (V5 app_managers) وM2 (manager login) | DONE-CLAIMED | backend | 703d1f1 | اختبار M1 اتعدّل بقرارك 17:25 (fixture بيزرع user_apps)، by-design، مش AT-/E2E- |
 | P2-D step 3 M3 (قايمة MANAGER للـ /store-admin/**) | DONE-CLAIMED (approved 14:32 [relayed]) | backend | p2d-flyway | بدون |
 | P2-D step 4 S1 (secrets V6) | DONE-CLAIMED، PRELIMINARY | backend | p2d-flyway | تدوير المفتاح مؤجل لـ P2-L |
@@ -33,11 +36,11 @@
 | Design briefs (calendar، services، content، payments) | VERIFIED (pre-approved) | docs | PHASE2_TASKS Section 5 | بدون |
 
 ## C. المفتوح في كل lane وطلبات الـ Architect
-- Backend lane [relayed]: (1) بروفة PG 18 اتعملت (Section 6، Owner-run): restore سليم، V2..V8 success. لسه: أعداد الجداول الستة اللي V4 بيمسحها قبل/بعد V4، وفحوص الـ 12 FK cascade على نسخة PG 18. (2) ملف أوامر v2 (PREPARED-NOT-EXECUTED) عند الـ Architect للمراجعة؛ التنفيذ على نسخة مؤقتة قرار الـ Owner ومش محتاج go (قرار الـ Architect 00:39). (3) P2-D-ENFORCE ثم P2-F: NOT OPENED. P2-E ممنوع. (4) اسم/خطة/region الـ Neon: غير معروف. (5) هوية ريبو "florida": غير مؤكدة. مفيش طلبات Architect تانية معلّقة على الـ backend.
-- Frontend lane: اتنفّذ: الأرشفة (PR #38)، بلوكات Section 6 (PR #39)، بلوك PG 18 (PR #41). مستني: P2-C Dart side. الـ Architect بدأ مراجعة P2-C STEP 3 (BIG) وطلب حزمة evidence (الـ shas الكاملة لـ ResolverVectorsTest وResolverContract وresolver-vectors.json وreal-catalog.json وSHA256SUMS، نتيجة الـ 62 test، تأكيد الـ vectors d5d94244، نتيجة drift-guard الفاشلة قبل الإصلاح) [المسؤول: backend، عن طريق الـ coordinator]. OS-16: DONE-CLAIMED، VERIFIED النهائي بعد CI أو قبول الـ local proof.
-- الـ Owner: (1) go على Neon (V2..V8 ثم أي restart): ما اتعطاش. (2) merge PR #1/#23/#25 بعد الـ go بس. (3) قرار CI. (4) أسئلة Section 15 البنود 7 و8 و9. (5) سؤال JWT_SECRET على الـ Codespace. (6) تنفيذ أوامر v2 على النسخة المؤقتة بعد ما الـ Architect يراجعها (مش محتاجة go).
-- قيد الـ Architect (relayed 17:22): لحد رجوع الـ Owner، SMALL + prep بس. ممنوع: لمس اللابتوب، deploy، تغيير Neon، merge، فتح P2-E، test hooks في production، BIG جديد.
-- طلبات متكررة لسه ما اتنفذتش (متعلّمة): الأرشفة evidence/ARCHIVE.md (متكرر)، تنضيف origin الميت في الـ backend (متكرر)، جدولة BinaaBackend scheduled task بتبدأ java (متكرر، Owner/backend). اتنفّذ: v4 على لابتوب الـ Owner (23:15) وتسجيله في Section 6.
+- Architect: (1) تقرير ما بعد الـ boot (قبل أي merge لـ PR #1): أرقام الخطوة 4، الـ 12 فحص، حالة history، وإثبات login وpreview. الأرقام الأولى جاهزة في A؛ login وpreview مؤجلين لحد host عام. (2) مراجعة المرجع C (ResolverContract + ResolverVectorsTest، 597 سطر): جاهز عند الـ coordinator، مش شرط go، بيتبعت بعد المراجعة الحالية. A (migrations V1..V8) وB (RouteClassPolicy) اتبعتوا؛ B نضيف بدون finding بيمنع go (ملاحظة P2-L: مفيش revocation لـ admin token بعد حذف الصف). (3) مراجعة الـ BIG اللي DONE-CLAIMED (P2-D كله، SV1/SV2، خطة P2-D-ENFORCE، ورقة rate-limit).
+- Backend lane: نفّذ go-plan v2.5 (ملخص في A). مستني: استضافة عامة للكود عشان الـ login/preview/Worker يتأكدوا. الـ migration اتطبقت فالـ jar القديم 373ac9e ما بيشتغلش على الـ schema (V4 بيضيف app_id NOT NULL من غير default).
+- Frontend lane: مستني P2-C Dart side. الـ canonical للـ 4 ملفات عندهم؛ مزامنة PHASE2_TASKS من الـ backend لسه (بلوك PG 18 v5).
+- الـ Owner: (1) قرار الاستضافة (كوبون Clever Cloud أو دفع أو بديل: مفيش مضيف Java مجاني من غير كارت اتأكد). (2) تأكيد merge PR #1 بعد تقرير الـ Architect. (3) قرار CI. (4) أسئلة Section 15 البنود 7 و8 و9. (5) JWT_SECRET على الـ Codespace (مش مستخدم دلوقتي).
+- قيود لسه ماشية: ممنوع merge PR #1، P2-E، P2-D-ENFORCE تنفيذًا، أي BIG جديد، signing، كود دفع. الأرشفة وتنضيف origin القديم: متكرر ولسه.
 
 ## D. الأسئلة المفتوحة (مستنية قرار الـ Owner)
 - PLATFORM_VISION Section 15: 7 (نطاق الـ dashboard قبل P2-F)، 8 (الاستضافة المجانية للـ dashboard قبل P2-O)، 9 (دورة حياة حساب المدير: مين بيعمله، إزاي أول password يوصل للعميل، reset). كمان 1 و2 و6 (أفكار تطبيقات، ثالث feature، backend للمنتجات المصدّرة).
@@ -48,46 +51,44 @@
 - Rate limit على app-auth وmanager-auth login: ورقة one-pager مسجّلة في Section 6 (DRAFT). أجاب الـ Architect: الأرقام مقترحة والنهائي في P2-L مع الـ Owner؛ CF-Connecting-IP غير مؤكد ويتقاس في P2-L. لسه BIG ومش مفتوح.
 
 ## E. المخاطر
-- لا CI فعلي: الـ private repos ملهاش Actions minutes. آخر CI أخضر كان على 20086b5 وهو public: postgres-lane run 46266248626 attempt 2 (49s) وbackend-tests 46266248608 attempt 2 (1m25s). كوميت 703d1f1 وكل بعده: ما اتجرّبش على CI. frontend ci.yml PR #25 (run 46265556523) وقف عند 31/32 وPR #23 ما اتعادش.
-- الـ Docker lane المحلي (مش CI): v1 12/12 migration checks. v2 فشل CRLF (اتصلّح بـ .gitattributes). v3: H2 527/527، PG isolation 31/33. v4 على لابتوب الـ Owner 23:15 EET على HEAD 5d1037cc: H2 528/528 (93 classes)، PG 16.16 isolation 33/33 (6 classes)، CRLF 0، boot up، migration checks 12/12، SQL proof PASS، pg_dump rehearsal محلي نجح (مش Neon). مسجّل في AGENT_TASKS Section 6 كـ local not CI، والأرقام منقولة من تشغيل الـ Owner. بعدها بروفة PG 18 (Owner-run، 00:30، [relayed]): restore 55 جدول users=23 user_apps=10، V2..V8 success=t على jar من 932b633 (validate، port 8082).
-- سبب الـ 2 errors [reproduced]: الـ fixture كان بيحفظ app_managers لـ app ids ملهاش صف في user_apps، فـ FK fk_app_managers_app (V5) رفض على PG. H2 كان مخبّي المشكلة. دلوقتي PG lane فيه SQL proof بيشيّك الـ FK والـ cascade.
-- الاستضافة المحلية: الـ production على لابتوب الـ Owner بـ quick tunnel. نوم اللابتوب أو restart لـ cloudflared بيوقع الموقع والـ URL بيتغيّر والـ Worker بيحتاج تحديث. أي تغيير كود = rebuild وrestart = downtime. الـ jar الحالي 373ac9e. مراقبة health كل ساعتين، والـ outages بتتسجّل.
-- Neon الحية (PG 18.7): تحت حمل حقيقي ما اتجرّبش. ddl-auto=update، Flyway مش شغال. V2..V8 ما اتطبقوش. V3 بيغيّر FK على 12 جدول، V4 بيمسح صفوف من profiles وuser_settings وnotifications وfavorite_items وpayment_methods وsupport_messages. pg_dump rehearsal ما اتعملتش. بروفة PG 18 على نسخة بتثبت إن V2..V8 بتنجح على restore، بس أعداد V4 وفحوص الـ 12 FK لسه ما اتسجلتش.
-- PR #1: merge بيفعّل Flyway على mvp/sprint-1 وأول restart للـ jar بعده بيختم الـ DB الحية. ممنوع قبل رجوع الـ Owner.
-- JWT_SECRET على الـ Codespace: غير معروف. الـ Owner بيتابعه.
-- Exposure: الـ deep scan لقى استراتيجية/تسعير/منافسين في docs الـ backend وPROJECT_CONTEXT/README/PROGRESS في الـ frontend. الريبوين private. أي نسخة public لازم scan كامل للـ docs والـ history الأول. رقم تليفون الـ Owner موجود في كود اختبار الـ backend.
-- الـ tokens القايمة (أسماء وتواريخ بس): ffl-p2b-temp (frontend، ينتهي 2026-12-06)، binaa-backend-dispatch-ft5 (2026-12-28)، binaa-laptop-dispatch (2026-12-29) [التواريخ من قائمة الـ Owner، relayed]. اتمسحوا/انتهوا: banna-apk-pipeline (الـ Owner مسحه 23:49)، banna-sprint-r1d/r1e (revoked)، ECtoken (منتهي)، token Cloudflare Pages المؤقت (اتمسح). الـ backend ما فيهوش token دايم (mint-use-delete). باقي SnapDeploy slots: غير معروف (4 من 5 يوم 28 نوفمبر).
-- SnapDeploy واقفة لحد 2026-12-23، ما نبدأهاش ولا نعمل restart. Cloudflare هو الـ host الوحيد للـ web.
-- غير مجرّب على حقيقة: restaurant/bookings preview، profile tab في preview، تعدد الأجهزة، V1..V8 على PG 18، ciphertext الـ secrets في row فعلي.
+- مفيش host للـ backend: الموقع واقف. اللابتوب مقفول. Clever Cloud اتجرّب 03:48: الحساب بـ €0.00 free credits وبدون payment method (تحذير suspension)، فاتمسح الـ app app-builder-backend بعد حوالي 3 دقايق (التكلفة أقل من سنت، غير معروف بالظبط). Zeabur بتقفل، Render وKoyeb وNorthflank وalwaysdata بتطلب كارت أو hold، Fly/Railway/Back4app مش مناسبين [src: مصادر في تقرير الـ coordinator]. SnapDeploy واقفة لحد 2026-12-23، ما نبدأهاش.
+- الـ schema v8 على Neon: أي host لازم يشغّل 932b633 أو كود main بعد merge، مش 373ac9e. mvp/sprint-1 (HEAD 4ee388af) الكود عليه غير متحقق منه الليلة، فما يتشغّلش على الـ schema الحالي قبل مراجعة. ممنوع تشغيل اللابتوب بالـ jar القديم. أي auto-deploy من webhook على mvp/sprint-1 لو اتوصل بـ host جديد هيشغّل كود قديم على schema جديد، فلازم الـ deploy يتربط بـ p2d-flyway أو main بعد merge.
+- V4 مسح 21 صف ديمو (6 جداول). الرجوع: branch pre-v2v8-migration-2026-11-30 (ما اتجرّبش restore). الـ rollback ما فيهوش pg_dump لأن الـ pg_dump 18 مش متاح في الـ sandbox (عنده 14.24).
+- الـ boot على 1 CPU أخذ 45.7s (Flyway 28s). على host حقيقي: غير معروف. JWT_SECRET: البوت استخدم secret عشوائي مؤقت اتمسح؛ الـ vault فيه JWT_SECRET بتاع اللابتوب (write-only). متغيرات تانية للـ host الجديد: DB_URL/DB_USER/DB_PASSWORD (من Neon console)، ALLOWED_ORIGINS وAPI_BASE_URL (القيم المقترحة [unproven])، GITHUB_DISPATCH_TOKEN وGITHUB_WEBHOOK_SECRET (في الـ vault).
+- الـ Worker binaa-api-proxy: تغيير الـ upstream لسه بيحتاج موافقة الـ Owner وتوكن Cloudflare مؤقت (مش اتطلب).
+- لا CI فعلي: الـ private repos ملهاش Actions minutes. آخر CI أخضر على 20086b5 (public وقتها). 703d1f1 وكل بعده ما اتجرّبش على CI. الاختبارات المحلية (Docker lane) مش CI.
+- Exposure: الـ deep scan لقى استراتيجية/تسعير/منافسين في docs الـ backend. الريبوين private. أي نسخة public لازم scan كامل للـ docs والـ history الأول.
+- الـ tokens (أسماء وتواريخ بس): binaa-backend-dispatch-ft5 (2026-12-28)، binaa-laptop-dispatch (2026-12-29)، ffl-p2b-temp (2026-12-06) [relayed من قائمة الـ Owner]. tmp-mig-read9 اتعمل واتحذف الليلة، 401 متأكد. الـ backend lane ما فيهوش token دايم. باقي slots: غير معروف.
+- غير مجرّب على حقيقة: login/preview بعد V8 على Neon، restaurant/bookings preview، تعدد الأجهزة، ciphertext الـ secrets في row فعلي، restore من الـ branch.
 
 ## F. الصلاحيات الحالية
-- Owner (04:31): يكمّل Phase 2 بالترتيب بدون موافقة كل خطوة. push للفرع الجانبي p2d-flyway ودفع docs للريبوين مسموح (03:44). الـ tokens بتتعمل مؤقتة (mint-use-delete)، مفيش token دايم.
-- ممنوع لحد go الـ Owner [relayed]: لمس لابتوبه، deploy، تغيير Neon، merge PR #1/#23/#25، فتح P2-E أو P2-D-ENFORCE أو P2-F، test hooks في production، BIG جديد، أي تغيير في كود production من غير حكم Architect، history rewrite، ريبو عام، أي كارت أو تكلفة، لمس BB_ENV/Codespaces، تغيير web base URL، إنشاء wallet repo، تعديل PLATFORM_VISION. أي restart/rebuild للـ backend على اللابتوب يتبلّغ قبلها. ملحوظة (Architect 00:39): الـ "go" معناه Neon بس؛ الأوامر على نسخة مؤقتة على اللابتوب مش محتاجة go.
-- ممنوع دايمًا: تعديل أي اختبار AT-/E2E-، تعديل vectors d5d94244، أي secret/token في الريبو أو الرسايل، أي كارت أو تكلفة (حتى $1)، SnapDeploy start/restart، حاوية booking-system-8b270، كود دفع أو اشتراكات أو تسعير أو قانوني (signing OFF)، تعديل PLATFORM_VISION.md، إنشاء repo للمحفظة، تعديل Codespaces أو BB_ENV، Codespace جديد، role في Neon، تغيير web base URL، LinkedIn بدون yes. لازم أبلّغ قبل أي restart/rebuild/redeploy للابتوب.
-- الـ agents بيحطوا DONE-CLAIMED بس. VERIFIED للمهام الكبيرة (BIG) من الـ Architect بس.
-- SMALL (pre-approved): الـ coordinator يعلّم VERIFIED (pre-approved) بشروط Section 0 (B): Section 6 block (15 سطر max)، اختبار fails-before/passes-after أو تغيير docs، counts، بدون edits برا النطاق أو AT-/E2E-، بدون live write أو secret.
-- BIG: أي schema أو build pipeline أو auth/tenancy أو live deploy، وP2-B..P2-I وP2-N وP2-O، وأي حاجة مش متأكد منها. كل BIG عليه خطة 15 سطر max وبلوك Evidence واحد.
+- الـ Owner أعطى go على Neon لنطاق go-plan v2.5 (رسالته 03:47، relayed عن طريق الـ coordinator) وعدّل إنه مش هيقعد على اللابتوب: التنفيذ كله من sandbox وhost أونلاين مجاني لحد deploy الإنتاج. اتنفّذ (A). push لـ p2d-flyway بس، والـ tokens مؤقتة (mint-use-delete، 401). push لـ mvp/sprint-1 ممنوع من غير قرار.
+- ممنوع لحد قرار صريح: merge PR #1/#23/#25 (بعد تقرير الـ Architect وتأكيد الـ Owner بس)، P2-E، P2-D-ENFORCE تنفيذًا، P2-F، BIG جديد، test hooks في production، تغيير كود production من غير حكم Architect، history rewrite، ريبو عام، أي كارت أو تكلفة (حتى $1) أو ADD PAYMENT METHOD، لمس BB_ENV/Codespaces أو Codespace جديد، role أو reset في Neon، تغيير web base URL، wallet repo، تعديل PLATFORM_VISION، signing (OFF) وكود دفع.
+- ممنوع دايمًا: تعديل أي AT-/E2E-، تعديل vectors d5d94244، أي secret/token في الريبو أو الرسايل، SnapDeploy start/restart، حاوية booking-system-8b270، LinkedIn بدون yes.
+- الـ agents بيحطوا DONE-CLAIMED بس. VERIFIED للـ BIG من الـ Architect بس.
+- SMALL (pre-approved): VERIFIED (pre-approved) بشروط Section 0 (B): Section 6 block (15 سطر max)، اختبار fails-before/passes-after أو docs، counts، من غير edits برا النطاق أو live write أو secret.
+- BIG: schema، build pipeline، auth/tenancy، live deploy، P2-B..P2-I وP2-N وP2-O، وأي حاجة مش متأكد منها. كل BIG عليه خطة 15 سطر max وبلوك Evidence واحد.
 
 ## G. آخر 10 قرارات (2026-11-29 إلى 2026-11-30، [relayed])
-1. 11-29 22:00 الـ Owner: zero-cost أثناء التطوير بس؛ من يوم الإطلاق backend على سيرفر مدفوع يشتريه الـ Owner بنفسه (PHASE2_TASKS 0(F)).
-2. 11-29 ~23:50 الـ Owner: دمج PR #32 وPR #33 (اتنفّذ).
-3. 11-29 ~23:56 الـ Architect: الـ canonical للـ 4 ملفات = ريبو الـ frontend؛ الـ backend يزامن بايت بايت.
-4. 11-29 23:15 الـ Owner شغّل Docker lane v4 على لابتوبه؛ اتسجّل كـ local، not CI (H2 528/528، PG 33/33، SQL proof PASS).
-5. 11-30 00:06 الـ Architect: قطع الأرشفة مقبول بشرط سطر Archived لكل بلوك؛ الـ frontend علّم (a) VERIFIED (pre-approved) وما علّمش (b) و(c) لأنهم خطط BIG.
-6. 11-30 00:06 الـ Architect: أرقام rate-limit مقترحة والنهائي في P2-L؛ CF-Connecting-IP غير مؤكد يتقاس في P2-L؛ ابدأ مراجعة P2-C STEP 3 بعد حزمة evidence؛ ممنوع P2-E وP2-D-ENFORCE تنفيذًا وأي BIG جديد.
-7. 11-30 ~00:30 الـ Owner شغّل بروفة pg_dump/Flyway على PG 18 من نسخة Neon (قراءة فقط)؛ اتسجّلت في Section 6 كـ [relayed].
-8. 11-30 00:39 الـ Architect: 932b633 يختلف عن 5e65466 بملفين docs فقط (مقبول)؛ بلوك البروفة مقبول [relayed]، وهيراجعه لما تفتح المراجعة.
-9. 11-30 00:39 الـ Architect: أوامر النسخة المؤقتة مش محتاجة go (الـ go = Neon بس)؛ الـ handoff يتحدّث لما الـ Owner يطلب حزمة بس.
-10. 11-30 00:40 الـ Architect: شروط ملف الأوامر v2: restore جديد من neon-rehearsal.dump والعدّ قبل أي migration، بدون binaa.env أو NEON_URL، jar على 8082 وDB على 5434 بس، والمخرج أرقام بس.
+1. 11-29 22:00 الـ Owner: zero-cost أثناء التطوير؛ من يوم الإطلاق backend مدفوع يشتريه الـ Owner بنفسه.
+2. 11-29 ~23:56 الـ Architect: canonical للـ 4 ملفات = ريبو الـ frontend.
+3. 11-30 00:39 الـ Architect: 932b633 يختلف عن 5e65466 بملفين docs فقط (مقبول)؛ أوامر النسخة المؤقتة مش محتاجة go (الـ go = Neon).
+4. 11-30 ~03:15 الـ Owner شغّل بروفة Docker v5 على PG 18: V2..V8 success، boot 22.5s، الستة جداول 10>0 و3>0 و1>0 و1>0 و0>0 و6>0، الـ 12 فحص مطابقة (بلوك Evidence في PHASE2_TASKS Section 6).
+5. 11-30 03:36 الـ Owner (voice note): استثناء من "Cloudflare الـ host الوحيد" لاستضافة الـ backend فقط، host مجاني من غير كارت، الريبو يفضل private.
+6. 11-30 03:47 الـ Owner: go على Neon لـ go-plan v2.5 + مفيش حاجة تشتغل من اللابتوب، والـ Architect يتبلّغ بالانتقال لـ host أونلاين مجاني.
+7. 11-30 03:48 الـ Architect: مرجع B (RouteClassPolicy) نضيف؛ كل شروط ما قبل الـ go اتقفلت؛ تقرير ما بعد الـ boot مطلوب قبل أي merge لـ PR #1.
+8. 11-30 03:50 الـ coordinator (محمي، قابل للعكس): حذف app Clever Cloud (حساب بـ €0 credits)، وموافقة على Neon branch كـ rollback بديل للـ dump (مفيش laptop).
+9. 11-30 04:00 اتنفّذ go: Flyway V2..V8 اتطبقوا على Neon (تفاصيل A)، والعملية اتقتلت بعد الفحص.
+10. 11-30 04:02 الـ coordinator: docs لـ p2d-flyway بس، mvp/sprint-1 ما يتلمسش، PR #1 يفضل unmerged لحد تقرير الـ Architect وتأكيد الـ Owner.
 
 ## H. الخطوة الجاية المقترحة (بالترتيب)
-1. Architect: يراجع ملف أوامر v2 (عند الـ coordinator). بعدها الـ Owner ينفّذه على النسخة المؤقتة ويرجّع أرقام: أعداد الجداول الستة قبل/بعد V4، و12 FK، وفحوص الـ postgres-lane.
-2. Architect: مراجعة P2-C STEP 3 بعد حزمة الـ evidence المطلوبة (backend).
-3. Architect: يراجع الـ BIG اللي DONE-CLAIMED: P2-D (part 1، step 1، step 2، batch 1، M1..M3، S1)، SV1/SV2، وخطة P2-D-ENFORCE وورقة rate-limit.
-4. Owner: الـ go على Neon بعد ما الـ Architect يقول إن إثبات V4 والـ 12 FK كفاية؛ بعده merge PR #1 وrestart مخطط (بعد ما الـ Owner يتبلّغ).
-5. Owner: قرار CI، وأسئلة Section 15 (7 و8 و9)، وJWT_SECRET على الـ Codespace.
-6. Architect: يفتح P2-D-ENFORCE بعد مراجعة الخطة، وبعده P2-F؛ rate-limit يتحدد في P2-L.
-7. frontend: P2-C Dart، بعدها P2-E وP2-J (بعد ما يتفتحوا). Owner: مزود الـ AI المجاني قبل OS-DESIGN-AI، وحل استضافة ثابت للـ backend قبل P2-L.
+1. الـ Owner: قرار استضافة الـ backend (كوبون Clever Cloud، أو دفع بإرادته، أو بديل). من غيرها الموقع واقف والـ login/preview مش هيتأكدوا.
+2. بعد host: deploy من p2d-flyway (932b633 أو 892e2b0، نفس src)، ضبط env (قايمة في E)، health، تغيير upstream الـ Worker بموافقة الـ Owner وتوكن Cloudflare مؤقت، health عبر الـ Worker.
+3. login الـ Owner الحقيقي + preview tpl-store عبر الـ Worker + users/user_apps/app_builds = 23/10/21، وبعدها تقرير الـ Architect (A + الـ 12 فحص + history + الإثبات).
+4. بعد تقرير الـ Architect وتأكيد الـ Owner: merge PR #1، وبعده git diff 932b633 على src وpom لازم يطلع فاضي.
+5. Architect: مراجعة المرجع C، ثم الـ BIG اللي DONE-CLAIMED (P2-D، SV1/SV2، خطة P2-D-ENFORCE، ورقة rate-limit)، وP2-C STEP 3.
+6. مزامنة PHASE2_TASKS بين الريبوين (بلوك v5). الأرشفة وتنضيف origin القديم.
+7. Owner: قرار CI، أسئلة Section 15 (7 و8 و9)، مزود AI المجاني، حل ثابت للاستضافة قبل P2-L.
 
 ## I. حالة Phase 2
 - اتقفل (VERIFIED): P2-A، P2-B، 4 design briefs.
