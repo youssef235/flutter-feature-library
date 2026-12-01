@@ -1,0 +1,52 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/app_pages.dart';
+import 'package:banna_app/presets/presets.dart';
+
+import 'old_templates.dart';
+
+void main() {
+  test('every template value is the same as before it became preset data', () {
+    expect(AppTemplate.all.map((t) => t.id).toList(), [
+      'restaurant',
+      'store',
+      'bookings',
+      'blank',
+    ]);
+    for (final e in oldTemplates.entries) {
+      final t = AppTemplate.byId(e.key);
+      expect(t.id, e.key);
+      expect(t.title, e.value['title']);
+      expect(t.kind, e.value['kind']);
+      expect(t.blurb, e.value['blurb']);
+      expect(t.screens, e.value['screens']);
+      expect(t.colorValue, e.value['color']);
+      expect(t.components, e.value['components']);
+      expect(t.previewFeature, e.value['previewFeature']);
+    }
+  });
+
+  test('template icons are the same as before', () {
+    expect(templateIcon('restaurant'), Icons.restaurant_menu);
+    expect(templateIcon('store'), Icons.layers_outlined);
+    expect(templateIcon('bookings'), Icons.event_available);
+    expect(templateIcon('blank'), Icons.add_box_outlined);
+    expect(templateIcon('nope'), Icons.add_box_outlined);
+  });
+
+  test('blank is a preset without a preview', () {
+    expect(Presets.has('blank'), isTrue);
+    expect(Presets.tabs.containsKey('blank'), isFalse);
+    expect(Presets.tabs.keys.toSet(), {'restaurant', 'store', 'bookings'});
+  });
+
+  test('wizard list and enabledFeatures read the preset data', () {
+    // AppTemplate.all and the builder's feature list come from the same
+    // generated list as the presets: no Dart edit per template.
+    expect(AppTemplate.all.length, Presets.all.length);
+    for (final id in Presets.all.map((p) => p.id)) {
+      expect(AppTemplate.all.any((t) => t.id == id), isTrue, reason: id);
+    }
+  });
+}

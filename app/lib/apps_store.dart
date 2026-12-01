@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'apps_api.dart';
 import 'save_file.dart';
+import 'templates.g.dart';
 
 /// A starting point offered by the "new app" wizard and the templates page.
 class AppTemplate {
@@ -34,81 +35,15 @@ class AppTemplate {
   /// Feature id whose entry screen the preview button opens.
   final String previewFeature;
 
-  static const restaurant = AppTemplate(
-    id: 'restaurant',
-    title: 'مطعم وتوصيل',
-    kind: 'مطعم وتوصيل',
-    blurb: 'قائمة طعام، سلة، دفع، تتبّع الطلب، مفضلة وكوبونات.',
-    screens: 26,
-    colorValue: 0xFFFB923C,
-    components: [
-      'auth',
-      'catalog',
-      'cart',
-      'orders',
-      'favorites',
-      'rating',
-      'addresses',
-      'coupons',
-      'loyalty',
-      'support',
-    ],
-    previewFeature: 'catalog',
-  );
+  // The templates are data (docs/presets/*.json, turned into
+  // templates.g.dart by tools/gen_presets.py). These names stay so existing
+  // callers and tests keep working.
+  static const restaurant = restaurantTemplate;
+  static const store = storeTemplate;
+  static const bookings = bookingsTemplate;
+  static const blank = blankTemplate;
 
-  static const store = AppTemplate(
-    id: 'store',
-    title: 'متجر إلكتروني',
-    kind: 'متجر إلكتروني',
-    blurb: 'كتالوج منتجات، سلة، دفع، طلبات وكوبونات ودعم.',
-    screens: 24,
-    colorValue: 0xFF8B5CF6,
-    components: [
-      'auth',
-      'store_catalog',
-      'store_cart',
-      'store_payment',
-      'store_orders',
-      'store_favorites',
-      'store_coupons',
-      'store_support',
-    ],
-    previewFeature: 'store_catalog',
-  );
-
-  static const bookings = AppTemplate(
-    id: 'bookings',
-    title: 'حجوزات ومواعيد',
-    kind: 'حجوزات ومواعيد',
-    blurb: 'كتالوج خدمات، حجز بخطوات، تذكيرات، فروع ودردشة.',
-    screens: 22,
-    colorValue: 0xFF38BDF8,
-    components: [
-      'auth',
-      'booking_catalog',
-      'booking_flow',
-      'my_bookings',
-      'booking_reminders',
-      'booking_rating',
-      'booking_search',
-      'booking_branches',
-      'booking_chat',
-    ],
-    previewFeature: 'booking_catalog',
-  );
-
-  static const blank = AppTemplate(
-    id: 'blank',
-    title: 'تطبيق فارغ',
-    kind: 'تطبيق مخصص',
-    blurb: 'ابدأ بالحسابات والإشعارات وأضف المكوّنات اللي تحتاجها.',
-    screens: 6,
-    colorValue: 0xFF2DD4BF,
-    components: ['auth', 'profile', 'settings', 'notifications'],
-    previewFeature: 'auth',
-  );
-
-  static const all = [restaurant, store, bookings, blank];
+  static const all = builtInTemplates;
 
   /// Platform basics every template may use.
   static const core = [

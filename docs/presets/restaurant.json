@@ -1,5 +1,14 @@
 {
   "id": "restaurant",
+  "order": 1,
+  "title": "مطعم وتوصيل",
+  "kind": "مطعم وتوصيل",
+  "blurb": "قائمة طعام، سلة، دفع، تتبّع الطلب، مفضلة وكوبونات.",
+  "screens": 26,
+  "color": "FB923C",
+  "components": ["auth", "catalog", "cart", "orders", "favorites", "rating", "addresses", "coupons", "loyalty", "support"],
+  "previewFeature": "catalog",
+  "icon": "restaurant_menu",
   "previewAppId": null,
   "sampleRestaurant": true,
   "tabs": [

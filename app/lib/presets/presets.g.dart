@@ -3,9 +3,18 @@ import 'presets.dart';
 
 const List<Preset> builtInPresets = [
   Preset(
+    id: 'blank',
+    previewAppId: null,
+    sampleRestaurant: false,
+    icon: 'add_box_outlined',
+    tabs: [
+    ],
+  ),
+  Preset(
     id: 'bookings',
     previewAppId: null,
     sampleRestaurant: false,
+    icon: 'event_available',
     tabs: [
       PresetTab('الرئيسية', 'home_rounded', '/booking-home'),
       PresetTab('حجوزاتي', 'event_note_rounded', '/my-bookings'),
@@ -17,6 +26,7 @@ const List<Preset> builtInPresets = [
     id: 'restaurant',
     previewAppId: null,
     sampleRestaurant: true,
+    icon: 'restaurant_menu',
     tabs: [
       PresetTab('المنيو', 'restaurant_menu_rounded', '/catalog/menu'),
       PresetTab('طلباتي', 'receipt_long_rounded', '/orders'),
@@ -29,6 +39,7 @@ const List<Preset> builtInPresets = [
     id: 'store',
     previewAppId: 'tpl-store',
     sampleRestaurant: false,
+    icon: 'layers_outlined',
     tabs: [
       PresetTab('الرئيسية', 'storefront_rounded', '/store'),
       PresetTab('السلة', 'shopping_cart_rounded', '/store-cart'),

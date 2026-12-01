@@ -20,6 +20,7 @@ class Preset {
     required this.id,
     required this.previewAppId,
     required this.sampleRestaurant,
+    this.icon = 'add_box_outlined',
     required this.tabs,
   });
   final String id;
@@ -28,6 +29,9 @@ class Preset {
   /// True when builds of this preset load the sample restaurant (the data of
   /// `RestaurantDefaults`) unless an explicit id is set at build time.
   final bool sampleRestaurant;
+
+  /// Icon name (see [Presets.icons]) the builder shows for this template.
+  final String icon;
 
   final List<PresetTab> tabs;
 }
@@ -55,8 +59,10 @@ class Presets {
   static bool has(String id) => byId(id) != null;
 
   /// Preset id -> preview tabs.
+  /// A preset with no tabs has no preview and is left out.
   static Map<String, List<PreviewTab>> get tabs => {
-    for (final p in _all) p.id: [for (final t in p.tabs) _tab(t)],
+    for (final p in _all)
+      if (p.tabs.isNotEmpty) p.id: [for (final t in p.tabs) _tab(t)],
   };
 
   /// Preset ids whose preview needs an app session -> the template app id.
@@ -80,7 +86,15 @@ class Presets {
     'receipt_long_rounded': Icons.receipt_long_rounded,
     'restaurant_menu_rounded': Icons.restaurant_menu_rounded,
     'favorite_rounded': Icons.favorite_rounded,
+    'restaurant_menu': Icons.restaurant_menu,
+    'layers_outlined': Icons.layers_outlined,
+    'event_available': Icons.event_available,
+    'add_box_outlined': Icons.add_box_outlined,
   };
 
   static IconData iconFor(String name) => icons[name] ?? Icons.circle;
+
+  /// The builder's icon for template [id]; a plain box for an unknown id.
+  static IconData templateIconFor(String id) =>
+      iconFor(byId(id)?.icon ?? 'add_box_outlined');
 }
