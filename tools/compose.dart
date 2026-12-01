@@ -10,6 +10,7 @@
 //   dart run tools/compose.dart --features store_catalog,store_cart,...
 //        [--pubspec app/pubspec.yaml] [--registry app/lib/generated/registry.g.dart]
 //        [--connectors app/lib/connectors/connectors.g.dart]
+//        [--template restaurant]  fail when the features do not fit the template
 //        [--print]      print the resolved ids and write nothing
 //
 // Core features that every generated app needs (auth, profile) are always
@@ -235,6 +236,36 @@ String renderRegistry(List<String> ids, Map<String, dynamic> factories) {
   return b.toString();
 }
 
+/// The reason [ids] do not fit [template], or null when they do. A template
+/// owns the feature groups of its preset's components; core and shared
+/// features fit every template. Mixing the groups of two templates, or using
+/// another template's group, is a mismatch (never a silent wrong-kind app).
+String? templateMismatch(
+  List<String> ids,
+  String template,
+  Map<String, dynamic> dependencies,
+) {
+  final presets = dependencies['template_presets'] as Map<String, dynamic>;
+  final feats = dependencies['features'] as Map<String, dynamic>;
+  if (!presets.containsKey(template)) {
+    return 'unknown template "$template" (known: ${(presets.keys.toList()..sort()).join(', ')})';
+  }
+  String groupOf(String id) =>
+      (feats[id] as Map<String, dynamic>)['group'] as String;
+  final own = {
+    for (final id in (presets[template] as List<dynamic>).cast<String>())
+      groupOf(id),
+  }..remove('shared');
+  final bad = [
+    for (final id in ids)
+      if (groupOf(id) != 'shared' && !own.contains(groupOf(id))) id,
+  ];
+  if (bad.isEmpty) return null;
+  return 'features ${bad.join(', ')} do not belong to template "$template" '
+      '(its groups: ${own.join(', ')}). A build uses the features of its own '
+      'template only.';
+}
+
 /// The Dart source of connectors.g.dart for [ids]: the data connectors whose
 /// `requires` are all composed (the host-built ones are left out). Same text
 /// as tools/gen_connectors.py gives for a set that mounts every connector, so
@@ -294,6 +325,11 @@ void main(List<String> argv) {
     final deps = _json('docs/feature-dependencies.json');
     final factories = _json('docs/feature-factories.json');
     final ids = resolveFeatures(features, deps, factories);
+    final template = opt('template');
+    if (template != null) {
+      final bad = templateMismatch(ids, template, deps);
+      if (bad != null) throw ComposeException(bad);
+    }
     if (argv.contains('--print')) {
       stdout.writeln(ids.join(','));
       return;
