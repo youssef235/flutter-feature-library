@@ -21,6 +21,7 @@ void main() {
       const Preset(
         id: 'cafe',
         previewAppId: 'tpl-cafe',
+        sampleRestaurant: false,
         tabs: [
           PresetTab('القائمة', 'restaurant_menu_rounded', '/cafe-menu'),
           PresetTab('حسابي', 'person_rounded', '/profile'),
@@ -99,6 +100,7 @@ void main() {
       final p = builtInPresets[i];
       expect(d['id'], p.id);
       expect(d['previewAppId'], p.previewAppId);
+      expect(d['sampleRestaurant'], p.sampleRestaurant);
       final tabs = d['tabs'] as List<dynamic>;
       expect(tabs.length, p.tabs.length, reason: p.id);
       for (var j = 0; j < tabs.length; j++) {

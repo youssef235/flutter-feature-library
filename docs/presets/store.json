@@ -1,6 +1,7 @@
 {
   "id": "store",
   "previewAppId": "tpl-store",
+  "sampleRestaurant": false,
   "tabs": [
     {"label": "الرئيسية", "icon": "storefront_rounded", "route": "/store"},
     {"label": "السلة", "icon": "shopping_cart_rounded", "route": "/store-cart"},

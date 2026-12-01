@@ -5,6 +5,7 @@ const List<Preset> builtInPresets = [
   Preset(
     id: 'bookings',
     previewAppId: null,
+    sampleRestaurant: false,
     tabs: [
       PresetTab('الرئيسية', 'home_rounded', '/booking-home'),
       PresetTab('حجوزاتي', 'event_note_rounded', '/my-bookings'),
@@ -15,6 +16,7 @@ const List<Preset> builtInPresets = [
   Preset(
     id: 'restaurant',
     previewAppId: null,
+    sampleRestaurant: true,
     tabs: [
       PresetTab('المنيو', 'restaurant_menu_rounded', '/catalog/menu'),
       PresetTab('طلباتي', 'receipt_long_rounded', '/orders'),
@@ -26,6 +28,7 @@ const List<Preset> builtInPresets = [
   Preset(
     id: 'store',
     previewAppId: 'tpl-store',
+    sampleRestaurant: false,
     tabs: [
       PresetTab('الرئيسية', 'storefront_rounded', '/store'),
       PresetTab('السلة', 'shopping_cart_rounded', '/store-cart'),

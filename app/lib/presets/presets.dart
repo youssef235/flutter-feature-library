@@ -19,10 +19,16 @@ class Preset {
   const Preset({
     required this.id,
     required this.previewAppId,
+    required this.sampleRestaurant,
     required this.tabs,
   });
   final String id;
   final String? previewAppId;
+
+  /// True when builds of this preset load the sample restaurant (the data of
+  /// `RestaurantDefaults`) unless an explicit id is set at build time.
+  final bool sampleRestaurant;
+
   final List<PresetTab> tabs;
 }
 

@@ -15,8 +15,10 @@ def load():
     for p in sorted(glob.glob(os.path.join(ROOT, "docs/presets/*.json"))):
         d = json.load(open(p, encoding="utf-8"))
         name = os.path.basename(p)
-        if set(d) != {"id", "previewAppId", "tabs"}:
-            sys.exit("%s: keys must be exactly id, previewAppId, tabs" % name)
+        if set(d) != {"id", "previewAppId", "sampleRestaurant", "tabs"}:
+            sys.exit("%s: keys must be exactly id, previewAppId, sampleRestaurant, tabs" % name)
+        if not isinstance(d["sampleRestaurant"], bool):
+            sys.exit("%s: sampleRestaurant must be true or false" % name)
         if not re.fullmatch(r"[a-z0-9]+", d["id"]) or name != d["id"] + ".json":
             sys.exit("%s: id must be [a-z0-9]+ and match the file name" % name)
         if d["previewAppId"] is not None and not isinstance(d["previewAppId"], str):
@@ -36,6 +38,7 @@ def render(presets):
         out.append("  Preset(")
         out.append("    id: %s," % q(d["id"]))
         out.append("    previewAppId: %s," % ("null" if d["previewAppId"] is None else q(d["previewAppId"])))
+        out.append("    sampleRestaurant: %s," % ("true" if d["sampleRestaurant"] else "false"))
         out.append("    tabs: [")
         for t in d["tabs"]:
             out.append("      PresetTab(%s, %s, %s)," % (q(t["label"]), q(t["icon"]), q(t["route"])))

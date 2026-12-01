@@ -1,6 +1,7 @@
 {
   "id": "bookings",
   "previewAppId": null,
+  "sampleRestaurant": false,
   "tabs": [
     {"label": "الرئيسية", "icon": "home_rounded", "route": "/booking-home"},
     {"label": "حجوزاتي", "icon": "event_note_rounded", "route": "/my-bookings"},
