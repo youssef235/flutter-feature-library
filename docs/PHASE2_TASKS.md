@@ -91,18 +91,18 @@ Recorded from the coordinator relay at 04:14 and Architect SYNC update 19 (OWNER
 |----|-------|----------|-----------|--------|
 | P2-A | Audit (report only) | P0 | none | VERIFIED (see Section 8) |
 | P2-B | Manifest and capability model | P0 | P2-A | VERIFIED (Architect SYNC update 19: PR #20 + PR #21 as one package, no reopen; conditions in Section 8) |
-| P2-C | Resolver | P0 | P2-B | OPENED (BIG, Architect decision relayed 2026-11-29 14:32); STEP 1 vectors FROZEN (sha d5d94244, 57 vectors, relayed 14:52); STEP 3 Java validator DONE-CLAIMED (backend lane, 57/57 green on H2, CI unproven); the Dart side is the frontend lane |
-| P2-D | Backend generalization | P0 | P2-B | IN PROGRESS (backend lane, side branch p2d-flyway, local verification since 10:09). DONE-CLAIMED, awaiting the Architect: part 1, part 2 steps 1 and 2, batch 1, step 3 M1 to M3 (M3 approved 14:32), step 4 S1 (PRELIMINARY). Live Flyway and PR #1 merge wait for the pg_dump rehearsal and the Owner go (see Section 6) |
+| P2-C | Resolver | P0 | P2-B | OPENED (BIG, Architect decision relayed 2026-11-29 14:32); STEP 1 vectors FROZEN (sha d5d94244, 57 vectors, relayed 14:52); STEP 3 Java validator DONE-CLAIMED (backend lane); UPDATE 2026-12-01 18:15: CI run 46662145410 on b4ff0e6 ran ResolverVectorsTest 62 tests, 0 failures (CONTRACT-TESTED, not authoritative until P2-D-ENFORCE); STEP 4 Dart DONE-CLAIMED (frontend lane, local run 61 tests, PR #25 ce10d46 open and not merged; the last CI on it stopped at 31 of 32; VERIFIED only after 32 of 32 green and the Architect's explicit go) |
+| P2-D | Backend generalization | P0 | P2-B | IN PROGRESS (backend lane, side branch p2d-flyway, local verification since 10:09). DONE-CLAIMED, awaiting the Architect: part 1, part 2 steps 1 and 2, batch 1, step 3 M1 to M3 (M3 approved 14:32), step 4 S1 (PRELIMINARY). UPDATE 2026-12-01 18:15: Flyway V1..V8 were applied to live Neon on 2026-11-30 (Owner go); the live jar is built from b4ff0e6 since 2026-12-01 ~16:56 (sha256 759fb1041e00...); CI run 46662145410 on b4ff0e6: 528 tests, 0 failures, 0 errors. The postgres-lane proof on b4ff0e6 is local, not CI (run #129 failed on billing, not code; no card is added). PR #1 merge stays forbidden. P2-D-ENFORCE: plan accepted on paper, NOT OPENED until PR #25 is merged (see Section 6) |
 | P2-E | Composer v2 | P0 | P2-C | NOT OPENED |
 | P2-F | Generic admin | P0 | P2-B, P2-D | NOT OPENED |
 | P2-J | Composition CI matrix | P0 | P2-C | NOT OPENED |
 | P2-N | Dashboard composer and shell | P0 | P2-E, P2-F | NOT OPENED |
 | P2-G | Wizard v2 | P0 | P2-C, P2-E | NOT OPENED |
 | P2-H | Convert the existing templates | P0 | P2-E, P2-F | NOT OPENED |
-| P2-I | First new neutral features | P0 | P2-E | IN PROGRESS, backend only, PRELIMINARY (Architect 14:32: accepted as backend-only, no SV3, manifest and admin block wait for P2-E). DONE-CLAIMED: I1 SV1 and SV2 (Section 6) |
+| P2-I | First new neutral features | P0 | P2-E | IN PROGRESS, backend only, PRELIMINARY (Architect 14:32: accepted as backend-only, no SV3, manifest and admin block wait for P2-E). DONE-CLAIMED: I1 SV1 and SV2 (Section 6); UPDATE 2026-12-01 18:15: CI run 46662145410 on b4ff0e6 covers ServicesApiTest 5 and ServiceCategoriesTest 3, 0 failures |
 | P2-K | Branding and outputs | P1 | P2-E | NOT OPENED |
 | P2-O | Hosting and delivery bundle | P0 | P2-N, P2-K | NOT OPENED |
-| P2-L | Open-platform readiness | P0 before external customers | P2-D | NOT OPENED |
+| P2-L | Open-platform readiness | P0 before external customers | P2-D | NOT OPENED (UPDATE 2026-12-01 18:15: split the deploy branch, a release branch, is recorded in Section 9 as required before any external customer; secrets key rotation also waits here) |
 | P2-M | Beta | P0 before general opening | P2-L | NOT OPENED |
 
 Suggested order (PLATFORM_VISION Section 12): A, B, C, D, E, F, J, N, G, H, I, then K, O, L, M.
@@ -481,6 +481,7 @@ SKIPPED in the order, with reasons (recorded as the coordinator asked): P2-C res
 
 - P2-L (Architect decision relayed 2026-11-29 14:32): secrets key rotation is deferred. Needs a key ring and key_version use. Not built now; the S1 store only reserves key_version.
 - P2-D-ENFORCE (Architect decision relayed 2026-11-29 15:04 and 15:07; wording rule: until it is done every doc calls the backend validator "contract-tested", never "authoritative"): wire the Resolver into the build request path (move it out of the test tree, same vectors, same sha checks). NAMED TASK, required before any external customer; today the validator is test-only and NOT enforced on build requests. Also tied to P2-D/P2-G: the wizard and the Composer send blueprints that the backend must validate with the same rules.
+- P2-L (Architect decision relayed 2026-12-01 17:28 via the Owner, recorded here by the backend lane; not built now): split the deploy branch (a release branch) BEFORE any external customer. Today BinaaDeploy on the Owner laptop deploys the newest green backend-ci run on p2d-flyway, the same branch where work lands, so any push that passes CI goes live within 5 minutes. Needed then: a separate release branch that the deploy reads, moved forward by an explicit step, with backend-ci.yml and deploy-binaa.ps1 pointing at it.
 - P2-I (same decision): services and catalog stay separate tables; revisit after P2-C defines catalog-items.
 
 - Frontend half of the P2-A audit (see Section 6, item K).
