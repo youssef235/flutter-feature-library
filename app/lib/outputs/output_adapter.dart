@@ -22,4 +22,26 @@ abstract class OutputAdapter {
     for (final id in featureIds)
       if (!supports(id)) id,
   ];
+
+  /// The display variant [featureId] declares for this output, or null for
+  /// its default look. The app kind (for example `store`, `restaurant`,
+  /// `clinic`) wins over the platform: a feature may declare both
+  /// `kind:store` and the platform id in docs/platform_support.json.
+  /// Declaring a variant does not build one: each output and app kind adds
+  /// its variants step by step.
+  String? variantFor(String featureId, {String? kind}) =>
+      pickVariant(featureVariants, featureId, target, kind);
+
+  /// The variant rule on any table (the generated one in the app, a fixture
+  /// in tests): app kind first, then platform, else null.
+  static String? pickVariant(
+    Map<String, Map<String, String>> table,
+    String featureId,
+    String target,
+    String? kind,
+  ) {
+    final by = table[featureId];
+    if (by == null) return null;
+    return (kind == null ? null : by['kind:$kind']) ?? by[target];
+  }
 }

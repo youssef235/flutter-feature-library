@@ -129,4 +129,41 @@ void main() {
       expect(outputTargets, ['android', 'ios', 'web', 'desktop']);
     });
   });
+
+  group('display variants', () {
+    const table = {
+      'catalog': {'web': 'wide', 'kind:store': 'grid_first'},
+      'cart': {'web': 'side_panel'},
+    };
+
+    test(
+      'the app kind wins over the platform, then the platform, else null',
+      () {
+        String? pick(String f, String t, [String? k]) =>
+            OutputAdapter.pickVariant(table, f, t, k);
+        expect(pick('catalog', 'web', 'store'), 'grid_first');
+        expect(pick('catalog', 'web', 'restaurant'), 'wide');
+        expect(pick('catalog', 'web'), 'wide');
+        expect(pick('catalog', 'ios'), isNull);
+        expect(pick('catalog', 'ios', 'store'), 'grid_first');
+        expect(pick('cart', 'web', 'store'), 'side_panel');
+        expect(pick('nope', 'web'), isNull);
+      },
+    );
+
+    test(
+      'no feature declares a variant yet, so every adapter gives the default',
+      () {
+        for (final a in outputAdapters) {
+          for (final f in featureTargets.keys) {
+            expect(
+              a.variantFor(f, kind: 'store'),
+              isNull,
+              reason: '$f ${a.target}',
+            );
+          }
+        }
+      },
+    );
+  });
 }

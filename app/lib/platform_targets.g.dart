@@ -34,3 +34,9 @@ const Map<String, List<String>> featureTargets = {
   'support': ['android', 'web'],
   'theme_mode': ['android', 'web'],
 };
+
+/// Display variants a feature declares: feature id -> platform or
+/// `kind:<app kind>` -> variant name.
+const Map<String, Map<String, String>> featureVariants = {
+
+};
