@@ -190,13 +190,13 @@ class _NavBar extends StatelessWidget {
               height: 36,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: _tint.gradient,
+                color: Pui.blue,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 initial,
                 style: TextStyle(
-                  color: _tint.ink,
+                  color: Pui.ink,
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
                 ),
@@ -677,15 +677,14 @@ class _MiniButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 11),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        gradient: primary ? _tint.gradient : null,
-        color: primary ? null : Pui.surface2,
+        color: primary ? Pui.primary : Pui.surface2,
         borderRadius: BorderRadius.circular(11),
         border: primary ? null : Border.all(color: Pui.line),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: primary ? _tint.ink : Pui.ink,
+          color: primary ? Pui.ink : Pui.ink,
           fontSize: 12,
           fontWeight: FontWeight.w700,
         ),

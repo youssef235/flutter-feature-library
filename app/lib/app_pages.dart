@@ -366,8 +366,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
                 child: Container(
                   height: 5,
                   decoration: BoxDecoration(
-                    gradient: i <= _step ? _tint.gradient : null,
-                    color: i <= _step ? null : Pui.soft,
+                    color: i <= _step ? Pui.primary : Pui.soft,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -716,7 +715,7 @@ class _ComponentCard extends StatelessWidget {
               color: Pui.surface2,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: on ? _tint.acc : Pui.line,
+                color: on ? Pui.ink : Pui.line,
                 width: on ? 1.6 : 1,
               ),
             ),
@@ -727,13 +726,12 @@ class _ComponentCard extends StatelessWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    gradient: on ? _tint.gradient : null,
-                    color: on ? null : Pui.surface,
+                    color: on ? Pui.primary : Pui.surface,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Icon(
                     info?.icon ?? Icons.extension_rounded,
-                    color: on ? _tint.ink : Pui.muted,
+                    color: on ? Pui.ink : Pui.muted,
                     size: 24,
                   ),
                 ),
@@ -773,7 +771,7 @@ class _ComponentCard extends StatelessWidget {
                                 child: Text(
                                   hint!,
                                   style: TextStyle(
-                                    color: _tint.acc,
+                                    color: Pui.ink,
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -803,7 +801,7 @@ class _ComponentCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Icon(
                   on ? Icons.check_circle_rounded : Icons.add_circle_outline,
-                  color: on ? _tint.acc : Pui.muted,
+                  color: on ? Pui.ink : Pui.muted,
                   size: 26,
                 ),
               ],
