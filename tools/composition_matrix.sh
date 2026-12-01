@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # FE-10: composes the store preset plus N random valid subsets of the store
 # features and runs `flutter analyze` on the generated entry of each.
-# Usage (repo root): tools/composition_matrix.sh [subsets=5] [seed=$RANDOM]
+# Usage (repo root): [MATRIX_TEMPLATE=store] tools/composition_matrix.sh [subsets=5] [seed=$RANDOM]
+# MATRIX_TEMPLATE picks the preset whose features are composed (default store).
 # The seed is printed so a red run can be repeated. Always restores the tree.
 # Exit 1 if any combination fails to compose or analyze.
 set -u
@@ -9,10 +10,10 @@ cd "$(dirname "$0")/.."
 n="${1:-5}"
 seed="${2:-$RANDOM}"
 RANDOM="$seed"
-store=$(python3 - <<'PY'
-import json
-d = json.load(open('docs/feature-dependencies.json'))['features']
-print(' '.join(sorted(k for k in d if k.startswith('store_'))))
+store=$(MATRIX_TEMPLATE="${MATRIX_TEMPLATE:-store}" python3 - <<'PY'
+import json, os
+d = json.load(open('docs/feature-dependencies.json'))['template_presets']
+print(' '.join(sorted(k for k in d[os.environ['MATRIX_TEMPLATE']] if k not in ('auth', 'profile'))))
 PY
 )
 read -r -a all <<<"$store"
@@ -28,7 +29,7 @@ for ((i = 1; i <= n; i++)); do
   combos+=("SUBSET$i|$(IFS=,; echo "${pick[*]}")")
 done
 
-echo "composition matrix (seed=$seed, store features: ${#all[@]})"
+echo "composition matrix (template=${MATRIX_TEMPLATE:-store}, seed=$seed, features: ${#all[@]})"
 fail=0
 rows=()
 for c in "${combos[@]}"; do
