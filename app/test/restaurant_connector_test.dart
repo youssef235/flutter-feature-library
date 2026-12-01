@@ -1,5 +1,5 @@
 /// P2-H H2: the restaurant connector wires the restaurant features exactly
-/// as main.dart does inline, and the platform app does not mount it twice.
+/// as main.dart used to do inline; the platform app now mounts it from the table.
 library;
 
 import 'dart:convert';
@@ -7,7 +7,6 @@ import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/connectors/connector.dart';
-import 'package:banna_app/connectors/connector_host.dart';
 import 'package:banna_app/connectors/connectors.g.dart';
 import 'package:banna_app/connectors/restaurant_connector.dart';
 import 'package:feature_addresses/feature_addresses.dart';
@@ -151,7 +150,7 @@ void main() {
     expect(make(const [], id: '').entryFeatureId, 'catalog');
   });
 
-  test('the data table builds it, and the platform app skips it', () {
+  test('the data table builds the restaurant and store connectors', () {
     final env = ConnectorEnv(
       eventBus: bus,
       features: const [],
@@ -159,21 +158,26 @@ void main() {
       restaurantId: 'r1',
       restaurantName: 'x',
     );
-    final built = buildDataConnectors(env);
-    expect(built.map((c) => c.id), containsAll(['store', 'restaurant']));
-    final legacy = withoutInlineGlue(built);
-    expect(legacy.map((c) => c.id), isNot(contains('restaurant')));
-    expect(legacy.map((c) => c.id), contains('store'));
+    expect(
+      buildDataConnectors(env).map((c) => c.id),
+      containsAll(['store', 'restaurant']),
+    );
   });
 
-  test('main.dart uses withoutInlineGlue so the glue is not doubled', () {
+  test('main.dart mounts the table and no longer wires the glue inline', () {
     final main = File('lib/main.dart').readAsStringSync();
-    expect(
-      main,
-      matches(
-        RegExp(r'withoutInlineGlue\(\s*buildDataConnectors\(', dotAll: true),
-      ),
-    );
+    expect(main, contains('ConnectorHost(\n    buildDataConnectors('));
+    expect(main, isNot(contains('withoutInlineGlue')));
+    // The listeners now live only in RestaurantConnector.
+    for (final inline in [
+      'on<DishAddedToCart>',
+      'on<CheckoutRequested>',
+      'on<FavoriteAddToCartRequested>',
+      'on<OrderPlaced>',
+      'addressesCubit',
+    ]) {
+      expect(main, isNot(contains(inline)), reason: inline);
+    }
   });
 
   test('the connector table entry matches the class', () {
