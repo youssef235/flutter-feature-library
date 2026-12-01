@@ -74,8 +74,9 @@ class BuildConfig {
       'primaryColor': _primary,
       'secondaryColor': _secondary,
     });
-    // Generated apps default to a light, neutral look; the platform is dark.
-    MidnightThemeConfig.light = isGenerated && _themeMode != 'dark';
+    // Generated apps default to light unless they ask for dark. The platform
+    // itself is light too (warm paper look), so the login screen matches.
+    MidnightThemeConfig.light = !(isGenerated && _themeMode == 'dark');
   }
 
   static bool get isGenerated => template.isNotEmpty;

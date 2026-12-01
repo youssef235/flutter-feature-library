@@ -95,66 +95,156 @@ class PhoneDevice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
-    return Container(
-      key: const Key('preview.phoneFrame'),
-      width: screen.width + 2 * _bezel,
-      height: screen.height + 2 * _bezel,
-      decoration: BoxDecoration(
-        color: const Color(0xFF111318),
-        borderRadius: BorderRadius.circular(56),
-        border: Border.all(color: const Color(0xFF2B2F3A), width: 2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x99000000),
-            blurRadius: 40,
-            offset: Offset(0, 20),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(_bezel),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(46),
-        child: SizedBox(
-          width: screen.width,
-          height: screen.height,
-          child: MediaQuery(
-            data: mq.copyWith(
-              size: screen,
-              // The status strip below is already padded, so screens inside
-              // see no extra top inset.
-              padding: EdgeInsets.zero,
-              viewPadding: EdgeInsets.zero,
-              viewInsets: EdgeInsets.zero,
+    final w = screen.width + 2 * _bezel;
+    final h = screen.height + 2 * _bezel;
+    Widget button(double top, double height, {required bool left}) =>
+        Positioned(
+          top: top,
+          left: left ? -3 : null,
+          right: left ? null : -3,
+          child: Container(
+            width: 4,
+            height: height,
+            decoration: BoxDecoration(
+              color: const Color(0xFF3A3D46),
+              borderRadius: BorderRadius.circular(2),
             ),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Container(
-                    color: Midnight.bg,
-                    padding: const EdgeInsets.only(top: _topBar),
-                    child: child,
-                  ),
-                ),
-                // Dynamic island.
-                Positioned(
-                  top: 9,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Container(
-                      width: 104,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF000000),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                  ),
+          ),
+        );
+    return SizedBox(
+      width: w,
+      height: h,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Side buttons: silent switch, volume up and down, power.
+          button(110, 26, left: true),
+          button(170, 56, left: true),
+          button(240, 56, left: true),
+          button(200, 84, left: false),
+          Container(
+            key: const Key('preview.phoneFrame'),
+            width: w,
+            height: h,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF4A4E5A),
+                  Color(0xFF22252D),
+                  Color(0xFF3B3F4A),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(56),
+              border: Border.all(color: const Color(0xFF5B606E), width: 1.5),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x99000000),
+                  blurRadius: 40,
+                  offset: Offset(0, 20),
                 ),
               ],
             ),
+            // The black glass edge between the metal and the screen.
+            padding: const EdgeInsets.all(3),
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF000000),
+                borderRadius: BorderRadius.circular(53),
+              ),
+              padding: const EdgeInsets.all(_bezel - 3),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(44),
+                child: SizedBox(
+                  width: screen.width,
+                  height: screen.height,
+                  child: MediaQuery(
+                    data: mq.copyWith(
+                      size: screen,
+                      // The status strip below is already padded, so screens
+                      // inside see no extra top inset.
+                      padding: EdgeInsets.zero,
+                      viewPadding: EdgeInsets.zero,
+                      viewInsets: EdgeInsets.zero,
+                    ),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: Container(
+                            color: Midnight.bg,
+                            padding: const EdgeInsets.only(top: _topBar),
+                            child: child,
+                          ),
+                        ),
+                        // Status strip: time on one side, signal and battery
+                        // on the other (sample values, drawn only).
+                        const Positioned(
+                          top: 11,
+                          left: 26,
+                          right: 26,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Icon(
+                                Icons.battery_5_bar,
+                                size: 15,
+                                color: Color(0xFF9AA0AE),
+                              ),
+                              SizedBox(width: 90),
+                              Text(
+                                '9:41',
+                                style: TextStyle(
+                                  color: Color(0xFF9AA0AE),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Dynamic island.
+                        Positioned(
+                          top: 9,
+                          left: 0,
+                          right: 0,
+                          child: Center(
+                            child: Container(
+                              width: 104,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF000000),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // Home indicator.
+                        Positioned(
+                          bottom: 6,
+                          left: 0,
+                          right: 0,
+                          child: IgnorePointer(
+                            child: Center(
+                              child: Container(
+                                width: 120,
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  color: const Color(0x66808590),
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
