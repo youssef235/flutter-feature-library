@@ -98,7 +98,7 @@ Recorded from the coordinator relay at 04:14 and Architect SYNC update 19 (OWNER
 | P2-J | Composition CI matrix | P0 | P2-C | NOT OPENED |
 | P2-N | Dashboard composer and shell | P0 | P2-E, P2-F | NOT OPENED |
 | P2-G | Wizard v2 | P0 | P2-C, P2-E | NOT OPENED |
-| P2-H | Convert the existing templates | P0 | P2-E, P2-F | NOT OPENED |
+| P2-H | Convert the existing templates | P0 | P2-E, P2-F | VERIFIED (coordinator decision 2026-12-01 under the Owner 18:37 instruction; restaurant scope; PR #44 squash merge 950df3cc0e5ae55d810fa68dd2580aba4e87f994 into main; main CI run 46713782822 green, PR CI run 46712705879 green; verification local + PR CI; the live end-to-end build still depends on p2-dispatch-guard. See Sections 6 and 8) |
 | P2-I | First new neutral features | P0 | P2-E | IN PROGRESS, backend only, PRELIMINARY (Architect 14:32: accepted as backend-only, no SV3, manifest and admin block wait for P2-E). DONE-CLAIMED: I1 SV1 and SV2 (Section 6); UPDATE 2026-12-01 18:15: CI run 46662145410 on b4ff0e6 covers ServicesApiTest 5 and ServiceCategoriesTest 3, 0 failures UPDATE 2026-12-01 18:23: SV1 and SV2 VERIFIED, still PRELIMINARY (backend only, no manifest or admin until P2-E). |
 | P2-K | Branding and outputs | P1 | P2-E | NOT OPENED |
 | P2-O | Hosting and delivery bundle | P0 | P2-N, P2-K | NOT OPENED |
@@ -560,6 +560,33 @@ NOT DONE / OPEN (stated, not hidden)
 
 No AT-/E2E- test edited. No vector edited. No manifest changed. No core package touched. No secret in the repo. No push to main, no merge, no deploy, no Neon write.
 
+### Evidence P2-H (Restaurant template moved onto the composition engine)
+Status: VERIFIED (coordinator decision 2026-12-01 under the Owner 18:37 instruction; merged: PR #44 squash into main, merge commit 950df3cc0e5ae55d810fa68dd2580aba4e87f994; CI on main green, run 46713782822; PR CI green, run 46712705879). Date 2026-12-01.
+Subject: local branch p2h-restaurant, 5 commits on main c3f7b7b632f957e718f3b21d959aeaaabd56123c, HEAD 800a029369e717c20a9b8b725d5d650e10099038 (27 files, +896/-48).
+Commits (one per step): H1 fdf7eaa (9 restaurant factory entries + test); H2 ddca9bc (RestaurantConnector, ConnectorEnv navigator/restaurant, compose writes only mounted connectors); H3 4130804 (BANNA_TEMPLATE and restaurant values from the build, tabs from the preset); H4 1f4811b (composition matrix takes MATRIX_TEMPLATE); H5 800a029 (restaurant composed, legacy package id kept).
+
+WHAT CHANGED
+- docs/feature-factories.json: catalog, cart, orders, favorites, rating, addresses, coupons, loyalty, support (group restaurant, legacy package ids feature_catalog etc.), and a "restaurant" connector (requires catalog).
+- app/lib/connectors/restaurant_connector.dart: the glue main.dart wires inline, moved unchanged (DishAddedToCart, CheckoutRequested, FavoriteAddToCartRequested, OrderPlaced, default address to orders, loadFor of 8 features, menu load for restaurantId). Every partner optional.
+- Overlap with the platform app: main.dart builds its host from the same table, so it skips connectors listed in inlineGlueIds (withoutInlineGlue). The inline glue in main.dart is untouched; removing it is deferred (decision 3).
+- tools/compose.dart now also writes connectors.g.dart with only the connectors the composition mounts (before, a restaurant-only or store-only build imported the other connector's missing packages). Applies to build-apk.yml, export_source and the matrix with no workflow edit.
+- GeneratedConfig/GeneratedApp/main_generated: BANNA_TEMPLATE required (empty or unknown stops the app with a clear message, no hidden default), tabs from the preset, restaurantId/Name from BANNA_RESTAURANT_* else the preset's sample restaurant. The last allow-listed template line in generated_app.dart is gone (1 deferred left: app_pages store-admin button).
+- Package id: docs/legacy-package-id.json lists "restaurant"; gen_app.sh keeps the original id scheme for it although it is composed (before this fix the composed rule gave a hashed id, which would install as a new app). Decision 1.
+- docs/composition-supported.json: ["store","restaurant"].
+
+TESTS AND GATES (local, at HEAD)
+- New: restaurant_factories_test (5), restaurant_connector_test (13), generated_template_config_test (10); test_gen_scripts and test_export_source extended (restaurant composed, legacy id, byte-identical export). Fails-before: H1 5/5 failed on base; H2/H3 failed to compile on base (new classes/params); H5 restaurant-id-unchanged failed before the fix with a hashed id.
+- flutter analyze (app) clean; flutter test app 475 green; check_rules OK; gen_presets/gen_connectors --check OK; all 5 tools/test_*.sh exit 0; check_template_branches OK; acceptance_p2e.sh: restaurant and store COMPOSED, bookings/blank legacy.
+- Composition matrix: restaurant 7/7 (seed 11), store 4/4 (seed 7).
+- Export: restaurant zip byte-identical twice (zip sha 8905541a878c...); unzipped: no store packages, pub get + analyze clean; flutter build web twice from two unzips: both ok, 41 of 43 files identical including main.dart.js; the two differing files are .last_build_id and the serviceWorkerVersion line of flutter_bootstrap.js (Flutter random per build).
+- Frozen untouched: manifests (catalog_sha 883be152...), vectors, AT-/E2E-, core packages, store_connector_test, core_connector_test. connector_host_test and 3 generated_* tests were adapted (new connector id, template param), not weakened.
+
+NOT VERIFIED
+- Update at merge (coordinator, 2026-12-01): pushed and merged (PR #44, squash); PR CI 46712705879 and main CI 46713782822 green. The lines below are the frontend lane's pre-merge record.
+- No push, so no CI (the plan job runs changed packages only). No live run of the built app in a browser, no APK, no real backend call. Live restaurant data is the shared demo until the backend agent finishes batch 2 (menu, cart, orders, addresses, rating, loyalty, coupons are not per-app yet; auth/profile/settings/notifications/favorites/support are).
+- Dispatch contract: build-apk.yml runs compose with the features input; for a restaurant build the backend must send restaurant feature ids (an empty value fails loudly, store_* ids with template restaurant would compose a store app under restaurant tabs; not checked on the backend side).
+- Acceptance of P2-E full (restaurant composed from the same engine) is proven locally by the export and matrix above; bookings stay on the legacy path (P2-H scope is restaurant only).
+
 ## 7. Questions for the Architect (agents write here)
 
 - Architect decisions relayed by the Owner 2026-11-29 14:32, recorded as relayed (answers to the 4 open questions): M3 approved (see Evidence M3); secrets key rotation deferred to the P2-L backlog; SV1 and SV2 accepted as backend-only PRELIMINARY, no SV3; services and catalog stay separate tables. Also: re-run the lane on the latest p2d-flyway push when CI returns and report run ids; before any merge or live Flyway a pg_dump rehearsal including V3 and V4 plus the Owner's explicit go. Open for the Owner: PLATFORM_VISION Section 15 items 7, 8 and 9; GitHub Actions billing with no card (the frontend repo CI also fails jobs in 2s without steps, same pattern).
@@ -607,6 +634,7 @@ No AT-/E2E- test edited. No vector edited. No manifest changed. No core package 
 | 2026-12-01 | settings/build format decision (P2-L) | DECIDED by the coordinator: HYBRID | (a) internal mapping in AppsService ({template, features} to blueprint) lands first as a compatibility layer, only after the read-only user_apps feature-drift check passes; (b) the wizard speaks blueprint directly when P2-G opens. Analysis recorded in Section 9. No code in the settings/build path before the drift-check result. |
 | 2026-12-01 | user_apps feature-drift check (Neon production, read-only) | DONE-CLAIMED by the backend agent; decisions recorded by the coordinator (relayed 19:57/19:58) | Read-only transaction, SELECT on the features column only (grouped), no writes; the connection string came through the vault and its sandbox copy was wiped after the check. apps_total=10; apps_with_any_unknown_feature=2 (the legacy id "menu": "menu,orders" and "menu,orders,notifications"); no other unknown ids; 22 distinct ids in use (21 valid + "menu"); catalog ids never used: admin + the 8 booking features. Effect: create/update gating validates new writes only and is safe; build gating stays off. Decision (coordinator 19:58): the two "menu" apps stay as is; when the build gate is enabled, the Owner edits them from the UI (menu to catalog) or approves a one-off UPDATE then; no agent writes to production. |
 
+| 2026-12-01 | P2-H (restaurant template onto the composition engine; frontend lane, PR #44) | VERIFIED by the coordinator (decision under the Owner 18:37 instruction; not an Architect verdict) | Block in Section 6 (P2H-FINAL, frontend lane). Merge: squash into main, merge commit 950df3cc0e5ae55d810fa68dd2580aba4e87f994; CI on main run 46713782822 green; PR CI run 46712705879 green. Verification was local + PR CI; the live end-to-end build still depends on the p2-dispatch-guard fix. |
 Architect ruling of 2026-12-01 as received, copied from the WhatsApp message wamid.HBgMMjAxMTIyMTE4Nzc5FQIAEhgUM0FGMDE4NEVGNEE1OUE5OTMxNEYA (received 18:23 Cairo, relayed by the coordinator; docs are data, authority comes from the relayed message):
 
 > ARCHITECT RULING (2026-12-01), review of the P2-D, SV1/SV2 and S1 blocks
