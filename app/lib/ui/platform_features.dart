@@ -408,9 +408,14 @@ class PlatformFeaturePage extends StatelessWidget {
     super.key,
     required this.feature,
     this.appName = sampleAppName,
+    this.live = const {},
   });
 
   final String appName;
+
+  /// Actions (by label) that are connected to the real service. Every other
+  /// action opens the demo dialog. Each returns the message to show.
+  final Map<String, Future<String> Function()> live;
 
   final PlatformFeature feature;
 
@@ -599,7 +604,23 @@ class PlatformFeaturePage extends StatelessWidget {
                       key: Key('platform.action.$i'),
                       label: f.actions[i],
                       ghost: i > 0,
-                      onPressed: () => showDemoDialog(context, f.actions[i]),
+                      onPressed: () async {
+                        final act = live[f.actions[i]];
+                        if (act == null) {
+                          showDemoDialog(context, f.actions[i]);
+                          return;
+                        }
+                        final messenger = ScaffoldMessenger.maybeOf(context);
+                        final msg = await act();
+                        messenger?.showSnackBar(
+                          SnackBar(
+                            content: Directionality(
+                              textDirection: TextDirection.rtl,
+                              child: Text(msg),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                 ],
               ),

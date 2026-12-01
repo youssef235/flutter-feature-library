@@ -1026,8 +1026,26 @@ class _AppDetailsBody extends StatelessWidget {
                 wide: MediaQuery.sizeOf(context).width >= 900,
                 onOpen: (f) => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) =>
-                        PlatformFeaturePage(feature: f, appName: app.name),
+                    builder: (_) => PlatformFeaturePage(
+                      feature: f,
+                      appName: app.name,
+                      live: f.id == 'source'
+                          ? {
+                              f.actions.first: () async {
+                                try {
+                                  final saved = await store.downloadSource(
+                                    app.id,
+                                  );
+                                  return saved
+                                      ? 'بدأ تنزيل كود المصدر. المتصفح هيعرض شريط التقدّم.'
+                                      : 'التنزيل متاح من المتصفح فقط.';
+                                } on AppsFailure catch (e) {
+                                  return e.message;
+                                }
+                              },
+                            }
+                          : const {},
+                    ),
                   ),
                 ),
               ),
