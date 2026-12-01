@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "note": "Data only. Read by tools/compose.dart to write app/lib/generated/registry.g.dart. `args` and `repository_args` map a constructor parameter to a RegistryEnv field (a string) or to a literal that is passed only when `only_if` is also selected. `repository` null means the feature has no remote repository. `group` follows docs/feature-dependencies.json. `connectors` lists the host wiring: a connector is mounted when all its `requires` are composed, and its `packages` must compile, so they are added to the pubspec block even when the feature is not selected (the registry still builds only the selected features).",
+ "note": "Data only. Read by tools/compose.dart to write app/lib/generated/registry.g.dart. `args` and `repository_args` map a constructor parameter to a RegistryEnv field (a string) or to a literal that is passed only when `only_if` is also selected. `repository` null means the feature has no remote repository. `group` follows docs/feature-dependencies.json. `connectors` lists the host wiring: a connector is mounted when all its `requires` are composed, and its `packages` must compile, so they are added to the pubspec block even when the feature is not selected (the registry still builds only the selected features). A connector with `host: true` is built by the host itself (its constructor takes host callbacks). Any other connector has a `class`, a `file` under app/lib/connectors/ and `args` (ConnectorEnv field names); tools/gen_connectors.py turns them into app/lib/connectors/connectors.g.dart.",
  "features": {
   "auth": {
    "package": "feature_auth",
@@ -131,7 +131,9 @@
     "settings",
     "notifications",
     "theme_mode"
-   ]
+   ],
+   "class": "CoreConnector",
+   "host": true
   },
   "store": {
    "requires": [
@@ -145,6 +147,13 @@
     "store_favorites",
     "store_coupons",
     "store_support"
+   ],
+   "class": "StoreConnector",
+   "file": "store_connector.dart",
+   "args": [
+    "eventBus",
+    "features",
+    "sessionUserId"
    ]
   }
  }

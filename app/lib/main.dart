@@ -1,6 +1,7 @@
 import 'apps_api.dart';
 import 'api_base.dart';
 import 'apps_store.dart';
+import 'feature_groups.dart';
 import 'version_guard.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,7 +47,9 @@ import 'shell/embed_host.dart';
 import 'shell/embed_route.dart';
 import 'build_config.dart';
 import 'connectors/core_connector.dart';
-import 'connectors/store_connector.dart';
+import 'connectors/connector.dart';
+import 'connectors/connector_host.dart';
+import 'connectors/connectors.g.dart';
 import 'home_screen.dart';
 
 /// Backend base URL, injected at build time:
@@ -455,16 +458,13 @@ class _BannaAppState extends State<BannaApp> {
   SupportFeature? get _supportFeature =>
       widget.features.whereType<SupportFeature>().firstOrNull;
 
-  StoreCatalogFeature? get _storeCatalogFeature =>
-      widget.features.whereType<StoreCatalogFeature>().firstOrNull;
-
-  late final _storeConnector = StoreConnector(
+  late final _connectorHost = ConnectorHost(buildDataConnectors(ConnectorEnv(
     eventBus: widget.eventBus,
     features: widget.features,
     // Inside a platform preview the store routes only accept the app user
     // (au_...) of the preview login, never the owner's platform id (403).
     sessionUserId: () => PreviewSession.userId ?? _sessionUserId,
-  );
+  )));
 
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
@@ -584,7 +584,7 @@ class _BannaAppState extends State<BannaApp> {
         setState(() => MidnightThemeConfig.light = light);
       },
     ).mount();
-    _storeConnector.mount();
+    _connectorHost.mountAll({for (final f in widget.features) f.id});
     // A preview login changes which user the store data belongs to: reload
     // the store group with the au_ id on open, forget it on exit.
     // The core group (settings, notifications) is per user too and was
@@ -605,10 +605,12 @@ class _BannaAppState extends State<BannaApp> {
     PreviewSession.onPreviewClosed = () =>
         widget.features.whereType<ProfileFeature>().firstOrNull?.exitPreview();
     PreviewSession.onUserChanged = () {
+      // The groups of the presets whose preview signs in as an app user.
+      final previewGroups = PreviewSession.appIds.keys;
       _loadedGroups
-        ..remove('store')
+        ..removeAll(previewGroups)
         ..remove('core');
-      if (PreviewSession.userId != null) _ensureGroup('store');
+      if (PreviewSession.userId != null) previewGroups.forEach(_ensureGroup);
       _ensureGroup('core');
     };
     // Host-level forwarding: the cart never imports the catalog, so the
@@ -699,23 +701,10 @@ class _BannaAppState extends State<BannaApp> {
   String? _sessionUserId;
   final Set<String> _loadedGroups = <String>{};
 
-  /// Which template a feature belongs to for lazy loading. Auth, profile,
-  /// settings and notifications are platform-level ("core").
-  String _groupOf(String featureId) {
-    if (featureId.startsWith('booking_') || featureId == 'my_bookings') {
-      return 'booking';
-    }
-    if (featureId.startsWith('store_')) return 'store';
-    if (const {
-      'auth',
-      'profile',
-      'settings',
-      'notifications',
-    }.contains(featureId)) {
-      return 'core';
-    }
-    return 'restaurant';
-  }
+  /// Which loader group a feature belongs to for lazy loading: its manifest
+  /// `group` (features of category core load as `core`). A feature without a
+  /// manifest entry throws; it is never treated as another group's.
+  String _groupOf(String featureId) => loaderGroupOf(featureId);
 
   /// Loads one group's data for the signed-in user, once per session, the
   /// first time a route of that group opens. Catalog features load through
@@ -738,13 +727,17 @@ class _BannaAppState extends State<BannaApp> {
         _couponsFeature?.loadFor(uid);
         _loyaltyFeature?.loadFor(uid);
         _supportFeature?.loadFor(uid);
-      case 'store':
-        _storeConnector.loadFor(uid);
-      case 'booking':
+      case 'bookings':
         f<BookingBranchesFeature>()?.load();
         f<BookingChatFeature>()?.loadFor(uid);
         f<BookingRemindersFeature>()?.loadFor(uid);
         f<MyBookingsFeature>()?.loadFor(uid);
+      case 'shared':
+        break; // admin, theme mode: nothing to preload
+      default:
+        if (!_connectorHost.loadFor(group, uid)) {
+          throw StateError('unknown loader group "$group"');
+        }
     }
   }
 
@@ -771,7 +764,9 @@ class _BannaAppState extends State<BannaApp> {
         catalog.loadRestaurant(BuildConfig.restaurantId);
       }
     });
-    wrap(_storeCatalogFeature, _storeConnector.ensureCatalogLoaded);
+    for (final h in _connectorHost.entryHooks) {
+      wrap(featureById(widget.features, h.featureId), h.ensure);
+    }
     final booking = widget.features
         .whereType<BookingCatalogFeature>()
         .firstOrNull;

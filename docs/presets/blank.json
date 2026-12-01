@@ -1,0 +1,16 @@
+{
+  "id": "blank",
+  "order": 4,
+  "title": "تطبيق فارغ",
+  "kind": "تطبيق مخصص",
+  "blurb": "ابدأ بالحسابات والإشعارات وأضف المكوّنات اللي تحتاجها.",
+  "screens": 6,
+  "color": "2DD4BF",
+  "components": ["auth", "profile", "settings", "notifications"],
+  "previewFeature": "auth",
+  "openComponents": true,
+  "icon": "add_box_outlined",
+  "previewAppId": null,
+  "sampleRestaurant": false,
+  "tabs": []
+}

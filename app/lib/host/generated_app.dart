@@ -6,8 +6,10 @@ import 'package:feature_theme_mode/feature_theme_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../connectors/connector.dart';
+import '../design/theme/design_theme.dart';
 import '../connectors/core_connector.dart';
-import '../connectors/store_connector.dart';
+import '../connectors/connector_host.dart';
+import '../connectors/connectors.g.dart';
 import '../shell/more_screen.dart';
 import '../shell/preview_shell.dart';
 import 'generated_config.dart';
@@ -37,10 +39,14 @@ class _GeneratedAppState extends State<GeneratedApp> {
   Locale? _locale;
   String? _sessionUserId;
 
-  late final StoreConnector _store = StoreConnector(
-    eventBus: widget.eventBus,
-    features: widget.features,
-    sessionUserId: () => _sessionUserId,
+  late final ConnectorHost _connectorHost = ConnectorHost(
+    buildDataConnectors(
+      ConnectorEnv(
+        eventBus: widget.eventBus,
+        features: widget.features,
+        sessionUserId: () => _sessionUserId,
+      ),
+    ),
   );
 
   Set<String> get _ids => {for (final f in widget.features) f.id};
@@ -80,11 +86,11 @@ class _GeneratedAppState extends State<GeneratedApp> {
         onLightChanged: (light) =>
             setState(() => MidnightThemeConfig.light = light),
       ),
-      _store,
     ];
     for (final c in connectors) {
       if (_ids.containsAll(c.requires)) c.mount();
     }
+    _connectorHost.mountAll(_ids);
     // Apply the saved appearance choice now that its listener exists.
     _feature<ThemeModeFeature>()?.announce();
     // Keep the user signed in across restarts.
@@ -98,11 +104,9 @@ class _GeneratedAppState extends State<GeneratedApp> {
     _sessionUserId = uid;
     _feature<SettingsFeature>()?.loadFor(uid);
     _feature<NotificationsFeature>()?.loadFor(uid);
-    if (_ids.containsAll(_store.requires)) {
-      _store.loadFor(uid);
-      // Nothing else asks for the catalog, so the home tab spun forever.
-      _store.ensureCatalogLoaded();
-    }
+    // Each mounted connector loads its data and its entry route (nothing
+    // else asks for the store catalog, so the home tab spun forever).
+    _connectorHost.sessionStarted(uid, _ids);
     _navigatorKey.currentState?.pushNamedAndRemoveUntil('/home', (_) => false);
   }
 
@@ -118,8 +122,8 @@ class _GeneratedAppState extends State<GeneratedApp> {
     return MaterialApp(
       title: GeneratedConfig.title,
       navigatorKey: _navigatorKey,
-      theme: Midnight.theme(MidnightTint.platform),
-      darkTheme: Midnight.theme(MidnightTint.platform),
+      theme: designTheme(),
+      darkTheme: designTheme(),
       themeMode: _themeMode == ThemeMode.light ? ThemeMode.dark : _themeMode,
       locale: _locale,
       initialRoute: AuthFeature.loginRoute,

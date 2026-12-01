@@ -1,0 +1,21 @@
+{
+  "id": "bookings",
+  "order": 3,
+  "title": "حجوزات ومواعيد",
+  "kind": "حجوزات ومواعيد",
+  "blurb": "كتالوج خدمات، حجز بخطوات، تذكيرات، فروع ودردشة.",
+  "screens": 22,
+  "color": "38BDF8",
+  "components": ["auth", "booking_catalog", "booking_flow", "my_bookings", "booking_reminders", "booking_rating", "booking_search", "booking_branches", "booking_chat"],
+  "previewFeature": "booking_catalog",
+  "openComponents": false,
+  "icon": "event_available",
+  "previewAppId": null,
+  "sampleRestaurant": false,
+  "tabs": [
+    {"label": "الرئيسية", "icon": "home_rounded", "route": "/booking-home"},
+    {"label": "حجوزاتي", "icon": "event_note_rounded", "route": "/my-bookings"},
+    {"label": "حسابي", "icon": "person_rounded", "route": "/profile"},
+    {"label": "المزيد", "icon": "grid_view_rounded", "route": "/__more"}
+  ]
+}

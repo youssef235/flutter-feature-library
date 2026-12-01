@@ -1,0 +1,129 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:banna_app/preview_session.dart';
+import 'package:banna_app/presets/presets.dart';
+import 'package:banna_app/presets/presets.g.dart';
+import 'package:banna_app/shell/embed_route.dart';
+import 'package:banna_app/shell/more_screen.dart';
+import 'package:banna_app/shell/preview_shell.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// P2-E step 2: preview tabs and preview app ids are preset data, not a Dart
+/// map keyed by template name.
+void main() {
+  tearDown(() => Presets.debugSet(null));
+
+  test('a preset with no entry in any Dart map still previews', () {
+    Presets.debugSet([
+      ...builtInPresets,
+      const Preset(
+        id: 'cafe',
+        previewAppId: 'tpl-cafe',
+        sampleRestaurant: false,
+        tabs: [
+          PresetTab('القائمة', 'restaurant_menu_rounded', '/cafe-menu'),
+          PresetTab('حسابي', 'person_rounded', '/profile'),
+        ],
+      ),
+    ]);
+    // The embed route accepts tpl-cafe, the preview has its tabs and its app.
+    expect(EmbedRoute.templateIdFor('tpl-cafe'), 'cafe');
+    expect(previewTabs['cafe']!.map((t) => t.route), [
+      '/cafe-menu',
+      '/profile',
+    ]);
+    expect(PreviewSession.needsSession('cafe'), isTrue);
+    expect(PreviewSession.appIds['cafe'], 'tpl-cafe');
+    expect(
+      tabsWithRoutes(previewTabs['cafe']!, ['/cafe-menu']).map((t) => t.label),
+      ['القائمة'],
+    );
+    // An id that is not a preset is still rejected.
+    expect(EmbedRoute.templateIdFor('tpl-nope'), isNull);
+  });
+
+  test(
+    'the built-in presets give exactly the old maps (no behaviour change)',
+    () {
+      const old = <String, List<List<Object>>>{
+        'bookings': [
+          ['الرئيسية', Icons.home_rounded, '/booking-home'],
+          ['حجوزاتي', Icons.event_note_rounded, '/my-bookings'],
+          ['حسابي', Icons.person_rounded, '/profile'],
+          ['المزيد', Icons.grid_view_rounded, moreRoute],
+        ],
+        'store': [
+          ['الرئيسية', Icons.storefront_rounded, '/store'],
+          ['السلة', Icons.shopping_cart_rounded, '/store-cart'],
+          ['طلباتي', Icons.receipt_long_rounded, '/store-orders'],
+          ['حسابي', Icons.person_rounded, '/profile'],
+          ['المزيد', Icons.grid_view_rounded, moreRoute],
+        ],
+        'restaurant': [
+          ['المنيو', Icons.restaurant_menu_rounded, '/catalog/menu'],
+          ['طلباتي', Icons.receipt_long_rounded, '/orders'],
+          ['المفضلة', Icons.favorite_rounded, '/favorites'],
+          ['حسابي', Icons.person_rounded, '/profile'],
+          ['المزيد', Icons.grid_view_rounded, moreRoute],
+        ],
+      };
+      expect(previewTabs.keys.toSet(), old.keys.toSet());
+      for (final e in old.entries) {
+        final got = previewTabs[e.key]!;
+        expect(got.length, e.value.length, reason: e.key);
+        for (var i = 0; i < got.length; i++) {
+          expect(got[i].label, e.value[i][0], reason: '${e.key}[$i]');
+          expect(got[i].icon, e.value[i][1], reason: '${e.key}[$i]');
+          expect(got[i].route, e.value[i][2], reason: '${e.key}[$i]');
+        }
+      }
+      expect(PreviewSession.appIds, {'store': 'tpl-store'});
+      expect(PreviewSession.needsSession('store'), isTrue);
+      expect(PreviewSession.needsSession('restaurant'), isFalse);
+      expect(PreviewSession.needsSession('bookings'), isFalse);
+    },
+  );
+
+  test('docs/presets/*.json and presets.g.dart say the same (drift guard)', () {
+    final files =
+        Directory('../docs/presets')
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.json'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
+    expect(files.length, builtInPresets.length);
+    for (var i = 0; i < files.length; i++) {
+      final d = jsonDecode(files[i].readAsStringSync()) as Map<String, dynamic>;
+      final p = builtInPresets[i];
+      expect(d['id'], p.id);
+      expect(d['previewAppId'], p.previewAppId);
+      expect(d['sampleRestaurant'], p.sampleRestaurant);
+      final tabs = d['tabs'] as List<dynamic>;
+      expect(tabs.length, p.tabs.length, reason: p.id);
+      for (var j = 0; j < tabs.length; j++) {
+        final t = tabs[j] as Map<String, dynamic>;
+        expect(t['label'], p.tabs[j].label, reason: p.id);
+        expect(t['icon'], p.tabs[j].icon, reason: p.id);
+        expect(t['route'], p.tabs[j].route, reason: p.id);
+      }
+    }
+  });
+
+  test('every preset icon is known and every route is a path', () {
+    expect(moreRoute, '/__more');
+    for (final p in builtInPresets) {
+      expect(RegExp(r'^[a-z0-9]+$').hasMatch(p.id), isTrue, reason: p.id);
+      for (final t in p.tabs) {
+        expect(
+          Presets.icons.containsKey(t.icon),
+          isTrue,
+          reason: '${p.id} ${t.icon}',
+        );
+        expect(t.route.startsWith('/'), isTrue, reason: '${p.id} ${t.route}');
+      }
+    }
+  });
+}

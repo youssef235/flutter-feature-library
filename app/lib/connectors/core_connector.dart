@@ -14,7 +14,7 @@ import 'connector.dart';
 /// mapping so `main.dart` (and later the generated entry point) can mount it
 /// in one call. Anything that touches widget state is passed in as a
 /// callback; behaviour is identical to the inline wiring it replaced.
-final class CoreConnector implements Connector {
+final class CoreConnector extends Connector {
   CoreConnector({
     required this.eventBus,
     required this.features,

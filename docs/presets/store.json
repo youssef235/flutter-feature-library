@@ -1,0 +1,22 @@
+{
+  "id": "store",
+  "order": 2,
+  "title": "متجر إلكتروني",
+  "kind": "متجر إلكتروني",
+  "blurb": "كتالوج منتجات، سلة، دفع، طلبات وكوبونات ودعم.",
+  "screens": 24,
+  "color": "8B5CF6",
+  "components": ["auth", "store_catalog", "store_cart", "store_payment", "store_orders", "store_favorites", "store_coupons", "store_support"],
+  "previewFeature": "store_catalog",
+  "openComponents": false,
+  "icon": "layers_outlined",
+  "previewAppId": "tpl-store",
+  "sampleRestaurant": false,
+  "tabs": [
+    {"label": "الرئيسية", "icon": "storefront_rounded", "route": "/store"},
+    {"label": "السلة", "icon": "shopping_cart_rounded", "route": "/store-cart"},
+    {"label": "طلباتي", "icon": "receipt_long_rounded", "route": "/store-orders"},
+    {"label": "حسابي", "icon": "person_rounded", "route": "/profile"},
+    {"label": "المزيد", "icon": "grid_view_rounded", "route": "/__more"}
+  ]
+}

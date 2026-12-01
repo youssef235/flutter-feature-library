@@ -9,16 +9,12 @@ import 'components_screen.dart';
 import 'component_requires.dart';
 import 'preview_session.dart';
 import 'shell/inline_preview.dart';
+import 'presets/presets.dart';
 import 'shell/preview_shell.dart';
 
 MidnightTint get _tint => MidnightTint.platform;
 
-IconData templateIcon(String id) => switch (id) {
-  'restaurant' => Icons.restaurant_menu,
-  'store' => Icons.layers_outlined,
-  'bookings' => Icons.event_available,
-  _ => Icons.add_box_outlined,
-};
+IconData templateIcon(String id) => Presets.templateIconFor(id);
 
 String arabicDigits(Object n) {
   const d = '٠١٢٣٤٥٦٧٨٩';

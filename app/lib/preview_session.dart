@@ -1,6 +1,8 @@
 import 'package:feature_admin/feature_admin.dart';
 import 'package:app_core/app_core.dart';
 
+import 'presets/presets.dart';
+
 /// Platform-side preview of a template that is backed by an app pool
 /// (FE-7). The owner is signed in with a platform token; the store routes
 /// only accept an app token, so a preview signs in an anonymous customer of
@@ -16,9 +18,9 @@ class PreviewSession {
   /// Test seam: replaces the live preview sign-in. Null in the app.
   static Future<String> Function(String appId)? debugFetchToken;
 
-  /// Template ids whose preview needs an app session, mapped to the
-  /// template app id.
-  static const appIds = <String, String>{'store': 'tpl-store'};
+  /// Preset ids whose preview needs an app session, mapped to the template
+  /// app id. Read from the presets (`previewAppId` in docs/presets/*.json).
+  static Map<String, String> get appIds => Presets.appIds;
 
   /// Test seam: the app-user id a seamed [debugFetchToken] sign-in returns.
   static String? debugUserId;

@@ -70,16 +70,15 @@ def validate(doc):
             if any(r['id'] == c for r in f['requires']):
                 errs.append(f'{fid} both requires and conflicts with {c}')
     # presets satisfy their own requirements and match the app templates
-    store = open(os.path.join(ROOT, 'app/lib/apps_store.dart')).read()
     for tid, comps in doc['template_presets'].items():
         for c in comps:
             for r in feats.get(c, {'requires': []})['requires']:
                 if r['id'] not in comps:
                     errs.append(f'preset {tid}: {c} needs {r["id"]}')
-        m = re.search(r"id: '%s'.*?components: \[(.*?)\]" % tid, store, re.S)
-        app = re.findall(r"'(\w+)'", m.group(1)) if m else None
+        pp = os.path.join(ROOT, 'docs/presets/%s.json' % tid)
+        app = json.load(open(pp, encoding='utf-8'))['components'] if os.path.exists(pp) else None
         if app is None or sorted(app) != sorted(comps):
-            errs.append(f'preset {tid} differs from app/lib/apps_store.dart: {app}')
+            errs.append(f'preset {tid} differs from docs/presets/%s.json' % tid + f': {app}')
     return errs
 
 
