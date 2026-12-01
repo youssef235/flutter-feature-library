@@ -293,6 +293,30 @@
    "class": "CoreConnector",
    "host": true
   },
+  "bookings": {
+   "requires": [
+    "booking_catalog"
+   ],
+   "packages": [
+    "booking_catalog",
+    "booking_flow",
+    "my_bookings",
+    "booking_reminders",
+    "booking_rating",
+    "booking_search",
+    "booking_branches",
+    "booking_chat",
+    "profile"
+   ],
+   "class": "BookingsConnector",
+   "file": "bookings_connector.dart",
+   "args": [
+    "eventBus",
+    "features",
+    "sessionUserId",
+    "navigator"
+   ]
+  },
   "restaurant": {
    "requires": [
     "catalog"
@@ -338,30 +362,6 @@
     "eventBus",
     "features",
     "sessionUserId"
-   ]
-  },
-  "bookings": {
-   "requires": [
-    "booking_catalog"
-   ],
-   "packages": [
-    "booking_catalog",
-    "booking_flow",
-    "my_bookings",
-    "booking_reminders",
-    "booking_rating",
-    "booking_search",
-    "booking_branches",
-    "booking_chat",
-    "profile"
-   ],
-   "class": "BookingsConnector",
-   "file": "bookings_connector.dart",
-   "args": [
-    "eventBus",
-    "features",
-    "sessionUserId",
-    "navigator"
    ]
   }
  }
