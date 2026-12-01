@@ -74,12 +74,7 @@ const AppTemplate blankTemplate = AppTemplate(
   blurb: 'ابدأ بالحسابات والإشعارات وأضف المكوّنات اللي تحتاجها.',
   screens: 6,
   colorValue: 0xFF2DD4BF,
-  components: [
-    'auth',
-    'profile',
-    'settings',
-    'notifications',
-  ],
+  components: ['auth', 'profile', 'settings', 'notifications'],
   previewFeature: 'auth',
   openComponents: true,
 );

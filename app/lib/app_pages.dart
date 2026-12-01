@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
+
 import 'ui/pui.dart';
+
 import 'package:feature_admin/feature_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -395,11 +397,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: PuiButton(
-                ghost: true,
-                label: 'رجوع',
-                onPressed: _back,
-              ),
+              child: PuiButton(ghost: true, label: 'رجوع', onPressed: _back),
             ),
           ],
         ),
@@ -629,13 +627,9 @@ class _ComponentPickerState extends State<_ComponentPicker> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
-                        color: _filter == f
-                            ? Pui.accent
-                            : Pui.surface2,
+                        color: _filter == f ? Pui.accent : Pui.surface2,
                         border: Border.all(
-                          color: _filter == f
-                              ? Pui.accent
-                              : Pui.line,
+                          color: _filter == f ? Pui.accent : Pui.line,
                         ),
                       ),
                       child: Text(
@@ -767,10 +761,7 @@ class _ComponentCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           'بيضيف: ${info!.adds.join(' • ')}',
-                          style: TextStyle(
-                            color: Pui.muted,
-                            fontSize: 11.5,
-                          ),
+                          style: TextStyle(color: Pui.muted, fontSize: 11.5),
                         ),
                         if (hint != null) ...[
                           const SizedBox(height: 8),
