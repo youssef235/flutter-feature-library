@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 
+import '../feature_groups.dart';
 import '../presets/presets.dart';
 import '../restaurant_config.dart';
 import '../shell/preview_shell.dart';
@@ -33,12 +34,44 @@ class GeneratedConfig {
   /// complete. A missing app id would sign customers in on no app.
   /// When [template] is given it is checked too: there is no default
   /// template, so an empty or unknown one stops the app (no hidden store).
-  static String? errorFor({required String appId, String? template}) {
+  static String? errorFor({
+    required String appId,
+    String? template,
+    Iterable<String>? composed,
+  }) {
     if (appId.trim().isEmpty) {
       return 'BANNA_APP_ID is empty: this build has no app id, so customers '
           'cannot sign in. Rebuild with --dart-define=BANNA_APP_ID=<id>.';
     }
-    return template == null ? null : templateErrorFor(template);
+    if (template == null) return null;
+    final t = templateErrorFor(template);
+    if (t != null || composed == null) return t;
+    return consistencyErrorFor(template: template, composed: composed);
+  }
+
+  /// The message when the [composed] feature ids do not fit [template], or
+  /// null. A template owns the groups of its preset's components; core and
+  /// shared features fit every template. (compose checks this at build time
+  /// too; this catches a build that skipped it.)
+  static String? consistencyErrorFor({
+    required String template,
+    required Iterable<String> composed,
+  }) {
+    const open = {'core', 'shared'};
+    final own = {
+      for (final c in Presets.byId(template)?.components ?? const <String>[])
+        loaderGroupOf(c),
+    }..removeAll(open);
+    final bad = [
+      for (final id in composed)
+        if (!open.contains(loaderGroupOf(id)) &&
+            !own.contains(loaderGroupOf(id)))
+          id,
+    ];
+    if (bad.isEmpty) return null;
+    return 'This build is the "$template" template but it was built with '
+        '${bad.join(', ')}, which belong to another template. Rebuild with '
+        'the features of "$template".';
   }
 
   /// The message for a [template] that cannot start an app, or null.
@@ -56,7 +89,12 @@ class GeneratedConfig {
     return null;
   }
 
-  static String? get error => errorFor(appId: appId, template: template);
+  static String? get error =>
+      errorFor(appId: appId, template: template, composed: composedIds);
+
+  /// The feature ids compiled into this build (set by main_generated from the
+  /// registry). Empty until set.
+  static Iterable<String> composedIds = const [];
 
   /// The tabs of [template], from its preset. Throws for an unknown one.
   static List<PreviewTab> tabsFor(String template) {

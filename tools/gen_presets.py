@@ -59,6 +59,7 @@ def render_presets(presets):
         out.append("    previewAppId: %s," % ("null" if d["previewAppId"] is None else q(d["previewAppId"])))
         out.append("    sampleRestaurant: %s," % ("true" if d["sampleRestaurant"] else "false"))
         out.append("    icon: %s," % q(d["icon"]))
+        out.append("    components: [%s]," % ", ".join(q(c) for c in d["components"]))
         out.append("    tabs: [")
         for t in d["tabs"]:
             out.append("      PresetTab(%s, %s, %s)," % (q(t["label"]), q(t["icon"]), q(t["route"])))

@@ -17,6 +17,7 @@ import 'host/registry_env.dart';
 /// BANNA_APP_ID stops the app with a clear message.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  GeneratedConfig.composedIds = composedFeatureIds;
   final error = GeneratedConfig.error;
   if (error != null) {
     runApp(_ConfigError(message: error));

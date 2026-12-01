@@ -21,6 +21,7 @@ class Preset {
     required this.previewAppId,
     required this.sampleRestaurant,
     this.icon = 'add_box_outlined',
+    this.components = const [],
     required this.tabs,
   });
   final String id;
@@ -32,6 +33,9 @@ class Preset {
 
   /// Icon name (see [Presets.icons]) the builder shows for this template.
   final String icon;
+
+  /// The feature ids of the template (docs/presets `components`).
+  final List<String> components;
 
   final List<PresetTab> tabs;
 }

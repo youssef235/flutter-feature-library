@@ -90,7 +90,7 @@ def main():
     tmp = tempfile.mkdtemp()
     try:
         # features the resolved set needs (compose resolves requires and the always-on ids)
-        ids = sh(["dart", "run", "tools/compose.dart", "--features", selected, "--print"], ROOT).strip().split(",")
+        ids = sh(["dart", "run", "tools/compose.dart", "--features", selected, "--template", preset, "--print"], ROOT).strip().split(",")
         fac = json.load(open(os.path.join(ROOT, "docs/feature-factories.json"), encoding="utf-8"))["features"]
         paths = ["app", "core", "features"] + ["tools", "docs/presets", "docs/feature-dependencies.json",
                  "docs/feature-factories.json", "docs/composition-supported.json", "docs/legacy-package-id.json"]
@@ -101,7 +101,7 @@ def main():
         for d in ("app/test", "app/integration_test", "app/build", "app/pubspec.lock"):
             p = os.path.join(tmp, d)
             shutil.rmtree(p) if os.path.isdir(p) else (os.path.exists(p) and os.remove(p))
-        sh(["dart", "run", "tools/compose.dart", "--features", selected], tmp)
+        sh(["dart", "run", "tools/compose.dart", "--features", selected, "--template", preset], tmp)
         prune(tmp)
         pkg = sh(["bash", "tools/gen_app.sh", a.app_id, a.app_name, preset], tmp).strip()
         pkg = pkg.split("package=")[-1].strip()
