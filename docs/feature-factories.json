@@ -221,6 +221,32 @@
    "class": "CoreConnector",
    "host": true
   },
+  "restaurant": {
+   "requires": [
+    "catalog"
+   ],
+   "packages": [
+    "catalog",
+    "cart",
+    "orders",
+    "favorites",
+    "rating",
+    "addresses",
+    "coupons",
+    "loyalty",
+    "support"
+   ],
+   "class": "RestaurantConnector",
+   "file": "restaurant_connector.dart",
+   "args": [
+    "eventBus",
+    "features",
+    "sessionUserId",
+    "navigator",
+    "restaurantId",
+    "restaurantName"
+   ]
+  },
   "store": {
    "requires": [
     "store_catalog"

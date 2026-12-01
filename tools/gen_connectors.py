@@ -6,7 +6,7 @@ import json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "app/lib/connectors/connectors.g.dart")
-ENV = {"eventBus", "features", "sessionUserId"}
+ENV = {"eventBus", "features", "sessionUserId", "navigator", "restaurantId", "restaurantName"}
 
 def render():
     table = json.load(open(os.path.join(ROOT, "docs/feature-factories.json"), encoding="utf-8"))["connectors"]

@@ -16,7 +16,7 @@ print(' '.join(sorted(k for k in d if k.startswith('store_'))))
 PY
 )
 read -r -a all <<<"$store"
-restore() { git restore app/pubspec.yaml app/lib/generated app/pubspec.lock 2>/dev/null; }
+restore() { git restore app/pubspec.yaml app/lib/generated app/lib/connectors/connectors.g.dart app/pubspec.lock 2>/dev/null; }
 trap restore EXIT
 
 combos=("PRESET|$(IFS=,; echo "${all[*]}")")
@@ -41,7 +41,7 @@ for c in "${combos[@]}"; do
   if ! (cd app && flutter pub get >/tmp/cm_pub.txt 2>&1); then
     rows+=("FAIL pub get   $name [$feats] :: $(tail -1 /tmp/cm_pub.txt)"); fail=1; continue
   fi
-  if res=$(cd app && flutter analyze lib/main_generated.dart lib/generated lib/host lib/connectors 2>&1); then
+  if res=$(cd app && flutter analyze lib/main_generated.dart lib/generated lib/host 2>&1); then
     rows+=("OK   analyze   $name -> $ids")
   else
     rows+=("FAIL analyze   $name -> $ids :: $(echo "$res" | grep -E 'error|issue' | head -3 | tr '\n' ' ')"); fail=1

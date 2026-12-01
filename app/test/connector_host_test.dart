@@ -51,12 +51,13 @@ void main() {
       sessionUserId: () => 'u1',
     );
     final built = buildDataConnectors(env);
-    expect(built.map((c) => c.id), ['store']);
-    expect(built.single, isA<StoreConnector>());
-    expect(built.single.requires, {'store_catalog'});
-    expect(built.single.entryFeatureId, 'store_catalog');
+    expect(built.map((c) => c.id), ['restaurant', 'store']);
+    final store = built.singleWhere((c) => c.id == 'store');
+    expect(store, isA<StoreConnector>());
+    expect(store.requires, {'store_catalog'});
+    expect(store.entryFeatureId, 'store_catalog');
     // Nothing mounted: loading and the entry hook do not throw.
-    built.single
+    store
       ..loadFor('u1')
       ..ensureEntryLoaded();
   });

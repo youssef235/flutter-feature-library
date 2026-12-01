@@ -23,11 +23,18 @@ class GeneratedApp extends StatefulWidget {
     required this.eventBus,
     required this.features,
     this.apiClient,
+    this.restaurantId = '',
+    this.restaurantName = '',
   });
 
   final EventBus eventBus;
   final List<FeatureModule> features;
   final HttpApiClient? apiClient;
+
+  /// The restaurant of a restaurant app (empty otherwise). Passed to the
+  /// restaurant connector.
+  final String restaurantId;
+  final String restaurantName;
 
   @override
   State<GeneratedApp> createState() => _GeneratedAppState();
@@ -45,6 +52,9 @@ class _GeneratedAppState extends State<GeneratedApp> {
         eventBus: widget.eventBus,
         features: widget.features,
         sessionUserId: () => _sessionUserId,
+        navigator: () => _navigatorKey.currentState,
+        restaurantId: widget.restaurantId,
+        restaurantName: widget.restaurantName,
       ),
     ),
   );
