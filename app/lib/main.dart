@@ -458,18 +458,19 @@ class _BannaAppState extends State<BannaApp> {
   SupportFeature? get _supportFeature =>
       widget.features.whereType<SupportFeature>().firstOrNull;
 
-  // The restaurant glue is wired inline below for this app, so the data
-  // table's restaurant connector is left out (it is for generated apps).
+  // Every data-table connector (store, restaurant) is mounted from the same
+  // table the generated apps use: one source for the glue.
   late final _connectorHost = ConnectorHost(
-    withoutInlineGlue(
-      buildDataConnectors(
-        ConnectorEnv(
-          eventBus: widget.eventBus,
-          features: widget.features,
-          // Inside a platform preview the store routes only accept the app user
-          // (au_...) of the preview login, never the owner's platform id (403).
-          sessionUserId: () => PreviewSession.userId ?? _sessionUserId,
-        ),
+    buildDataConnectors(
+      ConnectorEnv(
+        eventBus: widget.eventBus,
+        features: widget.features,
+        // Inside a platform preview the store routes only accept the app user
+        // (au_...) of the preview login, never the owner's platform id (403).
+        sessionUserId: () => PreviewSession.userId ?? _sessionUserId,
+        navigator: () => _navigatorKey.currentState,
+        restaurantId: BuildConfig.restaurantId,
+        restaurantName: BuildConfig.restaurantName,
       ),
     ),
   );
@@ -621,77 +622,6 @@ class _BannaAppState extends State<BannaApp> {
       if (PreviewSession.userId != null) previewGroups.forEach(_ensureGroup);
       _ensureGroup('core');
     };
-    // Host-level forwarding: the cart never imports the catalog, so the
-    // host maps DishAddedToCart onto the cart's incoming contract.
-    widget.eventBus.on<DishAddedToCart>().listen((event) {
-      _cartFeature?.onDishAdded(
-        itemId: event.itemId,
-        itemName: event.itemName,
-        sizeLabel: event.sizeLabel,
-        extraLabels: event.extraLabels,
-        quantity: event.quantity,
-        unitPrice: event.totalPrice / event.quantity,
-      );
-    });
-    // Host-level forwarding: the orders feature never imports the cart,
-    // so the host snapshots the cart state into the orders incoming
-    // contract when checkout is requested.
-    widget.eventBus.on<CheckoutRequested>().listen((event) {
-      final cart = _cartFeature?.cubit.state.cart;
-      if (cart == null || cart.isEmpty) return;
-      _ordersFeature?.onCheckoutRequested(
-        CheckoutCart(
-          restaurantName: BuildConfig.restaurantName,
-          lines: [
-            for (final entry in cart.entries)
-              OrderLine(
-                itemName: entry.itemName,
-                quantity: entry.quantity,
-                customization: entry.customizationSummary.isEmpty
-                    ? null
-                    : entry.customizationSummary,
-                unitPrice: entry.unitPrice,
-              ),
-          ],
-          subtotal: cart.subtotal,
-          couponCode: cart.coupon?.code,
-          discount: cart.discount,
-          serviceFee: cart.serviceFee,
-        ),
-      );
-      _navigatorKey.currentState?.pushNamed(OrdersFeature.checkoutRoute);
-    });
-    // Host-level forwarding: favorites never imports the cart, so its
-    // "أضف للسلة" event lands on the cart's incoming contract here.
-    widget.eventBus.on<FavoriteAddToCartRequested>().listen((event) {
-      _cartFeature?.onDishAdded(
-        itemId: event.itemId,
-        itemName: event.itemName,
-        quantity: 1,
-        unitPrice: event.unitPrice,
-      );
-    });
-    // Host-level reaction: a placed order empties the cart and shows the
-    // confirmation screen; neither feature imports the other.
-    widget.eventBus.on<OrderPlaced>().listen((event) {
-      _cartFeature?.cubit.clearAll();
-      _navigatorKey.currentState?.pushNamed(OrdersFeature.confirmRoute);
-    });
-    // Host-level forwarding (rule 11): the user's default address becomes the
-    // checkout's delivery address. Read from the addresses state so loads,
-    // adds and deletes are all covered.
-    final addressesCubit = _addressesFeature?.cubit;
-    if (addressesCubit != null) {
-      void forward(AddressesState st) {
-        final d = st.defaultAddress;
-        _ordersFeature?.onDeliveryAddressChanged(
-          d == null ? null : '${d.label} — ${d.details}',
-        );
-      }
-
-      forward(addressesCubit.state);
-      addressesCubit.stream.listen(forward);
-    }
     if (BuildConfig.isGenerated &&
         BuildConfig.enabledFeatures.contains('theme_mode')) {
       widget.features.whereType<ThemeModeFeature>().firstOrNull?.announce();
@@ -764,14 +694,7 @@ class _BannaAppState extends State<BannaApp> {
       };
     }
 
-    final catalog = _catalogFeature;
-    wrap(catalog, () {
-      final s = catalog!.cubit.state.status;
-      if ((s == CatalogStatus.initial || s == CatalogStatus.failure) &&
-          BuildConfig.restaurantId.isNotEmpty) {
-        catalog.loadRestaurant(BuildConfig.restaurantId);
-      }
-    });
+    // The catalog's entry route loads through the restaurant connector's hook.
     for (final h in _connectorHost.entryHooks) {
       wrap(featureById(widget.features, h.featureId), h.ensure);
     }

@@ -54,17 +54,6 @@ class ConnectorHost {
   }
 }
 
-/// Connector ids whose wiring `main.dart` (the platform app) still does inline.
-/// The platform app must not mount them from the data table too, or every
-/// event would be handled twice. Generated apps mount them from the table.
-const inlineGlueIds = <String>{'restaurant'};
-
-/// [all] without the connectors the platform app wires inline.
-List<Connector> withoutInlineGlue(List<Connector> all) => [
-  for (final c in all)
-    if (!inlineGlueIds.contains(c.id)) c,
-];
-
 /// The feature in [features] with id [id], or null.
 FeatureModule? featureById(List<FeatureModule> features, String id) {
   for (final f in features) {
