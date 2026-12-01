@@ -120,6 +120,92 @@
    "group": "store",
    "args": {},
    "repository_args": {}
+  },
+  "catalog": {
+   "package": "feature_catalog",
+   "path": "../features/catalog",
+   "class": "CatalogFeature",
+   "repository": "SpringBootCatalogRepository",
+   "group": "restaurant",
+   "args": {},
+   "repository_args": {}
+  },
+  "cart": {
+   "package": "feature_cart",
+   "path": "../features/cart",
+   "class": "CartFeature",
+   "repository": "SpringBootCartRepository",
+   "group": "restaurant",
+   "args": {},
+   "repository_args": {}
+  },
+  "orders": {
+   "package": "feature_orders",
+   "path": "../features/orders",
+   "class": "OrdersFeature",
+   "repository": "SpringBootOrdersRepository",
+   "group": "restaurant",
+   "args": {
+    "changeAddressRoute": {
+     "literal": "/addresses",
+     "only_if": "addresses"
+    }
+   },
+   "repository_args": {}
+  },
+  "favorites": {
+   "package": "feature_favorites",
+   "path": "../features/favorites",
+   "class": "FavoritesFeature",
+   "repository": "SpringBootFavoritesRepository",
+   "group": "restaurant",
+   "args": {},
+   "repository_args": {}
+  },
+  "rating": {
+   "package": "feature_rating",
+   "path": "../features/rating",
+   "class": "RatingFeature",
+   "repository": "SpringBootRatingsRepository",
+   "group": "restaurant",
+   "args": {},
+   "repository_args": {}
+  },
+  "addresses": {
+   "package": "feature_addresses",
+   "path": "../features/addresses",
+   "class": "AddressesFeature",
+   "repository": "SpringBootAddressesRepository",
+   "group": "restaurant",
+   "args": {},
+   "repository_args": {}
+  },
+  "coupons": {
+   "package": "feature_coupons",
+   "path": "../features/coupons",
+   "class": "CouponsFeature",
+   "repository": "SpringBootCouponsRepository",
+   "group": "restaurant",
+   "args": {},
+   "repository_args": {}
+  },
+  "loyalty": {
+   "package": "feature_loyalty",
+   "path": "../features/loyalty",
+   "class": "LoyaltyFeature",
+   "repository": "SpringBootLoyaltyRepository",
+   "group": "restaurant",
+   "args": {},
+   "repository_args": {}
+  },
+  "support": {
+   "package": "feature_support",
+   "path": "../features/support",
+   "class": "SupportFeature",
+   "repository": "SpringBootSupportRepository",
+   "group": "restaurant",
+   "args": {},
+   "repository_args": {}
   }
  },
  "connectors": {
