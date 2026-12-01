@@ -77,7 +77,6 @@ void main() {
     );
     make([
       BookingCatalogFeature()..init(ctx),
-      BookingFlowFeature()..init(ctx),
     ], navigator: () => key.currentState).mount();
     bus.emit(
       const BookingSlotSelectionRequested(
