@@ -588,6 +588,35 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
+  /// Same as [downloadApk] for the source zip of the successful build.
+  /// BUILD_NOT_READY here also means an older build that has no source zip.
+  Future<bool> downloadSource(String id) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    final build = app?.build;
+    if (app == null || uid == null || api == null || build == null) {
+      throw const AppsFailure('مفيش بناء جاهز لتنزيل الكود.');
+    }
+    if (build.status != BuildStatus.success) {
+      throw const AppsFailure('البناء لسه ما اكتملش.');
+    }
+    try {
+      final link = await api.downloadSourceLink(uid, id, build.buildId);
+      return await openDownload(link.url, link.fileName);
+    } on ApiException catch (e) {
+      if (e.code == 'BUILD_NOT_READY') {
+        throw const AppsFailure(
+          'كود المصدر مش متاح للبناء ده. لو التطبيق اتبنى قبل ميزة الكود، '
+          'ابنِه من جديد وهيتولّد الكود.',
+        );
+      }
+      throw AppsFailure(friendlyApiMessage(e));
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
   @override
   void dispose() {
     _poller?.cancel();
@@ -766,6 +795,21 @@ class MemoryAppsApi implements AppsApi {
     );
   }
 
+  @override
+  Future<ApkLink> downloadSourceLink(
+    String userId,
+    String appId,
+    String buildId,
+  ) async {
+    _maybeFail('downloadSource');
+    sourceLinksIssued++;
+    return ApkLink(
+      url: 'https://signed.example/src/$buildId?n=$sourceLinksIssued',
+      fileName: 'source-$appId.zip',
+    );
+  }
+
   /// How many signed links were requested (each click asks for a fresh one).
   int linksIssued = 0;
+  int sourceLinksIssued = 0;
 }
