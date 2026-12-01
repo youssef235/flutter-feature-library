@@ -1,6 +1,7 @@
 import 'apps_api.dart';
 import 'api_base.dart';
 import 'apps_store.dart';
+import 'feature_groups.dart';
 import 'version_guard.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -699,23 +700,10 @@ class _BannaAppState extends State<BannaApp> {
   String? _sessionUserId;
   final Set<String> _loadedGroups = <String>{};
 
-  /// Which template a feature belongs to for lazy loading. Auth, profile,
-  /// settings and notifications are platform-level ("core").
-  String _groupOf(String featureId) {
-    if (featureId.startsWith('booking_') || featureId == 'my_bookings') {
-      return 'booking';
-    }
-    if (featureId.startsWith('store_')) return 'store';
-    if (const {
-      'auth',
-      'profile',
-      'settings',
-      'notifications',
-    }.contains(featureId)) {
-      return 'core';
-    }
-    return 'restaurant';
-  }
+  /// Which loader group a feature belongs to for lazy loading: its manifest
+  /// `group` (features of category core load as `core`). A feature without a
+  /// manifest entry throws; it is never treated as another group's.
+  String _groupOf(String featureId) => loaderGroupOf(featureId);
 
   /// Loads one group's data for the signed-in user, once per session, the
   /// first time a route of that group opens. Catalog features load through
@@ -740,11 +728,15 @@ class _BannaAppState extends State<BannaApp> {
         _supportFeature?.loadFor(uid);
       case 'store':
         _storeConnector.loadFor(uid);
-      case 'booking':
+      case 'bookings':
         f<BookingBranchesFeature>()?.load();
         f<BookingChatFeature>()?.loadFor(uid);
         f<BookingRemindersFeature>()?.loadFor(uid);
         f<MyBookingsFeature>()?.loadFor(uid);
+      case 'shared':
+        break; // admin, theme mode: nothing to preload
+      default:
+        throw StateError('unknown loader group "$group"');
     }
   }
 
