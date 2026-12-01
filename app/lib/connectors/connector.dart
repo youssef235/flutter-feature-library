@@ -1,11 +1,14 @@
+import 'package:app_core/app_core.dart';
+
 /// A piece of host wiring (rule 11): it maps one feature's events onto
 /// another feature's incoming contract so features never import each other.
 ///
 /// A host mounts every connector whose [requires] are all present in the
 /// composed feature list. Inside a connector every other partner stays
 /// optional: a missing partner is ignored without a crash.
-abstract interface class Connector {
-  /// Stable name, for logs and tests.
+abstract class Connector {
+  /// Stable name, for logs and tests. It is also the loader group whose
+  /// per-user data [loadFor] loads.
   String get id;
 
   /// Feature ids that must be composed for this connector to be useful.
@@ -14,4 +17,29 @@ abstract interface class Connector {
 
   /// Registers the listeners. Call once at host startup.
   void mount();
+
+  /// Loads this connector's group of per-user data. Default: nothing.
+  void loadFor(String uid) {}
+
+  /// The feature whose entry route should (re)load when it opens, or null.
+  String? get entryFeatureId => null;
+
+  /// Loads [entryFeatureId]'s data when its entry route opens empty.
+  void ensureEntryLoaded() {}
+}
+
+/// What the host hands to a connector built from the data table
+/// (docs/feature-factories.json, via tools/gen_connectors.py).
+final class ConnectorEnv {
+  const ConnectorEnv({
+    required this.eventBus,
+    required this.features,
+    required this.sessionUserId,
+  });
+
+  final EventBus eventBus;
+  final List<FeatureModule> features;
+
+  /// The signed-in user's id, or null while signed out.
+  final String? Function() sessionUserId;
 }

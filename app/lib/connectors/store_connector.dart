@@ -15,7 +15,7 @@ import 'connector.dart';
 /// events onto each other's incoming contracts. This class holds that
 /// mapping. Every partner is optional: when a feature is not mounted its
 /// part of the wiring is skipped and nothing throws.
-final class StoreConnector implements Connector {
+final class StoreConnector extends Connector {
   StoreConnector({
     required this.eventBus,
     required this.features,
@@ -106,6 +106,7 @@ final class StoreConnector implements Connector {
 
   /// Loads the store group's per-user data. The payment screen loads its
   /// methods with total 0 until a checkout supplies a real total.
+  @override
   void loadFor(String uid) {
     _feature<StoreCartFeature>()?.loadFor(uid);
     _feature<StoreCouponsFeature>()?.loadFor(uid);
@@ -114,6 +115,12 @@ final class StoreConnector implements Connector {
     _feature<StoreOrdersFeature>()?.loadFor(uid);
     _feature<StoreSupportFeature>()?.loadFor(uid);
   }
+
+  @override
+  String? get entryFeatureId => 'store_catalog';
+
+  @override
+  void ensureEntryLoaded() => ensureCatalogLoaded();
 
   /// The catalog entry route (re)loads when it opens without content.
   void ensureCatalogLoaded() {
