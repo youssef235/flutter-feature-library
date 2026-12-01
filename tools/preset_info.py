@@ -48,7 +48,7 @@ def resolve(arg):
     return tid, feats
 
 def main():
-    if len(sys.argv) != 3 or sys.argv[1] not in ("template", "features", "composed"):
+    if len(sys.argv) != 3 or sys.argv[1] not in ("template", "features", "composed", "legacy-package-id"):
         fail(__doc__)
     cmd, arg = sys.argv[1], sys.argv[2]
     tid, feats = resolve(arg)
@@ -56,6 +56,11 @@ def main():
         print(tid)
     elif cmd == "features":
         print(",".join(feats or presets()[tid]["components"]))
+    elif cmd == "legacy-package-id":
+        # Presets whose package id keeps the original scheme (docs/legacy-package-id.json),
+        # so apps already installed keep updating. Exit 0 = legacy scheme.
+        leg = json.load(open(os.path.join(ROOT, "docs/legacy-package-id.json"), encoding="utf-8"))
+        sys.exit(0 if tid in leg else 1)
     else:
         comp = json.load(open(os.path.join(ROOT, "docs/composition-supported.json"), encoding="utf-8"))
         sys.exit(0 if tid in comp else 1)

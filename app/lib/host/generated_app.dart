@@ -22,12 +22,24 @@ class GeneratedApp extends StatefulWidget {
     super.key,
     required this.eventBus,
     required this.features,
+    required this.template,
     this.apiClient,
+    this.restaurantId = '',
+    this.restaurantName = '',
   });
 
   final EventBus eventBus;
   final List<FeatureModule> features;
   final HttpApiClient? apiClient;
+
+  /// The build's template id. Its preset decides the tabs. There is no
+  /// default: an unknown one throws (GeneratedConfig.tabsFor).
+  final String template;
+
+  /// The restaurant of a restaurant app (empty otherwise). Passed to the
+  /// restaurant connector.
+  final String restaurantId;
+  final String restaurantName;
 
   @override
   State<GeneratedApp> createState() => _GeneratedAppState();
@@ -45,6 +57,9 @@ class _GeneratedAppState extends State<GeneratedApp> {
         eventBus: widget.eventBus,
         features: widget.features,
         sessionUserId: () => _sessionUserId,
+        navigator: () => _navigatorKey.currentState,
+        restaurantId: widget.restaurantId,
+        restaurantName: widget.restaurantName,
       ),
     ),
   );
@@ -118,7 +133,10 @@ class _GeneratedAppState extends State<GeneratedApp> {
     // Settings, notifications, coupons, favorites... have no tab of their
     // own: the "المزيد" tab is how the user reaches them.
     final routeMap = {...featureRoutes, ...moreRoutes(featureRoutes)};
-    final tabs = tabsWithRoutes(previewTabs['store']!, routeMap.keys);
+    final tabs = tabsWithRoutes(
+      GeneratedConfig.tabsFor(widget.template),
+      routeMap.keys,
+    );
     return MaterialApp(
       title: GeneratedConfig.title,
       navigatorKey: _navigatorKey,

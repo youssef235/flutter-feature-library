@@ -52,7 +52,14 @@ Future<void> main() async {
     ),
   );
   runApp(
-    GeneratedApp(eventBus: eventBus, features: features, apiClient: apiClient),
+    GeneratedApp(
+      eventBus: eventBus,
+      features: features,
+      template: GeneratedConfig.template,
+      apiClient: apiClient,
+      restaurantId: GeneratedConfig.restaurantId,
+      restaurantName: GeneratedConfig.restaurantName,
+    ),
   );
 }
 

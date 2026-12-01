@@ -458,13 +458,21 @@ class _BannaAppState extends State<BannaApp> {
   SupportFeature? get _supportFeature =>
       widget.features.whereType<SupportFeature>().firstOrNull;
 
-  late final _connectorHost = ConnectorHost(buildDataConnectors(ConnectorEnv(
-    eventBus: widget.eventBus,
-    features: widget.features,
-    // Inside a platform preview the store routes only accept the app user
-    // (au_...) of the preview login, never the owner's platform id (403).
-    sessionUserId: () => PreviewSession.userId ?? _sessionUserId,
-  )));
+  // The restaurant glue is wired inline below for this app, so the data
+  // table's restaurant connector is left out (it is for generated apps).
+  late final _connectorHost = ConnectorHost(
+    withoutInlineGlue(
+      buildDataConnectors(
+        ConnectorEnv(
+          eventBus: widget.eventBus,
+          features: widget.features,
+          // Inside a platform preview the store routes only accept the app user
+          // (au_...) of the preview login, never the owner's platform id (403).
+          sessionUserId: () => PreviewSession.userId ?? _sessionUserId,
+        ),
+      ),
+    ),
+  );
 
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;

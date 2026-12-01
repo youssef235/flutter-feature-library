@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:material_ui/material_ui.dart' show NavigatorState;
 
 /// A piece of host wiring (rule 11): it maps one feature's events onto
 /// another feature's incoming contract so features never import each other.
@@ -35,6 +36,9 @@ final class ConnectorEnv {
     required this.eventBus,
     required this.features,
     required this.sessionUserId,
+    this.navigator = _noNavigator,
+    this.restaurantId = '',
+    this.restaurantName = '',
   });
 
   final EventBus eventBus;
@@ -42,4 +46,14 @@ final class ConnectorEnv {
 
   /// The signed-in user's id, or null while signed out.
   final String? Function() sessionUserId;
+
+  /// The host navigator, or null before it exists (default: always null).
+  final NavigatorState? Function() navigator;
+
+  /// The restaurant the app is built for. Empty outside the restaurant
+  /// template. Read by the restaurant connector only.
+  final String restaurantId;
+  final String restaurantName;
 }
+
+NavigatorState? _noNavigator() => null;
