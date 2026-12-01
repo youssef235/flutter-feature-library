@@ -83,58 +83,63 @@ class _HomeScreenState extends State<HomeScreen> {
             widget.store.bindUser(session?.userId);
             return ListenableBuilder(
               listenable: widget.store,
-              builder: (context, _) => ListView(
-                padding: EdgeInsets.fromLTRB(pad, 18, pad, 32),
-                children: [
-                  _NavBar(
-                    name: name,
-                    wide: wide,
-                    onSignOut: auth?.cubit.signOut,
-                    onTemplates: _templates,
-                    onComponents: _components,
-                    onHelp: _help,
+              builder: (context, _) => Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1120),
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(pad, 18, pad, 32),
+                    children: [
+                      _NavBar(
+                        name: name,
+                        wide: wide,
+                        onSignOut: auth?.cubit.signOut,
+                        onTemplates: _templates,
+                        onComponents: _components,
+                        onHelp: _help,
+                      ),
+                      const SizedBox(height: 28),
+                      _PageHead(first: first, wide: wide, onNew: _newApp),
+                      if (!wide) ...[
+                        const SizedBox(height: 14),
+                        _QuickLinks(
+                          onTemplates: _templates,
+                          onComponents: _components,
+                          onHelp: _help,
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      _Stats(wide: wide, store: widget.store),
+                      const SizedBox(height: 22),
+                      if (widget.store.loadError != null) ...[
+                        _LoadError(
+                          message: widget.store.loadError!,
+                          onRetry: widget.store.reload,
+                        ),
+                        const SizedBox(height: 14),
+                      ] else if (widget.store.loading &&
+                          widget.store.apps.isEmpty) ...[
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 20),
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                      ],
+                      _AppsGrid(
+                        wide: wide,
+                        store: widget.store,
+                        onNew: _newApp,
+                        onDetails: _details,
+                      ),
+                      const SizedBox(height: 26),
+                      PlatformFeaturesSection(
+                        wide: wide,
+                        onOpen: (f) =>
+                            _push(context, PlatformFeaturePage(feature: f)),
+                      ),
+                      const SizedBox(height: 20),
+                      _Activity(store: widget.store),
+                    ],
                   ),
-                  const SizedBox(height: 28),
-                  _PageHead(first: first, wide: wide, onNew: _newApp),
-                  if (!wide) ...[
-                    const SizedBox(height: 14),
-                    _QuickLinks(
-                      onTemplates: _templates,
-                      onComponents: _components,
-                      onHelp: _help,
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  _Stats(wide: wide, store: widget.store),
-                  const SizedBox(height: 22),
-                  if (widget.store.loadError != null) ...[
-                    _LoadError(
-                      message: widget.store.loadError!,
-                      onRetry: widget.store.reload,
-                    ),
-                    const SizedBox(height: 14),
-                  ] else if (widget.store.loading &&
-                      widget.store.apps.isEmpty) ...[
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 20),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                  ],
-                  _AppsGrid(
-                    wide: wide,
-                    store: widget.store,
-                    onNew: _newApp,
-                    onDetails: _details,
-                  ),
-                  const SizedBox(height: 26),
-                  PlatformFeaturesSection(
-                    wide: wide,
-                    onOpen: (f) =>
-                        _push(context, PlatformFeaturePage(feature: f)),
-                  ),
-                  const SizedBox(height: 20),
-                  _Activity(store: widget.store),
-                ],
+                ),
               ),
             );
           },
@@ -294,37 +299,46 @@ class _PageHead extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'تطبيقاتي',
+          first.isEmpty ? 'أهلًا بيك' : 'أهلًا $first',
           style: TextStyle(
             color: Pui.ink,
-            fontSize: 27,
-            fontWeight: FontWeight.w800,
+            fontSize: wide ? 36 : 28,
+            fontWeight: FontWeight.w900,
+            height: 1.2,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
-          first.isEmpty
-              ? 'كل تطبيقاتك وحالتها من مكان واحد'
-              : 'أهلًا $first — كل تطبيقاتك وحالتها من مكان واحد',
-          style: TextStyle(color: Pui.muted, fontSize: 13),
+          'ابنِ تطبيقك من مميزات جاهزة، وشوف كل تطبيقاتك وحالتها من هنا.',
+          style: TextStyle(color: Pui.ink, fontSize: 14.5, height: 1.7),
         ),
       ],
     );
     final button = SizedBox(
-      width: 160,
-      child: PuiButton(tint: _tint, label: '+ تطبيق جديد', onPressed: onNew),
+      width: 190,
+      child: PuiButton(
+        tint: _tint,
+        label: '+ تطبيق جديد',
+        ghost: true,
+        roomy: true,
+        onPressed: onNew,
+      ),
     );
-    if (!wide) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [titles, const SizedBox(height: 14), button],
-      );
-    }
-    return Row(
-      children: [
-        Expanded(child: titles),
-        button,
-      ],
+    return PuiCard(
+      color: Pui.pink,
+      radius: 22,
+      padding: EdgeInsets.all(wide ? 30 : 20),
+      child: wide
+          ? Row(
+              children: [
+                Expanded(child: titles),
+                button,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [titles, const SizedBox(height: 14), button],
+            ),
     );
   }
 }
@@ -349,30 +363,29 @@ class _Stats extends StatelessWidget {
       (_d(store.componentsUsed), 'مكوّنات مستخدمة', false),
     ];
     Widget tile((String, String, bool) s) => PuiCard(
-      radius: 18,
+      color: Pui.tile(items.indexOf(s)),
+      radius: 16,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          s.$3
-              ? GradientText(
-                  s.$1,
-                  tint: _tint,
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                  ),
-                )
-              : Text(
-                  s.$1,
-                  style: TextStyle(
-                    color: Pui.ink,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+          Text(
+            s.$1,
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 3),
-          Text(s.$2, style: TextStyle(color: Pui.muted, fontSize: 12)),
+          Text(
+            s.$2,
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );
@@ -432,9 +445,9 @@ class _AppsGrid extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: 150),
         decoration: BoxDecoration(
-          color: const Color(0x05FFFFFF),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0x33FFFFFF), width: 1.5),
+          color: Pui.surface2,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Pui.ink, width: 2),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -444,9 +457,9 @@ class _AppsGrid extends StatelessWidget {
               height: 46,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Pui.surface2,
+                color: Pui.primary,
                 borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: Pui.line),
+                border: Border.all(color: Pui.ink, width: 2),
               ),
               child: Text('+', style: TextStyle(color: Pui.ink, fontSize: 22)),
             ),
@@ -553,11 +566,14 @@ class _AppCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
-                    colors: [iconColor.withValues(alpha: .28), Pui.surface],
+                    colors: [
+                      Color.lerp(iconColor, Colors.white, .55)!,
+                      Color.lerp(iconColor, Colors.white, .55)!,
+                    ],
                   ),
-                  border: Border.all(color: iconColor.withValues(alpha: .35)),
+                  border: Border.all(color: Pui.ink, width: 2),
                 ),
-                child: Icon(templateIcon(t.id), size: 22, color: iconColor),
+                child: Icon(templateIcon(t.id), size: 22, color: Pui.ink),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -586,9 +602,9 @@ class _AppCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: badgeColor.withValues(alpha: .12),
+                  color: Pui.surface,
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: badgeColor.withValues(alpha: .3)),
+                  border: Border.all(color: Pui.ink, width: 1.5),
                 ),
                 child: Text(
                   badge,
@@ -720,9 +736,7 @@ class _Activity extends StatelessWidget {
               decoration: BoxDecoration(
                 border: i == rows.length - 1
                     ? null
-                    : const Border(
-                        bottom: BorderSide(color: Color(0x0DFFFFFF)),
-                      ),
+                    : Border(bottom: BorderSide(color: Pui.soft)),
               ),
               child: Row(
                 children: [

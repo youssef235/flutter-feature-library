@@ -18,6 +18,7 @@ class PlatformFeature {
     required this.rowsTitle,
     required this.actions,
     required this.steps,
+    this.mine = '',
   });
 
   final String id;
@@ -31,11 +32,22 @@ class PlatformFeature {
   final List<(String, String, String)> rows; // title, detail, trailing
   final List<String> actions;
   final List<String> steps;
+
+  /// One plain sentence: what the client receives, and whose it is. Empty for
+  /// future platform capabilities, which are not part of any app's delivery.
+  final String mine;
+
+  bool get isDelivery => mine.isNotEmpty;
 }
+
+/// The one sample app every delivery page speaks about. It is built for
+/// mobile only, so only mobile outputs are ever shown for it.
+const String sampleAppName = 'مطعم الندى';
 
 const List<PlatformFeature> platformFeatures = [
   PlatformFeature(
     id: 'apk',
+    mine: 'ملف تثبيت تطبيقك جاهز',
     title: 'ملف APK',
     subtitle: 'تطبيق أندرويد جاهز للتثبيت',
     icon: Icons.android,
@@ -61,6 +73,7 @@ const List<PlatformFeature> platformFeatures = [
   ),
   PlatformFeature(
     id: 'aab',
+    mine: 'نسخة جوجل بلاي من تطبيقك',
     title: 'حزمة AAB',
     subtitle: 'الملف المطلوب للنشر على Google Play',
     icon: Icons.inventory_2_outlined,
@@ -82,6 +95,7 @@ const List<PlatformFeature> platformFeatures = [
   ),
   PlatformFeature(
     id: 'signing-key',
+    mine: 'مفتاح التوقيع الخاص بتطبيقك، مش بتاع حد غيرك',
     title: 'مفتاح التوقيع',
     subtitle: 'هوية تطبيقك على المتجر',
     icon: Icons.key_outlined,
@@ -106,6 +120,7 @@ const List<PlatformFeature> platformFeatures = [
   ),
   PlatformFeature(
     id: 'source',
+    mine: 'الكود الكامل لتطبيقك',
     title: 'كود المصدر',
     subtitle: 'مشروع Flutter كامل لتطبيقك',
     icon: Icons.code,
@@ -124,6 +139,7 @@ const List<PlatformFeature> platformFeatures = [
   ),
   PlatformFeature(
     id: 'dashboard',
+    mine: 'لوحة تحكم تدير بيها بيانات تطبيقك',
     title: 'لوحة التحكم',
     subtitle: 'داشبورد لإدارة تطبيقك بعد النشر',
     icon: Icons.dashboard_outlined,
@@ -145,7 +161,7 @@ const List<PlatformFeature> platformFeatures = [
     title: 'مواقع الويب',
     subtitle: 'نسخة ويب من تطبيقك',
     icon: Icons.language,
-    status: 'قيد التطوير',
+    status: 'قريبًا',
     about: 'نفس تطبيقك كموقع يفتح من المتصفح بدومين خاص بك. الصفحة دي شكل الميزة النهائي ببيانات مثال.',
     stats: [
       ('الدومين', 'alnada.example'),
@@ -166,7 +182,7 @@ const List<PlatformFeature> platformFeatures = [
     title: 'تطبيق iOS',
     subtitle: 'إصدار آيفون وآيباد',
     icon: Icons.phone_iphone,
-    status: 'قيد التطوير',
+    status: 'قريبًا',
     about: 'نسخة iOS من نفس التطبيق للنشر على App Store. الصفحة دي شكل الميزة النهائي ببيانات مثال.',
     stats: [
       ('الحد الأدنى', 'iOS 14'),
@@ -187,7 +203,7 @@ const List<PlatformFeature> platformFeatures = [
     title: 'نظام ERP',
     subtitle: 'إدارة المخزون والحسابات للأعمال',
     icon: Icons.account_tree_outlined,
-    status: 'قيد التطوير',
+    status: 'قريبًا',
     about: 'تطبيق سطح مكتب (Flutter Desktop) لإدارة المخزون والمشتريات والحسابات، متصل ببيانات تطبيقك. الصفحة دي شكل الميزة النهائي ببيانات مثال.',
     stats: [
       ('المنصة', 'Windows / macOS'),
@@ -209,7 +225,7 @@ const List<PlatformFeature> platformFeatures = [
     title: 'نظام CRM',
     subtitle: 'متابعة العملاء والفرص',
     icon: Icons.groups_outlined,
-    status: 'قيد التطوير',
+    status: 'قريبًا',
     about: 'تطبيق سطح مكتب (Flutter Desktop) لمتابعة العملاء والفرص والمهام. الصفحة دي شكل الميزة النهائي ببيانات مثال.',
     stats: [
       ('المنصة', 'Windows / macOS'),
@@ -228,6 +244,15 @@ const List<PlatformFeature> platformFeatures = [
   ),
 ];
 
+final List<PlatformFeature> deliveryFeatures = [
+  for (final f in platformFeatures)
+    if (f.isDelivery) f,
+];
+final List<PlatformFeature> futureFeatures = [
+  for (final f in platformFeatures)
+    if (!f.isDelivery) f,
+];
+
 void showDemoDialog(BuildContext context, String action) {
   showDialog<void>(
     context: context,
@@ -237,7 +262,7 @@ void showDemoDialog(BuildContext context, String action) {
         backgroundColor: Pui.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Pui.line),
+          side: const BorderSide(color: Pui.ink, width: 2),
         ),
         title: Text(action, style: PuiText.h3),
         content: const Text(
@@ -255,7 +280,60 @@ void showDemoDialog(BuildContext context, String action) {
   );
 }
 
-/// The grid of items shown on the home screen.
+Widget _featureCard(
+  PlatformFeature f,
+  void Function(PlatformFeature) onOpen,
+  int index,
+) => PuiCard(
+  key: Key('platform.${f.id}'),
+  onTap: () => onOpen(f),
+  child: Row(
+    children: [
+      PuiIconTile(f.icon, index: index),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(f.title, style: PuiText.h3),
+            Text(
+              f.isDelivery ? f.mine : f.subtitle,
+              style: PuiText.mut,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+      PuiTag(f.status, tone: f.status == 'جاهز' ? PuiTone.ok : PuiTone.warn),
+    ],
+  ),
+);
+
+Widget _featureGrid(
+  List<PlatformFeature> items,
+  bool wide,
+  void Function(PlatformFeature) onOpen,
+) {
+  final cols = wide ? 3 : 1;
+  return LayoutBuilder(
+    builder: (context, c) {
+      const gap = 14.0;
+      final w = (c.maxWidth - gap * (cols - 1)) / cols;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (var i = 0; i < items.length; i++)
+            SizedBox(width: w, child: _featureCard(items[i], onOpen, i)),
+        ],
+      );
+    },
+  );
+}
+
+/// Home screen: capabilities the platform itself will add later. They are not
+/// part of any one app's delivery.
 class PlatformFeaturesSection extends StatelessWidget {
   const PlatformFeaturesSection({
     super.key,
@@ -267,76 +345,72 @@ class PlatformFeaturesSection extends StatelessWidget {
   final void Function(PlatformFeature) onOpen;
 
   @override
-  Widget build(BuildContext context) {
-    final cols = wide ? 3 : 1;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('التسليم والمنصات', style: PuiText.h3),
-        const SizedBox(height: 4),
-        const Text('كل ما يخرج من منصة بَنّاء لتطبيقك', style: PuiText.mut),
-        const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, c) {
-            const gap = 12.0;
-            final w = (c.maxWidth - gap * (cols - 1)) / cols;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                for (final f in platformFeatures)
-                  SizedBox(
-                    width: w,
-                    child: PuiCard(
-                      key: Key('platform.${f.id}'),
-                      onTap: () => onOpen(f),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: Pui.accentSoft,
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                            child: Icon(f.icon, size: 19, color: Pui.accent),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(f.title, style: PuiText.h3),
-                                Text(
-                                  f.subtitle,
-                                  style: PuiText.mut,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          ),
-                          PuiTag(
-                            f.status,
-                            tone: f.status == 'جاهز'
-                                ? PuiTone.ok
-                                : PuiTone.neutral,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          const Text('قدرات قادمة للمنصة', style: PuiText.h3),
+          const SizedBox(width: 8),
+          const PuiTag('قريبًا', tone: PuiTone.warn),
+        ],
+      ),
+      const SizedBox(height: 4),
+      const Text(
+        'إضافات هتتوفر في المنصة نفسها، مش جزء من تسليم تطبيق معيّن',
+        style: PuiText.mut,
+      ),
+      const SizedBox(height: 12),
+      _featureGrid(futureFeatures, wide, onOpen),
+    ],
+  );
+}
+
+/// Inside one app: only what was built for that app (mobile outputs).
+class DeliverySection extends StatelessWidget {
+  const DeliverySection({
+    super.key,
+    required this.appName,
+    required this.wide,
+    required this.onOpen,
+  });
+
+  final String appName;
+  final bool wide;
+  final void Function(PlatformFeature) onOpen;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          const Text('تسليم تطبيقك', style: PuiText.h3),
+          const SizedBox(width: 8),
+          const PuiTag('بيانات مثال', tone: PuiTone.warn),
+        ],
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'مخرجات بناء $appName (نسخة موبايل). كلها تخص تطبيقك أنت.',
+        style: PuiText.mut,
+      ),
+      const SizedBox(height: 12),
+      _featureGrid(deliveryFeatures, wide, onOpen),
+    ],
+  );
 }
 
 class PlatformFeaturePage extends StatelessWidget {
-  const PlatformFeaturePage({super.key, required this.feature});
+  const PlatformFeaturePage({
+    super.key,
+    required this.feature,
+    this.appName = sampleAppName,
+  });
+
+  final String appName;
 
   final PlatformFeature feature;
 
@@ -370,14 +444,10 @@ class PlatformFeaturePage extends StatelessWidget {
               const SizedBox(height: 24),
               Row(
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: Pui.accentSoft,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(f.icon, color: Pui.accent),
+                  PuiIconTile(
+                    f.icon,
+                    index: platformFeatures.indexOf(f),
+                    size: 54,
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -399,6 +469,19 @@ class PlatformFeaturePage extends StatelessWidget {
               const Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: PuiTag('بيانات مثال', tone: PuiTone.warn),
+              ),
+              const SizedBox(height: 12),
+              PuiCard(
+                color: f.isDelivery ? Pui.accentSoft : Pui.warnSoft,
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  f.isDelivery
+                      ? '${f.mine} ($appName). من مخرجات بناء نسخة الموبايل.'
+                      : 'قدرة قادمة للمنصة نفسها، مش جزء من تسليم $appName. '
+                            'تطبيقك اتبنى كموبايل بس.',
+                  key: const Key('platform.owner_note'),
+                  style: PuiText.body,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
@@ -484,7 +567,8 @@ class PlatformFeaturePage extends StatelessWidget {
                               height: 24,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: Pui.soft,
+                                color: Pui.primary,
+                                border: Border.all(color: Pui.ink, width: 1.5),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(

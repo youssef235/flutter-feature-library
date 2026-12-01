@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 
 import 'ui/pui.dart';
+import 'ui/platform_features.dart';
 
 import 'package:feature_admin/feature_admin.dart';
 import 'package:material_ui/material_ui.dart';
@@ -175,11 +176,11 @@ class _TemplateCard extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: .18),
+              color: Color.lerp(color, Colors.white, .55),
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: color.withValues(alpha: .4)),
+              border: Border.all(color: Pui.ink, width: 2),
             ),
-            child: Icon(templateIcon(template.id), color: color),
+            child: Icon(templateIcon(template.id), color: Pui.ink),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -627,9 +628,10 @@ class _ComponentPickerState extends State<_ComponentPicker> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
-                        color: _filter == f ? Pui.accent : Pui.surface2,
+                        color: _filter == f ? Pui.primary : Pui.surface,
                         border: Border.all(
-                          color: _filter == f ? Pui.accent : Pui.line,
+                          color: _filter == f ? Pui.ink : Pui.soft,
+                          width: 2,
                         ),
                       ),
                       child: Text(
@@ -637,7 +639,7 @@ class _ComponentPickerState extends State<_ComponentPicker> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: _filter == f ? Colors.white : Pui.muted,
+                          color: _filter == f ? Pui.ink : Pui.muted,
                         ),
                       ),
                     ),
@@ -929,13 +931,15 @@ class _AppDetailsBody extends StatelessWidget {
                         width: 54,
                         height: 54,
                         decoration: BoxDecoration(
-                          color: color.withValues(alpha: .2),
+                          color: Color.lerp(color, Colors.white, .55),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: color.withValues(alpha: .4),
-                          ),
+                          border: Border.all(color: Pui.ink, width: 2),
                         ),
-                        child: Icon(templateIcon(t.id), color: color, size: 24),
+                        child: Icon(
+                          templateIcon(t.id),
+                          color: Pui.ink,
+                          size: 24,
+                        ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -1017,6 +1021,19 @@ class _AppDetailsBody extends StatelessWidget {
                 templateId: t.id,
                 lazy: true,
               ),
+            if (ready) ...[
+              const SizedBox(height: 22),
+              DeliverySection(
+                appName: app.name,
+                wide: MediaQuery.sizeOf(context).width >= 900,
+                onOpen: (f) => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        PlatformFeaturePage(feature: f, appName: app.name),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 22),
             Text(
               'المكوّنات المركّبة',
