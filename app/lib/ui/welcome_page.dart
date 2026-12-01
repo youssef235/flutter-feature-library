@@ -310,13 +310,16 @@ class WelcomePage extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           if (wide)
-            Row(
-              children: [
-                for (final c in cards) ...[
-                  Expanded(child: c),
-                  if (c != cards.last) const SizedBox(width: 18),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final c in cards) ...[
+                    Expanded(child: c),
+                    if (c != cards.last) const SizedBox(width: 18),
+                  ],
                 ],
-              ],
+              ),
             )
           else
             Column(
@@ -372,13 +375,16 @@ class WelcomePage extends StatelessWidget {
         ),
         const SizedBox(height: 22),
         if (wide)
-          Row(
-            children: [
-              for (final c in cards) ...[
-                Expanded(child: c),
-                if (c != cards.last) const SizedBox(width: 18),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final c in cards) ...[
+                  Expanded(child: c),
+                  if (c != cards.last) const SizedBox(width: 18),
+                ],
               ],
-            ],
+            ),
           )
         else
           Column(
