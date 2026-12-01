@@ -51,7 +51,7 @@ void main() {
       sessionUserId: () => 'u1',
     );
     final built = buildDataConnectors(env);
-    expect(built.map((c) => c.id), ['restaurant', 'store']);
+    expect(built.map((c) => c.id), ['bookings', 'restaurant', 'store']);
     final store = built.singleWhere((c) => c.id == 'store');
     expect(store, isA<StoreConnector>());
     expect(store.requires, {'store_catalog'});
@@ -89,3 +89,4 @@ void main() {
     }
   });
 }
+
