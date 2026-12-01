@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'ui/pui.dart';
 import 'package:feature_admin/feature_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,7 +53,7 @@ class _PageFrame extends StatelessWidget {
     final pad = wide ? 48.0 : 20.0;
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: MidnightScaffold(
+      child: PuiScaffold(
         tint: _tint,
         child: Center(
           child: ConstrainedBox(
@@ -62,7 +63,7 @@ class _PageFrame extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const PlatformBrand(),
+                    const PuiBrand(),
                     const Spacer(),
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
@@ -71,7 +72,7 @@ class _PageFrame extends StatelessWidget {
                         padding: EdgeInsets.symmetric(vertical: 8),
                         child: Text(
                           '→ رجوع',
-                          style: TextStyle(color: Midnight.muted, fontSize: 14),
+                          style: TextStyle(color: Pui.muted, fontSize: 14),
                         ),
                       ),
                     ),
@@ -81,7 +82,7 @@ class _PageFrame extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    color: Midnight.ink,
+                    color: Pui.ink,
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                   ),
@@ -90,7 +91,7 @@ class _PageFrame extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     subtitle!,
-                    style: TextStyle(color: Midnight.muted, fontSize: 13),
+                    style: TextStyle(color: Pui.muted, fontSize: 13),
                   ),
                 ],
                 const SizedBox(height: 20),
@@ -161,11 +162,11 @@ class _TemplateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Color(template.colorValue);
-    return GlassCard(
+    return PuiCard(
       radius: 18,
       padding: const EdgeInsets.all(16),
       onTap: onTap,
-      borderColor: selected ? const Color(0xFF2DD4BF) : null,
+      borderColor: selected ? Pui.accent : null,
       child: Row(
         children: [
           Container(
@@ -186,7 +187,7 @@ class _TemplateCard extends StatelessWidget {
                 Text(
                   template.title,
                   style: TextStyle(
-                    color: Midnight.ink,
+                    color: Pui.ink,
                     fontSize: 15.5,
                     fontWeight: FontWeight.w800,
                   ),
@@ -194,7 +195,7 @@ class _TemplateCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   template.blurb,
-                  style: TextStyle(color: Midnight.muted, fontSize: 12),
+                  style: TextStyle(color: Pui.muted, fontSize: 12),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -207,7 +208,7 @@ class _TemplateCard extends StatelessWidget {
           ),
           Icon(
             selected ? Icons.check_circle : Icons.chevron_left,
-            color: selected ? const Color(0xFF2DD4BF) : Midnight.muted,
+            color: selected ? Pui.accent : Pui.muted,
           ),
         ],
       ),
@@ -363,7 +364,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
                   height: 5,
                   decoration: BoxDecoration(
                     gradient: i <= _step ? _tint.gradient : null,
-                    color: i <= _step ? null : const Color(0x14FFFFFF),
+                    color: i <= _step ? null : Pui.soft,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -377,7 +378,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           const SizedBox(height: 12),
           Text(
             _error!,
-            style: const TextStyle(color: Color(0xFFF87171), fontSize: 13),
+            style: const TextStyle(color: Pui.danger, fontSize: 13),
           ),
         ],
         const SizedBox(height: 20),
@@ -385,7 +386,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           children: [
             Expanded(
               flex: 2,
-              child: GradientButton(
+              child: PuiButton(
                 tint: _tint,
                 label: _step == 3 ? 'إنشاء التطبيق' : 'التالي',
                 loading: _creating,
@@ -394,7 +395,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: GradientButton(
+              child: PuiButton(
                 ghost: true,
                 label: 'رجوع',
                 onPressed: _back,
@@ -422,7 +423,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           ],
         );
       case 1:
-        return GlassCard(
+        return PuiCard(
           radius: 18,
           padding: const EdgeInsets.all(18),
           child: Column(
@@ -431,7 +432,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
               Text(
                 'اسم تطبيقك',
                 style: TextStyle(
-                  color: Midnight.ink,
+                  color: Pui.ink,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -440,25 +441,25 @@ class _NewAppWizardState extends State<NewAppWizard> {
               TextField(
                 controller: _name,
                 autofocus: true,
-                style: TextStyle(color: Midnight.ink, fontSize: 16),
+                style: TextStyle(color: Pui.ink, fontSize: 16),
                 onChanged: (_) => setState(() => _error = null),
                 onSubmitted: (_) => _next(),
                 decoration: InputDecoration(
                   hintText: 'مثال: اسم تطبيقك',
-                  hintStyle: TextStyle(color: Midnight.muted),
+                  hintStyle: TextStyle(color: Pui.muted),
                   filled: true,
-                  fillColor: Midnight.glass2,
+                  fillColor: Pui.surface2,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(13),
-                    borderSide: BorderSide(color: Midnight.line),
+                    borderSide: BorderSide(color: Pui.line),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(13),
-                    borderSide: BorderSide(color: Midnight.line),
+                    borderSide: BorderSide(color: Pui.line),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(13),
-                    borderSide: const BorderSide(color: Color(0xFF2DD4BF)),
+                    borderSide: const BorderSide(color: Pui.accent),
                   ),
                 ),
               ),
@@ -466,7 +467,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           ),
         );
       case 2:
-        return GlassCard(
+        return PuiCard(
           radius: 18,
           padding: const EdgeInsets.all(18),
           child: _ComponentPicker(
@@ -478,7 +479,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
         );
       default:
         final t = _template!;
-        return GlassCard(
+        return PuiCard(
           radius: 18,
           padding: const EdgeInsets.all(18),
           child: Column(
@@ -494,7 +495,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
                   child: Text(
                     'أضفنا تلقائيًا لأنها لازمة لمكوّنات اخترتها: '
                     '${_autoAdded.map(_titleOf).join('، ')}',
-                    style: TextStyle(color: Midnight.muted, fontSize: 12.5),
+                    style: TextStyle(color: Pui.muted, fontSize: 12.5),
                   ),
                 ),
             ],
@@ -507,12 +508,12 @@ class _NewAppWizardState extends State<NewAppWizard> {
     padding: const EdgeInsets.symmetric(vertical: 7),
     child: Row(
       children: [
-        Text(k, style: TextStyle(color: Midnight.muted, fontSize: 13)),
+        Text(k, style: TextStyle(color: Pui.muted, fontSize: 13)),
         const Spacer(),
         Text(
           v,
           style: TextStyle(
-            color: Midnight.ink,
+            color: Pui.ink,
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
@@ -587,21 +588,21 @@ class _ComponentPickerState extends State<_ComponentPicker> {
         TextField(
           key: const Key('component-search'),
           onChanged: (v) => setState(() => _query = v),
-          style: TextStyle(color: Midnight.ink, fontSize: 14),
+          style: TextStyle(color: Pui.ink, fontSize: 14),
           decoration: InputDecoration(
             hintText: 'دوّر على مكوّن...',
-            hintStyle: TextStyle(color: Midnight.muted, fontSize: 13.5),
-            prefixIcon: Icon(Icons.search, size: 20, color: Midnight.muted),
+            hintStyle: TextStyle(color: Pui.muted, fontSize: 13.5),
+            prefixIcon: Icon(Icons.search, size: 20, color: Pui.muted),
             isDense: true,
             filled: true,
-            fillColor: Midnight.glass,
+            fillColor: Pui.surface,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
-              borderSide: BorderSide(color: Midnight.line),
+              borderSide: BorderSide(color: Pui.line),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(13),
-              borderSide: BorderSide(color: Midnight.line),
+              borderSide: BorderSide(color: Pui.line),
             ),
           ),
         ),
@@ -629,12 +630,12 @@ class _ComponentPickerState extends State<_ComponentPicker> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         color: _filter == f
-                            ? const Color(0xFF7C5CFF)
-                            : Midnight.glass2,
+                            ? Pui.accent
+                            : Pui.surface2,
                         border: Border.all(
                           color: _filter == f
-                              ? const Color(0xFF7C5CFF)
-                              : Midnight.line,
+                              ? Pui.accent
+                              : Pui.line,
                         ),
                       ),
                       child: Text(
@@ -642,7 +643,7 @@ class _ComponentPickerState extends State<_ComponentPicker> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: _filter == f ? Colors.white : Midnight.muted,
+                          color: _filter == f ? Colors.white : Pui.muted,
                         ),
                       ),
                     ),
@@ -657,7 +658,7 @@ class _ComponentPickerState extends State<_ComponentPicker> {
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Text(
               'مفيش مكوّن بالاسم ده.',
-              style: TextStyle(color: Midnight.muted, fontSize: 13),
+              style: TextStyle(color: Pui.muted, fontSize: 13),
             ),
           ),
         for (final f in list)
@@ -716,10 +717,10 @@ class _ComponentCard extends StatelessWidget {
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Midnight.glass2,
+              color: Pui.surface2,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: on ? _tint.acc : Midnight.line,
+                color: on ? _tint.acc : Pui.line,
                 width: on ? 1.6 : 1,
               ),
             ),
@@ -731,12 +732,12 @@ class _ComponentCard extends StatelessWidget {
                   height: 46,
                   decoration: BoxDecoration(
                     gradient: on ? _tint.gradient : null,
-                    color: on ? null : Midnight.glass,
+                    color: on ? null : Pui.surface,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Icon(
                     info?.icon ?? Icons.extension_rounded,
-                    color: on ? _tint.ink : Midnight.muted,
+                    color: on ? _tint.ink : Pui.muted,
                     size: 24,
                   ),
                 ),
@@ -748,7 +749,7 @@ class _ComponentCard extends StatelessWidget {
                       Text(
                         title,
                         style: TextStyle(
-                          color: Midnight.ink,
+                          color: Pui.ink,
                           fontSize: 14.5,
                           fontWeight: FontWeight.w800,
                         ),
@@ -758,7 +759,7 @@ class _ComponentCard extends StatelessWidget {
                         Text(
                           info!.what,
                           style: TextStyle(
-                            color: Midnight.muted,
+                            color: Pui.muted,
                             fontSize: 12.5,
                             height: 1.4,
                           ),
@@ -767,7 +768,7 @@ class _ComponentCard extends StatelessWidget {
                         Text(
                           'بيضيف: ${info!.adds.join(' • ')}',
                           style: TextStyle(
-                            color: Midnight.muted,
+                            color: Pui.muted,
                             fontSize: 11.5,
                           ),
                         ),
@@ -792,7 +793,7 @@ class _ComponentCard extends StatelessWidget {
                                 child: Text(
                                   'ضيفه',
                                   style: TextStyle(
-                                    color: Midnight.ink,
+                                    color: Pui.ink,
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w800,
                                     decoration: TextDecoration.underline,
@@ -809,7 +810,7 @@ class _ComponentCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Icon(
                   on ? Icons.check_circle_rounded : Icons.add_circle_outline,
-                  color: on ? _tint.acc : Midnight.muted,
+                  color: on ? _tint.acc : Pui.muted,
                   size: 26,
                 ),
               ],
@@ -869,7 +870,7 @@ class _AppDetailsPageState extends State<AppDetailsPage> {
           children: [
             Expanded(child: body),
             ColoredBox(
-              color: Midnight.bg,
+              color: Pui.bg,
               child: SizedBox(
                 width: 440,
                 child: Align(
@@ -925,7 +926,7 @@ class _AppDetailsBody extends StatelessWidget {
           title: app.name,
           subtitle: '${t.kind} · أندرويد',
           children: [
-            GlassCard(
+            PuiCard(
               radius: 20,
               padding: const EdgeInsets.all(18),
               child: Column(
@@ -953,12 +954,12 @@ class _AppDetailsBody extends StatelessWidget {
                               : '● ${status!.label}',
                           style: TextStyle(
                             color: ready
-                                ? const Color(0xFF2DD4BF)
+                                ? Pui.accent
                                 : failed
-                                ? const Color(0xFFF87171)
+                                ? Pui.danger
                                 : build == null
-                                ? Midnight.muted
-                                : const Color(0xFFFBBF24),
+                                ? Pui.muted
+                                : Pui.warn,
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
                           ),
@@ -977,7 +978,7 @@ class _AppDetailsBody extends StatelessWidget {
                           'البناء ما نجحش. تقدر تحاول تاني.',
                       key: const Key('build_failure'),
                       style: const TextStyle(
-                        color: Color(0xFFF87171),
+                        color: Pui.danger,
                         fontSize: 12.5,
                         height: 1.5,
                       ),
@@ -1029,13 +1030,13 @@ class _AppDetailsBody extends StatelessWidget {
             Text(
               'المكوّنات المركّبة',
               style: TextStyle(
-                color: Midnight.ink,
+                color: Pui.ink,
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 10),
-            GlassCard(
+            PuiCard(
               radius: 18,
               padding: const EdgeInsets.all(16),
               child: Wrap(
@@ -1057,16 +1058,16 @@ class _AppDetailsBody extends StatelessWidget {
                           vertical: 9,
                         ),
                         decoration: BoxDecoration(
-                          color: Midnight.glass2,
+                          color: Pui.surface2,
                           borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: Midnight.line),
+                          border: Border.all(color: Pui.line),
                         ),
                         child: Text(
                           byId[c] == null
                               ? c
                               : ComponentsScreen.titleOf(byId[c]!),
                           style: TextStyle(
-                            color: Midnight.ink,
+                            color: Pui.ink,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1080,7 +1081,7 @@ class _AppDetailsBody extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: GradientButton(
+                  child: PuiButton(
                     ghost: true,
                     label: 'تعديل المكوّنات',
                     onPressed: () => Navigator.of(context).push(
@@ -1097,7 +1098,7 @@ class _AppDetailsBody extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: GradientButton(
+                  child: PuiButton(
                     ghost: true,
                     label: 'إعادة التسمية',
                     onPressed: () => _renameDialog(context, app),
@@ -1115,7 +1116,7 @@ class _AppDetailsBody extends StatelessWidget {
                   child: Text(
                     'حذف التطبيق',
                     style: TextStyle(
-                      color: Color(0xFFF87171),
+                      color: Pui.danger,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1130,7 +1131,7 @@ class _AppDetailsBody extends StatelessWidget {
   }
 
   Widget _meta(String s) =>
-      Text(s, style: TextStyle(color: Midnight.muted, fontSize: 12));
+      Text(s, style: TextStyle(color: Pui.muted, fontSize: 12));
 
   void _renameDialog(BuildContext context, AppProject app) {
     final ctrl = TextEditingController(text: app.name);
@@ -1139,15 +1140,15 @@ class _AppDetailsBody extends StatelessWidget {
       builder: (dctx) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
-          backgroundColor: const Color(0xFF140F24),
+          backgroundColor: Pui.surface,
           title: Text(
             'إعادة التسمية',
-            style: TextStyle(color: Midnight.ink, fontSize: 16),
+            style: TextStyle(color: Pui.ink, fontSize: 16),
           ),
           content: TextField(
             controller: ctrl,
             autofocus: true,
-            style: TextStyle(color: Midnight.ink),
+            style: TextStyle(color: Pui.ink),
           ),
           actions: [
             TextButton(
@@ -1177,14 +1178,14 @@ class _AppDetailsBody extends StatelessWidget {
       builder: (dctx) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
-          backgroundColor: const Color(0xFF140F24),
+          backgroundColor: Pui.surface,
           title: Text(
             'حذف «${app.name}»؟',
-            style: TextStyle(color: Midnight.ink, fontSize: 16),
+            style: TextStyle(color: Pui.ink, fontSize: 16),
           ),
           content: Text(
             'هيتحذف من حسابك نهائيًا.',
-            style: TextStyle(color: Midnight.muted),
+            style: TextStyle(color: Pui.muted),
           ),
           actions: [
             TextButton(
@@ -1239,7 +1240,7 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
       title: 'تعديل المكوّنات',
       subtitle: 'اضغط على المكوّن لإضافته أو إزالته',
       children: [
-        GlassCard(
+        PuiCard(
           radius: 18,
           padding: const EdgeInsets.all(18),
           child: _ComponentPicker(
@@ -1255,10 +1256,10 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
               _note!,
-              style: TextStyle(color: Midnight.muted, fontSize: 12.5),
+              style: TextStyle(color: Pui.muted, fontSize: 12.5),
             ),
           ),
-        GradientButton(
+        PuiButton(
           tint: _tint,
           label: 'حفظ التعديلات',
           onPressed: () {
@@ -1404,7 +1405,7 @@ class _BuildButtonState extends State<_BuildButton> {
   }
 
   Widget _downloadButton(AppProject app) {
-    return GradientButton(
+    return PuiButton(
       key: const Key('download_apk'),
       tint: _tint,
       loading: _busy,
@@ -1441,7 +1442,7 @@ class _BuildButtonState extends State<_BuildButton> {
     final app = widget.app;
     final status = app.buildStatus;
     if (app.building) {
-      return GradientButton(
+      return PuiButton(
         ghost: true,
         loading: true,
         label: 'جاري البناء',
@@ -1465,7 +1466,7 @@ class _BuildButtonState extends State<_BuildButton> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _picker(),
-        GradientButton(
+        PuiButton(
           key: const Key('start_build'),
           ghost: true,
           loading: _busy,
@@ -1536,7 +1537,7 @@ class _FaqState extends State<_Faq> {
   bool _open = false;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
+  Widget build(BuildContext context) => PuiCard(
     radius: 16,
     padding: const EdgeInsets.all(16),
     onTap: () => setState(() => _open = !_open),
@@ -1549,7 +1550,7 @@ class _FaqState extends State<_Faq> {
               child: Text(
                 widget.q,
                 style: TextStyle(
-                  color: Midnight.ink,
+                  color: Pui.ink,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1557,7 +1558,7 @@ class _FaqState extends State<_Faq> {
             ),
             Icon(
               _open ? Icons.expand_less : Icons.expand_more,
-              color: Midnight.muted,
+              color: Pui.muted,
             ),
           ],
         ),
@@ -1565,7 +1566,7 @@ class _FaqState extends State<_Faq> {
           const SizedBox(height: 10),
           Text(
             widget.a,
-            style: TextStyle(color: Midnight.muted, fontSize: 13, height: 1.6),
+            style: TextStyle(color: Pui.muted, fontSize: 13, height: 1.6),
           ),
         ],
       ],
@@ -1591,7 +1592,7 @@ class BuildProgressView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const amber = Color(0xFFFBBF24);
+    const amber = Pui.warn;
     final p = progress;
     if (p != null && p.phase == 'DONE') {
       // The backend's time numbers are not reliable for finished builds,
@@ -1600,7 +1601,7 @@ class BuildProgressView extends StatelessWidget {
         'اكتمل البناء',
         key: Key('build_progress'),
         style: TextStyle(
-          color: Color(0xFF34D399),
+          color: Pui.accent,
           fontSize: 13,
           fontWeight: FontWeight.w700,
         ),
@@ -1617,7 +1618,7 @@ class BuildProgressView extends StatelessWidget {
             child: LinearProgressIndicator(
               value: p == null ? null : p.percent / 100,
               color: amber,
-              backgroundColor: const Color(0x12FFFFFF),
+              backgroundColor: Pui.soft,
             ),
           ),
         ),
@@ -1643,13 +1644,13 @@ class BuildProgressView extends StatelessWidget {
               Text(
                 'الخطوة ${arabicDigits(p.stepIndex)} من ${arabicDigits(p.stepTotal)}',
                 key: const Key('build_step_count'),
-                style: TextStyle(color: Midnight.muted, fontSize: 12),
+                style: TextStyle(color: Pui.muted, fontSize: 12),
               ),
               const Spacer(),
               Text(
                 'الوقت: ${_clock(p.elapsedSeconds)}',
                 key: const Key('build_elapsed'),
-                style: TextStyle(color: Midnight.muted, fontSize: 12),
+                style: TextStyle(color: Pui.muted, fontSize: 12),
               ),
             ],
           ),
@@ -1659,7 +1660,7 @@ class BuildProgressView extends StatelessWidget {
               child: Text(
                 'الشريط تقدير تقريبي (${arabicDigits(p.percent)}٪)',
                 key: const Key('build_estimate'),
-                style: TextStyle(color: Midnight.muted, fontSize: 11),
+                style: TextStyle(color: Pui.muted, fontSize: 11),
               ),
             ),
         ],

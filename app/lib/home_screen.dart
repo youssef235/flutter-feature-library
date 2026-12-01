@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'ui/pui.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final pad = wide ? 48.0 : 20.0;
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: MidnightScaffold(
+      child: PuiScaffold(
         tint: _tint,
         child: BlocBuilder<AuthCubit, AuthState>(
           bloc: auth?.cubit,
@@ -156,7 +157,7 @@ class _NavBar extends StatelessWidget {
     final initial = name.isEmpty ? 'ب' : name.characters.first;
     return Row(
       children: [
-        const PlatformBrand(),
+        const PuiBrand(),
         if (wide) ...[
           const Spacer(),
           const _NavLink('تطبيقاتي', active: true),
@@ -210,7 +211,7 @@ class _NavLink extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          color: active ? Midnight.ink : Midnight.muted,
+          color: active ? Pui.ink : Pui.muted,
           fontSize: 13.5,
           fontWeight: active ? FontWeight.w700 : FontWeight.w400,
         ),
@@ -240,14 +241,14 @@ class _QuickLinks extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 11),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Midnight.glass2,
+            color: Pui.surface2,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Midnight.line),
+            border: Border.all(color: Pui.line),
           ),
           child: Text(
             l,
             style: TextStyle(
-              color: Midnight.ink,
+              color: Pui.ink,
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
             ),
@@ -286,7 +287,7 @@ class _PageHead extends StatelessWidget {
         Text(
           'تطبيقاتي',
           style: TextStyle(
-            color: Midnight.ink,
+            color: Pui.ink,
             fontSize: 27,
             fontWeight: FontWeight.w800,
           ),
@@ -296,13 +297,13 @@ class _PageHead extends StatelessWidget {
           first.isEmpty
               ? 'كل تطبيقاتك وحالتها من مكان واحد'
               : 'أهلًا $first — كل تطبيقاتك وحالتها من مكان واحد',
-          style: TextStyle(color: Midnight.muted, fontSize: 13),
+          style: TextStyle(color: Pui.muted, fontSize: 13),
         ),
       ],
     );
     final button = SizedBox(
       width: 160,
-      child: GradientButton(
+      child: PuiButton(
         tint: _tint,
         label: '+ تطبيق جديد',
         onPressed: onNew,
@@ -342,7 +343,7 @@ class _Stats extends StatelessWidget {
       (_d(store.buildsCount), 'تطبيقات بدأ بناؤها', false),
       (_d(store.componentsUsed), 'مكوّنات مستخدمة', false),
     ];
-    Widget tile((String, String, bool) s) => GlassCard(
+    Widget tile((String, String, bool) s) => PuiCard(
       radius: 18,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       child: Column(
@@ -360,13 +361,13 @@ class _Stats extends StatelessWidget {
               : Text(
                   s.$1,
                   style: TextStyle(
-                    color: Midnight.ink,
+                    color: Pui.ink,
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
           const SizedBox(height: 3),
-          Text(s.$2, style: TextStyle(color: Midnight.muted, fontSize: 12)),
+          Text(s.$2, style: TextStyle(color: Pui.muted, fontSize: 12)),
         ],
       ),
     );
@@ -438,20 +439,20 @@ class _AppsGrid extends StatelessWidget {
               height: 46,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Midnight.glass2,
+                color: Pui.surface2,
                 borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: Midnight.line),
+                border: Border.all(color: Pui.line),
               ),
               child: Text(
                 '+',
-                style: TextStyle(color: Midnight.ink, fontSize: 22),
+                style: TextStyle(color: Pui.ink, fontSize: 22),
               ),
             ),
             const SizedBox(height: 10),
             Text(
               'ابنِ تطبيقًا جديدًا',
               style: TextStyle(
-                color: Midnight.muted,
+                color: Pui.muted,
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
               ),
@@ -459,7 +460,7 @@ class _AppsGrid extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               'من قالب جاهز في ٤ خطوات',
-              style: TextStyle(color: Midnight.muted, fontSize: 11),
+              style: TextStyle(color: Pui.muted, fontSize: 11),
             ),
           ],
         ),
@@ -521,19 +522,19 @@ class _AppCard extends StatelessWidget {
     final iconColor = Color(t.colorValue);
     final badge = status == null ? '● مسودة' : '● ${status.label}';
     final badgeColor = ready
-        ? const Color(0xFF2DD4BF)
+        ? Pui.accent
         : failed
-        ? const Color(0xFFF87171)
+        ? Pui.danger
         : running
-        ? const Color(0xFFFBBF24)
-        : Midnight.muted;
+        ? Pui.warn
+        : Pui.muted;
     final actions = ready
         ? [
             ('تفاصيل وتحميل', true, onDetails),
             ('لوحة التحكم', false, onDashboard),
           ]
         : [(running ? 'متابعة البناء' : 'تفاصيل وبناء', false, onDetails)];
-    return GlassCard(
+    return PuiCard(
       radius: 20,
       padding: const EdgeInsets.all(18),
       onTap: onDetails,
@@ -552,7 +553,7 @@ class _AppCard extends StatelessWidget {
                     end: Alignment.bottomLeft,
                     colors: [
                       iconColor.withValues(alpha: .28),
-                      const Color(0xFF140F24),
+                      Pui.surface,
                     ],
                   ),
                   border: Border.all(color: iconColor.withValues(alpha: .35)),
@@ -567,7 +568,7 @@ class _AppCard extends StatelessWidget {
                     Text(
                       app.name,
                       style: TextStyle(
-                        color: Midnight.ink,
+                        color: Pui.ink,
                         fontSize: 15.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -575,7 +576,7 @@ class _AppCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       '${t.kind} · أندرويد',
-                      style: TextStyle(color: Midnight.muted, fontSize: 11),
+                      style: TextStyle(color: Pui.muted, fontSize: 11),
                     ),
                   ],
                 ),
@@ -609,7 +610,7 @@ class _AppCard extends StatelessWidget {
                 timeLabel(app.createdAt),
                 '${arabicDigits(app.components.length)} مكوّنات',
               ])
-                Text(m, style: TextStyle(color: Midnight.muted, fontSize: 11)),
+                Text(m, style: TextStyle(color: Pui.muted, fontSize: 11)),
             ],
           ),
           const SizedBox(height: 14),
@@ -619,8 +620,8 @@ class _AppCard extends StatelessWidget {
               child: SizedBox(
                 height: 7,
                 child: LinearProgressIndicator(
-                  color: Color(0xFFFBBF24),
-                  backgroundColor: Color(0x12FFFFFF),
+                  color: Pui.warn,
+                  backgroundColor: Pui.soft,
                 ),
               ),
             ),
@@ -662,14 +663,14 @@ class _MiniButton extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         gradient: primary ? _tint.gradient : null,
-        color: primary ? null : Midnight.glass2,
+        color: primary ? null : Pui.surface2,
         borderRadius: BorderRadius.circular(11),
-        border: primary ? null : Border.all(color: Midnight.line),
+        border: primary ? null : Border.all(color: Pui.line),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: primary ? _tint.ink : Midnight.ink,
+          color: primary ? _tint.ink : Pui.ink,
           fontSize: 12,
           fontWeight: FontWeight.w700,
         ),
@@ -687,11 +688,11 @@ class _Activity extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = store.activity.take(6).toList();
     Color dot(String k) => switch (k) {
-      'ready' => const Color(0xFF2DD4BF),
-      'building' => const Color(0xFFFBBF24),
+      'ready' => Pui.accent,
+      'building' => Pui.warn,
       _ => const Color(0xFF8B5CF6),
     };
-    return GlassCard(
+    return PuiCard(
       radius: 20,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
       child: Column(
@@ -700,7 +701,7 @@ class _Activity extends StatelessWidget {
           Text(
             'آخر النشاطات',
             style: TextStyle(
-              color: Midnight.ink,
+              color: Pui.ink,
               fontSize: 14.5,
               fontWeight: FontWeight.w800,
             ),
@@ -711,7 +712,7 @@ class _Activity extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Text(
                 'لسه مفيش نشاط. ابدأ بتطبيق جديد.',
-                style: TextStyle(color: Midnight.muted, fontSize: 12.5),
+                style: TextStyle(color: Pui.muted, fontSize: 12.5),
               ),
             ),
           for (var i = 0; i < rows.length; i++)
@@ -738,12 +739,12 @@ class _Activity extends StatelessWidget {
                   Expanded(
                     child: Text(
                       rows[i].text,
-                      style: TextStyle(color: Midnight.ink, fontSize: 12.5),
+                      style: TextStyle(color: Pui.ink, fontSize: 12.5),
                     ),
                   ),
                   Text(
                     timeLabel(rows[i].at),
-                    style: TextStyle(color: Midnight.muted, fontSize: 10.5),
+                    style: TextStyle(color: Pui.muted, fontSize: 10.5),
                   ),
                 ],
               ),
@@ -762,7 +763,7 @@ class _LoadError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    return PuiCard(
       radius: 16,
       padding: const EdgeInsets.all(16),
       child: Row(
@@ -771,7 +772,7 @@ class _LoadError extends StatelessWidget {
             child: Text(
               message,
               key: const Key('apps_load_error'),
-              style: const TextStyle(color: Color(0xFFF87171), fontSize: 13),
+              style: const TextStyle(color: Pui.danger, fontSize: 13),
             ),
           ),
           TextButton(onPressed: onRetry, child: const Text('إعادة المحاولة')),

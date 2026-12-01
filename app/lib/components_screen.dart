@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'ui/pui.dart';
 import 'package:material_ui/material_ui.dart';
 
 MidnightTint get _tint => MidnightTint.platform;
@@ -53,7 +54,7 @@ class ComponentsScreen extends StatelessWidget {
     final pad = wide ? 48.0 : 20.0;
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: MidnightScaffold(
+      child: PuiScaffold(
         tint: _tint,
         child: ListView(
           padding: EdgeInsets.fromLTRB(pad, 18, pad, 32),
@@ -61,14 +62,14 @@ class ComponentsScreen extends StatelessWidget {
             if (appName == null)
               Row(
                 children: [
-                  const PlatformBrand(),
+                  const PuiBrand(),
                   const Spacer(),
                   GestureDetector(
                     key: const Key('components.back'),
                     onTap: () => Navigator.of(context).maybePop(),
                     child: Text(
                       '← تطبيقاتي',
-                      style: TextStyle(color: Midnight.muted, fontSize: 13.5),
+                      style: TextStyle(color: Pui.muted, fontSize: 13.5),
                     ),
                   ),
                 ],
@@ -77,7 +78,7 @@ class ComponentsScreen extends StatelessWidget {
             Text(
               appName ?? 'المكوّنات',
               style: TextStyle(
-                color: Midnight.ink,
+                color: Pui.ink,
                 fontSize: 27,
                 fontWeight: FontWeight.w800,
               ),
@@ -87,10 +88,10 @@ class ComponentsScreen extends StatelessWidget {
               appName == null
                   ? 'كل مكوّن جاهز يتركّب في تطبيقك — افتح أي واحد لتجربته'
                   : 'اختر القسم اللي تريده',
-              style: TextStyle(color: Midnight.muted, fontSize: 13),
+              style: TextStyle(color: Pui.muted, fontSize: 13),
             ),
             const SizedBox(height: 20),
-            GlassCard(
+            PuiCard(
               radius: 20,
               padding: const EdgeInsets.all(20),
               child: Wrap(
@@ -108,14 +109,14 @@ class ComponentsScreen extends StatelessWidget {
                           vertical: 9,
                         ),
                         decoration: BoxDecoration(
-                          color: Midnight.glass2,
+                          color: Pui.surface2,
                           borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: Midnight.line),
+                          border: Border.all(color: Pui.line),
                         ),
                         child: Text(
                           _arabicTitles[f.id] ?? f.title,
                           style: TextStyle(
-                            color: Midnight.ink,
+                            color: Pui.ink,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),

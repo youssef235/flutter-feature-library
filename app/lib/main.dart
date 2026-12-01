@@ -51,6 +51,7 @@ import 'connectors/connector.dart';
 import 'connectors/connector_host.dart';
 import 'connectors/connectors.g.dart';
 import 'home_screen.dart';
+import 'ui/pui.dart';
 
 /// Backend base URL, injected at build time:
 /// `flutter build web --dart-define API_BASE_URL=https://host`.
@@ -781,8 +782,12 @@ class _BannaAppState extends State<BannaApp> {
     return MaterialApp(
       title: BuildConfig.title,
       navigatorKey: _navigatorKey,
-      theme: Midnight.theme(MidnightTint.platform),
-      darkTheme: Midnight.theme(MidnightTint.platform),
+      theme: BuildConfig.isGenerated
+          ? Midnight.theme(MidnightTint.platform)
+          : Pui.theme(),
+      darkTheme: BuildConfig.isGenerated
+          ? Midnight.theme(MidnightTint.platform)
+          : Pui.theme(),
       themeMode: _themeMode == ThemeMode.light ? ThemeMode.dark : _themeMode,
       locale: _locale,
       builder: (context, child) =>
