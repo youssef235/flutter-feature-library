@@ -606,6 +606,11 @@ String friendlyApiMessage(Object e) {
     'BUILD_NOT_READY': 'البناء لسه ما اكتملش.',
     'BUILD_ALREADY_RUNNING': 'في بناء شغال دلوقتي لهذا التطبيق. بنتابعه.',
     'APP_NOT_FOUND': 'التطبيق ده مش موجود. يمكن اتحذف. حدّث الصفحة.',
+    'BUILD_NOT_FOUND': 'البناء ده مش موجود. حدّث الصفحة وجرّب تاني.',
+    'APP_NAME_REQUIRED': 'اكتب اسم التطبيق.',
+    'FEATURES_REQUIRED': 'اختار مكوّن واحد على الأقل.',
+    'APP_FEATURES_INVALID': 'في مكوّن مش مناسب لقالب التطبيق ده أو مش معروف. راجع المكوّنات وجرّب تاني.',
+    'INVALID_ABI': 'نوع الـAPK ده مش مدعوم. اختار نوع تاني.',
   };
   final byKnown = byCode[e.code];
   if (byKnown != null) return byKnown;
