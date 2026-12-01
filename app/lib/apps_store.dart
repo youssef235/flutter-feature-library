@@ -20,6 +20,7 @@ class AppTemplate {
     required this.colorValue,
     required this.components,
     required this.previewFeature,
+    this.openComponents = false,
   });
 
   final String id;
@@ -34,6 +35,9 @@ class AppTemplate {
 
   /// Feature id whose entry screen the preview button opens.
   final String previewFeature;
+
+  /// True when any component may be added (the custom template).
+  final bool openComponents;
 
   // The templates are data (docs/presets/*.json, turned into
   // templates.g.dart by tools/gen_presets.py). These names stay so existing
@@ -54,10 +58,10 @@ class AppTemplate {
     'theme_mode',
   ];
 
-  /// Whether [featureId] belongs to this template. The blank template is
-  /// the custom one and may use anything.
+  /// Whether [featureId] belongs to this template. A template with
+  /// [openComponents] (the custom one) may use anything.
   bool allows(String featureId) =>
-      id == 'blank' ||
+      openComponents ||
       core.contains(featureId) ||
       components.contains(featureId);
 

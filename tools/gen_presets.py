@@ -10,7 +10,7 @@ OUT_PRESETS = os.path.join(ROOT, "app/lib/presets/presets.g.dart")
 OUT_TEMPLATES = os.path.join(ROOT, "app/lib/templates.g.dart")
 NAME = re.compile(r"^[a-z0-9_]+$")
 KEYS = {"id", "order", "title", "kind", "blurb", "screens", "color", "components", "previewFeature",
-        "icon", "previewAppId", "sampleRestaurant", "tabs"}
+        "icon", "openComponents", "previewAppId", "sampleRestaurant", "tabs"}
 
 def q(s):
     return "'" + s.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$") + "'"
@@ -35,6 +35,8 @@ def load():
             sys.exit("%s: components must be a non-empty list of feature ids" % name)
         if not NAME.match(d["icon"]):
             sys.exit("%s: bad icon name" % name)
+        if not isinstance(d["openComponents"], bool):
+            sys.exit("%s: openComponents must be true or false" % name)
         if not isinstance(d["sampleRestaurant"], bool):
             sys.exit("%s: sampleRestaurant must be true or false" % name)
         if d["previewAppId"] is not None and not isinstance(d["previewAppId"], str):
@@ -80,6 +82,7 @@ def render_templates(presets):
         out += ["    %s," % q(c) for c in d["components"]]
         out.append("  ],")
         out.append("  previewFeature: %s," % q(d["previewFeature"]))
+        out.append("  openComponents: %s," % ("true" if d["openComponents"] else "false"))
         out.append(");")
         out.append("")
     out.append("/// Every template, in the order of `order` in the preset data.")

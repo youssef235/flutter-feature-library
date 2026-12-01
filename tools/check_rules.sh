@@ -24,6 +24,12 @@ if ! python3 "$(dirname "$0")/check_generated_imports.py"; then bad=1; fi
 if [ "$root" = "features" ] && ! python3 "$(dirname "$0")/check_resolver_vectors.py"; then bad=1; fi
 # P2-E step 7: build scripts take a preset id or a blueprint.
 if [ "$root" = "features" ] && ! bash "$(dirname "$0")/test_gen_scripts.sh"; then bad=1; fi
+# P2-E step 10: presets JSON and the generated Dart agree; no template-name branch outside the allow-list.
+if [ "$root" = "features" ]; then
+  if ! python3 "$(dirname "$0")/gen_presets.py" --check; then bad=1; fi
+  if ! python3 "$(dirname "$0")/check_template_branches.py"; then bad=1; fi
+  if ! bash "$(dirname "$0")/test_template_branches.sh"; then bad=1; fi
+fi
 # P2-E step 9: the source export is reproducible (needs git and dart; skipped without them).
 if [ "$root" = "features" ] && command -v dart >/dev/null && git rev-parse HEAD >/dev/null 2>&1; then
   if ! bash "$(dirname "$0")/test_export_source.sh"; then bad=1; fi

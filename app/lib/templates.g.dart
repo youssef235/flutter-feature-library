@@ -21,6 +21,7 @@ const AppTemplate restaurantTemplate = AppTemplate(
     'support',
   ],
   previewFeature: 'catalog',
+  openComponents: false,
 );
 
 const AppTemplate storeTemplate = AppTemplate(
@@ -41,6 +42,7 @@ const AppTemplate storeTemplate = AppTemplate(
     'store_support',
   ],
   previewFeature: 'store_catalog',
+  openComponents: false,
 );
 
 const AppTemplate bookingsTemplate = AppTemplate(
@@ -62,6 +64,7 @@ const AppTemplate bookingsTemplate = AppTemplate(
     'booking_chat',
   ],
   previewFeature: 'booking_catalog',
+  openComponents: false,
 );
 
 const AppTemplate blankTemplate = AppTemplate(
@@ -78,6 +81,7 @@ const AppTemplate blankTemplate = AppTemplate(
     'notifications',
   ],
   previewFeature: 'auth',
+  openComponents: true,
 );
 
 /// Every template, in the order of `order` in the preset data.

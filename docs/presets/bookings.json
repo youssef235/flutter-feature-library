@@ -8,6 +8,7 @@
   "color": "38BDF8",
   "components": ["auth", "booking_catalog", "booking_flow", "my_bookings", "booking_reminders", "booking_rating", "booking_search", "booking_branches", "booking_chat"],
   "previewFeature": "booking_catalog",
+  "openComponents": false,
   "icon": "event_available",
   "previewAppId": null,
   "sampleRestaurant": false,

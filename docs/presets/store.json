@@ -8,6 +8,7 @@
   "color": "8B5CF6",
   "components": ["auth", "store_catalog", "store_cart", "store_payment", "store_orders", "store_favorites", "store_coupons", "store_support"],
   "previewFeature": "store_catalog",
+  "openComponents": false,
   "icon": "layers_outlined",
   "previewAppId": "tpl-store",
   "sampleRestaurant": false,

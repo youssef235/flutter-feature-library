@@ -8,6 +8,7 @@
   "color": "FB923C",
   "components": ["auth", "catalog", "cart", "orders", "favorites", "rating", "addresses", "coupons", "loyalty", "support"],
   "previewFeature": "catalog",
+  "openComponents": false,
   "icon": "restaurant_menu",
   "previewAppId": null,
   "sampleRestaurant": true,

@@ -8,6 +8,7 @@
   "color": "2DD4BF",
   "components": ["auth", "profile", "settings", "notifications"],
   "previewFeature": "auth",
+  "openComponents": true,
   "icon": "add_box_outlined",
   "previewAppId": null,
   "sampleRestaurant": false,

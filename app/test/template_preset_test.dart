@@ -49,4 +49,20 @@ void main() {
       expect(AppTemplate.all.any((t) => t.id == id), isTrue, reason: id);
     }
   });
+
+  test(
+    'which template accepts any component is preset data, not an id check',
+    () {
+      expect(AppTemplate.blank.openComponents, isTrue);
+      expect(AppTemplate.blank.allows('store_cart'), isTrue);
+      for (final t in [
+        AppTemplate.restaurant,
+        AppTemplate.store,
+        AppTemplate.bookings,
+      ]) {
+        expect(t.openComponents, isFalse, reason: t.id);
+      }
+      expect(AppTemplate.store.allows('booking_flow'), isFalse);
+    },
+  );
 }
