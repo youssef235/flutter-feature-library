@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Customizes the host app for one generated app (name, package id, template).
-# Usage: tools/gen_app.sh <app_id> <app_name> <template>
+# Usage: tools/gen_app.sh <app_id> <app_name> <preset id | @blueprint.json>
+# The preset must exist in docs/presets (tools/preset_info.py); an unknown one stops the build.
 # The package id depends on the app id only (short hash), so a rebuild of the
 # same app installs as an update. The library sha lives in the release notes
 # and in versionName, never in the package id.
@@ -9,7 +10,9 @@ APP_ID="$1"; APP_NAME="$2"; TEMPLATE="$3"
 # Composed templates (docs/composition-supported.json): id = a + 12 hex of
 # sha256(app id). Legacy templates keep the original id scheme so installed
 # apps keep updating.
-if python3 -c "import json,sys; sys.exit(0 if sys.argv[1] in json.load(open('docs/composition-supported.json')) else 1)" "$TEMPLATE"; then
+INFO="$(dirname "$0")/preset_info.py"
+TEMPLATE="$(python3 "$INFO" template "$TEMPLATE")"
+if python3 "$INFO" composed "$TEMPLATE"; then
   HASH=$(printf '%s' "$APP_ID" | sha256sum | cut -c1-12)
   PKG="app.banna.gen.a${HASH}"
 else

@@ -22,4 +22,6 @@ if ! python3 "$(dirname "$0")/check_dependencies.py"; then bad=1; fi
 if ! python3 "$(dirname "$0")/check_generated_imports.py"; then bad=1; fi
 # P2-C: vector file is well formed and current; no template-name branching.
 if [ "$root" = "features" ] && ! python3 "$(dirname "$0")/check_resolver_vectors.py"; then bad=1; fi
+# P2-E step 7: build scripts take a preset id or a blueprint.
+if [ "$root" = "features" ] && ! bash "$(dirname "$0")/test_gen_scripts.sh"; then bad=1; fi
 exit $bad
