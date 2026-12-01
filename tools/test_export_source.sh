@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# P2-E step 9: the source export is reproducible and honest about its inputs.
+set -u
+here="$(cd "$(dirname "$0")/.." && pwd)"
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+bad=0
+ck() { if [ "$2" != "$3" ]; then echo "FAIL $1: '$2' vs '$3'"; bad=1; fi; }
+ne() { if [ "$2" = "$3" ]; then echo "FAIL $1: both '$2'"; bad=1; fi; }
+ex() { python3 "$here/tools/export_source.py" --template "$1" --app-id demo-1 --app-name "${2:-Demo}" --out "$3" >/dev/null; }
+cd "$tmp"
+ex store Demo a.zip || bad=1
+(cd "$tmp" && sleep 1 && ex store Demo b.zip) || bad=1
+ck same-zip-bytes "$(sha256sum < a.zip)" "$(sha256sum < b.zip)"
+ex store Other c.zip; ne other-name-other-zip "$(sha256sum < a.zip)" "$(sha256sum < c.zip)"
+m() { unzip -p "$1" build-metadata.json | python3 -c "import json,sys;d=json.load(sys.stdin);print(d['$2'])"; }
+ck same-input-sha "$(m a.zip input_sha256)" "$(m b.zip input_sha256)"
+ck same-source-sha "$(m a.zip source_sha256)" "$(m b.zip source_sha256)"
+ne other-input-sha "$(m a.zip input_sha256)" "$(m c.zip input_sha256)"
+ck library-sha "$(m a.zip library_sha)" "$(git -C "$here" rev-parse HEAD)"
+ck catalog-sha "$(m a.zip catalog_sha)" "$(head -1 "$here/docs/contracts/real-catalog.sha")"
+# source_sha256 really is the hash of the files in the zip (not a claim)
+python3 - a.zip <<'PY' || bad=1
+import hashlib, json, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1]); h = hashlib.sha256()
+for n in sorted(x for x in z.namelist() if x != "build-metadata.json"):
+    h.update(n.encode() + b"\0" + hashlib.sha256(z.read(n)).hexdigest().encode() + b"\n")
+want = json.loads(z.read("build-metadata.json"))["source_sha256"]
+if h.hexdigest() != want: print("FAIL source_sha256 does not match the zip files"); sys.exit(1)
+names = set(z.namelist())
+for need in ("blueprint.json", "README-EXPORT.md", "app/lib/main_generated.dart", "app/lib/design/theme/design_theme.dart"):
+    if need not in names: print("FAIL missing", need); sys.exit(1)
+for no in ("app/lib/main.dart", "app/lib/apps_store.dart", "app/pubspec.lock"):
+    if no in names: print("FAIL builder file in export:", no); sys.exit(1)
+PY
+python3 "$here/tools/export_source.py" --template restaurant --app-id d --app-name D --out r.zip >/dev/null 2>&1; ck non-composed-refused $? 1
+python3 "$here/tools/export_source.py" --template nope --app-id d --app-name D --out n.zip >/dev/null 2>&1; ck unknown-preset-refused $? 1
+[ $bad = 0 ] && echo "export source tests OK"
+exit $bad
