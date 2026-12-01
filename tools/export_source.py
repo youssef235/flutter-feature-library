@@ -93,7 +93,7 @@ def main():
         ids = sh(["dart", "run", "tools/compose.dart", "--features", selected, "--print"], ROOT).strip().split(",")
         fac = json.load(open(os.path.join(ROOT, "docs/feature-factories.json"), encoding="utf-8"))["features"]
         paths = ["app", "core", "features"] + ["tools", "docs/presets", "docs/feature-dependencies.json",
-                 "docs/feature-factories.json", "docs/composition-supported.json"]
+                 "docs/feature-factories.json", "docs/composition-supported.json", "docs/legacy-package-id.json"]
         tar = subprocess.run(["git", "archive", "HEAD", "--"] + paths, cwd=ROOT, capture_output=True)
         if tar.returncode != 0:
             sys.exit("git archive failed: " + tar.stderr.decode())

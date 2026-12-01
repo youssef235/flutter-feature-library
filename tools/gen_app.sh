@@ -8,11 +8,12 @@
 set -euo pipefail
 APP_ID="$1"; APP_NAME="$2"; TEMPLATE="$3"
 # Composed templates (docs/composition-supported.json): id = a + 12 hex of
-# sha256(app id). Legacy templates keep the original id scheme so installed
-# apps keep updating.
+# sha256(app id). Legacy templates, and any template listed in
+# docs/legacy-package-id.json (restaurant: composed, but already installed under
+# the original scheme), keep the original id scheme so installed apps keep updating.
 INFO="$(dirname "$0")/preset_info.py"
 TEMPLATE="$(python3 "$INFO" template "$TEMPLATE")"
-if python3 "$INFO" composed "$TEMPLATE"; then
+if python3 "$INFO" composed "$TEMPLATE" && ! python3 "$INFO" legacy-package-id "$TEMPLATE"; then
   HASH=$(printf '%s' "$APP_ID" | sha256sum | cut -c1-12)
   PKG="app.banna.gen.a${HASH}"
 else

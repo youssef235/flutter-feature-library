@@ -32,7 +32,11 @@ for need in ("blueprint.json", "README-EXPORT.md", "app/lib/main_generated.dart"
 for no in ("app/lib/main.dart", "app/lib/apps_store.dart", "app/pubspec.lock"):
     if no in names: print("FAIL builder file in export:", no); sys.exit(1)
 PY
-python3 "$here/tools/export_source.py" --template restaurant --app-id d --app-name D --out r.zip >/dev/null 2>&1; ck non-composed-refused $? 1
+python3 "$here/tools/export_source.py" --template blank --app-id d --app-name D --out r.zip >/dev/null 2>&1; ck non-composed-refused $? 1
+# restaurant is composed: it exports, and keeps the legacy package id
+ex restaurant Rest rr.zip; ck restaurant-exports $? 0
+ex restaurant Rest rr2.zip; ck restaurant-same-bytes "$(sha256sum < rr.zip)" "$(sha256sum < rr2.zip)"
+ck restaurant-legacy-pkg "$(m rr.zip package_id)" app.banna.gen.ademo_1
 python3 "$here/tools/export_source.py" --template nope --app-id d --app-name D --out n.zip >/dev/null 2>&1; ck unknown-preset-refused $? 1
 [ $bad = 0 ] && echo "export source tests OK"
 exit $bad
