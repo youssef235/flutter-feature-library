@@ -91,19 +91,21 @@ Recorded from the coordinator relay at 04:14 and Architect SYNC update 19 (OWNER
 |----|-------|----------|-----------|--------|
 | P2-A | Audit (report only) | P0 | none | VERIFIED (see Section 8) |
 | P2-B | Manifest and capability model | P0 | P2-A | VERIFIED (Architect SYNC update 19: PR #20 + PR #21 as one package, no reopen; conditions in Section 8) |
-| P2-C | Resolver | P0 | P2-B | OPENED (BIG, Architect decision relayed 2026-11-29 14:32); STEP 1 vectors FROZEN (sha d5d94244, 57 vectors, relayed 14:52); STEP 3 Java validator DONE-CLAIMED (backend lane); UPDATE 2026-12-01 18:15: CI run 46662145410 on b4ff0e6 ran ResolverVectorsTest 62 tests, 0 failures (CONTRACT-TESTED, not authoritative until P2-D-ENFORCE); STEP 4 Dart DONE-CLAIMED (frontend lane, local run 61 tests, PR #25 ce10d46 open and not merged; the last CI on it stopped at 31 of 32; VERIFIED only after 32 of 32 green and the Architect's explicit go) |
-| P2-D | Backend generalization | P0 | P2-B | IN PROGRESS (backend lane, side branch p2d-flyway, local verification since 10:09). DONE-CLAIMED, awaiting the Architect: part 1, part 2 steps 1 and 2, batch 1, step 3 M1 to M3 (M3 approved 14:32), step 4 S1 (PRELIMINARY). UPDATE 2026-12-01 18:15: Flyway V1..V8 were applied to live Neon on 2026-11-30 (Owner go); the live jar is built from b4ff0e6 since 2026-12-01 ~16:56 (sha256 759fb1041e00...); CI run 46662145410 on b4ff0e6: 528 tests, 0 failures, 0 errors. The postgres-lane proof on b4ff0e6 is local, not CI (run #129 failed on billing, not code; no card is added). PR #1 merge stays forbidden. P2-D-ENFORCE: plan accepted on paper, NOT OPENED until PR #25 is merged (see Section 6) |
+| P2-C | Resolver | P0 | P2-B | OPENED (BIG, Architect decision relayed 2026-11-29 14:32); STEP 1 vectors FROZEN (sha d5d94244, 57 vectors, relayed 14:52); STEP 3 Java validator DONE-CLAIMED (backend lane); UPDATE 2026-12-01 18:15: CI run 46662145410 on b4ff0e6 ran ResolverVectorsTest 62 tests, 0 failures (CONTRACT-TESTED, not authoritative until P2-D-ENFORCE); STEP 4 Dart DONE-CLAIMED (frontend lane, local run 61 tests, PR #25 ce10d46 open and not merged; the last CI on it stopped at 31 of 32; VERIFIED only after 32 of 32 green and the Architect's explicit go) UPDATE 2026-12-01 18:40 (coordinator decision under the Owner 18:37 suspension of the Architect role, on the Section 6 block "Evidence P2-C STEP 4 (Dart resolver on the frozen vectors)"): STEP 4 = VERIFIED by the coordinator on that block. PR #25 stays open and NOT merged; the merge go is a separate coordinator decision. |
+| P2-D | Backend generalization | P0 | P2-B | IN PROGRESS (backend lane, side branch p2d-flyway, local verification since 10:09). DONE-CLAIMED, awaiting the Architect: part 1, part 2 steps 1 and 2, batch 1, step 3 M1 to M3 (M3 approved 14:32), step 4 S1 (PRELIMINARY). UPDATE 2026-12-01 18:15: Flyway V1..V8 were applied to live Neon on 2026-11-30 (Owner go); the live jar is built from b4ff0e6 since 2026-12-01 ~16:56 (sha256 759fb1041e00...); CI run 46662145410 on b4ff0e6: 528 tests, 0 failures, 0 errors. The postgres-lane proof on b4ff0e6 is local, not CI (run #129 failed on billing, not code; no card is added). PR #1 merge stays forbidden. P2-D-ENFORCE: plan accepted on paper, NOT OPENED until PR #25 is merged (see Section 6) UPDATE 2026-12-01 18:23 (Architect ruling, Section 8): VERIFIED: part 1, part 2 step 1, step 2 (+ 409 fix), batch 1, step 3 M1, M2. VERIFIED, still PRELIMINARY: step 4 S1. HOLD: step 3 M3 (ManagerTokenRevocationTest reached the live jar b4ff0e6 without an evidence block; M4 block owed, not a rejection of the change). UPDATE 2026-12-01 18:39 (coordinator, under the Owner 18:37 suspension of the Architect role): the M4 block is now in Section 6 and M4 manager token revocation is VERIFIED by the coordinator with the deleted-app coverage gap recorded in it (proven on disposable Postgres only, local, not CI). Every Postgres, Flyway and FK-cascade claim is "local, not CI" until the postgres-lane is green on the current p2d-flyway HEAD. |
 | P2-E | Composer v2 | P0 | P2-C | NOT OPENED |
 | P2-F | Generic admin | P0 | P2-B, P2-D | NOT OPENED |
 | P2-J | Composition CI matrix | P0 | P2-C | NOT OPENED |
 | P2-N | Dashboard composer and shell | P0 | P2-E, P2-F | NOT OPENED |
 | P2-G | Wizard v2 | P0 | P2-C, P2-E | NOT OPENED |
 | P2-H | Convert the existing templates | P0 | P2-E, P2-F | NOT OPENED |
-| P2-I | First new neutral features | P0 | P2-E | IN PROGRESS, backend only, PRELIMINARY (Architect 14:32: accepted as backend-only, no SV3, manifest and admin block wait for P2-E). DONE-CLAIMED: I1 SV1 and SV2 (Section 6); UPDATE 2026-12-01 18:15: CI run 46662145410 on b4ff0e6 covers ServicesApiTest 5 and ServiceCategoriesTest 3, 0 failures |
+| P2-I | First new neutral features | P0 | P2-E | IN PROGRESS, backend only, PRELIMINARY (Architect 14:32: accepted as backend-only, no SV3, manifest and admin block wait for P2-E). DONE-CLAIMED: I1 SV1 and SV2 (Section 6); UPDATE 2026-12-01 18:15: CI run 46662145410 on b4ff0e6 covers ServicesApiTest 5 and ServiceCategoriesTest 3, 0 failures UPDATE 2026-12-01 18:23: SV1 and SV2 VERIFIED, still PRELIMINARY (backend only, no manifest or admin until P2-E). |
 | P2-K | Branding and outputs | P1 | P2-E | NOT OPENED |
 | P2-O | Hosting and delivery bundle | P0 | P2-N, P2-K | NOT OPENED |
-| P2-L | Open-platform readiness | P0 before external customers | P2-D | NOT OPENED (UPDATE 2026-12-01 18:15: split the deploy branch, a release branch, is recorded in Section 9 as required before any external customer; secrets key rotation also waits here) |
+| P2-L | Open-platform readiness | P0 before external customers | P2-D | NOT OPENED (UPDATE 2026-12-01 18:15: split the deploy branch, a release branch, is recorded in Section 9 as required before any external customer; secrets key rotation also waits here) UPDATE 2026-12-01 18:23: two backlog lines added in Section 9 (APP_SECRETS_MASTER_KEY backup and rotation policy; a real two-writer Postgres race test for blueprint writes). |
 | P2-M | Beta | P0 before general opening | P2-L | NOT OPENED |
+
+LABEL RULE (Architect ruling 2026-12-01 18:23, Section 8): every Postgres, Flyway and FK-cascade claim anywhere in this file is "local, not CI" until the postgres-lane runs green on the current p2d-flyway HEAD. CI run 46662145410 on b4ff0e6 (528 tests, 0 failures) ran on H2, not Postgres; the postgres-lane run #129 failed on billing, not on code.
 
 Suggested order (PLATFORM_VISION Section 12): A, B, C, D, E, F, J, N, G, H, I, then K, O, L, M.
 
@@ -441,6 +443,65 @@ SKIPPED in the order, with reasons (recorded as the coordinator asked): P2-C res
 - SQL proof of the app-managers flow: exit=0, no ERROR. `count(1)` was used for steps 3, 5, 6 (WhatsApp stripped the asterisks; the counts are the same).
 - Neon was not touched. The live jar 373ac9e was not touched. Not a CI result.
 
+### Evidence P2-D step 3 M4: manager token revocation  (status: DONE-CLAIMED, SMALL-to-BIG auth path, backend lane; recorded 2026-12-01 ~18:40; the change was already pushed to p2d-flyway on 2026-11-29 22:05 and reached the live jar b4ff0e6 without this block; this block is the missing evidence; nothing is pushed or changed by this block; markers: [live] I ran it, [src] source)
+
+1. Commit and files. [src] de2f86e0655b809d0a21ca92de18b13a25c21a71, "fix: reject a manager token once the manager row is deleted (+ fails-before/passes-after test)", parent 25dd572, author Binaa backend agent, 2026-11-29 22:05 +0200. It is an ancestor of the p2d-flyway HEAD I cloned (892e2b0), and its source is part of b4ff0e6 (CI run 46662145410 counted its test as the 528th). 5 files, 116 insertions, 0 deletions:
+   - src/main/java/com/youssef235/appbuilder/common/security/JwtAuthenticationFilter.java (+18)
+   - src/main/java/com/youssef235/appbuilder/common/security/ManagerPresence.java (new, +8, port interface)
+   - src/main/java/com/youssef235/appbuilder/managers/ManagerPresenceAdapter.java (new, +21)
+   - src/main/java/com/youssef235/appbuilder/managers/SpringDataAppManagerRepository.java (+2, one derived query)
+   - src/test/java/com/youssef235/appbuilder/managers/ManagerTokenRevocationTest.java (new, +67)
+
+2. What the code does on each request. [src]
+   - In JwtAuthenticationFilter, after the token is verified and the route-class check passes, ONLY when the token type is MANAGER and a ManagerPresence bean is present: it calls managers.exists(user.id(), user.appId()). The adapter runs existsByIdAndAppId(managerId, appId) on app_managers (read-only transaction): one primary-key lookup, also bound to the token's appId. It checks the MANAGER ROW (id and app_id together). It does NOT query user_apps directly.
+   - If the row is missing: the filter does not authenticate and passes the request on (chain.doFilter without setting the security context), so the protected route answers 401. If the row exists: unchanged flow.
+   - Cost: one indexed SELECT per MANAGER-token request. Zero extra queries for owner, app-user (customer) and platform tokens.
+   - The 2-argument JwtAuthenticationFilter constructor (managers = null, signature-only acceptance) is used only by TenantCoreTest [src grep]; the Spring-wired constructor (@Autowired) gets the adapter.
+   - App deletion: no Java code deletes the managers of a deleted app. Revocation for a deleted app relies on the database cascade: V5__app_managers.sql has fk_app_managers_app (app_id references user_apps(id)) ON DELETE CASCADE [src]. So when app X is deleted its manager rows go, and the same existsByIdAndAppId check then fails.
+
+3. The test. [src] managers.ManagerTokenRevocationTest, method tokenOfADeletedManagerIsRejectedAndOtherManagersKeepWorking (1 test). It creates an app, two managers (login gives each a MANAGER token), proves a token works (200), deletes ONE manager row through the repository, then asserts: the deleted manager's token gets 401; the other manager's token still gets 200; the owner token still gets 200.
+   - Fails-before / passes-after [live, local, H2, 2026-12-01 ~18:34]: I ran the test in a throwaway git worktree at de2f86e~1 (the parent, with only the test file copied in): 1 test, 1 failure, "Status expected:<401> but was:<200>" at the line of the deleted-manager assertion. Then at de2f86e: 1 test, 0 failures, BUILD SUCCESS. Worktrees removed.
+   - DELETED APP: this test does NOT cover a deleted app. It deletes a manager row, not an app. What I ran instead (extra, not committed, not pushed, scratch):
+     (a) [live, local, H2 test profile] a scratch test at de2f86e: manager token works (200), owner deletes the app (204), manager rows left = 2 (no cascade on the H2 test schema, which Hibernate creates), the manager token then still answers GET 200 and POST 201 under the deleted app id. So on the H2 test schema the deleted-app case is NOT covered and would not be caught by CI.
+     (b) [live, local, disposable Postgres 16.16, Flyway V1..V8, the b4ff0e6-equivalent jar on port 18601, throwaway keys, all deleted afterwards]: manager token works (GET 200), app delete 204, app_managers rows left = 0 (cascade), then GET store-admin categories with that token = 401 and POST = 401, and 0 category rows exist for the deleted app id. So on Postgres a manager token for a deleted appId X cannot read or write under X.
+   - Conclusion on the deleted-app question: covered on Postgres by the FK cascade plus this check [live, local, not CI]; NOT covered by any CI test, because CI runs on H2 (no cascade). Open item: add a Postgres-lane test for it, or make app deletion remove managers (or have the filter check the app row) so it does not depend on the cascade. That is a code or test change and is not done here.
+
+4. Other token paths. [src] The new branch is guarded by user.type() == MANAGER, so owner, app-user and platform token paths take exactly the old code path. No other file in the commit touches them. [live, CI] the full suite, including the app-token and platform-token AT-/E2E- tests, is green on b4ff0e6 (528 tests, 0 failures, run 46662145410). AT-/E2E- edits: none (the commit touches no AT-/E2E- file). Scope check: the change is revocation only, not broader.
+
+5. Local vs CI.
+   - CI (run 46662145410, b4ff0e6, H2): ManagerTokenRevocationTest 1 test, 0 failures; suite 528/0/0. CI does not run Postgres here (postgres-lane red on billing, run #129).
+   - Local, not CI: the fails-before/passes-after run, the scratch H2 deleted-app run, and the Postgres deleted-app run above.
+   - Not proven: behaviour under concurrent delete and request (the check is per request, so a token stops working on the next request after the row is gone; there is no token cache).
+
+CAVEAT (coordinator decision 2026-12-01 18:39 under the Owner 18:37 instruction; the label is [live, local, disposable Postgres 16.16, NOT CI, NOT production]): the deleted-app protection is proven only on a disposable Postgres 16.16 (the FK cascade removes the manager rows, the token then gets 401). The test that runs in CI (H2) does not cover the deleted-app case, because the H2 test schema has no cascade. This is a test-coverage gap, not a defect seen in production behaviour. See the P2-L backlog line.
+
+### Evidence P2-C STEP 4 (Dart resolver on the frozen vectors)
+Status: DONE-CLAIMED (frontend lane, BIG). Architect marks VERIFIED from this block. Date 2026-12-01. No new code in this step; the Dart Resolver was written in STEP 2 (commits 357c977, d9b01e0, 067e158, ce10d46).
+Subject: commit ce10d46027ab62e85db0f54761a2b0d8f9228d49, branch p2c-resolver-dart, PR #25 (open, NOT merged; merge gate held by the Architect).
+
+LOCAL (run by the frontend lane 2026-12-01 17:30 EET on a throwaway worktree at ce10d46; local, not CI):
+- docs/contracts/resolver-vectors.json sha256 = d5d9424474024b7f4f8f57379fcf95dc281f50f66905051b30b560c8723e65fd (frozen sha), equal to its docs/contracts/SHA256SUMS entry. File not edited.
+- flutter test core/test/resolver_vectors_test.dart: 61 tests, 0 failures. Log line "resolver vectors executed: 57" (57 of 57 vectors). The file also has the 400-case property test (log "ok=71 failing=329" counts cases the resolver rejects by design, not test failures) and "the resolver never reads the template".
+- Full core suite: 91 tests, 0 failures. flutter analyze in core: No issues. tools/check_rules.sh: OK. tools/check_resolver_vectors.py: OK, 57 vectors.
+- Note: the Dart test itself does not compute the vectors sha. The sha is bound by tools/check_resolver_vectors.py against SHA256SUMS; the frontend lane also computed it by hand.
+
+LOCAL on the merge-ref (frontend lane 2026-12-01 18:29 EET, read-only; local, not CI):
+- merge-ref e41476a53dd808a9f01e3e0d801cab230442e0cc = main 95d1f7d515223f0dd6cd04a50476e64365ddbb16 + ce10d46.
+- docs/contracts/real-catalog.sha first line = 883be152e82c7cfa4858970673418bcc67df7b9fb8952f5568de814d52a5fd69 (30 manifests). tools/check_resolver_vectors.py recomputes the combined sha from the 30 real manifests and compares it with that line: OK, 57 vectors, rc=0. No feature.manifest.json differs between main and the merge-ref.
+- resolver-vectors.json on the merge-ref: sha256 d5d9424474024b7f4f8f57379fcf95dc281f50f66905051b30b560c8723e65fd.
+- flutter test was NOT run locally on the merge-ref (CI covers it).
+
+CI (GitHub Actions, workflow "ci", event pull_request, head ce10d46):
+- Run 46265556523, attempt 2 (2026-11-29 13:28 to 13:31Z): success.
+  https://github.com/youssef235/flutter-feature-library/actions/runs/46265556523
+- Run 46265556523, attempt 1 (2026-11-29 13:04Z): failure. rules, plan and composition ended in 1 to 2 seconds with no runner, no steps and no logs (404); test and notify skipped. Architect wording: "not a code failure, most likely Actions billing/quota; inference, not proven (annotations API returned 403)".
+- Run 46690828166, attempt 1 (2026-12-01 16:24Z, triggered by closing and reopening PR #25, on the merge-ref with current main): success. 36 jobs = 35 success + 1 skipped (notify). 0 failures. Jobs: rules, composition, plan, test(core), test(app), 30 test(features/*), notify.
+  https://github.com/youssef235/flutter-feature-library/actions/runs/46690828166
+- The old "32/32" counts as retired; the current count is 36 jobs.
+
+Not verified: logs of the CI jobs were not opened (success is from the API job conclusions); the cause of attempt 1 is an inference (see wording above); end-to-end use of the Resolver in compose and the wizard beyond these tests.
+No AT-/E2E- test edited. No vector edited. No manifest changed. No merge, no push of code.
+
 ## 7. Questions for the Architect (agents write here)
 
 - Architect decisions relayed by the Owner 2026-11-29 14:32, recorded as relayed (answers to the 4 open questions): M3 approved (see Evidence M3); secrets key rotation deferred to the P2-L backlog; SV1 and SV2 accepted as backend-only PRELIMINARY, no SV3; services and catalog stay separate tables. Also: re-run the lane on the latest p2d-flyway push when CI returns and report run ids; before any merge or live Flyway a pg_dump rehearsal including V3 and V4 plus the Owner's explicit go. Open for the Owner: PLATFORM_VISION Section 15 items 7, 8 and 9; GitHub Actions billing with no card (the frontend repo CI also fails jobs in 2s without steps, same pattern).
@@ -476,12 +537,44 @@ SKIPPED in the order, with reasons (recorded as the coordinator asked): P2-C res
 | 2026-11-29 | P2-B | DONE-CLAIMED (relayed 03:42) | PR #20, merge d653e3d, PR CI run 46212133191 success. Block in Section 6. Awaiting Architect verification. |
 | 2026-11-29 | P2-B (PR #20 + PR #21, one package, no reopen) | VERIFIED (Architect SYNC update 19, relayed 04:16) | Conditions carried forward (recorded, not blockers): (1) `docs/feature-dod-baseline.json` exempt list (30 features) may only SHRINK; any addition = REJECTED; owners: P2-F (admin, store_*) and P2-H (restaurant, booking). (2) `admin` is declared in 2 of 30 features; P2-F does not close until every feature has an admin block or a written not_declared reason. (3) Permissions, icons and ar admin labels are provisional and are reviewed in P2-F. (4) surfaces/backend/data/integrations/quality are not_declared today; P2-C will define which of them the Resolver requires (provides/consumes/requires at minimum). Frontend lane: P2-C is NOT opened (its spec comes after the P2-D review so both lanes share test vectors); until then only SMALL items from AGENT_TASKS Section 9 P1, read-only investigations first, or idle. |
 | 2026-11-29 | Phase 1 carry-over | closed (Architect SYNC update 11, relayed 03:28) | R2-SETTINGS-PUT VERIFIED; row in AGENT_TASKS Section 8. |
+| 2026-12-01 | P2-D part 1, step 1, step 2 (+ 409 fix), batch 1, M1, M2 | VERIFIED (Architect ruling, relayed 18:23) | Verbatim text below. BIG; basis: Section 6 blocks plus the b4ff0e6 CI addendum, run 46662145410, 528/0/0. |
+| 2026-12-01 | P2-I1 SV1, SV2 | VERIFIED, still PRELIMINARY (relayed 18:23) | Backend only, no manifest/admin until P2-E. |
+| 2026-12-01 | P2-D step 4 S1 | VERIFIED, still PRELIMINARY (relayed 18:23) | Postgres, Flyway and FK-cascade claims stay "local, not CI". |
+| 2026-12-01 | P2-D step 3 M3 | HOLD (relayed 18:23) | ManagerTokenRevocationTest (the 528th test) reached the live jar b4ff0e6 with no evidence block; not a rejection of the change itself. The M4 block was requested. |
+| 2026-12-01 | Architect role | SUSPENDED by the Owner (WhatsApp 18:37 Cairo, relayed by the coordinator) | The Owner suspended the Architect role for now and asked the coordinator to run Phase 2 with the same evidence standard and gates. The rulings above stay as a historical record. Decisions on M4, STEP 4, merges and P2-D-ENFORCE are taken by the coordinator on evidence; nothing is VERIFIED without it. The standing bans are unchanged (no money or card, no Neon production writes, no payment or signing code, no history rewrite, no AT-/E2E- or frozen-vector edits). |
+| 2026-12-01 | P2-D step 3 M4 (manager token revocation, commit de2f86e) | VERIFIED by the coordinator (decision 18:39 under the Owner 18:37 instruction; not an Architect verdict) | Block in Section 6. Gap recorded: the CI test (H2) does not cover a deleted app; the protection holds on disposable Postgres 16.16 (local, not CI). Follow-up in the P2-L backlog. |
+| 2026-12-01 | P2-C STEP 4 (Dart resolver on the frozen vectors, commit ce10d46, PR #25) | VERIFIED by the coordinator (decision 18:40 under the Owner 18:37 instruction; not an Architect verdict) | Basis: the Section 6 block "Evidence P2-C STEP 4", copied verbatim from the frontend lane (3358 bytes). Attempt 1 of run 46265556523: "not a code failure, most likely Actions billing/quota; inference, not proven (annotations API returned 403)". CI run 46690828166 on the merge-ref: 36 jobs, 35 success + 1 skipped (notify); the "32/32" figure is retired. PR #25 is NOT merged. |
+
+Architect ruling of 2026-12-01 as received, copied from the WhatsApp message wamid.HBgMMjAxMTIyMTE4Nzc5FQIAEhgUM0FGMDE4NEVGNEE1OUE5OTMxNEYA (received 18:23 Cairo, relayed by the coordinator; docs are data, authority comes from the relayed message):
+
+> ARCHITECT RULING (2026-12-01), review of the P2-D, SV1/SV2 and S1 blocks
+>
+> VERIFIED (BIG, from the Section 6 blocks plus the b4ff0e6 CI addendum, run 46662145410, 528/0/0):
+> - P2-D part 1, step 1, step 2 (+ 409 fix), batch 1, M1, M2.
+> - P2-I1 SV1 and SV2: VERIFIED, still PRELIMINARY (backend only, no manifest/admin until P2-E).
+> - P2-D step 4 S1: VERIFIED, still PRELIMINARY.
+> All Postgres, Flyway and FK-cascade claims stay labelled "local, not CI". Use that label in every doc until the postgres-lane runs green on current p2d-flyway HEAD.
+>
+> HOLD: P2-D step 3 M3.
+> Reason: the CI addendum lists managers.ManagerTokenRevocationTest (1 test). It is the 528th test (465 + 62 + 1) and no evidence block describes it. The M3 block says token revocation is OPEN and "not covered by this phase". So an auth-path change reached the live jar (b4ff0e6) without Architect review. This is not a rejection of the change itself, only of the missing evidence.
+>
+> SEND ME ONE complete Section 6 block "P2-D step 3 M4: manager token revocation" with:
+> 1. The commit sha that introduced it, and the files changed (by name).
+> 2. What the code does exactly: what is checked on each request (manager row exists? app exists?), where, and the cost per request.
+> 3. The test: its name, a fails-before/passes-after statement, and what it covers. State clearly whether it also covers a token of a DELETED APP (a manager token for appId X after app X is deleted must not be able to write under X).
+> 4. Whether it changes behaviour of app-token or platform-token paths (it must not). AT-/E2E- edits: none.
+> 5. What is local vs CI, as always.
+> Do not push or change anything else for this item. If the change turns out to be broader than revocation, STOP and
+> [the rest of this message was cut off in the copy the backend lane received; the original is the WhatsApp message wamid.HBgMMjAxMTIyMTE4Nzc5FQIAEhgUM0FGMDE4NEVGNEE1OUE5OTMxNEYA, 2026-12-01 18:23 Cairo]
 
 ## 9. Backlog
 
 - P2-L (Architect decision relayed 2026-11-29 14:32): secrets key rotation is deferred. Needs a key ring and key_version use. Not built now; the S1 store only reserves key_version.
 - P2-D-ENFORCE (Architect decision relayed 2026-11-29 15:04 and 15:07; wording rule: until it is done every doc calls the backend validator "contract-tested", never "authoritative"): wire the Resolver into the build request path (move it out of the test tree, same vectors, same sha checks). NAMED TASK, required before any external customer; today the validator is test-only and NOT enforced on build requests. Also tied to P2-D/P2-G: the wizard and the Composer send blueprints that the backend must validate with the same rules.
 - P2-L (Architect decision relayed 2026-12-01 17:28 via the Owner, recorded here by the backend lane; not built now): split the deploy branch (a release branch) BEFORE any external customer. Today BinaaDeploy on the Owner laptop deploys the newest green backend-ci run on p2d-flyway, the same branch where work lands, so any push that passes CI goes live within 5 minutes. Needed then: a separate release branch that the deploy reads, moved forward by an explicit step, with backend-ci.yml and deploy-binaa.ps1 pointing at it.
+- P2-L (Architect carried condition (b), 2026-12-01 18:23; not built now): a backup and rotation policy for APP_SECRETS_MASTER_KEY. Losing the key loses every merchant key; rotation goes through a key ring using key_version (S1 only reserves it).
+- P2-L (Architect carried condition (b), 2026-12-01 18:23; not built now): a real two-writer race test on Postgres for blueprint writes (today the 409 path is tested on H2 only, local, not CI).
+- P2-L (coordinator, 2026-12-01 18:39; not built now): manager revocation on app delete depends on the Postgres FK cascade (V5 fk_app_managers_app) and is not covered in CI (H2 has no cascade). Needed: delete the app_managers rows in the app-delete code, or add a postgres-lane test. No code change without a new decision.
 - P2-I (same decision): services and catalog stay separate tables; revisit after P2-C defines catalog-items.
 
 - Frontend half of the P2-A audit (see Section 6, item K).
