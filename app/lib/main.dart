@@ -275,40 +275,6 @@ Future<void> main() async {
     bookingChat,
   ];
 
-  // Host wiring (rule 11): the loaded upcoming bookings feed the
-  // reminders screen; reminder settings load with the app.
-  eventBus.on<MyBookingsLoaded>().listen((event) {
-    bookingReminders.cubit.setUpcoming([
-      for (final u in event.upcoming)
-        UpcomingReminder(title: u.title, whenLabel: u.whenLabel),
-    ]);
-  });
-
-  // Host wiring (rule 11): a confirmed booking refreshes حجوزاتي.
-  eventBus.on<BookingConfirmed>().listen((_) {
-    myBookings.loadFor(myBookings.userId);
-  });
-
-  // Host wiring (rule 11): a moved booking refreshes حجوزاتي (the open
-  // detail follows the fresh list).
-  eventBus.on<BookingRescheduled>().listen((_) {
-    myBookings.loadFor(myBookings.userId);
-  });
-
-  // Host wiring (rule 11): the catalog's اختار الموعد request starts
-  // the flow over the bus; the two features never import each other.
-  // Specialist, venue and duration come from the design's b2 package.
-  eventBus.on<BookingSlotSelectionRequested>().listen((event) {
-    bookingFlow.startFlow(
-      serviceId: event.serviceId,
-      packageName: event.packageName,
-      specialistName: event.specialistName ?? 'أي أخصائي متاح',
-      venueName: event.venueName,
-      durationMin: event.durationMin,
-      priceEgp: event.priceEgp,
-    );
-  });
-
   runApp(
     BannaApp(
       eventBus: eventBus,
@@ -484,61 +450,6 @@ class _BannaAppState extends State<BannaApp> {
   void initState() {
     super.initState();
     _catalogFeature?.cartBarBuilder = _buildCartBar;
-    // The catalog only emits the request; the host opens the wizard (the
-    // flow is started by the listener in main()).
-    widget.eventBus.on<BookingSlotSelectionRequested>().listen((_) {
-      _navigatorKey.currentState?.pushNamed(BookingFlowFeature.homeRoute);
-    });
-    // إعادة جدولة in حجوزاتي: same calendar and slot screens, in
-    // reschedule mode (rule 11: the two features never import each other).
-    widget.eventBus.on<MyBookingRescheduleRequested>().listen((event) {
-      widget.features
-          .whereType<BookingFlowFeature>()
-          .firstOrNull
-          ?.startReschedule(
-            bookingId: event.bookingId,
-            serviceId: event.serviceId,
-            packageName: event.packageName,
-            specialistName: event.specialistName,
-            venueName: event.venueName,
-            durationMin: event.durationMin,
-            priceEgp: event.priceEgp,
-          );
-      _navigatorKey.currentState?.pushNamed(BookingFlowFeature.homeRoute);
-    });
-    // Bookings home controls (tabs, avatar, search) -> the matching feature
-    // route; the catalog only emits the request (rule 11).
-    widget.eventBus.on<BookingNavRequested>().listen((event) {
-      final route = switch (event.destination) {
-        BookingNavDestination.myBookings => MyBookingsFeature.homeRoute,
-        BookingNavDestination.profile => ProfileFeature.profileRoute,
-        BookingNavDestination.search => BookingSearchFeature.homeRoute,
-      };
-      _navigatorKey.currentState?.pushNamed(route);
-    });
-    // قيّم on a past booking opens the rating screen for that booking.
-    widget.eventBus.on<MyBookingRateRequested>().listen((event) {
-      widget.features
-          .whereType<BookingRatingFeature>()
-          .firstOrNull
-          ?.startReview(
-            ReviewTarget(
-              bookingId: event.bookingId,
-              title: event.title,
-              subtitle: event.subtitle,
-            ),
-          );
-      _navigatorKey.currentState?.pushNamed(BookingRatingFeature.homeRoute);
-    });
-    widget.eventBus.on<BookingFlowFinished>().listen((_) {
-      _navigatorKey.currentState?.popUntil(
-        (route) =>
-            route.isFirst ||
-            (route.settings.name?.startsWith('/preview/') ?? false) ||
-            route.settings.name == '/booking-home' ||
-            route.settings.name == '/my-bookings',
-      );
-    });
     // Host-level routing driven by feature events: the auth feature never
     // knows what comes after login.
     // Registered last in initState (see restoreSavedSession below).
@@ -696,19 +607,10 @@ class _BannaAppState extends State<BannaApp> {
       };
     }
 
-    // The catalog's entry route loads through the restaurant connector's hook.
+    // Each template's entry route loads through its connector's hook.
     for (final h in _connectorHost.entryHooks) {
       wrap(featureById(widget.features, h.featureId), h.ensure);
     }
-    final booking = widget.features
-        .whereType<BookingCatalogFeature>()
-        .firstOrNull;
-    wrap(booking, () {
-      final s = booking!.cubit.state.status;
-      if (s != BookingCatalogStatus.ready) {
-        booking.load();
-      }
-    });
     return out;
   }
 
