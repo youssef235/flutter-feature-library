@@ -3,6 +3,8 @@
 // product rules approved by the owner), the same set the server enforces.
 import 'package:app_core/app_core.dart';
 
+import 'platform_targets.g.dart';
+
 const Map<String, List<String>> componentRequires = {
   'profile': ['auth'],
   'notifications': ['auth'],
@@ -38,6 +40,7 @@ final Resolver _resolver = Resolver([
   for (final id in _allFeatureIds)
     {
       'id': id,
+      'targets': featureTargets[id] ?? outputTargets,
       'requires': [
         for (final r in componentRequires[id] ?? const <String>[])
           {'id': r, 'kind': 'feature', 'autoAdd': true},
@@ -51,16 +54,23 @@ class RequirementsUnresolved implements Exception {
   RequirementsUnresolved(this.errors);
   final List<ResolveError> errors;
 
-  String get message =>
-      'الاختيار ده مش هينفع يتبني: ${errors.map((e) => '${e.code} ${e.feature} ${e.ref}'.trim()).join('، ')}. '
+  String get message => errors.any((e) => e.code == 'TARGET_UNSUPPORTED')
+      ? 'مكوّن من الاختيار ده مش مدعوم على المخرج المطلوب: ${errors.where((e) => e.code == 'TARGET_UNSUPPORTED').map((e) => '${e.feature} (${e.ref})').join('، ')}. '
+            'شيله أو اختار مخرج تاني.'
+      : 'الاختيار ده مش هينفع يتبني: ${errors.map((e) => '${e.code} ${e.feature} ${e.ref}'.trim()).join('، ')}. '
       'شيل المكوّن المتعارض أو غير المعروف وجرّب تاني.';
 }
 
 /// The features [selected] needs but does not contain, transitively, in the
 /// order the Resolver found them. Adding them is what the wizard does before
 /// a build request. The logic is the shared Resolver, the same package the
-/// composer calls.
-List<String> missingRequirements(Iterable<String> selected) {
+/// composer calls. [target] is the output being built ('android', 'web',
+/// 'ios' or 'desktop'): a feature that does not support it is rejected
+/// (TARGET_UNSUPPORTED). Empty means no output check.
+List<String> missingRequirements(
+  Iterable<String> selected, {
+  String target = '',
+}) {
   final chosen = selected.toSet();
   final result = _resolver.resolve({
     'schema_version': resolverSchemaVersion,
@@ -68,7 +78,7 @@ List<String> missingRequirements(Iterable<String> selected) {
       for (final id in chosen) {'id': id, 'settings': <String, Object?>{}},
     ],
     'capabilityChoices': <String, String>{},
-    'targets': <String>[],
+    'targets': <String>[if (target.isNotEmpty) target],
     'template': null,
   });
   if (!result.ok) {

@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "note": "Extra output targets (ios, desktop) a feature supports beyond what its frozen manifest declares. Key = feature id, value = targets to ADD. Only ios and desktop may be added. A target the manifest already declares must not be repeated here (that is a conflict and fails tools/check_rules.sh). Empty until a feature is actually verified on that output.",
+  "overrides": {}
+}
