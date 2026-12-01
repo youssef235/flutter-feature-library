@@ -1,5 +1,8 @@
 import 'package:app_core/app_core.dart';
+
+import 'ui/platform_features.dart';
 import 'ui/pui.dart';
+
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -122,6 +125,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     store: widget.store,
                     onNew: _newApp,
                     onDetails: _details,
+                  ),
+                  const SizedBox(height: 26),
+                  PlatformFeaturesSection(
+                    wide: wide,
+                    onOpen: (f) =>
+                        _push(context, PlatformFeaturePage(feature: f)),
                   ),
                   const SizedBox(height: 20),
                   _Activity(store: widget.store),
@@ -303,11 +312,7 @@ class _PageHead extends StatelessWidget {
     );
     final button = SizedBox(
       width: 160,
-      child: PuiButton(
-        tint: _tint,
-        label: '+ تطبيق جديد',
-        onPressed: onNew,
-      ),
+      child: PuiButton(tint: _tint, label: '+ تطبيق جديد', onPressed: onNew),
     );
     if (!wide) {
       return Column(
@@ -443,10 +448,7 @@ class _AppsGrid extends StatelessWidget {
                 borderRadius: BorderRadius.circular(15),
                 border: Border.all(color: Pui.line),
               ),
-              child: Text(
-                '+',
-                style: TextStyle(color: Pui.ink, fontSize: 22),
-              ),
+              child: Text('+', style: TextStyle(color: Pui.ink, fontSize: 22)),
             ),
             const SizedBox(height: 10),
             Text(
@@ -551,10 +553,7 @@ class _AppCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
-                    colors: [
-                      iconColor.withValues(alpha: .28),
-                      Pui.surface,
-                    ],
+                    colors: [iconColor.withValues(alpha: .28), Pui.surface],
                   ),
                   border: Border.all(color: iconColor.withValues(alpha: .35)),
                 ),

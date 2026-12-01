@@ -147,13 +147,20 @@ class PuiButton extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2, color: fg),
             )
           else ...[
-            if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 6)],
+            if (icon != null) ...[
+              Icon(icon, size: 16, color: fg),
+              const SizedBox(width: 6),
+            ],
             Flexible(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: fg, fontSize: 13.5, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  color: fg,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -190,8 +197,14 @@ class PuiTag extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)),
-      child: Text(text, style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w700)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w700),
+      ),
     );
   }
 }
@@ -206,12 +219,19 @@ class PuiBrand extends StatelessWidget {
       Container(
         width: 22,
         height: 22,
-        decoration: BoxDecoration(color: Pui.accent, borderRadius: BorderRadius.circular(6)),
+        decoration: BoxDecoration(
+          color: Pui.accent,
+          borderRadius: BorderRadius.circular(6),
+        ),
       ),
       const SizedBox(width: 10),
       const Text(
         'منصة بَنّاء',
-        style: TextStyle(color: Pui.ink, fontSize: 17, fontWeight: FontWeight.w800),
+        style: TextStyle(
+          color: Pui.ink,
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     ],
   );
@@ -219,8 +239,16 @@ class PuiBrand extends StatelessWidget {
 
 /// Used where Midnight.ink / muted were read: same names, calm light values.
 abstract final class PuiText {
-  static const TextStyle h1 = TextStyle(color: Pui.ink, fontSize: 24, fontWeight: FontWeight.w800);
-  static const TextStyle h3 = TextStyle(color: Pui.ink, fontSize: 15, fontWeight: FontWeight.w700);
+  static const TextStyle h1 = TextStyle(
+    color: Pui.ink,
+    fontSize: 24,
+    fontWeight: FontWeight.w800,
+  );
+  static const TextStyle h3 = TextStyle(
+    color: Pui.ink,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+  );
   static const TextStyle body = TextStyle(color: Pui.ink, fontSize: 13.5);
   static const TextStyle mut = TextStyle(color: Pui.muted, fontSize: 12.5);
 }
