@@ -36,7 +36,7 @@ void main() {
     final auth = AuthFeature()..init(ctx);
     final catalog = StoreCatalogFeature(repository: repo)..init(ctx);
     final features = <FeatureModule>[auth, catalog];
-    await tester.pumpWidget(GeneratedApp(eventBus: bus, features: features));
+    await tester.pumpWidget(GeneratedApp(template: 'store', eventBus: bus, features: features));
     await tester.pump(const Duration(milliseconds: 100));
     expect(repo.homeCalls, 0, reason: 'nothing loads before sign-in');
     await tester.runAsync(() async {

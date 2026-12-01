@@ -7,12 +7,6 @@
       "text": "if (t.id == 'store') ...[",
       "reason": "The 'open store admin' button calls store-only code (StoreAdminScreen).",
       "task": "P2-F generic admin / P2-H"
-    },
-    {
-      "file": "app/lib/host/generated_app.dart",
-      "text": "final tabs = tabsWithRoutes(previewTabs['store']!, routeMap.keys);",
-      "reason": "The composed entry still shows the store tabs; no other preset is composed yet.",
-      "task": "P2-H (convert restaurant and bookings to composition)"
     }
   ]
 }
