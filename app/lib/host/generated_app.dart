@@ -6,6 +6,7 @@ import 'package:feature_theme_mode/feature_theme_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../connectors/connector.dart';
+import '../design/theme/design_theme.dart';
 import '../connectors/core_connector.dart';
 import '../connectors/connector_host.dart';
 import '../connectors/connectors.g.dart';
@@ -121,8 +122,8 @@ class _GeneratedAppState extends State<GeneratedApp> {
     return MaterialApp(
       title: GeneratedConfig.title,
       navigatorKey: _navigatorKey,
-      theme: Midnight.theme(MidnightTint.platform),
-      darkTheme: Midnight.theme(MidnightTint.platform),
+      theme: designTheme(),
+      darkTheme: designTheme(),
       themeMode: _themeMode == ThemeMode.light ? ThemeMode.dark : _themeMode,
       locale: _locale,
       initialRoute: AuthFeature.loginRoute,
