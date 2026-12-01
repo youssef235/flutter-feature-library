@@ -1,0 +1,11 @@
+{
+  "id": "store",
+  "previewAppId": "tpl-store",
+  "tabs": [
+    {"label": "الرئيسية", "icon": "storefront_rounded", "route": "/store"},
+    {"label": "السلة", "icon": "shopping_cart_rounded", "route": "/store-cart"},
+    {"label": "طلباتي", "icon": "receipt_long_rounded", "route": "/store-orders"},
+    {"label": "حسابي", "icon": "person_rounded", "route": "/profile"},
+    {"label": "المزيد", "icon": "grid_view_rounded", "route": "/__more"}
+  ]
+}

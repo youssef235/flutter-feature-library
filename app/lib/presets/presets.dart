@@ -1,0 +1,80 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../shell/preview_shell.dart';
+import 'presets.g.dart';
+
+/// One tab of a preset's preview, as data: label, icon name, route.
+class PresetTab {
+  const PresetTab(this.label, this.icon, this.route);
+  final String label;
+  final String icon;
+  final String route;
+}
+
+/// A named preset's preview data (P2-E step 2). Data, not code: the source is
+/// `docs/presets/<id>.json`, turned into `presets.g.dart` by
+/// `tools/gen_presets.py`. [previewAppId] is the template app a preview signs
+/// in to, or null when the preview needs no app session.
+class Preset {
+  const Preset({
+    required this.id,
+    required this.previewAppId,
+    required this.tabs,
+  });
+  final String id;
+  final String? previewAppId;
+  final List<PresetTab> tabs;
+}
+
+/// The presets the preview knows. Nothing here branches on a preset id.
+class Presets {
+  const Presets._();
+
+  static List<Preset> _all = builtInPresets;
+
+  static List<Preset> get all => _all;
+
+  /// Test seam: replaces the presets (null restores the built-in ones).
+  @visibleForTesting
+  static void debugSet(List<Preset>? presets) =>
+      _all = presets ?? builtInPresets;
+
+  static Preset? byId(String id) {
+    for (final p in _all) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  static bool has(String id) => byId(id) != null;
+
+  /// Preset id -> preview tabs.
+  static Map<String, List<PreviewTab>> get tabs => {
+    for (final p in _all) p.id: [for (final t in p.tabs) _tab(t)],
+  };
+
+  /// Preset ids whose preview needs an app session -> the template app id.
+  static Map<String, String> get appIds => {
+    for (final p in _all)
+      if (p.previewAppId != null) p.id: p.previewAppId!,
+  };
+
+  static PreviewTab _tab(PresetTab t) =>
+      PreviewTab(t.label, iconFor(t.icon), t.route);
+
+  /// The icon names a preset may use. A name outside this list is a data
+  /// error: the generator test fails, and the tab falls back to a dot.
+  static const Map<String, IconData> icons = {
+    'home_rounded': Icons.home_rounded,
+    'event_note_rounded': Icons.event_note_rounded,
+    'person_rounded': Icons.person_rounded,
+    'grid_view_rounded': Icons.grid_view_rounded,
+    'storefront_rounded': Icons.storefront_rounded,
+    'shopping_cart_rounded': Icons.shopping_cart_rounded,
+    'receipt_long_rounded': Icons.receipt_long_rounded,
+    'restaurant_menu_rounded': Icons.restaurant_menu_rounded,
+    'favorite_rounded': Icons.favorite_rounded,
+  };
+
+  static IconData iconFor(String name) => icons[name] ?? Icons.circle;
+}

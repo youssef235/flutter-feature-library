@@ -1,7 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'more_screen.dart';
+import '../presets/presets.dart';
 
 /// One tab of a template preview: a label, an icon and the route whose
 /// screen it shows.
@@ -16,30 +16,10 @@ class PreviewTab {
 const String previewDataNotice =
     'معاينة ببيانات تجريبية للقالب، مش محتوى تطبيقك';
 
-/// The tabs each template's preview shows. Only tabs whose route exists in
-/// the app are drawn, so a template never shows a tab that goes nowhere.
-const Map<String, List<PreviewTab>> previewTabs = {
-  'bookings': [
-    PreviewTab('الرئيسية', Icons.home_rounded, '/booking-home'),
-    PreviewTab('حجوزاتي', Icons.event_note_rounded, '/my-bookings'),
-    PreviewTab('حسابي', Icons.person_rounded, '/profile'),
-    PreviewTab('المزيد', Icons.grid_view_rounded, moreRoute),
-  ],
-  'store': [
-    PreviewTab('الرئيسية', Icons.storefront_rounded, '/store'),
-    PreviewTab('السلة', Icons.shopping_cart_rounded, '/store-cart'),
-    PreviewTab('طلباتي', Icons.receipt_long_rounded, '/store-orders'),
-    PreviewTab('حسابي', Icons.person_rounded, '/profile'),
-    PreviewTab('المزيد', Icons.grid_view_rounded, moreRoute),
-  ],
-  'restaurant': [
-    PreviewTab('المنيو', Icons.restaurant_menu_rounded, '/catalog/menu'),
-    PreviewTab('طلباتي', Icons.receipt_long_rounded, '/orders'),
-    PreviewTab('المفضلة', Icons.favorite_rounded, '/favorites'),
-    PreviewTab('حسابي', Icons.person_rounded, '/profile'),
-    PreviewTab('المزيد', Icons.grid_view_rounded, moreRoute),
-  ],
-};
+/// The tabs each preset's preview shows, read from the presets (data in
+/// `docs/presets/*.json`). Only tabs whose route exists in the app are drawn,
+/// so a preview never shows a tab that goes nowhere.
+Map<String, List<PreviewTab>> get previewTabs => Presets.tabs;
 
 /// The tabs of [all] whose route exists in [routes]: a shell never draws a
 /// tab that goes nowhere. Used by the platform preview and by the generated
