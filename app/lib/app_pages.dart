@@ -289,7 +289,13 @@ class _NewAppWizardState extends State<NewAppWizard> {
     if (_step == 2) {
       // Mandatory dependencies are added before the review, never left for
       // the build request to reject.
-      final added = missingRequirements(_components);
+      final List<String> added;
+      try {
+        added = missingRequirements(_components);
+      } on RequirementsUnresolved catch (e) {
+        setState(() => _error = e.message);
+        return;
+      }
       _components.addAll(added);
       _autoAdded = added;
     }
@@ -1261,7 +1267,13 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
           label: 'حفظ التعديلات',
           onPressed: () {
             if (_sel.isEmpty) return;
-            final added = missingRequirements(_sel);
+            final List<String> added;
+            try {
+              added = missingRequirements(_sel);
+            } on RequirementsUnresolved catch (e) {
+              setState(() => _note = e.message);
+              return;
+            }
             if (added.isNotEmpty) {
               final names = added.map((id) {
                 for (final f in widget.features) {

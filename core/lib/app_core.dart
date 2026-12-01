@@ -17,3 +17,4 @@ export 'src/navigation/shell_home.dart';
 export 'src/theme/midnight.dart';
 export 'src/theme/error_retry.dart';
 export 'src/theme/content_media.dart';
+export 'src/resolver/resolver.dart';

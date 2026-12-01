@@ -16,6 +16,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../core/lib/src/resolver/resolver.dart';
+
 const beginMarker = '# BEGIN FEATURES';
 const endMarker = '# END FEATURES';
 
@@ -51,23 +53,55 @@ List<String> resolveFeatures(
     ...alwaysComposed,
     ...selected.where((e) => e.isNotEmpty),
   };
-  final ordered = <String>[];
-  final visiting = <String>{};
-  void visit(String id) {
-    if (ordered.contains(id)) return;
-    if (!deps.containsKey(id)) throw ComposeException('unknown feature "$id"');
+  // The set comes from the shared Resolver (the same package the wizard
+  // calls). Every `requires` of the dependency data is a mandatory,
+  // auto-added feature requirement.
+  final resolver = Resolver([
+    for (final e in deps.entries)
+      {
+        'id': e.key,
+        'requires': [
+          for (final r in (e.value as Map<String, dynamic>)['requires'] as List)
+            {
+              'id': (r as Map<String, dynamic>)['id'],
+              'kind': 'feature',
+              'autoAdd': true,
+            },
+        ],
+      },
+  ]);
+  final result = resolver.resolve({
+    'schema_version': resolverSchemaVersion,
+    'features': [
+      for (final id in (wanted.toList()..sort())) {'id': id, 'settings': {}},
+    ],
+    'capabilityChoices': <String, String>{},
+    'targets': <String>[],
+    'template': null,
+  });
+  if (!result.ok) {
+    final e = result.errors.first;
+    throw ComposeException(switch (e.code) {
+      'UNKNOWN_FEATURE' => 'unknown feature "${e.feature}"',
+      'CYCLE' => 'dependency cycle at "${e.feature}"',
+      _ => e.toString(),
+    });
+  }
+  final inSet = {for (final f in result.features) f.id};
+  for (final id in inSet) {
     if (!known.containsKey(id)) {
       throw ComposeException(
         'feature "$id" has no entry in feature-factories.json',
       );
     }
-    if (!visiting.add(id)) throw ComposeException('dependency cycle at "$id"');
-    final requires =
-        (deps[id] as Map<String, dynamic>)['requires'] as List<dynamic>;
-    for (final r in requires) {
+  }
+  // Order: a feature comes after what it requires (ties by id), as before.
+  final ordered = <String>[];
+  void visit(String id) {
+    if (ordered.contains(id)) return;
+    for (final r in (deps[id] as Map<String, dynamic>)['requires'] as List) {
       visit((r as Map<String, dynamic>)['id'] as String);
     }
-    visiting.remove(id);
     ordered.add(id);
   }
 
