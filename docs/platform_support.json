@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "note": "Extra output targets (ios, desktop) a feature supports beyond what its frozen manifest declares. Key = feature id, value = targets to ADD. Only ios and desktop may be added. A target the manifest already declares must not be repeated here (that is a conflict and fails tools/check_rules.sh). Empty until a feature is actually verified on that output. 'variants' declares display variations a feature offers: key = feature id, then 'web' | 'desktop' | 'ios' | 'android' (by platform) or 'kind:<app kind>' (by app type, e.g. kind:store) = variant name. Empty until a feature actually ships a variant.",
+  "overrides": {},
+  "variants": {}
+}

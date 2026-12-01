@@ -1,0 +1,125 @@
+{
+ "features": {
+  "addresses": [
+   "android",
+   "web"
+  ],
+  "admin": [
+   "android",
+   "web"
+  ],
+  "auth": [
+   "android",
+   "web"
+  ],
+  "booking_branches": [
+   "android",
+   "web"
+  ],
+  "booking_catalog": [
+   "android",
+   "web"
+  ],
+  "booking_chat": [
+   "android",
+   "web"
+  ],
+  "booking_flow": [
+   "android",
+   "web"
+  ],
+  "booking_rating": [
+   "android",
+   "web"
+  ],
+  "booking_reminders": [
+   "android",
+   "web"
+  ],
+  "booking_search": [
+   "android",
+   "web"
+  ],
+  "cart": [
+   "android",
+   "web"
+  ],
+  "catalog": [
+   "android",
+   "web"
+  ],
+  "coupons": [
+   "android",
+   "web"
+  ],
+  "favorites": [
+   "android",
+   "web"
+  ],
+  "loyalty": [
+   "android",
+   "web"
+  ],
+  "my_bookings": [
+   "android",
+   "web"
+  ],
+  "notifications": [
+   "android",
+   "web"
+  ],
+  "orders": [
+   "android",
+   "web"
+  ],
+  "profile": [
+   "android",
+   "web"
+  ],
+  "rating": [
+   "android",
+   "web"
+  ],
+  "settings": [
+   "android",
+   "web"
+  ],
+  "store_cart": [
+   "android",
+   "web"
+  ],
+  "store_catalog": [
+   "android",
+   "web"
+  ],
+  "store_coupons": [
+   "android",
+   "web"
+  ],
+  "store_favorites": [
+   "android",
+   "web"
+  ],
+  "store_orders": [
+   "android",
+   "web"
+  ],
+  "store_payment": [
+   "android",
+   "web"
+  ],
+  "store_support": [
+   "android",
+   "web"
+  ],
+  "support": [
+   "android",
+   "web"
+  ],
+  "theme_mode": [
+   "android",
+   "web"
+  ]
+ },
+ "variants": {}
+}

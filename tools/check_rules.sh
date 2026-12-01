@@ -18,6 +18,9 @@ if ! python3 "$(dirname "$0")/manifests.py"; then bad=1; fi
 if [ "$root" = "features" ] && ! bash "$(dirname "$0")/test_manifests.sh" >/dev/null; then echo "manifest negative scenarios FAILED"; bad=1; fi
 # Feature dependency map must match the features on disk and the templates.
 if ! python3 "$(dirname "$0")/check_dependencies.py"; then bad=1; fi
+# Multi-platform foundation: per-feature output targets (manifest targets + docs/platform_support.json) are current and consistent.
+if ! python3 "$(dirname "$0")/platform_targets.py"; then bad=1; fi
+if [ "$root" = "features" ] && ! python3 "$(dirname "$0")/test_platform_targets.py" >/dev/null 2>&1; then echo "platform targets tests FAILED"; bad=1; fi
 # D9: the generated app and the neutral shell never reach builder code.
 if ! python3 "$(dirname "$0")/check_generated_imports.py"; then bad=1; fi
 # P2-C: vector file is well formed and current; no template-name branching.

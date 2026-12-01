@@ -291,7 +291,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
       // the build request to reject.
       final List<String> added;
       try {
-        added = missingRequirements(_components);
+        added = missingRequirements(_components, target: 'android');
       } on RequirementsUnresolved catch (e) {
         setState(() => _error = e.message);
         return;
@@ -1272,7 +1272,7 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
             if (_sel.isEmpty) return;
             final List<String> added;
             try {
-              added = missingRequirements(_sel);
+              added = missingRequirements(_sel, target: 'android');
             } on RequirementsUnresolved catch (e) {
               setState(() => _note = e.message);
               return;

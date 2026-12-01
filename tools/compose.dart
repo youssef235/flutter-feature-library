@@ -11,6 +11,9 @@
 //        [--pubspec app/pubspec.yaml] [--registry app/lib/generated/registry.g.dart]
 //        [--connectors app/lib/connectors/connectors.g.dart]
 //        [--template restaurant]  fail when the features do not fit the template
+//        [--target web]  output being built (android, ios, web, desktop); a
+//                        feature that does not support it fails
+//                        (TARGET_UNSUPPORTED). Without it no output check runs.
 //        [--print]      print the resolved ids and write nothing
 //
 // Core features that every generated app needs (auth, profile) are always
@@ -47,8 +50,10 @@ List<String> parseFeatureList(String raw) => [
 List<String> resolveFeatures(
   Iterable<String> selected,
   Map<String, dynamic> dependencies,
-  Map<String, dynamic> factories,
-) {
+  Map<String, dynamic> factories, {
+  String target = '',
+  Map<String, dynamic>? platformTargets,
+}) {
   final deps = dependencies['features'] as Map<String, dynamic>;
   final known = factories['features'] as Map<String, dynamic>;
   final wanted = <String>{
@@ -62,6 +67,8 @@ List<String> resolveFeatures(
     for (final e in deps.entries)
       {
         'id': e.key,
+        if (platformTargets != null && platformTargets[e.key] != null)
+          'targets': platformTargets[e.key],
         'requires': [
           for (final r in (e.value as Map<String, dynamic>)['requires'] as List)
             {
@@ -78,12 +85,14 @@ List<String> resolveFeatures(
       for (final id in (wanted.toList()..sort())) {'id': id, 'settings': {}},
     ],
     'capabilityChoices': <String, String>{},
-    'targets': <String>[],
+    'targets': <String>[if (target.isNotEmpty) target],
     'template': null,
   });
   if (!result.ok) {
     final e = result.errors.first;
     throw ComposeException(switch (e.code) {
+      'TARGET_UNSUPPORTED' =>
+        'feature "${e.feature}" does not support the "${e.ref}" output',
       'UNKNOWN_FEATURE' => 'unknown feature "${e.feature}"',
       'CYCLE' => 'dependency cycle at "${e.feature}"',
       _ => e.toString(),
@@ -324,7 +333,18 @@ void main(List<String> argv) {
     }
     final deps = _json('docs/feature-dependencies.json');
     final factories = _json('docs/feature-factories.json');
-    final ids = resolveFeatures(features, deps, factories);
+    final target = opt('target') ?? '';
+    final platformTargets = target.isEmpty
+        ? null
+        : (_json('docs/platform-targets.json')['features']
+              as Map<String, dynamic>);
+    final ids = resolveFeatures(
+      features,
+      deps,
+      factories,
+      target: target,
+      platformTargets: platformTargets,
+    );
     final template = opt('template');
     if (template != null) {
       final bad = templateMismatch(ids, template, deps);
