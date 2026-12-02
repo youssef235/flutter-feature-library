@@ -18,6 +18,6 @@ rm -rf build/web
 flutter build web --release --no-wasm-dry-run --base-href / \
   --dart-define API_BASE_URL="${HOST%/}" --dart-define APP_VERSION="$SHA"
 printf '%s' "$SHA" > build/web/version.txt
-"$ROOT/tools/check_web_version.sh" build/web "$SHA"
+"$ROOT/tools/check_web_version.sh" build/web "$SHA" "${HOST%/}"
 if grep -q "api/v1/api/v1" build/web/main.dart.js; then echo "doubled path"; exit 1; fi
 echo "built $SHA"
