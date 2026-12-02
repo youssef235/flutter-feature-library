@@ -1,13 +1,11 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
-import 'package:feature_settings/feature_settings.dart';
-import 'package:feature_theme_mode/feature_theme_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'connector.dart';
 
-/// Host wiring for the core features without the profile (auth, settings,
-/// theme_mode). [CoreConnector] adds the profile on top; an app composed
+/// Host wiring for the core features without the profile (auth only; settings,
+/// theme_mode and the profile are mixed in by the wiring files). [CoreConnector] adds the profile on top; an app composed
 /// without the profile feature mounts this class and imports no profile code.
 ///
 /// Rule 11: these features never import each other, so the host maps their
@@ -77,6 +75,14 @@ base class PlainCoreConnector extends Connector {
   /// Hook: extra listeners (the profile's sign-out request).
   void mountProfileEvents() {}
 
+  /// Hook: the settings feature's listener (settings_wiring.dart). Without
+  /// the settings feature nothing is listened to and no settings code is
+  /// imported.
+  void mountSettingsEvents() {}
+
+  /// Hook: the theme_mode feature's listener (theme_mode_wiring.dart).
+  void mountThemeModeEvents() {}
+
   /// A sign-out request from a screen (the profile's button, the More
   /// list). Inside an app preview the signed-in account is the platform
   /// owner's, not the previewed app's customer: signing out there only
@@ -128,24 +134,7 @@ base class PlainCoreConnector extends Connector {
       onSessionEnded();
     });
 
-    // The settings feature emits; the host applies theme and locale.
-    eventBus.on<SettingsUpdated>().listen((event) {
-      onSettingsApplied(switch (event.settings.themeMode) {
-        AppThemeMode.system => ThemeMode.system,
-        AppThemeMode.light => ThemeMode.light,
-        AppThemeMode.dark => ThemeMode.dark,
-      }, Locale(event.settings.language));
-    });
-
-    // Optional theme_mode feature: the host maps the choice onto the theme.
-    eventBus.on<ThemeModeChanged>().listen((event) {
-      onLightChanged(switch (event.mode) {
-        AppearanceMode.light => true,
-        AppearanceMode.dark => false,
-        AppearanceMode.system =>
-          WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-              Brightness.light,
-      });
-    });
+    mountSettingsEvents();
+    mountThemeModeEvents();
   }
 }

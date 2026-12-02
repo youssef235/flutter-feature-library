@@ -48,17 +48,40 @@ void main() {
       expect(packageIds(bookings, factories), isNot(contains('profile')));
     });
 
-    test('with the profile selected the full core connector is mounted', () {
+    test('the core connector wires only the composed features', () {
+      // Profile alone: its wiring and nothing of settings or theme_mode.
       final ids = resolveFeatures(const ['store_catalog', 'profile'], deps, factories);
       expect(packageIds(ids, factories), contains('profile'));
       final choice = renderCoreChoice(ids);
-      expect(choice, contains("import 'core_connector.dart'"));
+      expect(choice, contains("import 'profile_wiring.dart'"));
+      expect(choice, isNot(contains('settings')));
+      expect(choice, isNot(contains('theme_mode')));
       expect(choice, contains('coreHasProfile = true'));
-      // The committed default (platform build) is the profile variant.
+      // Settings and theme_mode alone, without the profile.
+      final looks = resolveFeatures(const ['store_catalog', 'settings', 'theme_mode'], deps, factories);
+      final c2 = renderCoreChoice(looks);
+      expect(c2, contains('SettingsWiring, ThemeModeWiring'));
+      expect(c2, isNot(contains('ProfileWiring')));
+      // The full set is the committed default (platform build): CoreConnector.
+      final all = resolveFeatures(const ['store_catalog', 'profile', 'settings', 'theme_mode'], deps, factories);
       expect(
         File('lib/connectors/core_choice.g.dart').readAsStringSync(),
-        renderCoreChoice(ids),
+        renderCoreChoice(all),
       );
+    });
+
+    test('settings, notifications and theme_mode are packages only when picked', () {
+      final ids = resolveFeatures(const ['store_catalog', 'profile'], deps, factories);
+      final pk = packageIds(ids, factories);
+      for (final f in ['settings', 'notifications', 'theme_mode']) {
+        expect(pk, isNot(contains(f)));
+      }
+      final hooks = renderHostHooks(ids);
+      expect(hooks, isNot(contains('feature_settings')));
+      expect(hooks, isNot(contains('feature_theme_mode')));
+      expect(hooks, isNot(contains('feature_notifications')));
+      final picked = resolveFeatures(const ['store_catalog', 'settings', 'notifications', 'theme_mode'], deps, factories);
+      expect(packageIds(picked, factories), containsAll(['settings', 'notifications', 'theme_mode']));
     });
 
     test('auto-adds what a feature requires', () {
