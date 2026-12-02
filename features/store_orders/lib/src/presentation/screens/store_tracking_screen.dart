@@ -323,7 +323,7 @@ class _Totals extends StatelessWidget {
           row(
             'خصم التخفيضات',
             '-${formatPrice(order.seasonDiscount)}',
-            color: const Color(0xFF34D399),
+            color: SemanticColors.success,
           ),
           row('الشحن', formatPrice(order.shippingCost)),
           Divider(color: Midnight.line, height: 14),

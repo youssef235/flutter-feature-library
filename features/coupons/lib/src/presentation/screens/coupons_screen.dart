@@ -79,7 +79,7 @@ class CouponsScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 11,
-                        color: Color(0xFFF87171),
+                        color: SemanticColors.danger,
                       ),
                     ),
                   ),
@@ -210,7 +210,7 @@ class _ProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const green = Color(0xFF34D399);
+    const green = SemanticColors.success;
     return Container(
       margin: const EdgeInsets.only(top: 4),
       padding: const EdgeInsets.all(16),

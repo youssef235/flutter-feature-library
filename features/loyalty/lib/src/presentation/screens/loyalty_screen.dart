@@ -77,7 +77,7 @@ class LoyaltyScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 11,
-                        color: Color(0xFFF87171),
+                        color: SemanticColors.danger,
                       ),
                     ),
                   ),
@@ -317,8 +317,8 @@ class _HistoryRow extends StatelessWidget {
                 fontSize: 12,
                 fontWeight: FontWeight.w900,
                 color: positive
-                    ? const Color(0xFF34D399)
-                    : const Color(0xFFF87171),
+                    ? SemanticColors.success
+                    : SemanticColors.danger,
               ),
             ),
           ],

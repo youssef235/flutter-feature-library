@@ -139,7 +139,7 @@ class BookingConfirmScreen extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           state.errorMessage!,
-                          style: const TextStyle(color: Color(0xFFF87171)),
+                          style: const TextStyle(color: SemanticColors.danger),
                         ),
                       ],
                     ],

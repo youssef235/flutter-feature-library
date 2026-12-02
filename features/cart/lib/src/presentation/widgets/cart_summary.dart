@@ -27,7 +27,7 @@ class CartSummary extends StatelessWidget {
               _Row(
                 'الخصم (${cart.coupon!.code})',
                 '-${cartPrice(cart.discount)}',
-                color: const Color(0xFF34D399),
+                color: SemanticColors.success,
               ),
             _Row('التوصيل', cartPrice(cart.deliveryFee)),
             if (config.serviceFee > 0)

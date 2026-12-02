@@ -272,7 +272,7 @@ class StoreCartScreen extends StatelessWidget {
                     'تفريغ',
                     style: TextStyle(
                       fontSize: 11,
-                      color: Color(0xFFF87171),
+                      color: SemanticColors.danger,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -346,7 +346,7 @@ class _SummaryRow extends StatelessWidget {
               fontSize: bold ? 13 : 11,
               fontWeight: FontWeight.w800,
               color: green
-                  ? const Color(0xFF4ADE80)
+                  ? SemanticColors.successSoft
                   : (bold ? _violet : Midnight.ink),
             ),
           ),
