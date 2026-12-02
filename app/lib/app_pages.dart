@@ -15,6 +15,7 @@ import 'preview_session.dart';
 import 'shell/inline_preview.dart';
 import 'presets/presets.dart';
 import 'shell/preview_shell.dart';
+import 'ui/feature_art.dart';
 
 MidnightTint get _tint => MidnightTint.platform;
 
@@ -946,7 +947,7 @@ class _ComponentCard extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.all(14),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: on ? Pui.accentSoft : Pui.surface,
             borderRadius: BorderRadius.circular(16),
@@ -956,99 +957,114 @@ class _ComponentCard extends StatelessWidget {
             ),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: on ? Pui.primary : Pui.surface2,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      info?.icon ?? Icons.extension_rounded,
-                      color: on ? Pui.ink : Pui.accent,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: TextStyle(
-                        color: Pui.ink,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    on ? Icons.check_circle_rounded : Icons.add_circle_outline,
-                    color: on ? Pui.accent : Pui.muted,
-                    size: 26,
-                  ),
-                ],
+              FeatureArt(
+                id: id,
+                fallbackIcon: info?.icon ?? Icons.extension_rounded,
               ),
-              if (info != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  info!.what,
-                  style: TextStyle(
-                    color: Pui.muted,
-                    fontSize: 12.5,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'بيضيف: ${arabicDigits(screens)} ${screens == 1 ? 'شاشة' : 'شاشات'}'
-                  ' · ${info!.adds.join(' • ')}',
-                  style: TextStyle(color: Pui.muted, fontSize: 11.5),
-                ),
-              ],
-              if (requiredBy != null) ...[
-                const SizedBox(height: 8),
-                PuiTag(
-                  on
-                      ? 'مطلوب لـ $requiredBy'
-                      : 'هيتضاف تلقائيًا · مطلوب لـ $requiredBy',
-                  tone: PuiTone.warn,
-                ),
-              ],
-              if (hint != null) ...[
-                const SizedBox(height: 8),
-                Row(
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Flexible(
-                      child: Text(
-                        hint!,
+                    Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: on ? Pui.primary : Pui.surface2,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            info?.icon ?? Icons.extension_rounded,
+                            color: on ? Pui.ink : Pui.accent,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: TextStyle(
+                              color: Pui.ink,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          on
+                              ? Icons.check_circle_rounded
+                              : Icons.add_circle_outline,
+                          color: on ? Pui.accent : Pui.muted,
+                          size: 26,
+                        ),
+                      ],
+                    ),
+                    if (info != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        info!.what,
                         style: TextStyle(
-                          color: Pui.ink,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
+                          color: Pui.muted,
+                          fontSize: 12.5,
+                          height: 1.4,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      key: const Key('component-add-partners'),
-                      onTap: onAddHint,
-                      child: Text(
-                        'ضيفه',
-                        style: TextStyle(
-                          color: Pui.ink,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          decoration: TextDecoration.underline,
-                        ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'بيضيف: ${arabicDigits(screens)} ${screens == 1 ? 'شاشة' : 'شاشات'}'
+                        ' · ${info!.adds.join(' • ')}',
+                        style: TextStyle(color: Pui.muted, fontSize: 11.5),
                       ),
-                    ),
+                    ],
+                    if (requiredBy != null) ...[
+                      const SizedBox(height: 8),
+                      PuiTag(
+                        on
+                            ? 'مطلوب لـ $requiredBy'
+                            : 'هيتضاف تلقائيًا · مطلوب لـ $requiredBy',
+                        tone: PuiTone.warn,
+                      ),
+                    ],
+                    if (hint != null) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              hint!,
+                              style: TextStyle(
+                                color: Pui.ink,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          GestureDetector(
+                            key: const Key('component-add-partners'),
+                            onTap: onAddHint,
+                            child: Text(
+                              'ضيفه',
+                              style: TextStyle(
+                                color: Pui.ink,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w800,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
-              ],
+              ),
             ],
           ),
         ),
