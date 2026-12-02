@@ -38,5 +38,25 @@ void main() {
       expect(tapped, ['item-lotus-shake']);
       expect(cubit.state.selection!.item.id, 'item-lotus-shake');
     });
+
+    testWidgets('a category with no items shows a message, not a blank list', (
+      tester,
+    ) async {
+      final cubit = CatalogCubit(
+        repository: const FakeCatalogRepository(),
+        eventBus: EventBus(),
+      );
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
+      cubit.selectCategory('cat-none');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: MenuScreen(onItemTap: (_) {}),
+          ),
+        ),
+      );
+      expect(find.text('لسه مفيش أصناف في القسم ده.'), findsOneWidget);
+    });
   });
 }

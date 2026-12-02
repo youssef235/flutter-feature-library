@@ -89,21 +89,26 @@ class MenuScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Expanded(
-                        child: ListView(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          children: [
-                            for (final item in state.visibleItems)
-                              MenuItemCard(
-                                item: item,
-                                onTap: () {
-                                  context.read<CatalogCubit>().openItem(
-                                    item.id,
-                                  );
-                                  onItemTap(item.id);
-                                },
+                        child: state.visibleItems.isEmpty
+                            ? const EmptyState(
+                                icon: Icons.restaurant_menu_rounded,
+                                message: 'لسه مفيش أصناف في القسم ده.',
+                              )
+                            : ListView(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                children: [
+                                  for (final item in state.visibleItems)
+                                    MenuItemCard(
+                                      item: item,
+                                      onTap: () {
+                                        context.read<CatalogCubit>().openItem(
+                                          item.id,
+                                        );
+                                        onItemTap(item.id);
+                                      },
+                                    ),
+                                ],
                               ),
-                          ],
-                        ),
                       ),
                     ],
                   ),

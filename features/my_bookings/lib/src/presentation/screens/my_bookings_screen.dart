@@ -108,11 +108,9 @@ class MyBookingsScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: state.visible.isEmpty
-                            ? Center(
-                                child: Text(
-                                  'مفيش حجوزات هنا',
-                                  style: TextStyle(color: Midnight.muted),
-                                ),
+                            ? const EmptyState(
+                                icon: Icons.event_note_outlined,
+                                message: 'مفيش حجوزات هنا',
                               )
                             : ListView(
                                 padding: const EdgeInsets.fromLTRB(

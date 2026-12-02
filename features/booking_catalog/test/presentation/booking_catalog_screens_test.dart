@@ -42,6 +42,31 @@ void main() {
     expect(find.text('م'), findsOneWidget);
   });
 
+  testWidgets('an empty home shows a message, not blank sections', (
+    tester,
+  ) async {
+    final empty = BookingCatalogCubit(
+      repository: _EmptyHomeRepository(),
+      eventBus: eventBus,
+    );
+    await tester.runAsync(() => empty.load());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: empty,
+          child: const BookingHomeScreen(config: BookingCatalogConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('أخصائيين مميزين'), findsNothing);
+    expect(find.text('قريب منك'), findsNothing);
+    expect(
+      find.text('لسه مفيش خدمات متاحة هنا. ارجع تاني قريب.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the home renders the design sections', (tester) async {
     await tester.runAsync(() => cubit.load());
     await tester.pumpWidget(
@@ -127,4 +152,26 @@ void main() {
     expect(find.text('طارق فؤاد'), findsOneWidget);
     expect(find.text('احجز مع كريم'), findsOneWidget);
   });
+}
+
+class _EmptyHomeRepository implements BookingCatalogRepository {
+  final _fake = FakeBookingCatalogRepository();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Function.apply(
+    // ignore: avoid_dynamic_calls
+    (_fake as dynamic).noSuchMethod,
+    [invocation],
+  );
+
+  @override
+  Future<BookingHome> home() async {
+    final h = await _fake.home();
+    return BookingHome(
+      specialties: h.specialties,
+      featuredSpecialists: const [],
+      nearbyVenues: const [],
+      promo: h.promo,
+    );
+  }
 }
