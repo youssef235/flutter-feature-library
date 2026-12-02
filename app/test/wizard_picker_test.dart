@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/app_pages.dart';
 import 'package:banna_app/apps_store.dart';
-import 'package:banna_app/ui/pui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -107,9 +106,27 @@ void main() {
       // The scrollable is as wide as the window (wheel works from anywhere)...
       expect(tester.getSize(find.byType(ListView).first).width, 1440);
       // ...while the content column is capped and centred.
-      final card = tester.getRect(find.byType(PuiCard).first);
+      // (the components step is the cards plus the live phone, one block)
+      final card = tester.getRect(
+        find.byKey(const Key('wizard.emulator.split')),
+      );
       expect(card.width, lessThanOrEqualTo(1120));
       expect(card.center.dx, closeTo(720, 1));
+    },
+  );
+
+  testWidgets(
+    'the components step shows a live phone beside the cards on a desktop and a button on a phone',
+    (tester) async {
+      await _openComponents(tester);
+      tester.view.physicalSize = const Size(1440, 900);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const Key('preview.inline')), findsOneWidget);
+      expect(find.byKey(const Key('wizard.emulator.open')), findsNothing);
+      tester.view.physicalSize = const Size(420, 900);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const Key('wizard.emulator.open')), findsOneWidget);
+      expect(find.byKey(const Key('preview.inline')), findsNothing);
     },
   );
 }
