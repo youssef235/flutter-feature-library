@@ -260,7 +260,7 @@ class _StatusBadge extends StatelessWidget {
     final color = switch (style) {
       'way' => MidnightTint.sky.acc,
       'prep' => MidnightTint.amber.acc,
-      _ => const Color(0xFF34D399),
+      _ => SemanticColors.success,
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

@@ -235,7 +235,7 @@ class _AgentHeader extends StatelessWidget {
                   SizedBox(height: 3),
                   Text(
                     'متاحة الآن — بترد في دقايق',
-                    style: TextStyle(fontSize: 10, color: Color(0xFF34D399)),
+                    style: TextStyle(fontSize: 10, color: SemanticColors.success),
                   ),
                 ],
               ),

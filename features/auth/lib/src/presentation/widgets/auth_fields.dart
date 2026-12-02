@@ -394,7 +394,7 @@ class AuthErrorBanner extends StatelessWidget {
         message,
         key: const Key('auth.error'),
         textAlign: TextAlign.start,
-        style: const TextStyle(color: Color(0xFFF87171), fontSize: 12.5),
+        style: const TextStyle(color: SemanticColors.danger, fontSize: 12.5),
       ),
     );
   }

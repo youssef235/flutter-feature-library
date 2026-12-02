@@ -210,7 +210,7 @@ class MyBookingDetailScreen extends StatelessWidget {
                                 state.canceling
                                     ? null
                                     : () => cubit.cancel(userId, b.id),
-                                fgColor: const Color(0xFFF87171),
+                                fgColor: SemanticColors.danger,
                                 bgColor: const Color(0x14F87171),
                               ),
                             ],
@@ -244,7 +244,7 @@ class MyBookingDetailScreen extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           state.errorMessage!,
-                          style: const TextStyle(color: Color(0xFFF87171)),
+                          style: const TextStyle(color: SemanticColors.danger),
                         ),
                       ],
                     ],

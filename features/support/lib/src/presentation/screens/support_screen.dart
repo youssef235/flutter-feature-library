@@ -228,7 +228,7 @@ class _AgentHeader extends StatelessWidget {
                   SizedBox(height: 3),
                   Text(
                     'متصل الآن — بيرد خلال دقيقة',
-                    style: TextStyle(fontSize: 10, color: Color(0xFF34D399)),
+                    style: TextStyle(fontSize: 10, color: SemanticColors.success),
                   ),
                 ],
               ),

@@ -108,11 +108,9 @@ class MyBookingsScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: state.visible.isEmpty
-                            ? Center(
-                                child: Text(
-                                  'مفيش حجوزات هنا',
-                                  style: TextStyle(color: Midnight.muted),
-                                ),
+                            ? const EmptyState(
+                                icon: Icons.event_note_outlined,
+                                message: 'مفيش حجوزات هنا',
                               )
                             : ListView(
                                 padding: const EdgeInsets.fromLTRB(
@@ -165,10 +163,10 @@ class _BookingCard extends StatelessWidget {
 
   static (Color, Color) _badge(String label) {
     if (label.contains('اتلغى')) {
-      return (const Color(0xFFF87171), const Color(0x26F87171));
+      return (SemanticColors.danger, const Color(0x26F87171));
     }
     if (label.contains('اتعمل')) {
-      return (const Color(0xFF4ADE80), const Color(0x264ADE80));
+      return (SemanticColors.successSoft, const Color(0x264ADE80));
     }
     return (_sky, MidnightTint.sky.acc.withValues(alpha: 0.149));
   }

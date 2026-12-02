@@ -90,7 +90,7 @@ class _CouponFieldState extends State<CouponField> {
                 widget.errorText!,
                 style: const TextStyle(
                   fontSize: 10.5,
-                  color: Color(0xFFF87171),
+                  color: SemanticColors.danger,
                 ),
               ),
             ),

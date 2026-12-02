@@ -72,7 +72,7 @@ class AddressesScreen extends StatelessWidget {
                   child: Text(
                     state.errorMessage!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Color(0xFFF87171)),
+                    style: const TextStyle(color: SemanticColors.danger),
                   ),
                 ),
             ],
@@ -258,7 +258,7 @@ class _AddressCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFFF87171),
+                        color: SemanticColors.danger,
                       ),
                     ),
                   ),

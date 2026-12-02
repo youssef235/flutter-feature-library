@@ -74,6 +74,31 @@ void main() {
     expect(find.text('تخفيضات نهاية الموسم'), findsNothing);
   });
 
+  testWidgets('an empty store shows a message, not blank sections', (
+    tester,
+  ) async {
+    final empty = StoreCatalogCubit(
+      repository: _EmptyHomeRepository(),
+      eventBus: eventBus,
+    );
+    await tester.runAsync(() => empty.load());
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: empty,
+          child: const StoreHomeScreen(config: StoreCatalogConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('عروض الفلاش'), findsNothing);
+    expect(find.text('لسه مفيش منتجات هنا. ارجع تاني قريب.'), findsOneWidget);
+  });
+
   testWidgets('flash_sale_enabled: no hides the flash section', (tester) async {
     await tester.runAsync(() => cubit.load());
     await tester.pumpWidget(
@@ -251,6 +276,29 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
   });
+}
+
+class _EmptyHomeRepository implements StoreCatalogRepository {
+  final _fake = FakeStoreCatalogRepository();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Function.apply(
+    // ignore: avoid_dynamic_calls
+    (_fake as dynamic).noSuchMethod,
+    [invocation],
+  );
+
+  @override
+  Future<StoreHome> home() async {
+    final h = await _fake.home();
+    return StoreHome(
+      storeName: h.storeName,
+      categories: h.categories,
+      flashProducts: const [],
+      flashEndsAt: h.flashEndsAt,
+      newProducts: const [],
+    );
+  }
 }
 
 class _BannerRepository implements StoreCatalogRepository {

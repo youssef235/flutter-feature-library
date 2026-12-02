@@ -112,7 +112,7 @@ class CartScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFFF87171),
+                            color: SemanticColors.danger,
                           ),
                         ),
                       ),

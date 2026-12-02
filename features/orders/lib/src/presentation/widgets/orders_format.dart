@@ -16,9 +16,9 @@ String ordersDigits(String value) {
 String ordersPrice(num amount) =>
     '${ordersDigits(amount.round().toString())} ج';
 
-const Color ordersAmber = Color(0xFFFBBF24);
-const Color ordersGreen = Color(0xFF34D399);
-const Color ordersRed = Color(0xFFF87171);
+const Color ordersAmber = SemanticColors.warning;
+const Color ordersGreen = SemanticColors.success;
+const Color ordersRed = SemanticColors.danger;
 
 /// Dish glyph from a line's name (Material stand-in for the design art).
 IconData orderLineIcon(String name) {
