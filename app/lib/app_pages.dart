@@ -1495,7 +1495,6 @@ class _BuildButtonState extends State<_BuildButton> {
         _picker(),
         PuiButton(
           key: const Key('start_build'),
-          ghost: true,
           loading: _busy,
           label: status == null ? 'ابدأ البناء' : 'إعادة البناء',
           onPressed: _busy
