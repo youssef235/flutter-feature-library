@@ -11,7 +11,7 @@
 - الـ live [live]: الـ backend على لابتوب الـ Owner (Tailscale Funnel https://desktop-0q4spj5.tail0c872d.ts.net + Worker binaa-api-proxy). health = 200 (فحص كل 5 دقايق). الويب demo على app-builder-demo.pages.dev: آخر نشر مثبت = التصميم الجديد (كريستي) حوالي 01:10؛ sha النشر ده غير معروف في الملف. دمج #49 #50 #52 #51 لسه مش منشور؛ النشر الجاي بعد CI أخضر (متابَع).
 - Auto-deploy للـ backend (BinaaDeploy كل 5 دقايق على اللابتوب): نشر PR #9 [unproven]، الـ health فضل 200 ومشفناش 502 flap. مثبت لايف إن /apps بترجع 401 من غير token، وده مش إثبات إن الـ jar الجديد شغال.
 - PR #9 contract [src]: POST /api/v1/apps/{userId} بـ {name, settings{template, features[]}}، build بـ POST .../{appId}/build (abi اختياري)، تنزيل السورس GET .../builds/{buildId}/download-source-link بيرجع {url, fileName}. أخطاء {message, code}، APP_FEATURES_INVALID = 400 وfeature=<id> جوه message بس.
-- تطابق الملفات (فحص 02:07 من الريبوين مباشرة، قبل كوميت الـ handoff): AGENT_TASKS 775 سطر d69a61515d59ffac... ؛ PLATFORM_VISION 237 سطر 6c9c291cb35fa30e... ؛ PHASE2_TASKS 693 سطر 5e4605e248e4f26c... ؛ الأربعة متطابقة بايت بايت في الريبوين. الـ sha256 الكامل في رد الـ coordinator للـ Owner.
+- تطابق الملفات (فحص 02:11 من الريبوين مباشرة، sha256 كامل): AGENT_TASKS 775 سطر 28683f884cc020490835711ab73317fea02039130d0af00d44a060a9857677c0 ؛ PHASE2_TASKS 693 سطر 1862b387ee5f9443f0835014f9fb3a1315536e4280ad48a83444f9f972d0456a ؛ PLATFORM_VISION 237 سطر 3168297d93cacd27826bc08facd2a37c9c924f1dab4a838c0788f497eb041d2d ؛ الثلاثة متطابقين في الريبوين. sha256 الملف ده نفسه مش ممكن يتكتب جواه؛ هو في رد الـ coordinator للـ Owner.
 - الريبوين PRIVATE. مفيش history rewrite.
 
 ## B. جدول المهام (من PHASE2_TASKS Section 1 و8، والمصدر عند أي اختلاف هو الملفات)
