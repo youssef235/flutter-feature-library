@@ -54,11 +54,15 @@ jobs:
           bash tools/check_rules.sh
           tools/gen_app.sh "$APP_ID" "Banna Platforms Check" "$COMPOSITION"
       - name: Pack generated source
-        run: tar czf src.tar.gz --exclude=.git --exclude=build --exclude=.dart_tool .
+        run: |
+          # Pack outside the tree: a tarball written inside the directory it
+          # archives makes tar read its own growing output ("file changed as
+          # we read it").
+          tar czf "$RUNNER_TEMP/src.tar.gz" --exclude=.git --exclude=build --exclude=.dart_tool .
       - uses: actions/upload-artifact@v4
         with:
           name: src-${{ inputs.composition }}
-          path: src.tar.gz
+          path: ${{ runner.temp }}/src.tar.gz
           retention-days: 7
 
   android:
