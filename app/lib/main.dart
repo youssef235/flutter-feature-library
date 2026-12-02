@@ -52,6 +52,7 @@ import 'connectors/connector_host.dart';
 import 'connectors/connectors.g.dart';
 import 'home_screen.dart';
 import 'ui/pui.dart';
+import 'ui/platform_login_page.dart';
 import 'ui/welcome_page.dart';
 
 /// Backend base URL, injected at build time:
@@ -719,6 +720,13 @@ class _BannaAppState extends State<BannaApp> {
         // Deep link to a preview: the same iframe panel, on its own page.
         for (final e in previewTabs.entries)
           '/preview/${e.key}': (ctx) => EmbeddedPreviewPage(templateId: e.key),
+        // The platform's own sign-in (Aeline). Generated apps keep the auth
+        // feature's screen: this page is builder-only.
+        if (!BuildConfig.isGenerated &&
+            widget.features.whereType<AuthFeature>().isNotEmpty)
+          AuthFeature.loginRoute: (_) => PlatformLoginPage(
+            auth: widget.features.whereType<AuthFeature>().first,
+          ),
         if (!BuildConfig.isGenerated)
           '/welcome': (ctx) => WelcomePage(
             onStart: () => Navigator.of(ctx).pushNamed(AuthFeature.loginRoute),
