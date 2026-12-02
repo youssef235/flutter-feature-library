@@ -117,32 +117,46 @@ class BookingHomeScreen extends StatelessWidget {
                     ],
                   ],
                 ),
-                const SizedBox(height: 16),
-                const _SectionTitle('أخصائيين مميزين'),
-                SizedBox(
-                  height: 112,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      for (var i = 0; i < home.featuredSpecialists.length; i++)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 9),
-                          child: GestureDetector(
-                            onTap: () => _openSpecialist(
-                              context,
-                              home.featuredSpecialists[i].id,
-                            ),
-                            child: _SpecialistCard(
-                              specialist: home.featuredSpecialists[i],
-                              index: i,
+                if (home.featuredSpecialists.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  const _SectionTitle('أخصائيين مميزين'),
+                  SizedBox(
+                    height: 112,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (
+                          var i = 0;
+                          i < home.featuredSpecialists.length;
+                          i++
+                        )
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 9),
+                            child: GestureDetector(
+                              onTap: () => _openSpecialist(
+                                context,
+                                home.featuredSpecialists[i].id,
+                              ),
+                              child: _SpecialistCard(
+                                specialist: home.featuredSpecialists[i],
+                                index: i,
+                              ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                const _SectionTitle('قريب منك'),
+                ],
+                if (home.nearbyVenues.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  const _SectionTitle('قريب منك'),
+                ],
+                if (home.featuredSpecialists.isEmpty &&
+                    home.nearbyVenues.isEmpty)
+                  const EmptyState(
+                    icon: Icons.event_available_outlined,
+                    message: 'لسه مفيش خدمات متاحة هنا. ارجع تاني قريب.',
+                  ),
                 for (final v in home.nearbyVenues)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 9),
