@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Generate per-feature route maps for preview tests from feature manifests.
+"""Generate per-feature route maps for preview tests from real declarations.
 
-Route declarations in features/<id>/module.yaml take precedence. If a module
-does not declare routes, feature.manifest.json is used as the fallback.
+Precedence: routes declared in features/<id>/module.yaml, then the routes
+field of feature.manifest.json, then the route constants the feature's Dart
+code actually registers (`static const String <name>Route = '/path'` in
+lib/**/*.dart), which is where routes live today.
 """
 import glob
 import json
@@ -58,6 +60,20 @@ def _module_routes(path):
     return None
 
 
+ROUTE_CONST = re.compile(r"static\s+const\s+String\s+\w*Route\w*\s*=\s*'([^']+)'")
+
+
+def _code_routes(folder):
+    """Route paths from the feature's own Dart route constants."""
+    routes = []
+    for dart_path in sorted(glob.glob(os.path.join(folder, 'lib', '**', '*.dart'), recursive=True)):
+        with open(dart_path, encoding='utf-8') as stream:
+            for match in ROUTE_CONST.finditer(stream.read()):
+                if match.group(1) not in routes:
+                    routes.append(match.group(1))
+    return routes
+
+
 def collect():
     result = {}
     for manifest_path in sorted(glob.glob(os.path.join(ROOT, 'features', '*', 'feature.manifest.json'))):
@@ -69,6 +85,8 @@ def collect():
             with open(manifest_path, encoding='utf-8') as stream:
                 manifest = json.load(stream)
             routes = _route_list(manifest.get('routes'), manifest_path)
+        if not routes:
+            routes = _code_routes(folder)
         result[feature_id] = routes
     return result
 
