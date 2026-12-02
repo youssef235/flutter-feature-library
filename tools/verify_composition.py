@@ -5,6 +5,7 @@ Run from the repository root with `python tools/verify_composition.py`.
 The verifier works in a temporary copy and writes docs/composition-verification.md
 in the checkout. Flutter/Dart and Python must be available on PATH.
 """
+import argparse
 import json
 import os
 import re
@@ -83,7 +84,19 @@ def prune_composed_source(workspace, package_ids):
             path.rmdir()
 
 
+# Intentional exception, not a failure: `admin` is the platform's own store-admin
+# module (imported by the builder app, listed in no template preset and not in
+# AppTemplate.core), so it has no entry in feature-factories.json by design and is
+# never composed into a generated app. Decision relayed by the Architect, 7:08.
+EXEMPT = {"admin": "platform-internal module; in no template and not generated into apps"}
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default="", help="comma separated case names (partial run)")
+    ap.add_argument("--skip-web", action="store_true", help="compose+isolation only")
+    ap.add_argument("--report", default=str(REPORT), help="where to write the markdown report")
+    args = ap.parse_args()
     deps = json.loads((ROOT / "docs/feature-dependencies.json").read_text())
     factories = json.loads((ROOT / "docs/feature-factories.json").read_text())
     targets = json.loads((ROOT / "docs/platform-targets.json").read_text())["features"]
@@ -95,7 +108,10 @@ def main():
         ("cross-domain", ["store_catalog", "booking_catalog", "notifications", "theme_mode"]),
         ("shared-settings", ["profile", "settings", "theme_mode", "notifications"]),
     ]
-    cases = [(f"feature:{f}", [f]) for f in features] + combinations
+    cases = [(f"feature:{f}", [f]) for f in features if f not in EXEMPT] + combinations
+    if args.only:
+        want = set(args.only.split(","))
+        cases = [c for c in cases if c[0] in want]
     rows = []
     with tempfile.TemporaryDirectory(prefix="ffl-composition-") as tmp:
         workspace = Path(tmp)
@@ -157,6 +173,9 @@ def main():
                 case["findings"].append("web target unsupported: " + ", ".join(unsupported))
                 rows.append(case)
                 continue
+            if args.skip_web:
+                rows.append(case)
+                continue
             app = workspace / "app"
             get = run(command(FLUTTER, "pub", "get"), app, timeout=900)
             if get.returncode:
@@ -192,9 +211,10 @@ def main():
                "APK output is out of scope. Equivalent verification needs an isolated Android SDK/NDK and Gradle environment, Android target composition for each case, `flutter build apk --release -t lib/main_generated.dart`, and inspection of the resulting APK's DEX/resources and merged manifest to confirm only selected feature code and registrations are present.", "",
                "## Verdict", "",
                ("Ready to accept new features based on the tested web compositions." if all(all(row[k] == 'PASS' for k in ('compose','isolation','web')) for row in rows) else "Not ready to accept new features yet: one or more compositions, isolation checks, or web preview builds failed; review the case findings above before adding features."), ""]
-    REPORT.write_text("\n".join(result), encoding="utf-8")
+    result += ["## Exempt", ""] + [f"- `{k}`: {v}" for k, v in EXEMPT.items()] + [""]
+    Path(args.report).write_text("\n".join(result), encoding="utf-8")
     print(f"Composition verification: compose {counts['compose']}/{len(rows)}, isolation {counts['isolation']}/{isolation_run}, web {counts['web']}/{web_run}")
-    print(REPORT)
+    print(args.report)
     return 0 if all(all(row[k] == "PASS" for k in ("compose", "isolation", "web")) for row in rows) else 1
 
 
