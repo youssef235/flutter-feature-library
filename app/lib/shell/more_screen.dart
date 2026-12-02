@@ -36,16 +36,27 @@ List<MoreEntry> moreEntriesFor(Iterable<String> routes) {
 
 /// `{moreRoute: screen}` when the app has anything to list, else empty, so
 /// `tabsWithRoutes` drops the tab by itself.
-Map<String, WidgetBuilder> moreRoutes(Map<String, WidgetBuilder> routes) {
+///
+/// [onSignOut] is given only when the app has no profile feature (the profile
+/// screen owns the sign-out button otherwise): the list then ends with a
+/// sign-out row, so a signed-in customer can always leave. It alone is enough
+/// to make the tab appear.
+Map<String, WidgetBuilder> moreRoutes(
+  Map<String, WidgetBuilder> routes, {
+  VoidCallback? onSignOut,
+}) {
   final entries = moreEntriesFor(routes.keys);
-  if (entries.isEmpty) return const {};
-  return {moreRoute: (_) => MoreScreen(entries: entries)};
+  if (entries.isEmpty && onSignOut == null) return const {};
+  return {moreRoute: (_) => MoreScreen(entries: entries, onSignOut: onSignOut)};
 }
 
 class MoreScreen extends StatelessWidget {
-  const MoreScreen({super.key, required this.entries});
+  const MoreScreen({super.key, required this.entries, this.onSignOut});
 
   final List<MoreEntry> entries;
+
+  /// Shown as the last row when not null.
+  final VoidCallback? onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +90,16 @@ class MoreScreen extends StatelessWidget {
                     color: Midnight.muted,
                   ),
                   onTap: () => Navigator.of(context).pushNamed(e.route),
+                ),
+              if (onSignOut != null)
+                ListTile(
+                  key: const Key('more_sign_out'),
+                  leading: Icon(Icons.logout_rounded, color: Midnight.muted),
+                  title: Text(
+                    'تسجيل الخروج',
+                    style: TextStyle(color: Midnight.ink),
+                  ),
+                  onTap: onSignOut,
                 ),
             ],
           ),

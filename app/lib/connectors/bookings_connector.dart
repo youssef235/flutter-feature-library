@@ -7,7 +7,6 @@ import 'package:feature_booking_rating/feature_booking_rating.dart';
 import 'package:feature_booking_reminders/feature_booking_reminders.dart';
 import 'package:feature_booking_search/feature_booking_search.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
-import 'package:feature_profile/feature_profile.dart';
 import 'package:material_ui/material_ui.dart' show NavigatorState;
 
 import 'connector.dart';
@@ -95,10 +94,13 @@ final class BookingsConnector extends Connector {
     eventBus.on<BookingNavRequested>().listen((event) {
       final route = switch (event.destination) {
         BookingNavDestination.myBookings => MyBookingsFeature.homeRoute,
-        BookingNavDestination.profile => ProfileFeature.profileRoute,
+        // The profile is optional: without it the avatar has nowhere to go
+        // and the tap does nothing (never a crash on an unknown route).
+        BookingNavDestination.profile =>
+          features.any((f) => f.id == 'profile') ? '/profile' : null,
         BookingNavDestination.search => BookingSearchFeature.homeRoute,
       };
-      navigator()?.pushNamed(route);
+      if (route != null) navigator()?.pushNamed(route);
     });
     // قيّم on a past booking opens the rating screen for that booking.
     eventBus.on<MyBookingRateRequested>().listen((event) {

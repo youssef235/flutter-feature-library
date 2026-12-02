@@ -285,13 +285,15 @@
    "requires": [],
    "packages": [
     "auth",
-    "profile",
     "settings",
     "notifications",
     "theme_mode"
    ],
    "class": "CoreConnector",
-   "host": true
+   "host": true,
+   "packages_if_composed": [
+    "profile"
+   ]
   },
   "bookings": {
    "requires": [
@@ -305,8 +307,7 @@
     "booking_rating",
     "booking_search",
     "booking_branches",
-    "booking_chat",
-    "profile"
+    "booking_chat"
    ],
    "class": "BookingsConnector",
    "file": "bookings_connector.dart",
