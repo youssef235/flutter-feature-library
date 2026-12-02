@@ -11,7 +11,9 @@ void main() {
   test('source page does not claim the selected features only', () {
     final s = read('lib/ui/platform_features.dart');
     expect(s.contains('بنفس المميزات اللي اخترتها'), isFalse);
-    expect(s.contains('حزم قالب تطبيقك كاملة'), isTrue);
+    expect(s.contains('السورس بيضم حزم الميزات كاملة، والشاشات المعروضة حسب اختيارك'), isTrue);
+    expect(s.contains('١٬٢٤٠'), isFalse);
+    expect(s.contains('٤٫٨ م.ب'), isFalse);
   });
 
   test('welcome page does not say the preview follows each choice', () {
