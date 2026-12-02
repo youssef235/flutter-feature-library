@@ -26,5 +26,6 @@ PY
 check store-core store auth,store_catalog,profile auth,profile,store_catalog
 check store-nolook store auth,store_catalog auth,store_catalog
 check store-looks store auth,store_catalog,settings,theme_mode,notifications auth,notifications,settings,store_catalog,theme_mode
+if [ "${1:-}" = "--all" ]; then python3 "$here/tools/strip_sweep.py" || bad=1; fi
 if [ $bad -ne 0 ]; then exit 1; fi
 echo "feature strip OK: 3 exports carry only the picked features"
