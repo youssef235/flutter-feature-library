@@ -222,7 +222,7 @@ void composeTests() {
 
   test('with every connector mounted it equals connectors.g.dart', () {
     final all = resolveFeatures(
-      [...preset, 'store_catalog', 'store_orders'],
+      [...preset, 'store_catalog', 'store_orders', 'booking_catalog'],
       deps,
       fac,
     );

@@ -206,6 +206,78 @@
    "group": "restaurant",
    "args": {},
    "repository_args": {}
+  },
+  "booking_catalog": {
+   "package": "feature_booking_catalog",
+   "path": "../features/booking_catalog",
+   "class": "BookingCatalogFeature",
+   "repository": "SpringBootBookingCatalogRepository",
+   "group": "bookings",
+   "args": {},
+   "repository_args": {}
+  },
+  "booking_flow": {
+   "package": "feature_booking_flow",
+   "path": "../features/booking_flow",
+   "class": "BookingFlowFeature",
+   "repository": "SpringBootBookingFlowRepository",
+   "group": "bookings",
+   "args": {},
+   "repository_args": {}
+  },
+  "my_bookings": {
+   "package": "feature_my_bookings",
+   "path": "../features/my_bookings",
+   "class": "MyBookingsFeature",
+   "repository": "SpringBootMyBookingsRepository",
+   "group": "bookings",
+   "args": {},
+   "repository_args": {}
+  },
+  "booking_reminders": {
+   "package": "feature_booking_reminders",
+   "path": "../features/booking_reminders",
+   "class": "BookingRemindersFeature",
+   "repository": "SpringBootBookingRemindersRepository",
+   "group": "bookings",
+   "args": {},
+   "repository_args": {}
+  },
+  "booking_rating": {
+   "package": "feature_booking_rating",
+   "path": "../features/booking_rating",
+   "class": "BookingRatingFeature",
+   "repository": "SpringBootBookingRatingRepository",
+   "group": "bookings",
+   "args": {},
+   "repository_args": {}
+  },
+  "booking_search": {
+   "package": "feature_booking_search",
+   "path": "../features/booking_search",
+   "class": "BookingSearchFeature",
+   "repository": "SpringBootBookingSearchRepository",
+   "group": "bookings",
+   "args": {},
+   "repository_args": {}
+  },
+  "booking_branches": {
+   "package": "feature_booking_branches",
+   "path": "../features/booking_branches",
+   "class": "BookingBranchesFeature",
+   "repository": "SpringBootBookingBranchesRepository",
+   "group": "bookings",
+   "args": {},
+   "repository_args": {}
+  },
+  "booking_chat": {
+   "package": "feature_booking_chat",
+   "path": "../features/booking_chat",
+   "class": "BookingChatFeature",
+   "repository": "SpringBootBookingChatRepository",
+   "group": "bookings",
+   "args": {},
+   "repository_args": {}
   }
  },
  "connectors": {
@@ -220,6 +292,30 @@
    ],
    "class": "CoreConnector",
    "host": true
+  },
+  "bookings": {
+   "requires": [
+    "booking_catalog"
+   ],
+   "packages": [
+    "booking_catalog",
+    "booking_flow",
+    "my_bookings",
+    "booking_reminders",
+    "booking_rating",
+    "booking_search",
+    "booking_branches",
+    "booking_chat",
+    "profile"
+   ],
+   "class": "BookingsConnector",
+   "file": "bookings_connector.dart",
+   "args": [
+    "eventBus",
+    "features",
+    "sessionUserId",
+    "navigator"
+   ]
   },
   "restaurant": {
    "requires": [
