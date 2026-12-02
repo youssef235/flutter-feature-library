@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'friendly_error.dart';
 import 'midnight.dart';
 
 /// Full-area failure state: the message and a retry button. Screens show
@@ -18,8 +19,10 @@ class ErrorRetry extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Icon(Icons.cloud_off_rounded, size: 40, color: Midnight.muted),
+            const SizedBox(height: 10),
             Text(
-              message,
+              friendlyError(message),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Midnight.muted,
