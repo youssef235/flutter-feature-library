@@ -1,0 +1,222 @@
+name: build-platforms
+run-name: "platforms ${{ inputs.composition }}"
+# Dispatch-only by design: every run costs runner minutes, so nothing here
+# fires on push, pull_request or schedule.
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "Composed template to build: store | bookings"
+        required: true
+        type: choice
+        default: store
+        options: [store, bookings]
+      library_ref:
+        description: "Optional git ref (branch, tag or sha) of this repo to build; empty = the ref the workflow was dispatched on"
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  # One job generates the composed app source exactly like build-apk.yml does,
+  # packs it, and hands it to the per-platform build jobs as an artifact, so
+  # every platform builds byte-identical source.
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.library_ref || github.ref }}
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Record library sha
+        id: lib
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Compose and generate app source
+        env:
+          COMPOSITION: ${{ inputs.composition }}
+          APP_ID: "platforms-${{ inputs.composition }}"
+        run: |
+          # Inputs reach the shell only through env vars, never interpolated
+          # into the script text.
+          dart run tools/compose.dart --features ""
+          bash tools/check_rules.sh
+          tools/gen_app.sh "$APP_ID" "Banna Platforms Check" "$COMPOSITION"
+      - name: Pack generated source
+        run: tar czf src.tar.gz --exclude=.git --exclude=build --exclude=.dart_tool .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: src-${{ inputs.composition }}
+          path: src.tar.gz
+          retention-days: 7
+
+  android:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: src-${{ inputs.composition }}
+      - run: tar xzf src.tar.gz
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "17" }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Build APK (debug signing)
+        working-directory: app
+        env:
+          API_BASE_URL: "https://api.invalid.example"
+          APP_ID: "platforms-${{ inputs.composition }}"
+          COMPOSITION: ${{ inputs.composition }}
+        run: |
+          flutter pub get
+          flutter build apk --release -t lib/main_generated.dart \
+            --dart-define=BANNA_AUTH_MODE=app \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=BANNA_APP_ID="$APP_ID" \
+            --dart-define=BANNA_APP_NAME="Banna Platforms Check" \
+            --dart-define=BANNA_TEMPLATE="$COMPOSITION" \
+            --dart-define=BANNA_FEATURES="" \
+            --dart-define=BANNA_THEME_MODE="light"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ inputs.composition }}
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7
+
+  ios:
+    needs: prepare
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: src-${{ inputs.composition }}
+      - run: tar xzf src.tar.gz
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Build iOS without signing
+        working-directory: app
+        env:
+          API_BASE_URL: "https://api.invalid.example"
+          APP_ID: "platforms-${{ inputs.composition }}"
+          COMPOSITION: ${{ inputs.composition }}
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign -t lib/main_generated.dart \
+            --dart-define=BANNA_AUTH_MODE=app \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=BANNA_APP_ID="$APP_ID" \
+            --dart-define=BANNA_APP_NAME="Banna Platforms Check" \
+            --dart-define=BANNA_TEMPLATE="$COMPOSITION" \
+            --dart-define=BANNA_FEATURES="" \
+            --dart-define=BANNA_THEME_MODE="light"
+      - name: Pack unsigned .app
+        run: tar czf ios-app.tar.gz -C app/build/ios/iphoneos Runner.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-${{ inputs.composition }}
+          path: ios-app.tar.gz
+          retention-days: 7
+
+  windows:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: src-${{ inputs.composition }}
+      - run: tar xzf src.tar.gz
+        shell: bash
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Build Windows desktop
+        working-directory: app
+        shell: bash
+        env:
+          API_BASE_URL: "https://api.invalid.example"
+          APP_ID: "platforms-${{ inputs.composition }}"
+          COMPOSITION: ${{ inputs.composition }}
+        run: |
+          flutter pub get
+          flutter build windows --release -t lib/main_generated.dart \
+            --dart-define=BANNA_AUTH_MODE=app \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=BANNA_APP_ID="$APP_ID" \
+            --dart-define=BANNA_APP_NAME="Banna Platforms Check" \
+            --dart-define=BANNA_TEMPLATE="$COMPOSITION" \
+            --dart-define=BANNA_FEATURES="" \
+            --dart-define=BANNA_THEME_MODE="light"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ inputs.composition }}
+          path: app/build/windows/x64/runner/Release
+          retention-days: 7
+
+  linux:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: src-${{ inputs.composition }}
+      - run: tar xzf src.tar.gz
+      - name: Install Linux desktop toolchain
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Build Linux desktop
+        working-directory: app
+        env:
+          API_BASE_URL: "https://api.invalid.example"
+          APP_ID: "platforms-${{ inputs.composition }}"
+          COMPOSITION: ${{ inputs.composition }}
+        run: |
+          flutter pub get
+          flutter build linux --release -t lib/main_generated.dart \
+            --dart-define=BANNA_AUTH_MODE=app \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=BANNA_APP_ID="$APP_ID" \
+            --dart-define=BANNA_APP_NAME="Banna Platforms Check" \
+            --dart-define=BANNA_TEMPLATE="$COMPOSITION" \
+            --dart-define=BANNA_FEATURES="" \
+            --dart-define=BANNA_THEME_MODE="light"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ inputs.composition }}
+          path: app/build/linux/x64/release/bundle
+          retention-days: 7
+
+  summary:
+    needs: [android, ios, windows, linux]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Per-platform report
+        env:
+          R_ANDROID: ${{ needs.android.result }}
+          R_IOS: ${{ needs.ios.result }}
+          R_WINDOWS: ${{ needs.windows.result }}
+          R_LINUX: ${{ needs.linux.result }}
+          COMPOSITION: ${{ inputs.composition }}
+        run: |
+          {
+            echo "# Platform build report: $COMPOSITION"
+            echo
+            echo "| platform | result |"
+            echo "|---|---|"
+            echo "| android | $R_ANDROID |"
+            echo "| ios (unsigned) | $R_IOS |"
+            echo "| windows | $R_WINDOWS |"
+            echo "| linux | $R_LINUX |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          # Each platform fails independently above; this step only fails the
+          # run overall when at least one platform did.
+          for r in "$R_ANDROID" "$R_IOS" "$R_WINDOWS" "$R_LINUX"; do
+            if [ "$r" != "success" ]; then echo "at least one platform did not succeed"; exit 1; fi
+          done
