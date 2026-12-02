@@ -212,8 +212,19 @@ void composeTests() {
   });
 
   test('a store app imports only the store connector', () {
+    // Changed on purpose (package split, step 1): the plain store connector
+    // is imported when every store feature is composed; a partial selection
+    // is covered by store_parts_test.dart.
     final t = renderConnectors(
-      resolveFeatures(const ['store_catalog'], deps, fac),
+      resolveFeatures(const [
+          'store_catalog',
+          'store_cart',
+          'store_payment',
+          'store_orders',
+          'store_favorites',
+          'store_coupons',
+          'store_support',
+        ], deps, fac),
       fac,
     );
     expect(t, contains("import 'store_connector.dart';"));
@@ -222,7 +233,17 @@ void composeTests() {
 
   test('with every connector mounted it equals connectors.g.dart', () {
     final all = resolveFeatures(
-      [...preset, 'store_catalog', 'store_orders', 'booking_catalog'],
+      [
+        ...preset,
+        'store_catalog',
+        'store_cart',
+        'store_payment',
+        'store_orders',
+        'store_favorites',
+        'store_coupons',
+        'store_support',
+        'booking_catalog',
+      ],
       deps,
       fac,
     );

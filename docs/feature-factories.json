@@ -362,7 +362,84 @@
     "eventBus",
     "features",
     "sessionUserId"
-   ]
+   ],
+   "parts": [
+    {
+     "class": "StoreCatalogPart",
+     "file": "store/store_catalog_part.dart",
+     "requires": [
+      "store_catalog"
+     ]
+    },
+    {
+     "class": "StoreCartPart",
+     "file": "store/store_cart_part.dart",
+     "requires": [
+      "store_cart"
+     ]
+    },
+    {
+     "class": "StoreCouponsPart",
+     "file": "store/store_coupons_part.dart",
+     "requires": [
+      "store_coupons"
+     ]
+    },
+    {
+     "class": "StoreFavoritesPart",
+     "file": "store/store_favorites_part.dart",
+     "requires": [
+      "store_favorites"
+     ]
+    },
+    {
+     "class": "StorePaymentPart",
+     "file": "store/store_payment_part.dart",
+     "requires": [
+      "store_payment"
+     ]
+    },
+    {
+     "class": "StoreOrdersPart",
+     "file": "store/store_orders_part.dart",
+     "requires": [
+      "store_orders"
+     ]
+    },
+    {
+     "class": "StoreSupportPart",
+     "file": "store/store_support_part.dart",
+     "requires": [
+      "store_support"
+     ]
+    },
+    {
+     "class": "StoreHeartsLink",
+     "file": "store/store_hearts_link.dart",
+     "requires": [
+      "store_catalog",
+      "store_favorites"
+     ]
+    },
+    {
+     "class": "StoreAddToCartLink",
+     "file": "store/store_add_to_cart_link.dart",
+     "requires": [
+      "store_catalog",
+      "store_cart"
+     ]
+    },
+    {
+     "class": "StoreOrderPlacedLink",
+     "file": "store/store_order_placed_link.dart",
+     "requires": [
+      "store_cart",
+      "store_orders"
+     ]
+    }
+   ],
+   "composed_class": "ComposedStoreConnector",
+   "composed_file": "store_part.dart"
   }
  }
 }
