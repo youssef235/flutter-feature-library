@@ -345,3 +345,40 @@ abstract final class PuiText {
   static const TextStyle body = TextStyle(color: Pui.ink, fontSize: 14);
   static const TextStyle mut = TextStyle(color: Pui.muted, fontSize: 13);
 }
+
+/// Padding for a page-wide scroll view whose content stays at most [maxWidth]
+/// wide and centred. The scroll view itself spans the whole page, so the mouse
+/// wheel and touch scroll work from anywhere on it, not only over the column.
+EdgeInsets puiGutter(
+  BuildContext context, {
+  double maxWidth = 1120,
+  double top = 18,
+  double bottom = 32,
+}) {
+  final w = MediaQuery.sizeOf(context).width;
+  final minPad = w >= 900 ? 48.0 : 20.0;
+  final side = ((w - maxWidth) / 2).clamp(minPad, double.infinity).toDouble();
+  return EdgeInsets.fromLTRB(side, top, side, bottom);
+}
+
+/// A bar pinned under a page, its content kept to [maxWidth] like [puiGutter].
+class PuiBottomBar extends StatelessWidget {
+  const PuiBottomBar({super.key, required this.child, this.maxWidth = 1120});
+  final Widget child;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: const BoxDecoration(
+      color: Pui.surface,
+      border: Border(top: BorderSide(color: Pui.line)),
+    ),
+    padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: child,
+      ),
+    ),
+  );
+}
