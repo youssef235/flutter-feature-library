@@ -76,4 +76,24 @@ void main() {
     expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
     expect(find.byIcon(Icons.add_circle_outline), findsWidgets);
   });
+
+  testWidgets('components are grouped, counted, and pinned above a bar', (
+    tester,
+  ) async {
+    await _openComponents(tester);
+    // Group headings by function, not one flat list.
+    expect(find.text('الحسابات والأساسيات'), findsOneWidget);
+    expect(find.text('الطلب والدفع'), findsOneWidget);
+    // The bar is outside the scroll view and shows the count.
+    expect(find.byKey(const Key('wizard-bottom-bar')), findsOneWidget);
+    final count = find.byKey(const Key('wizard-selected-count'));
+    expect(count, findsOneWidget);
+    final before = (tester.widget<Text>(count).data)!;
+    // Drop a component nothing depends on: the count goes down.
+    await tester.tap(find.byKey(const Key('component-card-store_support')));
+    await tester.pump();
+    expect(tester.widget<Text>(count).data, isNot(before));
+    // A chosen component that needs another marks it as required.
+    expect(find.textContaining('مطلوب لـ'), findsWidgets);
+  });
 }
