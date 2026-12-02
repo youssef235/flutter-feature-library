@@ -11,7 +11,12 @@ import 'apps_store.dart';
 import 'component_info.dart';
 import 'components_screen.dart';
 import 'component_requires.dart';
+import 'composition_closure.dart';
+
+import 'dart:async';
+
 import 'preview_session.dart';
+import 'shell/embed_route.dart';
 import 'shell/inline_preview.dart';
 import 'presets/presets.dart';
 import 'shell/preview_shell.dart';
@@ -552,7 +557,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           ),
         );
       case 2:
-        return PuiCard(
+        final picker = PuiCard(
           radius: 18,
           padding: const EdgeInsets.all(18),
           child: _ComponentPicker(
@@ -561,6 +566,17 @@ class _NewAppWizardState extends State<NewAppWizard> {
             selected: _components,
             onChanged: () => setState(() => _error = null),
           ),
+        );
+        if (_template!.id == 'blank' ||
+            EmbedRoute.validFeatures(_template!.id, const ['auth']) == null) {
+          return picker;
+        }
+        return _EmulatorSplit(
+          key: const Key('wizard.emulator.split'),
+          templateId: _template!.id,
+          selected: _components,
+          picker: picker,
+          features: widget.features,
         );
       default:
         final t = _template!;
@@ -1950,6 +1966,139 @@ class BuildProgressView extends StatelessWidget {
               ),
             ),
         ],
+      ],
+    );
+  }
+}
+
+/// The wizard's components step with a live phone beside the cards (a button
+/// opens it on narrow screens). The phone shows exactly what the app will
+/// contain: [compositionClosure], the same set the export and the APK use.
+/// Changes are applied after a short pause so a burst of taps loads once.
+class _EmulatorSplit extends StatefulWidget {
+  const _EmulatorSplit({
+    super.key,
+    required this.templateId,
+    required this.selected,
+    required this.picker,
+    required this.features,
+  });
+
+  final List<FeatureModule> features;
+  final String templateId;
+  final Set<String> selected;
+  final Widget picker;
+
+  @override
+  State<_EmulatorSplit> createState() => _EmulatorSplitState();
+}
+
+class _EmulatorSplitState extends State<_EmulatorSplit> {
+  static const _pause = Duration(milliseconds: 700);
+  Timer? _timer;
+  List<String> _shown = const [];
+  String _toast = '';
+
+  List<String> _closure() {
+    try {
+      return compositionClosure(widget.selected);
+    } on RequirementsUnresolved {
+      return widget.selected.toList()..sort();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = _closure();
+  }
+
+  @override
+  void didUpdateWidget(covariant _EmulatorSplit old) {
+    super.didUpdateWidget(old);
+    final now = _closure();
+    if (now.join(',') == _shown.join(',')) {
+      _timer?.cancel();
+      return;
+    }
+    _timer?.cancel();
+    _timer = Timer(_pause, () {
+      if (!mounted) return;
+      final added = now.where((e) => !_shown.contains(e)).toList();
+      setState(() {
+        _toast = added.isEmpty
+            ? 'تم تحديث المعاينة'
+            : 'اتضاف للمعاينة: ${added.map(_titleOfId).join('، ')}';
+        _shown = now;
+      });
+    });
+  }
+
+  String _titleOfId(String id) {
+    for (final f in widget.features) {
+      if (f.id == id) return ComponentsScreen.titleOf(f);
+    }
+    return id;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Widget _phone() => Column(
+    children: [
+      SizedBox(
+        height: 640,
+        child: EmbeddedPreviewPanel(
+          key: ValueKey('wizard.emulator.${_shown.join(',')}'),
+          templateId: widget.templateId,
+          features: _shown,
+        ),
+      ),
+      if (_toast.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            _toast,
+            key: const Key('wizard.emulator.toast'),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Pui.muted, fontSize: 12.5),
+          ),
+        ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 1000;
+    if (wide) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: widget.picker),
+          const SizedBox(width: 20),
+          SizedBox(width: 360, child: _phone()),
+        ],
+      );
+    }
+    return Column(
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const Key('wizard.emulator.open'),
+            icon: const Icon(Icons.phone_iphone_rounded),
+            label: const Text('شوف المعاينة'),
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => SizedBox(height: 700, child: _phone()),
+            ),
+          ),
+        ),
+        widget.picker,
       ],
     );
   }
