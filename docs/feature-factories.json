@@ -316,7 +316,108 @@
     "features",
     "sessionUserId",
     "navigator"
-   ]
+   ],
+   "parts": [
+    {
+     "class": "BookingsCatalogPart",
+     "file": "bookings/bookings_catalog_part.dart",
+     "requires": [
+      "booking_catalog"
+     ]
+    },
+    {
+     "class": "BookingsBranchesPart",
+     "file": "bookings/bookings_branches_part.dart",
+     "requires": [
+      "booking_branches"
+     ]
+    },
+    {
+     "class": "BookingsChatPart",
+     "file": "bookings/bookings_chat_part.dart",
+     "requires": [
+      "booking_chat"
+     ]
+    },
+    {
+     "class": "BookingsRemindersPart",
+     "file": "bookings/bookings_reminders_part.dart",
+     "requires": [
+      "booking_reminders"
+     ]
+    },
+    {
+     "class": "BookingsMyBookingsPart",
+     "file": "bookings/bookings_my_bookings_part.dart",
+     "requires": [
+      "my_bookings"
+     ]
+    },
+    {
+     "class": "BookingsFlowPart",
+     "file": "bookings/bookings_flow_part.dart",
+     "requires": [
+      "booking_flow"
+     ]
+    },
+    {
+     "class": "BookingsRatingPart",
+     "file": "bookings/bookings_rating_part.dart",
+     "requires": [
+      "booking_rating"
+     ]
+    },
+    {
+     "class": "BookingsRemindersLink",
+     "file": "bookings/bookings_reminders_link.dart",
+     "requires": [
+      "booking_reminders",
+      "my_bookings"
+     ]
+    },
+    {
+     "class": "BookingsFlowMyBookingsLink",
+     "file": "bookings/bookings_flow_my_bookings_link.dart",
+     "requires": [
+      "booking_flow",
+      "my_bookings"
+     ]
+    },
+    {
+     "class": "BookingsSlotSelectionLink",
+     "file": "bookings/bookings_slot_selection_link.dart",
+     "requires": [
+      "booking_catalog",
+      "booking_flow"
+     ]
+    },
+    {
+     "class": "BookingsRateLink",
+     "file": "bookings/bookings_rate_link.dart",
+     "requires": [
+      "booking_rating",
+      "my_bookings"
+     ]
+    },
+    {
+     "class": "BookingsNavMyBookingsLink",
+     "file": "bookings/bookings_nav_my_bookings_link.dart",
+     "requires": [
+      "booking_catalog",
+      "my_bookings"
+     ]
+    },
+    {
+     "class": "BookingsNavSearchLink",
+     "file": "bookings/bookings_nav_search_link.dart",
+     "requires": [
+      "booking_catalog",
+      "booking_search"
+     ]
+    }
+   ],
+   "composed_class": "ComposedBookingsConnector",
+   "composed_file": "bookings_part.dart"
   },
   "restaurant": {
    "requires": [

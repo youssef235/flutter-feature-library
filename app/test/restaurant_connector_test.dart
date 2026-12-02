@@ -242,7 +242,16 @@ void composeTests() {
         'store_favorites',
         'store_coupons',
         'store_support',
+        // Every bookings feature: the connector is the plain one only when
+        // all its parts are composed (it is split into parts).
         'booking_catalog',
+        'booking_branches',
+        'booking_chat',
+        'booking_flow',
+        'my_bookings',
+        'booking_rating',
+        'booking_reminders',
+        'booking_search',
       ],
       deps,
       fac,
