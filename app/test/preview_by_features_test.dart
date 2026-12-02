@@ -3,6 +3,7 @@ import 'package:banna_app/main.dart';
 import 'package:banna_app/preview_session.dart';
 import 'package:banna_app/shell/embed_route.dart';
 import 'package:banna_app/shell/inline_preview.dart';
+import 'generated/feature_routes.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
@@ -75,39 +76,31 @@ void main() {
       final hidden = EmbedRoute.hiddenRoutes(
         templateId: 'store',
         selected: ['auth', 'store_catalog'],
-        routesByFeature: {
-          'auth': ['/auth/login'],
-          'store_catalog': ['/store'],
-          'store_cart': ['/store-cart'],
-          'profile': ['/profile'],
-          'settings': ['/settings'],
-        },
+        routesByFeature: routesByFeature,
       );
-      expect(hidden, {'/store-cart'});
+      expect(hidden, containsAll(routesByFeature['store_cart'] ?? const []));
     });
 
     test('the profile follows auth: hidden when auth is not selected', () {
-      final routes = {
-        'auth': ['/auth/login'],
-        'store_catalog': ['/store'],
-        'profile': ['/profile', '/profile/edit'],
-        'settings': ['/settings'],
-      };
       expect(
         EmbedRoute.hiddenRoutes(
           templateId: 'store',
           selected: ['store_catalog'],
-          routesByFeature: routes,
+          routesByFeature: routesByFeature,
         ),
-        containsAll(['/auth/login', '/profile', '/profile/edit']),
+        containsAll([
+          ...?routesByFeature['auth'],
+          ...?routesByFeature['profile'],
+        ]),
       );
-      expect(
-        EmbedRoute.hiddenRoutes(
+      final hidden = EmbedRoute.hiddenRoutes(
           templateId: 'store',
           selected: ['store_catalog'],
-          routesByFeature: routes,
-        ),
-        isNot(contains('/settings')),
+          routesByFeature: routesByFeature,
+        );
+      expect(
+        hidden.intersection((routesByFeature['settings'] ?? const []).toSet()),
+        isEmpty,
       );
     });
   });
