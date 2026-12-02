@@ -3,13 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
-    'the restaurant template and the platform keep the sample restaurant',
+    'the restaurant template and the platform name no restaurant (the token decides); the sample name stays',
     () {
-      expect(
-        RestaurantDefaults.idFor(template: 'restaurant', env: ''),
-        'rest-sharq',
-      );
-      expect(RestaurantDefaults.idFor(template: '', env: ''), 'rest-sharq');
+      expect(RestaurantDefaults.idFor(template: 'restaurant', env: ''), isEmpty);
+      expect(RestaurantDefaults.idFor(template: '', env: ''), isEmpty);
       expect(
         RestaurantDefaults.nameFor(
           template: 'restaurant',

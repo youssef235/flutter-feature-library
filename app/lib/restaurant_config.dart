@@ -8,8 +8,8 @@ import 'presets/presets.dart';
 class RestaurantDefaults {
   const RestaurantDefaults._();
 
-  /// The sample restaurant the legacy platform/restaurant build loads.
-  static const id = 'rest-sharq';
+  /// The sample restaurant name shown on checkout. The restaurant itself is
+  /// never named by the app: the server picks it from the token.
   static const name = 'مطعم الشرق';
 
   /// The platform app (no template) and every preset that asks for it. The
@@ -17,10 +17,9 @@ class RestaurantDefaults {
   static bool appliesTo(String template) =>
       template.isEmpty || (Presets.byId(template)?.sampleRestaurant ?? false);
 
-  /// The restaurant id for [template]: the build-time value, else the
-  /// restaurant default for restaurant builds, else empty (no restaurant).
-  static String idFor({required String template, required String env}) =>
-      env.isNotEmpty ? env : (appliesTo(template) ? id : '');
+  /// The restaurant id for [template]: only an explicit build-time value.
+  /// Empty means "the restaurant of this app's token" (GET catalog/menu).
+  static String idFor({required String template, required String env}) => env;
 
   /// The name shown on checkout for [template]: the build-time value, else
   /// the restaurant default for restaurant builds, else [appTitle].
