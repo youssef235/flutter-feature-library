@@ -1,0 +1,4 @@
+{
+  "schema": 1,
+  "features": ["auth", "store_catalog", "store_cart"]
+}
