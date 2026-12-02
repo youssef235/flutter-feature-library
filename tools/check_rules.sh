@@ -36,6 +36,7 @@ fi
 # P2-E step 9: the source export is reproducible (needs git and dart; skipped without them).
 if [ "$root" = "features" ] && command -v dart >/dev/null && git rev-parse HEAD >/dev/null 2>&1; then
   if ! bash "$(dirname "$0")/test_export_source.sh"; then bad=1; fi
+  if ! bash "$(dirname "$0")/test_check_web_version.sh"; then bad=1; fi
   if ! python3 "$(dirname "$0")/test_source_baseline.py"; then bad=1; fi
 fi
 # Source = APK = selection gate used by build-apk.yml: its own tests must pass.
