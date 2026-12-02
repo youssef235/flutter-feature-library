@@ -15,6 +15,10 @@ on:
         description: "Optional git ref (branch, tag or sha) of this repo to build; empty = the ref the workflow was dispatched on"
         required: false
         default: ""
+      platforms:
+        description: "Comma separated platforms to build (android, ios, windows, linux). iOS uses a macOS runner, the most expensive minutes; exclude it for cheap trials."
+        required: false
+        default: "android,ios,windows,linux"
 permissions:
   contents: read
 jobs:
@@ -53,6 +57,7 @@ jobs:
 
   android:
     needs: prepare
+    if: contains(inputs.platforms, 'android')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -88,6 +93,7 @@ jobs:
 
   ios:
     needs: prepare
+    if: contains(inputs.platforms, 'ios')
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
@@ -123,6 +129,7 @@ jobs:
 
   windows:
     needs: prepare
+    if: contains(inputs.platforms, 'windows')
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -158,6 +165,7 @@ jobs:
 
   linux:
     needs: prepare
+    if: contains(inputs.platforms, 'linux')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -216,7 +224,8 @@ jobs:
             echo "| linux | $R_LINUX |"
           } >> "$GITHUB_STEP_SUMMARY"
           # Each platform fails independently above; this step only fails the
-          # run overall when at least one platform did.
+          # run overall when at least one selected platform failed. A platform
+          # left out of the platforms input reports "skipped" and is fine.
           for r in "$R_ANDROID" "$R_IOS" "$R_WINDOWS" "$R_LINUX"; do
-            if [ "$r" != "success" ]; then echo "at least one platform did not succeed"; exit 1; fi
+            if [ "$r" = "failure" ] || [ "$r" = "cancelled" ]; then echo "at least one platform failed ($r)"; exit 1; fi
           done
