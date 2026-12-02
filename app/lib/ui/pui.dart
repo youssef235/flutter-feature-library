@@ -1,48 +1,54 @@
 import 'package:app_core/app_core.dart' show MidnightTint;
 import 'package:material_ui/material_ui.dart';
 
-/// Platform UI kit: the playful look of the builder platform itself (warm
-/// paper, 2px ink borders, hard offset shadows, bright accents). Host code
+/// Platform UI kit: the look of the builder platform itself (Aeline: sky
+/// blue, lime, navy, white rounded cards, soft shadows, Cairo). Host code
 /// only: generated apps and the embedded preview never use it.
 abstract final class Pui {
-  static const Color bg = Color(0xFFF9F5F2);
+  static const Color bg = Color(0xFFEAF3FD);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surface2 = Color(0xFFF2ECE6);
-  static const Color ink = Color(0xFF282825);
-  static const Color muted = Color(0xFF52514E);
-  static const Color line = Color(0xFF282825);
-  static const Color soft = Color(0xFFEFE8E1);
+  static const Color surface2 = Color(0xFFF3F8FE);
+  static const Color ink = Color(0xFF0B2A5B);
+  static const Color muted = Color(0xFF5B6270);
+  static const Color line = Color(0xFFD6E4F5);
+  static const Color soft = Color(0xFFDCEAF9);
 
   // Bright palette. [primary] is the action colour; the rest colour tiles
   // and stickers.
-  static const Color primary = Color(0xFFF7CB45);
-  static const Color pink = Color(0xFFFF91E7);
-  static const Color teal = Color(0xFF22A094);
-  static const Color blue = Color(0xFF91A8ED);
-  static const Color coral = Color(0xFFFF7D59);
+  static const Color primary = Color(0xFFD7F75B);
+  static const Color pink = Color(0xFFCFE6FB);
+  static const Color teal = Color(0xFF1E88E5);
+  static const Color blue = Color(0xFF8FC4F5);
+  static const Color coral = Color(0xFFE4F0FF);
+  static const Color sky = Color(0xFF1E88E5);
 
   /// Text and outlines that mean "on / ok" (teal).
-  static const Color accent = Color(0xFF22A094);
-  static const Color accentSoft = Color(0xFFCDEEE9);
-  static const Color warn = Color(0xFF8A5A00);
-  static const Color warnSoft = Color(0xFFFFE9A6);
+  static const Color accent = Color(0xFF0B5FD0);
+  static const Color accentSoft = Color(0xFFDCEBFB);
+  static const Color warn = Color(0xFF7A5200);
+  static const Color warnSoft = Color(0xFFFFF0B8);
   static const Color danger = Color(0xFFD92D20);
-  static const String font = 'NotoSansArabic';
+  static const String font = 'Cairo';
 
   static const List<Color> tiles = [
     pink,
     primary,
     blue,
-    Color(0xFF7EC4BD),
+    Color(0xFFBFE9D6),
     coral,
   ];
   static Color tile(int i) => tiles[i % tiles.length];
 
+  /// Soft shadow (the old hard offset shadow, kept by name; [o] scales it).
   static List<BoxShadow> hardShadow([double o = 4]) => [
-    BoxShadow(color: ink, offset: Offset(-o, o)),
+    BoxShadow(
+      color: const Color(0x1F0B2A5B),
+      blurRadius: o * 4,
+      offset: Offset(0, o),
+    ),
   ];
   static const List<BoxShadow> shadow = [
-    BoxShadow(color: ink, offset: Offset(-3, 3)),
+    BoxShadow(color: Color(0x1F0B2A5B), blurRadius: 12, offset: Offset(0, 3)),
   ];
 
   static ThemeData theme() => ThemeData(
@@ -51,7 +57,7 @@ abstract final class Pui {
     fontFamily: font,
     scaffoldBackgroundColor: bg,
     colorScheme: ColorScheme.light(
-      primary: teal,
+      primary: sky,
       secondary: primary,
       surface: surface,
     ),
@@ -67,10 +73,7 @@ class PuiTicker extends StatelessWidget {
     final text = 'ابنِ تطبيقك بدون كود ✦ معاينة حية ✦ APK و AAB جاهزين ✦ ' * 8;
     return Container(
       height: 26,
-      decoration: const BoxDecoration(
-        color: Pui.primary,
-        border: Border(bottom: BorderSide(color: Pui.ink, width: 2)),
-      ),
+      decoration: const BoxDecoration(color: Pui.primary),
       child: ClipRect(
         child: OverflowBox(
           maxWidth: double.infinity,
@@ -128,7 +131,7 @@ class PuiCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.radius = 16,
+    this.radius = 22,
     this.onTap,
     this.borderColor,
     this.color,
@@ -150,8 +153,8 @@ class PuiCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? Pui.surface,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor ?? Pui.ink, width: 2),
-        boxShadow: Pui.hardShadow(5),
+        border: Border.all(color: borderColor ?? Pui.line, width: 1.5),
+        boxShadow: Pui.hardShadow(3),
       ),
       child: child,
     );
@@ -194,9 +197,8 @@ class PuiButton extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: roomy ? 14 : 11),
       decoration: BoxDecoration(
         color: ghost ? Pui.surface : Pui.primary,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Pui.ink, width: 2),
-        boxShadow: Pui.hardShadow(3),
+        borderRadius: BorderRadius.circular(26),
+        border: ghost ? Border.all(color: Pui.line, width: 1.5) : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -254,17 +256,15 @@ class PuiTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (tone) {
-      PuiTone.ok => (Pui.teal, Colors.white),
-      PuiTone.warn => (Pui.primary, Pui.ink),
-      PuiTone.neutral => (Pui.surface, Pui.ink),
+      PuiTone.ok => (Pui.sky, Colors.white),
+      PuiTone.warn => (Pui.warnSoft, Pui.warn),
+      PuiTone.neutral => (Pui.soft, Pui.ink),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Pui.ink, width: 1.5),
-        boxShadow: Pui.hardShadow(2),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         text,
@@ -287,9 +287,7 @@ class PuiIconTile extends StatelessWidget {
     height: size,
     decoration: BoxDecoration(
       color: Pui.tile(index),
-      borderRadius: BorderRadius.circular(size * .3),
-      border: Border.all(color: Pui.ink, width: 2),
-      boxShadow: Pui.hardShadow(2),
+      borderRadius: BorderRadius.circular(size * .32),
     ),
     child: Icon(icon, size: size * .5, color: Pui.ink),
   );
@@ -304,7 +302,7 @@ class PuiBrand extends StatelessWidget {
     decoration: BoxDecoration(
       color: Pui.surface,
       borderRadius: BorderRadius.circular(100),
-      border: Border.all(color: Pui.ink, width: 2),
+      boxShadow: Pui.hardShadow(2),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -313,9 +311,8 @@ class PuiBrand extends StatelessWidget {
           width: 18,
           height: 22,
           decoration: BoxDecoration(
-            color: Pui.blue,
+            color: Pui.sky,
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: Pui.ink, width: 2),
           ),
         ),
         const SizedBox(width: 9),

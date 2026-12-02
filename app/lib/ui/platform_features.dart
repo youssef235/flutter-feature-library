@@ -262,7 +262,7 @@ void showDemoDialog(BuildContext context, String action) {
         backgroundColor: Pui.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Pui.ink, width: 2),
+          side: const BorderSide(color: Pui.line, width: 1.5),
         ),
         title: Text(action, style: PuiText.h3),
         content: const Text(
@@ -573,7 +573,7 @@ class PlatformFeaturePage extends StatelessWidget {
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: Pui.primary,
-                                border: Border.all(color: Pui.ink, width: 1.5),
+                                border: Border.all(color: Pui.line, width: 1.5),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(

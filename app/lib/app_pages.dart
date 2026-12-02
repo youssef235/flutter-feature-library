@@ -178,7 +178,7 @@ class _TemplateCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: Color.lerp(color, Colors.white, .55),
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: Pui.ink, width: 2),
+              border: Border.all(color: Pui.line, width: 1.5),
             ),
             child: Icon(templateIcon(template.id), color: Pui.ink),
           ),
@@ -933,7 +933,7 @@ class _AppDetailsBody extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Color.lerp(color, Colors.white, .55),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Pui.ink, width: 2),
+                          border: Border.all(color: Pui.line, width: 1.5),
                         ),
                         child: Icon(
                           templateIcon(t.id),

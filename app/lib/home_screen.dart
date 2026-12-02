@@ -447,7 +447,7 @@ class _AppsGrid extends StatelessWidget {
         decoration: BoxDecoration(
           color: Pui.surface2,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Pui.ink, width: 2),
+          border: Border.all(color: Pui.line, width: 1.5),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -459,7 +459,7 @@ class _AppsGrid extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Pui.primary,
                 borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: Pui.ink, width: 2),
+                border: Border.all(color: Pui.line, width: 1.5),
               ),
               child: Text('+', style: TextStyle(color: Pui.ink, fontSize: 22)),
             ),
@@ -571,7 +571,7 @@ class _AppCard extends StatelessWidget {
                       Color.lerp(iconColor, Colors.white, .55)!,
                     ],
                   ),
-                  border: Border.all(color: Pui.ink, width: 2),
+                  border: Border.all(color: Pui.line, width: 1.5),
                 ),
                 child: Icon(templateIcon(t.id), size: 22, color: Pui.ink),
               ),
@@ -604,7 +604,7 @@ class _AppCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Pui.surface,
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: Pui.ink, width: 1.5),
+                  border: Border.all(color: Pui.line, width: 1.5),
                 ),
                 child: Text(
                   badge,
