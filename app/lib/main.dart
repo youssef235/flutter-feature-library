@@ -677,7 +677,25 @@ class _BannaAppState extends State<BannaApp> {
     };
     // The "المزيد" tab (settings, theme, notifications...) exists in the
     // preview exactly as in the generated app: same entries, same rule.
-    final routeMap = {...baseRoutes, ...moreRoutes(baseRoutes)};
+    // A preview of an app with a selection hides the screens of the template's
+    // features that were not selected (tabs and المزيد entries follow the routes).
+    final embedSel = widget.embed?.features;
+    final hidden = embedSel == null
+        ? const <String>{}
+        : EmbedRoute.hiddenRoutes(
+            templateId: widget.embed!.templateId!,
+            selected: embedSel,
+            routesByFeature: {
+              for (final f in widget.features) f.id: f.routes.keys,
+            },
+          );
+    final shownRoutes = hidden.isEmpty
+        ? baseRoutes
+        : {
+            for (final e in baseRoutes.entries)
+              if (!hidden.contains(e.key)) e.key: e.value,
+          };
+    final routeMap = {...shownRoutes, ...moreRoutes(shownRoutes)};
     // The wide details page shows the preview beside it, built exactly like
     // the framed full-page one.
     final embed = widget.embed;
