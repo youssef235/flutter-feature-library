@@ -38,6 +38,8 @@ if [ "$root" = "features" ] && command -v dart >/dev/null && git rev-parse HEAD 
   if ! bash "$(dirname "$0")/test_export_source.sh"; then bad=1; fi
   if ! python3 "$(dirname "$0")/test_source_baseline.py"; then bad=1; fi
 fi
+# Source = APK = selection gate used by build-apk.yml: its own tests must pass.
+if [ "$root" = "features" ] && ! python3 "$(dirname "$0")/test_verify_artifacts.py"; then bad=1; fi
 # Connector wiring report (read-only tool used to plan the connector split).
 if [ "$root" = "features" ] && ! python3 "$(dirname "$0")/test_connector_wiring_report.py" >/dev/null 2>&1; then echo "connector wiring report test FAILED"; bad=1; fi
 # P2-E step 8: design files stay inside the allow-list (docs/design-layer.json).
