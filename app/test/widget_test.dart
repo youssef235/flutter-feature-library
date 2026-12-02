@@ -23,6 +23,10 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
+    // The site's front door is the landing page; the start button leads to login.
+    expect(find.byKey(const Key('welcome.start')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('welcome.start')));
+    await tester.pumpAndSettle();
 
     // Starts on the auth feature's login screen.
     expect(find.text('أهلًا بعودتك'), findsOneWidget);
@@ -51,6 +55,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('welcome.start')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('welcome.start')));
       await tester.pumpAndSettle();
 
       // Go to the register screen and create an account.

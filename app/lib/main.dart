@@ -714,7 +714,11 @@ class _BannaAppState extends State<BannaApp> {
       locale: _locale,
       builder: (context, child) =>
           VersionGuard(child: child ?? const SizedBox.shrink()),
-      initialRoute: AuthFeature.loginRoute,
+      // The platform's front door is the landing page; a saved session still
+      // jumps to the home (restoreSavedSession). Generated apps start at login.
+      initialRoute: BuildConfig.isGenerated
+          ? AuthFeature.loginRoute
+          : '/welcome',
       routes: {
         ...routeMap,
         // Deep link to a preview: the same iframe panel, on its own page.
