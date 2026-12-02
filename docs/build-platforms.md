@@ -12,7 +12,7 @@ Workflow يدوي فقط (workflow_dispatch) يبني تركيبة جاهزة (`
 
 ## ما يحدث داخليًا
 
-1. job اسمها `prepare` تركّب السورس بنفس مسار التوليد المستخدم في `build-apk.yml` (compose.dart ثم check_rules.sh ثم gen_app.sh) داخل نسخة الـcheckout المؤقتة على الـrunner، بدون أي تعديل على سورس الريبو، ثم ترفع السورس المولّد كـ artifact.
+1. job اسمها `prepare` تركّب السورس بنفس مسار التوليد المستخدم في `build-apk.yml` (compose.dart ثم check_rules.sh ثم gen_app.sh) بمجموعة فيتشرز الـpreset الافتراضية للتركيبة المختارة (من `tools/preset_info.py`) داخل نسخة الـcheckout المؤقتة على الـrunner، بدون أي تعديل على سورس الريبو، ثم ترفع السورس المولّد كـ artifact.
 2. أربع jobs مستقلة (`android`, `ios`, `windows`, `linux`) تحمل نفس السورس وتبنيه. فشل أي منصة مستقل عن الباقي.
 3. job أخيرة `summary` تكتب تقرير جدول لكل منصة ونتيجتها في ملخص الـrun، وتفشل الـrun ككل لو أي منصة لم تنجح.
 
