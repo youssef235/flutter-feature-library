@@ -53,6 +53,7 @@ import 'connectors/connectors.g.dart';
 import 'home_screen.dart';
 import 'ui/pui.dart';
 import 'ui/platform_login_page.dart';
+import 'ui/platform_register_page.dart';
 import 'ui/welcome_page.dart';
 
 /// Backend base URL, injected at build time:
@@ -729,6 +730,11 @@ class _BannaAppState extends State<BannaApp> {
         if (!BuildConfig.isGenerated &&
             widget.features.whereType<AuthFeature>().isNotEmpty)
           AuthFeature.loginRoute: (_) => PlatformLoginPage(
+            auth: widget.features.whereType<AuthFeature>().first,
+          ),
+        if (!BuildConfig.isGenerated &&
+            widget.features.whereType<AuthFeature>().isNotEmpty)
+          AuthFeature.registerRoute: (_) => PlatformRegisterPage(
             auth: widget.features.whereType<AuthFeature>().first,
           ),
         if (!BuildConfig.isGenerated)

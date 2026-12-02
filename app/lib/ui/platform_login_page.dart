@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// platform page: generated apps never import it and keep the login screen of
 /// the auth feature. It talks to the feature's cubit like that screen does
 /// and keeps its keys and its heading text.
-abstract final class _L {
+abstract final class PlatformPalette {
   static const Color sky = Color(0xFF1E88E5);
   static const Color skyDeep = Color(0xFF0B5FD0);
   static const Color navy = Color(0xFF0B2A5B);
@@ -18,7 +18,7 @@ abstract final class _L {
   static const String font = 'Cairo';
 }
 
-class _Sky extends CustomPainter {
+class PlatformSky extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     c.drawRect(
@@ -27,7 +27,11 @@ class _Sky extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [_L.skyDeep, _L.sky, Color(0xFF5BB4F5)],
+          colors: [
+            PlatformPalette.skyDeep,
+            PlatformPalette.sky,
+            Color(0xFF5BB4F5),
+          ],
         ).createShader(Offset.zero & s),
     );
     final cloud = Paint()
@@ -84,8 +88,7 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
     return null;
   }
 
-  String? _pwError(String? v) =>
-      (v ?? '').isEmpty ? 'اكتب كلمة المرور.' : null;
+  String? _pwError(String? v) => (v ?? '').isEmpty ? 'اكتب كلمة المرور.' : null;
 
   void _submit() {
     if (!(_form.currentState?.validate() ?? false)) return;
@@ -111,13 +114,13 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
       child: Theme(
         data: ThemeData(
           useMaterial3: true,
-          fontFamily: _L.font,
-          colorScheme: const ColorScheme.light(primary: _L.sky),
+          fontFamily: PlatformPalette.font,
+          colorScheme: const ColorScheme.light(primary: PlatformPalette.sky),
         ),
         child: Scaffold(
           body: Stack(
             children: [
-              Positioned.fill(child: CustomPaint(painter: _Sky())),
+              Positioned.fill(child: CustomPaint(painter: PlatformSky())),
               SafeArea(
                 child: Center(
                   child: SingleChildScrollView(
@@ -152,7 +155,7 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
                                     'منصة بَنّاء',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: _L.sky,
+                                      color: PlatformPalette.sky,
                                       fontSize: 15,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -162,7 +165,7 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
                                     'أهلًا بعودتك',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: _L.ink,
+                                      color: PlatformPalette.ink,
                                       fontSize: 26,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -172,7 +175,7 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
                                     'سجّل الدخول لمتابعة تطبيقاتك وبناءاتك',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: _L.body,
+                                      color: PlatformPalette.body,
                                       fontSize: 13.5,
                                     ),
                                   ),
@@ -229,16 +232,14 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
                                     key: const Key('auth.submit'),
                                     onPressed: submitting ? null : _submit,
                                     style: FilledButton.styleFrom(
-                                      backgroundColor: _L.lime,
-                                      foregroundColor: _L.ink,
+                                      backgroundColor: PlatformPalette.lime,
+                                      foregroundColor: PlatformPalette.ink,
                                       minimumSize: const Size.fromHeight(50),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          26,
-                                        ),
+                                        borderRadius: BorderRadius.circular(26),
                                       ),
                                       textStyle: const TextStyle(
-                                        fontFamily: _L.font,
+                                        fontFamily: PlatformPalette.font,
                                         fontWeight: FontWeight.w800,
                                         fontSize: 15,
                                       ),
@@ -256,13 +257,12 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
                                   const SizedBox(height: 14),
                                   TextButton(
                                     key: const Key('auth.toRegister'),
-                                    onPressed: () => Navigator.of(
-                                      context,
-                                    ).pushNamed(AuthFeature.registerRoute),
+                                    onPressed: () => Navigator.of(context)
+                                        .pushNamed(AuthFeature.registerRoute),
                                     child: const Text(
                                       'جديد على بَنّاء؟ أنشئ حسابك مجانًا',
                                       style: TextStyle(
-                                        color: _L.navy,
+                                        color: PlatformPalette.navy,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
