@@ -67,7 +67,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final features = widget.features;
     final auth = features.whereType<AuthFeature>().firstOrNull;
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    final pad = wide ? 48.0 : 20.0;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: PuiScaffold(
@@ -83,63 +82,58 @@ class _HomeScreenState extends State<HomeScreen> {
             widget.store.bindUser(session?.userId);
             return ListenableBuilder(
               listenable: widget.store,
-              builder: (context, _) => Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1120),
-                  child: ListView(
-                    padding: EdgeInsets.fromLTRB(pad, 18, pad, 32),
-                    children: [
-                      _NavBar(
-                        name: name,
-                        wide: wide,
-                        onSignOut: auth?.cubit.signOut,
-                        onTemplates: _templates,
-                        onComponents: _components,
-                        onHelp: _help,
-                      ),
-                      const SizedBox(height: 28),
-                      _PageHead(first: first, wide: wide, onNew: _newApp),
-                      if (!wide) ...[
-                        const SizedBox(height: 14),
-                        _QuickLinks(
-                          onTemplates: _templates,
-                          onComponents: _components,
-                          onHelp: _help,
-                        ),
-                      ],
-                      const SizedBox(height: 20),
-                      _Stats(wide: wide, store: widget.store),
-                      const SizedBox(height: 22),
-                      if (widget.store.loadError != null) ...[
-                        _LoadError(
-                          message: widget.store.loadError!,
-                          onRetry: widget.store.reload,
-                        ),
-                        const SizedBox(height: 14),
-                      ] else if (widget.store.loading &&
-                          widget.store.apps.isEmpty) ...[
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 20),
-                          child: Center(child: CircularProgressIndicator()),
-                        ),
-                      ],
-                      _AppsGrid(
-                        wide: wide,
-                        store: widget.store,
-                        onNew: _newApp,
-                        onDetails: _details,
-                      ),
-                      const SizedBox(height: 26),
-                      PlatformFeaturesSection(
-                        wide: wide,
-                        onOpen: (f) =>
-                            _push(context, PlatformFeaturePage(feature: f)),
-                      ),
-                      const SizedBox(height: 20),
-                      _Activity(store: widget.store),
-                    ],
+              builder: (context, _) => ListView(
+                padding: puiGutter(context),
+                children: [
+                  _NavBar(
+                    name: name,
+                    wide: wide,
+                    onSignOut: auth?.cubit.signOut,
+                    onTemplates: _templates,
+                    onComponents: _components,
+                    onHelp: _help,
                   ),
-                ),
+                  const SizedBox(height: 28),
+                  _PageHead(first: first, wide: wide, onNew: _newApp),
+                  if (!wide) ...[
+                    const SizedBox(height: 14),
+                    _QuickLinks(
+                      onTemplates: _templates,
+                      onComponents: _components,
+                      onHelp: _help,
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  _Stats(wide: wide, store: widget.store),
+                  const SizedBox(height: 22),
+                  if (widget.store.loadError != null) ...[
+                    _LoadError(
+                      message: widget.store.loadError!,
+                      onRetry: widget.store.reload,
+                    ),
+                    const SizedBox(height: 14),
+                  ] else if (widget.store.loading &&
+                      widget.store.apps.isEmpty) ...[
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 20),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  ],
+                  _AppsGrid(
+                    wide: wide,
+                    store: widget.store,
+                    onNew: _newApp,
+                    onDetails: _details,
+                  ),
+                  const SizedBox(height: 26),
+                  PlatformFeaturesSection(
+                    wide: wide,
+                    onOpen: (f) =>
+                        _push(context, PlatformFeaturePage(feature: f)),
+                  ),
+                  const SizedBox(height: 20),
+                  _Activity(store: widget.store),
+                ],
               ),
             );
           },
