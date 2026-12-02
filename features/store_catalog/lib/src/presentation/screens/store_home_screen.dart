@@ -254,7 +254,7 @@ class StoreHomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              if (config.flashSaleEnabled) ...[
+              if (config.flashSaleEnabled && home.flashProducts.isNotEmpty) ...[
                 Row(
                   children: [
                     Text(
@@ -295,7 +295,13 @@ class StoreHomeScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              _grid(context, home.newProducts),
+              if (home.newProducts.isEmpty)
+                const EmptyState(
+                  icon: Icons.storefront_outlined,
+                  message: 'لسه مفيش منتجات هنا. ارجع تاني قريب.',
+                )
+              else
+                _grid(context, home.newProducts),
             ],
           );
         },
