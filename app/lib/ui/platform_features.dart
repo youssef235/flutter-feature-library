@@ -422,211 +422,194 @@ class PlatformFeaturePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = feature;
-    final wide = MediaQuery.sizeOf(context).width >= 900;
-    final pad = wide ? 48.0 : 20.0;
     return PuiScaffold(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 900),
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(pad, 18, pad, 40),
+      child: ListView(
+        padding: puiGutter(context, maxWidth: 960, bottom: 40),
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  const PuiBrand(),
-                  const Spacer(),
-                  GestureDetector(
-                    key: const Key('platform.back'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => Navigator.of(context).maybePop(),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Text('→ رجوع', style: PuiText.mut),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  PuiIconTile(
-                    f.icon,
-                    index: platformFeatures.indexOf(f),
-                    size: 54,
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(f.title, style: PuiText.h1),
-                        Text(f.subtitle, style: PuiText.mut),
-                      ],
-                    ),
-                  ),
-                  PuiTag(
-                    f.status,
-                    tone: f.status == 'جاهز' ? PuiTone.ok : PuiTone.neutral,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              const Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: PuiTag('بيانات مثال', tone: PuiTone.warn),
-              ),
-              const SizedBox(height: 12),
-              PuiCard(
-                color: f.isDelivery ? Pui.accentSoft : Pui.warnSoft,
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  f.isDelivery
-                      ? '${f.mine} ($appName). من مخرجات بناء نسخة الموبايل.'
-                      : 'قدرة قادمة للمنصة نفسها، مش جزء من تسليم $appName. '
-                            'تطبيقك اتبنى كموبايل بس.',
-                  key: const Key('platform.owner_note'),
-                  style: PuiText.body,
+              const PuiBrand(),
+              const Spacer(),
+              GestureDetector(
+                key: const Key('platform.back'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(context).maybePop(),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text('→ رجوع', style: PuiText.mut),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                f.about,
-                style: const TextStyle(
-                  color: Pui.muted,
-                  fontSize: 14,
-                  height: 1.8,
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  for (final s in f.stats) ...[
-                    Expanded(
-                      child: PuiCard(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              s.$2,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Pui.ink,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(s.$1, style: PuiText.mut),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (s != f.stats.last) const SizedBox(width: 12),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 16),
-              PuiCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(f.rowsTitle, style: PuiText.h3),
-                    const SizedBox(height: 8),
-                    for (final r in f.rows)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 9),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(r.$1, style: PuiText.body),
-                                  Text(r.$2, style: PuiText.mut),
-                                ],
-                              ),
-                            ),
-                            PuiTag(r.$3),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              PuiCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('الخطوات', style: PuiText.h3),
-                    const SizedBox(height: 8),
-                    for (var i = 0; i < f.steps.length; i++)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 24,
-                              height: 24,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: Pui.primary,
-                                border: Border.all(color: Pui.line, width: 1.5),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                '${i + 1}',
-                                style: const TextStyle(
-                                  color: Pui.ink,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(f.steps[i], style: PuiText.body),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (var i = 0; i < f.actions.length; i++)
-                    PuiButton(
-                      key: Key('platform.action.$i'),
-                      label: f.actions[i],
-                      ghost: i > 0,
-                      onPressed: () async {
-                        final act = live[f.actions[i]];
-                        if (act == null) {
-                          showDemoDialog(context, f.actions[i]);
-                          return;
-                        }
-                        final messenger = ScaffoldMessenger.maybeOf(context);
-                        final msg = await act();
-                        messenger?.showSnackBar(
-                          SnackBar(
-                            content: Directionality(
-                              textDirection: TextDirection.rtl,
-                              child: Text(msg),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                ],
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              PuiIconTile(f.icon, index: platformFeatures.indexOf(f), size: 54),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(f.title, style: PuiText.h1),
+                    Text(f.subtitle, style: PuiText.mut),
+                  ],
+                ),
+              ),
+              PuiTag(
+                f.status,
+                tone: f.status == 'جاهز' ? PuiTone.ok : PuiTone.neutral,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: PuiTag('بيانات مثال', tone: PuiTone.warn),
+          ),
+          const SizedBox(height: 12),
+          PuiCard(
+            color: f.isDelivery ? Pui.accentSoft : Pui.warnSoft,
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              f.isDelivery
+                  ? '${f.mine} ($appName). من مخرجات بناء نسخة الموبايل.'
+                  : 'قدرة قادمة للمنصة نفسها، مش جزء من تسليم $appName. '
+                        'تطبيقك اتبنى كموبايل بس.',
+              key: const Key('platform.owner_note'),
+              style: PuiText.body,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            f.about,
+            style: const TextStyle(color: Pui.muted, fontSize: 14, height: 1.8),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              for (final s in f.stats) ...[
+                Expanded(
+                  child: PuiCard(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.$2,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Pui.ink,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(s.$1, style: PuiText.mut),
+                      ],
+                    ),
+                  ),
+                ),
+                if (s != f.stats.last) const SizedBox(width: 12),
+              ],
+            ],
+          ),
+          const SizedBox(height: 16),
+          PuiCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(f.rowsTitle, style: PuiText.h3),
+                const SizedBox(height: 8),
+                for (final r in f.rows)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(r.$1, style: PuiText.body),
+                              Text(r.$2, style: PuiText.mut),
+                            ],
+                          ),
+                        ),
+                        PuiTag(r.$3),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          PuiCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('الخطوات', style: PuiText.h3),
+                const SizedBox(height: 8),
+                for (var i = 0; i < f.steps.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 24,
+                          height: 24,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Pui.primary,
+                            border: Border.all(color: Pui.line, width: 1.5),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            '${i + 1}',
+                            style: const TextStyle(
+                              color: Pui.ink,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(f.steps[i], style: PuiText.body)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (var i = 0; i < f.actions.length; i++)
+                PuiButton(
+                  key: Key('platform.action.$i'),
+                  label: f.actions[i],
+                  ghost: i > 0,
+                  onPressed: () async {
+                    final act = live[f.actions[i]];
+                    if (act == null) {
+                      showDemoDialog(context, f.actions[i]);
+                      return;
+                    }
+                    final messenger = ScaffoldMessenger.maybeOf(context);
+                    final msg = await act();
+                    messenger?.showSnackBar(
+                      SnackBar(
+                        content: Directionality(
+                          textDirection: TextDirection.rtl,
+                          child: Text(msg),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
