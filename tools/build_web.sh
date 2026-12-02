@@ -6,10 +6,18 @@ HOST="${1:?backend host, e.g. https://example.com}"
 case "$HOST" in
   *"/api/v1"*) echo "API_BASE_URL must be the host only (the client adds /api/v1)"; exit 1;;
 esac
-SHA="$(git rev-parse --short=7 HEAD)"
-cd "$(dirname "$0")/../app"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# The stamp is the sha of THIS checkout (not of whatever directory the caller is in),
+# and a dirty tree cannot be stamped as a commit.
+SHA="$(git -C "$ROOT" rev-parse --short=7 HEAD)"
+if [ -z "${BUILD_ALLOW_DIRTY:-}" ] && [ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]; then
+  echo "tracked files changed: commit first, so the version stamp is true (or BUILD_ALLOW_DIRTY=1 for a throwaway build)"; exit 1
+fi
+cd "$ROOT/app"
+rm -rf build/web
 flutter build web --release --no-wasm-dry-run --base-href / \
   --dart-define API_BASE_URL="${HOST%/}" --dart-define APP_VERSION="$SHA"
 printf '%s' "$SHA" > build/web/version.txt
+"$ROOT/tools/check_web_version.sh" build/web "$SHA"
 if grep -q "api/v1/api/v1" build/web/main.dart.js; then echo "doubled path"; exit 1; fi
 echo "built $SHA"
