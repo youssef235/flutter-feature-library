@@ -86,7 +86,7 @@ final class FakeCatalogRepository implements CatalogRepository {
 
   @override
   Future<RestaurantMenu> menuOf(String restaurantId) {
-    if (restaurantId != sampleRestaurantId) {
+    if (restaurantId.isNotEmpty && restaurantId != sampleRestaurantId) {
       throw const CatalogException(
         'restaurant_not_found',
         'المطعم ده مش موجود.',

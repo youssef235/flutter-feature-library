@@ -82,11 +82,8 @@ void main() {
   });
 
   group('restaurant values', () {
-    test('a restaurant build gets the sample restaurant by default', () {
-      expect(
-        RestaurantDefaults.idFor(template: 'restaurant', env: ''),
-        RestaurantDefaults.id,
-      );
+    test('a restaurant build names no restaurant by default (the token decides)', () {
+      expect(RestaurantDefaults.idFor(template: 'restaurant', env: ''), isEmpty);
     });
 
     test('a build define wins, and a store build has no restaurant', () {

@@ -18,7 +18,7 @@ void main() {
         tabs: [PresetTab('القائمة', 'restaurant_menu_rounded', '/cafe-menu')],
       ),
     ]);
-    expect(RestaurantDefaults.idFor(template: 'cafe', env: ''), 'rest-sharq');
+    expect(RestaurantDefaults.idFor(template: 'cafe', env: ''), isEmpty);
     expect(
       RestaurantDefaults.nameFor(template: 'cafe', env: '', appTitle: 'T'),
       'مطعم الشرق',
@@ -48,6 +48,6 @@ void main() {
         ),
     ]);
     expect(RestaurantDefaults.idFor(template: 'restaurant', env: ''), isEmpty);
-    expect(RestaurantDefaults.idFor(template: '', env: ''), 'rest-sharq');
+    expect(RestaurantDefaults.idFor(template: '', env: ''), isEmpty);
   });
 }

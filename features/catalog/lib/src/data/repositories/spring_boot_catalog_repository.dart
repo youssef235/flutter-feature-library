@@ -15,8 +15,11 @@ final class SpringBootCatalogRepository implements CatalogRepository {
   @override
   Future<RestaurantMenu> menuOf(String restaurantId) async {
     try {
+      // An empty id means the server picks the restaurant from the token.
       final json = await _apiClient.getJson(
-        'catalog/restaurants/$restaurantId/menu',
+        restaurantId.isEmpty
+            ? 'catalog/menu'
+            : 'catalog/restaurants/$restaurantId/menu',
       );
       return MenuDto.fromJson(json).menu;
     } on ApiException catch (e) {
