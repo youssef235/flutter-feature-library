@@ -852,7 +852,8 @@ class _AppDetailsPageState extends State<AppDetailsPage> {
     return ListenableBuilder(
       listenable: widget.store,
       builder: (context, _) {
-        final id = widget.store.byId(widget.appId)?.template.id;
+        final app = widget.store.byId(widget.appId);
+        final id = app?.template.id;
         if (id == null || !previewTabs.containsKey(id)) return body;
         // The preview is always there, beside the details. It loads its own
         // session; this page never holds a token for it.
@@ -869,6 +870,7 @@ class _AppDetailsPageState extends State<AppDetailsPage> {
                   child: EmbeddedPreviewPanel(
                     key: ValueKey('details.preview.$id'),
                     templateId: id,
+                    features: app!.components,
                   ),
                 ),
               ),
@@ -1017,6 +1019,7 @@ class _AppDetailsBody extends StatelessWidget {
               EmbeddedPreviewPanel(
                 key: ValueKey('details.preview.${t.id}'),
                 templateId: t.id,
+                features: app.components,
                 lazy: true,
               ),
             if (ready) ...[

@@ -15,10 +15,12 @@ int _frames = 0;
 Widget buildEmbedFrame(
   String templateId,
   int attempt,
-  void Function(String event) onEvent,
-) => _EmbedFrame(
-  key: ValueKey('embed.$templateId.$attempt'),
+  void Function(String event) onEvent, {
+  List<String>? features,
+}) => _EmbedFrame(
+  key: ValueKey('embed.$templateId.${features?.join(',')}.$attempt'),
   templateId: templateId,
+  features: features,
   onEvent: onEvent,
 );
 
@@ -36,9 +38,11 @@ class _EmbedFrame extends StatefulWidget {
     super.key,
     required this.templateId,
     required this.onEvent,
+    this.features,
   });
 
   final String templateId;
+  final List<String>? features;
   final void Function(String event) onEvent;
 
   @override
@@ -55,7 +59,7 @@ class _EmbedFrameState extends State<_EmbedFrame> {
     super.initState();
     _viewType = 'binaa-preview-embed-${_frames++}';
     _iframe = web.HTMLIFrameElement()
-      ..src = EmbedRoute.urlFor(widget.templateId)
+      ..src = EmbedRoute.urlFor(widget.templateId, features: widget.features)
       ..title = 'معاينة التطبيق'
       ..referrerPolicy = 'no-referrer';
     _iframe.style

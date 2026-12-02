@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 Widget buildEmbedFrame(
   String templateId,
   int attempt,
-  void Function(String event) onEvent,
-) => const Center(
+  void Function(String event) onEvent, {
+  List<String>? features,
+}) => const Center(
   child: Padding(
     padding: EdgeInsets.all(24),
     child: Text(
