@@ -129,7 +129,34 @@ jobs:
             echo "abi input: ${ABI:-arm}"
             echo "native ABIs: $(unzip -Z1 "$APK" 'lib/*/libapp.so' | cut -d/ -f2 | sort | tr '\n' ' ')"
           } | tee proof.txt >> "$GITHUB_STEP_SUMMARY"
-      - name: Package source zip
+      - name: "Package source zip (composed templates: export_source)"
+        if: steps.path.outputs.composed == 'true'
+        env:
+          APP_ID: ${{ inputs.app_id }}
+          APP_NAME: ${{ inputs.app_name }}
+          TEMPLATE: ${{ inputs.template }}
+          FEATURES: ${{ inputs.features }}
+          THEME_MODE: ${{ inputs.theme_mode }}
+          PRIMARY: ${{ inputs.primary_color }}
+          SECONDARY: ${{ inputs.secondary_color }}
+        run: |
+          # The same exporter the platform's source download is tested with
+          # (tools/test_feature_strip.sh): unpicked features carry no code.
+          python3 tools/export_source.py --template "$TEMPLATE" --features "$FEATURES" \
+            --app-id "$APP_ID" --app-name "$APP_NAME" --theme-mode "$THEME_MODE" \
+            --primary "$PRIMARY" --secondary "$SECONDARY" --out "app-$APP_ID-source.zip"
+      - name: "Verify source = APK = selection (composed templates)"
+        if: steps.path.outputs.composed == 'true'
+        env:
+          APP_ID: ${{ inputs.app_id }}
+          FEATURES: ${{ inputs.features }}
+        run: |
+          python3 tools/verify_artifacts.py --source-zip "app-$APP_ID-source.zip" \
+            --apk app/build/app/outputs/flutter-apk/app-release.apk --expect "$FEATURES" \
+            | tee -a proof.txt >> "$GITHUB_STEP_SUMMARY"
+          test "${PIPESTATUS[0]}" = 0
+      - name: Package source zip (legacy templates)
+        if: steps.path.outputs.composed != 'true'
         env:
           APP_ID: ${{ inputs.app_id }}
         run: |
