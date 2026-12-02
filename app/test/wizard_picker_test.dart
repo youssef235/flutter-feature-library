@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/app_pages.dart';
 import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/ui/pui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -76,4 +77,39 @@ void main() {
     expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
     expect(find.byIcon(Icons.add_circle_outline), findsWidgets);
   });
+
+  testWidgets('components are grouped, counted, and pinned above a bar', (
+    tester,
+  ) async {
+    await _openComponents(tester);
+    // Group headings by function, not one flat list.
+    expect(find.text('الحسابات والأساسيات'), findsOneWidget);
+    expect(find.text('الطلب والدفع'), findsOneWidget);
+    // The bar is outside the scroll view and shows the count.
+    expect(find.byKey(const Key('wizard-bottom-bar')), findsOneWidget);
+    final count = find.byKey(const Key('wizard-selected-count'));
+    expect(count, findsOneWidget);
+    final before = (tester.widget<Text>(count).data)!;
+    // Drop a component nothing depends on: the count goes down.
+    await tester.tap(find.byKey(const Key('component-card-store_support')));
+    await tester.pump();
+    expect(tester.widget<Text>(count).data, isNot(before));
+    // A chosen component that needs another marks it as required.
+    expect(find.textContaining('مطلوب لـ'), findsWidgets);
+  });
+
+  testWidgets(
+    'on a desktop the scroll view spans the page, content is capped',
+    (tester) async {
+      await _openComponents(tester);
+      tester.view.physicalSize = const Size(1440, 900);
+      await tester.pump(const Duration(milliseconds: 100));
+      // The scrollable is as wide as the window (wheel works from anywhere)...
+      expect(tester.getSize(find.byType(ListView).first).width, 1440);
+      // ...while the content column is capped and centred.
+      final card = tester.getRect(find.byType(PuiCard).first);
+      expect(card.width, lessThanOrEqualTo(1120));
+      expect(card.center.dx, closeTo(720, 1));
+    },
+  );
 }

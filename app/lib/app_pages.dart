@@ -44,7 +44,11 @@ class _PageFrame extends StatelessWidget {
     required this.title,
     this.subtitle,
     required this.children,
+    this.bottom,
   });
+
+  /// A bar pinned under the scrolling content (the wizard's next button).
+  final Widget? bottom;
 
   final String title;
   final String? subtitle;
@@ -52,56 +56,56 @@ class _PageFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 900;
-    final pad = wide ? 48.0 : 20.0;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: PuiScaffold(
         tint: _tint,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 900),
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(pad, 18, pad, 40),
-              children: [
-                Row(
-                  children: [
-                    const PuiBrand(),
-                    const Spacer(),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => Navigator.of(context).maybePop(),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
-                        child: Text(
-                          '→ رجوع',
-                          style: TextStyle(color: Pui.muted, fontSize: 14),
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: puiGutter(context, bottom: 40),
+                children: [
+                  Row(
+                    children: [
+                      const PuiBrand(),
+                      const Spacer(),
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => Navigator.of(context).maybePop(),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            '→ رجوع',
+                            style: TextStyle(color: Pui.muted, fontSize: 14),
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: Pui.ink,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle!,
+                      style: TextStyle(color: Pui.muted, fontSize: 13),
                     ),
                   ],
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: Pui.ink,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle!,
-                    style: TextStyle(color: Pui.muted, fontSize: 13),
-                  ),
+                  const SizedBox(height: 20),
+                  ...children,
                 ],
-                const SizedBox(height: 20),
-                ...children,
-              ],
+              ),
             ),
-          ),
+            ?bottom,
+          ],
         ),
       ),
     );
@@ -115,6 +119,58 @@ void _toast(BuildContext context, String msg) {
         textDirection: TextDirection.rtl,
         child: Text(msg),
       ),
+    ),
+  );
+}
+
+/// Children laid out in 1 column on a phone, 2 on a tablet and 3 on a wide
+/// desktop page. Each child gets the same width.
+class _ResponsiveGrid extends StatelessWidget {
+  const _ResponsiveGrid({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final cols = c.maxWidth >= 900 ? 3 : (c.maxWidth >= 620 ? 2 : 1);
+      // Rows of equal-height cells, so cards of different text length line up.
+      return Column(
+        children: [
+          for (var i = 0; i < children.length; i += cols) ...[
+            if (i > 0) const SizedBox(height: 12),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var j = 0; j < cols; j++) ...[
+                    if (j > 0) const SizedBox(width: 12),
+                    Expanded(
+                      child: i + j < children.length
+                          ? children[i + j]
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      );
+    },
+  );
+}
+
+/// A form-sized column (name, review) centred on a wide page.
+class _Narrow extends StatelessWidget {
+  const _Narrow({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.topStart,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 640),
+      child: child,
     ),
   );
 }
@@ -133,19 +189,24 @@ class TemplatesPage extends StatelessWidget {
       title: 'القوالب',
       subtitle: 'اختار قالب جاهز وابدأ تطبيقك في أقل من دقيقة',
       children: [
-        for (final t in AppTemplate.all) ...[
-          _TemplateCard(
-            template: t,
-            onTap: () => Navigator.of(context).push(
-              PageRouteBuilder(
-                pageBuilder: (_, _, _) =>
-                    NewAppWizard(features: features, store: store, initial: t),
-                transitionDuration: Duration.zero,
+        _ResponsiveGrid(
+          children: [
+            for (final t in AppTemplate.all)
+              _TemplateCard(
+                template: t,
+                onTap: () => Navigator.of(context).push(
+                  PageRouteBuilder(
+                    pageBuilder: (_, _, _) => NewAppWizard(
+                      features: features,
+                      store: store,
+                      initial: t,
+                    ),
+                    transitionDuration: Duration.zero,
+                  ),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 12),
-        ],
+          ],
+        ),
       ],
     );
   }
@@ -178,7 +239,7 @@ class _TemplateCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: Color.lerp(color, Colors.white, .55),
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: Pui.ink, width: 2),
+              border: Border.all(color: Pui.line, width: 1.5),
             ),
             child: Icon(templateIcon(template.id), color: Pui.ink),
           ),
@@ -357,6 +418,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
     return _PageFrame(
       title: 'تطبيق جديد',
       subtitle: 'الخطوة ${arabicDigits(_step + 1)} من ٤ · ${_steps[_step]}',
+      bottom: _bottomBar(),
       children: [
         Row(
           children: [
@@ -376,92 +438,116 @@ class _NewAppWizardState extends State<NewAppWizard> {
         ),
         const SizedBox(height: 20),
         _body(),
-        if (_error != null) ...[
-          const SizedBox(height: 12),
-          Text(
-            _error!,
-            style: const TextStyle(color: Pui.danger, fontSize: 13),
-          ),
-        ],
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: PuiButton(
-                tint: _tint,
-                label: _step == 3 ? 'إنشاء التطبيق' : 'التالي',
-                loading: _creating,
-                onPressed: _creating ? null : _next,
+      ],
+    );
+  }
+
+  Widget _bottomBar() {
+    final n = _components.length;
+    return PuiBottomBar(
+      key: const Key('wizard-bottom-bar'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                _error!,
+                style: const TextStyle(color: Pui.danger, fontSize: 13),
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: PuiButton(ghost: true, label: 'رجوع', onPressed: _back),
-            ),
-          ],
-        ),
-      ],
+          Row(
+            children: [
+              if (_step == 2) ...[
+                Text(
+                  'المختار: ${arabicDigits(n)}',
+                  key: const Key('wizard-selected-count'),
+                  style: TextStyle(
+                    color: Pui.ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(width: 14),
+              ],
+              Expanded(
+                flex: 2,
+                child: PuiButton(
+                  tint: _tint,
+                  label: _step == 3 ? 'إنشاء التطبيق' : 'التالي',
+                  loading: _creating,
+                  onPressed: _creating ? null : _next,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: PuiButton(ghost: true, label: 'رجوع', onPressed: _back),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
   Widget _body() {
     switch (_step) {
       case 0:
-        return Column(
+        return _ResponsiveGrid(
           children: [
-            for (final t in AppTemplate.all) ...[
+            for (final t in AppTemplate.all)
               _TemplateCard(
                 template: t,
                 selected: _template?.id == t.id,
                 onTap: () => _pick(t),
               ),
-              const SizedBox(height: 10),
-            ],
           ],
         );
       case 1:
-        return PuiCard(
-          radius: 18,
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'اسم تطبيقك',
-                style: TextStyle(
-                  color: Pui.ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _name,
-                autofocus: true,
-                style: TextStyle(color: Pui.ink, fontSize: 16),
-                onChanged: (_) => setState(() => _error = null),
-                onSubmitted: (_) => _next(),
-                decoration: InputDecoration(
-                  hintText: 'مثال: اسم تطبيقك',
-                  hintStyle: TextStyle(color: Pui.muted),
-                  filled: true,
-                  fillColor: Pui.surface2,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(13),
-                    borderSide: BorderSide(color: Pui.line),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(13),
-                    borderSide: BorderSide(color: Pui.line),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(13),
-                    borderSide: const BorderSide(color: Pui.accent),
+        return _Narrow(
+          child: PuiCard(
+            radius: 18,
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'اسم تطبيقك',
+                  style: TextStyle(
+                    color: Pui.ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _name,
+                  autofocus: true,
+                  style: TextStyle(color: Pui.ink, fontSize: 16),
+                  onChanged: (_) => setState(() => _error = null),
+                  onSubmitted: (_) => _next(),
+                  decoration: InputDecoration(
+                    hintText: 'مثال: اسم تطبيقك',
+                    hintStyle: TextStyle(color: Pui.muted),
+                    filled: true,
+                    fillColor: Pui.surface2,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                      borderSide: BorderSide(color: Pui.line),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                      borderSide: BorderSide(color: Pui.line),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                      borderSide: const BorderSide(color: Pui.accent),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       case 2:
@@ -477,26 +563,28 @@ class _NewAppWizardState extends State<NewAppWizard> {
         );
       default:
         final t = _template!;
-        return PuiCard(
-          radius: 18,
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _kv('الاسم', _name.text.trim()),
-              _kv('القالب', t.title),
-              _kv('المكوّنات', '${arabicDigits(_components.length)} مكوّن'),
-              _kv('الشاشات', '${arabicDigits(t.screens)} شاشة تقريبًا'),
-              if (_autoAdded.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    'أضفنا تلقائيًا لأنها لازمة لمكوّنات اخترتها: '
-                    '${_autoAdded.map(_titleOf).join('، ')}',
-                    style: TextStyle(color: Pui.muted, fontSize: 12.5),
+        return _Narrow(
+          child: PuiCard(
+            radius: 18,
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _kv('الاسم', _name.text.trim()),
+                _kv('القالب', t.title),
+                _kv('المكوّنات', '${arabicDigits(_components.length)} مكوّن'),
+                _kv('الشاشات', '${arabicDigits(t.screens)} شاشة تقريبًا'),
+                if (_autoAdded.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      'أضفنا تلقائيًا لأنها لازمة لمكوّنات اخترتها: '
+                      '${_autoAdded.map(_titleOf).join('، ')}',
+                      style: TextStyle(color: Pui.muted, fontSize: 12.5),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
     }
@@ -556,6 +644,18 @@ class _ComponentPickerState extends State<_ComponentPicker> {
       for (final f in _allowed)
         if (partners.contains(f.id) && !widget.selected.contains(f.id)) f,
     ];
+  }
+
+  /// Title of the first chosen component that needs [id], if any.
+  String? _requiredBy(String id) {
+    for (final f in widget.features) {
+      if (f.id != id &&
+          widget.selected.contains(f.id) &&
+          (componentRequires[f.id] ?? const <String>[]).contains(id)) {
+        return ComponentsScreen.titleOf(f);
+      }
+    }
+    return null;
   }
 
   void _toggle(String id) {
@@ -656,156 +756,300 @@ class _ComponentPickerState extends State<_ComponentPicker> {
               style: TextStyle(color: Pui.muted, fontSize: 13),
             ),
           ),
-        for (final f in list)
-          _ComponentCard(
-            title: ComponentsScreen.titleOf(f),
-            info: componentInfo[f.id],
-            on: widget.selected.contains(f.id),
-            onTap: () => _toggle(f.id),
-            hint:
-                widget.selected.contains(f.id) &&
-                    _missingPartners(f.id).isNotEmpty
-                ? 'يشتغل أحسن مع: ${_missingPartners(f.id).map(ComponentsScreen.titleOf).join('، ')}'
-                : null,
-            onAddHint: () {
-              for (final p in _missingPartners(f.id)) {
-                widget.selected.add(p.id);
-              }
-              setState(() {});
-              widget.onChanged();
-            },
-          ),
+        LayoutBuilder(
+          builder: (context, c) {
+            final used = <String>{};
+            final groups = <(String, IconData, List<FeatureModule>)>[];
+            for (final (title, icon, ids) in _componentGroups) {
+              final fs = [
+                for (final f in list)
+                  if (ids.contains(f.id)) f,
+              ];
+              used.addAll(ids);
+              if (fs.isNotEmpty) groups.add((title, icon, fs));
+            }
+            final rest = [
+              for (final f in list)
+                if (!used.contains(f.id)) f,
+            ];
+            if (rest.isNotEmpty) {
+              groups.add(('أخرى', Icons.extension_rounded, rest));
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (title, icon, fs) in groups) ...[
+                  _GroupHeader(
+                    title,
+                    icon,
+                    fs.where((f) => widget.selected.contains(f.id)).length,
+                    fs.length,
+                  ),
+                  _ResponsiveGrid(
+                    children: [
+                      for (final f in fs)
+                        _ComponentCard(
+                          id: f.id,
+                          title: ComponentsScreen.titleOf(f),
+                          info: componentInfo[f.id],
+                          on: widget.selected.contains(f.id),
+                          onTap: () => _toggle(f.id),
+                          requiredBy: _requiredBy(f.id),
+                          hint:
+                              widget.selected.contains(f.id) &&
+                                  _missingPartners(f.id).isNotEmpty
+                              ? 'يشتغل أحسن مع: ${_missingPartners(f.id).map(ComponentsScreen.titleOf).join('، ')}'
+                              : null,
+                          onAddHint: () {
+                            for (final p in _missingPartners(f.id)) {
+                              widget.selected.add(p.id);
+                            }
+                            setState(() {});
+                            widget.onChanged();
+                          },
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
       ],
+    );
+  }
+}
+
+/// Functional groups of the wizard's picker, in display order. A component
+/// outside every group lands in the last, "أخرى", so a new feature never
+/// disappears from the list.
+const List<(String, IconData, List<String>)> _componentGroups = [
+  (
+    'الحسابات والأساسيات',
+    Icons.person_rounded,
+    ['auth', 'profile', 'settings', 'notifications', 'theme_mode', 'addresses'],
+  ),
+  (
+    'العرض والبحث',
+    Icons.storefront_rounded,
+    [
+      'catalog',
+      'store_catalog',
+      'booking_catalog',
+      'booking_search',
+      'booking_branches',
+    ],
+  ),
+  (
+    'الطلب والدفع',
+    Icons.shopping_bag_rounded,
+    [
+      'cart',
+      'store_cart',
+      'store_payment',
+      'orders',
+      'store_orders',
+      'coupons',
+      'store_coupons',
+      'loyalty',
+    ],
+  ),
+  (
+    'الحجز',
+    Icons.event_available_rounded,
+    ['booking_flow', 'my_bookings', 'booking_reminders'],
+  ),
+  (
+    'التفاعل والدعم',
+    Icons.forum_rounded,
+    [
+      'favorites',
+      'store_favorites',
+      'rating',
+      'booking_rating',
+      'support',
+      'store_support',
+      'booking_chat',
+    ],
+  ),
+];
+
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader(this.title, this.icon, this.chosen, this.total);
+  final String title;
+  final IconData icon;
+  final int chosen;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 14, bottom: 10),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: Pui.accent),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              title,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Pui.ink,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          Text(
+            '${arabicDigits(chosen)} من ${arabicDigits(total)}',
+            style: TextStyle(color: Pui.muted, fontSize: 12),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _ComponentCard extends StatelessWidget {
   const _ComponentCard({
+    required this.id,
     required this.title,
     required this.info,
     required this.on,
     required this.onTap,
+    this.requiredBy,
     this.hint,
     this.onAddHint,
   });
 
+  final String id;
   final String title;
   final ComponentInfo? info;
   final bool on;
   final VoidCallback onTap;
+
+  /// Title of a chosen component that needs this one, when there is one.
+  final String? requiredBy;
   final String? hint;
   final VoidCallback? onAddHint;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Semantics(
-        button: true,
-        selected: on,
-        label: title,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Pui.surface2,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: on ? Pui.ink : Pui.line,
-                width: on ? 1.6 : 1,
-              ),
+    final screens = info?.adds.length ?? 0;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: title,
+      child: GestureDetector(
+        key: Key('component-card-$id'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: on ? Pui.accentSoft : Pui.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: on ? Pui.accent : Pui.line,
+              width: on ? 2 : 1,
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: on ? Pui.primary : Pui.surface,
-                    borderRadius: BorderRadius.circular(13),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: on ? Pui.primary : Pui.surface2,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      info?.icon ?? Icons.extension_rounded,
+                      color: on ? Pui.ink : Pui.accent,
+                      size: 22,
+                    ),
                   ),
-                  child: Icon(
-                    info?.icon ?? Icons.extension_rounded,
-                    color: on ? Pui.ink : Pui.muted,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          color: Pui.ink,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
-                        ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        color: Pui.ink,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
                       ),
-                      if (info != null) ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          info!.what,
-                          style: TextStyle(
-                            color: Pui.muted,
-                            fontSize: 12.5,
-                            height: 1.4,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'بيضيف: ${info!.adds.join(' • ')}',
-                          style: TextStyle(color: Pui.muted, fontSize: 11.5),
-                        ),
-                        if (hint != null) ...[
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  hint!,
-                                  style: TextStyle(
-                                    color: Pui.ink,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              GestureDetector(
-                                key: const Key('component-add-partners'),
-                                onTap: onAddHint,
-                                child: Text(
-                                  'ضيفه',
-                                  style: TextStyle(
-                                    color: Pui.ink,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w800,
-                                    decoration: TextDecoration.underline,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ],
+                    ),
+                  ),
+                  Icon(
+                    on ? Icons.check_circle_rounded : Icons.add_circle_outline,
+                    color: on ? Pui.accent : Pui.muted,
+                    size: 26,
+                  ),
+                ],
+              ),
+              if (info != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  info!.what,
+                  style: TextStyle(
+                    color: Pui.muted,
+                    fontSize: 12.5,
+                    height: 1.4,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Icon(
-                  on ? Icons.check_circle_rounded : Icons.add_circle_outline,
-                  color: on ? Pui.ink : Pui.muted,
-                  size: 26,
+                const SizedBox(height: 8),
+                Text(
+                  'بيضيف: ${arabicDigits(screens)} ${screens == 1 ? 'شاشة' : 'شاشات'}'
+                  ' · ${info!.adds.join(' • ')}',
+                  style: TextStyle(color: Pui.muted, fontSize: 11.5),
                 ),
               ],
-            ),
+              if (requiredBy != null) ...[
+                const SizedBox(height: 8),
+                PuiTag(
+                  on
+                      ? 'مطلوب لـ $requiredBy'
+                      : 'هيتضاف تلقائيًا · مطلوب لـ $requiredBy',
+                  tone: PuiTone.warn,
+                ),
+              ],
+              if (hint != null) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        hint!,
+                        style: TextStyle(
+                          color: Pui.ink,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      key: const Key('component-add-partners'),
+                      onTap: onAddHint,
+                      child: Text(
+                        'ضيفه',
+                        style: TextStyle(
+                          color: Pui.ink,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
           ),
         ),
       ),
@@ -933,7 +1177,7 @@ class _AppDetailsBody extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Color.lerp(color, Colors.white, .55),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Pui.ink, width: 2),
+                          border: Border.all(color: Pui.line, width: 1.5),
                         ),
                         child: Icon(
                           templateIcon(t.id),
@@ -1495,7 +1739,6 @@ class _BuildButtonState extends State<_BuildButton> {
         _picker(),
         PuiButton(
           key: const Key('start_build'),
-          ghost: true,
           loading: _busy,
           label: status == null ? 'ابدأ البناء' : 'إعادة البناء',
           onPressed: _busy

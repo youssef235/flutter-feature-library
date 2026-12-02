@@ -52,14 +52,12 @@ class ComponentsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 900;
-    final pad = wide ? 48.0 : 20.0;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: PuiScaffold(
         tint: _tint,
         child: ListView(
-          padding: EdgeInsets.fromLTRB(pad, 18, pad, 32),
+          padding: puiGutter(context),
           children: [
             if (appName == null)
               Row(

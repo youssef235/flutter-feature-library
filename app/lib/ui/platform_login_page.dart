@@ -122,155 +122,177 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
             children: [
               Positioned.fill(child: CustomPaint(painter: PlatformSky())),
               SafeArea(
-                child: Center(
-                  child: SingleChildScrollView(
+                child: LayoutBuilder(
+                  builder: (context, viewport) => SingleChildScrollView(
                     padding: const EdgeInsets.all(20),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: Container(
-                        padding: const EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(28),
-                          boxShadow: const [
-                            BoxShadow(color: Color(0x26000000), blurRadius: 30),
-                          ],
-                        ),
-                        child: StreamBuilder<AuthState>(
-                          stream: cubit.stream,
-                          initialData: cubit.state,
-                          builder: (context, snap) {
-                            final state = snap.data;
-                            final submitting = state is AuthSubmitting;
-                            final error = state is AuthSignedOut
-                                ? state.errorMessage
-                                : null;
-                            return Form(
-                              key: _form,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  const Text(
-                                    'منصة بَنّاء',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: PlatformPalette.sky,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  const Text(
-                                    'أهلًا بعودتك',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: PlatformPalette.ink,
-                                      fontSize: 26,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  const Text(
-                                    'سجّل الدخول لمتابعة تطبيقاتك وبناءاتك',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: PlatformPalette.body,
-                                      fontSize: 13.5,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 20),
-                                  TextFormField(
-                                    key: const Key('auth.identifier'),
-                                    controller: _id,
-                                    keyboardType: TextInputType.emailAddress,
-                                    textDirection: TextDirection.ltr,
-                                    validator: _idError,
-                                    decoration: _dec('البريد الإلكتروني'),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  TextFormField(
-                                    key: const Key('auth.password'),
-                                    controller: _pw,
-                                    obscureText: _hide,
-                                    textDirection: TextDirection.ltr,
-                                    validator: _pwError,
-                                    onFieldSubmitted: (_) => _submit(),
-                                    decoration: _dec(
-                                      'كلمة المرور',
-                                      suffix: IconButton(
-                                        icon: Icon(
-                                          _hide
-                                              ? Icons.visibility_outlined
-                                              : Icons.visibility_off_outlined,
-                                        ),
-                                        onPressed: () =>
-                                            setState(() => _hide = !_hide),
-                                      ),
-                                    ),
-                                  ),
-                                  if (error != null) ...[
-                                    const SizedBox(height: 12),
-                                    Container(
-                                      key: const Key('auth.error'),
-                                      padding: const EdgeInsets.all(12),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFFDECEC),
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Text(
-                                        error,
-                                        style: const TextStyle(
-                                          color: Color(0xFFB3261E),
-                                          fontSize: 13,
+                      constraints: BoxConstraints(
+                        minHeight: viewport.maxHeight - 40,
+                        minWidth: double.infinity,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: Container(
+                            padding: const EdgeInsets.all(24),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(28),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x26000000),
+                                  blurRadius: 30,
+                                ),
+                              ],
+                            ),
+                            child: StreamBuilder<AuthState>(
+                              stream: cubit.stream,
+                              initialData: cubit.state,
+                              builder: (context, snap) {
+                                final state = snap.data;
+                                final submitting = state is AuthSubmitting;
+                                final error = state is AuthSignedOut
+                                    ? state.errorMessage
+                                    : null;
+                                return Form(
+                                  key: _form,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      const Text(
+                                        'منصة بَنّاء',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: PlatformPalette.sky,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                  const SizedBox(height: 16),
-                                  FilledButton(
-                                    key: const Key('auth.submit'),
-                                    onPressed: submitting ? null : _submit,
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: PlatformPalette.lime,
-                                      foregroundColor: PlatformPalette.ink,
-                                      minimumSize: const Size.fromHeight(50),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(26),
+                                      const SizedBox(height: 10),
+                                      const Text(
+                                        'أهلًا بعودتك',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: PlatformPalette.ink,
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.w800,
+                                        ),
                                       ),
-                                      textStyle: const TextStyle(
-                                        fontFamily: PlatformPalette.font,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 15,
+                                      const SizedBox(height: 6),
+                                      const Text(
+                                        'سجّل الدخول لمتابعة تطبيقاتك وبناءاتك',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: PlatformPalette.body,
+                                          fontSize: 13.5,
+                                        ),
                                       ),
-                                    ),
-                                    child: submitting
-                                        ? const SizedBox(
-                                            width: 20,
-                                            height: 20,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2.4,
+                                      const SizedBox(height: 20),
+                                      TextFormField(
+                                        key: const Key('auth.identifier'),
+                                        controller: _id,
+                                        keyboardType:
+                                            TextInputType.emailAddress,
+                                        textDirection: TextDirection.ltr,
+                                        validator: _idError,
+                                        decoration: _dec('البريد الإلكتروني'),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      TextFormField(
+                                        key: const Key('auth.password'),
+                                        controller: _pw,
+                                        obscureText: _hide,
+                                        textDirection: TextDirection.ltr,
+                                        validator: _pwError,
+                                        onFieldSubmitted: (_) => _submit(),
+                                        decoration: _dec(
+                                          'كلمة المرور',
+                                          suffix: IconButton(
+                                            icon: Icon(
+                                              _hide
+                                                  ? Icons.visibility_outlined
+                                                  : Icons
+                                                        .visibility_off_outlined,
                                             ),
-                                          )
-                                        : const Text('تسجيل الدخول ←'),
-                                  ),
-                                  const SizedBox(height: 14),
-                                  TextButton(
-                                    key: const Key('auth.toRegister'),
-                                    onPressed: () => Navigator.of(context)
-                                        .pushNamed(AuthFeature.registerRoute),
-                                    child: const Text(
-                                      'جديد على بَنّاء؟ أنشئ حسابك مجانًا',
-                                      style: TextStyle(
-                                        color: PlatformPalette.navy,
-                                        fontWeight: FontWeight.w700,
+                                            onPressed: () =>
+                                                setState(() => _hide = !_hide),
+                                          ),
+                                        ),
                                       ),
-                                    ),
+                                      if (error != null) ...[
+                                        const SizedBox(height: 12),
+                                        Container(
+                                          key: const Key('auth.error'),
+                                          padding: const EdgeInsets.all(12),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFFDECEC),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            error,
+                                            style: const TextStyle(
+                                              color: Color(0xFFB3261E),
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                      const SizedBox(height: 16),
+                                      FilledButton(
+                                        key: const Key('auth.submit'),
+                                        onPressed: submitting ? null : _submit,
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: PlatformPalette.lime,
+                                          foregroundColor: PlatformPalette.ink,
+                                          minimumSize: const Size.fromHeight(
+                                            50,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              26,
+                                            ),
+                                          ),
+                                          textStyle: const TextStyle(
+                                            fontFamily: PlatformPalette.font,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                        child: submitting
+                                            ? const SizedBox(
+                                                width: 20,
+                                                height: 20,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2.4,
+                                                    ),
+                                              )
+                                            : const Text('تسجيل الدخول ←'),
+                                      ),
+                                      const SizedBox(height: 14),
+                                      TextButton(
+                                        key: const Key('auth.toRegister'),
+                                        onPressed: () => Navigator.of(
+                                          context,
+                                        ).pushNamed(AuthFeature.registerRoute),
+                                        child: const Text(
+                                          'جديد على بَنّاء؟ أنشئ حسابك مجانًا',
+                                          style: TextStyle(
+                                            color: PlatformPalette.navy,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            );
-                          },
+                                );
+                              },
+                            ),
+                          ),
                         ),
                       ),
                     ),
