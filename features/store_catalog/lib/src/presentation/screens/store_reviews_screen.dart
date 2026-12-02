@@ -95,7 +95,7 @@ class StoreReviewsScreen extends StatelessWidget {
 }
 
 const Color _violet = Color(0xFFA78BFA);
-const Color _gold = Color(0xFFFBBF24);
+const Color _gold = SemanticColors.warning;
 
 class _Chip extends StatelessWidget {
   const _Chip({
@@ -237,7 +237,7 @@ class _ReviewCard extends StatelessWidget {
     [Color(0xFFA78BFA), Color(0xFF7C3AED)],
     [Color(0xFF22D3EE), Color(0xFF0EA5E9)],
     [Color(0xFFFB923C), Color(0xFFF43F5E)],
-    [Color(0xFF34D399), Color(0xFF059669)],
+    [SemanticColors.success, Color(0xFF059669)],
   ];
 
   @override

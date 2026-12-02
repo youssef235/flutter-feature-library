@@ -18,5 +18,6 @@ export 'src/theme/midnight.dart';
 export 'src/theme/error_retry.dart';
 export 'src/theme/friendly_error.dart';
 export 'src/theme/empty_state.dart';
+export 'src/theme/semantic_colors.dart';
 export 'src/theme/content_media.dart';
 export 'src/resolver/resolver.dart';

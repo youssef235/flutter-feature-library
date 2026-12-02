@@ -182,7 +182,7 @@ class _FavoriteCard extends StatelessWidget {
                                 )
                               : const Icon(
                                   Icons.favorite,
-                                  color: Color(0xFFF87171),
+                                  color: SemanticColors.danger,
                                   size: 15,
                                 ),
                         ),

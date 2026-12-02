@@ -68,7 +68,7 @@ class StoreCouponsScreen extends StatelessWidget {
                     state.errorMessage!,
                     style: const TextStyle(
                       fontSize: 11,
-                      color: Color(0xFFF87171),
+                      color: SemanticColors.danger,
                     ),
                   ),
                 ),

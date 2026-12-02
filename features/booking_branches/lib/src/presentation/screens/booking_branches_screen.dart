@@ -66,7 +66,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                 top: box.maxHeight * .44,
                                 child: const _Pin(
                                   label: 'أنت',
-                                  color: Color(0xFF4ADE80),
+                                  color: SemanticColors.successSoft,
                                   halo: true,
                                 ),
                               ),
@@ -142,8 +142,8 @@ class BookingBranchesScreen extends StatelessWidget {
                                                   fontSize: 9.5,
                                                   fontWeight: FontWeight.w800,
                                                   color: sel.open
-                                                      ? const Color(0xFF4ADE80)
-                                                      : const Color(0xFFF87171),
+                                                      ? SemanticColors.successSoft
+                                                      : SemanticColors.danger,
                                                 ),
                                               ),
                                             ),

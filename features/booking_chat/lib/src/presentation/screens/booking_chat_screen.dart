@@ -90,7 +90,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                               Text(
                                 t.status,
                                 style: const TextStyle(
-                                  color: Color(0xFF4ADE80),
+                                  color: SemanticColors.successSoft,
                                   fontSize: 10,
                                 ),
                               ),
@@ -181,7 +181,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                 if (state.errorMessage != null)
                   Text(
                     state.errorMessage!,
-                    style: const TextStyle(color: Color(0xFFF87171)),
+                    style: const TextStyle(color: SemanticColors.danger),
                   ),
                 if (widget.config.quickRepliesEnabled)
                   Padding(
