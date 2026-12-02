@@ -24,9 +24,41 @@ void main() {
   final factories = _json('feature-factories.json');
 
   group('compose', () {
-    test('always composes auth and profile', () {
-      final ids = resolveFeatures(const [], deps, factories);
-      expect(ids, containsAll(['auth', 'profile']));
+    // Owner decision 4:41: the profile is optional. Auth is always composed;
+    // the profile only when selected (and selecting it brings auth).
+    test('always composes auth, and the profile only when selected', () {
+      expect(resolveFeatures(const [], deps, factories), ['auth']);
+      final withProfile = resolveFeatures(const ['profile'], deps, factories);
+      expect(withProfile, containsAll(['auth', 'profile']));
+      expect(
+        resolveFeatures(const ['store_catalog'], deps, factories),
+        isNot(contains('profile')),
+      );
+    });
+
+    test('without the profile no profile package or code is pulled in', () {
+      final ids = resolveFeatures(const ['store_catalog'], deps, factories);
+      expect(packageIds(ids, factories), isNot(contains('profile')));
+      expect(renderRegistry(ids, factories), isNot(contains('feature_profile')));
+      final choice = renderCoreChoice(ids);
+      expect(choice, contains('PlainCoreConnector'));
+      expect(choice, isNot(contains('core_connector.dart')));
+      expect(choice, contains('coreHasProfile = false'));
+      final bookings = resolveFeatures(const ['booking_catalog'], deps, factories);
+      expect(packageIds(bookings, factories), isNot(contains('profile')));
+    });
+
+    test('with the profile selected the full core connector is mounted', () {
+      final ids = resolveFeatures(const ['store_catalog', 'profile'], deps, factories);
+      expect(packageIds(ids, factories), contains('profile'));
+      final choice = renderCoreChoice(ids);
+      expect(choice, contains("import 'core_connector.dart'"));
+      expect(choice, contains('coreHasProfile = true'));
+      // The committed default (platform build) is the profile variant.
+      expect(
+        File('lib/connectors/core_choice.g.dart').readAsStringSync(),
+        renderCoreChoice(ids),
+      );
     });
 
     test('auto-adds what a feature requires', () {
@@ -84,7 +116,7 @@ void main() {
       expect(ok.exitCode, 0, reason: '${ok.stderr}');
       expect(
         (ok.stdout as String).trim(),
-        'auth,profile,store_catalog,store_cart',
+        'auth,store_catalog,store_cart',
       );
 
       final registry = '${tmp.path}/registry.g.dart';

@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../connectors/connector.dart';
 import '../design/theme/design_theme.dart';
-import '../connectors/core_connector.dart';
+import '../connectors/core_choice.g.dart';
+import '../connectors/core_connector_base.dart' show PlainCoreConnector;
 import '../connectors/connector_host.dart';
 import '../connectors/connectors.g.dart';
 import '../shell/more_screen.dart';
@@ -64,6 +65,8 @@ class _GeneratedAppState extends State<GeneratedApp> {
     ),
   );
 
+  late final PlainCoreConnector _core;
+
   Set<String> get _ids => {for (final f in widget.features) f.id};
 
   T? _feature<T extends FeatureModule>() =>
@@ -72,39 +75,37 @@ class _GeneratedAppState extends State<GeneratedApp> {
   @override
   void initState() {
     super.initState();
-    final connectors = <Connector>[
-      CoreConnector(
-        eventBus: widget.eventBus,
-        features: widget.features,
-        apiClient: widget.apiClient,
-        navigator: () => _navigatorKey.currentState,
-        onSessionStarted: _onSessionStarted,
-        onSessionEnding: () => _sessionUserId = null,
-        onSessionEnded: () => _navigatorKey.currentState
-            ?.pushNamedAndRemoveUntil(AuthFeature.loginRoute, (_) => false),
-        onSettingsApplied: (mode, locale) => setState(() {
-          _themeMode = mode;
-          _locale = locale;
-          // The Midnight tokens, not Flutter's ThemeMode, draw light and
-          // dark. When theme_mode is composed it owns the choice; without
-          // it the Settings picker has to set it.
-          if (_feature<ThemeModeFeature>() == null) {
-            MidnightThemeConfig.light = switch (mode) {
-              ThemeMode.light => true,
-              ThemeMode.dark => false,
-              ThemeMode.system =>
-                WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-                    Brightness.light,
-            };
-          }
-        }),
-        onLightChanged: (light) =>
-            setState(() => MidnightThemeConfig.light = light),
+    _core = AppCoreConnector(
+      eventBus: widget.eventBus,
+      features: widget.features,
+      apiClient: widget.apiClient,
+      navigator: () => _navigatorKey.currentState,
+      onSessionStarted: _onSessionStarted,
+      onSessionEnding: () => _sessionUserId = null,
+      onSessionEnded: () => _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+        AuthFeature.loginRoute,
+        (_) => false,
       ),
-    ];
-    for (final c in connectors) {
-      if (_ids.containsAll(c.requires)) c.mount();
-    }
+      onSettingsApplied: (mode, locale) => setState(() {
+        _themeMode = mode;
+        _locale = locale;
+        // The Midnight tokens, not Flutter's ThemeMode, draw light and
+        // dark. When theme_mode is composed it owns the choice; without
+        // it the Settings picker has to set it.
+        if (_feature<ThemeModeFeature>() == null) {
+          MidnightThemeConfig.light = switch (mode) {
+            ThemeMode.light => true,
+            ThemeMode.dark => false,
+            ThemeMode.system =>
+              WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                  Brightness.light,
+          };
+        }
+      }),
+      onLightChanged: (light) =>
+          setState(() => MidnightThemeConfig.light = light),
+    );
+    if (_ids.containsAll(_core.requires)) _core.mount();
     _connectorHost.mountAll(_ids);
     // Apply the saved appearance choice now that its listener exists.
     _feature<ThemeModeFeature>()?.announce();
@@ -132,7 +133,17 @@ class _GeneratedAppState extends State<GeneratedApp> {
     };
     // Settings, notifications, coupons, favorites... have no tab of their
     // own: the "المزيد" tab is how the user reaches them.
-    final routeMap = {...featureRoutes, ...moreRoutes(featureRoutes)};
+    final routeMap = {
+      ...featureRoutes,
+      ...moreRoutes(
+        featureRoutes,
+        // Without the profile feature there is no sign-out button, so the
+        // More list carries one (only for an app that has sign-in at all).
+        onSignOut: coreHasProfile || !_ids.contains('auth')
+            ? null
+            : _core.handleSignOutRequest,
+      ),
+    };
     final tabs = tabsWithRoutes(
       GeneratedConfig.tabsFor(widget.template),
       routeMap.keys,
