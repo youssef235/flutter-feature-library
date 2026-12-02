@@ -2049,6 +2049,16 @@ class _EmulatorSplitState extends State<_EmulatorSplit> {
 
   Widget _phone() => Column(
     children: [
+      if (_toast.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            _toast,
+            key: const Key('wizard.emulator.toast'),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Pui.muted, fontSize: 12.5),
+          ),
+        ),
       SizedBox(
         height: 640,
         child: EmbeddedPreviewPanel(
@@ -2057,16 +2067,6 @@ class _EmulatorSplitState extends State<_EmulatorSplit> {
           features: _shown,
         ),
       ),
-      if (_toast.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            _toast,
-            key: const Key('wizard.emulator.toast'),
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Pui.muted, fontSize: 12.5),
-          ),
-        ),
     ],
   );
 
