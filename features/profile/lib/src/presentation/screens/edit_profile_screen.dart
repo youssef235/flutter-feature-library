@@ -111,7 +111,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   child: Text(
                     state.message!,
                     style: const TextStyle(
-                      color: Color(0xFFF87171),
+                      color: SemanticColors.danger,
                       fontSize: 12.5,
                     ),
                   ),

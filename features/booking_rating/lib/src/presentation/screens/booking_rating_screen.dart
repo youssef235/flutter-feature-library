@@ -117,7 +117,7 @@ class BookingRatingScreen extends StatelessWidget {
                                       : Icons.star_outline_rounded,
                                   size: 42,
                                   color: i <= state.stars
-                                      ? const Color(0xFFFBBF24)
+                                      ? SemanticColors.warning
                                       : const Color(0xFF4A5470),
                                 ),
                               ),
@@ -203,7 +203,7 @@ class BookingRatingScreen extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
                             state.errorMessage!,
-                            style: const TextStyle(color: Color(0xFFF87171)),
+                            style: const TextStyle(color: SemanticColors.danger),
                           ),
                         ),
                     ],

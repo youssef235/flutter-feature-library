@@ -98,7 +98,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 11,
-                        color: Color(0xFFF87171),
+                        color: SemanticColors.danger,
                       ),
                     ),
                   ),
@@ -219,7 +219,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                                           fontSize: 11,
                                           fontWeight: FontWeight.w800,
                                           color: method.cost == 0
-                                              ? const Color(0xFF4ADE80)
+                                              ? SemanticColors.successSoft
                                               : _violet,
                                         ),
                                       ),
@@ -380,7 +380,7 @@ class StoreCheckoutScreen extends StatelessWidget {
               fontSize: bold ? 13 : 11,
               fontWeight: FontWeight.w800,
               color: green
-                  ? const Color(0xFF4ADE80)
+                  ? SemanticColors.successSoft
                   : (bold ? _violet : Midnight.ink),
             ),
           ),

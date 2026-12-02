@@ -7,7 +7,7 @@ import '../../rating_config.dart';
 import '../cubit/rating_cubit.dart';
 import '../cubit/rating_state.dart';
 
-const Color _amber = Color(0xFFFBBF24);
+const Color _amber = SemanticColors.warning;
 
 String _ar(String v) {
   const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];

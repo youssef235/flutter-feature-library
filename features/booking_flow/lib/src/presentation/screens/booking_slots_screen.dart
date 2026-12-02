@@ -42,7 +42,7 @@ class BookingSlotsScreen extends StatelessWidget {
                     error,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: Color(0xFFF87171),
+                      color: SemanticColors.danger,
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
                     ),
