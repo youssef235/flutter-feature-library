@@ -87,7 +87,7 @@ def prune_composed_source(workspace, package_ids):
 # Intentional exception, not a failure: `admin` is the platform's own store-admin
 # module (imported by the builder app, listed in no template preset and not in
 # AppTemplate.core), so it has no entry in feature-factories.json by design and is
-# never composed into a generated app. Decision relayed by the Architect, 7:08.
+# never composed into a generated app. Intentional exception decided by the library engineer on the parent agent delegation at 7:08 (documented here; no Owner sign-off is recorded in this file).
 EXEMPT = {"admin": "platform-internal module; in no template and not generated into apps"}
 
 
