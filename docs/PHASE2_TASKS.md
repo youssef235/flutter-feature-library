@@ -741,6 +741,7 @@ Architect ruling of 2026-12-01 as received, copied from the WhatsApp message wam
 
 - Frontend half of the P2-A audit (see Section 6, item K).
 - Carried from AGENT_TASKS Section 9 (Architect SYNC update 11): verify that the profile tab inside a template preview does not show the Owner's own data and fix it if it does; investigate (read-only first) why a fresh browser with no cookies shows "انتهت الجلسة" before any login. Arabic settings localization stays on the frozen branch fix/settings-ar.
+- Known constraint (Owner decision relayed 2026-12-02 02:56, recorded doc-only; splitting the store package into one package per feature is DEFERRED, not now): the exported source includes the whole store packages; the choice of features shows only at run time. Open condition: before P2-O, or before the first source delivery to a customer. Wording rule: no UI text, README or brief may claim that the exported source contains only the chosen features. Rule for new features: each new feature (notifications, payments, calendar and so on) is built as its own package from the start, not inside the store package. A baseline measurement test (file count and size for two compositions, no behavior change) is a separate SMALL item in the frontend lane.
 
 ## P2-B addendum (Architect update 16 (a), 2026-11-29): UI strings are keys
 - Manifest schema: new required `strings` block (`catalog` key to `{en, ar}`, keys prefixed with the feature id, `coverage` admin_only or full). The `admin` block refers to strings by `{"key": ...}`; inline labels are rejected.
