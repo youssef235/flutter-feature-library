@@ -40,11 +40,14 @@ def report(name):
     conn = fac["connectors"][name]
     path = os.path.join(ROOT, "app/lib/connectors", conn.get("file", name + "_connector.dart"))
     text = open(path, encoding="utf-8").read()
+    # A connector split into parts (docs/feature-factories.json, parts): the wiring lives in the part files.
+    for part in conn.get("parts", []):
+        text += open(os.path.join(ROOT, "app/lib/connectors", part["file"]), encoding="utf-8").read()
     imports = sorted(set(re.findall(r"import 'package:(feature_\w+)/", text)))
     c2p = class_to_package(fac)
     owners = event_owner()
     uses = {}
-    for cls in re.findall(r"_feature<(\w+)>", text):
+    for cls in re.findall(r"(?:_feature|\.feature)<(\w+)>", text):
         uses.setdefault(c2p.get(cls, "?" + cls), 0)
         uses[c2p.get(cls, "?" + cls)] += 1
     events = {}
