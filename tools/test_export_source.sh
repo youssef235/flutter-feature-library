@@ -27,6 +27,9 @@ for n in sorted(x for x in z.namelist() if x != "build-metadata.json"):
 want = json.loads(z.read("build-metadata.json"))["source_sha256"]
 if h.hexdigest() != want: print("FAIL source_sha256 does not match the zip files"); sys.exit(1)
 names = set(z.namelist())
+pub = z.read("app/pubspec.yaml").decode()
+if "flutter_svg" in pub or "feature_art" in pub or any(n.startswith("app/assets/feature_art") for n in names):
+    print("FAIL platform card art (flutter_svg / feature_art) leaked into the export"); sys.exit(1)
 for need in ("blueprint.json", "README-EXPORT.md", "app/lib/main_generated.dart", "app/lib/design/theme/design_theme.dart"):
     if need not in names: print("FAIL missing", need); sys.exit(1)
 for no in ("app/lib/main.dart", "app/lib/apps_store.dart", "app/pubspec.lock"):
