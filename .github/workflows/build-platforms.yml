@@ -161,6 +161,9 @@ jobs:
           COMPOSITION: ${{ inputs.composition }}
           FEATURES: ${{ needs.prepare.outputs.features }}
         run: |
+          # The app template ships android/ios/web only; add the desktop
+          # scaffold inside this runner copy (the repo stays untouched).
+          flutter create --platforms=windows .
           flutter pub get
           flutter build windows --release -t lib/main_generated.dart \
             --dart-define=BANNA_AUTH_MODE=app \
@@ -198,6 +201,9 @@ jobs:
           COMPOSITION: ${{ inputs.composition }}
           FEATURES: ${{ needs.prepare.outputs.features }}
         run: |
+          # The app template ships android/ios/web only; add the desktop
+          # scaffold inside this runner copy (the repo stays untouched).
+          flutter create --platforms=linux .
           flutter pub get
           flutter build linux --release -t lib/main_generated.dart \
             --dart-define=BANNA_AUTH_MODE=app \
