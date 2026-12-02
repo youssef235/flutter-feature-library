@@ -1,8 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
-import 'package:feature_notifications/feature_notifications.dart';
-import 'package:feature_settings/feature_settings.dart';
-import 'package:feature_theme_mode/feature_theme_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../connectors/connector.dart';
@@ -13,6 +10,7 @@ import '../connectors/connector_host.dart';
 import '../connectors/connectors.g.dart';
 import '../shell/more_screen.dart';
 import '../shell/preview_shell.dart';
+import 'feature_hooks.g.dart';
 import 'generated_config.dart';
 
 /// Host of a generated store app: the registry's features, the connectors
@@ -92,7 +90,7 @@ class _GeneratedAppState extends State<GeneratedApp> {
         // The Midnight tokens, not Flutter's ThemeMode, draw light and
         // dark. When theme_mode is composed it owns the choice; without
         // it the Settings picker has to set it.
-        if (_feature<ThemeModeFeature>() == null) {
+        if (!hasThemeMode(widget.features)) {
           MidnightThemeConfig.light = switch (mode) {
             ThemeMode.light => true,
             ThemeMode.dark => false,
@@ -108,7 +106,7 @@ class _GeneratedAppState extends State<GeneratedApp> {
     if (_ids.containsAll(_core.requires)) _core.mount();
     _connectorHost.mountAll(_ids);
     // Apply the saved appearance choice now that its listener exists.
-    _feature<ThemeModeFeature>()?.announce();
+    announceThemeMode(widget.features);
     // Keep the user signed in across restarts.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _feature<AuthFeature>()?.restoreSavedSession();
@@ -118,8 +116,7 @@ class _GeneratedAppState extends State<GeneratedApp> {
   void _onSessionStarted(AuthSession session) {
     final uid = session.userId;
     _sessionUserId = uid;
-    _feature<SettingsFeature>()?.loadFor(uid);
-    _feature<NotificationsFeature>()?.loadFor(uid);
+    loadSessionFeatures(widget.features, uid);
     // Each mounted connector loads its data and its entry route (nothing
     // else asks for the store catalog, so the home tab spun forever).
     _connectorHost.sessionStarted(uid, _ids);

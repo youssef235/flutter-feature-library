@@ -1,12 +1,12 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
-import 'package:feature_theme_mode/feature_theme_mode.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_base.dart';
 import 'generated/registry.g.dart';
 import 'host/generated_app.dart';
+import 'host/feature_hooks.g.dart';
 import 'host/generated_config.dart';
 import 'host/registry_env.dart';
 
@@ -45,11 +45,7 @@ Future<void> main() async {
             : GeneratedConfig.appName,
       ),
       authBasePath: GeneratedConfig.authBasePathFor(GeneratedConfig.appId),
-      themeModeConfig: ThemeModeConfig(
-        defaultMode: GeneratedConfig.darkByDefault
-            ? AppearanceMode.dark
-            : AppearanceMode.light,
-      ),
+      themeModeConfig: themeModeConfigFor(dark: GeneratedConfig.darkByDefault),
     ),
   );
   runApp(

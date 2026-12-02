@@ -96,6 +96,6 @@ List<FeatureModule> buildRegistry(RegistryEnv env) {
           ? null
           : SpringBootStoreSupportRepository(apiClient: api),
     )..init(env.context),
-    ThemeModeFeature(config: env.themeModeConfig)..init(env.context),
+    ThemeModeFeature(config: env.themeModeConfig as ThemeModeConfig)..init(env.context),
   ];
 }

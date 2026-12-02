@@ -49,7 +49,10 @@
    "repository": null,
    "group": "shared",
    "args": {
-    "config": "themeModeConfig"
+    "config": {
+     "env": "themeModeConfig",
+     "cast": "ThemeModeConfig"
+    }
    },
    "repository_args": {}
   },
@@ -284,15 +287,15 @@
   "core": {
    "requires": [],
    "packages": [
-    "auth",
-    "settings",
-    "notifications",
-    "theme_mode"
+    "auth"
    ],
    "class": "CoreConnector",
    "host": true,
    "packages_if_composed": [
-    "profile"
+    "profile",
+    "settings",
+    "notifications",
+    "theme_mode"
    ]
   },
   "bookings": {

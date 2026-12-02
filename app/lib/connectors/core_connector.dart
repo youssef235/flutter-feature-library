@@ -1,13 +1,14 @@
-import 'package:feature_auth/feature_auth.dart';
-import 'package:feature_profile/feature_profile.dart';
-
 import 'core_connector_base.dart';
+import 'profile_wiring.dart';
+import 'settings_wiring.dart';
+import 'theme_mode_wiring.dart';
 
-/// [PlainCoreConnector] plus the profile feature: tells it who signed in,
-/// resets it on sign-out and turns its sign-out button into a sign-out
-/// request. Rule 11: the profile never imports the auth feature, so the host
-/// maps the session onto its incoming contract here.
-final class CoreConnector extends PlainCoreConnector {
+/// [PlainCoreConnector] plus the profile, settings and theme_mode wiring: the
+/// full set (the builder app and the platform preview). A generated app
+/// mounts the `AppCoreConnector` of core_choice.g.dart instead, which mixes
+/// in only the wiring of the features it composed.
+final class CoreConnector extends PlainCoreConnector
+    with ProfileWiring, SettingsWiring, ThemeModeWiring {
   CoreConnector({
     required super.eventBus,
     required super.features,
@@ -20,29 +21,4 @@ final class CoreConnector extends PlainCoreConnector {
     required super.onLightChanged,
     super.embedded,
   });
-
-  ProfileFeature? get _profile =>
-      features.whereType<ProfileFeature>().firstOrNull;
-
-  @override
-  void onIdentityKnown(AuthSession session) {
-    _profile?.onUserSignedIn(
-      UserIdentity(
-        userId: session.userId,
-        email: session.email,
-        displayName: session.displayName,
-      ),
-    );
-  }
-
-  @override
-  void onIdentityCleared() => _profile?.onUserSignedOut();
-
-  @override
-  void mountProfileEvents() {
-    // The profile screen asks, the auth feature signs out.
-    eventBus.on<ProfileSignOutRequested>().listen(
-      (_) => handleSignOutRequest(),
-    );
-  }
 }
