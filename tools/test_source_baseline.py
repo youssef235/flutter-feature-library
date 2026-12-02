@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Baseline measurement of the source export (no behaviour change).
 
-Known limit (owner decision 2026-12-02, recorded in docs/PHASE2_TASKS.md Section 9): the
-exported source carries whole connector packages. Choosing any store feature brings all
-store_* packages into the zip, so a smaller selection does not give a smaller source; the
-selection shows at run time only. This test pins that fact with numbers for two selections
-of the store template. When packages are split one per feature (deferred), the equality
-asserts below must change on purpose.
+Package split, step 1 (store): the store connector is built from parts, one per feature
+package or per pair of packages it joins, so a smaller selection exports fewer packages and
+files. This test measures two selections of the store template and asserts that. It first
+pinned the opposite (the constant zip of the whole-connector design, PR #53); that was
+changed on purpose in the step that split StoreConnector.
 
 Needs git and dart (skipped by tools/check_rules.sh without them).
 """
@@ -45,12 +44,19 @@ def main():
         nonlocal bad
         if not ok:
             print("FAIL " + name); bad = 1
+    meta = ("blueprint.json", "build-metadata.json", "README-EXPORT.md")
+    fa_files = [n for n in na if n not in meta]
+    fb_files = [n for n in nb if n not in meta]
     ck("the resolved feature sets differ (the selection reaches the export)", fa != fb and len(fa) < len(fb))
-    ck("known limit: the same packages are exported for both selections", pa == pb)
-    ck("known limit: the same files are exported for both selections", [n for n in na if n not in ("blueprint.json", "build-metadata.json", "README-EXPORT.md")] ==
-       [n for n in nb if n not in ("blueprint.json", "build-metadata.json", "README-EXPORT.md")])
-    ck("size differs by under 1 percent", abs(sa - sb) * 100 < sa)
-    ck("every store_* package is in the small export", all(p in pa for p in
+    # Changed on purpose (package split, step 1): these used to pin that both
+    # selections exported the same packages and files.
+    ck("the small selection exports fewer packages", set(pa) < set(pb))
+    ck("the small selection exports fewer files", len(fa_files) < len(fb_files) and set(fa_files) < set(fb_files))
+    ck("the small export is smaller", sa < sb)
+    ck("store_catalog is in the small export", "store_catalog" in pa)
+    ck("store packages that were not selected are not in the small export", not any(p in pa for p in
+       ("store_cart", "store_coupons", "store_favorites", "store_orders", "store_payment", "store_support")))
+    ck("every store_* package is in the full export", all(p in pb for p in
        ("store_cart", "store_catalog", "store_coupons", "store_favorites", "store_orders", "store_payment", "store_support")))
     print("source baseline OK" if not bad else "source baseline FAILED")
     sys.exit(bad)

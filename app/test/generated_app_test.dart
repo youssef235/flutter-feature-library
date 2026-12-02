@@ -132,9 +132,13 @@ void main() {
       expect(pubspec.readAsStringSync(), before);
     });
 
-    test('the store connector pulls its packages into the pubspec', () {
-      final pkgs = packageIds(const ['store_catalog'], factories);
-      expect(pkgs.length, greaterThan(1));
+    test('the store connector pulls only the packages of its parts', () {
+      // Changed on purpose (package split, step 1): it used to pin that one
+      // store feature brought all seven store packages.
+      final pkgs = packageIds(const ['store_catalog'], factories)
+          .where((i) => i.startsWith('store_'))
+          .toList();
+      expect(pkgs, ['store_catalog']);
       expect(
         connectorsFor(const ['store_catalog'], factories),
         contains('store'),
