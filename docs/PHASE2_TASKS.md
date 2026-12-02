@@ -164,7 +164,19 @@ Ordered by reuse value. Each brief names three different app ideas so none is a 
 - **Admin:** revenue-today and failed-payments widgets, refund with reason, test/live badge.
 - **Zero cost:** built and tested on provider sandboxes and the fake adapter only; no live merchant account, no card.
 - **Out of scope:** platform subscriptions (OS-PLAN, still restricted), payouts, invoices.
+- **Checkout safety (Owner condition 2026-12-02):** checkout runs on the provider's hosted payment page (card data never reaches the app or the backend). Each app has its own signed webhook, verified with that app's own secret from the per-app encrypted store. Before a payment becomes `succeeded` the backend checks that the amount, the currency and the reference equal the stored `payments` row, and the event is idempotent by `provider_ref` (a replay changes nothing). Brief only; no payment code until it is opened explicitly.
 - **Three apps:** store checkout; salon or clinic booking deposit; course, event or membership fee.
+
+### 5.5 `notifications` (push to app users; reuse: highest) [brief only, no code until OS-PUSH is opened explicitly]
+- **Problem:** store, booking and delivery apps need to tell their users something happened (new order, status change, reminder, news). Owner decision (relayed 2026-12-02): ONE platform-level Firebase project for all generated apps; no Firebase project per customer. This replaces the older wording of OS-PUSH ("customer's own project/keys").
+- **Provides:** `push-register` (the app sends its device token after sign-in), `push-send` (backend only), `notification-inbox` (existing in-app list). **Requires:** `identity`. Optional listeners: `orders`, `bookings`, `content`.
+- **Backend:** `device_tokens(app_id NOT NULL, id, user_id, token, platform, package_id, created_at, last_seen_at, revoked_at)` with unique (app_id, token); every query filters by `app_id` (TenantContext). Registration goes through the app-token routes. Sending happens only on the backend, through a port with an FCM HTTP v1 adapter and a fake adapter for tests; a token FCM reports as unregistered is revoked.
+- **Admin send:** a manager-token endpoint takes an audience (one user or all users of that app) and a text, with a rate limit and an audit row; no raw token is ever returned to the dashboard.
+- **Keys:** the Firebase service-account key is a PLATFORM secret held by the backend host, never in the APK, never in a repo, never in the per-app store. The APK carries only the public client config.
+- **google-services.json per package id:** each generated app has its own package id, so the platform Firebase project needs one Android app entry per package id. Proposal: register the package id when the app is created (Firebase management API, service account with the minimum role) and hand the matching google-services.json to the build workflow as a masked input at build time, not committed. NOT VERIFIED: the per-project app limit and the management API quota; check before any build work.
+- **Open for the Architect:** token lifecycle on sign-out and reinstall; topic vs per-user sends at our scale; Firebase free limits at our volume (FCM itself is free).
+- **Zero cost:** FCM has no per-message fee; no card; built against the fake adapter first.
+- **Three apps:** store order status; salon booking reminder; community news.
 
 ## 6. Evidence blocks
 
