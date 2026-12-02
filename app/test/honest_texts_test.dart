@@ -11,7 +11,12 @@ void main() {
   test('source page does not claim the selected features only', () {
     final s = read('lib/ui/platform_features.dart');
     expect(s.contains('بنفس المميزات اللي اخترتها'), isFalse);
-    expect(s.contains('السورس بيضم حزم الميزات كاملة، والشاشات المعروضة حسب اختيارك'), isTrue);
+    expect(
+      s.contains(
+        'السورس بيضم حزم الميزات كاملة، والشاشات المعروضة حسب اختيارك',
+      ),
+      isTrue,
+    );
     expect(s.contains('١٬٢٤٠'), isFalse);
     expect(s.contains('٤٫٨ م.ب'), isFalse);
   });
@@ -22,8 +27,13 @@ void main() {
     expect(s.contains('ببيانات تجريبية'), isTrue);
   });
 
-  test('the preview takes a template id only (known limit, no features input)', () {
+  test('the preview takes the selected features (limit lifted by #55)', () {
     final s = read('lib/shell/embed_route.dart');
-    expect(s.contains('static String urlFor(String templateId)'), isTrue);
+    expect(
+      s.contains(
+        'static String urlFor(String templateId, {List<String>? features})',
+      ),
+      isTrue,
+    );
   });
 }

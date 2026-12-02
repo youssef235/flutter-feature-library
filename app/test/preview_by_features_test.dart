@@ -4,6 +4,7 @@ import 'package:banna_app/preview_session.dart';
 import 'package:banna_app/shell/embed_route.dart';
 import 'package:banna_app/shell/inline_preview.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_store_favorites/feature_store_favorites.dart';
@@ -73,14 +74,41 @@ void main() {
     test('only features of the template can be hidden', () {
       final hidden = EmbedRoute.hiddenRoutes(
         templateId: 'store',
-        selected: ['store_catalog'],
+        selected: ['auth', 'store_catalog'],
         routesByFeature: {
+          'auth': ['/auth/login'],
           'store_catalog': ['/store'],
           'store_cart': ['/store-cart'],
           'profile': ['/profile'],
+          'settings': ['/settings'],
         },
       );
       expect(hidden, {'/store-cart'});
+    });
+
+    test('the profile follows auth: hidden when auth is not selected', () {
+      final routes = {
+        'auth': ['/auth/login'],
+        'store_catalog': ['/store'],
+        'profile': ['/profile', '/profile/edit'],
+        'settings': ['/settings'],
+      };
+      expect(
+        EmbedRoute.hiddenRoutes(
+          templateId: 'store',
+          selected: ['store_catalog'],
+          routesByFeature: routes,
+        ),
+        containsAll(['/auth/login', '/profile', '/profile/edit']),
+      );
+      expect(
+        EmbedRoute.hiddenRoutes(
+          templateId: 'store',
+          selected: ['store_catalog'],
+          routesByFeature: routes,
+        ),
+        isNot(contains('/settings')),
+      );
     });
   });
 
@@ -101,6 +129,7 @@ void main() {
           eventBus: bus,
           features: [
             AuthFeature()..init(ctx),
+            ProfileFeature()..init(ctx),
             StoreCatalogFeature()..init(ctx),
             StoreCartFeature()..init(ctx),
             StoreOrdersFeature()..init(ctx),
@@ -126,6 +155,17 @@ void main() {
       expect(find.text('الرئيسية'), findsOneWidget);
       expect(find.text('السلة'), findsNothing);
       expect(find.text('طلباتي'), findsNothing);
+    });
+
+    testWidgets('without auth the profile tab is gone', (t) async {
+      await open(t, '/preview-embed/tpl-store?f=store_catalog');
+      expect(find.text('حسابي'), findsNothing);
+      expect(find.text('الرئيسية'), findsOneWidget);
+    });
+
+    testWidgets('with auth the profile tab stays', (t) async {
+      await open(t, '/preview-embed/tpl-store?f=auth,store_catalog');
+      expect(find.text('حسابي'), findsOneWidget);
     });
 
     testWidgets('a different selection gives different tabs', (t) async {

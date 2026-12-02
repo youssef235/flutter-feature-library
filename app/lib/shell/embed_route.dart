@@ -45,6 +45,12 @@ class EmbedRoute {
     return out.isEmpty ? null : out;
   }
 
+  /// Features that follow another one: when the key feature is a component of
+  /// the template and was not selected, these are hidden too.
+  static const Map<String, List<String>> dependents = {
+    'auth': ['profile'],
+  };
+
   /// The route names of the features of [templateId] that are NOT in
   /// [selected]: the screens the preview must not offer. [routesByFeature]
   /// is host data (feature id -> its route names); features outside the
@@ -59,6 +65,11 @@ class EmbedRoute {
     for (final id in components) {
       if (selected.contains(id)) continue;
       out.addAll(routesByFeature[id] ?? const <String>[]);
+      // A feature that only makes sense with this one goes with it: the
+      // profile ("حسابي") needs the sign-in feature (auth).
+      for (final dep in dependents[id] ?? const <String>[]) {
+        out.addAll(routesByFeature[dep] ?? const <String>[]);
+      }
     }
     return out;
   }
