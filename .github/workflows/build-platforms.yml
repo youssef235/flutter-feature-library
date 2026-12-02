@@ -28,6 +28,8 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      features: ${{ steps.gen.outputs.features }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,21 +40,29 @@ jobs:
         id: lib
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Compose and generate app source
+        id: gen
         env:
           COMPOSITION: ${{ inputs.composition }}
           APP_ID: "platforms-${{ inputs.composition }}"
         run: |
           # Inputs reach the shell only through env vars, never interpolated
-          # into the script text.
-          dart run tools/compose.dart --features ""
+          # into the script text. A composition builds with its preset's
+          # default feature set (compose rejects an empty feature list).
+          FEATURES=$(python3 tools/preset_info.py features "$COMPOSITION")
+          echo "features=$FEATURES" >> "$GITHUB_OUTPUT"
+          dart run tools/compose.dart --features "$FEATURES"
           bash tools/check_rules.sh
           tools/gen_app.sh "$APP_ID" "Banna Platforms Check" "$COMPOSITION"
       - name: Pack generated source
-        run: tar czf src.tar.gz --exclude=.git --exclude=build --exclude=.dart_tool .
+        run: |
+          # Pack outside the tree: a tarball written inside the directory it
+          # archives makes tar read its own growing output ("file changed as
+          # we read it").
+          tar czf "$RUNNER_TEMP/src.tar.gz" --exclude=.git --exclude=build --exclude=.dart_tool .
       - uses: actions/upload-artifact@v4
         with:
           name: src-${{ inputs.composition }}
-          path: src.tar.gz
+          path: ${{ runner.temp }}/src.tar.gz
           retention-days: 7
 
   android:
@@ -75,6 +85,7 @@ jobs:
           API_BASE_URL: "https://api.invalid.example"
           APP_ID: "platforms-${{ inputs.composition }}"
           COMPOSITION: ${{ inputs.composition }}
+          FEATURES: ${{ needs.prepare.outputs.features }}
         run: |
           flutter pub get
           flutter build apk --release -t lib/main_generated.dart \
@@ -83,7 +94,7 @@ jobs:
             --dart-define=BANNA_APP_ID="$APP_ID" \
             --dart-define=BANNA_APP_NAME="Banna Platforms Check" \
             --dart-define=BANNA_TEMPLATE="$COMPOSITION" \
-            --dart-define=BANNA_FEATURES="" \
+            --dart-define=BANNA_FEATURES="$FEATURES" \
             --dart-define=BANNA_THEME_MODE="light"
       - uses: actions/upload-artifact@v4
         with:
@@ -109,6 +120,7 @@ jobs:
           API_BASE_URL: "https://api.invalid.example"
           APP_ID: "platforms-${{ inputs.composition }}"
           COMPOSITION: ${{ inputs.composition }}
+          FEATURES: ${{ needs.prepare.outputs.features }}
         run: |
           flutter pub get
           flutter build ios --release --no-codesign -t lib/main_generated.dart \
@@ -117,7 +129,7 @@ jobs:
             --dart-define=BANNA_APP_ID="$APP_ID" \
             --dart-define=BANNA_APP_NAME="Banna Platforms Check" \
             --dart-define=BANNA_TEMPLATE="$COMPOSITION" \
-            --dart-define=BANNA_FEATURES="" \
+            --dart-define=BANNA_FEATURES="$FEATURES" \
             --dart-define=BANNA_THEME_MODE="light"
       - name: Pack unsigned .app
         run: tar czf ios-app.tar.gz -C app/build/ios/iphoneos Runner.app
@@ -147,6 +159,7 @@ jobs:
           API_BASE_URL: "https://api.invalid.example"
           APP_ID: "platforms-${{ inputs.composition }}"
           COMPOSITION: ${{ inputs.composition }}
+          FEATURES: ${{ needs.prepare.outputs.features }}
         run: |
           flutter pub get
           flutter build windows --release -t lib/main_generated.dart \
@@ -155,7 +168,7 @@ jobs:
             --dart-define=BANNA_APP_ID="$APP_ID" \
             --dart-define=BANNA_APP_NAME="Banna Platforms Check" \
             --dart-define=BANNA_TEMPLATE="$COMPOSITION" \
-            --dart-define=BANNA_FEATURES="" \
+            --dart-define=BANNA_FEATURES="$FEATURES" \
             --dart-define=BANNA_THEME_MODE="light"
       - uses: actions/upload-artifact@v4
         with:
@@ -183,6 +196,7 @@ jobs:
           API_BASE_URL: "https://api.invalid.example"
           APP_ID: "platforms-${{ inputs.composition }}"
           COMPOSITION: ${{ inputs.composition }}
+          FEATURES: ${{ needs.prepare.outputs.features }}
         run: |
           flutter pub get
           flutter build linux --release -t lib/main_generated.dart \
@@ -191,7 +205,7 @@ jobs:
             --dart-define=BANNA_APP_ID="$APP_ID" \
             --dart-define=BANNA_APP_NAME="Banna Platforms Check" \
             --dart-define=BANNA_TEMPLATE="$COMPOSITION" \
-            --dart-define=BANNA_FEATURES="" \
+            --dart-define=BANNA_FEATURES="$FEATURES" \
             --dart-define=BANNA_THEME_MODE="light"
       - uses: actions/upload-artifact@v4
         with:
