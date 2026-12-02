@@ -53,6 +53,7 @@ import 'connectors/connectors.g.dart';
 import 'home_screen.dart';
 import 'ui/pui.dart';
 import 'ui/platform_login_page.dart';
+import 'ui/not_found_page.dart';
 import 'ui/platform_register_page.dart';
 import 'ui/welcome_page.dart';
 
@@ -666,6 +667,33 @@ class _BannaAppState extends State<BannaApp> {
     );
   }
 
+  /// Builder only: screens inside the platform need a session. A signed-out
+  /// visitor who opens one sees the sign-in page instead (a saved session is
+  /// restored right after start and sends the user home). Public: the landing
+  /// page, the auth screens and the preview deep links.
+  Map<String, WidgetBuilder> _guarded(Map<String, WidgetBuilder> routes) {
+    if (BuildConfig.isGenerated) return routes;
+    final authKeys = <String>{
+      for (final f in widget.features.whereType<AuthFeature>())
+        ...f.routes.keys,
+      AuthFeature.loginRoute,
+      AuthFeature.registerRoute,
+      '/welcome',
+    };
+    final auth = widget.features.whereType<AuthFeature>().firstOrNull;
+    return {
+      for (final e in routes.entries)
+        e.key:
+            (authKeys.contains(e.key) ||
+                e.key.startsWith('/preview') ||
+                auth == null)
+            ? e.value
+            : (ctx) => (_sessionUserId == null && PreviewSession.userId == null)
+                  ? PlatformLoginPage(auth: auth)
+                  : e.value(ctx),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final baseRoutes = <String, WidgetBuilder>{
@@ -720,8 +748,22 @@ class _BannaAppState extends State<BannaApp> {
       initialRoute: BuildConfig.isGenerated
           ? AuthFeature.loginRoute
           : '/welcome',
+      // Builder only: an unknown address gets a real not-found page.
+      // MaterialApp tries the routes table first; only an address that is in
+      // no table lands here (also when it is the first address, e.g. a typed
+      // URL), so it gets a real not-found page instead of a blank screen.
+      onGenerateRoute: BuildConfig.isGenerated
+          ? null
+          : (settings) => MaterialPageRoute<void>(
+              settings: settings,
+              builder: (ctx) => NotFoundPage(
+                onBack: () =>
+                    Navigator.of(ctx)
+                        .pushNamedAndRemoveUntil('/welcome', (_) => false),
+              ),
+            ),
       routes: {
-        ...routeMap,
+        ..._guarded(routeMap),
         // Deep link to a preview: the same iframe panel, on its own page.
         for (final e in previewTabs.entries)
           '/preview/${e.key}': (ctx) => EmbeddedPreviewPage(templateId: e.key),
@@ -741,12 +783,14 @@ class _BannaAppState extends State<BannaApp> {
           '/welcome': (ctx) => WelcomePage(
             onStart: () => Navigator.of(ctx).pushNamed(AuthFeature.loginRoute),
           ),
-        '/home': (_) => BuildConfig.isGenerated
-            ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
-            : HomeScreen(features: widget.features),
-        '/components': (_) => BuildConfig.isGenerated
-            ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
-            : ComponentsScreen(features: widget.features),
+        ..._guarded({
+          '/home': (_) => BuildConfig.isGenerated
+              ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
+              : HomeScreen(features: widget.features),
+          '/components': (_) => BuildConfig.isGenerated
+              ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
+              : ComponentsScreen(features: widget.features),
+        }),
       },
     );
   }
