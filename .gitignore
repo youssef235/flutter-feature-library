@@ -6,3 +6,5 @@ build/
 *.iml
 .idea/
 .metadata
+__pycache__/
+*.pyc
