@@ -21,7 +21,7 @@ class CategoryTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final tint = MidnightTint.amber;
     return SizedBox(
-      height: 42,
+      height: 48,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -45,7 +45,7 @@ class CategoryTabs extends StatelessWidget {
               child: Text(
                 category.name,
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w800,
                   color: selected ? tint.ink : Midnight.label,
                 ),

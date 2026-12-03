@@ -73,7 +73,7 @@ class RestaurantHeader extends StatelessWidget {
                         Text(
                           '${restaurant.name} — ${restaurant.cuisines}',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 17,
                             fontWeight: FontWeight.w800,
                             color: Midnight.onDark,
                           ),
@@ -87,21 +87,21 @@ class RestaurantHeader extends StatelessWidget {
                               Text(
                                 '★ ${catalogDigits(restaurant.rating.toString())} (${_compact(restaurant.ratingCount)})',
                                 style: TextStyle(
-                                  fontSize: 9.5,
+                                  fontSize: 11.5,
                                   color: Midnight.onDarkMuted,
                                 ),
                               ),
                             Text(
                               catalogDigits(restaurant.deliveryTime),
                               style: TextStyle(
-                                fontSize: 9.5,
+                                fontSize: 11.5,
                                 color: Midnight.onDarkMuted,
                               ),
                             ),
                             Text(
                               'توصيل ${catalogPrice(restaurant.deliveryFee)}',
                               style: TextStyle(
-                                fontSize: 9.5,
+                                fontSize: 11.5,
                                 color: Midnight.onDarkMuted,
                               ),
                             ),

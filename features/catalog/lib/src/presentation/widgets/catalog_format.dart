@@ -30,7 +30,13 @@ class DishGlyph extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: MidnightTint.amber.acc.withValues(alpha: 0.200),
+        gradient: RadialGradient(
+          radius: 1.0,
+          colors: [
+            MidnightTint.amber.acc.withValues(alpha: 0.34),
+            MidnightTint.amber.acc.withValues(alpha: 0.08),
+          ],
+        ),
         borderRadius: BorderRadius.circular(size * .27),
       ),
       clipBehavior: Clip.antiAlias,

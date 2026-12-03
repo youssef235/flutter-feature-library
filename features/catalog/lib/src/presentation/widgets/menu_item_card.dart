@@ -21,11 +21,11 @@ class MenuItemCard extends StatelessWidget {
         key: Key('catalog.item.${item.id}'),
         onTap: onTap,
         radius: 18,
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DishGlyph(iconKey: item.iconKey, imageUrl: item.imageUrl, size: 62),
+            DishGlyph(iconKey: item.iconKey, imageUrl: item.imageUrl, size: 92),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -37,7 +37,7 @@ class MenuItemCard extends StatelessWidget {
                         child: Text(
                           item.name,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 16,
                             fontWeight: FontWeight.w800,
                             color: Midnight.ink,
                           ),
@@ -59,7 +59,7 @@ class MenuItemCard extends StatelessWidget {
                           child: Text(
                             item.badge!,
                             style: TextStyle(
-                              fontSize: 8.5,
+                              fontSize: 10.5,
                               fontWeight: FontWeight.w800,
                               color: tint.acc,
                             ),
@@ -72,7 +72,7 @@ class MenuItemCard extends StatelessWidget {
                   Text(
                     item.description,
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       height: 1.5,
                       color: Midnight.muted,
                     ),
@@ -83,19 +83,19 @@ class MenuItemCard extends StatelessWidget {
                   Row(
                     children: [
                       Container(
-                        width: 28,
-                        height: 28,
+                        width: 36,
+                        height: 36,
                         decoration: BoxDecoration(
                           gradient: tint.gradient,
-                          borderRadius: BorderRadius.circular(9),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(Icons.add, size: 17, color: tint.ink),
+                        child: Icon(Icons.add, size: 22, color: tint.ink),
                       ),
                       const Spacer(),
                       Text(
                         catalogPrice(item.price),
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 15.5,
                           fontWeight: FontWeight.w900,
                           color: tint.acc,
                         ),
