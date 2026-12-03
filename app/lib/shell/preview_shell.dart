@@ -109,21 +109,37 @@ class _PreviewShellState extends State<PreviewShell> {
                   ),
                 ),
               ),
-            Expanded(
-              child: IndexedStack(
-                index: _index,
-                children: [
-                  for (var i = 0; i < widget.tabs.length; i++)
-                    _opened.contains(i)
-                        ? EmbeddedInShell(
-                            child: widget.builders[widget.tabs[i].route]!(
-                              context,
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                ],
+            if (widget.tabs.isEmpty)
+              Expanded(
+                child: Center(
+                  key: const Key('preview_no_screens'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      'المكوّنات المختارة مالهاش شاشات تتعرض في المعاينة. '
+                      'اختار مكوّنات زي الكتالوج أو الطلبات وهتظهر هنا.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Midnight.muted, fontSize: 13.5),
+                    ),
+                  ),
+                ),
+              )
+            else
+              Expanded(
+                child: IndexedStack(
+                  index: _index,
+                  children: [
+                    for (var i = 0; i < widget.tabs.length; i++)
+                      _opened.contains(i)
+                          ? EmbeddedInShell(
+                              child: widget.builders[widget.tabs[i].route]!(
+                                context,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
         bottomNavigationBar: Container(

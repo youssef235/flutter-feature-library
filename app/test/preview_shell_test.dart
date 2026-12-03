@@ -28,6 +28,18 @@ void main() {
     expect(find.text('screen /profile'), findsOneWidget);
   });
 
+  testWidgets('no screens for the selection: an honest note, not a blank', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PreviewShell(tabs: const [], builders: const {}),
+      ),
+    );
+    expect(find.byKey(const Key('preview_no_screens')), findsOneWidget);
+    expect(find.textContaining('مالهاش شاشات'), findsOneWidget);
+  });
+
   test('tabsWithRoutes keeps only tabs whose route is registered', () {
     final all = previewTabs['store']!;
     expect(tabsWithRoutes(all, ['/store', '/profile']).map((t) => t.route), [
