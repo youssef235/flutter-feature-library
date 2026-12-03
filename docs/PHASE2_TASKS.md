@@ -764,3 +764,8 @@ Architect ruling of 2026-12-01 as received, copied from the WhatsApp message wam
 1. Dashboard controls everything in the app: real image upload (replaces the URL-only decision D17), products, orders, every feature. Frontend: store admin upload done in this change. Backend upload: draft in docs/store-admin-media-upload.md, not pushed. Restaurant, bookings and the other app types have no dashboard yet; there is also no separate web dashboard (P2-N/P2-F NOT OPENED).
 2. Sensitive features not yet added: payments (real gateway, keys by the Owner through the vault only), then push notifications for Android and iOS (FCM; iOS also needs an APNs key from a paid Apple account).
 3. iOS build output (not only APK and AAB): see the requirements answer in the report of 2026-12-04; needs a macOS runner, an Apple account, and signing.
+
+## Dashboard task (Owner decision relayed 2026-12-04 01:17)
+The dashboard is a SEPARATE web app (not inside the platform), generated per app from the manifests' admin blocks, exportable and
+hostable on its own (customer's domain, or ours with a paid domain subscription), with app-manager login. Design proposal: docs/DASHBOARD_DESIGN.md.
+Status: design only. Hosting and subscription cost money: nothing is committed or bought. Relates to P2-F, P2-N, P2-O.
