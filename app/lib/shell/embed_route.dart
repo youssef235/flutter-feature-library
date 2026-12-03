@@ -32,8 +32,11 @@ class EmbedRoute {
   /// order and without repeats. Null when nothing valid is left. Used for
   /// both directions (the parent building the URL, the iframe reading it).
   static List<String>? validFeatures(String templateId, Iterable<String> raw) {
-    final allowed = Presets.byId(templateId)?.components.toSet();
-    if (allowed == null) return null;
+    final preset = Presets.byId(templateId);
+    if (preset == null) return null;
+    // The template's own components and the platform basics every template
+    // may use (the wizard offers both, so the preview must accept both).
+    final allowed = {...preset.components, ...coreFeatures};
     final out = <String>[];
     for (final id in raw) {
       if (_featureId.hasMatch(id) &&
@@ -45,33 +48,39 @@ class EmbedRoute {
     return out.isEmpty ? null : out;
   }
 
-  /// Features that follow another one: when the key feature is a component of
-  /// the template and was not selected, these are hidden too.
-  static const Map<String, List<String>> dependents = {
-    'auth': ['profile'],
-  };
+  /// The platform basics every template may use (same list as
+  /// AppTemplate.core, kept equal by a test).
+  static const List<String> coreFeatures = [
+    'auth',
+    'profile',
+    'settings',
+    'notifications',
+    'theme_mode',
+  ];
 
-  /// The route names of the features of [templateId] that are NOT in
-  /// [selected]: the screens the preview must not offer. [routesByFeature]
-  /// is host data (feature id -> its route names); features outside the
-  /// template's own components (auth, profile, settings...) are never hidden.
+  /// The route names the preview must NOT offer for an app whose
+  /// composition is [composition]: the screens of every feature outside it.
+  /// The caller computes [composition] with `compositionClosure` (the
+  /// selection, sign-in, and what the selection needs), the same set the
+  /// source export and the APK are built from, so the preview shows what the
+  /// app will contain and nothing else. This file stays free of the closure
+  /// itself on purpose: the shell is shared with the generated app, which
+  /// may not reach the builder's dependency data (D9).
+  /// [routesByFeature] is host data (feature id -> its route names); it holds
+  /// every feature the platform can show, so a feature of another template, or
+  /// a basic like settings that was not picked, is hidden too.
   static Set<String> hiddenRoutes({
-    required String templateId,
-    required List<String> selected,
+    required List<String> composition,
     required Map<String, Iterable<String>> routesByFeature,
   }) {
-    final components = Presets.byId(templateId)?.components ?? const <String>[];
-    final out = <String>{};
-    for (final id in components) {
-      if (selected.contains(id)) continue;
-      out.addAll(routesByFeature[id] ?? const <String>[]);
-      // A feature that only makes sense with this one goes with it: the
-      // profile ("حسابي") needs the sign-in feature (auth).
-      for (final dep in dependents[id] ?? const <String>[]) {
-        out.addAll(routesByFeature[dep] ?? const <String>[]);
-      }
-    }
-    return out;
+    final keep = composition.toSet();
+    final keepRoutes = <String>{for (final id in keep) ...?routesByFeature[id]};
+    return {
+      for (final e in routesByFeature.entries)
+        if (!keep.contains(e.key))
+          for (final r in e.value)
+            if (!keepRoutes.contains(r)) r,
+    };
   }
 
   /// Only `tpl-<id>` of a template that has a preview is accepted. Anything

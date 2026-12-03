@@ -1,4 +1,5 @@
 import 'apps_api.dart';
+import 'composition_closure.dart';
 import 'api_base.dart';
 import 'apps_store.dart';
 import 'feature_groups.dart';
@@ -564,7 +565,12 @@ class _BannaAppState extends State<BannaApp> {
   /// first time a route of that group opens. Catalog features load through
   /// the entry-route wrappers in _ensureLoadedRoutes.
   void _ensureGroup(String group) {
-    final uid = groupUserId(group, PreviewSession.userId, _sessionUserId);
+    // An embedded preview without an app session (restaurant, bookings) has
+    // no signed-in user at all: it loads its groups as a sample customer so
+    // the in-memory fakes still answer and no screen spins on a null user.
+    final uid =
+        groupUserId(group, PreviewSession.userId, _sessionUserId) ??
+        (widget.embed != null ? 'preview-customer' : null);
     if (uid == null || !_loadedGroups.add(group)) return;
     T? f<T extends FeatureModule>() =>
         widget.features.whereType<T>().firstOrNull;
@@ -709,12 +715,22 @@ class _BannaAppState extends State<BannaApp> {
     // preview exactly as in the generated app: same entries, same rule.
     // A preview of an app with a selection hides the screens of the template's
     // features that were not selected (tabs and المزيد entries follow the routes).
+    // The composition of a preview selection: the closure compose and the
+    // export use; a selection that cannot be built still previews as its
+    // picks plus the always-on features (never the whole platform).
+    List<String> embedComposition(List<String> selected) {
+      try {
+        return compositionClosure(selected);
+      } on Object {
+        return <String>{...kAlwaysComposed, ...selected}.toList();
+      }
+    }
+
     final embedSel = widget.embed?.features;
     final hidden = embedSel == null
         ? const <String>{}
         : EmbedRoute.hiddenRoutes(
-            templateId: widget.embed!.templateId!,
-            selected: embedSel,
+            composition: embedComposition(embedSel),
             routesByFeature: {
               for (final f in widget.features) f.id: f.routes.keys,
             },
