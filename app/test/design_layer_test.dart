@@ -1,20 +1,24 @@
 import 'package:banna_app/design/layouts/screen_layouts.dart';
 import 'package:banna_app/design/theme/design_theme.dart';
 import 'package:banna_app/design/tokens/design_tokens.dart';
-import 'package:app_core/app_core.dart' show Midnight, MidnightTint;
+import 'package:material_ui/material_ui.dart' show Brightness, ThemeData;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test(
-    'the design layer gives the theme the host used inline before step 8',
-    () {
-      expect(designTint, MidnightTint.platform);
-      final a = designTheme();
-      final b = Midnight.theme(MidnightTint.platform);
-      expect(a.colorScheme, b.colorScheme);
-      expect(a.scaffoldBackgroundColor, b.scaffoldBackgroundColor);
-      expect(a.brightness, b.brightness);
-      expect(wideLayoutMinWidth, 720);
-    },
-  );
+  test('the design layer builds light and dark themes from the tokens', () {
+    final ThemeData light = designTheme();
+    final ThemeData dark = DesignTheme.dark();
+    expect(light.brightness, Brightness.light);
+    expect(dark.brightness, Brightness.dark);
+    // Both come from the shared tokens, not from inline values.
+    expect(light.colorScheme.primary, DesignColors.primary);
+    expect(dark.colorScheme.primary, DesignColors.primary);
+    expect(light.colorScheme.surface, DesignColors.lightSurface);
+    expect(dark.colorScheme.surface, DesignColors.darkSurface);
+    expect(
+      light.textTheme.bodyMedium?.fontFamily,
+      DesignTypography.arabicFontFamily,
+    );
+    expect(wideLayoutMinWidth, 720);
+  });
 }

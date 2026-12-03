@@ -1,7 +1,7 @@
 // DESIGN-LAYER
 // Light and dark Material themes composed only from shared design tokens.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../tokens/design_tokens.dart';
 

@@ -1,7 +1,7 @@
 // DESIGN-LAYER
 // Shared, value-only design tokens for Arabic-first feature interfaces.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class DesignColors {
   static const primary = Color(0xFF176B5B);
