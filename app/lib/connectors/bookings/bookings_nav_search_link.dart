@@ -12,6 +12,12 @@ final class BookingsNavSearchLink extends BookingsPart {
     w.eventBus.on<BookingNavRequested>().listen((event) {
       if (event.destination == BookingNavDestination.search) {
         w.navigator()?.pushNamed(BookingSearchFeature.homeRoute);
+        // A specialty tile carries its name: land on matching results
+        // instead of a blank search page.
+        final query = event.query;
+        if (query != null) {
+          w.feature<BookingSearchFeature>()?.cubit.searchFor(query);
+        }
       }
     });
   }

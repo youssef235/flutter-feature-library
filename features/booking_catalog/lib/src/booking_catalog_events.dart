@@ -60,9 +60,13 @@ final class BookingWithSpecialistRequested extends AppEvent {
 enum BookingNavDestination { myBookings, profile, search }
 
 /// Emitted when the user taps the bottom tabs, the avatar, the search bar
-/// or a specialty tile on the bookings home.
+/// or a specialty tile on the bookings home. A specialty tile carries its
+/// name in [query] so the host can pre-fill the search.
 final class BookingNavRequested extends AppEvent {
-  const BookingNavRequested({required this.destination});
+  const BookingNavRequested({required this.destination, this.query});
 
   final BookingNavDestination destination;
+
+  /// The specialty name when the tap came from a specialty tile.
+  final String? query;
 }

@@ -110,7 +110,10 @@ class BookingHomeScreen extends StatelessWidget {
                         child: GestureDetector(
                           onTap: () => context
                               .read<BookingCatalogCubit>()
-                              .navigate(BookingNavDestination.search),
+                              .navigate(
+                                BookingNavDestination.search,
+                                query: home.specialties[i].name,
+                              ),
                           child: _SpecialtyTile(specialty: home.specialties[i]),
                         ),
                       ),

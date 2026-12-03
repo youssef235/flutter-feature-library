@@ -54,6 +54,19 @@ void main() {
     expect(ratingLabel(4.8), '★ ٤٫٨');
   });
 
+  test('the home specialties find matching venues', () async {
+    // Each specialty on the bookings home pre-fills the search with its
+    // name; every one of them must land on results, not an empty page.
+    await cubit.searchFor('حلاقة');
+    expect(cubit.state.venues.first.name, 'صالون إليجانس');
+    await cubit.searchFor('أسنان');
+    expect(cubit.state.venues.first.name, 'عيادة سمايل كير');
+    await cubit.searchFor('تدريب');
+    expect(cubit.state.venues.map((v) => v.name), contains('برو ترينر ستوديو'));
+    await cubit.searchFor('سبا');
+    expect(cubit.state.venues, hasLength(5));
+  });
+
   test('sorting reorders and open filters', () async {
     await cubit.searchFor('سبا');
     expect(cubit.state.venues, hasLength(5));
