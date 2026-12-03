@@ -101,7 +101,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   child: Text(
                     label,
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w800,
                       color: _tab == i ? tint.ink : Midnight.muted,
                     ),

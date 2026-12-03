@@ -52,14 +52,14 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
           Expanded(
             child: Text(
               label,
               style: TextStyle(
-                fontSize: bold ? 14 : 12,
+                fontSize: bold ? 17 : 14.5,
                 fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
                 color: bold ? Midnight.ink : Midnight.label,
               ),
@@ -68,7 +68,7 @@ class _Row extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              fontSize: bold ? 15 : 12,
+              fontSize: bold ? 19 : 14.5,
               fontWeight: FontWeight.w900,
               color: color ?? (bold ? MidnightTint.amber.acc : Midnight.ink),
             ),

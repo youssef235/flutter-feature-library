@@ -41,7 +41,7 @@ class OrderDetailScreen extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w800,
                     color: Midnight.ink,
                   ),
@@ -50,7 +50,7 @@ class OrderDetailScreen extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     sub,
-                    style: TextStyle(fontSize: 10, color: Midnight.muted),
+                    style: TextStyle(fontSize: 12.5, color: Midnight.muted),
                   ),
                 ],
               ],
@@ -100,7 +100,7 @@ class OrderDetailScreen extends StatelessWidget {
                           Text(
                             '${order.restaurantName} — ${order.placedLabel}',
                             style: TextStyle(
-                              fontSize: 10.5,
+                              fontSize: 13.5,
                               color: Midnight.muted,
                             ),
                           ),
@@ -135,7 +135,7 @@ class OrderDetailScreen extends StatelessWidget {
                                   Text(
                                     line.label,
                                     style: TextStyle(
-                                      fontSize: 12.5,
+                                      fontSize: 14.5,
                                       fontWeight: FontWeight.w800,
                                       color: Midnight.ink,
                                     ),
@@ -144,7 +144,7 @@ class OrderDetailScreen extends StatelessWidget {
                                     Text(
                                       line.customization!,
                                       style: TextStyle(
-                                        fontSize: 10,
+                                        fontSize: 12.5,
                                         color: Midnight.muted,
                                       ),
                                     ),
@@ -154,7 +154,7 @@ class OrderDetailScreen extends StatelessWidget {
                             Text(
                               ordersPrice(line.lineTotal),
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: 14.5,
                                 fontWeight: FontWeight.w900,
                                 color: Midnight.ink,
                               ),
@@ -216,7 +216,7 @@ class OrderDetailScreen extends StatelessWidget {
                           child: Text(
                             'مساعدة',
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 15.5,
                               fontWeight: FontWeight.w800,
                               color: Midnight.ink,
                             ),

@@ -59,7 +59,7 @@ class DeliverySpeedPicker extends StatelessWidget {
                             speed.label,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 13.5,
                               fontWeight: FontWeight.w800,
                               color: Midnight.ink,
                             ),
@@ -68,7 +68,7 @@ class DeliverySpeedPicker extends StatelessWidget {
                           Text(
                             speed.timeLabel,
                             style: TextStyle(
-                              fontSize: 9,
+                              fontSize: 12.5,
                               color: Midnight.muted,
                             ),
                           ),
@@ -76,7 +76,7 @@ class DeliverySpeedPicker extends StatelessWidget {
                           Text(
                             speed.fee == 0 ? 'مجانًا' : ordersPrice(speed.fee),
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 13.5,
                               fontWeight: FontWeight.w900,
                               color: speed.fee == 0 ? ordersGreen : ordersAmber,
                             ),
@@ -233,7 +233,7 @@ class OrderCard extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 13.5,
             fontWeight: FontWeight.w800,
             color: primary ? tint.ink : Midnight.ink,
           ),
@@ -259,7 +259,7 @@ class OrderCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                OrderGlyph(icon: icon),
+                OrderGlyph(icon: icon, size: 58),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -268,7 +268,7 @@ class OrderCard extends StatelessWidget {
                       Text(
                         '${order.restaurantName} — ${order.orderNumber}',
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: Midnight.ink,
                         ),
@@ -276,7 +276,7 @@ class OrderCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         order.placedLabel,
-                        style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                        style: TextStyle(fontSize: 12, color: Midnight.muted),
                       ),
                     ],
                   ),
@@ -290,7 +290,7 @@ class OrderCard extends StatelessWidget {
             ),
             Text(
               order.itemsSummary,
-              style: TextStyle(fontSize: 10.5, color: Midnight.label),
+              style: TextStyle(fontSize: 13, color: Midnight.label),
             ),
             if (ongoing) ...[
               const SizedBox(height: 10),
@@ -310,7 +310,7 @@ class OrderCard extends StatelessWidget {
                 Text(
                   ordersPrice(order.total),
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 17,
                     fontWeight: FontWeight.w900,
                     color: ordersAmber,
                   ),

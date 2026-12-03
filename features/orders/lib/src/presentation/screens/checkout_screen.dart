@@ -52,7 +52,7 @@ class CheckoutScreen extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w800,
                     color: Midnight.ink,
                   ),
@@ -60,7 +60,7 @@ class CheckoutScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: TextStyle(fontSize: 10, color: Midnight.muted),
+                  style: TextStyle(fontSize: 12.5, color: Midnight.muted),
                 ),
               ],
             ),
@@ -71,7 +71,7 @@ class CheckoutScreen extends StatelessWidget {
               child: const Text(
                 'تغيير',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w800,
                   color: ordersAmber,
                 ),
@@ -129,10 +129,10 @@ class CheckoutScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 TextField(
                   key: const Key('orders.notes'),
-                  style: TextStyle(fontSize: 12, color: Midnight.ink),
+                  style: TextStyle(fontSize: 14.5, color: Midnight.ink),
                   decoration: InputDecoration(
                     hintText: 'ملاحظات للمطعم أو الطيار (اختياري)...',
-                    hintStyle: TextStyle(fontSize: 11, color: Midnight.muted),
+                    hintStyle: TextStyle(fontSize: 13.5, color: Midnight.muted),
                     filled: true,
                     fillColor: Midnight.glass,
                     contentPadding: const EdgeInsets.all(16),

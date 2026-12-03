@@ -24,41 +24,48 @@ class CartEntryTile extends StatelessWidget {
           key: key,
           onTap: onTap,
           child: Container(
-            width: 24,
-            height: 24,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               gradient: filled ? tint.gradient : null,
               color: filled ? null : Midnight.glass2,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(11),
             ),
             child: Icon(
               icon,
-              size: 14,
+              size: 20,
               color: filled ? tint.ink : Midnight.muted,
             ),
           ),
         );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
       child: GlassCard(
-        radius: 18,
-        padding: const EdgeInsets.all(12),
+        radius: 20,
+        padding: const EdgeInsets.all(14),
         child: Row(
           children: [
             Container(
-              width: 62,
-              height: 62,
+              width: 88,
+              height: 88,
               decoration: BoxDecoration(
-                color: MidnightTint.amber.acc.withValues(alpha: 0.200),
-                borderRadius: BorderRadius.circular(16),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    tint.acc.withValues(alpha: 0.32),
+                    tint.acc.withValues(alpha: 0.10),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(18),
               ),
               child: Icon(
                 cartItemIcon(entry.itemId),
-                size: 30,
+                size: 40,
                 color: tint.acc,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,26 +73,26 @@ class CartEntryTile extends StatelessWidget {
                   Text(
                     entry.itemName,
                     style: TextStyle(
-                      fontSize: 13.5,
+                      fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: Midnight.ink,
                     ),
                   ),
                   if (entry.customizationSummary.isNotEmpty) ...[
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 4),
                     Text(
                       entry.customizationSummary,
-                      style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                      style: TextStyle(fontSize: 12, color: Midnight.muted),
                     ),
                   ],
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(5),
+                        padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
                           color: Midnight.glass,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: Midnight.line),
                         ),
                         child: Row(
@@ -96,16 +103,16 @@ class CartEntryTile extends StatelessWidget {
                               true,
                               () => onQuantityChanged(entry.quantity + 1),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 12),
                             Text(
                               cartDigits('${entry.quantity}'),
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w900,
                                 color: Midnight.ink,
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 12),
                             step(
                               Key('cart.entry.${entry.itemId}.minus'),
                               Icons.remove,
@@ -119,7 +126,7 @@ class CartEntryTile extends StatelessWidget {
                       Text(
                         cartPrice(entry.lineTotal),
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 16,
                           fontWeight: FontWeight.w900,
                           color: tint.acc,
                         ),

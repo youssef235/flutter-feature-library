@@ -31,13 +31,16 @@ class OrderConfirmScreen extends StatelessWidget {
             Text(
               value,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 14.5,
                 fontWeight: FontWeight.w900,
                 color: Midnight.ink,
               ),
             ),
             const SizedBox(height: 3),
-            Text(label, style: TextStyle(fontSize: 9, color: Midnight.muted)),
+            Text(
+              label,
+              style: TextStyle(fontSize: 12.5, color: Midnight.muted),
+            ),
           ],
         ),
       ),
@@ -48,7 +51,7 @@ class OrderConfirmScreen extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 7),
     child: Row(
       children: [
-        Text(label, style: TextStyle(fontSize: 11.5, color: Midnight.label)),
+        Text(label, style: TextStyle(fontSize: 13.5, color: Midnight.label)),
         const SizedBox(width: 16),
         Expanded(
           child: Align(alignment: AlignmentDirectional.centerEnd, child: value),
@@ -75,7 +78,7 @@ class OrderConfirmScreen extends StatelessWidget {
           );
         }
         final valueStyle = TextStyle(
-          fontSize: 12,
+          fontSize: 14.5,
           fontWeight: FontWeight.w800,
           color: Midnight.ink,
         );
@@ -118,7 +121,7 @@ class OrderConfirmScreen extends StatelessWidget {
                 '${order.restaurantName} أكّد طلبك وبدأ التحضير.\nهنبعتلك إشعار أول ما الطيار يتحرك.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 13.5,
                   height: 1.7,
                   color: Midnight.muted,
                 ),
@@ -134,7 +137,7 @@ class OrderConfirmScreen extends StatelessWidget {
                       Text(
                         order.orderNumber,
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 15.5,
                           fontWeight: FontWeight.w900,
                           color: ordersAmber,
                         ),
@@ -193,7 +196,7 @@ class OrderConfirmScreen extends StatelessWidget {
                   child: Text(
                     'العودة للرئيسية',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 15.5,
                       fontWeight: FontWeight.w800,
                       color: Midnight.ink,
                     ),

@@ -75,7 +75,7 @@ class StatusPill extends StatelessWidget {
       child: Text(
         status.arabicLabel,
         style: TextStyle(
-          fontSize: 10,
+          fontSize: 12.5,
           fontWeight: FontWeight.w800,
           color: color,
         ),
