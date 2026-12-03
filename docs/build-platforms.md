@@ -31,3 +31,11 @@ Workflow يدوي فقط (workflow_dispatch) يبني تركيبة جاهزة (`
 
 - شغّل الـworkflow عند الحاجة فقط؛ كل تشغيل يستهلك دقائق مدفوعة على الريبو الخاص.
 - قيمة `API_BASE_URL` داخل البناء قيمة placeholder؛ هذه النواتج لإثبات البناء فقط وليست نسخًا تشغيلية.
+
+## Windows laptop: APK from a source zip
+
+`tools/build-apk.ps1 -SourceZip <zip>` unpacks an exported app source, reads
+`build-metadata.json` and `blueprint.json`, writes the dart-defines as a UTF-8 JSON
+file, runs `flutter pub get` and `flutter build apk --release`, and copies the APK to
+the Desktop. Needs Flutter, the Android SDK and a JDK on the laptop. Not yet run in
+PowerShell (logic and the Flutter build were checked on Linux). The APK is debug-signed.
