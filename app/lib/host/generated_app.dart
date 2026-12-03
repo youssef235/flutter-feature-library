@@ -149,7 +149,7 @@ class _GeneratedAppState extends State<GeneratedApp> {
       title: GeneratedConfig.title,
       navigatorKey: _navigatorKey,
       theme: designTheme(),
-      darkTheme: designTheme(),
+      darkTheme: DesignTheme.dark(),
       themeMode: _themeMode == ThemeMode.light ? ThemeMode.dark : _themeMode,
       locale: _locale,
       initialRoute: AuthFeature.loginRoute,
