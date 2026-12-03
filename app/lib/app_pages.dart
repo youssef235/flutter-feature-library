@@ -4,6 +4,7 @@ import 'ui/pui.dart';
 import 'ui/platform_features.dart';
 
 import 'package:feature_admin/feature_admin.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apps_api.dart';
@@ -1598,22 +1599,10 @@ class _AppDetailsBody extends StatelessWidget {
                     builder: (_) => PlatformFeaturePage(
                       feature: f,
                       appName: app.name,
-                      live: f.id == 'source'
-                          ? {
-                              f.actions.first: () async {
-                                try {
-                                  final saved = await store.downloadSource(
-                                    app.id,
-                                  );
-                                  return saved
-                                      ? 'بدأ تنزيل كود المصدر. المتصفح هيعرض شريط التقدّم.'
-                                      : 'التنزيل متاح من المتصفح فقط.';
-                                } on AppsFailure catch (e) {
-                                  return e.message;
-                                }
-                              },
-                            }
-                          : const {},
+                      live: deliveryLiveActions(store, app, f),
+                      statsLoader: f.id == 'apk'
+                          ? () => apkStatsFor(store, app)
+                          : null,
                     ),
                   ),
                 ),
@@ -2076,6 +2065,98 @@ class _BuildButtonState extends State<_BuildButton> {
 }
 
 // ───────────────────────── help ─────────────────────────
+
+
+/// The delivery card actions that are wired to the real service. Every card
+/// here answers with a real result or with what is actually missing; nothing
+/// pretends to have run.
+Map<String, Future<String> Function()> deliveryLiveActions(
+  AppsStore store,
+  AppProject app,
+  PlatformFeature f,
+) {
+  String done(bool saved, String ok) =>
+      saved ? ok : 'التنزيل متاح من المتصفح فقط.';
+  switch (f.id) {
+    case 'apk':
+      return {
+        'تنزيل APK': () async {
+          try {
+            final saved = await store.downloadApk(app.id);
+            return done(saved, 'بدأ التحميل. المتصفح هيعرض شريط التقدّم.');
+          } on AppsFailure catch (e) {
+            return e.message;
+          }
+        },
+        'مشاركة رابط التنزيل': () async {
+          try {
+            final link = await store.apkLink(app.id);
+            await Clipboard.setData(ClipboardData(text: link.url));
+            return 'اتنسخ رابط التنزيل. الصقه في أي مكان عشان تبعته.';
+          } on AppsFailure catch (e) {
+            return e.message;
+          }
+        },
+      };
+    case 'aab':
+      return {
+        'تنزيل AAB': () async =>
+            'ملف AAB لسه مش متاح: البناء الحالي بينتج APK، والسيرفر مش بيدّي رابط AAB.',
+        'دليل النشر': () async =>
+            'دليل النشر مش مكتوب جوه المنصة بعد. الخطوات في صفحة Google Play Console.',
+      };
+    case 'signing-key':
+      return {
+        'تصدير نسخة احتياطية': () async =>
+            'تصدير مفتاح التوقيع لسه مش متاح من المنصة.',
+        'توليد مفتاح جديد': () async =>
+            'توليد مفتاح جديد لسه مش متاح من المنصة.',
+      };
+    case 'source':
+      return {
+        f.actions.first: () async {
+          try {
+            final saved = await store.downloadSource(app.id);
+            return done(
+              saved,
+              'بدأ تنزيل كود المصدر. المتصفح هيعرض شريط التقدّم.',
+            );
+          } on AppsFailure catch (e) {
+            return e.message;
+          }
+        },
+      };
+    default:
+      return const {};
+  }
+}
+
+/// The APK card's stat row, read from the real build: state, build id and the
+/// file name the server hands out. Size and version are not reported by the
+/// backend yet, so they are absent rather than invented.
+Future<List<(String, String)>> apkStatsFor(
+  AppsStore store,
+  AppProject app,
+) async {
+  final build = app.build;
+  if (build == null) return const [('الحالة', 'لسه ما اتبناش')];
+  final short = build.buildId.length > 8
+      ? build.buildId.substring(0, 8)
+      : build.buildId;
+  if (build.status != BuildStatus.success) {
+    return [('الحالة', 'البناء لسه ما اكتملش'), ('معرّف البناء', short)];
+  }
+  try {
+    final link = await store.apkLink(app.id);
+    return [
+      ('الحالة', 'جاهز'),
+      ('معرّف البناء', short),
+      ('اسم الملف', link.fileName),
+    ];
+  } on AppsFailure {
+    return [('الحالة', 'جاهز'), ('معرّف البناء', short)];
+  }
+}
 
 class HelpPage extends StatelessWidget {
   const HelpPage({super.key});
