@@ -238,7 +238,7 @@ class _PreviewPanel extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Transform.rotate(
-              angle: -0.04,
+              angle: -0.28,
               child: const Padding(
                 padding: EdgeInsets.only(bottom: 56),
                 child: AuthStaticPreview(),
