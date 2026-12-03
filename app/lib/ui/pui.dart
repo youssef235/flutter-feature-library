@@ -64,37 +64,6 @@ abstract final class Pui {
   );
 }
 
-/// Yellow ticker strip at the top of every platform page.
-class PuiTicker extends StatelessWidget {
-  const PuiTicker({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final text = 'ابنِ تطبيقك بدون كود ✦ معاينة حية ✦ APK و AAB جاهزين ✦ ' * 8;
-    return Container(
-      height: 26,
-      decoration: const BoxDecoration(color: Pui.primary),
-      child: ClipRect(
-        child: OverflowBox(
-          maxWidth: double.infinity,
-          alignment: Alignment.centerRight,
-          child: Text(
-            text,
-            maxLines: 1,
-            softWrap: false,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              decoration: TextDecoration.none,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class PuiScaffold extends StatelessWidget {
   const PuiScaffold({
     super.key,
@@ -115,10 +84,7 @@ class PuiScaffold extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Pui.bg,
         body: Column(
-          children: [
-            const PuiTicker(),
-            Expanded(child: child),
-          ],
+          children: [Expanded(child: child)],
         ),
         bottomNavigationBar: bottom,
       ),
