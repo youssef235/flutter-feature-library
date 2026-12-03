@@ -769,3 +769,15 @@ Architect ruling of 2026-12-01 as received, copied from the WhatsApp message wam
 The dashboard is a SEPARATE web app (not inside the platform), generated per app from the manifests' admin blocks, exportable and
 hostable on its own (customer's domain, or ours with a paid domain subscription), with app-manager login. Design proposal: docs/DASHBOARD_DESIGN.md.
 Status: design only. Hosting and subscription cost money: nothing is committed or bought. Relates to P2-F, P2-N, P2-O.
+
+## iOS verification plan (Owner decision relayed 2026-12-04 01:18; PLAN ONLY, no account linked, nothing spent)
+Goal: be more than 90% sure the iOS build works and can be uploaded the day a Mac and a paid Apple account exist, using only free cloud minutes.
+Free tier facts (vendor pages, checked 2026-12-04): Codemagic personal plan 500 free macOS M2 minutes per month, 1 parallel build (https://codemagic.io/pricing/). GitHub Actions private-repo credit is exhausted until 2026-01-01 per the Owner, so it is not counted.
+Will be tried free (unsigned, `flutter build ios --no-codesign`, plus simulator run):
+ 1. `flutter build ios --no-codesign` of each preset (blank, store, restaurant, bookings) from the exported source zip. Proves compile and pod install.
+ 2. `flutter analyze` and the generated app's tests on the macOS runner.
+ 3. Run the unsigned app on an iOS simulator and take screenshots (proves launch, Arabic RTL, fonts, image loading).
+ 4. Check Info.plist permission strings for every plugin (image_picker photo library, notifications) and the bundle id.
+Minute budget: one build is about 10 to 15 minutes (estimate, not measured). Plan: one measured trial build first (about 15 min), then 4 presets once, keep at least 200 minutes spare per month. Never run a matrix on every commit.
+Cannot be proven without the paid Apple Developer account: code signing and provisioning, install on a real iPhone beyond the 7-day personal team, TestFlight and App Store upload and review, push notifications (APNs key), Apple Pay or in-app purchase behaviour.
+Not started: no Codemagic account linked, nothing configured. Needs the Owner's go-ahead before linking any account.
