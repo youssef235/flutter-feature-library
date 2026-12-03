@@ -542,62 +542,84 @@ class _WizardStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget dot(int i) {
-      final done = i < current;
-      final active = i == current;
-      return Container(
-        width: 22,
-        height: 22,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: done || active ? Pui.accent : Pui.soft,
-          border: active ? Border.all(color: Pui.accent, width: 2) : null,
-        ),
-        child: Center(
-          child: done
-              ? const Icon(Icons.check, size: 13, color: Colors.white)
-              : Text(
-                  arabicDigits(i + 1),
-                  style: TextStyle(
-                    color: active ? Colors.white : Pui.muted,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
+    // On a 390px phone the four labels and four connectors do not fit side by
+    // side: the flexible line ate the labels' width and every label was
+    // painted as "المكو…". A narrow row keeps a short fixed connector and
+    // gives the labels the rest, so the words stay whole.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final narrow = constraints.maxWidth < 460;
+        final dotSize = narrow ? 18.0 : 22.0;
+        final gap = narrow ? 4.0 : 6.0;
+
+        Widget dot(int i) {
+          final done = i < current;
+          final active = i == current;
+          return Container(
+            width: dotSize,
+            height: dotSize,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: done || active ? Pui.accent : Pui.soft,
+              border: active ? Border.all(color: Pui.accent, width: 2) : null,
+            ),
+            child: Center(
+              child: done
+                  ? const Icon(Icons.check, size: 13, color: Colors.white)
+                  : Text(
+                      arabicDigits(i + 1),
+                      style: TextStyle(
+                        color: active ? Colors.white : Pui.muted,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+            ),
+          );
+        }
+
+        Widget connector(int i) {
+          final line = Container(
+            height: 2,
+            margin: EdgeInsets.symmetric(horizontal: narrow ? 4 : 6),
+            decoration: BoxDecoration(
+              color: i <= current ? Pui.accent : Pui.soft,
+              borderRadius: BorderRadius.circular(99),
+            ),
+          );
+          return narrow
+              ? SizedBox(width: 8, child: line)
+              : Expanded(child: line);
+        }
+
+        return Row(
+          children: [
+            for (var i = 0; i < labels.length; i++) ...[
+              if (i > 0) connector(i),
+              dot(i),
+              SizedBox(width: gap),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    labels[i],
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      color: i == current ? Pui.accent : Pui.muted,
+                      fontSize: 12.5,
+                      fontWeight: i == current
+                          ? FontWeight.w800
+                          : FontWeight.w600,
+                    ),
                   ),
                 ),
-        ),
-      );
-    }
-
-    return Row(
-      children: [
-        for (var i = 0; i < labels.length; i++) ...[
-          if (i > 0)
-            Expanded(
-              child: Container(
-                height: 2,
-                margin: const EdgeInsets.symmetric(horizontal: 6),
-                decoration: BoxDecoration(
-                  color: i <= current ? Pui.accent : Pui.soft,
-                  borderRadius: BorderRadius.circular(99),
-                ),
               ),
-            ),
-          dot(i),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              labels[i],
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: i == current ? Pui.accent : Pui.muted,
-                fontSize: 12.5,
-                fontWeight: i == current ? FontWeight.w800 : FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ],
+            ],
+          ],
+        );
+      },
     );
   }
 }
