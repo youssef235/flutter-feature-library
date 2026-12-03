@@ -168,6 +168,10 @@ Future<void> main() async {
           : SpringBootProfileRepository(apiClient: apiClient),
     )..init(context),
     SettingsFeature(
+      // English is not built yet, so the language section is hidden instead of
+      // offering a choice that changes nothing. Reopen with enAr when the
+      // English strings ship.
+      config: const SettingsConfig(languages: LanguageOptions.enOnly),
       repository: apiClient == null
           ? null
           : SpringBootSettingsRepository(apiClient: apiClient),
