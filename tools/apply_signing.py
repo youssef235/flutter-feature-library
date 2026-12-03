@@ -44,8 +44,12 @@ RELEASE_BLOCK = """    signingConfigs {
         }
     }"""
 
-PROPS_LOADER = """val keystoreProperties = java.util.Properties().apply {
-    load(java.io.FileInputStream(file("key.properties")))
+IMPORTS = "import java.util.Properties\nimport java.io.FileInputStream\n\n"
+
+# In Gradle Kotlin DSL `java` resolves to the java extension, not the
+# package, so the loader must use the imported simple names.
+PROPS_LOADER = """val keystoreProperties = Properties().apply {
+    load(FileInputStream(file("key.properties")))
 }
 
 """
@@ -94,6 +98,7 @@ def main() -> int:
               "(template drift). The build stops here instead of shipping "
               "a debug-signed release.")
         return 1
+    gradle = IMPORTS + gradle
     gradle = gradle.replace("android {", PROPS_LOADER + "android {", 1)
     gradle = gradle.replace(DEBUG_BLOCK, RELEASE_BLOCK, 1)
     with open(GRADLE, "w", encoding="utf-8") as fh:
