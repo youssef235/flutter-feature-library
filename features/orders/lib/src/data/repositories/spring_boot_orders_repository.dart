@@ -56,7 +56,11 @@ final class SpringBootOrdersRepository implements OrdersRepository {
 
   @override
   Future<List<Order>> myOrders(String userId) async {
-    final json = await _apiClient.getJson('orders/$userId');
-    return OrderDto.listFromEnvelope(json);
+    try {
+      final json = await _apiClient.getJson('orders/$userId');
+      return OrderDto.listFromEnvelope(json);
+    } on ApiException catch (e) {
+      throw OrdersException('server', e.message);
+    }
   }
 }

@@ -134,8 +134,10 @@ final class ProfileCubit extends Cubit<ProfileState> {
   }
 
   String _describe(Exception error) {
+    // ApiException messages are already user-safe (Spring error bodies);
+    // its toString would leak the status code into the UI.
+    if (error is ApiException) return error.message;
     final text = error.toString();
-    // ApiException messages are already user-safe (Spring error bodies).
     const prefix = 'Exception: ';
     return text.startsWith(prefix) ? text.substring(prefix.length) : text;
   }
