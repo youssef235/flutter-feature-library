@@ -2,6 +2,17 @@ import 'package:app_core/app_core.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Throws the transport failure the guarded client raises when the
+/// backend is unreachable.
+final class _OfflineRepository implements ProfileRepository {
+  @override
+  Future<UserProfile> fetchProfile(String userId) =>
+      throw const ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة تانية.');
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
 void main() {
   const identity = UserIdentity(
     userId: 'u1',
@@ -64,6 +75,20 @@ void main() {
 
     expect(cubit.state.status, ProfileStatus.error);
     expect(cubit.state.message, isNotEmpty);
+  });
+
+  test('an offline load shows the clean Arabic message, not the toString',
+      () async {
+    final offline = ProfileCubit(
+      repository: _OfflineRepository(),
+      eventBus: eventBus,
+    );
+
+    await offline.loadFor(identity);
+
+    expect(offline.state.status, ProfileStatus.error);
+    expect(offline.state.message, 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.');
+    await offline.close();
   });
 
   test('clear wipes the previous user state on sign-out', () async {
