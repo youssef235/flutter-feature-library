@@ -1,5 +1,6 @@
 import 'apps_api.dart';
 import 'composition_closure.dart';
+import 'presets/presets.dart';
 import 'api_base.dart';
 import 'apps_store.dart';
 import 'feature_groups.dart';
@@ -726,11 +727,24 @@ class _BannaAppState extends State<BannaApp> {
       }
     }
 
-    final embedSel = widget.embed?.features;
-    final hidden = embedSel == null
+    // A bare `/preview-embed/tpl-x` (no `?f=`) means the whole TEMPLATE —
+    // its own components plus the platform basics — never the whole
+    // platform: without this the preview's المزيد tab lists the screens of
+    // features the template does not contain (and duplicates the ones that
+    // exist in two groups, like coupons and support).
+    final embed = widget.embed;
+    final embedSel = embed?.features;
+    final wholeTemplate = embedSel == null && embed?.templateId != null
+        ? <String>[
+            ...?Presets.byId(embed!.templateId!)?.components,
+            ...EmbedRoute.coreFeatures,
+          ]
+        : null;
+    final effectiveSel = embedSel ?? wholeTemplate;
+    final hidden = effectiveSel == null
         ? const <String>{}
         : EmbedRoute.hiddenRoutes(
-            composition: embedComposition(embedSel),
+            composition: embedComposition(effectiveSel),
             routesByFeature: {
               for (final f in widget.features) f.id: f.routes.keys,
             },
@@ -744,7 +758,6 @@ class _BannaAppState extends State<BannaApp> {
     final routeMap = {...shownRoutes, ...moreRoutes(shownRoutes)};
     // The wide details page shows the preview beside it, built exactly like
     // the framed full-page one.
-    final embed = widget.embed;
     if (embed != null) return _embedApp(embed.templateId!, routeMap);
     return MaterialApp(
       title: BuildConfig.title,
