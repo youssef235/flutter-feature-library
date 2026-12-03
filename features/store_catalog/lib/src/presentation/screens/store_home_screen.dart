@@ -316,7 +316,7 @@ class StoreHomeScreen extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: 1.04,
+        childAspectRatio: 0.78,
         children: [
           for (final p in products)
             StoreProductCard(

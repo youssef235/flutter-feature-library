@@ -176,7 +176,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                           physics: const NeverScrollableScrollPhysics(),
                           mainAxisSpacing: 12,
                           crossAxisSpacing: 12,
-                          childAspectRatio: 1.04,
+                          childAspectRatio: 0.78,
                           children: [
                             for (final p in state.searchResults)
                               StoreProductCard(

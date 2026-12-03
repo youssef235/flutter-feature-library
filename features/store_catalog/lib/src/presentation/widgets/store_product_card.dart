@@ -28,18 +28,25 @@ class StoreProductCard extends StatelessWidget {
     return GlassCard(
       radius: 18,
       onTap: onTap,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Stack(
             children: [
               Container(
-                height: 74,
+                height: 118,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: MidnightTint.violet.acc.withValues(alpha: 0.078),
-                  borderRadius: BorderRadius.circular(13),
+                  gradient: RadialGradient(
+                    center: const Alignment(0, -0.3),
+                    radius: 1.0,
+                    colors: [
+                      MidnightTint.violet.acc.withValues(alpha: 0.26),
+                      MidnightTint.violet.acc.withValues(alpha: 0.06),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: ContentImage(
@@ -56,15 +63,15 @@ class StoreProductCard extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: onFavorite,
                   child: Container(
-                    width: 26,
-                    height: 26,
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
                       color: const Color(0x66000000),
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Icon(
                       isFavorite ? Icons.favorite : Icons.favorite_border,
-                      size: 13,
+                      size: 17,
                       color: isFavorite ? _violet : Midnight.label,
                     ),
                   ),
@@ -95,41 +102,50 @@ class StoreProductCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: Midnight.ink,
-              fontSize: 12,
+              fontSize: 13.5,
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Row(
             children: [
-              Text(
-                formatPrice(product.price),
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w900,
-                  color: _violet,
-                ),
-              ),
-              if (product.oldPrice != null) ...[
-                const SizedBox(width: 5),
-                Flexible(
-                  child: Text(
-                    formatPrice(product.oldPrice!),
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 8.5,
-                      color: Midnight.muted,
-                      decoration: TextDecoration.lineThrough,
-                    ),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        formatPrice(product.price),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                          color: _violet,
+                        ),
+                      ),
+                      if (product.oldPrice != null) ...[
+                        const SizedBox(width: 5),
+                        Text(
+                          formatPrice(product.oldPrice!),
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: Midnight.muted,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-              ],
+              ),
+              const SizedBox(width: 6),
               const Spacer(),
-              Icon(Icons.star_rounded, size: 11, color: MidnightTint.amber.acc),
+              Icon(Icons.star_rounded, size: 14, color: MidnightTint.amber.acc),
               const SizedBox(width: 2),
               Text(
                 arabicDigits(product.rating.toStringAsFixed(1)),
-                style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                style: TextStyle(fontSize: 11.5, color: Midnight.muted),
               ),
             ],
           ),
@@ -147,14 +163,14 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
       color: bg,
       borderRadius: BorderRadius.circular(7),
     ),
     child: Text(
       text,
-      style: TextStyle(color: fg, fontSize: 9, fontWeight: FontWeight.w800),
+      style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w800),
     ),
   );
 }

@@ -63,7 +63,7 @@ class StoreListingScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 1.04,
+                    childAspectRatio: 0.78,
                     children: [
                       for (final p in state.listingProducts)
                         StoreProductCard(
