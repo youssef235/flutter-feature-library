@@ -137,11 +137,29 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
     }
   }
 
-  /// The احجز مع <name> CTA (design b3).
+  /// The احجز مع <name> CTA (design b3): books the specialist's first
+  /// service with them, through the same slot-selection event the service
+  /// detail emits, so the host's wiring (never an import, rule 11) starts
+  /// the flow. A specialist without services keeps the CTA hidden, so the
+  /// event is never orphaned.
   void requestBookingWithSpecialist() {
     final specialist = state.specialist;
     if (specialist == null) return;
     _eventBus.emit(BookingWithSpecialistRequested(specialistId: specialist.id));
+    final service = specialist.services.isEmpty
+        ? null
+        : specialist.services.first;
+    if (service == null) return;
+    _eventBus.emit(
+      BookingSlotSelectionRequested(
+        serviceId: service.id,
+        packageName: service.name,
+        priceEgp: service.priceEgp,
+        venueName: specialist.venueName,
+        durationMin: service.durationMin,
+        specialistName: specialist.name,
+      ),
+    );
   }
 
   /// A nearby venue card tap (design b1 قريب منك): loads that venue's

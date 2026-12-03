@@ -351,7 +351,10 @@ class _SpecialistFooter extends StatelessWidget {
     return BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
       builder: (context, state) {
         final sp = state.specialist;
-        if (sp == null) return const SizedBox.shrink();
+        // No bookable service, no book button: the CTA would be dead.
+        if (sp == null || sp.services.isEmpty) {
+          return const SizedBox.shrink();
+        }
         final firstName = sp.name.split(' ').length > 1
             ? sp.name.split(' ')[1]
             : sp.name;

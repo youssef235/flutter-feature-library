@@ -152,6 +152,53 @@ void main() {
     expect(find.text('طارق فؤاد'), findsOneWidget);
     expect(find.text('احجز مع كريم'), findsOneWidget);
   });
+
+  testWidgets('a specialist without services hides the booking CTA instead '
+      'of showing a dead button', (tester) async {
+    final noServices = BookingCatalogCubit(
+      repository: _NoServicesRepository(),
+      eventBus: eventBus,
+    );
+    await tester.runAsync(() => noServices.openSpecialist('bsp-none'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: noServices,
+          child: const BookingSpecialistScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('ملف الأخصائي'), findsOneWidget);
+    expect(find.textContaining('احجز مع'), findsNothing);
+  });
+}
+
+class _NoServicesRepository implements BookingCatalogRepository {
+  final _fake = FakeBookingCatalogRepository();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Function.apply(
+    // ignore: avoid_dynamic_calls
+    (_fake as dynamic).noSuchMethod,
+    [invocation],
+  );
+
+  @override
+  Future<BookingSpecialist> specialist(String specialistId) async {
+    return const BookingSpecialist(
+      id: 'bsp-none',
+      name: 'أ. بلا خدمات',
+      title: 'حلاقة',
+      venueName: 'صالون إليجانس',
+      rating: 4.5,
+      yearsExperience: 3,
+      bookingsLabel: '١٠٠',
+      commitmentPct: 90,
+      services: [],
+      reviews: [],
+    );
+  }
 }
 
 class _EmptyHomeRepository implements BookingCatalogRepository {

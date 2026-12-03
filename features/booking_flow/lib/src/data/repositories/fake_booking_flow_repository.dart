@@ -90,7 +90,16 @@ final class FakeBookingFlowRepository implements BookingFlowRepository {
   @override
   Future<BookingAvailability> availability(String serviceId) async {
     await Future<void>.delayed(_delay);
-    if (serviceId != 'bsvc-haircut') {
+    // The demo availability is generic; every catalog demo service id gets
+    // the same seeded days so the preview's booking flow is walkable from
+    // any service or specialist. Unknown ids still fail honestly.
+    const known = {
+      'bsvc-haircut',
+      'bsvc-full-package',
+      'bsvc-dental-checkup',
+      'bsvc-training-session',
+    };
+    if (!known.contains(serviceId)) {
       throw const BookingFlowException('not_found', 'الخدمة دي مش موجودة');
     }
     return BookingAvailability(

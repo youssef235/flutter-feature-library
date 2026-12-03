@@ -69,6 +69,25 @@ void main() {
     await booking;
   });
 
+  test('the specialist CTA also requests slot selection for his first '
+      'service', () async {
+    await cubit.openSpecialist('bsp-karem');
+    final slot = expectLater(
+      eventBus.on<BookingSlotSelectionRequested>(),
+      emits(
+        isA<BookingSlotSelectionRequested>()
+            .having((e) => e.serviceId, 'serviceId', 'bsvc-haircut')
+            .having((e) => e.packageName, 'packageName', 'حلاقة + ذقن')
+            .having((e) => e.durationMin, 'durationMin', 45)
+            .having((e) => e.priceEgp, 'priceEgp', 120)
+            .having((e) => e.venueName, 'venueName', 'صالون إليجانس')
+            .having((e) => e.specialistName, 'specialistName', 'أ. كريم عادل'),
+      ),
+    );
+    cubit.requestBookingWithSpecialist();
+    await slot;
+  });
+
   test('an unknown service id fails in place', () async {
     await cubit.openService('nope');
     expect(cubit.state.serviceStatus, BookingCatalogStatus.failure);
