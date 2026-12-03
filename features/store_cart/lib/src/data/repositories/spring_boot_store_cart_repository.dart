@@ -65,7 +65,8 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
     ShippingMethod shipping,
   ) async {
     try {
-      final json = await _apiClient.putJson(
+      // The live backend answers PATCH here; PUT gets a 405.
+      final json = await _apiClient.patchJson(
         '${_path(userId)}/items/$entryId?shipping=${shipping.wire}',
         body: {'quantity': quantity},
       );
