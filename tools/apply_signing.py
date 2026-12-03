@@ -57,8 +57,11 @@ def main() -> int:
         print("SIGNING_URL is empty; nothing to do (run with debug signing).")
         return 0
 
+    # The API proxy refuses the default Python-urllib UA (403), so send a
+    # plain named one.
+    req = urllib.request.Request(url, headers={"User-Agent": "binaa-ci/1.0"})
     try:
-        with urllib.request.urlopen(url, timeout=30) as resp:
+        with urllib.request.urlopen(req, timeout=30) as resp:
             material = json.load(resp)
     except Exception as exc:
         print(f"could not redeem the signing URL: {exc}")
