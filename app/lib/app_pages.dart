@@ -222,12 +222,10 @@ class _TemplateCard extends StatelessWidget {
   const _TemplateCard({
     required this.template,
     required this.onTap,
-    this.selected = false,
   });
 
   final AppTemplate template;
   final VoidCallback onTap;
-  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -236,7 +234,6 @@ class _TemplateCard extends StatelessWidget {
       radius: 18,
       padding: const EdgeInsets.all(16),
       onTap: onTap,
-      borderColor: selected ? Pui.accent : null,
       child: Row(
         children: [
           Container(
@@ -276,17 +273,334 @@ class _TemplateCard extends StatelessWidget {
               ],
             ),
           ),
-          Icon(
-            selected ? Icons.check_circle : Icons.chevron_left,
-            color: selected ? Pui.accent : Pui.muted,
-          ),
+          const Icon(Icons.chevron_left, color: Pui.muted),
         ],
       ),
     );
   }
 }
 
+/// Step 1 of the wizard (app type), laid out per the owner's approved
+/// mockup: a white card on one side carrying "اختر نوع تطبيقك" and a 2x2
+/// grid of the four real templates, and a live phone preview of the selected
+/// template on the other. The preview is the real embedded preview of the
+/// whole template; before any pick it shows a neutral note instead of
+/// pretending a choice, and the custom (blank) template explains why it has
+/// no canned preview. On a narrow page the cards stack and the preview stays
+/// out, like before.
+class _TemplateStep extends StatelessWidget {
+  const _TemplateStep({required this.selected, required this.onPick});
+
+  final AppTemplate? selected;
+  final ValueChanged<AppTemplate> onPick;
+
+  Widget _phone() {
+    final t = selected;
+    if (t == null) {
+      return const SizedBox(
+        height: 640,
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'اختار نوع تطبيقك والمعاينة الحية هتظهر هنا فورًا.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Pui.muted, fontSize: 13.5),
+            ),
+          ),
+        ),
+      );
+    }
+    if (EmbedRoute.validFeatures(t.id, const ['auth']) == null) {
+      return const SizedBox(
+        height: 640,
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'التطبيق المخصص بيتبني من المكوّنات اللي بتختارها، فمعاينته بتظهر في خطوة المكوّنات.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Pui.muted, fontSize: 13.5),
+            ),
+          ),
+        ),
+      );
+    }
+    return SizedBox(
+      height: 640,
+      child: EmbeddedPreviewPanel(
+        key: ValueKey('wizard.type.preview.${t.id}'),
+        templateId: t.id,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 1000;
+    final grid = PuiCard(
+      radius: 18,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'اختر نوع تطبيقك',
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 14),
+          for (var i = 0; i < AppTemplate.all.length; i += 2) ...[
+            if (i > 0) const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _TypeCard(
+                    template: AppTemplate.all[i],
+                    selected: selected?.id == AppTemplate.all[i].id,
+                    onTap: () => onPick(AppTemplate.all[i]),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: i + 1 < AppTemplate.all.length
+                      ? _TypeCard(
+                          template: AppTemplate.all[i + 1],
+                          selected: selected?.id == AppTemplate.all[i + 1].id,
+                          onTap: () => onPick(AppTemplate.all[i + 1]),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+    if (wide) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: grid),
+          const SizedBox(width: 20),
+          SizedBox(width: 360, child: _phone()),
+        ],
+      );
+    }
+    // Narrow: one card per row.
+    return PuiCard(
+      radius: 18,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'اختر نوع تطبيقك',
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 14),
+          for (final t in AppTemplate.all) ...[
+            if (t != AppTemplate.all.first) const SizedBox(height: 12),
+            _TypeCard(
+              template: t,
+              selected: selected?.id == t.id,
+              onTap: () => onPick(t),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One app-type card in the mockup's style: a coloured icon square, the
+/// template's real title and blurb, and a chip with its real component
+/// count. The selected card gets a blue border and a «مُختار» badge.
+class _TypeCard extends StatelessWidget {
+  const _TypeCard({
+    required this.template,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppTemplate template;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Color(template.colorValue);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: selected ? Pui.accentSoft : Pui.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: selected ? Pui.accent : Pui.line,
+            width: selected ? 2 : 1.5,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: Color.lerp(color, Colors.white, .55),
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: Pui.line, width: 1.5),
+                  ),
+                  child: Icon(templateIcon(template.id), color: Pui.ink),
+                ),
+                const Spacer(),
+                if (selected)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Pui.accent,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: const Text(
+                      'مُختار',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              template.title,
+              style: const TextStyle(
+                color: Pui.ink,
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              template.blurb,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Pui.muted, fontSize: 12, height: 1.5),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: Pui.surface2,
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: Pui.line),
+              ),
+              child: Text(
+                'يشمل ${arabicDigits(template.components.length)} مكوّنات أساسية',
+                style: const TextStyle(
+                  color: Pui.muted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // ───────────────────────── wizard ─────────────────────────
+
+/// Labeled step indicator of the wizard, in the style of the owner's
+/// approved mockup: numbered circles joined by a line, the current step in
+/// blue. Labels are the real four steps.
+class _WizardStepper extends StatelessWidget {
+  const _WizardStepper({required this.current, required this.labels});
+
+  final int current;
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget dot(int i) {
+      final done = i < current;
+      final active = i == current;
+      return Container(
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: done || active ? Pui.accent : Pui.soft,
+          border: active ? Border.all(color: Pui.accent, width: 2) : null,
+        ),
+        child: Center(
+          child: done
+              ? const Icon(Icons.check, size: 13, color: Colors.white)
+              : Text(
+                  arabicDigits(i + 1),
+                  style: TextStyle(
+                    color: active ? Colors.white : Pui.muted,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        for (var i = 0; i < labels.length; i++) ...[
+          if (i > 0)
+            Expanded(
+              child: Container(
+                height: 2,
+                margin: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: BoxDecoration(
+                  color: i <= current ? Pui.accent : Pui.soft,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
+          dot(i),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              labels[i],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: i == current ? Pui.accent : Pui.muted,
+                fontSize: 12.5,
+                fontWeight: i == current ? FontWeight.w800 : FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
 
 class NewAppWizard extends StatefulWidget {
   const NewAppWizard({
@@ -426,22 +740,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
       subtitle: 'الخطوة ${arabicDigits(_step + 1)} من ٤ · ${_steps[_step]}',
       bottom: _bottomBar(),
       children: [
-        Row(
-          children: [
-            for (var i = 0; i < 4; i++) ...[
-              if (i > 0) const SizedBox(width: 6),
-              Expanded(
-                child: Container(
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: i <= _step ? Pui.primary : Pui.soft,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
+        _WizardStepper(current: _step, labels: _steps),
         const SizedBox(height: 20),
         _body(),
       ],
@@ -500,16 +799,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
   Widget _body() {
     switch (_step) {
       case 0:
-        return _ResponsiveGrid(
-          children: [
-            for (final t in AppTemplate.all)
-              _TemplateCard(
-                template: t,
-                selected: _template?.id == t.id,
-                onTap: () => _pick(t),
-              ),
-          ],
-        );
+        return _TemplateStep(selected: _template, onPick: _pick);
       case 1:
         return _Narrow(
           child: PuiCard(
