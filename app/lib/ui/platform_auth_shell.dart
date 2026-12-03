@@ -255,20 +255,10 @@ class _PreviewPanel extends StatelessWidget {
       child: Stack(
         children: [
           const Positioned.fill(child: _DotPattern()),
-          Positioned.fill(
-            child: Transform(
-              alignment: Alignment.center,
-              // A real 3D tilt: perspective + turn around Y and X + a little
-              // roll, so the phone has depth and shows its thickness.
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.0011)
-                ..rotateX(0.10)
-                ..rotateY(-0.38)
-                ..rotateZ(-0.10),
-              child: const Padding(
-                padding: EdgeInsets.only(top: 24, bottom: 120),
-                child: AuthStaticPreview(),
-              ),
+          const Positioned.fill(
+            child: Padding(
+              padding: EdgeInsets.only(top: 14, bottom: 100),
+              child: AuthStaticPreview(),
             ),
           ),
           Positioned(
@@ -322,19 +312,19 @@ class _DotPainter extends CustomPainter {
   bool shouldRepaint(_DotPainter old) => false;
 }
 
-/// The picture on the auth pages: a designed screen of the platform inside a
-/// detailed phone body (metal frame, dynamic island, side buttons, glass
-/// glare, soft shadow). It is a picture, not a running app - nothing here is
-/// tappable, nothing loads, and it shows no customer's data or name.
+/// The picture on the auth pages: ONE finished image of a phone (metal body,
+/// dynamic island, side buttons, thickness, soft shadow) with the platform
+/// screen on it, drawn in a single perspective so frame and screen are one
+/// object. It is a picture, not a running app: nothing here is tappable,
+/// nothing loads, and it shows no customer's data or name.
 class AuthStaticPreview extends StatelessWidget {
   const AuthStaticPreview({super.key});
 
-  /// The key sits on the screen itself (the picture), not on the metal body.
   static const Key previewKey = Key('auth_static_preview');
-  static const String imageAsset = 'assets/auth_preview/platform_home.jpg';
+  static const String imageAsset = 'assets/auth_preview/phone_gemini.png';
 
-  /// Width / height of the picture (591 x 1280), so it is never cropped.
-  static const double imageRatio = 591 / 1280;
+  /// Width / height of the picture (676 x 1303), so it is never cropped.
+  static const double imageRatio = 676 / 1303;
 
   @override
   Widget build(BuildContext context) {
@@ -342,167 +332,20 @@ class AuthStaticPreview extends StatelessWidget {
       child: ExcludeSemantics(
         child: LayoutBuilder(
           builder: (context, c) {
-            final bodyH = (c.maxHeight.isFinite ? c.maxHeight : 540.0).clamp(
+            final h = (c.maxHeight.isFinite ? c.maxHeight : 620.0).clamp(
               300.0,
-              540.0,
-            );
-            final bezel = bodyH * 0.02;
-            final screenH = bodyH - 2 * bezel;
-            final screenW = screenH * imageRatio;
-            final bodyW = screenW + 2 * bezel;
-            final radius = bodyW * 0.17;
-            final screenRadius = radius - bezel;
-            const btn = Color(0xFF22262C);
-            Widget side({
-              required bool left,
-              required double top,
-              required double height,
-            }) => Positioned(
-              left: left ? -3 : null,
-              right: left ? null : -3,
-              top: bodyH * top,
-              child: Container(
-                width: 4,
-                height: bodyH * height,
-                decoration: BoxDecoration(
-                  color: btn,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+              640.0,
             );
             return Center(
               child: SizedBox(
-                width: bodyW,
-                height: bodyH,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // Thickness: a stack of darker slabs behind the body.
-                    for (var i = 14; i >= 1; i--)
-                      Positioned.fill(
-                        child: Transform(
-                          transform: Matrix4.translationValues(0, 0, -i * 1.6),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: Color.lerp(
-                                const Color(0xFF3A3F47),
-                                const Color(0xFF0E1013),
-                                i / 14,
-                              ),
-                              borderRadius: BorderRadius.circular(radius),
-                            ),
-                          ),
-                        ),
-                      ),
-                    side(left: true, top: 0.14, height: 0.035),
-                    side(left: true, top: 0.21, height: 0.07),
-                    side(left: true, top: 0.30, height: 0.07),
-                    side(left: false, top: 0.25, height: 0.11),
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(radius),
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Color(0xFF5B616B),
-                              Color(0xFF191C21),
-                              Color(0xFF454B54),
-                              Color(0xFF14171B),
-                            ],
-                            stops: [0, 0.35, 0.7, 1],
-                          ),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x30101828),
-                              blurRadius: 60,
-                              offset: Offset(26, 38),
-                            ),
-                            BoxShadow(
-                              color: Color(0x22101828),
-                              blurRadius: 10,
-                              offset: Offset(4, 6),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: Padding(
-                        padding: EdgeInsets.all(bezel * 0.45),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: Colors.black,
-                            borderRadius: BorderRadius.circular(
-                              radius - bezel * 0.45,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: bezel,
-                      top: bezel,
-                      width: screenW,
-                      height: screenH,
-                      child: Container(
-                        key: previewKey,
-                        clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(screenRadius),
-                        ),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            Image.asset(
-                              imageAsset,
-                              fit: BoxFit.cover,
-                              filterQuality: FilterQuality.high,
-                              gaplessPlayback: true,
-                            ),
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: const Alignment(0.2, 0.1),
-                                  colors: [
-                                    Colors.white.withValues(alpha: 0.16),
-                                    Colors.white.withValues(alpha: 0),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Align(
-                              alignment: Alignment.topCenter,
-                              child: Container(
-                                margin: EdgeInsets.only(top: screenH * 0.009),
-                                width: screenW * 0.27,
-                                height: screenH * 0.019,
-                                decoration: BoxDecoration(
-                                  color: Colors.black,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                alignment: Alignment.centerRight,
-                                padding: EdgeInsets.only(
-                                  right: screenW * 0.025,
-                                ),
-                                child: Container(
-                                  width: screenH * 0.009,
-                                  height: screenH * 0.009,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF16213A),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                key: previewKey,
+                height: h,
+                width: h * imageRatio,
+                child: Image.asset(
+                  imageAsset,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                  gaplessPlayback: true,
                 ),
               ),
             );
