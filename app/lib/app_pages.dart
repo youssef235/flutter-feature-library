@@ -295,136 +295,59 @@ class _TemplateStep extends StatelessWidget {
   final AppTemplate? selected;
   final ValueChanged<AppTemplate> onPick;
 
-  Widget _phone() {
-    final t = selected;
-    if (t == null) {
-      return const SizedBox(
-        height: 640,
-        child: Center(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(
-              'اختار نوع تطبيقك والمعاينة الحية هتظهر هنا فورًا.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Pui.muted, fontSize: 13.5),
-            ),
-          ),
-        ),
-      );
-    }
-    if (EmbedRoute.validFeatures(t.id, const ['auth']) == null) {
-      return const SizedBox(
-        height: 640,
-        child: Center(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(
-              'التطبيق المخصص بيتبني من المكوّنات اللي بتختارها، فمعاينته بتظهر في خطوة المكوّنات.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Pui.muted, fontSize: 13.5),
-            ),
-          ),
-        ),
-      );
-    }
-    return SizedBox(
-      height: 640,
-      child: EmbeddedPreviewPanel(
-        key: ValueKey('wizard.type.preview.${t.id}'),
-        templateId: t.id,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 1000;
-    final grid = PuiCard(
-      radius: 18,
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'اختر نوع تطبيقك',
-            style: TextStyle(
-              color: Pui.ink,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-            ),
+    final width = MediaQuery.sizeOf(context).width;
+    final cols = width >= 1000 ? 4 : (width >= 600 ? 2 : 1);
+    final all = AppTemplate.all;
+    Widget card(AppTemplate t) => _TypeCard(
+      template: t,
+      selected: selected?.id == t.id,
+      onTap: () => onPick(t),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'اختر نوع التطبيق',
+          style: TextStyle(
+            color: Pui.ink,
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
           ),
-          const SizedBox(height: 14),
-          for (var i = 0; i < AppTemplate.all.length; i += 2) ...[
-            if (i > 0) const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'اختر القالب الذي يناسب فكرتك، وتقدر تخصصه بعدين.',
+          style: TextStyle(color: Pui.muted, fontSize: 13.5),
+        ),
+        const SizedBox(height: 18),
+        for (var i = 0; i < all.length; i += cols) ...[
+          if (i > 0) const SizedBox(height: 16),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: _TypeCard(
-                    template: AppTemplate.all[i],
-                    selected: selected?.id == AppTemplate.all[i].id,
-                    onTap: () => onPick(AppTemplate.all[i]),
+                for (var j = 0; j < cols; j++) ...[
+                  if (j > 0) const SizedBox(width: 16),
+                  Expanded(
+                    child: i + j < all.length
+                        ? card(all[i + j])
+                        : const SizedBox.shrink(),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: i + 1 < AppTemplate.all.length
-                      ? _TypeCard(
-                          template: AppTemplate.all[i + 1],
-                          selected: selected?.id == AppTemplate.all[i + 1].id,
-                          onTap: () => onPick(AppTemplate.all[i + 1]),
-                        )
-                      : const SizedBox.shrink(),
-                ),
+                ],
               ],
             ),
-          ],
-        ],
-      ),
-    );
-    if (wide) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: grid),
-          const SizedBox(width: 20),
-          SizedBox(width: 360, child: _phone()),
-        ],
-      );
-    }
-    // Narrow: one card per row.
-    return PuiCard(
-      radius: 18,
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'اختر نوع تطبيقك',
-            style: TextStyle(
-              color: Pui.ink,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-            ),
           ),
-          const SizedBox(height: 14),
-          for (final t in AppTemplate.all) ...[
-            if (t != AppTemplate.all.first) const SizedBox(height: 12),
-            _TypeCard(
-              template: t,
-              selected: selected?.id == t.id,
-              onTap: () => onPick(t),
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 }
 
-/// One app-type card in the mockup's style: a coloured icon square, the
-/// template's real title and blurb, and a chip with its real component
-/// count. The selected card gets a blue border and a «مُختار» badge.
+/// One app-type card in the Owner's Gemini design: phone art on top, the
+/// template's real title and blurb, its real component and screen counts,
+/// and a pick button. The selected card gets a blue border and glow.
 class _TypeCard extends StatelessWidget {
   const _TypeCard({
     required this.template,
@@ -436,95 +359,127 @@ class _TypeCard extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  Widget _stat(IconData icon, String text) => Expanded(
+    child: Column(
+      children: [
+        Icon(icon, size: 22, color: Pui.muted),
+        const SizedBox(height: 4),
+        Text(
+          text,
+          style: const TextStyle(
+            color: Pui.ink,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final color = Color(template.colorValue);
+    final hasArt = const {
+      'blank',
+      'bookings',
+      'store',
+      'restaurant',
+    }.contains(template.id);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.all(16),
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: selected ? Pui.accentSoft : Pui.surface,
-          borderRadius: BorderRadius.circular(18),
+          color: Pui.surface,
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: selected ? Pui.accent : Pui.line,
-            width: selected ? 2 : 1.5,
+            color: selected ? Pui.primary : Pui.line,
+            width: selected ? 2 : 1,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: (selected ? Pui.primary : const Color(0xFF1E3A8A))
+                  .withValues(alpha: selected ? 0.22 : 0.07),
+              blurRadius: selected ? 26 : 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: Color.lerp(color, Colors.white, .55),
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: Pui.line, width: 1.5),
+            if (hasArt)
+              Image.asset(
+                'assets/templates/${template.id}.webp',
+                fit: BoxFit.cover,
+                height: 250,
+                excludeFromSemantics: true,
+              )
+            else
+              Container(
+                height: 120,
+                color: Pui.surface2,
+                child: Icon(templateIcon(template.id), color: Pui.ink),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+              child: Column(
+                children: [
+                  Text(
+                    template.title,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Pui.ink,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                  child: Icon(templateIcon(template.id), color: Pui.ink),
-                ),
-                const Spacer(),
-                if (selected)
+                  const SizedBox(height: 6),
+                  Text(
+                    template.blurb,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Pui.muted,
+                      fontSize: 12.5,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      _stat(
+                        Icons.settings_outlined,
+                        '${arabicDigits(template.components.length)} مكونات',
+                      ),
+                      Container(width: 1, height: 36, color: Pui.line),
+                      _stat(
+                        Icons.grid_view_rounded,
+                        '${arabicDigits(template.screens)} شاشات',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
+                    height: 44,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: Pui.accent,
-                      borderRadius: BorderRadius.circular(9),
+                      color: selected ? Pui.primary : Pui.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Pui.primary, width: 1.5),
                     ),
-                    child: const Text(
-                      'مُختار',
+                    child: Text(
+                      selected ? 'القالب مختار' : 'اختر القالب',
                       style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
+                        color: selected ? Colors.white : Pui.primary,
+                        fontSize: 14,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              template.title,
-              style: const TextStyle(
-                color: Pui.ink,
-                fontSize: 15.5,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              template.blurb,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Pui.muted,
-                fontSize: 12,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: Pui.surface2,
-                borderRadius: BorderRadius.circular(9),
-                border: Border.all(color: Pui.line),
-              ),
-              child: Text(
-                'يشمل ${arabicDigits(template.components.length)} مكوّنات أساسية',
-                style: const TextStyle(
-                  color: Pui.muted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
+                ],
               ),
             ),
           ],
