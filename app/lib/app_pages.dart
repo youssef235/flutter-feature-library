@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'apps_api.dart';
 import 'apps_store.dart';
+import 'local_runner.dart';
 import 'component_info.dart';
 import 'components_screen.dart';
 import 'component_requires.dart';
@@ -1638,7 +1639,11 @@ class _AppDetailsBody extends StatelessWidget {
             const SizedBox(height: 14),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [_BuildButton(store: store, app: app)],
+              children: [
+                _BuildButton(store: store, app: app),
+                const SizedBox(height: 10),
+                LocalBuildPanel(app: app),
+              ],
             ),
             if (t.id == 'store') ...[
               const SizedBox(height: 10),
@@ -2148,6 +2153,175 @@ class _BuildButtonState extends State<_BuildButton> {
                   if (mounted) setState(() => _another = false);
                 }),
         ),
+      ],
+    );
+  }
+}
+
+
+/// For tests: the runner the panel talks to.
+LocalRunnerClient debugLocalRunner = const HttpLocalRunnerClient();
+
+/// "Build on my computer": the site asks the runner on the user's laptop to
+/// build the APK, shows its progress, then hands the file to the browser.
+/// Needs the runner started on that computer (tools/local_runner).
+class LocalBuildPanel extends StatefulWidget {
+  const LocalBuildPanel({super.key, required this.app});
+
+  final AppProject app;
+
+  @override
+  State<LocalBuildPanel> createState() => _LocalBuildPanelState();
+}
+
+class _LocalBuildPanelState extends State<LocalBuildPanel> {
+  final LocalRunnerClient _client = debugLocalRunner;
+  bool? _connected;
+  String? _jobId;
+  LocalJob? _job;
+  String? _error;
+  Timer? _poll;
+  bool _starting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    final ok = await _client.available();
+    if (mounted) setState(() => _connected = ok);
+  }
+
+  Future<void> _start() async {
+    final app = widget.app;
+    setState(() {
+      _starting = true;
+      _error = null;
+      _job = null;
+    });
+    try {
+      final features = app.components.isNotEmpty
+          ? List<String>.from(app.components)
+          : List<String>.from(app.settings['features'] as List? ?? const []);
+      _jobId = await _client.start(
+        appId: app.id,
+        appName: app.name,
+        blueprint: localBlueprint(
+          template: (app.settings['template'] as String?) ?? app.templateId,
+          features: features,
+          settings: app.settings,
+        ),
+      );
+      _poll?.cancel();
+      _poll = Timer.periodic(const Duration(seconds: 3), (_) => _tick());
+      await _tick();
+    } on LocalRunnerException catch (e) {
+      _error = e.message;
+    } catch (_) {
+      _error = 'ما قدرتش أوصل للبرنامج على جهازك. اتأكد إنه شغال.';
+      _connected = false;
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
+
+  Future<void> _tick() async {
+    final id = _jobId;
+    if (id == null) return;
+    try {
+      final j = await _client.job(id);
+      if (!mounted) return;
+      setState(() => _job = j);
+      if (j.terminal) _poll?.cancel();
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'انقطع الاتصال بالبرنامج على جهازك.');
+        _poll?.cancel();
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final job = _job;
+    final running = job != null && !job.terminal;
+    final connected = _connected;
+    return Column(
+      key: const Key('local_build_panel'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'البناء على جهازك',
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          connected == null
+              ? 'بنفحص البرنامج على جهازك…'
+              : connected
+              ? 'البرنامج متصل. اضغط وهنبني الـ APK على جهازك.'
+              : 'البرنامج مش شغال على جهازك. شغّله (run.ps1) وبعدها اضغط «افحص الاتصال».',
+          key: const Key('local_status'),
+          style: const TextStyle(fontSize: 12),
+        ),
+        const SizedBox(height: 8),
+        if (connected == false && !running)
+          TextButton(
+            key: const Key('local_recheck'),
+            onPressed: _check,
+            child: const Text('افحص الاتصال'),
+          ),
+        if (connected == true && (job == null || job.failed))
+          PuiButton(
+            key: const Key('local_build'),
+            ghost: true,
+            loading: _starting,
+            label: job == null ? 'ابنِ على جهازي' : 'جرّب تاني',
+            onPressed: _starting ? null : _start,
+          ),
+        if (running)
+          Column(
+            key: const Key('local_progress'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const LinearProgressIndicator(),
+              const SizedBox(height: 6),
+              Text(job.step, key: const Key('local_step')),
+              if (job.lastLine != null)
+                Text(
+                  job.lastLine!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(fontSize: 11),
+                ),
+            ],
+          ),
+        if (job != null && job.done)
+          PuiButton(
+            key: const Key('local_download'),
+            tint: _tint,
+            label: 'تحميل الـ APK من جهازك',
+            onPressed: () async {
+              await _client.download(_jobId!, widget.app.id);
+            },
+          ),
+        if (job != null && job.failed)
+          Text(
+            'فشل البناء: ${job.error ?? ''}',
+            key: const Key('local_failed'),
+            textDirection: TextDirection.ltr,
+          ),
+        if (_error != null)
+          Text(_error!, key: const Key('local_error')),
       ],
     );
   }

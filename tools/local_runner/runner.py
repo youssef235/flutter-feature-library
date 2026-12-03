@@ -219,7 +219,7 @@ class H(BaseHTTPRequestHandler):
             if any(j["state"] in ("queued", "exporting", "building") for j in JOBS.values()):
                 return self._json(409, {"error": "busy"})
             jid = uuid.uuid4().hex
-            job = {"state": "queued", "step": "في الانتظار", "log": [], "req": req, "dir": os.path.join(WORK, jid)}
+            job = {"state": "queued", "step": "في الانتظار", "log": [], "req": req, "dir": os.path.join(WORK, jid[:8])}
             JOBS[jid] = job
         threading.Thread(target=build_job, args=(job, req), daemon=True).start()
         self._json(202, {"jobId": jid})

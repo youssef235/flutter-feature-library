@@ -17,7 +17,7 @@ import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, te
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXED = (2026, 1, 1, 0, 0, 0)
 DART = shutil.which("dart") or "dart"
-BASH = shutil.which("bash") or "bash"
+BASH = os.environ.get("BANNA_BASH") or shutil.which("bash") or "bash"
 
 def sh(cmd, cwd, **kw):
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, **kw)
