@@ -127,5 +127,33 @@ void main() {
       expect(find.text('إكرامية للطيار (اختياري)'), findsNothing);
       expect(find.byKey(const Key('rating.tip.10')), findsNothing);
     });
+
+    testWidgets('the empty state names the state instead of a bare grey line', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final cubit = RatingCubit(
+        repository: FakeRatingsRepository(),
+        eventBus: EventBus(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: RatingScreen(config: const RatingConfig(), onSkip: () {}),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('مفيش طلب مختار للتقييم'), findsOneWidget);
+      expect(
+        find.text('افتح التقييم من طلب مستلَم عشان تقيّمه.'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.star_rate_outlined), findsOneWidget);
+    });
+
   });
 }
