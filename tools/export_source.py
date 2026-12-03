@@ -16,6 +16,8 @@ import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, te
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXED = (2026, 1, 1, 0, 0, 0)
+DART = shutil.which("dart") or "dart"
+BASH = shutil.which("bash") or "bash"
 
 def sh(cmd, cwd, **kw):
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, **kw)
@@ -86,17 +88,17 @@ def main():
     ap.add_argument("--secondary", default="")
     a = ap.parse_args()
     info = os.path.join(ROOT, "tools/preset_info.py")
-    preset = sh(["python3", info, "template", a.template], ROOT).strip()
-    if subprocess.run(["python3", info, "composed", preset], cwd=ROOT).returncode != 0:
+    preset = sh([sys.executable, info, "template", a.template], ROOT).strip()
+    if subprocess.run([sys.executable, info, "composed", preset], cwd=ROOT).returncode != 0:
         sys.exit("preset %r is not composed (docs/composition-supported.json): no source export" % preset)
-    selected = a.features or sh(["python3", info, "features", a.template], ROOT).strip()
+    selected = a.features or sh([sys.executable, info, "features", a.template], ROOT).strip()
     head = sh(["git", "rev-parse", "HEAD"], ROOT).strip()
     catalog = open(os.path.join(ROOT, "docs/contracts/real-catalog.sha"), encoding="utf-8").readline().strip()
 
     tmp = tempfile.mkdtemp()
     try:
         # features the resolved set needs (compose resolves requires and the always-on ids)
-        ids = sh(["dart", "run", "tools/compose.dart", "--features", selected, "--template", preset, "--print"], ROOT).strip().split(",")
+        ids = sh([DART, "run", "tools/compose.dart", "--features", selected, "--template", preset, "--print"], ROOT).strip().split(",")
         fac = json.load(open(os.path.join(ROOT, "docs/feature-factories.json"), encoding="utf-8"))["features"]
         paths = ["app", "core", "features"] + ["tools", "docs/presets", "docs/feature-dependencies.json",
                  "docs/feature-factories.json", "docs/composition-supported.json", "docs/legacy-package-id.json"]
@@ -107,9 +109,9 @@ def main():
         for d in ("app/test", "app/integration_test", "app/build", "app/pubspec.lock"):
             p = os.path.join(tmp, d)
             shutil.rmtree(p) if os.path.isdir(p) else (os.path.exists(p) and os.remove(p))
-        sh(["dart", "run", "tools/compose.dart", "--features", selected, "--template", preset], tmp)
+        sh([DART, "run", "tools/compose.dart", "--features", selected, "--template", preset], tmp)
         prune(tmp)
-        pkg = sh(["bash", "tools/gen_app.sh", a.app_id, a.app_name, preset], tmp).strip()
+        pkg = sh([BASH, "tools/gen_app.sh", a.app_id, a.app_name, preset], tmp).strip()
         pkg = pkg.split("package=")[-1].strip()
 
         blueprint = {"name": a.app_name, "settings": {"template": preset, "features": [x for x in selected.split(",") if x],

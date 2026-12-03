@@ -12,8 +12,12 @@ APP_ID="$1"; APP_NAME="$2"; TEMPLATE="$3"
 # docs/legacy-package-id.json (restaurant: composed, but already installed under
 # the original scheme), keep the original id scheme so installed apps keep updating.
 INFO="$(dirname "$0")/preset_info.py"
-TEMPLATE="$(python3 "$INFO" template "$TEMPLATE")"
-if python3 "$INFO" composed "$TEMPLATE" && ! python3 "$INFO" legacy-package-id "$TEMPLATE"; then
+# python3 on Linux/macOS, python (or py) in Git Bash on Windows; pick one that really runs.
+PYTHON=""
+for c in python3 python py; do if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys" >/dev/null 2>&1; then PYTHON="$c"; break; fi; done
+[ -n "$PYTHON" ] || { echo "python not found" >&2; exit 1; }
+TEMPLATE="$("$PYTHON" "$INFO" template "$TEMPLATE")"
+if "$PYTHON" "$INFO" composed "$TEMPLATE" && ! "$PYTHON" "$INFO" legacy-package-id "$TEMPLATE"; then
   HASH=$(printf '%s' "$APP_ID" | sha256sum | cut -c1-12)
   PKG="app.banna.gen.a${HASH}"
 else
@@ -23,7 +27,7 @@ fi
 GRADLE=app/android/app/build.gradle.kts
 MANIFEST=app/android/app/src/main/AndroidManifest.xml
 sed -i.bak "s/applicationId = \".*\"/applicationId = \"${PKG}\"/" "$GRADLE" && rm -f "$GRADLE.bak"
-python3 - "$MANIFEST" "$APP_NAME" <<'PY'
+"$PYTHON" - "$MANIFEST" "$APP_NAME" <<'PY'
 import re,sys
 p,name=sys.argv[1],sys.argv[2]
 s=open(p,encoding='utf-8').read()
