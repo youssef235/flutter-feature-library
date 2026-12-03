@@ -588,6 +588,29 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
+  /// The real download link of the newest successful build, without starting
+  /// a download: the delivery page shows the file name from it and the share
+  /// action copies this exact URL.
+  Future<ApkLink> apkLink(String id) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    final build = app?.build;
+    if (app == null || uid == null || api == null || build == null) {
+      throw const AppsFailure('مفيش بناء جاهز للتحميل.');
+    }
+    if (build.status != BuildStatus.success) {
+      throw const AppsFailure('البناء لسه ما اكتملش.');
+    }
+    try {
+      return await api.downloadLink(uid, id, build.buildId);
+    } on ApiException catch (e) {
+      throw AppsFailure(friendlyApiMessage(e));
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
   /// Same as [downloadApk] for the source zip of the successful build.
   /// BUILD_NOT_READY here also means an older build that has no source zip.
   Future<bool> downloadSource(String id) async {

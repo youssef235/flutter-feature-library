@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'pui.dart';
 
-/// The delivery and platform items of the builder. Every item opens a full
-/// details page filled with sample data. Real actions (build, download,
-/// generate) are not connected to the backend yet: they open a demo dialog.
+/// The delivery and platform items of the builder. Each item opens a details
+/// page. An item shows live values only where the backend really has them
+/// (see `PlatformFeaturePage.statsLoader` and `live`); everything else says so
+/// instead of printing an invented number.
 class PlatformFeature {
   const PlatformFeature({
     required this.id,
@@ -53,16 +54,15 @@ const List<PlatformFeature> platformFeatures = [
     icon: Icons.android,
     status: 'جاهز',
     about: 'ملف التثبيت المباشر لتطبيقك على أجهزة أندرويد. تقدر تبعته لعملائك أو تجرّبه على جهازك قبل النشر.',
-    stats: [
-      ('الحجم', '٢٤٫٦ م.ب'),
-      ('الإصدار', '1.0.2'),
-      ('الحد الأدنى', 'Android 7'),
-    ],
+    // No invented numbers: size, version and per-ABI sizes are the build's
+    // own data, which the backend does not report yet. The page fills them
+    // from the live build when it has them.
+    stats: [],
     rowsTitle: 'أنواع الملف',
     rows: [
-      ('ARM 64', 'الأنسب لأغلب الأجهزة الحديثة', '٢٤٫٦ م.ب'),
-      ('x86_64', 'للمحاكيات وبعض الأجهزة', '٢٦٫١ م.ب'),
-      ('Universal', 'يعمل على كل الأجهزة', '٥٨٫٣ م.ب'),
+      ('ARM 64', 'الأنسب لأغلب الأجهزة الحديثة', 'الافتراضي'),
+      ('x86_64', 'للمحاكيات وبعض الأجهزة', 'من البناء'),
+      ('Universal', 'يعمل على كل الأجهزة', 'من البناء'),
     ],
     actions: ['تنزيل APK', 'مشاركة رابط التنزيل'],
     steps: [
@@ -79,7 +79,7 @@ const List<PlatformFeature> platformFeatures = [
     icon: Icons.inventory_2_outlined,
     status: 'جاهز',
     about: 'صيغة Android App Bundle اللي بيطلبها متجر Google Play. المتجر نفسه بيولّد منها أصغر ملف لكل جهاز.',
-    stats: [('الحجم', '٣١٫٢ م.ب'), ('الإصدار', '1.0.2'), ('versionCode', '١٢')],
+    stats: [],
     rowsTitle: 'قبل الرفع على المتجر',
     rows: [
       ('حساب مطوّر Google Play', 'مطلوب مرة واحدة', 'خارجي'),
@@ -100,16 +100,15 @@ const List<PlatformFeature> platformFeatures = [
     subtitle: 'هوية تطبيقك على المتجر',
     icon: Icons.key_outlined,
     status: 'عرض فقط',
-    about: 'المفتاح اللي بيثبت إن التحديثات جاية منك. بيانات المفتاح هنا للعرض، والمفتاح نفسه بيتحفظ بشكل آمن ولا يظهر.',
-    stats: [
-      ('الخوارزمية', 'RSA 2048'),
-      ('الصلاحية', '٢٥ سنة'),
-      ('الاسم المستعار', 'banna-release'),
-    ],
+    about: 'المفتاح اللي بيثبت إن التحديثات جاية منك. المنصة مش بتعرض المفتاح ولا بصمته، وده مقصود.',
+    // The algorithm, validity and alias of the real key are not reported by
+    // the service, so the row stays empty instead of showing an example key.
+    stats: [],
     rowsTitle: 'بصمات المفتاح (مثال)',
+    // A fingerprint is real data or nothing.
     rows: [
-      ('SHA-1', 'AB:12:9F:…:3C:7E', 'نسخ'),
-      ('SHA-256', '4D:E0:71:…:A9:0B', 'نسخ'),
+      ('SHA-1', 'بيظهر بعد ما يتولّد مفتاحك', '—'),
+      ('SHA-256', 'بيظهر بعد ما يتولّد مفتاحك', '—'),
     ],
     actions: ['تصدير نسخة احتياطية', 'توليد مفتاح جديد'],
     steps: [
@@ -145,7 +144,7 @@ const List<PlatformFeature> platformFeatures = [
     icon: Icons.dashboard_outlined,
     status: 'جاهز',
     about: 'حزمة ويب لإدارة الطلبات والمنتجات والعملاء. تُرفع على أي استضافة وتتصل بنفس بيانات التطبيق.',
-    stats: [('الصفحات', '٩'), ('الحجم', '٣٫١ م.ب'), ('النوع', 'Web')],
+    stats: [('النوع', 'Web')],
     rowsTitle: 'ما بداخلها',
     rows: [
       ('الطلبات', 'متابعة وتغيير الحالة', 'صفحة'),
@@ -403,25 +402,59 @@ class DeliverySection extends StatelessWidget {
   );
 }
 
-class PlatformFeaturePage extends StatelessWidget {
+class PlatformFeaturePage extends StatefulWidget {
   const PlatformFeaturePage({
     super.key,
     required this.feature,
     this.appName = sampleAppName,
     this.live = const {},
+    this.statsLoader,
+    this.liveRows,
   });
 
   final String appName;
 
   /// Actions (by label) that are connected to the real service. Every other
-  /// action opens the demo dialog. Each returns the message to show.
+  /// action says it is not available yet. Each returns the message to show.
   final Map<String, Future<String> Function()> live;
+
+  /// The live values for the stat row (label, value), read from the real
+  /// build. When it returns nothing the row is hidden: an unknown value is
+  /// never replaced by a made-up one.
+  final Future<List<(String, String)>> Function()? statsLoader;
+
+  /// The live rows (title, detail, trailing), replacing the static ones.
+  final List<(String, String, String)>? liveRows;
 
   final PlatformFeature feature;
 
   @override
+  State<PlatformFeaturePage> createState() => _PlatformFeaturePageState();
+}
+
+class _PlatformFeaturePageState extends State<PlatformFeaturePage> {
+  List<(String, String)>? _loadedStats;
+
+  @override
+  void initState() {
+    super.initState();
+    final loader = widget.statsLoader;
+    if (loader == null) return;
+    loader().then((v) {
+      if (mounted) setState(() => _loadedStats = v);
+    }).catchError((Object _) {
+      if (mounted) setState(() => _loadedStats = const []);
+    });
+  }
+
+  List<(String, String)> get _stats => _loadedStats ?? widget.feature.stats;
+  List<(String, String, String)> get _rows =>
+      widget.liveRows ?? widget.feature.rows;
+
+  @override
   Widget build(BuildContext context) {
-    final f = feature;
+    final f = widget.feature;
+    final live = widget.live;
     return PuiScaffold(
       child: ListView(
         padding: puiGutter(context, maxWidth: 960, bottom: 40),
@@ -472,8 +505,8 @@ class PlatformFeaturePage extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Text(
               f.isDelivery
-                  ? '${f.mine} ($appName). من مخرجات بناء نسخة الموبايل.'
-                  : 'قدرة قادمة للمنصة نفسها، مش جزء من تسليم $appName. '
+                  ? '${f.mine} (${widget.appName}). من مخرجات بناء نسخة الموبايل.'
+                  : 'قدرة قادمة للمنصة نفسها، مش جزء من تسليم ${widget.appName}. '
                         'تطبيقك اتبنى كموبايل بس.',
               key: const Key('platform.owner_note'),
               style: PuiText.body,
@@ -485,43 +518,46 @@ class PlatformFeaturePage extends StatelessWidget {
             style: const TextStyle(color: Pui.muted, fontSize: 14, height: 1.8),
           ),
           const SizedBox(height: 18),
-          Row(
-            children: [
-              for (final s in f.stats) ...[
-                Expanded(
-                  child: PuiCard(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          s.$2,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Pui.ink,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
+          if (_stats.isNotEmpty) ...[
+            Row(
+              children: [
+                for (var i = 0; i < _stats.length; i++) ...[
+                  Expanded(
+                    child: PuiCard(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _stats[i].$2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Pui.ink,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(s.$1, style: PuiText.mut),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(_stats[i].$1, style: PuiText.mut),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                if (s != f.stats.last) const SizedBox(width: 12),
+                  if (i < _stats.length - 1) const SizedBox(width: 12),
+                ],
               ],
-            ],
-          ),
-          const SizedBox(height: 16),
+            ),
+            const SizedBox(height: 16),
+          ],
+          if (_rows.isNotEmpty)
           PuiCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(f.rowsTitle, style: PuiText.h3),
                 const SizedBox(height: 8),
-                for (final r in f.rows)
+                for (final r in _rows)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 9),
                     child: Row(
