@@ -100,12 +100,10 @@ const List<PlatformFeature> platformFeatures = [
     subtitle: 'هوية تطبيقك على المتجر',
     icon: Icons.key_outlined,
     status: 'عرض فقط',
-    about: 'المفتاح اللي بيثبت إن التحديثات جاية منك. بيانات المفتاح هنا للعرض، والمفتاح نفسه بيتحفظ بشكل آمن ولا يظهر.',
-    stats: [
-      ('الخوارزمية', 'RSA 2048'),
-      ('الصلاحية', '٢٥ سنة'),
-      ('الاسم المستعار', 'banna-release'),
-    ],
+    about: 'المفتاح اللي بيثبت إن التحديثات جاية منك. المنصة مش بتعرض المفتاح ولا بصمته، وده مقصود.',
+    // The algorithm, validity and alias of the real key are not reported by
+    // the service, so the row stays empty instead of showing an example key.
+    stats: [],
     rowsTitle: 'بصمات المفتاح (مثال)',
     // A fingerprint is real data or nothing.
     rows: [

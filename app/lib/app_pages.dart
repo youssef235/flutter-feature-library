@@ -2101,7 +2101,7 @@ Map<String, Future<String> Function()> deliveryLiveActions(
     case 'aab':
       return {
         'تنزيل AAB': () async =>
-            'ملف AAB لسه مش متاح: البناء الحالي بينتج APK، والسيرفر مش بيدّي رابط AAB.',
+            'البناء بينتج ملف AAB فعلًا، بس السيرفر لسه مش بيدّي رابط تحميل ليه.',
         'دليل النشر': () async =>
             'دليل النشر مش مكتوب جوه المنصة بعد. الخطوات في صفحة Google Play Console.',
       };

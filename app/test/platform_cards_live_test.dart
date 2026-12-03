@@ -154,7 +154,7 @@ void main() {
     await tester.tap(find.text('تنزيل AAB'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.textContaining('ملف AAB لسه مش متاح'), findsOneWidget);
+    expect(find.textContaining('السيرفر لسه مش بيدّي رابط تحميل'), findsOneWidget);
     store.dispose();
   });
 }
