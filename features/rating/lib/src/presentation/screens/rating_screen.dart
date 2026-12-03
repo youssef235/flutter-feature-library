@@ -68,10 +68,50 @@ class RatingScreen extends StatelessWidget {
         final cubit = context.read<RatingCubit>();
         Widget body;
         if (ratingContext == null) {
+          // No order picked yet. A bare line of grey text read as a blank
+          // screen, so the state says what it is and how to get out of it.
           body = Center(
-            child: Text(
-              'اختار طلب للتقييم',
-              style: TextStyle(color: Midnight.muted),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: Midnight.glass2,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Midnight.line),
+                    ),
+                    child: Icon(
+                      Icons.star_rate_outlined,
+                      size: 30,
+                      color: Midnight.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'مفيش طلب مختار للتقييم',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: Midnight.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'افتح التقييم من طلب مستلَم عشان تقيّمه.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.5,
+                      color: Midnight.muted,
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         } else if (state.status == RatingStatus.submitted) {
