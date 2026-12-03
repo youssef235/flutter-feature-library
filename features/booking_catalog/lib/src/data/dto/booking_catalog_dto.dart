@@ -123,6 +123,7 @@ final class BookingSpecialistDto {
             .map((e) {
               final m = e as Map<String, dynamic>;
               return SpecialistService(
+                id: m['id'] as String? ?? m['name'] as String,
                 name: m['name'] as String,
                 durationMin: (m['durationMin'] as num).toInt(),
                 priceEgp: (m['priceEgp'] as num).toInt(),

@@ -120,8 +120,18 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
     bookingsLabel: '٢٫٤K',
     commitmentPct: 98,
     services: [
-      SpecialistService(name: 'حلاقة + ذقن', durationMin: 45, priceEgp: 120),
-      SpecialistService(name: 'الباقة الكاملة', durationMin: 75, priceEgp: 200),
+      SpecialistService(
+        id: 'bsvc-haircut',
+        name: 'حلاقة + ذقن',
+        durationMin: 45,
+        priceEgp: 120,
+      ),
+      SpecialistService(
+        id: 'bsvc-full-package',
+        name: 'الباقة الكاملة',
+        durationMin: 75,
+        priceEgp: 200,
+      ),
     ],
     reviews: [
       SpecialistReview(
@@ -170,7 +180,14 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
         yearsExperience: 10,
         bookingsLabel: '١٫٨K',
         commitmentPct: 96,
-        services: [],
+        services: [
+          SpecialistService(
+            id: 'bsvc-dental-checkup',
+            name: 'كشف + تنظيف أسنان',
+            durationMin: 30,
+            priceEgp: 300,
+          ),
+        ],
         reviews: [],
       ),
       'bsp-saif' => const BookingSpecialist(
@@ -182,7 +199,14 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
         yearsExperience: 6,
         bookingsLabel: '٩٨٠',
         commitmentPct: 99,
-        services: [],
+        services: [
+          SpecialistService(
+            id: 'bsvc-training-session',
+            name: 'حصة تدريب شخصي',
+            durationMin: 60,
+            priceEgp: 350,
+          ),
+        ],
         reviews: [],
       ),
       _ => throw const BookingCatalogException(

@@ -1,11 +1,14 @@
 /// One row of a specialist's services list (design b3 خدماته).
 final class SpecialistService {
   const SpecialistService({
+    required this.id,
     required this.name,
     required this.durationMin,
     required this.priceEgp,
   });
 
+  /// The backend service id the booking flow loads availability for.
+  final String id;
   final String name;
   final int durationMin;
   final int priceEgp;
@@ -13,12 +16,13 @@ final class SpecialistService {
   @override
   bool operator ==(Object other) =>
       other is SpecialistService &&
+      other.id == id &&
       other.name == name &&
       other.durationMin == durationMin &&
       other.priceEgp == priceEgp;
 
   @override
-  int get hashCode => Object.hash(name, durationMin, priceEgp);
+  int get hashCode => Object.hash(id, name, durationMin, priceEgp);
 }
 
 /// One review card on the specialist profile (design b3 آخر التقييمات).
