@@ -772,7 +772,7 @@ Status: design only. Hosting and subscription cost money: nothing is committed o
 
 ## iOS verification plan (Owner decision relayed 2026-12-04 01:18; PLAN ONLY, no account linked, nothing spent)
 Goal: be more than 90% sure the iOS build works and can be uploaded the day a Mac and a paid Apple account exist, using only free cloud minutes.
-Free tier facts (vendor pages, checked 2026-12-04): Codemagic personal plan 500 free macOS M2 minutes per month, 1 parallel build (https://codemagic.io/pricing/). GitHub Actions private-repo credit is exhausted until 2026-01-01 per the Owner, so it is not counted.
+Free tier facts (vendor pages, checked 2026-12-04): Codemagic personal plan 500 free macOS M2 minutes per month, 1 parallel build (https://codemagic.io/pricing/). GitHub Actions private-repo credit is exhausted until 1 January 2027 per the Owner, so it is not counted.
 Will be tried free (unsigned, `flutter build ios --no-codesign`, plus simulator run):
  1. `flutter build ios --no-codesign` of each preset (blank, store, restaurant, bookings) from the exported source zip. Proves compile and pod install.
  2. `flutter analyze` and the generated app's tests on the macOS runner.
