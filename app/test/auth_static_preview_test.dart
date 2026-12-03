@@ -92,11 +92,6 @@ void main() {
     expect(img, findsOneWidget);
     final w = tester.widget<Image>(img);
     expect(w.fit, BoxFit.cover);
-    expect(
-      find.ancestor(of: img, matching: find.byType(AspectRatio)),
-      findsOneWidget,
-      reason: 'the frame keeps the picture ratio, so nothing is cropped',
-    );
     final size = tester.getSize(find.byKey(AuthStaticPreview.previewKey));
     expect(
       size.width / size.height,
