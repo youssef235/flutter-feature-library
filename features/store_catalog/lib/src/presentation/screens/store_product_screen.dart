@@ -158,7 +158,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                     Stack(
                       children: [
                         Container(
-                          height: 170,
+                          height: 280,
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topRight,

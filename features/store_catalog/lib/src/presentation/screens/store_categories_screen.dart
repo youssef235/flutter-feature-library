@@ -111,7 +111,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       mainAxisSpacing: 12,
                       crossAxisSpacing: 12,
-                      childAspectRatio: .94,
+                      childAspectRatio: .8,
                       children: [
                         for (final c in home.categories)
                           GlassCard(
@@ -122,11 +122,19 @@ class StoreCategoriesScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Container(
-                                  height: 58,
+                                  height: 96,
                                   width: double.infinity,
                                   decoration: BoxDecoration(
-                                    color: MidnightTint.violet.acc.withValues(
-                                      alpha: 0.078,
+                                    gradient: RadialGradient(
+                                      radius: 1.0,
+                                      colors: [
+                                        MidnightTint.violet.acc.withValues(
+                                          alpha: 0.26,
+                                        ),
+                                        MidnightTint.violet.acc.withValues(
+                                          alpha: 0.06,
+                                        ),
+                                      ],
                                     ),
                                     borderRadius: BorderRadius.circular(14),
                                   ),
@@ -134,7 +142,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                   child: ContentImage(
                                     imageUrl: c.imageUrl,
                                     iconKey: c.iconKey,
-                                    iconSize: 30,
+                                    iconSize: 44,
                                     color: _violet,
                                   ),
                                 ),
@@ -143,7 +151,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                   c.name,
                                   style: TextStyle(
                                     color: Midnight.ink,
-                                    fontSize: 13,
+                                    fontSize: 15,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -153,7 +161,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 9.5,
+                                    fontSize: 11.5,
                                     color: Midnight.muted,
                                   ),
                                 ),
@@ -161,7 +169,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                 Text(
                                   '${formatCount(c.productCount)} منتج',
                                   style: TextStyle(
-                                    fontSize: 10,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w800,
                                     color: _violet,
                                   ),
