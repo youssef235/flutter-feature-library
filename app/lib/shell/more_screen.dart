@@ -22,6 +22,18 @@ const List<MoreEntry> storeMoreEntries = [
   MoreEntry('المفضلة', Icons.favorite_rounded, '/store-favorites'),
   MoreEntry('الكوبونات', Icons.local_offer_rounded, '/store-coupons'),
   MoreEntry('الدعم', Icons.support_agent_rounded, '/store-support'),
+  // Restaurant features that have no tab: without these rows a picked
+  // coupons/support/addresses/loyalty/rating feature could not be opened.
+  MoreEntry('عناويني', Icons.location_on_rounded, '/addresses'),
+  MoreEntry('الكوبونات', Icons.local_offer_rounded, '/coupons'),
+  MoreEntry('نقاط الولاء', Icons.card_giftcard_rounded, '/loyalty'),
+  MoreEntry('الدعم', Icons.support_agent_rounded, '/support'),
+  MoreEntry('التقييمات', Icons.star_rounded, '/rating'),
+  // Bookings features that have no tab.
+  MoreEntry('بحث الحجوزات', Icons.search_rounded, '/booking-search'),
+  MoreEntry('الفروع', Icons.store_mall_directory_rounded, '/booking-branches'),
+  MoreEntry('التذكيرات', Icons.alarm_rounded, '/booking-reminders'),
+  MoreEntry('دردشة الحجز', Icons.chat_bubble_rounded, '/booking-chat'),
   MoreEntry('المظهر', Icons.brightness_6_rounded, '/theme-mode'),
   MoreEntry('الإعدادات', Icons.settings_rounded, '/settings'),
 ];
