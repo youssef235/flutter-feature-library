@@ -321,10 +321,10 @@ class AuthStaticPreview extends StatelessWidget {
   const AuthStaticPreview({super.key});
 
   static const Key previewKey = Key('auth_static_preview');
-  static const String imageAsset = 'assets/auth_preview/phone_gemini.png';
+  static const String imageAsset = 'assets/auth_preview/phone_gemini.webp';
 
-  /// Width / height of the picture (676 x 1303), so it is never cropped.
-  static const double imageRatio = 676 / 1303;
+  /// Width / height of the picture (664 x 1280), so it is never cropped.
+  static const double imageRatio = 664 / 1280;
 
   @override
   Widget build(BuildContext context) {
