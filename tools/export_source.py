@@ -51,7 +51,8 @@ def prune(tmp):
     out = "\n".join(out)
     # Platform-only card art: the builder wizard's SVG dependency and assets are not part of a generated app.
     out = re.sub(r"  # Platform only: card art[^\n]*\n  flutter_svg:[^\n]*\n", "", out)
-    out = out.replace("  assets:\n    - assets/feature_art/\n\n", "")
+    out = re.sub(r"  # Platform only: gallery picker[^\n]*\n  image_picker:[^\n]*\n", "", out)
+    out = out.replace("    - assets/feature_art/\n", "")
     shutil.rmtree(os.path.join(tmp, "app/assets/feature_art"), ignore_errors=True)
     open(pub, "w", encoding="utf-8").write(out)
     lib = os.path.join(tmp, "app/lib")
