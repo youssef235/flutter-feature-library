@@ -8,6 +8,7 @@ void main() {
   late EventBus bus;
   late BookingCatalogCubit cubit;
   late List<BookingNavDestination> requested;
+  late List<String?> queries;
 
   setUp(() {
     bus = EventBus();
@@ -16,7 +17,11 @@ void main() {
       eventBus: bus,
     );
     requested = [];
-    bus.on<BookingNavRequested>().listen((e) => requested.add(e.destination));
+    queries = [];
+    bus.on<BookingNavRequested>().listen((e) {
+      requested.add(e.destination);
+      queries.add(e.query);
+    });
   });
   tearDown(() => bus.dispose());
 
@@ -48,6 +53,9 @@ void main() {
       BookingNavDestination.search,
       BookingNavDestination.search,
     ]);
+    // The specialty tile carries its name so the host can pre-fill the
+    // search; the other controls carry no query.
+    expect(queries, [null, null, null, 'حلاقة']);
   });
 
   testWidgets('the promo CTA opens the service and the dead الكل is gone', (

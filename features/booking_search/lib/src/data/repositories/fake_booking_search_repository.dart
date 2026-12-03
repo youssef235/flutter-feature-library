@@ -69,6 +69,48 @@ final class FakeBookingSearchRepository implements BookingSearchRepository {
       ),
       'سبا حمام مغربي',
     ),
+    // The home screen's specialties (حلاقة، أسنان، تدريب) land here with
+    // their name as the query: every specialty needs a matching venue or
+    // the demo search comes back empty.
+    (
+      SearchVenue(
+        id: 'v-elegance',
+        name: 'صالون إليجانس',
+        category: 'حلاقة + عناية',
+        rating: 4.9,
+        distanceM: 1200,
+        fromEgp: 80,
+        availability: 'أقرب موعد ٤:٣٠ م',
+        openNow: true,
+      ),
+      'حلاقة صالون عناية',
+    ),
+    (
+      SearchVenue(
+        id: 'v-smile',
+        name: 'عيادة سمايل كير',
+        category: 'أسنان',
+        rating: 4.8,
+        distanceM: 2000,
+        fromEgp: 300,
+        availability: 'أقرب موعد بكرة',
+        openNow: true,
+      ),
+      'أسنان عيادة دكتور',
+    ),
+    (
+      SearchVenue(
+        id: 'v-protrainer',
+        name: 'برو ترينر ستوديو',
+        category: 'تدريب شخصي',
+        rating: 4.9,
+        distanceM: 900,
+        fromEgp: 200,
+        availability: 'متاح النهاردة',
+        openNow: true,
+      ),
+      'تدريب جيم كابتن',
+    ),
   ];
 
   @override
