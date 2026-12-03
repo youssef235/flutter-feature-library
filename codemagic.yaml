@@ -1,0 +1,18 @@
+# Codemagic (free personal plan: 500 macOS M2 minutes per month, resets on the 1st).
+# Manual only: no triggering block, so nothing runs on push. Start a build from the Codemagic UI.
+# Unsigned iOS build to prove the generated app compiles for iOS. It cannot be installed on a
+# device or uploaded to the App Store (that needs a paid Apple Developer account).
+workflows:
+  ios-nocodesign-store:
+    name: iOS unsigned check (store)
+    instance_type: mac_mini_m2
+    max_build_duration: 25
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Build unsigned iOS (store preset)
+        script: bash tools/ios_nocodesign_check.sh store
+    artifacts:
+      - ios-nocodesign-*.zip

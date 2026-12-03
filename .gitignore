@@ -8,3 +8,4 @@ build/
 .metadata
 __pycache__/
 *.pyc
+ios-nocodesign-*.zip
