@@ -165,9 +165,22 @@ class _NavBar extends StatelessWidget {
     final initial = name.isEmpty ? 'ب' : name.characters.first;
     return Row(
       children: [
-        const PuiBrand(),
+        GestureDetector(
+          key: const Key('home.brand'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () =>
+              Navigator.of(context)
+                  .pushNamedAndRemoveUntil('/home', (_) => false),
+          child: const PuiBrand(),
+        ),
         if (wide) ...[
           const Spacer(),
+          _NavLink(
+            'الرئيسية',
+            onTap: () =>
+                Navigator.of(context)
+                    .pushNamedAndRemoveUntil('/home', (_) => false),
+          ),
           const _NavLink('تطبيقاتي', active: true),
           _NavLink('القوالب', onTap: onTemplates),
           _NavLink('المكوّنات', onTap: onComponents),

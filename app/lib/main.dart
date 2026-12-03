@@ -53,6 +53,7 @@ import 'connectors/connector.dart';
 import 'connectors/connector_host.dart';
 import 'connectors/connectors.g.dart';
 import 'home_screen.dart';
+import 'ui/platform_home_page.dart';
 import 'ui/pui.dart';
 import 'ui/platform_login_page.dart';
 import 'ui/not_found_page.dart';
@@ -818,6 +819,10 @@ class _BannaAppState extends State<BannaApp> {
           ),
         ..._guarded({
           '/home': (_) => BuildConfig.isGenerated
+              ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
+              : PlatformHomePage(features: widget.features),
+          // The client's apps (the former home page, unchanged).
+          '/apps': (_) => BuildConfig.isGenerated
               ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
               : HomeScreen(features: widget.features),
           '/components': (_) => BuildConfig.isGenerated
