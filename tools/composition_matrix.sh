@@ -17,7 +17,7 @@ print(' '.join(sorted(k for k in d[os.environ['MATRIX_TEMPLATE']] if k not in ('
 PY
 )
 read -r -a all <<<"$store"
-restore() { git restore app/pubspec.yaml app/lib/generated app/lib/connectors/connectors.g.dart app/lib/connectors/core_choice.g.dart app/pubspec.lock 2>/dev/null; }
+restore() { git restore app/pubspec.yaml app/lib/generated app/lib/connectors/connectors.g.dart app/lib/connectors/core_choice.g.dart app/lib/host/feature_hooks.g.dart app/pubspec.lock 2>/dev/null; }
 trap restore EXIT
 
 combos=("PRESET|$(IFS=,; echo "${all[*]}")")
