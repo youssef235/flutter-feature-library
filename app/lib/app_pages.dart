@@ -1058,7 +1058,7 @@ class _ComponentPickerState extends State<_ComponentPicker> {
                         borderRadius: BorderRadius.circular(10),
                         color: _filter == f ? Pui.primary : Pui.surface,
                         border: Border.all(
-                          color: _filter == f ? Pui.ink : Pui.soft,
+                          color: _filter == f ? Pui.primary : Pui.soft,
                           width: 2,
                         ),
                       ),
@@ -1067,7 +1067,7 @@ class _ComponentPickerState extends State<_ComponentPicker> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: _filter == f ? Pui.ink : Pui.muted,
+                          color: _filter == f ? Colors.white : Pui.muted,
                         ),
                       ),
                     ),
@@ -1309,7 +1309,7 @@ class _ComponentCard extends StatelessWidget {
                           ),
                           child: Icon(
                             info?.icon ?? Icons.extension_rounded,
-                            color: on ? Pui.ink : Pui.accent,
+                            color: on ? Colors.white : Pui.accent,
                             size: 22,
                           ),
                         ),

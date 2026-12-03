@@ -468,7 +468,10 @@ class _AppsGrid extends StatelessWidget {
                 borderRadius: BorderRadius.circular(15),
                 border: Border.all(color: Pui.line, width: 1.5),
               ),
-              child: Text('+', style: TextStyle(color: Pui.ink, fontSize: 22)),
+              child: Text(
+                '+',
+                style: TextStyle(color: Colors.white, fontSize: 22),
+              ),
             ),
             const SizedBox(height: 10),
             Text(
@@ -691,7 +694,7 @@ class _MiniButton extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          color: primary ? Pui.ink : Pui.ink,
+          color: primary ? Colors.white : Pui.ink,
           fontSize: 12,
           fontWeight: FontWeight.w700,
         ),

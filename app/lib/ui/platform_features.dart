@@ -566,7 +566,7 @@ class PlatformFeaturePage extends StatelessWidget {
                           child: Text(
                             '${i + 1}',
                             style: const TextStyle(
-                              color: Pui.ink,
+                              color: Colors.white,
                               fontSize: 12,
                             ),
                           ),

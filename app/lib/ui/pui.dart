@@ -5,26 +5,26 @@ import 'package:material_ui/material_ui.dart';
 /// blue, lime, navy, white rounded cards, soft shadows, Cairo). Host code
 /// only: generated apps and the embedded preview never use it.
 abstract final class Pui {
-  static const Color bg = Color(0xFFEAF3FD);
+  static const Color bg = Color(0xFFF3F7FF);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surface2 = Color(0xFFF3F8FE);
-  static const Color ink = Color(0xFF0B2A5B);
-  static const Color muted = Color(0xFF5B6270);
-  static const Color line = Color(0xFFD6E4F5);
-  static const Color soft = Color(0xFFDCEAF9);
+  static const Color surface2 = Color(0xFFF5F8FF);
+  static const Color ink = Color(0xFF0E1220);
+  static const Color muted = Color(0xFF5A647C);
+  static const Color line = Color(0xFFDFE7F6);
+  static const Color soft = Color(0xFFE6EEFF);
 
   // Bright palette. [primary] is the action colour; the rest colour tiles
   // and stickers.
-  static const Color primary = Color(0xFFD7F75B);
-  static const Color pink = Color(0xFFCFE6FB);
-  static const Color teal = Color(0xFF1E88E5);
-  static const Color blue = Color(0xFF8FC4F5);
-  static const Color coral = Color(0xFFE4F0FF);
-  static const Color sky = Color(0xFF1E88E5);
+  static const Color primary = Color(0xFF2F6BFF);
+  static const Color pink = Color(0xFFDCE7FF);
+  static const Color teal = Color(0xFF2F6BFF);
+  static const Color blue = Color(0xFFBFD3FF);
+  static const Color coral = Color(0xFFEAF1FF);
+  static const Color sky = Color(0xFF2F6BFF);
 
   /// Text and outlines that mean "on / ok" (teal).
-  static const Color accent = Color(0xFF0B5FD0);
-  static const Color accentSoft = Color(0xFFDCEBFB);
+  static const Color accent = Color(0xFF2457E6);
+  static const Color accentSoft = Color(0xFFE6EEFF);
   static const Color warn = Color(0xFF7A5200);
   static const Color warnSoft = Color(0xFFFFF0B8);
   static const Color danger = Color(0xFFD92D20);
@@ -42,13 +42,13 @@ abstract final class Pui {
   /// Soft shadow (the old hard offset shadow, kept by name; [o] scales it).
   static List<BoxShadow> hardShadow([double o = 4]) => [
     BoxShadow(
-      color: const Color(0x1F0B2A5B),
+      color: const Color(0x1F2457E6),
       blurRadius: o * 4,
       offset: Offset(0, o),
     ),
   ];
   static const List<BoxShadow> shadow = [
-    BoxShadow(color: Color(0x1F0B2A5B), blurRadius: 12, offset: Offset(0, 3)),
+    BoxShadow(color: Color(0x1F2457E6), blurRadius: 12, offset: Offset(0, 3)),
   ];
 
   static ThemeData theme() => ThemeData(
@@ -83,7 +83,7 @@ class PuiTicker extends StatelessWidget {
             maxLines: 1,
             softWrap: false,
             style: const TextStyle(
-              color: Pui.ink,
+              color: Colors.white,
               fontSize: 12,
               fontWeight: FontWeight.w800,
               decoration: TextDecoration.none,
@@ -192,7 +192,7 @@ class PuiButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
-    const fg = Pui.ink;
+    final fg = ghost ? Pui.ink : Colors.white;
     final box = Container(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: roomy ? 14 : 11),
       decoration: BoxDecoration(
@@ -205,7 +205,7 @@ class PuiButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (loading)
-            const SizedBox(
+            SizedBox(
               width: 16,
               height: 16,
               child: CircularProgressIndicator(strokeWidth: 2, color: fg),
@@ -220,7 +220,7 @@ class PuiButton extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: fg,
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
