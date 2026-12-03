@@ -298,12 +298,14 @@ class _TemplateStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final cols = width >= 1000 ? 4 : (width >= 600 ? 2 : 1);
+    final cols = width >= 1000 ? 4 : 2;
+    final art = width >= 1000 ? 330.0 : 190.0;
     final all = AppTemplate.all;
     Widget card(AppTemplate t) => _TypeCard(
       template: t,
       selected: selected?.id == t.id,
       onTap: () => onPick(t),
+      artHeight: art,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,11 +355,13 @@ class _TypeCard extends StatelessWidget {
     required this.template,
     required this.selected,
     required this.onTap,
+    this.artHeight = 330,
   });
 
   final AppTemplate template;
   final bool selected;
   final VoidCallback onTap;
+  final double artHeight;
 
   Widget _stat(IconData icon, String text) => Expanded(
     child: Column(
@@ -410,11 +414,26 @@ class _TypeCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (hasArt)
-              Image.asset(
-                'assets/templates/${template.id}.webp',
-                fit: BoxFit.cover,
-                height: 250,
-                excludeFromSemantics: true,
+              Container(
+                height: artHeight,
+                padding: const EdgeInsets.only(top: 12),
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0, 0.3),
+                    radius: 0.9,
+                    colors: [
+                      Pui.primary.withValues(alpha: 0.16),
+                      Pui.primary.withValues(alpha: 0.0),
+                    ],
+                  ),
+                ),
+                child: Image.asset(
+                  'assets/templates/${template.id}.webp',
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                  isAntiAlias: true,
+                  excludeFromSemantics: true,
+                ),
               )
             else
               Container(
