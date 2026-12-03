@@ -22,7 +22,7 @@ else
 fi
 GRADLE=app/android/app/build.gradle.kts
 MANIFEST=app/android/app/src/main/AndroidManifest.xml
-sed -i "s/applicationId = \".*\"/applicationId = \"${PKG}\"/" "$GRADLE"
+sed -i.bak "s/applicationId = \".*\"/applicationId = \"${PKG}\"/" "$GRADLE" && rm -f "$GRADLE.bak"
 python3 - "$MANIFEST" "$APP_NAME" <<'PY'
 import re,sys
 p,name=sys.argv[1],sys.argv[2]
