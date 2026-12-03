@@ -14,8 +14,12 @@ final class SpringBootFavoritesRepository implements FavoritesRepository {
 
   @override
   Future<List<FavoriteItem>> favoritesOf(String userId) async {
-    final json = await _apiClient.getJson('favorites/$userId');
-    return FavoriteDto.listFromEnvelope(json);
+    try {
+      final json = await _apiClient.getJson('favorites/$userId');
+      return FavoriteDto.listFromEnvelope(json);
+    } on ApiException catch (e) {
+      throw FavoritesException('server', e.message);
+    }
   }
 
   @override

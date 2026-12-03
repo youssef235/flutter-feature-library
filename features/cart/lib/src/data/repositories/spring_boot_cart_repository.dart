@@ -15,9 +15,13 @@ final class SpringBootCartRepository implements CartRepository {
   Future<({List<CartEntry> entries, Coupon? coupon})> cartOf(
     String userId,
   ) async {
-    final json = await _apiClient.getJson('cart/$userId');
-    final dto = CartDto.fromJson(json);
-    return (entries: dto.entries, coupon: dto.coupon);
+    try {
+      final json = await _apiClient.getJson('cart/$userId');
+      final dto = CartDto.fromJson(json);
+      return (entries: dto.entries, coupon: dto.coupon);
+    } on ApiException catch (e) {
+      throw CartException('server', e.message);
+    }
   }
 
   @override
@@ -26,13 +30,17 @@ final class SpringBootCartRepository implements CartRepository {
     List<CartEntry> entries,
     Coupon? coupon,
   ) async {
-    await _apiClient.putJson(
-      'cart/$userId',
-      body: {
-        'entries': [for (final e in entries) CartDto.entryToJson(e)],
-        'couponCode': coupon?.code,
-      },
-    );
+    try {
+      await _apiClient.putJson(
+        'cart/$userId',
+        body: {
+          'entries': [for (final e in entries) CartDto.entryToJson(e)],
+          'couponCode': coupon?.code,
+        },
+      );
+    } on ApiException catch (e) {
+      throw CartException('server', e.message);
+    }
   }
 
   @override
@@ -55,5 +63,11 @@ final class SpringBootCartRepository implements CartRepository {
   }
 
   @override
-  Future<void> clear(String userId) => _apiClient.deleteJson('cart/$userId');
+  Future<void> clear(String userId) async {
+    try {
+      await _apiClient.deleteJson('cart/$userId');
+    } on ApiException catch (e) {
+      throw CartException('server', e.message);
+    }
+  }
 }
