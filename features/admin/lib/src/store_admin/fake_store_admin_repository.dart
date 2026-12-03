@@ -1,3 +1,4 @@
+import '../domain/entities/admin_collection.dart' show AdminPickedImage;
 import 'store_admin.dart';
 
 /// In-memory store admin API: same rules as the backend (server ids,
@@ -16,6 +17,19 @@ final class FakeStoreAdminRepository implements StoreAdminRepository {
   final List<StoreAdminProduct> _products;
   final List<StoreAdminOrder> _orders;
   int _seq = 0;
+
+  /// Filenames uploaded through [uploadImage] (tests read it).
+  final List<String> uploaded = [];
+
+  @override
+  Future<String> uploadImage(String appId, AdminPickedImage image) async {
+    _maybeFail();
+    if (image.bytes.isEmpty) {
+      throw const StoreAdminException('INVALID_IMAGE', 'الصورة فاضية.');
+    }
+    uploaded.add(image.filename);
+    return 'https://media.example/$appId/${++_seq}-${image.filename}';
+  }
 
   /// When set, every call throws it once (tests of error states).
   StoreAdminException? failNext;

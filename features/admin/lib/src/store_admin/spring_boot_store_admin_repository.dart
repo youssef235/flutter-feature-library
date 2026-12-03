@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 
+import '../domain/entities/admin_collection.dart' show AdminPickedImage;
 import 'store_admin.dart';
 
 /// Store admin against `/api/v1/store-admin/{appId}/...` with the owner's
@@ -17,6 +18,40 @@ final class SpringBootStoreAdminRepository implements StoreAdminRepository {
   final int pageSize;
 
   String _base(String appId) => 'store-admin/${Uri.encodeComponent(appId)}';
+  static String _contentType(String filename) {
+    final f = filename.toLowerCase();
+    if (f.endsWith('.png')) return 'image/png';
+    if (f.endsWith('.webp')) return 'image/webp';
+    return 'image/jpeg';
+  }
+
+  @override
+  Future<String> uploadImage(String appId, AdminPickedImage image) async {
+    final api = _api;
+    if (api is! MultipartApiClient) {
+      throw const StoreAdminException('UNSUPPORTED', 'رفع الصور مش متاح هنا.');
+    }
+    try {
+      final json = await (api as MultipartApiClient).postMultipart(
+        '${_base(appId)}/media',
+        field: 'file',
+        filename: image.filename,
+        bytes: image.bytes,
+        contentType: _contentType(image.filename),
+      );
+      final url = json['imageUrl'] as String?;
+      if (url == null || url.isEmpty) {
+        throw const StoreAdminException(
+          'SERVER',
+          'السيرفر مرجّعش رابط الصورة.',
+        );
+      }
+      return url;
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
   String _id(String id) => Uri.encodeComponent(id);
 
   StoreAdminException _failure(ApiException e) {

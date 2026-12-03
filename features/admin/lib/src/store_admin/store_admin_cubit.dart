@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../domain/entities/admin_collection.dart' show AdminPickedImage;
 import 'store_admin.dart';
 
 enum StoreAdminStatus { loading, ready, failure }
@@ -131,6 +132,11 @@ final class StoreAdminCubit extends Cubit<StoreAdminState> {
           await _repo.updateProduct(appId, id, input);
         }
       });
+
+  /// Uploads a picked image and returns its URL; failures propagate to the
+  /// caller (the field shows them next to the button).
+  Future<String> uploadImage(AdminPickedImage image) =>
+      _repo.uploadImage(appId, image);
 
   Future<bool> deleteProduct(String id) =>
       _act(() => _repo.deleteProduct(appId, id));

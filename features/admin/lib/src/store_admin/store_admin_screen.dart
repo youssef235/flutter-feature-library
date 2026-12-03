@@ -1,21 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../domain/entities/admin_collection.dart'
+    show AdminImagePicker, AdminPickedImage;
 import 'store_admin.dart';
 import 'store_admin_cubit.dart';
 
 /// Owner screen: three tabs (الأقسام / المنتجات / الطلبات). Mount it with a
 /// [StoreAdminCubit] already provided above, or use [StoreAdminScreen.create].
 class StoreAdminScreen extends StatelessWidget {
-  const StoreAdminScreen({super.key});
+  const StoreAdminScreen({super.key, this.imagePicker});
+
+  /// Host-supplied file chooser; null hides the upload buttons (URL only).
+  final AdminImagePicker? imagePicker;
 
   static Widget create({
     required StoreAdminRepository repository,
     required String appId,
+    AdminImagePicker? imagePicker,
   }) => BlocProvider(
     create: (_) =>
         StoreAdminCubit(repository: repository, appId: appId)..load(),
-    child: const StoreAdminScreen(),
+    child: StoreAdminScreen(imagePicker: imagePicker),
   );
 
   @override
@@ -61,8 +67,8 @@ class StoreAdminScreen extends StatelessWidget {
               }
               return TabBarView(
                 children: [
-                  _Categories(state: s),
-                  _Products(state: s),
+                  _Categories(state: s, picker: imagePicker),
+                  _Products(state: s, picker: imagePicker),
                   _Orders(state: s),
                 ],
               );
@@ -98,7 +104,8 @@ Future<bool> _confirm(BuildContext context, String text) async {
 }
 
 class _Categories extends StatelessWidget {
-  const _Categories({required this.state});
+  const _Categories({required this.state, this.picker});
+  final AdminImagePicker? picker;
   final StoreAdminState state;
 
   @override
@@ -107,7 +114,7 @@ class _Categories extends StatelessWidget {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('add-category'),
-        onPressed: () => _categoryDialog(context, cubit),
+        onPressed: () => _categoryDialog(context, cubit, picker: picker),
         icon: const Icon(Icons.add),
         label: const Text('قسم جديد'),
       ),
@@ -120,7 +127,12 @@ class _Categories extends StatelessWidget {
                     key: Key('category-${c.id}'),
                     title: Text(c.name),
                     subtitle: Text('${c.productCount} منتج'),
-                    onTap: () => _categoryDialog(context, cubit, existing: c),
+                    onTap: () => _categoryDialog(
+                      context,
+                      cubit,
+                      existing: c,
+                      picker: picker,
+                    ),
                     trailing: IconButton(
                       key: Key('delete-category-${c.id}'),
                       icon: const Icon(Icons.delete_outline),
@@ -144,6 +156,7 @@ Future<void> _categoryDialog(
   BuildContext context,
   StoreAdminCubit cubit, {
   StoreAdminCategory? existing,
+  AdminImagePicker? picker,
 }) async {
   final name = TextEditingController(text: existing?.name);
   final sub = TextEditingController(text: existing?.subtitle);
@@ -168,12 +181,11 @@ Future<void> _categoryDialog(
                 controller: sub,
                 decoration: const InputDecoration(labelText: 'وصف قصير'),
               ),
-              TextField(
-                key: const Key('cat-image'),
+              _ImageField(
+                fieldKey: const Key('cat-image'),
                 controller: img,
-                decoration: const InputDecoration(
-                  labelText: 'رابط الصورة (http/https)',
-                ),
+                picker: picker,
+                cubit: cubit,
               ),
             ],
           ),
@@ -207,7 +219,8 @@ Future<void> _categoryDialog(
 }
 
 class _Products extends StatelessWidget {
-  const _Products({required this.state});
+  const _Products({required this.state, this.picker});
+  final AdminImagePicker? picker;
   final StoreAdminState state;
 
   @override
@@ -220,7 +233,12 @@ class _Products extends StatelessWidget {
             ? () => ScaffoldMessenger.of(
                 context,
               ).showSnackBar(const SnackBar(content: Text('أضف قسم الأول.')))
-            : () => _productDialog(context, cubit, state.categories),
+            : () => _productDialog(
+                context,
+                cubit,
+                state.categories,
+                picker: picker,
+              ),
         icon: const Icon(Icons.add),
         label: const Text('منتج جديد'),
       ),
@@ -238,6 +256,7 @@ class _Products extends StatelessWidget {
                       cubit,
                       state.categories,
                       existing: p,
+                      picker: picker,
                     ),
                     trailing: IconButton(
                       key: Key('delete-product-${p.id}'),
@@ -268,6 +287,7 @@ Future<void> _productDialog(
   StoreAdminCubit cubit,
   List<StoreAdminCategory> cats, {
   StoreAdminProduct? existing,
+  AdminImagePicker? picker,
 }) async {
   final name = TextEditingController(text: existing?.name);
   final brand = TextEditingController(text: existing?.brand);
@@ -349,12 +369,11 @@ Future<void> _productDialog(
                     labelText: 'الألوان (مفصولة بفاصلة)',
                   ),
                 ),
-                TextField(
-                  key: const Key('prod-image'),
+                _ImageField(
+                  fieldKey: const Key('prod-image'),
                   controller: img,
-                  decoration: const InputDecoration(
-                    labelText: 'رابط الصورة (http/https)',
-                  ),
+                  picker: picker,
+                  cubit: cubit,
                 ),
                 SwitchListTile(
                   key: const Key('prod-new'),
@@ -426,6 +445,117 @@ class _Orders extends StatelessWidget {
                         PopupMenuItem(value: s, child: Text(s.label)),
                     ],
                   ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Image URL field with an optional "upload from device" button and a live
+/// preview. The picker is supplied by the host; without it only the URL box
+/// shows.
+class _ImageField extends StatefulWidget {
+  const _ImageField({
+    required this.fieldKey,
+    required this.controller,
+    required this.cubit,
+    this.picker,
+  });
+
+  final Key fieldKey;
+  final TextEditingController controller;
+  final StoreAdminCubit cubit;
+  final AdminImagePicker? picker;
+
+  @override
+  State<_ImageField> createState() => _ImageFieldState();
+}
+
+class _ImageFieldState extends State<_ImageField> {
+  bool _uploading = false;
+  String? _error;
+
+  Future<void> _upload() async {
+    final pick = widget.picker;
+    if (pick == null) return;
+    setState(() => _error = null);
+    final AdminPickedImage? img;
+    try {
+      img = await pick();
+    } catch (_) {
+      if (mounted) setState(() => _error = 'مقدرتش أفتح الصور.');
+      return;
+    }
+    if (img == null) return;
+    setState(() => _uploading = true);
+    try {
+      final url = await widget.cubit.uploadImage(img);
+      if (mounted) setState(() => widget.controller.text = url);
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => _error = e is StoreAdminException
+              ? e.message
+              : 'فشل رفع الصورة، حاول مرة أخرى.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final url = widget.controller.text.trim();
+    final valid = url.startsWith('http://') || url.startsWith('https://');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (valid)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: SizedBox(
+              height: 96,
+              child: Image.network(
+                url,
+                key: Key(
+                  '${(widget.fieldKey as ValueKey<String>).value}-preview',
+                ),
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) =>
+                    const Center(child: Icon(Icons.broken_image_outlined)),
+              ),
+            ),
+          ),
+        TextField(
+          key: widget.fieldKey,
+          controller: widget.controller,
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(
+            labelText: 'رابط الصورة (http/https)',
+          ),
+        ),
+        if (widget.picker != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: Key('${(widget.fieldKey as ValueKey<String>).value}-upload'),
+              onPressed: _uploading ? null : _upload,
+              icon: _uploading
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.upload_outlined),
+              label: Text(_uploading ? 'بيترفع...' : 'ارفع صورة من الجهاز'),
+            ),
+          ),
+        if (_error != null)
+          Text(
+            _error!,
+            key: const Key('image-upload-error'),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
       ],
     );

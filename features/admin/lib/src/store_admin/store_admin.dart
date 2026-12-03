@@ -2,6 +2,8 @@
 /// over `/api/v1/store-admin/{appId}/...` (D17). Pure domain, no Flutter.
 library;
 
+import '../domain/entities/admin_collection.dart' show AdminPickedImage;
+
 /// The first page number of the store-admin list endpoints (BE-6 evidence:
 /// 0-based). The one place to change if the backend ever changes it.
 const storeAdminPageBase = 0;
@@ -193,6 +195,10 @@ abstract interface class StoreAdminRepository {
     StoreAdminProductInput input,
   );
   Future<void> deleteProduct(String appId, String id);
+
+  /// Uploads a picked image to `store-admin/{appId}/media` and returns its
+  /// public http(s) URL.
+  Future<String> uploadImage(String appId, AdminPickedImage image);
 
   Future<List<StoreAdminOrder>> orders(String appId);
   Future<StoreAdminOrder> setOrderStatus(

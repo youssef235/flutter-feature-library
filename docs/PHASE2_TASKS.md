@@ -759,3 +759,8 @@ Architect ruling of 2026-12-01 as received, copied from the WhatsApp message wam
 - Manifest schema: new required `strings` block (`catalog` key to `{en, ar}`, keys prefixed with the feature id, `coverage` admin_only or full). The `admin` block refers to strings by `{"key": ...}`; inline labels are rejected.
 - Definition of Done in code: `tools/manifests.py` fails for a feature outside `docs/feature-dod-baseline.json` that lacks a declared `admin` block or `strings` with coverage full. The 30 existing features are grandfathered (none has full coverage today); the list can only shrink.
 - store_catalog and store_orders now declare admin strings (coverage admin_only). 7 more negative scenarios in `tools/test_manifests.sh` (17 in total).
+
+## Owner priority list relayed 2026-12-04 01:03 (recorded in order; none of these is started except item 1)
+1. Dashboard controls everything in the app: real image upload (replaces the URL-only decision D17), products, orders, every feature. Frontend: store admin upload done in this change. Backend upload: draft in docs/store-admin-media-upload.md, not pushed. Restaurant, bookings and the other app types have no dashboard yet; there is also no separate web dashboard (P2-N/P2-F NOT OPENED).
+2. Sensitive features not yet added: payments (real gateway, keys by the Owner through the vault only), then push notifications for Android and iOS (FCM; iOS also needs an APNs key from a paid Apple account).
+3. iOS build output (not only APK and AAB): see the requirements answer in the report of 2026-12-04; needs a macOS runner, an Apple account, and signing.

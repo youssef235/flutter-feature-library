@@ -4,6 +4,7 @@ import 'ui/pui.dart';
 import 'ui/platform_features.dart';
 
 import 'package:feature_admin/feature_admin.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apps_api.dart';
@@ -1648,6 +1649,7 @@ class _AppDetailsBody extends StatelessWidget {
                     builder: (_) => StoreAdminScreen.create(
                       repository: storeAdminRepository(),
                       appId: app.id,
+                      imagePicker: _pickGalleryImage,
                     ),
                   ),
                 ),
@@ -2468,4 +2470,15 @@ class _EmulatorSplitState extends State<_EmulatorSplit> {
       ],
     );
   }
+}
+
+/// Opens the device gallery and returns the chosen image for upload.
+Future<AdminPickedImage?> _pickGalleryImage() async {
+  final f = await ImagePicker().pickImage(
+    source: ImageSource.gallery,
+    maxWidth: 1600,
+    imageQuality: 85,
+  );
+  if (f == null) return null;
+  return AdminPickedImage(filename: f.name, bytes: await f.readAsBytes());
 }
