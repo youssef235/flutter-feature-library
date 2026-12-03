@@ -91,7 +91,7 @@ void main() {
     );
     expect(img, findsOneWidget);
     final w = tester.widget<Image>(img);
-    expect(w.fit, BoxFit.cover);
+    expect(w.fit, BoxFit.contain);
     final size = tester.getSize(find.byKey(AuthStaticPreview.previewKey));
     expect(
       size.width / size.height,
