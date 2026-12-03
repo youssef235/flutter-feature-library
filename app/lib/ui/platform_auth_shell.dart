@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../shell/inline_preview.dart';
-
 /// Shared shell of the builder platform's auth pages (sign-in and register),
 /// built to the owner's approved mockup: a light split screen. One side shows
-/// a real live preview of the restaurant template inside a phone frame with
-/// honest product-fact chips under it; the other carries the form card with
+/// a static, designed screen of the platform itself inside a phone frame (a
+/// picture of the product, not a running app: nothing is tappable and nothing
+/// loads) with honest product-fact chips under it; the other carries the form card with
 /// the logo, an Arabic/English toggle, a Google button (provider wiring is a
 /// backend milestone, so it answers honestly for now), and the email form.
 ///
@@ -242,10 +241,7 @@ class _PreviewPanel extends StatelessWidget {
               angle: -0.04,
               child: const Padding(
                 padding: EdgeInsets.only(bottom: 56),
-                child: EmbeddedPreviewPanel(
-                  templateId: 'restaurant',
-                  features: ['catalog', 'cart', 'orders', 'profile'],
-                ),
+                child: AuthStaticPreview(),
               ),
             ),
           ),
@@ -264,6 +260,290 @@ class _PreviewPanel extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The picture on the auth pages: a designed screen of the platform inside a
+/// phone frame. It is a picture, not a running app - nothing here is tappable,
+/// nothing loads, and it shows no customer's data or name.
+class AuthStaticPreview extends StatelessWidget {
+  const AuthStaticPreview({super.key});
+
+  static const Key previewKey = Key('auth_static_preview');
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Center(
+          child: Container(
+            key: previewKey,
+            constraints: const BoxConstraints(maxWidth: 320, maxHeight: 560),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(34),
+              border: Border.all(color: AuthPalette.line, width: 6),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x1A101828),
+                  blurRadius: 40,
+                  offset: Offset(0, 18),
+                ),
+              ],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _StaticNotch(),
+                _StaticAppBar(),
+                Expanded(child: _StaticBody()),
+                _StaticNavBar(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StaticNotch extends StatelessWidget {
+  const _StaticNotch();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 26,
+      alignment: Alignment.center,
+      child: Container(
+        width: 92,
+        height: 8,
+        decoration: BoxDecoration(
+          color: AuthPalette.panel,
+          borderRadius: BorderRadius.circular(6),
+        ),
+      ),
+    );
+  }
+}
+
+class _StaticAppBar extends StatelessWidget {
+  const _StaticAppBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
+      child: Row(
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AuthPalette.blue,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Text(
+              'ب',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'بَنّاء',
+              style: TextStyle(
+                color: AuthPalette.ink,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          Container(
+            width: 28,
+            height: 28,
+            decoration: const BoxDecoration(
+              color: AuthPalette.panel,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StaticBody extends StatelessWidget {
+  const _StaticBody();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AuthPalette.blue, AuthPalette.blueDeep],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'تطبيقك من مكوّنات جاهزة',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'اختار، راجع، وانشر',
+                  style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Row(
+            children: [
+              Expanded(child: _StaticTile()),
+              SizedBox(width: 10),
+              Expanded(child: _StaticTile()),
+              SizedBox(width: 10),
+              Expanded(child: _StaticTile()),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const _StaticLine(width: 110, height: 10),
+          const SizedBox(height: 10),
+          const _StaticRow(),
+          const SizedBox(height: 8),
+          const _StaticRow(),
+          const SizedBox(height: 8),
+          const _StaticRow(),
+        ],
+      ),
+    );
+  }
+}
+
+class _StaticTile extends StatelessWidget {
+  const _StaticTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 56,
+      decoration: BoxDecoration(
+        color: AuthPalette.field,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AuthPalette.line),
+      ),
+      child: Center(
+        child: Container(
+          width: 22,
+          height: 22,
+          decoration: BoxDecoration(
+            color: AuthPalette.line,
+            borderRadius: BorderRadius.circular(7),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StaticRow extends StatelessWidget {
+  const _StaticRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: AuthPalette.field,
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(color: AuthPalette.line),
+          ),
+        ),
+        const SizedBox(width: 10),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _StaticLine(width: 120, height: 9),
+              SizedBox(height: 6),
+              _StaticLine(width: 70, height: 8),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StaticLine extends StatelessWidget {
+  const _StaticLine({required this.width, required this.height});
+
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AuthPalette.line,
+        borderRadius: BorderRadius.circular(6),
+      ),
+    );
+  }
+}
+
+class _StaticNavBar extends StatelessWidget {
+  const _StaticNavBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 22),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AuthPalette.line)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          for (var i = 0; i < 4; i++)
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: i == 0 ? AuthPalette.blue : AuthPalette.line,
+                borderRadius: BorderRadius.circular(7),
+              ),
+            ),
         ],
       ),
     );
