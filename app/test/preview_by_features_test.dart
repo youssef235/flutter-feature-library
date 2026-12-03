@@ -1,9 +1,13 @@
 import 'package:app_core/app_core.dart';
+import 'package:banna_app/apps_store.dart' show AppTemplate;
+import 'package:banna_app/composition_closure.dart';
 import 'package:banna_app/main.dart';
 import 'package:banna_app/preview_session.dart';
 import 'package:banna_app/shell/embed_route.dart';
 import 'package:banna_app/shell/inline_preview.dart';
+
 import 'generated/feature_routes.dart';
+
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
@@ -72,35 +76,66 @@ void main() {
       ]);
     });
 
-    test('only features of the template can be hidden', () {
+    test('every feature that is not in the composition is hidden', () {
       final hidden = EmbedRoute.hiddenRoutes(
-        templateId: 'store',
-        selected: ['auth', 'store_catalog'],
+        composition: compositionClosure(['store_catalog']),
         routesByFeature: routesByFeature,
       );
-      expect(hidden, containsAll(routesByFeature['store_cart'] ?? const []));
+      // another component of the template, and the basics that were not picked
+      for (final f in [
+        'store_cart',
+        'profile',
+        'settings',
+        'notifications',
+        'theme_mode',
+      ]) {
+        expect(hidden, containsAll(routesByFeature[f] ?? const []), reason: f);
+      }
+      // sign-in always stays (every composed app has it), and so do the picks
+      for (final f in ['auth', 'store_catalog']) {
+        expect(
+          hidden.intersection((routesByFeature[f] ?? const []).toSet()),
+          isEmpty,
+          reason: f,
+        );
+      }
     });
 
-    test('the profile follows auth: hidden when auth is not selected', () {
-      expect(
-        EmbedRoute.hiddenRoutes(
-          templateId: 'store',
-          selected: ['store_catalog'],
-          routesByFeature: routesByFeature,
-        ),
-        containsAll([
-          ...?routesByFeature['auth'],
-          ...?routesByFeature['profile'],
-        ]),
-      );
-      final hidden = EmbedRoute.hiddenRoutes(
-          templateId: 'store',
-          selected: ['store_catalog'],
+    test(
+      'a picked basic is not hidden, and what a pick needs comes with it',
+      () {
+        final hidden = EmbedRoute.hiddenRoutes(
+          composition: compositionClosure([
+            'store_catalog',
+            'settings',
+            'store_cart',
+          ]),
           routesByFeature: routesByFeature,
         );
+        for (final f in ['settings', 'store_cart', 'store_catalog']) {
+          expect(
+            hidden.intersection((routesByFeature[f] ?? const []).toSet()),
+            isEmpty,
+            reason: f,
+          );
+        }
+        expect(
+          hidden,
+          containsAll(routesByFeature['notifications'] ?? const []),
+        );
+      },
+    );
+
+    test('the basics are valid selections, same list as the wizard', () {
+      expect(EmbedRoute.coreFeatures, AppTemplate.core);
       expect(
-        hidden.intersection((routesByFeature['settings'] ?? const []).toSet()),
-        isEmpty,
+        EmbedRoute.validFeatures('restaurant', [
+          'settings',
+          'notifications',
+          'theme_mode',
+          'catalog',
+        ]),
+        ['settings', 'notifications', 'theme_mode', 'catalog'],
       );
     });
   });
@@ -150,14 +185,14 @@ void main() {
       expect(find.text('طلباتي'), findsNothing);
     });
 
-    testWidgets('without auth the profile tab is gone', (t) async {
-      await open(t, '/preview-embed/tpl-store?f=store_catalog');
+    testWidgets('without the profile the profile tab is gone', (t) async {
+      await open(t, '/preview-embed/tpl-store?f=auth,store_catalog');
       expect(find.text('حسابي'), findsNothing);
       expect(find.text('الرئيسية'), findsOneWidget);
     });
 
-    testWidgets('with auth the profile tab stays', (t) async {
-      await open(t, '/preview-embed/tpl-store?f=auth,store_catalog');
+    testWidgets('with the profile picked the profile tab stays', (t) async {
+      await open(t, '/preview-embed/tpl-store?f=auth,profile,store_catalog');
       expect(find.text('حسابي'), findsOneWidget);
     });
 
