@@ -80,10 +80,22 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
   void selectInstallment(int months) =>
       emit(state.copyWith(selectedMonths: () => months));
 
-  /// The s9 ادفع tap: confirms the choice and emits StorePaymentCompleted.
+  /// The s9 ادفع tap. Cash on delivery needs no gateway, so it confirms
+  /// straight away; anything paid online creates an intent first and only
+  /// confirms when the gateway's state reads PAID — never before.
   Future<void> pay() async {
     if (state.paying || state.total <= 0) return;
-    emit(state.copyWith(paying: true));
+    if (state.choice == StorePaymentChoice.cashOnDelivery) {
+      emit(state.copyWith(paying: true));
+      _confirm();
+      return;
+    }
+    await startCheckout(amountMinor: (state.total * 100).round());
+  }
+
+  /// Emits StorePaymentCompleted for the chosen method and closes the
+  /// screen's paying state.
+  void _confirm() {
     final months = state.choice == StorePaymentChoice.installments
         ? state.selectedMonths
         : null;
@@ -109,7 +121,11 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
     String? description,
   }) async {
     final userId = _userId;
-    if (userId == null || state.phase == PaymentIntentPhase.creating) return;
+    if (userId == null ||
+        state.phase == PaymentIntentPhase.creating ||
+        state.phase == PaymentIntentPhase.waiting) {
+      return;
+    }
     _stopPolling = false;
     emit(
       state.copyWith(
@@ -166,6 +182,10 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
             intentError: () => null,
           ),
         );
+        if (fresh.status == PaymentIntentStatus.paid) {
+          _confirm();
+          return;
+        }
         if (fresh.isFinal) return;
       } on StorePaymentException catch (e) {
         if (isClosed || _stopPolling) return;

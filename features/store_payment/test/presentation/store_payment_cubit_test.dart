@@ -34,17 +34,31 @@ void main() {
     expect(cubit.state.selectedMonths, 3);
   });
 
-  test('pay emits the completed event with the chosen plan', () async {
-    await cubit.loadFor('u1', total: 4292);
-    final completed = expectLater(
-      bus.on<StorePaymentCompleted>(),
-      emits(isA<StorePaymentCompleted>()),
+  test('an online payment completes only after the gateway says PAID',
+      () async {
+    final online = StorePaymentCubit(
+      repository: repository,
+      eventBus: bus,
+      pollInterval: const Duration(milliseconds: 10),
+      pollTimeout: const Duration(seconds: 2),
     );
-    await cubit.select(StorePaymentChoice.installments);
-    cubit.selectInstallment(6);
-    await cubit.pay();
-    await completed;
-    expect(cubit.state.completed, isTrue);
+    addTearDown(online.close);
+    await online.loadFor('u1', total: 4292);
+    final completed = bus.on<StorePaymentCompleted>().first;
+    await online.select(StorePaymentChoice.installments);
+    online.selectInstallment(6);
+
+    await online.pay();
+    expect(online.state.completed, isFalse, reason: 'nothing paid yet');
+    expect(online.state.phase, PaymentIntentPhase.waiting);
+
+    final intentId = online.state.intent!.id;
+    repository.settle(intentId, PaymentIntentStatus.paid);
+    final event = await completed;
+
+    expect(event.installmentMonths, 6);
+    expect(event.total, 4292);
+    expect(online.state.completed, isTrue);
   });
 
   test('pay on cash on delivery carries no plan', () async {

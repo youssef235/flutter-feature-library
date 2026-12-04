@@ -640,17 +640,32 @@ void main() {
       expect(repo.calls, greaterThan(before));
     });
 
-    test('store payment composes: installments price the total and '
-        'pay emits StorePaymentCompleted', () async {
+    test('store payment composes: installments price the total, an online '
+        'pay opens a checkout, cash on delivery confirms at once', () async {
       final eventBus = EventBus();
       addTearDown(eventBus.dispose);
       final context = _freshContext(eventBus);
-      final storePayment = StorePaymentFeature()..init(context);
+      final fake = FakeStorePaymentRepository();
+      final storePayment = StorePaymentFeature(repository: fake)
+        ..init(context);
+      addTearDown(storePayment.cubit.close);
 
       await storePayment.cubit.loadFor('u1', total: 4292);
       await storePayment.cubit.select(StorePaymentChoice.installments);
       expect(storePayment.cubit.state.plans[0].monthlyAmount, 1463);
 
+      // Online: an intent is created and the host is asked to open the
+      // gateway page; nothing is confirmed before it reads PAID.
+      final checkout = eventBus.on<PaymentCheckoutRequested>().first;
+      await storePayment.cubit.pay();
+      final request = await checkout;
+      expect(request.checkoutUrl, startsWith('http'));
+      expect(storePayment.cubit.state.phase, PaymentIntentPhase.waiting);
+      expect(storePayment.cubit.state.completed, isFalse);
+      storePayment.cubit.stopPolling();
+
+      // Cash on delivery needs no gateway and confirms straight away.
+      await storePayment.cubit.select(StorePaymentChoice.cashOnDelivery);
       final completed = expectLater(
         eventBus.on<StorePaymentCompleted>(),
         emits(isA<StorePaymentCompleted>()),

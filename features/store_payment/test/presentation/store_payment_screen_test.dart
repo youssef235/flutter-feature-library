@@ -6,13 +6,17 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   late EventBus eventBus;
+  late FakeStorePaymentRepository fake;
   late StorePaymentCubit cubit;
 
   setUp(() {
     eventBus = EventBus();
+    fake = FakeStorePaymentRepository();
     cubit = StorePaymentCubit(
-      repository: FakeStorePaymentRepository(),
+      repository: fake,
       eventBus: eventBus,
+      pollInterval: const Duration(milliseconds: 10),
+      pollTimeout: const Duration(seconds: 2),
     );
   });
 
@@ -60,6 +64,24 @@ void main() {
     expect(find.textContaining('١٬٤٦٣'), findsOneWidget);
 
     await tester.runAsync(() => cubit.pay());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StorePaymentScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    // An online payment waits for the gateway: the panel says so and the
+    // screen does not claim success yet.
+    expect(find.text('جاري الدفع'), findsOneWidget);
+    expect(find.text('تم الدفع بنجاح'), findsNothing);
+
+    fake.settle(cubit.state.intent!.id, PaymentIntentStatus.paid);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 60)),
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(

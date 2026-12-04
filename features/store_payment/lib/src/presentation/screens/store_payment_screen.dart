@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_payment.dart';
 import '../cubit/store_payment_cubit.dart';
+import '../widgets/payment_status_panel.dart';
 
 /// Western digits -> Arabic-Indic, matching the designs' numbers.
 /// Local copy: features never import each other (rule 11).
@@ -158,6 +159,16 @@ class StorePaymentScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (state.phase != PaymentIntentPhase.none) ...[
+                      const SizedBox(height: 14),
+                      PaymentStatusPanel(
+                        phase: state.phase,
+                        error: state.intentError,
+                        onRetry: () => cubit.startCheckout(
+                          amountMinor: (state.total * 100).round(),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     for (final method in state.methods.where(
                       (m) => m.kind == StorePaymentKind.card,
