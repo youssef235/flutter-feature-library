@@ -320,20 +320,36 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                                 formatPrice(p.oldPrice!),
                                 key: const Key('product.old-price'),
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 13,
                                   color: Midnight.muted,
                                   decoration: TextDecoration.lineThrough,
+                                  decorationColor: Midnight.muted,
                                 ),
                               ),
                             ],
-                            const SizedBox(width: 10),
-                            Text(
-                              'السعر',
-                              style: TextStyle(
-                                fontSize: 9.5,
-                                color: Midnight.muted,
+                            if (p.oldPrice != null &&
+                                p.oldPrice! > p.price) ...[
+                              const SizedBox(width: 10),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _violet.withValues(alpha: 0.10),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  'وفّر ${arabicDigits((100 - (p.price / p.oldPrice!) * 100).round().toString())}٪',
+                                  key: const Key('product.discount'),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: _violet,
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                         if (p.sizes.isNotEmpty) ...[
@@ -399,14 +415,28 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              const Spacer(),
-                              Text(
-                                _color ?? '',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: Midnight.muted,
+                              if ((_color ?? '').isNotEmpty) ...[
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Midnight.glass2,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(color: Midnight.line),
+                                  ),
+                                  child: Text(
+                                    _color!,
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Midnight.label,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
                           ),
                           const SizedBox(height: 12),
