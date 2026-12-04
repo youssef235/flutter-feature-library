@@ -67,8 +67,13 @@ void main() {
     store.dispose();
   });
 
-  testWidgets('an app without notifications has no send button', (t) async {
+  testWidgets('without the notifications feature there is no send button', (
+    t,
+  ) async {
     final (store, features, _) = await setup(t);
+    final withoutNotifications = features
+        .where((f) => f.id != 'notifications')
+        .toList();
     final app = await t.runAsync(
       () => store.create(
         name: 'تطبيق',
@@ -78,7 +83,11 @@ void main() {
     );
     await t.pumpWidget(
       MaterialApp(
-        home: AppDetailsPage(features: features, store: store, appId: app!.id),
+        home: AppDetailsPage(
+          features: withoutNotifications,
+          store: store,
+          appId: app!.id,
+        ),
       ),
     );
     await t.pump(const Duration(milliseconds: 100));

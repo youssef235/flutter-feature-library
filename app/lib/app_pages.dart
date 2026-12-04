@@ -2065,8 +2065,10 @@ class _AppDetailsBody extends StatelessWidget {
                 label: const Text('إدارة المتجر'),
               ),
             ],
-            if (app.components.contains('notifications') &&
-                byId.containsKey('notifications')) ...[
+            // Sending a notification is the owner's own action, not a
+            // per-app one: every app page offers it while the platform
+            // composes the notifications feature.
+            if (byId.containsKey('notifications')) ...[
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 key: const Key('send-notification'),
