@@ -1,5 +1,5 @@
 # run.ps1: starts the Banna local build runner. Keep this window open while you build from the site.
-# Run:  powershell -ExecutionPolicy Bypass -File .\run.ps1
+# Run (from the repo root):  powershell -ExecutionPolicy Bypass -File .\tools\local_runner\run.ps1
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not (Test-Path (Join-Path $root "tools\export_source.py"))) { $root = (Resolve-Path (Join-Path $root "..\..")).Path }

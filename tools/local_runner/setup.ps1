@@ -1,5 +1,5 @@
 # setup.ps1: one-time check and preparation of this computer for the Banna local build runner.
-# Run:  powershell -ExecutionPolicy Bypass -File .\setup.ps1
+# Run (from the repo root):  powershell -ExecutionPolicy Bypass -File .\tools\local_runner\setup.ps1
 # It changes nothing outside this folder except accepting the Android SDK licenses.
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -60,4 +60,6 @@ Write-Host "Accepting Android licenses (harmless if already accepted)..." -Foreg
 (1..30 | ForEach-Object { "y" }) | flutter doctor --android-licenses | Out-Null
 
 Write-Host ""
-Write-Host "Setup done. Next: powershell -ExecutionPolicy Bypass -File .\run.ps1" -ForegroundColor Green
+Write-Host "Setup done. Next, run these two lines:" -ForegroundColor Green
+Write-Host "  cd $root"
+Write-Host "  powershell -ExecutionPolicy Bypass -File .\tools\local_runner\run.ps1" -ForegroundColor Green
