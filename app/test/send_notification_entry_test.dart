@@ -46,6 +46,8 @@ void main() {
     );
     await t.pump(const Duration(milliseconds: 100));
 
+    await t.ensureVisible(find.byKey(const Key('open-owner-inbox')));
+    expect(find.byKey(const Key('open-owner-inbox')), findsOneWidget);
     await t.ensureVisible(find.byKey(const Key('send-notification')));
     await t.tap(find.byKey(const Key('send-notification')));
     await t.pumpAndSettle();

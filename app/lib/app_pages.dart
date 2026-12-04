@@ -1921,6 +1921,23 @@ class _AppDetailsBody extends StatelessWidget {
   final bool dashboard;
   final bool previewBelow;
 
+  /// The owner's own inbox, so a sent entry is visible without leaving the
+  /// dashboard.
+  void _openOwnerInbox(BuildContext context) {
+    final feature = features.whereType<NotificationsFeature>().firstOrNull;
+    final uid = store.userId;
+    if (feature == null || uid == null) return;
+    feature.loadFor(uid);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider.value(
+          value: feature.cubit,
+          child: const NotificationsScreen(),
+        ),
+      ),
+    );
+  }
+
   /// Opens the owner-side send form against the composed notifications
   /// feature: one entry goes into the signed-in owner's own inbox.
   Future<void> _sendNotification(BuildContext context) async {
@@ -2075,6 +2092,13 @@ class _AppDetailsBody extends StatelessWidget {
                 onPressed: () => _sendNotification(context),
                 icon: const Icon(Icons.campaign_outlined),
                 label: const Text('إرسال إشعار'),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                key: const Key('open-owner-inbox'),
+                onPressed: () => _openOwnerInbox(context),
+                icon: const Icon(Icons.notifications_none_rounded),
+                label: const Text('الإشعارات المُرسلة'),
               ),
             ],
             if (!previewTabs.containsKey(t.id))
