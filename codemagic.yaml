@@ -29,3 +29,30 @@ workflows:
         script: bash tools/android_ci_check.sh store
     artifacts:
       - android-ci-*.apk
+
+  # Started by the platform API (environment variables carry the app); never by a push.
+  android-apk-app:
+    name: Android APK (one app, from the platform)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      flutter: stable
+      java: 17
+    scripts:
+      - name: Build the app APK
+        script: python3 tools/ci_app_build.py android
+    artifacts:
+      - android-app.apk
+  ios-app-unsigned:
+    name: iOS unsigned (one app, from the platform)
+    instance_type: mac_mini_m2
+    max_build_duration: 25
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Build the unsigned iOS app
+        script: python3 tools/ci_app_build.py ios
+    artifacts:
+      - ios-app-unsigned.zip
