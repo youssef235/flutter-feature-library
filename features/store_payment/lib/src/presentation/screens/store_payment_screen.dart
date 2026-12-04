@@ -159,7 +159,8 @@ class StorePaymentScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (state.phase != PaymentIntentPhase.none) ...[
+                    if (state.phase != PaymentIntentPhase.none ||
+                        state.intentError != null) ...[
                       const SizedBox(height: 14),
                       PaymentStatusPanel(
                         phase: state.phase,
