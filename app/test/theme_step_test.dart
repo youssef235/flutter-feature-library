@@ -87,6 +87,40 @@ void main() {
     store.dispose();
   });
 
+  testWidgets('a ready-made look fills in the colors', (tester) async {
+    final (store, _) = await _toColors(tester);
+    await tester.tap(find.byKey(const Key('preset_1')));
+    await tester.pump();
+    await tester.tap(find.text('التالي'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إنشاء التطبيق'));
+    await tester.pumpAndSettle();
+    final app = store.apps.single;
+    expect(app.settings['primaryColor'], '#2457E6');
+    expect(app.settings['secondaryColor'], '#7C3AED');
+    expect(app.settings['themeMode'], 'dark');
+    store.dispose();
+  });
+
+  testWidgets('reset brings the app back to the default look', (tester) async {
+    final (store, _) = await _toColors(tester);
+    await tester.tap(find.byKey(const Key('theme_mode_dark')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('primary_#E11D48')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('look_reset')));
+    await tester.pump();
+    await tester.tap(find.text('التالي'));
+    await tester.pumpAndSettle();
+    expect(find.text('الافتراضي'), findsOneWidget);
+    await tester.tap(find.text('إنشاء التطبيق'));
+    await tester.pumpAndSettle();
+    final app = store.apps.single;
+    expect(app.settings['themeMode'], 'light');
+    expect(app.settings.containsKey('primaryColor'), isFalse);
+    store.dispose();
+  });
+
   testWidgets('the default look is light with no colors stored', (
     tester,
   ) async {
@@ -95,6 +129,22 @@ void main() {
     expect(app.settings['themeMode'], 'light');
     expect(app.settings.containsKey('primaryColor'), isFalse);
     expect(app.settings.containsKey('secondaryColor'), isFalse);
+    store.dispose();
+  });
+
+  testWidgets('a card and background color are saved too', (tester) async {
+    final (store, _) = await _toColors(tester);
+    await tester.tap(find.byKey(const Key('card_#111827')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('background_#111827')));
+    await tester.pump();
+    await tester.tap(find.text('التالي'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إنشاء التطبيق'));
+    await tester.pumpAndSettle();
+    final app = store.apps.single;
+    expect(app.settings['cardColor'], '#111827');
+    expect(app.settings['backgroundColor'], '#111827');
     store.dispose();
   });
 
@@ -110,6 +160,8 @@ void main() {
         'themeMode': 'dark',
         'primaryColor': '#E11D48',
         'secondaryColor': '#F59E0B',
+        'cardColor': '#1F2937',
+        'backgroundColor': '#0B0B0F',
       },
     );
     final bp = localBlueprint(
@@ -120,6 +172,8 @@ void main() {
     expect(bp['themeMode'], 'dark');
     expect(bp['primaryColor'], '#E11D48');
     expect(bp['secondaryColor'], '#F59E0B');
+    expect(bp['cardColor'], '#1F2937');
+    expect(bp['backgroundColor'], '#0B0B0F');
     store.dispose();
   });
 

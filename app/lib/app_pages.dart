@@ -643,6 +643,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
   bool _dark = false;
   String? _primaryHex;
   String? _secondaryHex;
+  String? _cardHex;
+  String? _backgroundHex;
 
   String _titleOf(String id) {
     for (final f in widget.features) {
@@ -713,6 +715,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
             'themeMode': _dark ? 'dark' : 'light',
             'primaryColor': ?_primaryHex,
             'secondaryColor': ?_secondaryHex,
+            'cardColor': ?_cardHex,
+            'backgroundColor': ?_backgroundHex,
           },
         );
       } on AppsFailure catch (e) {
@@ -948,8 +952,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
     }
   }
 
-  /// The colors the owner can pick, as `#RRGGBB`. The first is the
-  /// platform's own blue; the rest are spread around the wheel.
+  /// The colors the owner can pick, as `#RRGGBB`.
   static const _swatches = [
     '#2457E6',
     '#0D9488',
@@ -961,17 +964,44 @@ class _NewAppWizardState extends State<NewAppWizard> {
     '#111827',
   ];
 
+  /// Ready-made looks, so a client can pick one in a tap.
+  static const _presets = <(String, String, bool, String?, String?)>[
+    ('بَنّاء', 'الأزرق الافتراضي', false, null, null),
+    ('غامق', 'أزرق على أسود', true, '#2457E6', '#7C3AED'),
+    ('دافئ', 'برتقالي وأحمر', false, '#F59E0B', '#E11D48'),
+    ('أخضر', 'أخضر وسماء', false, '#16A34A', '#0EA5E9'),
+  ];
+
   Color get _defaultPrimary => Color(_template!.colorValue);
 
-  Color? _colorOf(String? hex) =>
-      hex == null ? null : Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));
+  Color? _colorOf(String? hex) => hex == null
+      ? null
+      : Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));
+
+  bool get _isDefaultLook =>
+      !_dark &&
+      _primaryHex == null &&
+      _secondaryHex == null &&
+      _cardHex == null &&
+      _backgroundHex == null;
 
   String get _lookLabel {
+    if (_isDefaultLook) return 'الافتراضي';
     final parts = <String>[_dark ? 'غامق' : 'فاتح'];
     if (_primaryHex != null) parts.add('أساسي \u2066$_primaryHex\u2069');
     if (_secondaryHex != null) parts.add('ثانوي \u2066$_secondaryHex\u2069');
+    if (_cardHex != null) parts.add('كارت \u2066$_cardHex\u2069');
+    if (_backgroundHex != null) parts.add('خلفية \u2066$_backgroundHex\u2069');
     return parts.join(' · ');
   }
+
+  void _resetLook() => setState(() {
+    _dark = false;
+    _primaryHex = null;
+    _secondaryHex = null;
+    _cardHex = null;
+    _backgroundHex = null;
+  });
 
   Widget _colorsStep() {
     Widget modeChip(String label, bool dark, Key key) {
@@ -1010,8 +1040,89 @@ class _NewAppWizardState extends State<NewAppWizard> {
       );
     }
 
+    Widget presetCard(
+      String name,
+      String note,
+      bool dark,
+      String? primary,
+      String? secondary,
+      int index,
+    ) {
+      final on =
+          _dark == dark &&
+          _primaryHex == primary &&
+          _secondaryHex == secondary &&
+          _cardHex == null &&
+          _backgroundHex == null;
+      final p = _colorOf(primary) ?? _defaultPrimary;
+      final sec = _colorOf(secondary) ?? p;
+      return InkWell(
+        key: Key('preset_$index'),
+        onTap: () => setState(() {
+          _dark = dark;
+          _primaryHex = primary;
+          _secondaryHex = secondary;
+          _cardHex = null;
+          _backgroundHex = null;
+        }),
+        borderRadius: BorderRadius.circular(13),
+        child: Container(
+          width: 132,
+          margin: const EdgeInsetsDirectional.only(end: 8),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: on ? Pui.accentSoft : Pui.surface2,
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: on ? Pui.primary : Pui.line),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: [p, sec]),
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: dark
+                          ? const Color(0xFF0B0F1C)
+                          : const Color(0xFFF6F7FB),
+                      borderRadius: BorderRadius.circular(7),
+                      border: Border.all(color: Pui.line),
+                    ),
+                  ),
+                  const Spacer(),
+                  if (on) Icon(Icons.check_circle, size: 16, color: Pui.primary),
+                ],
+              ),
+              const SizedBox(height: 7),
+              Text(
+                name,
+                style: TextStyle(
+                  color: Pui.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(note, style: TextStyle(color: Pui.muted, fontSize: 11)),
+            ],
+          ),
+        ),
+      );
+    }
+
     Widget swatchBlock(
       String label,
+      String hint,
       String? value,
       ValueChanged<String?> onPick,
       String prefix,
@@ -1063,6 +1174,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
               fontWeight: FontWeight.w700,
             ),
           ),
+          Text(hint, style: TextStyle(color: Pui.muted, fontSize: 11.5)),
           const SizedBox(height: 8),
           Wrap(
             children: [
@@ -1080,21 +1192,50 @@ class _NewAppWizardState extends State<NewAppWizard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'شكل التطبيق',
-            style: TextStyle(
-              color: Pui.ink,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'شكل التطبيق',
+                  style: TextStyle(
+                    color: Pui.ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              TextButton(
+                key: const Key('look_reset'),
+                onPressed: _isDefaultLook ? null : _resetLook,
+                child: const Text('رجّع الافتراضي'),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
           Text(
-            'ده اللي هيشوفه عميلك. الألوان بتتحفظ على التطبيق وبتنزل في '
-            'البناء الجاي.',
+            'اختار شكل جاهز، أو ظبّط كل حاجة لوحدها. الشكل بيتحفظ على '
+            'التطبيق وبيتطبق في البناء الجاي.',
             style: TextStyle(color: Pui.muted, fontSize: 12.5, height: 1.6),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 108,
+            child: ListView(
+              key: const Key('look_presets'),
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (var i = 0; i < _presets.length; i++)
+                  presetCard(
+                    _presets[i].$1,
+                    _presets[i].$2,
+                    _presets[i].$3,
+                    _presets[i].$4,
+                    _presets[i].$5,
+                    i,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
           Text(
             'الوضع',
             style: TextStyle(
@@ -1102,6 +1243,10 @@ class _NewAppWizardState extends State<NewAppWizard> {
               fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
+          ),
+          Text(
+            'فاتح للنهار، غامق لليل. بيغيّر الخلفية ولون النص.',
+            style: TextStyle(color: Pui.muted, fontSize: 11.5),
           ),
           const SizedBox(height: 8),
           Row(
@@ -1114,6 +1259,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           const SizedBox(height: 16),
           swatchBlock(
             'اللون الأساسي',
+            'الأزرار والعناوين والأشرطة.',
             _primaryHex,
             (v) => setState(() => _primaryHex = v),
             'primary',
@@ -1121,15 +1267,35 @@ class _NewAppWizardState extends State<NewAppWizard> {
           const SizedBox(height: 10),
           swatchBlock(
             'اللون الثانوي',
+            'بيكمّل الأول في التدرجات.',
             _secondaryHex,
             (v) => setState(() => _secondaryHex = v),
             'secondary',
           ),
+          const SizedBox(height: 10),
+          swatchBlock(
+            'لون الكارت',
+            'خلفية الكروت والقوائم.',
+            _cardHex,
+            (v) => setState(() => _cardHex = v),
+            'card',
+          ),
+          const SizedBox(height: 10),
+          swatchBlock(
+            'لون الخلفية',
+            'خلفية الشاشات.',
+            _backgroundHex,
+            (v) => setState(() => _backgroundHex = v),
+            'background',
+          ),
           const SizedBox(height: 8),
           _LookPreview(
             primary: _colorOf(_primaryHex) ?? _defaultPrimary,
-            secondary: _colorOf(_secondaryHex) ?? _colorOf(_primaryHex) ?? _defaultPrimary,
+            secondary:
+                _colorOf(_secondaryHex) ?? _colorOf(_primaryHex) ?? _defaultPrimary,
             dark: _dark,
+            card: _colorOf(_cardHex),
+            background: _colorOf(_backgroundHex),
             title: _name.text.trim().isEmpty ? 'تطبيقك' : _name.text.trim(),
           ),
         ],
@@ -2984,19 +3150,25 @@ class _LookPreview extends StatelessWidget {
     required this.secondary,
     required this.dark,
     required this.title,
+    this.card,
+    this.background,
   });
 
   final Color primary;
   final Color secondary;
   final bool dark;
   final String title;
+  final Color? card;
+  final Color? background;
 
   @override
   Widget build(BuildContext context) {
-    final bg = dark ? const Color(0xFF0B0F1C) : const Color(0xFFF6F7FB);
+    final bg =
+        background ?? (dark ? const Color(0xFF0B0F1C) : const Color(0xFFF6F7FB));
     final ink = dark ? const Color(0xFFEEF2FB) : const Color(0xFF111827);
     final muted = dark ? const Color(0xFF8D97B4) : const Color(0xFF6B7280);
-    final card = dark ? const Color(0x14FFFFFF) : Colors.white;
+    final surface =
+        card ?? (dark ? const Color(0x14FFFFFF) : Colors.white);
     final onAccent = primary.computeLuminance() > .45
         ? const Color(0xFF111827)
         : Colors.white;
@@ -3066,7 +3238,7 @@ class _LookPreview extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
-              color: card,
+              color: surface,
               borderRadius: BorderRadius.circular(13),
               border: Border.all(color: Pui.line),
             ),

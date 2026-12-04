@@ -24,6 +24,8 @@ class GeneratedConfig {
   static const _themeMode = String.fromEnvironment('BANNA_THEME_MODE');
   static const _primary = String.fromEnvironment('BANNA_PRIMARY');
   static const _secondary = String.fromEnvironment('BANNA_SECONDARY');
+  static const _card = String.fromEnvironment('BANNA_CARD');
+  static const _background = String.fromEnvironment('BANNA_BG');
 
   /// A generated app always signs its customers in on the app pool
   /// `/api/v1/app-auth/{appId}` (D14); it never reads the auth-mode build define.
@@ -134,6 +136,8 @@ class GeneratedConfig {
     MidnightThemeConfig.apply({
       'primaryColor': _primary,
       'secondaryColor': _secondary,
+      'cardColor': _card,
+      'backgroundColor': _background,
     });
     MidnightThemeConfig.light = _themeMode != 'dark';
   }

@@ -25,6 +25,21 @@ void main() {
     }
   });
 
+  test('a picked card and background replace the mode surfaces', () {
+    final darkGlass = Midnight.glass;
+    final darkBg = Midnight.bg;
+    MidnightThemeConfig.apply({
+      'cardColor': '#1F2937',
+      'backgroundColor': '#0B0B0F',
+    });
+    expect(Midnight.glass, const Color(0xFF1F2937));
+    expect(Midnight.bg, const Color(0xFF0B0B0F));
+    expect(MidnightTint.sky.bg, const Color(0xFF0B0B0F));
+    MidnightThemeConfig.reset();
+    expect(Midnight.glass, darkGlass);
+    expect(Midnight.bg, darkBg);
+  });
+
   test('invalid hex is ignored', () {
     MidnightThemeConfig.apply({'primaryColor': 'nope', 'secondaryColor': ''});
     expect(MidnightTint.sky.acc, MidnightTint.skyBase.acc);

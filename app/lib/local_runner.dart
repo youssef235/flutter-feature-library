@@ -116,7 +116,13 @@ Map<String, dynamic> localBlueprint({
   required Map<String, dynamic> settings,
 }) {
   final bp = <String, dynamic>{'template': template, 'features': features};
-  for (final k in const ['themeMode', 'primaryColor', 'secondaryColor']) {
+  for (final k in const [
+    'themeMode',
+    'primaryColor',
+    'secondaryColor',
+    'cardColor',
+    'backgroundColor',
+  ]) {
     final v = settings[k];
     if (v is String && v.isNotEmpty) bp[k] = v;
   }

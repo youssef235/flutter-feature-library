@@ -442,6 +442,8 @@ class AppsStore extends ChangeNotifier {
     String? themeMode,
     String? primaryColor,
     String? secondaryColor,
+    String? cardColor,
+    String? backgroundColor,
   }) async {
     final app = byId(id);
     final uid = _userId;
@@ -451,11 +453,19 @@ class AppsStore extends ChangeNotifier {
     if (themeMode != null) settings['themeMode'] = themeMode;
     settings['primaryColor'] = primaryColor ?? '';
     settings['secondaryColor'] = secondaryColor ?? '';
+    settings['cardColor'] = cardColor ?? '';
+    settings['backgroundColor'] = backgroundColor ?? '';
     if ((settings['primaryColor'] as String).isEmpty) {
       settings.remove('primaryColor');
     }
     if ((settings['secondaryColor'] as String).isEmpty) {
       settings.remove('secondaryColor');
+    }
+    if ((settings['cardColor'] as String).isEmpty) {
+      settings.remove('cardColor');
+    }
+    if ((settings['backgroundColor'] as String).isEmpty) {
+      settings.remove('backgroundColor');
     }
     try {
       final saved = await api.update(uid, id, name: app.name, settings: settings);

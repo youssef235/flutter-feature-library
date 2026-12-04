@@ -30,7 +30,8 @@ def main():
         "appId": env.get("BANNA_APP_ID", ""), "appName": env.get("BANNA_APP_NAME", ""),
         "blueprint": {"template": env.get("BANNA_TEMPLATE", ""), "features": feats,
                       "themeMode": env.get("BANNA_THEME_MODE", "") or "light",
-                      "primaryColor": env.get("BANNA_PRIMARY", ""), "secondaryColor": env.get("BANNA_SECONDARY", "")}})
+                      "primaryColor": env.get("BANNA_PRIMARY", ""), "secondaryColor": env.get("BANNA_SECONDARY", ""),
+                      "cardColor": env.get("BANNA_CARD", ""), "backgroundColor": env.get("BANNA_BG", "")}})
     if err:
         sys.exit("invalid build input: " + err)
     work = tempfile.mkdtemp()
@@ -39,7 +40,8 @@ def main():
            "--app-id", req["appId"], "--app-name", req["appName"], "--out", zp, "--theme-mode", req["themeMode"]]
     if req["features"]:
         cmd += ["--features", ",".join(req["features"])]
-    for flag, key in (("--primary", "primaryColor"), ("--secondary", "secondaryColor")):
+    for flag, key in (("--primary", "primaryColor"), ("--secondary", "secondaryColor"),
+                      ("--card", "cardColor"), ("--background", "backgroundColor")):
         if req[key]:
             cmd += [flag, req[key]]
     subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
@@ -53,6 +55,7 @@ def main():
         "BANNA_APP_NAME": str(meta["app_name"]), "BANNA_TEMPLATE": str(bp.get("template", "")),
         "BANNA_FEATURES": ",".join(bp.get("features", [])), "BANNA_THEME_MODE": str(bp.get("themeMode", "light")),
         "BANNA_PRIMARY": str(bp.get("primaryColor", "")), "BANNA_SECONDARY": str(bp.get("secondaryColor", "")),
+        "BANNA_CARD": str(bp.get("cardColor", "")), "BANNA_BG": str(bp.get("backgroundColor", "")),
     }
     dp = os.path.join(work, "defines.json")
     json.dump(defines, open(dp, "w", encoding="utf-8"), ensure_ascii=False)

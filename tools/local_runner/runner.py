@@ -52,7 +52,7 @@ def validate(body):
     if mode not in ("light", "dark"):
         return None, "bad themeMode"
     out = {"appId": app_id, "appName": name, "template": tpl, "features": feats, "themeMode": mode}
-    for k in ("primaryColor", "secondaryColor"):
+    for k in ("primaryColor", "secondaryColor", "cardColor", "backgroundColor"):
         v = bp.get(k, "")
         if v and not (isinstance(v, str) and COLOR_RE.match(v)):
             return None, "bad " + k
@@ -91,6 +91,10 @@ def build_job(job, req):
             cmd += ["--primary", req["primaryColor"]]
         if req["secondaryColor"]:
             cmd += ["--secondary", req["secondaryColor"]]
+        if req["cardColor"]:
+            cmd += ["--card", req["cardColor"]]
+        if req["backgroundColor"]:
+            cmd += ["--background", req["backgroundColor"]]
         fake = os.environ.get("BANNA_RUNNER_FAKE_BUILD") == "1"
         run(job, cmd, ROOT)
         src = os.path.join(jd, "src")
@@ -104,6 +108,7 @@ def build_job(job, req):
             "BANNA_TEMPLATE": str(bp.get("template", "")), "BANNA_FEATURES": ",".join(bp.get("features", [])),
             "BANNA_THEME_MODE": str(bp.get("themeMode", "light")),
             "BANNA_PRIMARY": str(bp.get("primaryColor", "")), "BANNA_SECONDARY": str(bp.get("secondaryColor", "")),
+            "BANNA_CARD": str(bp.get("cardColor", "")), "BANNA_BG": str(bp.get("backgroundColor", "")),
         }
         defs_path = os.path.join(jd, "defines.json")
         with open(defs_path, "w", encoding="utf-8", newline="\n") as f:

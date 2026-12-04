@@ -50,7 +50,7 @@ void main() {
 
   Future<void> open(WidgetTester tester, String name) async {
     Directory('/tmp/shots').createSync(recursive: true);
-    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.physicalSize = const Size(390, 1750);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -80,23 +80,25 @@ void main() {
     await capture(tester, '/tmp/shots/theme-step-default.png');
   });
 
-  testWidgets('colors step, dark with picked colors', (tester) async {
+  testWidgets('colors step, a ready-made dark look', (tester) async {
     await open(tester, 'متجر ورد');
-    await tester.tap(find.byKey(const Key('theme_mode_dark')));
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byKey(const Key('primary_#7C3AED')));
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byKey(const Key('secondary_#E11D48')));
+    await tester.tap(find.byKey(const Key('preset_1')));
     await tester.pump(const Duration(milliseconds: 200));
     await capture(tester, '/tmp/shots/theme-step-dark.png');
   });
 
-  testWidgets('review with the look line', (tester) async {
+  testWidgets('colors step, own card and background', (tester) async {
     await open(tester, 'متجر ورد');
+    await tester.tap(find.byKey(const Key('theme_mode_dark')));
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byKey(const Key('primary_#0D9488')));
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.textContaining('التالي'));
-    await tester.pump(const Duration(milliseconds: 300));
-    await capture(tester, '/tmp/shots/theme-step-review.png');
+    await tester.tap(find.byKey(const Key('secondary_#0EA5E9')));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const Key('card_#111827')));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const Key('background_#2457E6')));
+    await tester.pump(const Duration(milliseconds: 200));
+    await capture(tester, '/tmp/shots/theme-step-custom.png');
   });
 }

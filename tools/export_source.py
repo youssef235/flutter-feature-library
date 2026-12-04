@@ -86,6 +86,8 @@ def main():
     ap.add_argument("--theme-mode", default="light")
     ap.add_argument("--primary", default="")
     ap.add_argument("--secondary", default="")
+    ap.add_argument("--card", default="")
+    ap.add_argument("--background", default="")
     a = ap.parse_args()
     info = os.path.join(ROOT, "tools/preset_info.py")
     preset = sh([sys.executable, info, "template", a.template], ROOT).strip()
@@ -115,10 +117,12 @@ def main():
         pkg = pkg.split("package=")[-1].strip()
 
         blueprint = {"name": a.app_name, "settings": {"template": preset, "features": [x for x in selected.split(",") if x],
-                     "themeMode": a.theme_mode, "primaryColor": a.primary, "secondaryColor": a.secondary}}
+                     "themeMode": a.theme_mode, "primaryColor": a.primary, "secondaryColor": a.secondary,
+                     "cardColor": a.card, "backgroundColor": a.background}}
         bp = json.dumps(blueprint, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
         readme = README % {"name": a.app_name, "preset": preset, "features": ",".join(ids), "pkg": pkg,
                            "mode": a.theme_mode, "primary": a.primary, "secondary": a.secondary,
+                           "card": a.card, "background": a.background,
                            "sha": head[:7], "selected": selected}
         files = {}
         for d, dirs, fs in os.walk(tmp):
@@ -129,7 +133,9 @@ def main():
         files["blueprint.json"] = bp.encode()
         files["README-EXPORT.md"] = readme.encode()
         inputs = {"library_sha": head, "catalog_sha": catalog, "preset": preset, "features": ids, "app_id": a.app_id,
-                  "app_name": a.app_name, "theme": {"mode": a.theme_mode, "primary": a.primary, "secondary": a.secondary}}
+                  "app_name": a.app_name,
+                  "theme": {"mode": a.theme_mode, "primary": a.primary, "secondary": a.secondary,
+                            "card": a.card, "background": a.background}}
         src = hashlib.sha256()
         for k in sorted(files):
             src.update(k.encode() + b"\0" + sha(files[k]).encode() + b"\n")
@@ -154,7 +160,7 @@ README = """# %(name)s: source export
 Preset: %(preset)s. Library commit: %(sha)s. Package id: %(pkg)s.
 Features (resolved, in order): %(features)s
 Selected by the blueprint: %(selected)s
-Theme: mode=%(mode)s primary=%(primary)s secondary=%(secondary)s (empty = default)
+Theme: mode=%(mode)s primary=%(primary)s secondary=%(secondary)s card=%(card)s background=%(background)s (empty = default)
 
 `blueprint.json` is the app's blueprint. `build-metadata.json` holds the inputs, the
 library commit, the catalog sha and two fingerprints: `input_sha256` (the inputs) and
@@ -174,7 +180,9 @@ same commit give the same zip.
       --dart-define=BANNA_FEATURES=%(selected)s \\
       --dart-define=BANNA_THEME_MODE=%(mode)s \\
       --dart-define=BANNA_PRIMARY=%(primary)s \\
-      --dart-define=BANNA_SECONDARY=%(secondary)s
+      --dart-define=BANNA_SECONDARY=%(secondary)s \
+      --dart-define=BANNA_CARD=%(card)s \
+      --dart-define=BANNA_BG=%(background)s
 
 The builder app (lib/main.dart and its pages) is not part of this export.
 Release signing is not set up here (debug signing, like the CI build).

@@ -73,7 +73,8 @@ final class MidnightTint {
     final p = MidnightThemeConfig.primary;
     final s = MidnightThemeConfig.secondary;
     final light = MidnightThemeConfig.light;
-    if (p == null && s == null && !light) return this;
+    final bgOverride = MidnightThemeConfig.background;
+    if (p == null && s == null && !light && bgOverride == null) return this;
     final a = p ?? acc;
     final b = s ?? (p ?? acc2);
     Color deep(Color c) => HSLColor.fromColor(c)
@@ -89,7 +90,7 @@ final class MidnightTint {
           : const Color(0xFFFFFFFF),
       glow: deep(a),
       glow2: deep(b),
-      bg: light ? const Color(0xFFF6F7FB) : bg,
+      bg: bgOverride ?? (light ? const Color(0xFFF6F7FB) : bg),
       large: large,
     );
   }
@@ -111,6 +112,12 @@ abstract final class MidnightThemeConfig {
   static Color? primary;
   static Color? secondary;
 
+  /// A card surface the owner picked, else the mode's own glass surface.
+  static Color? card;
+
+  /// A background the owner picked, else the mode's own background.
+  static Color? background;
+
   /// Parses `#RRGGBB` (or `RRGGBB`). Returns null when invalid.
   static Color? parseHex(String? hex) {
     if (hex == null) return null;
@@ -123,12 +130,16 @@ abstract final class MidnightThemeConfig {
   static void apply(Map<String, dynamic>? theme) {
     primary = parseHex(theme?['primaryColor'] as String?);
     secondary = parseHex(theme?['secondaryColor'] as String?);
+    card = parseHex(theme?['cardColor'] as String?);
+    background = parseHex(theme?['backgroundColor'] as String?);
   }
 
   static void reset() {
     light = false;
     primary = null;
     secondary = null;
+    card = null;
+    background = null;
   }
 }
 
@@ -139,7 +150,9 @@ abstract final class Midnight {
   static const Color onDarkMuted = Color(0xFFB4BDD6);
 
   static bool get _l => MidnightThemeConfig.light;
-  static Color get bg => _l ? const Color(0xFFF6F7FB) : const Color(0xFF0B0F1C);
+  static Color get bg =>
+      MidnightThemeConfig.background ??
+      (_l ? const Color(0xFFF6F7FB) : const Color(0xFF0B0F1C));
   static Color get ink =>
       _l ? const Color(0xFF111827) : const Color(0xFFEEF2FB);
   static Color get muted =>
@@ -149,7 +162,8 @@ abstract final class Midnight {
   static Color get line =>
       _l ? const Color(0x1A111827) : const Color(0x17FFFFFF);
   static Color get glass =>
-      _l ? const Color(0xFFFFFFFF) : const Color(0x0BFFFFFF);
+      MidnightThemeConfig.card ??
+      (_l ? const Color(0xFFFFFFFF) : const Color(0x0BFFFFFF));
   static Color get glass2 =>
       _l ? const Color(0xFFF0F2F8) : const Color(0x12FFFFFF);
   static const String font = 'NotoSansArabic';

@@ -58,6 +58,8 @@ class BuildConfig {
   static const _themeMode = String.fromEnvironment('BANNA_THEME_MODE');
   static const _primary = String.fromEnvironment('BANNA_PRIMARY');
   static const _secondary = String.fromEnvironment('BANNA_SECONDARY');
+  static const _card = String.fromEnvironment('BANNA_CARD');
+  static const _background = String.fromEnvironment('BANNA_BG');
 
   /// The embedded preview (its own page in an iframe) looks the way the
   /// generated app does: light, in the template's colour. It sets this for
@@ -73,6 +75,8 @@ class BuildConfig {
     MidnightThemeConfig.apply({
       'primaryColor': _primary,
       'secondaryColor': _secondary,
+      'cardColor': _card,
+      'backgroundColor': _background,
     });
     // Generated apps default to light unless they ask for dark. The platform
     // itself is light too (warm paper look), so the login screen matches.
