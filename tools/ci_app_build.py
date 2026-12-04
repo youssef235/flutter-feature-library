@@ -5,7 +5,8 @@
 
 Env (all validated like the local runner does): BANNA_APP_ID, BANNA_APP_NAME, BANNA_TEMPLATE,
 BANNA_FEATURES (comma list, may be empty), BANNA_THEME_MODE, BANNA_PRIMARY, BANNA_SECONDARY,
-API_BASE_URL. Output (kept as Codemagic artifacts):
+API_BASE_URL, BANNA_ARTIFACT (apk|aab, android only; empty means apk) and
+SIGNING_URL (optional one-time signing material from the backend). Output (kept as Codemagic artifacts):
   android -> android-app.apk (debug-signed)      ios -> ios-app-unsigned.zip (Runner.app, NOT signed:
   it cannot be installed on a device until it is signed with an Apple developer identity).
 --dry-run exports and prints the build command, then stops (no Flutter needed)."""
@@ -17,11 +18,34 @@ sys.path.insert(0, os.path.join(HERE, "local_runner"))
 from runner import validate  # noqa: E402
 
 
+def normalize_artifact(value, platform):
+    """apk (default) or aab; an aab is an Android artifact only."""
+    artifact = (value or "apk").strip().lower()
+    if artifact not in ("apk", "aab"):
+        raise SystemExit("bad BANNA_ARTIFACT: must be apk or aab")
+    if artifact == "aab" and platform != "android":
+        raise SystemExit("an aab is an Android artifact; use apk or ios")
+    return artifact
+
+
+def build_command(platform, artifact, defines_path):
+    """The flutter command for one platform and artifact."""
+    if platform == "android":
+        target = "appbundle" if artifact == "aab" else "apk"
+        return ["flutter", "build", target, "--release", "-t",
+                "lib/main_generated.dart",
+                "--dart-define-from-file=" + defines_path]
+    return ["flutter", "build", "ios", "--release", "--no-codesign", "-t",
+            "lib/main_generated.dart", "--dart-define-from-file=" + defines_path]
+
+
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in ("android", "ios"):
         sys.exit("usage: ci_app_build.py android|ios [--dry-run]")
     platform, dry = sys.argv[1], "--dry-run" in sys.argv
     env = os.environ
+    artifact = normalize_artifact(env.get("BANNA_ARTIFACT", ""), platform)
+    signing_url = env.get("SIGNING_URL", "").strip()
     api = env.get("API_BASE_URL", "")
     if not api.startswith("https://") or "/api/v1" in api or any(c in api for c in " \"'`$;"):
         sys.exit("bad API_BASE_URL")
@@ -60,20 +84,26 @@ def main():
     dp = os.path.join(work, "defines.json")
     json.dump(defines, open(dp, "w", encoding="utf-8"), ensure_ascii=False)
     app = os.path.join(src, "app")
-    if platform == "android":
-        build = ["flutter", "build", "apk", "--release", "-t", "lib/main_generated.dart", "--dart-define-from-file=" + dp]
-    else:
-        build = ["flutter", "build", "ios", "--release", "--no-codesign", "-t", "lib/main_generated.dart",
-                 "--dart-define-from-file=" + dp]
+    if signing_url:
+        # Same script the Actions workflow uses: redeem once, write the
+        # keystore, patch the generated gradle to sign the release. A failed
+        # redeem stops the build instead of shipping a debug-signed artifact.
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "apply_signing.py")],
+                       cwd=src, check=True, env={**env, "SIGNING_URL": signing_url})
+    build = build_command(platform, artifact, dp)
     print("build command:", " ".join(build))
     if dry:
         print("dry run: stopping before the build; defines:", json.dumps(defines, ensure_ascii=False))
         return
     subprocess.run(["flutter", "pub", "get"], cwd=app, check=True)
     subprocess.run(build, cwd=app, check=True)
-    if platform == "android":
+    if platform == "android" and artifact == "aab":
+        shutil.copyfile(os.path.join(app, "build/app/outputs/bundle/release/app-release.aab"),
+                        os.path.join(ROOT, "android-app.aab"))
+        print("OK android-app.aab" + ("" if signing_url else " (unsigned: no signing_url given)"))
+    elif platform == "android":
         shutil.copyfile(os.path.join(app, "build/app/outputs/flutter-apk/app-release.apk"), os.path.join(ROOT, "android-app.apk"))
-        print("OK android-app.apk")
+        print("OK android-app.apk" + ("" if signing_url else " (debug signed: no signing_url given)"))
     else:
         runner = os.path.join(app, "build/ios/iphoneos/Runner.app")
         if not os.path.isdir(runner):

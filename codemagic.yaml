@@ -43,6 +43,7 @@ workflows:
         script: python3 tools/ci_app_build.py android
     artifacts:
       - android-app.apk
+      - android-app.aab
   ios-app-unsigned:
     name: iOS unsigned (one app, from the platform)
     instance_type: mac_mini_m2
