@@ -2019,8 +2019,9 @@ class _AppDetailsBody extends StatelessWidget {
               children: [
                 _BuildButton(store: store, app: app),
                 const SizedBox(height: 10),
-                LocalBuildPanel(app: app),
-                const SizedBox(height: 10),
+                // Local builds are off the platform UI (owner decision
+                // 2026-12-04): builds run on Codemagic only. LocalBuildPanel
+                // stays in the code, dormant, for a later return.
                 DashboardCustomizer(store: store, app: app),
               ],
             ),

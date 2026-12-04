@@ -26,6 +26,9 @@ class PreviewHost {
 
   /// How long the page waits for the preview to say it is ready.
   static Duration loadTimeout = const Duration(seconds: 25);
+
+  /// After this long with no "ready" the panel says the first load is slow.
+  static Duration slowHintAfter = const Duration(seconds: 5);
 }
 
 /// The phone with the preview inside it. The preview is an iframe that makes
@@ -65,7 +68,9 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
   _Phase _phase = _Phase.loading;
   int _attempt = 0;
   Timer? _timer;
+  Timer? _slowTimer;
   bool _timedOut = false;
+  bool _slow = false;
   bool _started = false;
   ScrollPosition? _position;
 
@@ -102,6 +107,12 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
 
   void _arm() {
     _timer?.cancel();
+    // A cold preview takes a while; say so instead of a silent spinner.
+    _slowTimer?.cancel();
+    _slowTimer = Timer(PreviewHost.slowHintAfter, () {
+      if (!mounted || _phase != _Phase.loading) return;
+      setState(() => _slow = true);
+    });
     _timer = Timer(PreviewHost.loadTimeout, () {
       if (!mounted || _phase == _Phase.ready) return;
       setState(() {
@@ -115,6 +126,7 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
   void dispose() {
     _position?.removeListener(_checkVisible);
     _timer?.cancel();
+    _slowTimer?.cancel();
     super.dispose();
   }
 
@@ -176,32 +188,53 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
                                 ),
                         ),
                         if (_phase == _Phase.loading)
-                          const Positioned.fill(
+                          Positioned.fill(
                             child: IgnorePointer(
                               child: ColoredBox(
                                 color: Color(0xFFFFFFFF),
                                 child: Center(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      SizedBox(
-                                        width: 28,
-                                        height: 28,
-                                        child: CircularProgressIndicator(
-                                          key: Key('preview.loading'),
-                                          strokeWidth: 3,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 18,
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const SizedBox(
+                                          width: 28,
+                                          height: 28,
+                                          child: CircularProgressIndicator(
+                                            key: Key('preview.loading'),
+                                            strokeWidth: 3,
+                                          ),
                                         ),
-                                      ),
-                                      SizedBox(height: 14),
-                                      Text(
-                                        'جاري تحميل المعاينة…',
-                                        style: TextStyle(
-                                          color: Color(0xFF374151),
-                                          fontSize: 13,
-                                          decoration: TextDecoration.none,
+                                        const SizedBox(height: 14),
+                                        const Text(
+                                          'بنحمّل معاينة تطبيقك…',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color: Color(0xFF111827),
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                            decoration: TextDecoration.none,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                        if (_slow) ...[
+                                          const SizedBox(height: 6),
+                                          const Text(
+                                            'أول تحميل بياخد شوية ثواني. سيب الصفحة زي ما هي.',
+                                            key: Key('preview.loading.slow'),
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color: Color(0xFF6B7280),
+                                              fontSize: 12,
+                                              height: 1.6,
+                                              decoration: TextDecoration.none,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),

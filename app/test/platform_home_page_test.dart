@@ -43,6 +43,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
   }
 
+  testWidgets('the home page says plainly that POS is not built yet', (
+    tester,
+  ) async {
+    await pump(tester, const Size(1400, 1000));
+    expect(find.byKey(const Key('home.coming-soon')), findsOneWidget);
+    expect(find.text('قريب'), findsOneWidget);
+    expect(
+      find.textContaining('نقاط بيع'),
+      findsOneWidget,
+      reason: 'the POS system is named as coming, not as done',
+    );
+    expect(find.textContaining('لسه مش مبني'), findsOneWidget);
+  });
+
   testWidgets('wide: shows the platform sections and no client app', (
     tester,
   ) async {

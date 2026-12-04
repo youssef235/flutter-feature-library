@@ -122,6 +122,22 @@ void main() {
     store.dispose();
   });
 
+  testWidgets('a slow first load says so instead of a silent spinner', (
+    t,
+  ) async {
+    await setup(t, const Size(1500, 1000));
+    expect(find.byKey(const Key('preview.loading')), findsOneWidget);
+    expect(find.byKey(const Key('preview.loading.slow')), findsNothing);
+    expect(find.text('بنحمّل معاينة تطبيقك…'), findsOneWidget);
+    await t.pump(PreviewHost.slowHintAfter + const Duration(seconds: 1));
+    expect(find.byKey(const Key('preview.loading.slow')), findsOneWidget);
+    // Ready clears it.
+    emit('ready');
+    await t.pump();
+    expect(find.byKey(const Key('preview.loading.slow')), findsNothing);
+    store.dispose();
+  });
+
   testWidgets('the preview gets the app own colors, not the template look', (
     t,
   ) async {

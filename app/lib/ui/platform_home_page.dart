@@ -629,6 +629,8 @@ class _Features extends StatelessWidget {
             intro,
             const SizedBox(height: 20),
             for (final c in cards) ...[c, const SizedBox(height: 14)],
+            const SizedBox(height: 4),
+            const _ComingSoon(),
           ],
         ),
       );
@@ -648,11 +650,57 @@ class _Features extends StatelessWidget {
               Expanded(child: cards[i]),
               if (i < cards.length - 1) const SizedBox(width: 22),
             ],
+            const SizedBox(width: 22),
+            const SizedBox(width: 210, child: _ComingSoon()),
           ],
         ),
       ),
     );
   }
+}
+
+/// What is not built yet, said plainly: nothing here is claimable as done.
+class _ComingSoon extends StatelessWidget {
+  const _ComingSoon();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const Key('home.coming-soon'),
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+    decoration: BoxDecoration(
+      color: HomePalette.blue.withValues(alpha: 0.06),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: HomePalette.blue.withValues(alpha: 0.18)),
+    ),
+    child: const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.point_of_sale_outlined,
+              size: 18,
+              color: HomePalette.blue,
+            ),
+            SizedBox(width: 8),
+            Text(
+              'قريب',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: HomePalette.blue,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 8),
+        Text(
+          'نظام نقاط بيع ومخزون للصيدليات والسوبرماركت — لسه مش مبني، بنجهّزه بعد باقي القايمة.',
+          style: TextStyle(fontSize: 12.5, height: 1.7, color: HomePalette.muted),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Link extends StatelessWidget {
