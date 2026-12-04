@@ -18,7 +18,7 @@ shows any app's data without code per app type. Today the shell
 `GET /api/v1/dashboard/{appId}/collections`
 
     { "collections": [
-      { "name": "bookings", "label": "الحجوزات",
+      { "feature": "booking_calendar", "name": "bookings", "label": "الحجوزات",
         "fields": [
           {"key":"customer","label":"العميل","type":"text","list":true},
           {"key":"starts_at","label":"الميعاد","type":"number","list":true},
@@ -40,6 +40,20 @@ Optional additions per field, with defaults so existing manifests need no edit
 - `filterable`: default true for `enum`, else false.
 - `sortable`: default false.
 The dashboard draws list columns, forms and filters from this alone.
+
+Every collection names the feature that owns it (`"feature"`). Content rows are
+keyed by (app, feature, collection). A collection with no `feature` gets 422.
+
+Where the description lives: inside the app's `settings.dashboard`, not in the
+blueprint (the blueprint gate rejects extra keys). Shape:
+
+    settings.dashboard = {
+      "order": [...], "hidden": [...], "labels": {...},     // already exist
+      "collections": [ {"feature":"booking_calendar","name":"bookings",
+                        "fields":[ ... as above ... ]} ]
+    }
+
+The backend reads `collections` and serves it back from describe.
 
 ## 2. List
 `GET /api/v1/dashboard/{appId}/collections/{name}?page=0&size=20&sort=created_at,desc&q=...&status=...`
@@ -64,7 +78,8 @@ backend chooses). Nothing in a response may carry another app's ids. Test:
 write in app A, read in app B, expect 0 items.
 
 ## Open questions for backend
-1. Do store collections stay on store-admin, or move behind this API later?
+1. (Answered) Store stays on store-admin; content-admin starts with content only.
+2. Do store collections stay on store-admin, or move behind this API later?
 2. Where do per-app custom collections live (schema per app vs tenant column)?
 3. Image upload: reuse the store-admin upload endpoint?
 4. Which feature declares which fields: the feature manifest (`admin` block) is
