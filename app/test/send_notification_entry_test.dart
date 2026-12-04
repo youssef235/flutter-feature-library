@@ -1,0 +1,88 @@
+// The dashboard's content admin sends a notification: the button appears
+// for an app built with the notifications feature, and it writes one entry
+// into the owner's inbox through the feature's own cubit.
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/app_pages.dart';
+import 'package:banna_app/apps_store.dart';
+import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_notifications/feature_notifications.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  Future<(AppsStore, List<FeatureModule>, NotificationsFeature)> setup(
+    WidgetTester t,
+  ) async {
+    t.view.physicalSize = const Size(390, 2400);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final store = AppsStore.memory();
+    final bus = EventBus();
+    final auth = AuthFeature()
+      ..init(FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore()));
+    final notifications = NotificationsFeature(
+      repository: FakeNotificationsRepository(latency: Duration.zero),
+    )..init(FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore()));
+    await t.runAsync(() async {
+      await auth.cubit.signIn('user@banna.app', 'password123');
+    });
+    store.bindUser('user-1');
+    return (store, <FeatureModule>[auth, notifications], notifications);
+  }
+
+  testWidgets('إرسال إشعار appears and stores the typed entry', (t) async {
+    final (store, features, notifications) = await setup(t);
+    final app = await t.runAsync(
+      () => store.create(
+        name: 'متجري',
+        template: AppTemplate.store,
+        components: const ['notifications'],
+      ),
+    );
+    await t.pumpWidget(
+      MaterialApp(
+        home: AppDetailsPage(features: features, store: store, appId: app!.id),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 100));
+
+    await t.ensureVisible(find.byKey(const Key('send-notification')));
+    await t.tap(find.byKey(const Key('send-notification')));
+    await t.pumpAndSettle();
+    expect(find.text('إرسال إشعار'), findsWidgets);
+
+    await t.enterText(
+      find.byKey(const Key('send-notification.title')),
+      'عرض الليلة',
+    );
+    await t.enterText(
+      find.byKey(const Key('send-notification.body')),
+      'خصم ٣٠٪ لحد ١٢ بالليل',
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('send-notification.submit')));
+    await t.pumpAndSettle();
+
+    expect(notifications.cubit.state.items.first.title, 'عرض الليلة');
+    store.dispose();
+  });
+
+  testWidgets('an app without notifications has no send button', (t) async {
+    final (store, features, _) = await setup(t);
+    final app = await t.runAsync(
+      () => store.create(
+        name: 'تطبيق',
+        template: AppTemplate.store,
+        components: const [],
+      ),
+    );
+    await t.pumpWidget(
+      MaterialApp(
+        home: AppDetailsPage(features: features, store: store, appId: app!.id),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('send-notification')), findsNothing);
+    store.dispose();
+  });
+}

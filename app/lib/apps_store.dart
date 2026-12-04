@@ -198,6 +198,10 @@ class AppsStore extends ChangeNotifier {
   /// Why the list could not be loaded, null when it loaded.
   String? get loadError => _loadError;
 
+  /// The signed-in owner whose apps this store holds, or null when signed
+  /// out. Owner-side tools (sending a notification) need it.
+  String? get userId => _userId;
+
   AppProject? byId(String id) => _apps.where((a) => a.id == id).firstOrNull;
 
   /// Apps whose newest build finished successfully.

@@ -4,6 +4,8 @@ import 'ui/pui.dart';
 import 'ui/platform_features.dart';
 
 import 'package:feature_admin/feature_admin.dart';
+import 'package:feature_notifications/feature_notifications.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -1919,6 +1921,22 @@ class _AppDetailsBody extends StatelessWidget {
   final bool dashboard;
   final bool previewBelow;
 
+  /// Opens the owner-side send form against the composed notifications
+  /// feature: one entry goes into the signed-in owner's own inbox.
+  Future<void> _sendNotification(BuildContext context) async {
+    final feature = features.whereType<NotificationsFeature>().firstOrNull;
+    final uid = store.userId;
+    if (feature == null || uid == null) return;
+    feature.loadFor(uid);
+    await showDialog<bool>(
+      context: context,
+      builder: (_) => BlocProvider.value(
+        value: feature.cubit,
+        child: const SendNotificationDialog(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -2045,6 +2063,16 @@ class _AppDetailsBody extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.storefront_outlined),
                 label: const Text('إدارة المتجر'),
+              ),
+            ],
+            if (app.components.contains('notifications') &&
+                byId.containsKey('notifications')) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                key: const Key('send-notification'),
+                onPressed: () => _sendNotification(context),
+                icon: const Icon(Icons.campaign_outlined),
+                label: const Text('إرسال إشعار'),
               ),
             ],
             if (!previewTabs.containsKey(t.id))
