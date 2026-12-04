@@ -143,6 +143,11 @@ void main() {
 
   testWidgets('the product screen selects size and adds to cart, emitting '
       'the bus event', (tester) async {
+    // A tall phone: the product body is a lazy list, so the color section only
+    // builds when it fits in the viewport.
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.openProduct('sp-air-runner'));
     final added = expectLater(
       eventBus.on<StoreProductAddedToCart>(),
