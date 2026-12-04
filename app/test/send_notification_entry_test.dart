@@ -10,13 +10,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  final api = MemoryAppsApi();
+
   Future<(AppsStore, List<FeatureModule>, NotificationsFeature)> setup(
     WidgetTester t,
   ) async {
     t.view.physicalSize = const Size(390, 2400);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    final store = AppsStore.memory();
+    final store = AppsStore.memory(api: api);
     final bus = EventBus();
     final auth = AuthFeature()
       ..init(FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore()));
@@ -53,19 +55,57 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('إرسال إشعار'), findsWidgets);
 
+    api.notificationCount = 7;
+    await t.enterText(find.byKey(const Key('broadcast.title')), 'عرض الليلة');
     await t.enterText(
-      find.byKey(const Key('send-notification.title')),
-      'عرض الليلة',
-    );
-    await t.enterText(
-      find.byKey(const Key('send-notification.body')),
+      find.byKey(const Key('broadcast.body')),
       'خصم ٣٠٪ لحد ١٢ بالليل',
     );
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('send-notification.submit')));
+    await t.tap(find.byKey(const Key('broadcast.submit')));
     await t.pumpAndSettle();
 
-    expect(notifications.cubit.state.items.first.title, 'عرض الليلة');
+    expect(api.lastNotification, {
+      'appId': app.id,
+      'title': 'عرض الليلة',
+      'body': 'خصم ٣٠٪ لحد ١٢ بالليل',
+    });
+    expect(find.text('اتبعت لـ 7 عميل.'), findsOneWidget);
+    store.dispose();
+  });
+
+  testWidgets('a customer id sends to that customer only; an error shows', (
+    t,
+  ) async {
+    final (store, features, _) = await setup(t);
+    final app = await t.runAsync(
+      () => store.create(
+        name: 'متجري',
+        template: AppTemplate.store,
+        components: const ['notifications'],
+      ),
+    );
+    await t.pumpWidget(
+      MaterialApp(
+        home: AppDetailsPage(features: features, store: store, appId: app!.id),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 100));
+    await t.ensureVisible(find.byKey(const Key('send-notification')));
+    await t.tap(find.byKey(const Key('send-notification')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('broadcast.title')), 'أهلاً');
+    await t.enterText(find.byKey(const Key('broadcast.body')), 'نص');
+    await t.enterText(find.byKey(const Key('broadcast.customer')), 'au_1');
+    await t.pumpAndSettle();
+    api.failNext['notify'] = const ApiException('السيرفر مشغول');
+    await t.tap(find.byKey(const Key('broadcast.submit')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('broadcast.error')), findsOneWidget);
+    await t.tap(find.byKey(const Key('broadcast.submit')));
+    await t.pumpAndSettle();
+    expect(api.lastNotification!['userId'], 'au_1');
+    expect(find.text('اتبعت لـ 1 عميل.'), findsOneWidget);
     store.dispose();
   });
 

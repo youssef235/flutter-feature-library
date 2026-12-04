@@ -200,8 +200,7 @@ enum BuildTarget {
   const BuildTarget(this.wire);
   final String wire;
 
-  static BuildTarget parse(String? v) =>
-      v == ios.wire ? ios : android;
+  static BuildTarget parse(String? v) => v == ios.wire ? ios : android;
 }
 
 /// The platform's apps and builds API (`/apps/{userId}/...`).
@@ -222,6 +221,16 @@ abstract interface class AppsApi {
   });
 
   Future<void> delete(String userId, String appId);
+
+  /// Sends a notification to the app's customers (`POST
+  /// /store-admin/{appId}/notifications`): all of them, or one when
+  /// [customerId] is given. Returns how many got it.
+  Future<int> sendNotification(
+    String appId, {
+    required String title,
+    required String body,
+    String? customerId,
+  });
 
   Future<AppBuild> startBuild(
     String userId,
@@ -298,6 +307,25 @@ class HttpAppsApi implements AppsApi {
   @override
   Future<void> delete(String userId, String appId) async {
     await _client.deleteJson(_app(userId, appId));
+  }
+
+  @override
+  Future<int> sendNotification(
+    String appId, {
+    required String title,
+    required String body,
+    String? customerId,
+  }) async {
+    final json = await _client.postJson(
+      '/api/v1/store-admin/${Uri.encodeComponent(appId)}/notifications',
+      body: {
+        'title': title,
+        'body': body,
+        if (customerId != null && customerId.isNotEmpty) 'userId': customerId,
+      },
+    );
+    final count = json['count'];
+    return count is int ? count : 0;
   }
 
   @override

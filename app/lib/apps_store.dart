@@ -432,6 +432,27 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
+  /// Sends a notification to the app's customers; returns how many got it.
+  Future<int> sendNotification(
+    String appId, {
+    required String title,
+    required String body,
+    String? customerId,
+  }) async {
+    final api = this.api;
+    if (api == null) throw const AppsFailure('سجّل دخولك الأول.');
+    try {
+      return await api.sendNotification(
+        appId,
+        title: title,
+        body: body,
+        customerId: customerId,
+      );
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
   /// The theme keys a build reads. Empty values are left out so the build
   /// keeps its own defaults.
   static Map<String, String> _themeSettings(Map<String, String> theme) => {
@@ -472,7 +493,12 @@ class AppsStore extends ChangeNotifier {
       settings.remove('backgroundColor');
     }
     try {
-      final saved = await api.update(uid, id, name: app.name, settings: settings);
+      final saved = await api.update(
+        uid,
+        id,
+        name: app.name,
+        settings: settings,
+      );
       app.settings = saved.settings;
       _log('اتغيّر شكل «${app.name}»', 'edited');
       notifyListeners();
@@ -518,7 +544,12 @@ class AppsStore extends ChangeNotifier {
       return;
     }
     try {
-      final saved = await api.update(uid, id, name: app.name, settings: settings);
+      final saved = await api.update(
+        uid,
+        id,
+        name: app.name,
+        settings: settings,
+      );
       app.settings = saved.settings;
       _log('اتظبطت لوحة تحكم «${app.name}»', 'edited');
       notifyListeners();
@@ -878,6 +909,27 @@ class MemoryAppsApi implements AppsApi {
       createdAt: list[i].createdAt,
     );
     return list[i];
+  }
+
+  /// What the last [sendNotification] got, so tests can see what was sent.
+  Map<String, dynamic>? lastNotification;
+  int notificationCount = 0;
+
+  @override
+  Future<int> sendNotification(
+    String appId, {
+    required String title,
+    required String body,
+    String? customerId,
+  }) async {
+    _maybeFail('notify');
+    lastNotification = {
+      'appId': appId,
+      'title': title,
+      'body': body,
+      if (customerId != null && customerId.isNotEmpty) 'userId': customerId,
+    };
+    return customerId != null && customerId.isNotEmpty ? 1 : notificationCount;
   }
 
   @override

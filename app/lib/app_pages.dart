@@ -23,6 +23,7 @@ import 'composition_closure.dart';
 
 import 'dart:async';
 
+import 'broadcast_dialog.dart';
 import 'preview_session.dart';
 import 'shell/embed_route.dart';
 import 'shell/inline_preview.dart';
@@ -1951,19 +1952,11 @@ class _AppDetailsBody extends StatelessWidget {
     );
   }
 
-  /// Opens the owner-side send form against the composed notifications
-  /// feature: one entry goes into the signed-in owner's own inbox.
-  Future<void> _sendNotification(BuildContext context) async {
-    final feature = features.whereType<NotificationsFeature>().firstOrNull;
-    final uid = store.userId;
-    if (feature == null || uid == null) return;
-    feature.loadFor(uid);
-    await showDialog<bool>(
+  /// Opens the send form for this app's customers: everyone, or one.
+  Future<void> _sendNotification(BuildContext context, String appId) async {
+    await showDialog<void>(
       context: context,
-      builder: (_) => BlocProvider.value(
-        value: feature.cubit,
-        child: const SendNotificationDialog(),
-      ),
+      builder: (_) => BroadcastDialog(store: store, appId: appId),
     );
   }
 
@@ -2109,7 +2102,7 @@ class _AppDetailsBody extends StatelessWidget {
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 key: const Key('send-notification'),
-                onPressed: () => _sendNotification(context),
+                onPressed: () => _sendNotification(context, app.id),
                 icon: const Icon(Icons.campaign_outlined),
                 label: const Text('إرسال إشعار'),
               ),
@@ -3403,9 +3396,8 @@ class _AppLinkRow extends StatelessWidget {
       onTap: () async {
         await Clipboard.setData(ClipboardData(text: url));
         if (!context.mounted) return;
-        ScaffoldMessenger.maybeOf(
-          context,
-        )?.showSnackBar(const SnackBar(content: Text('اتنسخ اللينك')));
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(const SnackBar(content: Text('اتنسخ اللينك')));
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
