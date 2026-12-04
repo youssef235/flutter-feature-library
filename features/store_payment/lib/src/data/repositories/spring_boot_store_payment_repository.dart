@@ -1,7 +1,9 @@
 import 'package:app_core/app_core.dart';
 
+import '../../domain/entities/payment_intent.dart';
 import '../../domain/entities/store_payment.dart';
 import '../../domain/repositories/store_payment_repository.dart';
+import '../dto/payment_intent_dto.dart';
 import '../dto/store_payment_dto.dart';
 
 /// Payments repository against the platform backend
@@ -83,6 +85,62 @@ final class SpringBootStorePaymentRepository implements StorePaymentRepository {
       );
     } on ApiException catch (e) {
       throw _failure(e);
+    }
+  }
+
+  /// The contract's payment codes; anything else keeps the server message.
+  StorePaymentException _intentFailure(ApiException e) => switch (e.code) {
+    'AMOUNT_INVALID' => const StorePaymentException(
+      'amount_invalid',
+      'المبلغ لازم يكون أكبر من صفر وأقل من الحد المسموح',
+    ),
+    'CURRENCY_INVALID' => const StorePaymentException(
+      'currency_invalid',
+      'العملة لازم تكون 3 حروف',
+    ),
+    'DESCRIPTION_TOO_LONG' => const StorePaymentException(
+      'description_too_long',
+      'الوصف أطول من 200 حرف',
+    ),
+    'INTENT_NOT_FOUND' => const StorePaymentException(
+      'intent_not_found',
+      'النية مش موجودة',
+    ),
+    _ => _failure(e),
+  };
+
+  @override
+  Future<PaymentIntent> createIntent(
+    String userId, {
+    required int amountMinor,
+    String? currency,
+    String? description,
+  }) async {
+    try {
+      final json = await _apiClient.postJson(
+        'payments/${Uri.encodeComponent(userId)}/intents',
+        body: {
+          'amountMinor': amountMinor,
+          'currency': (currency ?? 'EGP').toUpperCase(),
+          if (description != null) 'description': description,
+        },
+      );
+      return PaymentIntentDto.fromJson(json).intent;
+    } on ApiException catch (e) {
+      throw _intentFailure(e);
+    }
+  }
+
+  @override
+  Future<PaymentIntent> intent(String userId, String intentId) async {
+    try {
+      final json = await _apiClient.getJson(
+        'payments/${Uri.encodeComponent(userId)}/intents/'
+        '${Uri.encodeComponent(intentId)}',
+      );
+      return PaymentIntentDto.fromJson(json).intent;
+    } on ApiException catch (e) {
+      throw _intentFailure(e);
     }
   }
 

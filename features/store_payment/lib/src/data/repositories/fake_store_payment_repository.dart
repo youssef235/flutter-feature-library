@@ -1,3 +1,4 @@
+import '../../domain/entities/payment_intent.dart';
 import '../../domain/entities/store_payment.dart';
 import '../../domain/repositories/store_payment_repository.dart';
 
@@ -19,6 +20,66 @@ final class FakeStorePaymentRepository implements StorePaymentRepository {
     ),
   ];
   var _nextId = 3;
+
+  final Map<String, PaymentIntent> _intents = {};
+  var _nextIntent = 1;
+
+  /// Stands in for the gateway: the real webhook goes to the server, never
+  /// to the app, so offline a test settles an intent by hand.
+  void settle(String intentId, PaymentIntentStatus status) {
+    final intent = _intents[intentId];
+    if (intent != null) _intents[intentId] = intent.withStatus(status);
+  }
+
+  @override
+  Future<PaymentIntent> createIntent(
+    String userId, {
+    required int amountMinor,
+    String? currency,
+    String? description,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    if (amountMinor <= 0 || amountMinor > 100000000) {
+      throw const StorePaymentException(
+        'amount_invalid',
+        'المبلغ لازم يكون أكبر من صفر وأقل من الحد المسموح',
+      );
+    }
+    final code = (currency ?? 'EGP').toUpperCase();
+    if (code.length != 3) {
+      throw const StorePaymentException(
+        'currency_invalid',
+        'العملة لازم تكون 3 حروف',
+      );
+    }
+    if (description != null && description.length > 200) {
+      throw const StorePaymentException(
+        'description_too_long',
+        'الوصف أطول من 200 حرف',
+      );
+    }
+    final id = 'pi-fake-${_nextIntent}';
+    _nextIntent++;
+    final intent = PaymentIntent(
+      id: id,
+      amountMinor: amountMinor,
+      currency: code,
+      status: PaymentIntentStatus.pending,
+      checkoutUrl: 'http://localhost:8080/pay/$id',
+    );
+    _intents[id] = intent;
+    return intent;
+  }
+
+  @override
+  Future<PaymentIntent> intent(String userId, String intentId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final found = _intents[intentId];
+    if (found == null) {
+      throw const StorePaymentException('intent_not_found', 'النية مش موجودة');
+    }
+    return found;
+  }
 
   @override
   Future<List<StorePaymentMethod>> methods(String userId) async {

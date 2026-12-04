@@ -1,3 +1,4 @@
+import '../entities/payment_intent.dart';
 import '../entities/store_payment.dart';
 
 /// Saved payment methods + installment pricing.
@@ -17,6 +18,19 @@ abstract interface class StorePaymentRepository {
 
   /// The s9 تقسيط chips for an order total.
   Future<List<InstallmentPlan>> installments(double total);
+
+  /// Creates a payment intent for [amountMinor] (piasters) and returns it
+  /// with the gateway's checkoutUrl to open.
+  Future<PaymentIntent> createIntent(
+    String userId, {
+    required int amountMinor,
+    String? currency,
+    String? description,
+  });
+
+  /// Reads an intent's current state. This is the only source of truth for
+  /// a payment's outcome; the webhook is the gateway's route, not the app's.
+  Future<PaymentIntent> intent(String userId, String intentId);
 }
 
 /// Domain failure for the payment feature; [message] is user-presentable.
