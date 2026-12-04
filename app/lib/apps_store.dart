@@ -453,6 +453,17 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
+  /// What this app's owner already sent, newest first.
+  Future<List<SentNotification>> sentNotifications(String appId) async {
+    final api = this.api;
+    if (api == null) throw const AppsFailure('سجّل دخولك الأول.');
+    try {
+      return await api.sentNotifications(appId);
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
   /// The theme keys a build reads. Empty values are left out so the build
   /// keeps its own defaults.
   static Map<String, String> _themeSettings(Map<String, String> theme) => {
@@ -930,6 +941,17 @@ class MemoryAppsApi implements AppsApi {
       if (customerId != null && customerId.isNotEmpty) 'userId': customerId,
     };
     return customerId != null && customerId.isNotEmpty ? 1 : notificationCount;
+  }
+
+  /// The list the fake returns for the sent-notifications panel.
+  List<SentNotification> sentItems = const [];
+  String? lastSentQuery;
+
+  @override
+  Future<List<SentNotification>> sentNotifications(String appId) async {
+    _maybeFail('sent');
+    lastSentQuery = appId;
+    return sentItems;
   }
 
   @override

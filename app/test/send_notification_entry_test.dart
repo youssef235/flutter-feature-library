@@ -3,6 +3,7 @@
 // into the owner's inbox through the feature's own cubit.
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/app_pages.dart';
+import 'package:banna_app/apps_api.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_notifications/feature_notifications.dart';
@@ -134,6 +135,85 @@ void main() {
     );
     await t.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('send-notification')), findsNothing);
+    store.dispose();
+  });
+
+  testWidgets('الإشعارات المُرسلة lists what this app sent', (t) async {
+    final (store, features, _) = await setup(t);
+    final app = await t.runAsync(
+      () => store.create(
+        name: 'متجري',
+        template: AppTemplate.store,
+        components: const ['notifications'],
+      ),
+    );
+    api.sentItems = [
+      SentNotification(
+        title: 'عرض الليلة',
+        body: 'خصم ٣٠٪ لحد ١٢ بالليل',
+        createdAt: DateTime(2026, 12, 5, 1, 0),
+      ),
+    ];
+    await t.pumpWidget(
+      MaterialApp(
+        home: AppDetailsPage(features: features, store: store, appId: app!.id),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 100));
+    await t.ensureVisible(find.byKey(const Key('open-owner-inbox')));
+    await t.tap(find.byKey(const Key('open-owner-inbox')));
+    await t.pumpAndSettle();
+
+    expect(api.lastSentQuery, app.id);
+    expect(find.byKey(const Key('sent.list')), findsOneWidget);
+    expect(find.text('عرض الليلة'), findsOneWidget);
+    expect(find.text('خصم ٣٠٪ لحد ١٢ بالليل'), findsOneWidget);
+    store.dispose();
+  });
+
+  testWidgets('an empty list says nothing was sent yet', (t) async {
+    final (store, features, _) = await setup(t);
+    final app = await t.runAsync(
+      () => store.create(
+        name: 'متجري',
+        template: AppTemplate.store,
+        components: const ['notifications'],
+      ),
+    );
+    api.sentItems = const [];
+    await t.pumpWidget(
+      MaterialApp(
+        home: AppDetailsPage(features: features, store: store, appId: app!.id),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 100));
+    await t.ensureVisible(find.byKey(const Key('open-owner-inbox')));
+    await t.tap(find.byKey(const Key('open-owner-inbox')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('sent.empty')), findsOneWidget);
+    store.dispose();
+  });
+
+  testWidgets('a failing list shows the server message', (t) async {
+    final (store, features, _) = await setup(t);
+    final app = await t.runAsync(
+      () => store.create(
+        name: 'متجري',
+        template: AppTemplate.store,
+        components: const ['notifications'],
+      ),
+    );
+    api.failNext['sent'] = const ApiException('السيرفر مشغول');
+    await t.pumpWidget(
+      MaterialApp(
+        home: AppDetailsPage(features: features, store: store, appId: app!.id),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 100));
+    await t.ensureVisible(find.byKey(const Key('open-owner-inbox')));
+    await t.tap(find.byKey(const Key('open-owner-inbox')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('sent.error')), findsOneWidget);
     store.dispose();
   });
 }

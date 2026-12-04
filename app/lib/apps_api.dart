@@ -204,6 +204,30 @@ enum BuildTarget {
 }
 
 /// The platform's apps and builds API (`/apps/{userId}/...`).
+/// One notification the owner already sent from the dashboard, as the
+/// store-admin route returns it (newest first).
+class SentNotification {
+  const SentNotification({
+    required this.title,
+    required this.body,
+    this.createdAt,
+  });
+
+  final String title;
+  final String body;
+  final DateTime? createdAt;
+
+  static SentNotification fromJson(Map<String, dynamic> json) {
+    final raw =
+        json['createdAt'] ?? json['created_at'] ?? json['sentAt'] ?? json['ts'];
+    return SentNotification(
+      title: (json['title'] as String?) ?? '',
+      body: (json['body'] as String?) ?? '',
+      createdAt: raw is String ? DateTime.tryParse(raw) : null,
+    );
+  }
+}
+
 abstract interface class AppsApi {
   Future<List<ServerApp>> list(String userId);
 
@@ -231,6 +255,9 @@ abstract interface class AppsApi {
     required String body,
     String? customerId,
   });
+
+  /// What this app's owner already sent, newest first.
+  Future<List<SentNotification>> sentNotifications(String appId);
 
   Future<AppBuild> startBuild(
     String userId,
@@ -326,6 +353,19 @@ class HttpAppsApi implements AppsApi {
     );
     final count = json['count'];
     return count is int ? count : 0;
+  }
+
+  @override
+  Future<List<SentNotification>> sentNotifications(String appId) async {
+    final body = await _client.getJson(
+      '/api/v1/store-admin/${Uri.encodeComponent(appId)}/notifications',
+    );
+    final items = body['items'];
+    if (items is! List) return const [];
+    return [
+      for (final e in items)
+        if (e is Map<String, dynamic>) SentNotification.fromJson(e),
+    ];
   }
 
   @override

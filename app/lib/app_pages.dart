@@ -4,8 +4,6 @@ import 'ui/pui.dart';
 import 'ui/platform_features.dart';
 
 import 'package:feature_admin/feature_admin.dart';
-import 'package:feature_notifications/feature_notifications.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'apps_api.dart';
 import 'app_deep_link.dart';
 import 'apps_store.dart';
+import 'sent_notifications_dialog.dart';
 import 'dashboard_customizer.dart';
 import 'payments_setup.dart';
 import 'local_runner.dart';
@@ -1937,18 +1936,12 @@ class _AppDetailsBody extends StatelessWidget {
 
   /// The owner's own inbox, so a sent entry is visible without leaving the
   /// dashboard.
-  void _openOwnerInbox(BuildContext context) {
-    final feature = features.whereType<NotificationsFeature>().firstOrNull;
-    final uid = store.userId;
-    if (feature == null || uid == null) return;
-    feature.loadFor(uid);
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => BlocProvider.value(
-          value: feature.cubit,
-          child: const NotificationsScreen(),
-        ),
-      ),
+  /// The notifications this app's owner already sent, read from the app's
+  /// own store-admin route rather than the platform inbox.
+  void _openOwnerInbox(BuildContext context, String appId) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => SentNotificationsDialog(store: store, appId: appId),
     );
   }
 
@@ -2106,14 +2099,14 @@ class _AppDetailsBody extends StatelessWidget {
                 icon: const Icon(Icons.campaign_outlined),
                 label: const Text('إرسال إشعار'),
               ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                key: const Key('open-owner-inbox'),
-                onPressed: () => _openOwnerInbox(context),
-                icon: const Icon(Icons.notifications_none_rounded),
-                label: const Text('الإشعارات المُرسلة'),
-              ),
             ],
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              key: const Key('open-owner-inbox'),
+              onPressed: () => _openOwnerInbox(context, app.id),
+              icon: const Icon(Icons.notifications_none_rounded),
+              label: const Text('الإشعارات المُرسلة'),
+            ),
             if (!previewTabs.containsKey(t.id))
               const NoPreviewNote()
             else if (previewBelow)
