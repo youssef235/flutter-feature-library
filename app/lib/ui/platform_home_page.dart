@@ -637,23 +637,31 @@ class _Features extends StatelessWidget {
     }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 64),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              width: 260,
-              child: Align(alignment: Alignment.centerRight, child: intro),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 260,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: intro,
+                  ),
+                ),
+                const SizedBox(width: 22),
+                for (var i = 0; i < cards.length; i++) ...[
+                  Expanded(child: cards[i]),
+                  if (i < cards.length - 1) const SizedBox(width: 22),
+                ],
+              ],
             ),
-            const SizedBox(width: 22),
-            for (var i = 0; i < cards.length; i++) ...[
-              Expanded(child: cards[i]),
-              if (i < cards.length - 1) const SizedBox(width: 22),
-            ],
-            const SizedBox(width: 22),
-            const SizedBox(width: 210, child: _ComingSoon()),
-          ],
-        ),
+          ),
+          const SizedBox(height: 22),
+          const _ComingSoon(wide: true),
+        ],
       ),
     );
   }
@@ -661,7 +669,9 @@ class _Features extends StatelessWidget {
 
 /// What is not built yet, said plainly: nothing here is claimable as done.
 class _ComingSoon extends StatelessWidget {
-  const _ComingSoon();
+  const _ComingSoon({this.wide = false});
+
+  final bool wide;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -672,11 +682,12 @@ class _ComingSoon extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: HomePalette.blue.withValues(alpha: 0.18)),
     ),
-    child: const Column(
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          children: [
+          mainAxisSize: MainAxisSize.min,
+          children: const [
             Icon(
               Icons.point_of_sale_outlined,
               size: 18,
@@ -693,8 +704,8 @@ class _ComingSoon extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: 8),
-        Text(
+        const SizedBox(height: 8),
+        const Text(
           'نظام نقاط بيع ومخزون للصيدليات والسوبرماركت — لسه مش مبني، بنجهّزه بعد باقي القايمة.',
           style: TextStyle(fontSize: 12.5, height: 1.7, color: HomePalette.muted),
         ),
