@@ -24,7 +24,7 @@ if (Get-Command flutter -ErrorAction SilentlyContinue) { Write-Host "OK flutter"
 $javaOk = (Get-Command java -ErrorAction SilentlyContinue) -or ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\java.exe")))
 if ($javaOk) { Write-Host "OK java" } else { $missing += "Java JDK 17 (JAVA_HOME or java on PATH)" }
 $py = Find-Python
-if ($py) { Write-Host "OK python ($py)" } else { $missing += "Python 3 (python.org, tick 'Add to PATH')" }
+if ($py) { Write-Host "OK python ($py)" } else { $missing += "Python 3. Easiest: run  winget install -e --id Python.Python.3.12  then open a NEW PowerShell window (or install from python.org and tick 'Add python.exe to PATH')" }
 $git = Get-Command git -ErrorAction SilentlyContinue
 $bash = $null
 if ($git) {
