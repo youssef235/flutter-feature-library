@@ -580,18 +580,21 @@ List<Widget> _sideColumn(
       icon: Icons.tune,
       rows: [
         (Icons.sell_outlined, 'العلامة: ${p.brand.isEmpty ? '—' : p.brand}'),
-        (
-          Icons.straighten,
-          'المقاسات المتاحة: ${arabicDigits('${p.sizes.length}')}',
-        ),
-        (
-          Icons.palette_outlined,
-          'الألوان المتاحة: ${arabicDigits('${p.colors.length}')}',
-        ),
-        (
-          Icons.local_fire_department_outlined,
-          'اتباع: ${arabicDigits('${p.soldCount}')}',
-        ),
+        if (p.sizes.isNotEmpty)
+          (
+            Icons.straighten,
+            'المقاسات المتاحة: ${arabicDigits('${p.sizes.length}')}',
+          ),
+        if (p.colors.isNotEmpty)
+          (
+            Icons.palette_outlined,
+            'الألوان المتاحة: ${arabicDigits('${p.colors.length}')}',
+          ),
+        if (p.soldCount > 0)
+          (
+            Icons.local_fire_department_outlined,
+            'اتباع: ${arabicDigits('${p.soldCount}')} مرة',
+          ),
       ],
     ),
     if (related.isNotEmpty) ...[
