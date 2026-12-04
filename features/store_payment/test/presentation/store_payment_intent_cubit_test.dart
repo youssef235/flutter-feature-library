@@ -141,6 +141,18 @@ void main() {
     expect(repository.reads, reads);
   });
 
+  test('reopening the screen clears the previous attempt', () async {
+    await cubit.loadFor('u1', total: 250);
+    await cubit.startCheckout(amountMinor: 0);
+    expect(cubit.state.intentError, isNotNull);
+
+    await cubit.loadFor('u1', total: 250);
+
+    expect(cubit.state.intent, isNull);
+    expect(cubit.state.phase, PaymentIntentPhase.none);
+    expect(cubit.state.intentError, isNull);
+  });
+
   test('a refused amount shows an Arabic message and no intent', () async {
     await cubit.loadFor('u1', total: 250);
     await cubit.startCheckout(amountMinor: 0);

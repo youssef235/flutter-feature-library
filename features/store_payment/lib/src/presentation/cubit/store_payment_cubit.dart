@@ -46,7 +46,17 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
   Future<void> loadFor(String userId, {required double total}) async {
     _userId = userId;
     _retryLoad = () => loadFor(userId, total: total);
-    emit(state.copyWith(status: StorePaymentStatus.loading, total: total));
+    // Every open starts clean: a previous attempt's outcome must not greet
+    // the user before they try again.
+    emit(
+      state.copyWith(
+        status: StorePaymentStatus.loading,
+        total: total,
+        intent: () => null,
+        phase: PaymentIntentPhase.none,
+        intentError: () => null,
+      ),
+    );
     try {
       final methods = await _repository.methods(userId);
       emit(state.copyWith(status: StorePaymentStatus.ready, methods: methods));

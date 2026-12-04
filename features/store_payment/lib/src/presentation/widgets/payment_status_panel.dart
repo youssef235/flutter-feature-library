@@ -76,13 +76,19 @@ class PaymentStatusPanel extends StatelessWidget {
     final busy =
         phase == PaymentIntentPhase.creating ||
         phase == PaymentIntentPhase.waiting;
+    // Fixed card colours: the tint's ink flips to white on a dark accent,
+    // which is unreadable on this light card (seen live on the store screen).
+    const cardBg = Color(0xFFF6F3FF);
+    const cardBorder = Color(0xFFE2DBFA);
+    const titleInk = Color(0xFF2B1B57);
+    const noteInk = Color(0xFF5B5175);
     return Container(
       key: const Key('payment-status'),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: MidnightTint.violet.bg,
+        color: cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: MidnightTint.violet.ink.withValues(alpha: 0.12)),
+        border: Border.all(color: cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -107,7 +113,7 @@ class PaymentStatusPanel extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: MidnightTint.violet.ink,
+                    color: titleInk,
                   ),
                 ),
               ),
@@ -116,10 +122,7 @@ class PaymentStatusPanel extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             note,
-            style: TextStyle(
-              fontSize: 12,
-              color: MidnightTint.violet.ink.withValues(alpha: 0.7),
-            ),
+            style: const TextStyle(fontSize: 12, color: noteInk),
           ),
           if (error != null) ...[
             const SizedBox(height: 6),
