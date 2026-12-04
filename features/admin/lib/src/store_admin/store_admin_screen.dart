@@ -700,19 +700,19 @@ class _MetricsStrip extends StatelessWidget {
     final cards = <_Metric>[
       _Metric(
         'منتجات',
-        _ar('${state.products.length}'),
+        '${state.products.length}',
         'في الكتالوج',
         Icons.inventory_2_outlined,
       ),
       _Metric(
         'أقسام',
-        _ar('${state.categories.length}'),
+        '${state.categories.length}',
         'قسم',
         Icons.category_outlined,
       ),
       _Metric(
         'طلبات',
-        _ar('${state.orders.length}'),
+        '${state.orders.length}',
         'طلب',
         Icons.receipt_long_outlined,
       ),
@@ -915,9 +915,8 @@ class _Name extends StatelessWidget {
   );
 }
 
-String _ar(String s) =>
-    s.replaceAllMapped(RegExp('[0-9]'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m[0]!)]);
-
+/// Dashboard numbers stay in Latin digits: an Arabic zero reads as a dot at
+/// dashboard sizes, and an owner scanning a table needs clear figures.
 String _money(num v) {
   final digits = v.round().toString();
   final out = StringBuffer();
@@ -925,5 +924,5 @@ String _money(num v) {
     if (i > 0 && (digits.length - i) % 3 == 0) out.write('٬');
     out.write(digits[i]);
   }
-  return '${_ar(out.toString())} ج.م';
+  return '$out ج.م';
 }
