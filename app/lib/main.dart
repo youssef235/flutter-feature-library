@@ -55,6 +55,8 @@ import 'connectors/connector.dart';
 import 'connectors/connector_host.dart';
 import 'connectors/connectors.g.dart';
 import 'home_screen.dart';
+import 'app_deep_link.dart';
+import 'app_pages.dart';
 import 'ui/platform_home_page.dart';
 import 'ui/pui.dart';
 import 'ui/platform_login_page.dart';
@@ -473,9 +475,7 @@ class _BannaAppState extends State<BannaApp> {
     // feature is composed). Features never import each other (rule 11).
     _storeFlow.add(
       widget.eventBus.on<StoreCheckoutStarted>().listen((event) {
-        final cart = widget.features
-            .whereType<StoreCartFeature>()
-            .firstOrNull;
+        final cart = widget.features.whereType<StoreCartFeature>().firstOrNull;
         final payment = widget.features
             .whereType<StorePaymentFeature>()
             .firstOrNull;
@@ -534,8 +534,12 @@ class _BannaAppState extends State<BannaApp> {
             .whereType<BookingRatingFeature>()
             .firstOrNull
             ?.onUserSignedIn(uid);
+        // A signed-out visitor who opened an app link lands on it after
+        // signing in; anyone else goes home.
+        final pending = _pendingLink;
+        _pendingLink = null;
         _navigatorKey.currentState?.pushNamedAndRemoveUntil(
-          '/home',
+          pending ?? '/home',
           (_) => false,
         );
       },
@@ -604,6 +608,9 @@ class _BannaAppState extends State<BannaApp> {
   }
 
   String? _sessionUserId;
+
+  /// The app link a signed-out visitor opened, kept until sign-in.
+  String? _pendingLink;
   final Set<String> _loadedGroups = <String>{};
 
   /// Which loader group a feature belongs to for lazy loading: its manifest
@@ -736,6 +743,47 @@ class _BannaAppState extends State<BannaApp> {
     );
   }
 
+  /// Builder only: app links (`/app/<id>`, `/app/<id>/admin`) and the real
+  /// not-found page for any other address that is in no table.
+  Route<void> _platformRoute(RouteSettings settings) {
+    final link = AppLink.parse(settings.name);
+    if (link != null) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (ctx) {
+          final auth = widget.features.whereType<AuthFeature>().firstOrNull;
+          if (auth == null ||
+              (_sessionUserId == null && PreviewSession.userId == null)) {
+            _pendingLink = link.routeName;
+            if (auth != null) return PlatformLoginPage(auth: auth);
+          } else {
+            AppsStore.instance.bindUser(_sessionUserId);
+          }
+          return AppLinkPage(
+            link: link,
+            store: AppsStore.instance,
+            details: (_) => AppDetailsPage(
+              features: widget.features,
+              store: AppsStore.instance,
+              appId: link.appId,
+            ),
+            admin: (app) => storeAdminPageFor(app),
+            onHome: () =>
+                Navigator.of(ctx)
+                    .pushNamedAndRemoveUntil('/apps', (_) => false),
+          );
+        },
+      );
+    }
+    return MaterialPageRoute<void>(
+      settings: settings,
+      builder: (ctx) => NotFoundPage(
+        onBack: () =>
+            Navigator.of(ctx).pushNamedAndRemoveUntil('/welcome', (_) => false),
+      ),
+    );
+  }
+
   /// Builder only: screens inside the platform need a session. A signed-out
   /// visitor who opens one sees the sign-in page instead (a saved session is
   /// restored right after start and sends the user home). Public: the landing
@@ -851,16 +899,7 @@ class _BannaAppState extends State<BannaApp> {
       // MaterialApp tries the routes table first; only an address that is in
       // no table lands here (also when it is the first address, e.g. a typed
       // URL), so it gets a real not-found page instead of a blank screen.
-      onGenerateRoute: BuildConfig.isGenerated
-          ? null
-          : (settings) => MaterialPageRoute<void>(
-              settings: settings,
-              builder: (ctx) => NotFoundPage(
-                onBack: () =>
-                    Navigator.of(ctx)
-                        .pushNamedAndRemoveUntil('/welcome', (_) => false),
-              ),
-            ),
+      onGenerateRoute: BuildConfig.isGenerated ? null : _platformRoute,
       routes: {
         ..._guarded(routeMap),
         // Deep link to a preview: the same iframe panel, on its own page.

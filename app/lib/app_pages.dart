@@ -6,10 +6,12 @@ import 'ui/platform_features.dart';
 import 'package:feature_admin/feature_admin.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apps_api.dart';
+import 'app_deep_link.dart';
 import 'apps_store.dart';
 import 'dashboard_customizer.dart';
 import 'payments_setup.dart';
@@ -83,7 +85,15 @@ class _PageFrame extends StatelessWidget {
                       const Spacer(),
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => Navigator.of(context).maybePop(),
+                        onTap: () {
+                          final nav = Navigator.of(context);
+                          // An app link can be the only page: go to the apps.
+                          if (nav.canPop()) {
+                            nav.pop();
+                          } else {
+                            nav.pushReplacementNamed('/apps');
+                          }
+                        },
                         child: Padding(
                           padding: EdgeInsets.symmetric(vertical: 8),
                           child: Text(
@@ -1105,7 +1115,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
                     ),
                   ),
                   const Spacer(),
-                  if (on) Icon(Icons.check_circle, size: 16, color: Pui.primary),
+                  if (on)
+                    Icon(Icons.check_circle, size: 16, color: Pui.primary),
                 ],
               ),
               const SizedBox(height: 7),
@@ -1296,7 +1307,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
           _LookPreview(
             primary: _colorOf(_primaryHex) ?? _defaultPrimary,
             secondary:
-                _colorOf(_secondaryHex) ?? _colorOf(_primaryHex) ?? _defaultPrimary,
+                _colorOf(_secondaryHex) ??
+                _colorOf(_primaryHex) ??
+                _defaultPrimary,
             dark: _dark,
             card: _colorOf(_cardHex),
             background: _colorOf(_backgroundHex),
@@ -2046,6 +2059,12 @@ class _AppDetailsBody extends StatelessWidget {
                       _meta('أُنشئ ${timeLabel(app.createdAt)}'),
                     ],
                   ),
+                  const SizedBox(height: 10),
+                  _AppLinkRow(
+                    label: 'لينك التطبيق:',
+                    url: AppLink(app.id).url(Uri.base),
+                    linkKey: const Key('app-link'),
+                  ),
                 ],
               ),
             ),
@@ -2066,19 +2085,17 @@ class _AppDetailsBody extends StatelessWidget {
               ],
             ),
             if (t.id == 'store') ...[
+              _AppLinkRow(
+                label: 'لينك إدارة المتجر:',
+                url: AppLink(app.id, admin: true).url(Uri.base),
+                linkKey: const Key('app-link-admin'),
+              ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 key: const Key('open-store-admin'),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => StoreAdminScreen.create(
-                      repository: storeAdminRepository(),
-                      appId: app.id,
-                      imagePicker: _pickGalleryImage,
-                      tabs: StoreAdminTab.fromSettings(
-                        app.settings['dashboard'],
-                      ),
-                    ),
+                    builder: (_) => storeAdminPageFor(app),
                   ),
                 ),
                 icon: const Icon(Icons.storefront_outlined),
@@ -2711,7 +2728,6 @@ class _BuildButtonState extends State<_BuildButton> {
   }
 }
 
-
 /// For tests: the runner the panel talks to.
 LocalRunnerClient debugLocalRunner = const HttpLocalRunnerClient();
 
@@ -2873,8 +2889,7 @@ class _LocalBuildPanelState extends State<LocalBuildPanel> {
             key: const Key('local_failed'),
             textDirection: TextDirection.ltr,
           ),
-        if (_error != null)
-          Text(_error!, key: const Key('local_error')),
+        if (_error != null) Text(_error!, key: const Key('local_error')),
       ],
     );
   }
@@ -3200,6 +3215,15 @@ class _EmulatorSplitState extends State<_EmulatorSplit> {
 }
 
 /// Opens the device gallery and returns the chosen image for upload.
+/// The store admin of [app], following the app's saved dashboard. Shared by
+/// the "إدارة المتجر" button and the `/app/<id>/admin` link.
+Widget storeAdminPageFor(AppProject app) => StoreAdminScreen.create(
+  repository: storeAdminRepository(),
+  appId: app.id,
+  imagePicker: _pickGalleryImage,
+  tabs: StoreAdminTab.fromSettings(app.settings['dashboard']),
+);
+
 Future<AdminPickedImage?> _pickGalleryImage() async {
   final f = await ImagePicker().pickImage(
     source: ImageSource.gallery,
@@ -3232,11 +3256,11 @@ class _LookPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg =
-        background ?? (dark ? const Color(0xFF0B0F1C) : const Color(0xFFF6F7FB));
+        background ??
+        (dark ? const Color(0xFF0B0F1C) : const Color(0xFFF6F7FB));
     final ink = dark ? const Color(0xFFEEF2FB) : const Color(0xFF111827);
     final muted = dark ? const Color(0xFF8D97B4) : const Color(0xFF6B7280);
-    final surface =
-        card ?? (dark ? const Color(0x14FFFFFF) : Colors.white);
+    final surface = card ?? (dark ? const Color(0x14FFFFFF) : Colors.white);
     final onAccent = primary.computeLuminance() > .45
         ? const Color(0xFF111827)
         : Colors.white;
@@ -3354,6 +3378,52 @@ class _LookPreview extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// An address that opens this app's page (or its store admin) from any
+/// browser after signing in. Tapping copies it.
+class _AppLinkRow extends StatelessWidget {
+  const _AppLinkRow({
+    required this.label,
+    required this.url,
+    required this.linkKey,
+  });
+
+  final String label;
+  final String url;
+  final Key linkKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      key: linkKey,
+      onTap: () async {
+        await Clipboard.setData(ClipboardData(text: url));
+        if (!context.mounted) return;
+        ScaffoldMessenger.maybeOf(
+          context,
+        )?.showSnackBar(const SnackBar(content: Text('اتنسخ اللينك')));
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            const Icon(Icons.copy_rounded, size: 14, color: Pui.muted),
+            const SizedBox(width: 6),
+            Text('$label ', style: TextStyle(color: Pui.muted, fontSize: 12)),
+            Expanded(
+              child: Text(
+                url,
+                textDirection: TextDirection.ltr,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Pui.muted, fontSize: 12),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
