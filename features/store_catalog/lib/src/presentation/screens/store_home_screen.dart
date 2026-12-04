@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_product.dart';
 import '../../store_catalog_config.dart';
+import '../../store_catalog_feature.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
 import '../widgets/store_product_card.dart';
@@ -66,7 +67,7 @@ class StoreHomeScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      home.storeName,
+                      StoreCatalogFeature.storeNameOverride ?? home.storeName,
                       style: TextStyle(
                         color: Midnight.ink,
                         fontSize: 20,

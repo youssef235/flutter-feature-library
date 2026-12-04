@@ -26,6 +26,10 @@ final class StoreCatalogFeature extends FeatureModule {
     this.cartRoute,
   }) : _repositoryOverride = repository;
 
+  /// Set by a host that previews the template under another name (the
+  /// platform preview shows the owner's app name). Null shows the store's own.
+  static String? storeNameOverride;
+
   static const String homeRoute = '/store';
   static const String reviewsRoute = '/store-reviews';
 

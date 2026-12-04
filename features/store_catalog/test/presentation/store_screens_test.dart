@@ -49,6 +49,29 @@ void main() {
     );
   });
 
+  testWidgets('a host that previews the store under another name shows it', (
+    tester,
+  ) async {
+    StoreCatalogFeature.storeNameOverride = 'متجر يوسف';
+    addTearDown(() => StoreCatalogFeature.storeNameOverride = null);
+    await tester.runAsync(() => cubit.load());
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreHomeScreen(config: StoreCatalogConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('متجر يوسف'), findsOneWidget);
+    expect(find.text('ستايل هب'), findsNothing);
+  });
+
   testWidgets('a dashboard banner renders its title and button instead of the '
       'built-in offer', (tester) async {
     final withBanner = StoreCatalogCubit(

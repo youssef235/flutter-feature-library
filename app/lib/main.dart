@@ -93,6 +93,8 @@ Future<void> main() async {
     // The app's own colors win over the template color, so the preview
     // matches the app the owner built.
     BuildConfig.applyEmbedLook(embed.look);
+    // The preview shows the app's own name, not the template's.
+    StoreCatalogFeature.storeNameOverride = embed.look['n'];
   }
   final preferences = embed == null
       ? await SharedPreferences.getInstance()

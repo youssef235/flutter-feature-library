@@ -39,23 +39,39 @@ class EmbedRoute {
     's': 'secondaryColor',
     'c': 'cardColor',
     'b': 'backgroundColor',
+    'n': 'name',
   };
 
   /// The look of an app, from its saved settings. Only known keys with a
   /// plain `RRGGBB` (or light/dark) survive.
-  static Map<String, String> lookOf(Map<String, dynamic> settings) {
+  static Map<String, String> lookOf(
+    Map<String, dynamic> settings, {
+    String? name,
+  }) {
     final out = <String, String>{};
+    final n0 = name == null ? null : cleanName(name);
+    if (n0 != null) out['n'] = n0;
     for (final e in lookKeys.entries) {
       final raw = settings[e.value];
       if (raw is! String) continue;
       final v = raw.trim().replaceFirst('#', '');
-      if (e.key == 'm') {
+      if (e.key == 'n') {
+        continue;
+      } else if (e.key == 'm') {
         if (v == 'light' || v == 'dark') out['m'] = v;
       } else if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(v)) {
         out[e.key] = v.toUpperCase();
       }
     }
     return out;
+  }
+
+  /// The app's name as the preview shows it: trimmed, no control characters,
+  /// at most 40 characters. Null when nothing is left.
+  static String? cleanName(String raw) {
+    final n = raw.replaceAll(RegExp(r'[\u0000-\u001F\u007F]'), ' ').trim();
+    if (n.isEmpty) return null;
+    return n.length > 40 ? n.substring(0, 40).trim() : n;
   }
 
   /// [raw] ids reduced to the ones the template [templateId] really has, in
@@ -141,6 +157,11 @@ class EmbedRoute {
           features = validFeatures(templateId, list.split(',').take(60));
         }
         for (final k in lookKeys.keys) {
+          if (k == 'n') {
+            final n = query[k] == null ? null : cleanName(query[k]!);
+            if (n != null) look[k] = n;
+            continue;
+          }
           final v = query[k]?.trim().replaceFirst('#', '');
           if (v == null) continue;
           if (k == 'm') {
@@ -167,7 +188,8 @@ class EmbedRoute {
     final parts = <String>[
       if (valid != null) 'f=${valid.join(',')}',
       for (final k in lookKeys.keys)
-        if (look[k] != null) '$k=${look[k]}',
+        if (look[k] != null)
+          '$k=${k == 'n' ? Uri.encodeQueryComponent(look[k]!) : look[k]}',
     ];
     return '/#$prefix'
         'tpl-$templateId'

@@ -165,6 +165,7 @@ void main() {
       's': '445566',
       'c': 'AABBCC',
       'b': 'FFFFFF',
+      'n': app.name.trim(),
     });
     store.dispose();
   });

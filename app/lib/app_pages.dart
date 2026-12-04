@@ -1907,7 +1907,7 @@ class _AppDetailsPageState extends State<AppDetailsPage> {
                     key: ValueKey('details.preview.$id'),
                     templateId: id,
                     features: app!.components,
-                    look: EmbedRoute.lookOf(app.settings),
+                    look: EmbedRoute.lookOf(app.settings, name: app.name),
                   ),
                 ),
               ),
@@ -2128,7 +2128,7 @@ class _AppDetailsBody extends StatelessWidget {
                 key: ValueKey('details.preview.${t.id}'),
                 templateId: t.id,
                 features: app.components,
-                look: EmbedRoute.lookOf(app.settings),
+                look: EmbedRoute.lookOf(app.settings, name: app.name),
                 lazy: true,
               ),
             if (ready) ...[

@@ -37,6 +37,21 @@ void main() {
       expect(r.look, {'p': '123456'});
     });
 
+    test('the app name travels in the URL, encoded, and parses back', () {
+      final look = EmbedRoute.lookOf(const {}, name: '  متجر نادر & ولاده  ');
+      expect(look['n'], 'متجر نادر & ولاده');
+      final u = EmbedRoute.urlForLook('store', look: look);
+      expect(u.contains('&ولاده'), isFalse);
+      final r = EmbedRoute.parse(Uri.parse('https://x.test$u'))!;
+      expect(r.look['n'], 'متجر نادر & ولاده');
+    });
+
+    test('a blank or very long name is cleaned or dropped', () {
+      expect(EmbedRoute.lookOf(const {}, name: '   '), isEmpty);
+      expect(EmbedRoute.cleanName('a' * 90)!.length, 40);
+      expect(parse('/preview-embed/tpl-store?n=%20')!.look, isEmpty);
+    });
+
     test('no look means the template look', () {
       expect(EmbedRoute.urlForLook('store'), '/#/preview-embed/tpl-store');
       expect(parse('/preview-embed/tpl-store')!.look, isEmpty);
