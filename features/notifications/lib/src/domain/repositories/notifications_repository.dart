@@ -1,4 +1,5 @@
 import '../entities/app_notification.dart';
+import '../entities/push_device.dart';
 
 /// A rejected notifications call. [message] is safe to show to the user.
 final class NotificationsException implements Exception {
@@ -22,4 +23,22 @@ abstract interface class NotificationsRepository {
 
   /// Marks every entry read and returns the updated inbox.
   Future<List<AppNotification>> markAllRead(String userId);
+
+  /// The push devices registered for the user, and who sends them.
+  Future<PushDevices> devices(String userId);
+
+  /// Registers a push token (`android`/`ios`) and returns the device the
+  /// backend stored. The token itself never comes back.
+  Future<PushDevice> registerDevice(
+    String userId, {
+    required String token,
+    required String platform,
+  });
+
+  /// Removes a token at sign-out and returns the remaining devices.
+  Future<PushDevices> removeDevice(
+    String userId, {
+    required String token,
+    required String platform,
+  });
 }

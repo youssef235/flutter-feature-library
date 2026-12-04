@@ -28,4 +28,6 @@ export 'src/presentation/cubit/notifications_state.dart';
 export 'src/data/repositories/fake_notifications_repository.dart';
 export 'src/data/repositories/spring_boot_notifications_repository.dart';
 export 'src/domain/entities/app_notification.dart';
+export 'src/domain/entities/push_device.dart';
+export 'src/data/dto/push_device_dto.dart';
 export 'src/domain/repositories/notifications_repository.dart';

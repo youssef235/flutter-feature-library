@@ -28,6 +28,28 @@ final class _NotificationsRepo implements NotificationsRepository {
 
   @override
   Future<List<AppNotification>> markAllRead(String userId) async => const [];
+
+  @override
+  Future<PushDevices> devices(String userId) async =>
+      const PushDevices.none();
+
+  @override
+  Future<PushDevice> registerDevice(
+    String userId, {
+    required String token,
+    required String platform,
+  }) async => PushDevice(
+    platform: platform.toUpperCase(),
+    tokenFingerprint: '000000000000',
+    lastSeenAt: DateTime.utc(2026, 12, 4),
+  );
+
+  @override
+  Future<PushDevices> removeDevice(
+    String userId, {
+    required String token,
+    required String platform,
+  }) async => const PushDevices.none();
 }
 
 /// Full path: the owner signs in, a preview opens (au_ token), the preview

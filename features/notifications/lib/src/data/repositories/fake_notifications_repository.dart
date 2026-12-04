@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 
 import '../../domain/entities/app_notification.dart';
+import '../../domain/entities/push_device.dart';
 import '../../domain/repositories/notifications_repository.dart';
 
 /// In-memory repository for previews, previews and tests.
@@ -27,6 +28,10 @@ final class FakeNotificationsRepository implements NotificationsRepository {
 
   /// Ids the user marked read, restored across restarts.
   final Set<String> _readIds = {};
+
+  /// Devices registered in this session, keyed by token fingerprint. The
+  /// fake backend sends nothing, so `sender` stays `log`.
+  final Map<String, PushDevice> _devices = {};
 
   /// A zero latency stays on microtasks only, so widget tests (which run
   /// on a FakeAsync zone where timers never fire by themselves) can use
@@ -106,6 +111,50 @@ final class FakeNotificationsRepository implements NotificationsRepository {
   Future<List<AppNotification>> fetchNotifications(String userId) async {
     await _simulateLatency();
     return _seed();
+  }
+
+  /// Twelve characters of a stable hash, mirroring the backend's
+  /// fingerprint so a screen never handles the token itself.
+  static String fingerprintOf(String token) {
+    var hash = 0xcbf29ce484222325;
+    for (final unit in token.codeUnits) {
+      hash ^= unit;
+      hash = (hash * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF;
+    }
+    return hash.toRadixString(16).padLeft(12, '0').substring(0, 12);
+  }
+
+  @override
+  Future<PushDevices> devices(String userId) async {
+    await _simulateLatency();
+    return PushDevices(devices: _devices.values.toList(), sender: 'log');
+  }
+
+  @override
+  Future<PushDevice> registerDevice(
+    String userId, {
+    required String token,
+    required String platform,
+  }) async {
+    await _simulateLatency();
+    final device = PushDevice(
+      platform: platform.toUpperCase(),
+      tokenFingerprint: fingerprintOf(token),
+      lastSeenAt: _clock(),
+    );
+    _devices[device.tokenFingerprint] = device;
+    return device;
+  }
+
+  @override
+  Future<PushDevices> removeDevice(
+    String userId, {
+    required String token,
+    required String platform,
+  }) async {
+    await _simulateLatency();
+    _devices.remove(fingerprintOf(token));
+    return PushDevices(devices: _devices.values.toList(), sender: 'log');
   }
 
   @override
