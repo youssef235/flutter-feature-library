@@ -10,10 +10,12 @@ site  <--download link (127.0.0.1:8787/apk/<job>)--  runner      (also copied to
 ```
 
 ## What the owner does
-1. Download `banna-runner.zip` once (`python3 tools/make_runner_bundle.py`), unzip it.
-2. Once: `powershell -ExecutionPolicy Bypass -File .\setup.ps1` (checks Flutter, Java, Python 3,
+1. Once: `git clone https://github.com/youssef235/flutter-feature-library.git C:\banna-runner`
+   (private repo: Git for Windows opens a browser sign-in on first use; sign in as youssef235.
+   Alternative: `banna-runner.zip` from `python3 tools/make_runner_bundle.py`.)
+2. Once: `powershell -ExecutionPolicy Bypass -File .\tools\local_runner\setup.ps1` (checks Flutter, Java, Python 3,
    Git for Windows; makes the one snapshot commit the export needs; accepts Android licenses).
-3. Each session: `powershell -ExecutionPolicy Bypass -File .\run.ps1`, keep the window open.
+3. Each session: `powershell -ExecutionPolicy Bypass -File .\tools\local_runner\run.ps1`, keep the window open.
 4. On the site, open the app and press "ابنِ على جهازي". Progress shows on the page; when done,
    "تحميل الـ APK من جهازك" saves the file.
 
