@@ -310,28 +310,48 @@ class StoreHomeScreen extends StatelessWidget {
   }
 
   Widget _grid(BuildContext context, List<StoreProduct> products) =>
-      GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.78,
-        children: [
-          for (final p in products)
-            StoreProductCard(
-              product: p,
-              isFavorite: context
-                  .read<StoreCatalogCubit>()
-                  .state
-                  .favoriteIds
-                  .contains(p.id),
-              onFavorite: () =>
-                  context.read<StoreCatalogCubit>().toggleFavorite(p),
-              onTap: () => _openProduct(context, p.id),
-            ),
-        ],
+      LayoutBuilder(
+        builder: (context, box) {
+          // Wide screens get more columns instead of two stretched cards.
+          final width = box.maxWidth;
+          final columns = width >= 1200
+              ? 5
+              : width >= 900
+              ? 4
+              : width >= 620
+              ? 3
+              : 2;
+          final ratio = switch (columns) {
+            2 => 0.78,
+            3 => 0.86,
+            4 => 0.92,
+            _ => 1.0,
+          };
+          return GridView.count(
+            crossAxisCount: columns,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: ratio,
+            children: _cards(context, products),
+          );
+        },
       );
+
+  List<Widget> _cards(BuildContext context, List<StoreProduct> products) => [
+    for (final p in products)
+      StoreProductCard(
+        product: p,
+        isFavorite: context
+            .read<StoreCatalogCubit>()
+            .state
+            .favoriteIds
+            .contains(p.id),
+        onFavorite: () => context.read<StoreCatalogCubit>().toggleFavorite(p),
+        onTap: () => _openProduct(context, p.id),
+      ),
+  ];
 }
 
 Color get _violet => MidnightTint.violet.acc;

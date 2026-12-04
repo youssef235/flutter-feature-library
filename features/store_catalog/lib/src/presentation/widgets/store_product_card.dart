@@ -32,68 +32,70 @@ class StoreProductCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Stack(
-            children: [
-              Container(
-                height: 118,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, -0.3),
-                    radius: 1.0,
-                    colors: [
-                      MidnightTint.violet.acc.withValues(alpha: 0.26),
-                      MidnightTint.violet.acc.withValues(alpha: 0.06),
-                    ],
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.3),
+                      radius: 1.0,
+                      colors: [
+                        MidnightTint.violet.acc.withValues(alpha: 0.26),
+                        MidnightTint.violet.acc.withValues(alpha: 0.06),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: ContentImage(
-                  imageUrl: product.imageUrl,
-                  iconKey: product.iconKey,
-                  color: _violet,
-                ),
-              ),
-              PositionedDirectional(
-                top: 6,
-                start: 6,
-                child: GestureDetector(
-                  key: Key('store_card.heart.${product.id}'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onFavorite,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: const Color(0x66000000),
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Icon(
-                      isFavorite ? Icons.favorite : Icons.favorite_border,
-                      size: 17,
-                      color: isFavorite ? _violet : Midnight.label,
-                    ),
+                  clipBehavior: Clip.antiAlias,
+                  child: ContentImage(
+                    imageUrl: product.imageUrl,
+                    iconKey: product.iconKey,
+                    color: _violet,
                   ),
                 ),
-              ),
-              if (product.discountPercent != null)
                 PositionedDirectional(
                   top: 6,
-                  end: 6,
-                  child: _Badge(
-                    '-${arabicDigits('${product.discountPercent}')}٪',
-                    const Color(0xFFEF4444),
-                    Colors.white,
+                  start: 6,
+                  child: GestureDetector(
+                    key: Key('store_card.heart.${product.id}'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onFavorite,
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: const Color(0x66000000),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        size: 17,
+                        color: isFavorite ? _violet : Midnight.label,
+                      ),
+                    ),
                   ),
                 ),
-              if (product.isNew && product.discountPercent == null)
-                PositionedDirectional(
-                  top: 6,
-                  end: 6,
-                  child: _Badge('جديد', _violet, MidnightTint.violet.ink),
-                ),
-            ],
+                if (product.discountPercent != null)
+                  PositionedDirectional(
+                    top: 6,
+                    end: 6,
+                    child: _Badge(
+                      '-${arabicDigits('${product.discountPercent}')}٪',
+                      const Color(0xFFEF4444),
+                      Colors.white,
+                    ),
+                  ),
+                if (product.isNew && product.discountPercent == null)
+                  PositionedDirectional(
+                    top: 6,
+                    end: 6,
+                    child: _Badge('جديد', _violet, MidnightTint.violet.ink),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
           Text(

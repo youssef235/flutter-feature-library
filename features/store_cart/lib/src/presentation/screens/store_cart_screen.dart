@@ -36,6 +36,8 @@ class StoreCartScreen extends StatelessWidget {
               title: 'سلتك فاضية',
               message: 'لسه مضفتش أي منتج.',
               hint: 'اتفرج على المنتجات، وأي حاجة تضيفها هتلاقيها هنا.',
+              actionLabel: 'اتفرج على المنتجات',
+              onAction: () => Navigator.of(context).maybePop(),
               tint: MidnightTint.violet,
               badge: true,
             );
@@ -46,40 +48,50 @@ class StoreCartScreen extends StatelessWidget {
                           cart.freeShippingThreshold)
                       .clamp(0.0, 1.0);
             body = ListView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
               children: [
                 if (cart.remainingForFreeShipping > 0) ...[
                   GlassCard(
                     radius: 14,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    child: Row(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    child: Column(
                       children: [
-                        Icon(
-                          Icons.local_shipping_outlined,
-                          size: 16,
-                          color: _violet,
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          'فاضل ${cartFormatPrice(cart.remainingForFreeShipping)} لشحن مجاني',
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            color: Midnight.label,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: progress,
-                              minHeight: 5,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.local_shipping_outlined,
+                              size: 16,
                               color: _violet,
-                              backgroundColor: Midnight.glass2,
                             ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'الشحن المجاني',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: Midnight.ink,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              'فاضل ${cartFormatPrice(cart.remainingForFreeShipping)}',
+                              key: const Key('cart.shipping.remaining'),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: _violet,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 9),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: progress,
+                            minHeight: 5,
+                            color: _violet,
+                            backgroundColor: Midnight.glass2,
                           ),
                         ),
                       ],
@@ -89,16 +101,16 @@ class StoreCartScreen extends StatelessWidget {
                 ],
                 for (final entry in cart.entries)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.only(bottom: 10),
                     child: GlassCard(
                       radius: 18,
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(12),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            width: 52,
-                            height: 52,
+                            width: 68,
+                            height: 68,
                             decoration: BoxDecoration(
                               color: MidnightTint.violet.acc.withValues(
                                 alpha: 0.180,
@@ -109,27 +121,51 @@ class StoreCartScreen extends StatelessWidget {
                             child: ContentImage(
                               imageUrl: entry.imageUrl,
                               iconKey: entry.iconKey,
-                              iconSize: 26,
+                              iconSize: 30,
                               color: _violet,
                             ),
                           ),
-                          const SizedBox(width: 14),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  entry.name,
-                                  style: TextStyle(
-                                    color: Midnight.ink,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        entry.name,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Midnight.ink,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w800,
+                                          height: 1.35,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    GestureDetector(
+                                      key: Key('cart.item.remove.${entry.id}'),
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => cubit.remove(entry.id),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(4),
+                                        child: Icon(
+                                          Icons.delete_outline,
+                                          size: 18,
+                                          color: SemanticColors.danger,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 if (entry.sizeLabel.isNotEmpty ||
                                     entry.colorLabel.isNotEmpty)
                                   Padding(
-                                    padding: const EdgeInsets.only(top: 6),
+                                    padding: const EdgeInsets.only(top: 4),
                                     child: Text(
                                       [
                                         if (entry.sizeLabel.isNotEmpty)
@@ -138,7 +174,7 @@ class StoreCartScreen extends StatelessWidget {
                                           entry.colorLabel,
                                       ].join(' — '),
                                       style: TextStyle(
-                                        fontSize: 9.5,
+                                        fontSize: 10,
                                         color: Midnight.muted,
                                       ),
                                     ),
@@ -146,8 +182,17 @@ class StoreCartScreen extends StatelessWidget {
                                 const SizedBox(height: 10),
                                 Row(
                                   children: [
+                                    Text(
+                                      cartFormatPrice(entry.lineTotal),
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w900,
+                                        color: _violet,
+                                      ),
+                                    ),
+                                    const Spacer(),
                                     Container(
-                                      padding: const EdgeInsets.all(5),
+                                      padding: const EdgeInsets.all(4),
                                       decoration: BoxDecoration(
                                         color: Midnight.glass2,
                                         borderRadius: BorderRadius.circular(12),
@@ -191,15 +236,6 @@ class StoreCartScreen extends StatelessWidget {
                                         ],
                                       ),
                                     ),
-                                    const Spacer(),
-                                    Text(
-                                      cartFormatPrice(entry.lineTotal),
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w900,
-                                        color: _violet,
-                                      ),
-                                    ),
                                   ],
                                 ),
                               ],
@@ -211,10 +247,10 @@ class StoreCartScreen extends StatelessWidget {
                   ),
                 // The promo-code row is hidden until applying a coupon is
                 // backed by the server (no decorative control).
-                const SizedBox(height: 12),
+                const SizedBox(height: 6),
                 GlassCard(
                   radius: 18,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
                   child: Column(
                     children: [
                       _SummaryRow(
@@ -233,7 +269,7 @@ class StoreCartScreen extends StatelessWidget {
                             ? 'مجاني'
                             : cartFormatPrice(cart.shippingCost),
                       ),
-                      Divider(height: 22, color: Midnight.line),
+                      Divider(height: 18, color: Midnight.line),
                       _SummaryRow(
                         label: 'الإجمالي',
                         value: cartFormatPrice(cart.total),
@@ -242,25 +278,20 @@ class StoreCartScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 14),
-                GradientButton(
-                  tint: MidnightTint.violet,
-                  label: 'إتمام الشراء — ${cartFormatPrice(cart.total)}',
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => BlocProvider.value(
-                        value: cubit,
-                        child: const StoreCheckoutScreen(),
+                const SizedBox(height: 4),
+                Center(
+                  child: TextButton(
+                    key: const Key('cart.keep-shopping'),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    child: Text(
+                      'متابعة التسوق',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: _violet,
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                GradientButton(
-                  tint: MidnightTint.violet,
-                  ghost: true,
-                  label: 'متابعة التسوق',
-                  onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ],
             );
@@ -281,7 +312,28 @@ class StoreCartScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(child: body),
+              Expanded(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: body,
+                  ),
+                ),
+              ),
+              if (state.status == StoreCartStatus.ready &&
+                  cart != null &&
+                  cart.entries.isNotEmpty)
+                _CheckoutBar(
+                  total: cart.total,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => BlocProvider.value(
+                        value: cubit,
+                        child: const StoreCheckoutScreen(),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           );
         },
@@ -354,6 +406,61 @@ class _SummaryRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The pinned total and the one primary action of the cart.
+class _CheckoutBar extends StatelessWidget {
+  const _CheckoutBar({required this.total, required this.onPressed});
+
+  final double total;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Midnight.bg,
+        border: Border(top: BorderSide(color: Midnight.line)),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Row(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'الإجمالي',
+                    style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    cartFormatPrice(total),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      color: Midnight.ink,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: GradientButton(
+                  tint: MidnightTint.violet,
+                  label: 'إتمام الشراء',
+                  onPressed: onPressed,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

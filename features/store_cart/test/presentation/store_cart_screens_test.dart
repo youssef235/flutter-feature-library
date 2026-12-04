@@ -35,7 +35,9 @@ void main() {
 
     expect(find.text('سلة التسوق'), findsOneWidget);
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
-    expect(find.textContaining('لشحن مجاني'), findsOneWidget);
+    expect(find.text('الشحن المجاني'), findsOneWidget);
+    expect(find.byKey(const Key('cart.shipping.remaining')), findsOneWidget);
+    expect(find.byKey(const Key('cart.keep-shopping')), findsOneWidget);
     expect(find.textContaining('٥٬٠٩٨'), findsOneWidget);
     expect(find.textContaining('خصم تخفيضات الموسم'), findsOneWidget);
     expect(find.textContaining('إتمام الشراء'), findsOneWidget);
