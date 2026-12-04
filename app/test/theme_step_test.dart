@@ -1,0 +1,153 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/home_screen.dart';
+import 'package:banna_app/local_runner.dart';
+import 'package:feature_auth/feature_auth.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Walks the wizard up to the colors step (template, name, components).
+Future<(AppsStore, AppProject?)> _toColors(
+  WidgetTester tester, {
+  bool create = false,
+}) async {
+  tester.view.physicalSize = const Size(390, 2800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final store = AppsStore.memory();
+  final features = <FeatureModule>[
+    AuthFeature()..init(
+      FeatureContext(eventBus: EventBus(), storage: InMemoryKeyValueStore()),
+    ),
+  ];
+  await tester.pumpWidget(
+    MaterialApp(home: HomeScreen(features: features, store: store)),
+  );
+  final auth = features.whereType<AuthFeature>().first;
+  await tester.runAsync(() async {
+    await auth.cubit.signIn('user@banna.app', 'password123');
+  });
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.tap(find.text('+ تطبيق جديد'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('تطبيق فارغ'));
+  await tester.pump();
+  await tester.tap(find.text('التالي'));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextField), 'تطبيقي الجديد');
+  await tester.tap(find.text('التالي'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('التالي'));
+  await tester.pumpAndSettle();
+  if (!create) return (store, null);
+  await tester.tap(find.text('التالي'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('إنشاء التطبيق'));
+  await tester.pumpAndSettle();
+  return (store, store.apps.single);
+}
+
+void main() {
+  testWidgets('the wizard has a colors step with a live preview', (
+    tester,
+  ) async {
+    final (store, _) = await _toColors(tester);
+    expect(find.text('الخطوة ٤ من ٥ · الألوان'), findsOneWidget);
+    expect(find.text('شكل التطبيق'), findsOneWidget);
+    expect(find.byKey(const Key('theme_preview')), findsOneWidget);
+    expect(find.byKey(const Key('theme_mode_light')), findsOneWidget);
+    expect(find.byKey(const Key('theme_mode_dark')), findsOneWidget);
+    expect(find.byKey(const Key('primary_default')), findsOneWidget);
+    expect(find.byKey(const Key('primary_#7C3AED')), findsOneWidget);
+    store.dispose();
+  });
+
+  testWidgets('picking a color and dark mode saves them on the app', (
+    tester,
+  ) async {
+    final (store, _) = await _toColors(tester);
+    await tester.tap(find.byKey(const Key('theme_mode_dark')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('primary_#7C3AED')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('secondary_#0D9488')));
+    await tester.pump();
+    // The preview follows the picks before anything is saved.
+    expect(find.byKey(const Key('theme_preview')), findsOneWidget);
+    await tester.tap(find.text('التالي'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('غامق'), findsOneWidget);
+    await tester.tap(find.text('إنشاء التطبيق'));
+    await tester.pumpAndSettle();
+    final app = store.apps.single;
+    expect(app.settings['themeMode'], 'dark');
+    expect(app.settings['primaryColor'], '#7C3AED');
+    expect(app.settings['secondaryColor'], '#0D9488');
+    expect(app.settings['template'], 'blank');
+    store.dispose();
+  });
+
+  testWidgets('the default look is light with no colors stored', (
+    tester,
+  ) async {
+    final (store, _) = await _toColors(tester, create: true);
+    final app = store.apps.single;
+    expect(app.settings['themeMode'], 'light');
+    expect(app.settings.containsKey('primaryColor'), isFalse);
+    expect(app.settings.containsKey('secondaryColor'), isFalse);
+    store.dispose();
+  });
+
+  test('the saved colors reach the build blueprint', () async {
+    final store = AppsStore.memory();
+    store.bindUser('u1');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final app = await store.create(
+      name: 'متجر ورد',
+      template: AppTemplate.store,
+      components: AppTemplate.store.components,
+      theme: {
+        'themeMode': 'dark',
+        'primaryColor': '#E11D48',
+        'secondaryColor': '#F59E0B',
+      },
+    );
+    final bp = localBlueprint(
+      template: app.templateId,
+      features: app.components,
+      settings: app.settings,
+    );
+    expect(bp['themeMode'], 'dark');
+    expect(bp['primaryColor'], '#E11D48');
+    expect(bp['secondaryColor'], '#F59E0B');
+    store.dispose();
+  });
+
+  test('setTheme saves the look and keeps the rest of the settings', () async {
+    final store = AppsStore.memory();
+    store.bindUser('u1');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final app = await store.create(
+      name: 'متجر ورد',
+      template: AppTemplate.store,
+      components: AppTemplate.store.components,
+    );
+    await store.setTheme(
+      app.id,
+      themeMode: 'dark',
+      primaryColor: '#0EA5E9',
+      secondaryColor: '#111827',
+    );
+    expect(store.byId(app.id)!.settings['themeMode'], 'dark');
+    expect(store.byId(app.id)!.settings['primaryColor'], '#0EA5E9');
+    expect(store.byId(app.id)!.settings['template'], 'store');
+    await store.setTheme(app.id, themeMode: 'light');
+    expect(store.byId(app.id)!.settings['themeMode'], 'light');
+    expect(
+      store.byId(app.id)!.settings.containsKey('primaryColor'),
+      isFalse,
+      reason: 'clearing the color removes it, so the build uses its default',
+    );
+    store.dispose();
+  });
+}

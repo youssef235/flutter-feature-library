@@ -73,6 +73,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.textContaining('التالي'));
     await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.textContaining('التالي'));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.textContaining('أضفنا تلقائيًا'), findsOneWidget);
     expect(find.textContaining('كتالوج المتجر'), findsOneWidget);
   });

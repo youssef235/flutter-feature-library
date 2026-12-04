@@ -40,6 +40,8 @@ Future<(AppsStore, MemoryAppsApi, AppProject)> _openApp(
   await tester.pumpAndSettle();
   await tester.tap(find.text('التالي'));
   await tester.pumpAndSettle();
+  await tester.tap(find.text('التالي'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('إنشاء التطبيق'));
   await tester.pumpAndSettle();
   return (store, api, store.apps.single);

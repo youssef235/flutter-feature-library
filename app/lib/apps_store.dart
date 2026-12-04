@@ -401,6 +401,7 @@ class AppsStore extends ChangeNotifier {
     required String name,
     required AppTemplate template,
     required List<String> components,
+    Map<String, String> theme = const {},
   }) async {
     final uid = _userId;
     final api = this.api;
@@ -411,13 +412,56 @@ class AppsStore extends ChangeNotifier {
       final created = await api.create(
         uid,
         name: name.trim(),
-        settings: {'template': template.id, 'features': components},
+        settings: {
+          'template': template.id,
+          'features': components,
+          ..._themeSettings(theme),
+        },
       );
       final app = AppProject.fromServer(created);
       _apps.add(app);
       _log('أُنشئ تطبيق «${app.name}» على حسابك', 'added');
       notifyListeners();
       return app;
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
+  /// The theme keys a build reads. Empty values are left out so the build
+  /// keeps its own defaults.
+  static Map<String, String> _themeSettings(Map<String, String> theme) => {
+    for (final e in theme.entries)
+      if (e.value.trim().isNotEmpty) e.key: e.value.trim(),
+  };
+
+  /// Saves the app's colors and mode. They reach the next build through the
+  /// app's settings (local runner, Codemagic, export all read them there).
+  Future<void> setTheme(
+    String id, {
+    String? themeMode,
+    String? primaryColor,
+    String? secondaryColor,
+  }) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    if (app == null || uid == null || api == null) return;
+    final settings = _settingsWith(app, app.components);
+    if (themeMode != null) settings['themeMode'] = themeMode;
+    settings['primaryColor'] = primaryColor ?? '';
+    settings['secondaryColor'] = secondaryColor ?? '';
+    if ((settings['primaryColor'] as String).isEmpty) {
+      settings.remove('primaryColor');
+    }
+    if ((settings['secondaryColor'] as String).isEmpty) {
+      settings.remove('secondaryColor');
+    }
+    try {
+      final saved = await api.update(uid, id, name: app.name, settings: settings);
+      app.settings = saved.settings;
+      _log('اتغيّر شكل «${app.name}»', 'edited');
+      notifyListeners();
     } catch (e) {
       throw AppsFailure(_messageOf(e));
     }

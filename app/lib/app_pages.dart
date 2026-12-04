@@ -638,6 +638,12 @@ class _NewAppWizardState extends State<NewAppWizard> {
   String? _error;
   List<String> _autoAdded = const [];
 
+  /// The app's look: light by default, with the template's own color until
+  /// the owner picks one. Stored on the app and read by every build path.
+  bool _dark = false;
+  String? _primaryHex;
+  String? _secondaryHex;
+
   String _titleOf(String id) {
     for (final f in widget.features) {
       if (f.id == id) return ComponentsScreen.titleOf(f);
@@ -645,7 +651,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
     return id;
   }
 
-  static const _steps = ['القالب', 'الاسم', 'المكوّنات', 'المراجعة'];
+  static const _steps = ['القالب', 'الاسم', 'المكوّنات', 'الألوان', 'المراجعة'];
 
   @override
   void dispose() {
@@ -690,7 +696,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
       _components.addAll(added);
       _autoAdded = added;
     }
-    if (_step == 3) {
+    if (_step == _steps.length - 1) {
       // A double tap or a repeated submit must create one app only.
       if (_created || _creating) return;
       setState(() {
@@ -703,6 +709,11 @@ class _NewAppWizardState extends State<NewAppWizard> {
           name: _name.text,
           template: _template!,
           components: _components.toList(),
+          theme: {
+            'themeMode': _dark ? 'dark' : 'light',
+            'primaryColor': ?_primaryHex,
+            'secondaryColor': ?_secondaryHex,
+          },
         );
       } on AppsFailure catch (e) {
         if (!mounted) return;
@@ -747,7 +758,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
   Widget build(BuildContext context) {
     return _PageFrame(
       title: 'تطبيق جديد',
-      subtitle: 'الخطوة ${arabicDigits(_step + 1)} من ٤ · ${_steps[_step]}',
+      subtitle:
+          'الخطوة ${arabicDigits(_step + 1)} من ${arabicDigits(_steps.length)} · ${_steps[_step]}',
       bottom: _bottomBar(),
       children: [
         _WizardStepper(current: _step, labels: _steps),
@@ -818,7 +830,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
                 width: 200,
                 child: PuiButton(
                   tint: _tint,
-                  label: _step == 3 ? 'إنشاء التطبيق' : 'التالي',
+                  label: _step == _steps.length - 1
+                      ? 'إنشاء التطبيق'
+                      : 'التالي',
                   loading: _creating,
                   onPressed: _creating ? null : _next,
                 ),
@@ -902,6 +916,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
           picker: picker,
           features: widget.features,
         );
+      case 3:
+        return _Narrow(child: _colorsStep());
       default:
         final t = _template!;
         return _Narrow(
@@ -915,6 +931,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
                 _kv('القالب', t.title),
                 _kv('المكوّنات', '${arabicDigits(_components.length)} مكوّن'),
                 _kv('الشاشات', '${arabicDigits(t.screens)} شاشة تقريبًا'),
+                _kv('المظهر', _lookLabel),
                 if (_autoAdded.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
@@ -931,18 +948,210 @@ class _NewAppWizardState extends State<NewAppWizard> {
     }
   }
 
+  /// The colors the owner can pick, as `#RRGGBB`. The first is the
+  /// platform's own blue; the rest are spread around the wheel.
+  static const _swatches = [
+    '#2457E6',
+    '#0D9488',
+    '#7C3AED',
+    '#E11D48',
+    '#F59E0B',
+    '#16A34A',
+    '#0EA5E9',
+    '#111827',
+  ];
+
+  Color get _defaultPrimary => Color(_template!.colorValue);
+
+  Color? _colorOf(String? hex) =>
+      hex == null ? null : Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));
+
+  String get _lookLabel {
+    final parts = <String>[_dark ? 'غامق' : 'فاتح'];
+    if (_primaryHex != null) parts.add('أساسي \u2066$_primaryHex\u2069');
+    if (_secondaryHex != null) parts.add('ثانوي \u2066$_secondaryHex\u2069');
+    return parts.join(' · ');
+  }
+
+  Widget _colorsStep() {
+    Widget modeChip(String label, bool dark, Key key) {
+      final on = _dark == dark;
+      return InkWell(
+        key: key,
+        onTap: () => setState(() => _dark = dark),
+        borderRadius: BorderRadius.circular(99),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          decoration: BoxDecoration(
+            color: on ? Pui.accentSoft : Pui.surface2,
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: on ? Pui.primary : Pui.line),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                dark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                size: 16,
+                color: on ? Pui.primary : Pui.muted,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  color: on ? Pui.primary : Pui.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget swatchBlock(
+      String label,
+      String? value,
+      ValueChanged<String?> onPick,
+      String prefix,
+    ) {
+      Widget dot(String? hex, Key key) {
+        final c = _colorOf(hex);
+        final chosen = value == hex;
+        return Padding(
+          padding: const EdgeInsetsDirectional.only(end: 8, bottom: 8),
+          child: InkWell(
+            key: key,
+            onTap: () => onPick(hex),
+            borderRadius: BorderRadius.circular(99),
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: c ?? Pui.surface2,
+                border: Border.all(
+                  color: chosen ? Pui.ink : Pui.line,
+                  width: chosen ? 2.4 : 1,
+                ),
+              ),
+              child: c == null
+                  ? Icon(Icons.format_color_reset, size: 16, color: Pui.muted)
+                  : chosen
+                  ? Icon(
+                      Icons.check,
+                      size: 16,
+                      color: c.computeLuminance() > .45
+                          ? const Color(0xFF111827)
+                          : Colors.white,
+                    )
+                  : null,
+            ),
+          ),
+        );
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            children: [
+              dot(null, Key('${prefix}_default')),
+              for (final hex in _swatches) dot(hex, Key('${prefix}_$hex')),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return PuiCard(
+      radius: 18,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'شكل التطبيق',
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'ده اللي هيشوفه عميلك. الألوان بتتحفظ على التطبيق وبتنزل في '
+            'البناء الجاي.',
+            style: TextStyle(color: Pui.muted, fontSize: 12.5, height: 1.6),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'الوضع',
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              modeChip('فاتح', false, const Key('theme_mode_light')),
+              const SizedBox(width: 8),
+              modeChip('غامق', true, const Key('theme_mode_dark')),
+            ],
+          ),
+          const SizedBox(height: 16),
+          swatchBlock(
+            'اللون الأساسي',
+            _primaryHex,
+            (v) => setState(() => _primaryHex = v),
+            'primary',
+          ),
+          const SizedBox(height: 10),
+          swatchBlock(
+            'اللون الثانوي',
+            _secondaryHex,
+            (v) => setState(() => _secondaryHex = v),
+            'secondary',
+          ),
+          const SizedBox(height: 8),
+          _LookPreview(
+            primary: _colorOf(_primaryHex) ?? _defaultPrimary,
+            secondary: _colorOf(_secondaryHex) ?? _colorOf(_primaryHex) ?? _defaultPrimary,
+            dark: _dark,
+            title: _name.text.trim().isEmpty ? 'تطبيقك' : _name.text.trim(),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _kv(String k, String v) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 7),
     child: Row(
       children: [
         Text(k, style: TextStyle(color: Pui.muted, fontSize: 13)),
-        const Spacer(),
-        Text(
-          v,
-          style: TextStyle(
-            color: Pui.ink,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            v,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -2765,4 +2974,147 @@ Future<AdminPickedImage?> _pickGalleryImage() async {
   );
   if (f == null) return null;
   return AdminPickedImage(filename: f.name, bytes: await f.readAsBytes());
+}
+
+/// The live look of the app inside the wizard: the same colours the tokens
+/// apply, on a small mock of a screen. Not a full app preview.
+class _LookPreview extends StatelessWidget {
+  const _LookPreview({
+    required this.primary,
+    required this.secondary,
+    required this.dark,
+    required this.title,
+  });
+
+  final Color primary;
+  final Color secondary;
+  final bool dark;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = dark ? const Color(0xFF0B0F1C) : const Color(0xFFF6F7FB);
+    final ink = dark ? const Color(0xFFEEF2FB) : const Color(0xFF111827);
+    final muted = dark ? const Color(0xFF8D97B4) : const Color(0xFF6B7280);
+    final card = dark ? const Color(0x14FFFFFF) : Colors.white;
+    final onAccent = primary.computeLuminance() > .45
+        ? const Color(0xFF111827)
+        : Colors.white;
+    return Container(
+      key: const Key('theme_preview'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Pui.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [primary, secondary]),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      'شكل التطبيق عند العميل',
+                      style: TextStyle(color: muted, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [primary, secondary]),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              'العرض الرئيسي',
+              style: TextStyle(
+                color: onAccent,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(
+              color: card,
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: Pui.line),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'عنصر في القائمة',
+                        style: TextStyle(
+                          color: ink,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'السعر والتقييم',
+                        style: TextStyle(color: muted, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [primary, secondary]),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    'احجز',
+                    style: TextStyle(
+                      color: onAccent,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

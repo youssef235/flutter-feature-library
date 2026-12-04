@@ -30,12 +30,14 @@ void main() {
 
     await tester.tap(find.text('+ تطبيق جديد'));
     await tester.pumpAndSettle();
-    expect(find.text('الخطوة ١ من ٤ · القالب'), findsOneWidget);
+    expect(find.text('الخطوة ١ من ٥ · القالب'), findsOneWidget);
     await tester.tap(find.text('تطبيق فارغ'));
     await tester.pump();
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'تطبيقي الجديد');
+    await tester.tap(find.text('التالي'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('التالي'));
