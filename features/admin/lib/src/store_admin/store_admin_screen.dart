@@ -33,12 +33,20 @@ class StoreAdminScreen extends StatelessWidget {
         child: Scaffold(
           appBar: AppBar(
             title: const Text('إدارة المتجر'),
-            bottom: const TabBar(
-              tabs: [
-                Tab(text: 'الأقسام'),
-                Tab(text: 'المنتجات'),
-                Tab(text: 'الطلبات'),
-              ],
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(46),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1040),
+                  child: const TabBar(
+                    tabs: [
+                      Tab(text: 'الأقسام'),
+                      Tab(text: 'المنتجات'),
+                      Tab(text: 'الطلبات'),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
           body: BlocConsumer<StoreAdminCubit, StoreAdminState>(
@@ -766,6 +774,8 @@ class _MetricCard extends StatelessWidget {
       children: [
         Row(
           children: [
+            Icon(metric.icon, size: 15, color: const Color(0xFF8B5CF6)),
+            const SizedBox(width: 6),
             Expanded(
               child: Text(
                 metric.label,
@@ -776,7 +786,6 @@ class _MetricCard extends StatelessWidget {
                 ),
               ),
             ),
-            Icon(metric.icon, size: 15, color: const Color(0xFF8B5CF6)),
           ],
         ),
         const SizedBox(height: 8),
