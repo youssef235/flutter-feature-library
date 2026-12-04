@@ -8,8 +8,63 @@ import 'store_admin_cubit.dart';
 
 /// Owner screen: three tabs (الأقسام / المنتجات / الطلبات). Mount it with a
 /// [StoreAdminCubit] already provided above, or use [StoreAdminScreen.create].
+/// One tab of the owner screen. [id] is `categories`, `products` or `orders`.
+class StoreAdminTab {
+  const StoreAdminTab(this.id, this.label);
+  final String id;
+  final String label;
+
+  static const defaults = [
+    StoreAdminTab('categories', 'الأقسام'),
+    StoreAdminTab('products', 'المنتجات'),
+    StoreAdminTab('orders', 'الطلبات'),
+  ];
+
+  /// The tabs for an app's saved dashboard (`order`, `hidden`, `labels`, keyed
+  /// by `store_catalog.categories`, `store_catalog.products` and
+  /// `store_orders.orders`). Nothing saved gives [defaults]. A tab the saved
+  /// order does not mention keeps its place after the listed ones, so an app
+  /// never loses its orders just because the layout predates them.
+  static List<StoreAdminTab> fromSettings(Object? dashboard) {
+    if (dashboard is! Map) return defaults;
+    const ids = {
+      'categories': 'store_catalog.categories',
+      'products': 'store_catalog.products',
+      'orders': 'store_orders.orders',
+    };
+    List<String> strings(Object? v) =>
+        v is List ? v.whereType<String>().toList() : const [];
+    final order = strings(dashboard['order']);
+    final hidden = strings(dashboard['hidden']).toSet();
+    final labels = dashboard['labels'];
+    final byFull = {for (final d in defaults) ids[d.id]!: d};
+    final out = <StoreAdminTab>[];
+    for (final full in [
+      ...order.where(byFull.containsKey),
+      ...ids.values.where((f) => !order.contains(f)),
+    ]) {
+      if (hidden.contains(full)) continue;
+      final base = byFull[full]!;
+      final custom = labels is Map ? labels[full] : null;
+      out.add(
+        custom is String && custom.trim().isNotEmpty
+            ? StoreAdminTab(base.id, custom.trim())
+            : base,
+      );
+    }
+    return out.isEmpty ? defaults : out;
+  }
+}
+
 class StoreAdminScreen extends StatelessWidget {
-  const StoreAdminScreen({super.key, this.imagePicker});
+  const StoreAdminScreen({
+    super.key,
+    this.imagePicker,
+    this.tabs = StoreAdminTab.defaults,
+  });
+
+  /// Which tabs show, in order, with their names.
+  final List<StoreAdminTab> tabs;
 
   /// Host-supplied file chooser; null hides the upload buttons (URL only).
   final AdminImagePicker? imagePicker;
@@ -18,10 +73,11 @@ class StoreAdminScreen extends StatelessWidget {
     required StoreAdminRepository repository,
     required String appId,
     AdminImagePicker? imagePicker,
+    List<StoreAdminTab> tabs = StoreAdminTab.defaults,
   }) => BlocProvider(
     create: (_) =>
         StoreAdminCubit(repository: repository, appId: appId)..load(),
-    child: StoreAdminScreen(imagePicker: imagePicker),
+    child: StoreAdminScreen(imagePicker: imagePicker, tabs: tabs),
   );
 
   @override
@@ -29,7 +85,7 @@ class StoreAdminScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: DefaultTabController(
-        length: 3,
+        length: tabs.length,
         child: Scaffold(
           appBar: AppBar(
             title: const Text('إدارة المتجر'),
@@ -38,13 +94,7 @@ class StoreAdminScreen extends StatelessWidget {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1040),
-                  child: const TabBar(
-                    tabs: [
-                      Tab(text: 'الأقسام'),
-                      Tab(text: 'المنتجات'),
-                      Tab(text: 'الطلبات'),
-                    ],
-                  ),
+                  child: TabBar(tabs: [for (final t in tabs) Tab(text: t.label)]),
                 ),
               ),
             ),
@@ -71,9 +121,18 @@ class StoreAdminScreen extends StatelessWidget {
                   Expanded(
                     child: TabBarView(
                       children: [
-                        _Categories(state: s, picker: imagePicker),
-                        _Products(state: s, picker: imagePicker),
-                        _Orders(state: s),
+                        for (final t in tabs)
+                          switch (t.id) {
+                            'categories' => _Categories(
+                              state: s,
+                              picker: imagePicker,
+                            ),
+                            'products' => _Products(
+                              state: s,
+                              picker: imagePicker,
+                            ),
+                            _ => _Orders(state: s),
+                          },
                       ],
                     ),
                   ),

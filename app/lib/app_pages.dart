@@ -2075,6 +2075,9 @@ class _AppDetailsBody extends StatelessWidget {
                       repository: storeAdminRepository(),
                       appId: app.id,
                       imagePicker: _pickGalleryImage,
+                      tabs: StoreAdminTab.fromSettings(
+                        app.settings['dashboard'],
+                      ),
                     ),
                   ),
                 ),
