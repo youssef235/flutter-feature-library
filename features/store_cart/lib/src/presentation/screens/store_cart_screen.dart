@@ -30,11 +30,14 @@ class StoreCartScreen extends StatelessWidget {
               onRetry: context.read<StoreCartCubit>().retry,
             );
           } else if (cart == null || cart.entries.isEmpty) {
-            body = Center(
-              child: Text(
-                'السلة فاضية',
-                style: TextStyle(color: Midnight.muted),
-              ),
+            body = EmptyState(
+              keyName: 'cart.empty',
+              icon: Icons.shopping_bag_outlined,
+              title: 'سلتك فاضية',
+              message: 'لسه مضفتش أي منتج.',
+              hint: 'اتفرج على المنتجات، وأي حاجة تضيفها هتلاقيها هنا.',
+              tint: MidnightTint.violet,
+              badge: true,
             );
           } else {
             final progress = cart.freeShippingThreshold <= 0

@@ -40,11 +40,14 @@ class CartScreen extends StatelessWidget {
             state.status == CartStatus.initial) {
           body = const Center(child: CircularProgressIndicator());
         } else if (!hasEntries) {
-          body = Center(
-            child: Text(
-              'سلتك فاضية لسه',
-              style: TextStyle(color: Midnight.muted),
-            ),
+          body = EmptyState(
+            keyName: 'cart.empty',
+            icon: Icons.shopping_basket_outlined,
+            title: 'سلتك فاضية',
+            message: 'لسه مضفتش أي منتج.',
+            hint: 'اتفرج على المنتجات، وأي حاجة تضيفها هتلاقيها هنا.',
+            tint: MidnightTint.amber,
+            badge: true,
           );
         } else {
           final cart = state.cart;

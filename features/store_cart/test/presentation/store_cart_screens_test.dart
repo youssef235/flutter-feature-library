@@ -41,6 +41,30 @@ void main() {
     expect(find.textContaining('إتمام الشراء'), findsOneWidget);
   });
 
+  testWidgets('an empty cart is a proper empty screen, not one bare line', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final empty = StoreCartCubit(
+      repository: FakeStoreCartRepository(),
+      eventBus: eventBus,
+    );
+    await tester.runAsync(() => empty.loadFor('u1'));
+    await tester.runAsync(() => empty.clear());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(value: empty, child: const StoreCartScreen()),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byKey(const Key('cart.empty.title')), findsOneWidget);
+    expect(find.text('سلتك فاضية'), findsOneWidget);
+    expect(find.byKey(const Key('cart.empty.hint')), findsOneWidget);
+    expect(find.byIcon(Icons.shopping_bag_outlined), findsOneWidget);
+  });
+
   testWidgets('the checkout screen confirms and shows the order number', (
     tester,
   ) async {

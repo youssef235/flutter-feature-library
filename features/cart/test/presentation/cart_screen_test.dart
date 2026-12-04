@@ -83,7 +83,9 @@ void main() {
         ),
       );
 
-      expect(find.text('سلتك فاضية لسه'), findsOneWidget);
+      expect(find.byKey(const Key('cart.empty.title')), findsOneWidget);
+      expect(find.text('سلتك فاضية'), findsOneWidget);
+      expect(find.byKey(const Key('cart.empty.hint')), findsOneWidget);
       expect(find.text('تفريغ'), findsNothing);
     });
   });
