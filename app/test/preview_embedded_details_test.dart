@@ -210,6 +210,13 @@ void main() {
     t,
   ) async {
     await setup(t, const Size(1500, 1000), template: AppTemplate.blank);
+    // The page is long; the note sits below the build cards, so scroll to it.
+    await t.dragUntilVisible(
+      find.byKey(const Key('preview.none')),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await t.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('preview.none')), findsOneWidget);
     expect(find.byKey(const Key('preview.inline')), findsNothing);
     expect(frames, isEmpty);

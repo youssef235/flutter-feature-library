@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'apps_api.dart';
 import 'apps_store.dart';
 import 'dashboard_customizer.dart';
+import 'payments_setup.dart';
 import 'local_runner.dart';
 import 'component_info.dart';
 import 'components_screen.dart';
@@ -2023,6 +2024,10 @@ class _AppDetailsBody extends StatelessWidget {
                 // 2026-12-04): builds run on Codemagic only. LocalBuildPanel
                 // stays in the code, dormant, for a later return.
                 DashboardCustomizer(store: store, app: app),
+                const SizedBox(height: 10),
+                // The client's own Paymob keys: checked here, saved nowhere
+                // until the backend is approved to store them.
+                const PaymobSetupCard(),
               ],
             ),
             if (t.id == 'store') ...[
