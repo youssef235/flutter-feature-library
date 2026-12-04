@@ -137,12 +137,16 @@ final class FakeNotificationsRepository implements NotificationsRepository {
   /// Twelve characters of a stable hash, mirroring the backend's
   /// fingerprint so a screen never handles the token itself.
   static String fingerprintOf(String token) {
-    var hash = 0xcbf29ce484222325;
+    // 32-bit FNV-1a: the same hash must run on the VM and in dart2js, which
+    // cannot represent 64-bit integer literals.
+    var hash = 0x811c9dc5;
     for (final unit in token.codeUnits) {
       hash ^= unit;
-      hash = (hash * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF;
+      hash = (hash * 0x01000193) & 0xFFFFFFFF;
     }
-    return hash.toRadixString(16).padLeft(12, '0').substring(0, 12);
+    final first = hash.toRadixString(16).padLeft(8, '0');
+    final second = ((hash * 31 + 7) & 0xFFFF).toRadixString(16).padLeft(4, '0');
+    return '$first$second';
   }
 
   @override
