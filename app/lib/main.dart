@@ -496,6 +496,11 @@ class _BannaAppState extends State<BannaApp> {
             .firstOrNull
             ?.cubit
             .confirmOrder();
+        // Leave the payment screen: the checkout behind it shows the order
+        // confirmation, exactly as it did before a payment step existed.
+        _navigatorKey.currentState?.popUntil(
+          (route) => route.settings.name != StorePaymentFeature.homeRoute,
+        );
       }),
     );
     // Host-level routing driven by feature events: the auth feature never
