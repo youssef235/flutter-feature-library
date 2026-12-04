@@ -54,7 +54,7 @@ class BookingServiceScreen extends StatelessWidget {
                       '${service.venueName} — ${service.area}',
                       style: TextStyle(
                         color: _sky,
-                        fontSize: 11.5,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -86,7 +86,7 @@ class BookingServiceScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          style: TextStyle(color: Midnight.ink, fontSize: 11),
+                          style: TextStyle(color: Midnight.ink, fontSize: 12.5),
                         ),
                         Text.rich(
                           TextSpan(
@@ -105,7 +105,7 @@ class BookingServiceScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          style: TextStyle(color: Midnight.ink, fontSize: 11),
+                          style: TextStyle(color: Midnight.ink, fontSize: 12.5),
                         ),
                         Text.rich(
                           TextSpan(
@@ -122,7 +122,7 @@ class BookingServiceScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          style: TextStyle(color: Midnight.ink, fontSize: 11),
+                          style: TextStyle(color: Midnight.ink, fontSize: 12.5),
                         ),
                       ],
                     ),
@@ -131,7 +131,7 @@ class BookingServiceScreen extends StatelessWidget {
                       'اختار الباقة',
                       style: TextStyle(
                         color: Midnight.ink,
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -152,7 +152,7 @@ class BookingServiceScreen extends StatelessWidget {
                         service.description,
                         style: TextStyle(
                           color: Midnight.label,
-                          fontSize: 11.5,
+                          fontSize: 13,
                           height: 1.8,
                         ),
                       ),
@@ -243,7 +243,7 @@ class _PackageCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           decoration: BoxDecoration(
             color: selected
                 ? MidnightTint.sky.acc.withValues(alpha: 0.122)
@@ -287,14 +287,14 @@ class _PackageCard extends StatelessWidget {
                       bookingPackage.name,
                       style: TextStyle(
                         color: Midnight.ink,
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${bookingPackage.description} — ${bookingArabicDuration(bookingPackage.durationMin)}',
-                      style: TextStyle(color: Midnight.muted, fontSize: 9.5),
+                      style: TextStyle(color: Midnight.muted, fontSize: 11.5),
                     ),
                   ],
                 ),

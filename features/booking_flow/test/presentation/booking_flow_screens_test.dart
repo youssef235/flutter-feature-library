@@ -4,6 +4,47 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// One day only, so a test can pin the slots screen to the state it wants.
+final class _OneDayRepository implements BookingFlowRepository {
+  _OneDayRepository(this.day);
+
+  final BookingDay day;
+
+  @override
+  Future<BookingAvailability> availability(String serviceId) async =>
+      BookingAvailability(
+        serviceId: serviceId,
+        monthLabel: 'نوفمبر ٢٠٢٦',
+        weekdays: const ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
+        days: [day],
+        closedNote: '',
+      );
+
+  @override
+  Future<ConfirmedBooking> confirm(
+    String userId, {
+    required String serviceId,
+    required String packageName,
+    required String specialistName,
+    required String venueName,
+    required String dateId,
+    required String dateLabel,
+    required String timeLabel,
+    required int durationMin,
+    required int priceEgp,
+    required String paymentChoice,
+  }) async => throw UnimplementedError();
+
+  @override
+  Future<void> reschedule(
+    String userId, {
+    required String bookingId,
+    required String dateId,
+    required String dateLabel,
+    required String timeLabel,
+  }) async => throw UnimplementedError();
+}
+
 void main() {
   late EventBus eventBus;
   late BookingFlowCubit cubit;
@@ -99,5 +140,88 @@ void main() {
     );
     await tester.pump();
     expect(find.text('الدفع المقدم (٢٥٪)'), findsNothing);
+  });
+
+  Future<void> slotsWithDay(WidgetTester tester, BookingDay day) async {
+    final bus = EventBus();
+    addTearDown(bus.dispose);
+    final one = BookingFlowCubit(
+      repository: _OneDayRepository(day),
+      eventBus: bus,
+    );
+    await tester.runAsync(
+      () => one.startFlow(
+        serviceId: 'bsvc-haircut',
+        packageName: 'حلاقة + ذقن',
+        specialistName: 'كريم عادل',
+        venueName: 'صالون إليجانس',
+        durationMin: 45,
+        priceEgp: 120,
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: one,
+          child: const BookingSlotsScreen(
+            config: BookingFlowConfig(),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('a day with every slot booked says so', (tester) async {
+    await slotsWithDay(
+      tester,
+      const BookingDay(
+        dateId: '2026-11-27',
+        weekdayLabel: 'جمعة',
+        dayNum: '٢٧',
+        closed: false,
+        availableCount: 0,
+        slots: [
+          BookingSlot(timeLabel: '٤:٠٠', period: 'night', available: false),
+          BookingSlot(timeLabel: '٥:٠٠', period: 'night', available: false),
+        ],
+      ),
+    );
+    expect(find.byKey(const Key('no_slots_state')), findsOneWidget);
+    expect(find.textContaining('كل المواعيد في اليوم ده محجوزة'), findsOneWidget);
+    expect(find.text('تأكيد الموعد'), findsNothing);
+  });
+
+  testWidgets('a day with no slots at all says so', (tester) async {
+    await slotsWithDay(
+      tester,
+      const BookingDay(
+        dateId: '2026-11-27',
+        weekdayLabel: 'جمعة',
+        dayNum: '٢٧',
+        closed: false,
+        availableCount: 0,
+        slots: [],
+      ),
+    );
+    expect(find.byKey(const Key('no_slots_state')), findsOneWidget);
+    expect(find.textContaining('مفيش مواعيد متاحة في اليوم ده'), findsOneWidget);
+  });
+
+  testWidgets('a closed day says the place is shut', (tester) async {
+    await slotsWithDay(
+      tester,
+      const BookingDay(
+        dateId: '2026-11-30',
+        weekdayLabel: 'اثنين',
+        dayNum: '٣٠',
+        closed: true,
+        availableCount: 0,
+        slots: [],
+      ),
+    );
+    expect(find.byKey(const Key('no_slots_state')), findsOneWidget);
+    expect(find.textContaining('الصالون مقفول في اليوم ده'), findsOneWidget);
   });
 }

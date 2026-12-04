@@ -183,11 +183,20 @@ class BookingSlotsScreen extends StatelessWidget {
                   final day = availability.days
                       .where((d) => d.dateId == state.selectedDateId)
                       .firstOrNull;
+                  final allBooked =
+                      day != null &&
+                      day.slots.isNotEmpty &&
+                      day.slots.every((s) => !s.available);
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
                     children: [
                       _DayStrip(availability: availability, state: state),
                       const SizedBox(height: 18),
+                      if (day == null || day.slots.isEmpty || allBooked)
+                        _NoSlotsNote(
+                          closed: day?.closed ?? false,
+                          allBooked: allBooked,
+                        ),
                       if (day != null) ...[
                         _SlotSection(
                           title: 'الصبح',
@@ -224,7 +233,7 @@ class _DayStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<BookingFlowCubit>();
     return SizedBox(
-      height: 70,
+      height: 78,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
@@ -234,7 +243,7 @@ class _DayStrip extends StatelessWidget {
               child: GestureDetector(
                 onTap: day.closed ? null : () => cubit.selectDay(day.dateId),
                 child: Container(
-                  width: 54,
+                  width: 58,
                   decoration: BoxDecoration(
                     gradient: day.dateId == state.selectedDateId
                         ? MidnightTint.sky.gradient
@@ -253,7 +262,7 @@ class _DayStrip extends StatelessWidget {
                       Text(
                         day.weekdayLabel,
                         style: TextStyle(
-                          fontSize: 9.5,
+                          fontSize: 11,
                           color: day.dateId == state.selectedDateId
                               ? _skyInk
                               : Midnight.muted,
@@ -267,7 +276,7 @@ class _DayStrip extends StatelessWidget {
                         day.dayNum,
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
-                          fontSize: 16,
+                          fontSize: 18,
                           color: day.dateId == state.selectedDateId
                               ? _skyInk
                               : day.closed
@@ -283,6 +292,51 @@ class _DayStrip extends StatelessWidget {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown instead of the slot sections when the chosen day has nothing to
+/// pick: closed, no slots at all, or every slot already booked.
+class _NoSlotsNote extends StatelessWidget {
+  const _NoSlotsNote({required this.closed, required this.allBooked});
+
+  final bool closed;
+  final bool allBooked;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = closed
+        ? 'الصالون مقفول في اليوم ده. اختار يوم تاني.'
+        : allBooked
+        ? 'كل المواعيد في اليوم ده محجوزة. جرّب يوم تاني.'
+        : 'مفيش مواعيد متاحة في اليوم ده. جرّب يوم تاني.';
+    return Container(
+      key: const Key('no_slots_state'),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      decoration: BoxDecoration(
+        color: Midnight.glass,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Midnight.line),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.event_busy, size: 20, color: Midnight.muted),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                color: Midnight.ink,
+                fontSize: 13,
+                height: 1.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -373,13 +427,13 @@ class _SlotTile extends StatelessWidget {
     return GestureDetector(
       onTap: booked ? null : onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 15),
+        padding: const EdgeInsets.symmetric(vertical: 17),
         decoration: BoxDecoration(
           gradient: selected ? MidnightTint.sky.gradient : null,
           color: selected
               ? null
               : booked
-              ? const Color(0x08FFFFFF)
+              ? const Color(0x0FFFFFFF)
               : Midnight.glass,
           borderRadius: BorderRadius.circular(15),
           border: selected ? null : Border.all(color: Midnight.line),
@@ -398,7 +452,7 @@ class _SlotTile extends StatelessWidget {
             Text(
               slot.timeLabel,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 15.5,
                 fontWeight: FontWeight.w900,
                 color: selected
                     ? _skyInk
@@ -412,11 +466,12 @@ class _SlotTile extends StatelessWidget {
             Text(
               booked ? 'محجوز' : 'متاح',
               style: TextStyle(
-                fontSize: 9,
+                fontSize: 10.5,
+                fontWeight: booked ? FontWeight.w700 : FontWeight.w600,
                 color: selected
                     ? _skyInk
                     : booked
-                    ? const Color(0xFF4A5470)
+                    ? const Color(0xFF8A93A8)
                     : Midnight.muted,
               ),
             ),
