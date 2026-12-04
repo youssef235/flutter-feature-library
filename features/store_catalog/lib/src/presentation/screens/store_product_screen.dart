@@ -253,12 +253,24 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(
-                          p.brand,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: _violet,
-                            fontWeight: FontWeight.w700,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: MidnightTint.violet.acc.withValues(
+                              alpha: 0.140,
+                            ),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(
+                            p.brand,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: _violet,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -285,26 +297,40 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                                 color: Midnight.muted,
                               ),
                             ),
-                            const Spacer(),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
                             Text(
                               formatPrice(p.price),
+                              key: const Key('product.price'),
                               style: TextStyle(
-                                fontSize: 19,
+                                fontSize: 21,
                                 fontWeight: FontWeight.w900,
                                 color: _violet,
                               ),
                             ),
                             if (p.oldPrice != null) ...[
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 10),
                               Text(
                                 formatPrice(p.oldPrice!),
+                                key: const Key('product.old-price'),
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: Midnight.muted,
                                   decoration: TextDecoration.lineThrough,
                                 ),
                               ),
                             ],
+                            const SizedBox(width: 10),
+                            Text(
+                              'السعر',
+                              style: TextStyle(
+                                fontSize: 9.5,
+                                color: Midnight.muted,
+                              ),
+                            ),
                           ],
                         ),
                         if (p.sizes.isNotEmpty) ...[
@@ -408,14 +434,28 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                         const SizedBox(height: 18),
                         GlassCard(
                           radius: 16,
-                          padding: const EdgeInsets.all(16),
-                          child: Text(
-                            p.description,
-                            style: TextStyle(
-                              fontSize: 11,
-                              height: 1.9,
-                              color: Midnight.label,
-                            ),
+                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'الوصف',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: Midnight.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                p.description,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  height: 1.9,
+                                  color: Midnight.label,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
