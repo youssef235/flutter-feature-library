@@ -7,6 +7,9 @@ final class StoreCartPart extends StorePart {
   const StoreCartPart();
 
   @override
+  String? get featureId => 'store_cart';
+
+  @override
   void loadFor(StoreWiring w, String uid) {
     w.feature<StoreCartFeature>()?.loadFor(uid);
   }

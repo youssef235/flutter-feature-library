@@ -585,7 +585,8 @@ class _BannaAppState extends State<BannaApp> {
       _loadedGroups
         ..removeAll(previewGroups)
         ..remove('core');
-      if (PreviewSession.userId != null) previewGroups.forEach(_ensureGroup);
+      // Only the core group loads up front; each store screen loads its own
+      // data when its route opens (see _ensureRouteData).
       _ensureGroup('core');
     };
     if (BuildConfig.isGenerated &&
@@ -650,6 +651,19 @@ class _BannaAppState extends State<BannaApp> {
     }
   }
 
+  /// Loads just what the screen being opened needs: a store screen loads its
+  /// own feature's data, not the whole group. The preview used to wake every
+  /// store feature at once (seven parallel calls, store/home took 3.7s);
+  /// loading per screen leaves the connection free for the data on show.
+  void _ensureRouteData(FeatureModule feature) {
+    final uid = PreviewSession.userId ?? _sessionUserId;
+    if (uid != null && _connectorHost.loadFeature(feature.id, uid)) {
+      _loadedGroups.add(_groupOf(feature.id));
+      return;
+    }
+    _ensureGroup(_groupOf(feature.id));
+  }
+
   /// Previews can be opened from the dashboard at any time, so each catalog
   /// entry route (re)loads its data when it opens without content.
   Map<String, WidgetBuilder> _ensureLoadedRoutes() {
@@ -659,7 +673,7 @@ class _BannaAppState extends State<BannaApp> {
       final base = f.routes[f.initialRoute];
       if (base == null) return;
       out[f.initialRoute] = (context) {
-        _ensureGroup(_groupOf(f.id));
+        _ensureRouteData(f);
         ensure();
         return base(context);
       };
@@ -763,7 +777,7 @@ class _BannaAppState extends State<BannaApp> {
       for (final feature in widget.features)
         for (final e in feature.routes.entries)
           e.key: (context) {
-            _ensureGroup(_groupOf(feature.id));
+            _ensureRouteData(feature);
             return e.value(context);
           },
       ..._ensureLoadedRoutes(),

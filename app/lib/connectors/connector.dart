@@ -22,6 +22,11 @@ abstract class Connector {
   /// Loads this connector's group of per-user data. Default: nothing.
   void loadFor(String uid) {}
 
+  /// Loads only the data one feature's screen needs. False when this
+  /// connector has nothing for that feature, so the host falls back to the
+  /// whole group.
+  bool loadFeature(String featureId, String uid) => false;
+
   /// The feature whose entry route should (re)load when it opens, or null.
   String? get entryFeatureId => null;
 

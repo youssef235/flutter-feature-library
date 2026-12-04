@@ -29,6 +29,12 @@ final class StoreWiring {
 abstract class StorePart {
   const StorePart();
 
+  /// The feature whose per-user data [loadFor] loads. The host can then load
+  /// one screen's data without waking every store feature (the preview used
+  /// to fire seven calls at once on open). Links between features leave it
+  /// null: they load nothing.
+  String? get featureId => null;
+
   /// Registers this part's listeners.
   void mount(StoreWiring w) {}
 
@@ -70,6 +76,19 @@ class ComposedStoreConnector extends Connector {
     for (final p in parts) {
       p.mount(_wiring);
     }
+  }
+
+  /// Loads one feature's data alone, so a screen pays only for itself.
+  @override
+  bool loadFeature(String featureId, String uid) {
+    var matched = false;
+    for (final p in parts) {
+      if (p.featureId == featureId) {
+        p.loadFor(_wiring, uid);
+        matched = true;
+      }
+    }
+    return matched;
   }
 
   /// Loads the store group's per-user data. The payment screen loads its

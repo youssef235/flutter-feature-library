@@ -7,6 +7,9 @@ final class StoreCatalogPart extends StorePart {
   const StoreCatalogPart();
 
   @override
+  String? get featureId => 'store_catalog';
+
+  @override
   void ensureEntryLoaded(StoreWiring w) {
     final catalog = w.feature<StoreCatalogFeature>();
     if (catalog == null) return;

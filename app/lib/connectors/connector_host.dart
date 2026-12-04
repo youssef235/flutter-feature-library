@@ -36,6 +36,16 @@ class ConnectorHost {
     return false;
   }
 
+  /// Loads just the data of one feature's screen; false when no connector
+  /// can load it alone.
+  bool loadFeature(String featureId, String uid) {
+    var matched = false;
+    for (final c in connectors) {
+      if (c.loadFeature(featureId, uid)) matched = true;
+    }
+    return matched;
+  }
+
   /// Entry-route hooks of every connector that has one.
   List<EntryHook> get entryHooks => [
     for (final c in connectors)

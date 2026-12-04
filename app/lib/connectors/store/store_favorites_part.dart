@@ -7,6 +7,9 @@ final class StoreFavoritesPart extends StorePart {
   const StoreFavoritesPart();
 
   @override
+  String? get featureId => 'store_favorites';
+
+  @override
   void loadFor(StoreWiring w, String uid) {
     w.feature<StoreFavoritesFeature>()?.loadFor(uid);
   }

@@ -7,6 +7,9 @@ final class StoreCouponsPart extends StorePart {
   const StoreCouponsPart();
 
   @override
+  String? get featureId => 'store_coupons';
+
+  @override
   void loadFor(StoreWiring w, String uid) {
     w.feature<StoreCouponsFeature>()?.loadFor(uid);
   }
