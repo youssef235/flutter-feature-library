@@ -253,23 +253,26 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: MidnightTint.violet.acc.withValues(
-                              alpha: 0.140,
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
                             ),
-                            borderRadius: BorderRadius.circular(7),
-                          ),
-                          child: Text(
-                            p.brand,
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: _violet,
-                              fontWeight: FontWeight.w700,
+                            decoration: BoxDecoration(
+                              color: MidnightTint.violet.acc.withValues(
+                                alpha: 0.140,
+                              ),
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            child: Text(
+                              p.brand,
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: _violet,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),
