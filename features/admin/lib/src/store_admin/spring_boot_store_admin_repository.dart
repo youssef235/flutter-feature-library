@@ -32,14 +32,17 @@ final class SpringBootStoreAdminRepository implements StoreAdminRepository {
       throw const StoreAdminException('UNSUPPORTED', 'رفع الصور مش متاح هنا.');
     }
     try {
+      // The platform's media endpoint: multipart `file`, 201 with {id, url,
+      // bytes}. The returned url is what the app stores and shows; it is never
+      // rebuilt from the id, because the read path is the server's to decide.
       final json = await (api as MultipartApiClient).postMultipart(
-        '${_base(appId)}/media',
+        'media/upload',
         field: 'file',
         filename: image.filename,
         bytes: image.bytes,
         contentType: _contentType(image.filename),
       );
-      final url = json['imageUrl'] as String?;
+      final url = json['url'] as String?;
       if (url == null || url.isEmpty) {
         throw const StoreAdminException(
           'SERVER',
@@ -48,7 +51,21 @@ final class SpringBootStoreAdminRepository implements StoreAdminRepository {
       }
       return url;
     } on ApiException catch (e) {
-      throw _failure(e);
+      throw switch (e.code) {
+        'MEDIA_TYPE_UNSUPPORTED' => const StoreAdminException(
+          'MEDIA_TYPE_UNSUPPORTED',
+          'نوع الصورة مش مدعوم. المسموح: PNG أو JPEG أو WebP أو GIF.',
+        ),
+        'MEDIA_TOO_LARGE' => const StoreAdminException(
+          'MEDIA_TOO_LARGE',
+          'الصورة أكبر من ٥ ميجا. صغّرها وارفعها تاني.',
+        ),
+        'MEDIA_EMPTY' => const StoreAdminException(
+          'MEDIA_EMPTY',
+          'الملف فاضي. اختار صورة تانية.',
+        ),
+        _ => _failure(e),
+      };
     }
   }
 

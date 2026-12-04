@@ -8,7 +8,11 @@ const _cat = StoreAdminCategory(id: 'scat-a', name: 'أحذية');
 final class _MpApi implements ApiClient, MultipartApiClient {
   String? path, field, filename, contentType;
   List<int>? bytes;
-  Map<String, dynamic> reply = {'imageUrl': 'https://cdn.example/a.png'};
+  Map<String, dynamic> reply = {
+    'id': 'm1',
+    'url': 'https://cdn.example/a.png',
+    'bytes': 3,
+  };
   ApiException? error;
 
   @override
@@ -37,7 +41,7 @@ Future<AdminPickedImage?> _pick() async =>
     const AdminPickedImage(filename: 'shoe.png', bytes: [1, 2, 3]);
 
 void main() {
-  test('real repo posts the file to store-admin/{appId}/media', () async {
+  test('real repo posts the file to the platform media endpoint', () async {
     final api = _MpApi();
     final url = await SpringBootStoreAdminRepository(apiClient: api)
         .uploadImage(
@@ -45,13 +49,13 @@ void main() {
           const AdminPickedImage(filename: 'a.PNG', bytes: [9]),
         );
     expect(url, 'https://cdn.example/a.png');
-    expect(api.path, 'store-admin/app%201/media');
+    expect(api.path, 'media/upload');
     expect(api.field, 'file');
     expect(api.contentType, 'image/png');
     expect(api.bytes, [9]);
   });
 
-  test('missing imageUrl in the reply is a clear failure', () async {
+  test('missing url in the reply is a clear failure', () async {
     final api = _MpApi()..reply = {};
     expect(
       SpringBootStoreAdminRepository(
@@ -133,5 +137,79 @@ void main() {
     await t.tap(find.byKey(const Key('add-category')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('cat-image-upload')), findsNothing);
+  });
+
+  test('server error codes become Arabic messages', () async {
+    for (final entry in {
+      'MEDIA_TYPE_UNSUPPORTED': 'نوع الصورة مش مدعوم',
+      'MEDIA_TOO_LARGE': 'أكبر من ٥ ميجا',
+      'MEDIA_EMPTY': 'الملف فاضي',
+    }.entries) {
+      final api = _MpApi()
+        ..error = ApiException('x', statusCode: 400, code: entry.key);
+      await expectLater(
+        SpringBootStoreAdminRepository(apiClient: api).uploadImage(
+          'a',
+          const AdminPickedImage(filename: 'a.png', bytes: [1]),
+        ),
+        throwsA(
+          isA<StoreAdminException>().having(
+            (e) => e.message,
+            'message',
+            contains(entry.value),
+          ),
+        ),
+      );
+    }
+  });
+
+  testWidgets('a wrong file type is refused before any upload', (t) async {
+    final repo = FakeStoreAdminRepository(categories: [_cat]);
+    t.view.physicalSize = const Size(800, 1800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        home: StoreAdminScreen.create(
+          repository: repo,
+          appId: 'app1',
+          imagePicker: () async =>
+              const AdminPickedImage(filename: 'notes.txt', bytes: [1, 2]),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('add-category')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('cat-image-upload')));
+    await t.pumpAndSettle();
+    expect(repo.uploaded, isEmpty);
+    expect(find.textContaining('نوع الصورة مش مدعوم'), findsOneWidget);
+  });
+
+  testWidgets('a file over 5 MB is refused before any upload', (t) async {
+    final repo = FakeStoreAdminRepository(categories: [_cat]);
+    t.view.physicalSize = const Size(800, 1800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        home: StoreAdminScreen.create(
+          repository: repo,
+          appId: 'app1',
+          imagePicker: () async => AdminPickedImage(
+            filename: 'big.png',
+            bytes: List<int>.filled(5 * 1024 * 1024 + 1, 0),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('add-category')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('cat-image-upload')));
+    await t.pumpAndSettle();
+    expect(repo.uploaded, isEmpty);
+    expect(find.textContaining('أكبر من ٥ ميجا'), findsOneWidget);
   });
 }
