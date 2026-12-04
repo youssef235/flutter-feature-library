@@ -287,7 +287,7 @@ class _Products extends StatelessWidget {
                   _Panel(
                     header: const [
                       Expanded(child: _H('المنتج')),
-                      _H('السعر', width: 110),
+                      _H('السعر (ج.م)', width: 110),
                       _H('اتباع', width: 90),
                       _H('', width: 56),
                     ],
@@ -508,7 +508,7 @@ class _Orders extends StatelessWidget {
           _Panel(
             header: const [
               Expanded(child: _H('الطلب')),
-              _H('الإجمالي', width: 110),
+              _H('الإجمالي (ج.م)', width: 110),
               _H('الحالة', width: 120),
               _H('', width: 56),
             ],
@@ -532,7 +532,7 @@ class _Orders extends StatelessWidget {
                         ],
                       ),
                     ),
-                    _Cell('${o.total} ج.م', width: 110),
+                    _Cell('${o.total}', width: 110),
                     SizedBox(
                       width: 120,
                       child: Text(
@@ -719,7 +719,7 @@ class _MetricsStrip extends StatelessWidget {
       _Metric(
         'إجمالي المبيعات',
         _money(revenue),
-        'من الطلبات',
+        'جنيه من الطلبات',
         Icons.payments_outlined,
       ),
     ];
@@ -924,5 +924,5 @@ String _money(num v) {
     if (i > 0 && (digits.length - i) % 3 == 0) out.write('٬');
     out.write(digits[i]);
   }
-  return '$out ج.م';
+  return out.toString();
 }
