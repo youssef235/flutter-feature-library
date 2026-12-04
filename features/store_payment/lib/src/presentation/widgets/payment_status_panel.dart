@@ -1,0 +1,138 @@
+import 'package:app_core/app_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../cubit/store_payment_cubit.dart';
+
+/// What the screen shows while a payment intent is open: waiting for the
+/// gateway, then the final state. Pure UI (rule 12): the cubit owns the
+/// polling, this widget only renders its phase.
+///
+/// The app never waits for the gateway's webhook — the state comes from the
+/// GET the cubit runs — so a slow webhook can only make this panel arrive
+/// late, never lie.
+class PaymentStatusPanel extends StatelessWidget {
+  const PaymentStatusPanel({
+    super.key,
+    required this.phase,
+    this.error,
+    this.onRetry,
+  });
+
+  final PaymentIntentPhase phase;
+
+  /// A failed intent call's Arabic message, shown under the state.
+  final String? error;
+
+  /// "حاول تاني" — creates a fresh intent.
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = MidnightTint.violet.acc;
+    final (icon, title, note) = switch (phase) {
+      PaymentIntentPhase.none => (
+        Icons.credit_card_outlined,
+        'لسه مفيش عملية دفع',
+        'اختار طريقة الدفع واضغط ادفع',
+      ),
+      PaymentIntentPhase.creating => (
+        Icons.hourglass_empty,
+        'بنجهز الدفع...',
+        'ثانية واحدة',
+      ),
+      PaymentIntentPhase.waiting => (
+        Icons.schedule,
+        'جاري الدفع',
+        'مستنيين تأكيد البوابة، الشاشة بتتحدث لوحدها',
+      ),
+      PaymentIntentPhase.paid => (
+        Icons.check_circle_outline,
+        'تم الدفع بنجاح',
+        'الطلب اتأكد',
+      ),
+      PaymentIntentPhase.failed => (
+        Icons.error_outline,
+        'الدفع ما تمّش',
+        'البوابة رفضت العملية، تقدر تحاول تاني',
+      ),
+      PaymentIntentPhase.canceled => (
+        Icons.cancel_outlined,
+        'اتلغى الدفع',
+        'مفيش مبلغ اتخصم',
+      ),
+      PaymentIntentPhase.timedOut => (
+        Icons.hourglass_bottom,
+        'لسه مستنيين التأكيد',
+        'لو دفعت بالفعل، الحالة هتظهر في الطلبات',
+      ),
+    };
+    final busy =
+        phase == PaymentIntentPhase.creating ||
+        phase == PaymentIntentPhase.waiting;
+    return Container(
+      key: const Key('payment-status'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: MidnightTint.violet.bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: MidnightTint.violet.ink.withValues(alpha: 0.12)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              busy
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: accent,
+                      ),
+                    )
+                  : Icon(icon, size: 20, color: accent),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  key: const Key('payment-status-title'),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: MidnightTint.violet.ink,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            note,
+            style: TextStyle(
+              fontSize: 12,
+              color: MidnightTint.violet.ink.withValues(alpha: 0.7),
+            ),
+          ),
+          if (error != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              error!,
+              key: const Key('payment-status-error'),
+              style: const TextStyle(fontSize: 12, color: Color(0xFFB42318)),
+            ),
+          ],
+          if (phase == PaymentIntentPhase.failed ||
+              phase == PaymentIntentPhase.canceled) ...[
+            const SizedBox(height: 10),
+            OutlinedButton(
+              key: const Key('payment-retry'),
+              onPressed: onRetry,
+              child: const Text('حاول تاني'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

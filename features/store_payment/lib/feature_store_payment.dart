@@ -17,3 +17,4 @@ export 'src/data/repositories/fake_store_payment_repository.dart';
 export 'src/data/repositories/spring_boot_store_payment_repository.dart';
 export 'src/presentation/cubit/store_payment_cubit.dart';
 export 'src/presentation/screens/store_payment_screen.dart';
+export 'src/presentation/widgets/payment_status_panel.dart';
