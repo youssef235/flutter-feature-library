@@ -1,0 +1,114 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/build_config.dart';
+import 'package:banna_app/shell/embed_route.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The preview must look like the app the owner built: the app's own mode and
+/// colors travel in the embed URL and are applied before anything builds.
+void main() {
+  EmbedRoute? parse(String fragment) =>
+      EmbedRoute.parse(Uri.parse('https://x.test/#$fragment'));
+
+  group('the look in the URL', () {
+    test('a URL with the app colors parses back to the same look', () {
+      const look = {
+        'm': 'dark',
+        'p': '112233',
+        's': '445566',
+        'c': 'AABBCC',
+        'b': 'FFFFFF',
+      };
+      final u = EmbedRoute.urlForLook('store', look: look);
+      final r = EmbedRoute.parse(Uri.parse('https://x.test$u'))!;
+      expect(r.templateId, 'store');
+      expect(r.look, look);
+    });
+
+    test('features and look travel together', () {
+      final valid = EmbedRoute.validFeatures('store', const ['auth'])!;
+      final u = EmbedRoute.urlForLook(
+        'store',
+        features: valid,
+        look: const {'p': '123456'},
+      );
+      final r = EmbedRoute.parse(Uri.parse('https://x.test$u'))!;
+      expect(r.features, valid);
+      expect(r.look, {'p': '123456'});
+    });
+
+    test('no look means the template look', () {
+      expect(EmbedRoute.urlForLook('store'), '/#/preview-embed/tpl-store');
+      expect(parse('/preview-embed/tpl-store')!.look, isEmpty);
+    });
+
+    test('a leading # is accepted and dropped', () {
+      expect(parse('/preview-embed/tpl-store?p=%23112233')!.look, {
+        'p': '112233',
+      });
+    });
+
+    test('junk values are dropped, the good ones stay', () {
+      final r = parse(
+        '/preview-embed/tpl-store?m=blue&p=zzzzzz&s=12345&c=11223&b=445566',
+      )!;
+      expect(r.look, {'b': '445566'}, reason: 'only a real RRGGBB survives');
+    });
+
+    test('an app id in the path is still rejected, look or not', () {
+      final r = parse('/preview-embed/app_123?p=112233')!;
+      expect(r.isValid, isFalse);
+      expect(r.templateId, isNull);
+    });
+  });
+
+  group('the look of a saved app', () {
+    test('settings map to the five keys, junk is dropped', () {
+      final look = EmbedRoute.lookOf({
+        'themeMode': 'dark',
+        'primaryColor': '#112233',
+        'secondaryColor': '445566',
+        'cardColor': '',
+        'backgroundColor': 'not-a-color',
+        'unrelated': 'x',
+      });
+      expect(look, {'m': 'dark', 'p': '112233', 's': '445566'});
+    });
+
+    test('an app with no theme settings has an empty look', () {
+      expect(EmbedRoute.lookOf(const {}), isEmpty);
+      expect(EmbedRoute.lookOf(const {'themeMode': 'purple'}), isEmpty);
+    });
+
+    test('a non-string value is ignored', () {
+      expect(EmbedRoute.lookOf(const {'primaryColor': 0xFF112233}), isEmpty);
+    });
+  });
+
+  group('applying the look before the app builds', () {
+    tearDown(MidnightThemeConfig.reset);
+
+    test('mode and colors land on the theme', () {
+      MidnightThemeConfig.reset();
+      BuildConfig.applyEmbedLook(const {
+        'm': 'dark',
+        'p': '112233',
+        'c': 'AABBCC',
+        'b': 'FFFFFF',
+      });
+      expect(MidnightThemeConfig.light, isFalse);
+      expect(MidnightThemeConfig.primary, const Color(0xFF112233));
+      expect(MidnightThemeConfig.card, const Color(0xFFAABBCC));
+      expect(Midnight.bg, const Color(0xFFFFFFFF));
+    });
+
+    test('an empty look changes nothing', () {
+      MidnightThemeConfig.reset();
+      MidnightThemeConfig.light = true;
+      MidnightThemeConfig.primary = const Color(0xFF000001);
+      BuildConfig.applyEmbedLook(const {});
+      expect(MidnightThemeConfig.light, isTrue);
+      expect(MidnightThemeConfig.primary, const Color(0xFF000001));
+    });
+  });
+}

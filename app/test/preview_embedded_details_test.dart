@@ -122,6 +122,37 @@ void main() {
     store.dispose();
   });
 
+  testWidgets('the preview gets the app own colors, not the template look', (
+    t,
+  ) async {
+    await setup(t, const Size(1500, 1000));
+    final app = store.byId(appId)!;
+    app.settings
+      ..['themeMode'] = 'dark'
+      ..['primaryColor'] = '#112233'
+      ..['secondaryColor'] = '#445566'
+      ..['cardColor'] = '#AABBCC'
+      ..['backgroundColor'] = '#FFFFFF';
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(
+      MaterialApp(
+        home: AppDetailsPage(features: features, store: store, appId: appId),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 100));
+    final panel = t.widget<EmbeddedPreviewPanel>(
+      find.byType(EmbeddedPreviewPanel),
+    );
+    expect(panel.look, {
+      'm': 'dark',
+      'p': '112233',
+      's': '445566',
+      'c': 'AABBCC',
+      'b': 'FFFFFF',
+    });
+    store.dispose();
+  });
+
   testWidgets('the page gives the frame only a template id, never a token', (
     t,
   ) async {

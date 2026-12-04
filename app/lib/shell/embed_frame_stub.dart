@@ -6,6 +6,7 @@ Widget buildEmbedFrame(
   int attempt,
   void Function(String event) onEvent, {
   List<String>? features,
+  Map<String, String> look = const {},
 }) => const Center(
   child: Padding(
     padding: EdgeInsets.all(24),

@@ -17,10 +17,14 @@ Widget buildEmbedFrame(
   int attempt,
   void Function(String event) onEvent, {
   List<String>? features,
+  Map<String, String> look = const {},
 }) => _EmbedFrame(
-  key: ValueKey('embed.$templateId.${features?.join(',')}.$attempt'),
+  key: ValueKey(
+    'embed.$templateId.${features?.join(',')}.${look.entries.map((e) => '${e.key}${e.value}').join()}.$attempt',
+  ),
   templateId: templateId,
   features: features,
+  look: look,
   onEvent: onEvent,
 );
 
@@ -39,10 +43,12 @@ class _EmbedFrame extends StatefulWidget {
     required this.templateId,
     required this.onEvent,
     this.features,
+    this.look = const {},
   });
 
   final String templateId;
   final List<String>? features;
+  final Map<String, String> look;
   final void Function(String event) onEvent;
 
   @override
@@ -59,7 +65,11 @@ class _EmbedFrameState extends State<_EmbedFrame> {
     super.initState();
     _viewType = 'binaa-preview-embed-${_frames++}';
     _iframe = web.HTMLIFrameElement()
-      ..src = EmbedRoute.urlFor(widget.templateId, features: widget.features)
+      ..src = EmbedRoute.urlForLook(
+        widget.templateId,
+        features: widget.features,
+        look: widget.look,
+      )
       ..title = 'معاينة التطبيق'
       ..referrerPolicy = 'no-referrer';
     _iframe.style

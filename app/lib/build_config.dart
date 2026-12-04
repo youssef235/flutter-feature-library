@@ -70,6 +70,25 @@ class BuildConfig {
     MidnightThemeConfig.secondary = null;
   }
 
+  /// Applies the app's own look from the preview URL on top of the template
+  /// color. `look` carries `m` (light/dark) and `p`,`s`,`c`,`b` (`RRGGBB`).
+  static void applyEmbedLook(Map<String, String> look) {
+    if (look.isEmpty) return;
+    final colors = <String, String>{
+      if (look['p'] != null) 'primaryColor': '#${look['p']}',
+      if (look['s'] != null) 'secondaryColor': '#${look['s']}',
+      if (look['c'] != null) 'cardColor': '#${look['c']}',
+      if (look['b'] != null) 'backgroundColor': '#${look['b']}',
+    };
+    MidnightThemeConfig.apply(colors);
+    final mode = look['m'];
+    if (mode == 'dark') {
+      MidnightThemeConfig.light = false;
+    } else if (mode == 'light') {
+      MidnightThemeConfig.light = true;
+    }
+  }
+
   /// Applies the app's chosen colors before any feature builds.
   static void applyTheme() {
     MidnightThemeConfig.apply({

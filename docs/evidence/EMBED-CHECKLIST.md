@@ -19,7 +19,11 @@ Web only. Use the production origin: the Worker answers CORS 403 to other origin
    is not `tpl-*` (for example an owner app id) shows "المعاينة دي مش متاحة".
 5. **Layout.** At >=1100px the phone is beside the details. Below 1100px it is stacked under
    the details card.
-6. **Lazy load.** The iframe is not requested before its panel is visible (Network tab), and
+6. **The preview shows the app's own look.** An app whose colors step was saved (dark mode,
+   orange primary, warm card) shows those colors in the phone, not the template's. The look
+   travels in the URL as `m` (light/dark) and `p`,`s`,`c`,`b` (`RRGGBB`); anything else in
+   those keys is dropped and the template look is used.
+7. **Lazy load.** The iframe is not requested before its panel is visible (Network tab), and
    there is one session per visit, no polling.
 
 Known limit: until P2-H, restaurant and bookings embeds use template demo data and have no

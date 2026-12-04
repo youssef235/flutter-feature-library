@@ -85,6 +85,9 @@ Future<void> main() async {
     BuildConfig.applyEmbedTheme(
       AppTemplate.all.firstWhere((t) => t.id == embed.templateId).colorValue,
     );
+    // The app's own colors win over the template color, so the preview
+    // matches the app the owner built.
+    BuildConfig.applyEmbedLook(embed.look);
   }
   final preferences = embed == null
       ? await SharedPreferences.getInstance()

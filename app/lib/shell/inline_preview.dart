@@ -37,6 +37,7 @@ class EmbeddedPreviewPanel extends StatefulWidget {
     super.key,
     required this.templateId,
     this.features,
+    this.look = const {},
     this.lazy = false,
   });
 
@@ -45,6 +46,10 @@ class EmbeddedPreviewPanel extends StatefulWidget {
   /// The features the owner selected; the iframe shows only their tabs.
   /// Null shows the whole template.
   final List<String>? features;
+
+  /// The app's own colors and mode, so the preview looks like the app the
+  /// owner built rather than the bare template.
+  final Map<String, String> look;
 
   /// Below the details the page scrolls: the iframe (and its session) only
   /// start once the panel has come into view.
@@ -265,7 +270,13 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
     String templateId,
     int attempt,
     void Function(String) onEvent,
-  ) => buildEmbedFrame(templateId, attempt, onEvent, features: widget.features);
+  ) => buildEmbedFrame(
+    templateId,
+    attempt,
+    onEvent,
+    features: widget.features,
+    look: widget.look,
+  );
 }
 
 /// Shown for a template that has no preview.

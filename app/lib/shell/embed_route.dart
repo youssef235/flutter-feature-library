@@ -8,7 +8,7 @@ import 'preview_shell.dart';
 /// This file is pure Dart: what the embed route accepts, the URL the parent
 /// builds, and the only messages the two sides exchange.
 class EmbedRoute {
-  const EmbedRoute._(this.appId, this.templateId, this.features);
+  const EmbedRoute._(this.appId, this.templateId, this.features, this.look);
 
   /// Path prefix inside the URL fragment.
   static const String prefix = '/preview-embed/';
@@ -24,9 +24,39 @@ class EmbedRoute {
   /// shown. Only ids of the template's own components are kept.
   final List<String>? features;
 
+  /// The app's own look from `?m=&p=&s=&c=&b=` (mode and four `RRGGBB`
+  /// colors). Empty when the URL carries none: the template's look is shown.
+  final Map<String, String> look;
+
   bool get isValid => templateId != null;
 
   static final RegExp _featureId = RegExp(r'^[a-z][a-z0-9_]{0,39}$');
+
+  /// `look` keys and the settings keys they come from.
+  static const lookKeys = <String, String>{
+    'm': 'themeMode',
+    'p': 'primaryColor',
+    's': 'secondaryColor',
+    'c': 'cardColor',
+    'b': 'backgroundColor',
+  };
+
+  /// The look of an app, from its saved settings. Only known keys with a
+  /// plain `RRGGBB` (or light/dark) survive.
+  static Map<String, String> lookOf(Map<String, dynamic> settings) {
+    final out = <String, String>{};
+    for (final e in lookKeys.entries) {
+      final raw = settings[e.value];
+      if (raw is! String) continue;
+      final v = raw.trim().replaceFirst('#', '');
+      if (e.key == 'm') {
+        if (v == 'light' || v == 'dark') out['m'] = v;
+      } else if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(v)) {
+        out[e.key] = v.toUpperCase();
+      }
+    }
+    return out;
+  }
 
   /// [raw] ids reduced to the ones the template [templateId] really has, in
   /// order and without repeats. Null when nothing valid is left. Used for
@@ -102,17 +132,46 @@ class EmbedRoute {
     final raw = q < 0 ? rest : rest.substring(0, q);
     final templateId = templateIdFor(raw);
     List<String>? features;
+    var look = <String, String>{};
     if (templateId != null && q >= 0) {
       try {
-        final list = Uri.splitQueryString(rest.substring(q + 1))['f'];
+        final query = Uri.splitQueryString(rest.substring(q + 1));
+        final list = query['f'];
         if (list != null) {
           features = validFeatures(templateId, list.split(',').take(60));
         }
+        for (final k in lookKeys.keys) {
+          final v = query[k]?.trim().replaceFirst('#', '');
+          if (v == null) continue;
+          if (k == 'm') {
+            if (v == 'light' || v == 'dark') look[k] = v;
+          } else if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(v)) {
+            look[k] = v.toUpperCase();
+          }
+        }
       } on FormatException {
         features = null;
+        look = <String, String>{};
       }
     }
-    return EmbedRoute._(raw, templateId, features);
+    return EmbedRoute._(raw, templateId, features, look);
+  }
+
+  /// The URL for one app: its features and its own look.
+  static String urlForLook(
+    String templateId, {
+    List<String>? features,
+    Map<String, String> look = const {},
+  }) {
+    final valid = features == null ? null : validFeatures(templateId, features);
+    final parts = <String>[
+      if (valid != null) 'f=${valid.join(',')}',
+      for (final k in lookKeys.keys)
+        if (look[k] != null) '$k=${look[k]}',
+    ];
+    return '/#$prefix'
+        'tpl-$templateId'
+        '${parts.isEmpty ? '' : '?${parts.join('&')}'}';
   }
 
   /// The URL the parent loads in its iframe, relative to its own origin.
