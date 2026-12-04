@@ -56,6 +56,7 @@ import 'connectors/connector_host.dart';
 import 'connectors/connectors.g.dart';
 import 'home_screen.dart';
 import 'app_deep_link.dart';
+import 'dashboard_shell.dart';
 import 'app_pages.dart';
 import 'ui/platform_home_page.dart';
 import 'ui/pui.dart';
@@ -767,7 +768,9 @@ class _BannaAppState extends State<BannaApp> {
               store: AppsStore.instance,
               appId: link.appId,
             ),
-            admin: (app) => storeAdminPageFor(app),
+            admin: (app) => app.components.contains('store_catalog')
+                ? storeAdminPageFor(app)
+                : DashboardShell(app: app),
             onHome: () =>
                 Navigator.of(ctx)
                     .pushNamedAndRemoveUntil('/apps', (_) => false),
