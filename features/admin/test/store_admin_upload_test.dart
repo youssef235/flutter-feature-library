@@ -142,7 +142,7 @@ void main() {
   test('server error codes become Arabic messages', () async {
     for (final entry in {
       'MEDIA_TYPE_UNSUPPORTED': 'نوع الصورة مش مدعوم',
-      'MEDIA_TOO_LARGE': 'أكبر من ٥ ميجا',
+      'MEDIA_TOO_LARGE': 'أكبر من 5 ميجا',
       'MEDIA_EMPTY': 'الملف فاضي',
     }.entries) {
       final api = _MpApi()
@@ -210,6 +210,6 @@ void main() {
     await t.tap(find.byKey(const Key('cat-image-upload')));
     await t.pumpAndSettle();
     expect(repo.uploaded, isEmpty);
-    expect(find.textContaining('أكبر من ٥ ميجا'), findsOneWidget);
+    expect(find.textContaining('أكبر من 5 ميجا'), findsOneWidget);
   });
 }

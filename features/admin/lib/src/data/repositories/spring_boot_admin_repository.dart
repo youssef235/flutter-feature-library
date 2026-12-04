@@ -30,7 +30,7 @@ final class SpringBootAdminRepository implements AdminRepository {
     401 => const AdminException('unauthorized', 'سجّل دخولك الأول.'),
     403 => const AdminException('forbidden', 'مش مسموح لك تعدّل التطبيق ده.'),
     404 => const AdminException('not_found', 'العنصر مش موجود.'),
-    413 => const AdminException('too_large', 'الصورة أكبر من ١ ميجا.'),
+    413 => const AdminException('too_large', 'الصورة أكبر من 1 ميجا.'),
     _ => AdminException(e.code ?? 'server', e.message),
   };
 

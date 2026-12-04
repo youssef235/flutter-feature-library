@@ -582,7 +582,7 @@ class _ImageFieldState extends State<_ImageField> {
       return 'نوع الصورة مش مدعوم. المسموح: PNG أو JPEG أو WebP أو GIF.';
     }
     if (img.bytes.length > _maxBytes) {
-      return 'الصورة أكبر من ٥ ميجا. صغّرها وارفعها تاني.';
+      return 'الصورة أكبر من 5 ميجا. صغّرها وارفعها تاني.';
     }
     return null;
   }
@@ -662,7 +662,9 @@ class _ImageFieldState extends State<_ImageField> {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'PNG أو JPEG أو WebP أو GIF · لحد ٥ ميجا',
+                        'صورة PNG أو JPEG أو WebP أو GIF، لحد 5 ميجا',
+                        textDirection: TextDirection.rtl,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 10.5,
                           color: Color(0xFF9CA3AF),

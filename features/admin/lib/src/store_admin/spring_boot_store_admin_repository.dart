@@ -58,7 +58,7 @@ final class SpringBootStoreAdminRepository implements StoreAdminRepository {
         ),
         'MEDIA_TOO_LARGE' => const StoreAdminException(
           'MEDIA_TOO_LARGE',
-          'الصورة أكبر من ٥ ميجا. صغّرها وارفعها تاني.',
+          'الصورة أكبر من 5 ميجا. صغّرها وارفعها تاني.',
         ),
         'MEDIA_EMPTY' => const StoreAdminException(
           'MEDIA_EMPTY',
