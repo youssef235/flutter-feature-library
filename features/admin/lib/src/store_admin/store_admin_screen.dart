@@ -56,21 +56,12 @@ class StoreAdminScreen extends StatelessWidget {
             ).showSnackBar(SnackBar(content: Text(s.message!))),
             builder: (context, s) {
               if (s.status == StoreAdminStatus.loading) {
-                return const Center(child: CircularProgressIndicator());
+                return const _LoadingPanel();
               }
               if (s.status == StoreAdminStatus.failure) {
-                return Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(s.message ?? 'حصلت مشكلة، حاول مرة أخرى.'),
-                      const SizedBox(height: 8),
-                      FilledButton(
-                        onPressed: context.read<StoreAdminCubit>().load,
-                        child: const Text('إعادة المحاولة'),
-                      ),
-                    ],
-                  ),
+                return _ErrorPanel(
+                  message: s.message ?? 'حصلت مشكلة، حاول مرة أخرى.',
+                  onRetry: context.read<StoreAdminCubit>().load,
                 );
               }
               return Column(
@@ -136,53 +127,45 @@ class _Categories extends StatelessWidget {
       ),
       body: state.categories.isEmpty
           ? const Center(child: Text('مفيش أقسام لسه. أضف أول قسم.'))
-          : _panelWrap(
-              ListView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
-                children: [
-                  _Panel(
-                    header: const [
-                      Expanded(child: _H('القسم')),
-                      _H('عدد المنتجات', width: 110),
-                      _H('', width: 56),
-                    ],
-                    rows: [
-                      for (final c in state.categories)
-                        _PanelRow(
-                          key: Key('category-${c.id}'),
-                          onTap: () => _categoryDialog(
-                            context,
-                            cubit,
-                            existing: c,
-                            picker: picker,
-                          ),
-                          children: [
-                            Expanded(child: _Name(c.name)),
-                            _Cell('${c.productCount}', width: 110),
-                            SizedBox(
-                              width: 56,
-                              child: IconButton(
-                                key: Key('delete-category-${c.id}'),
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  size: 18,
-                                ),
-                                onPressed: () async {
-                                  if (await _confirm(
-                                    context,
-                                    'تحذف القسم "${c.name}"؟',
-                                  )) {
-                                    await cubit.deleteCategory(c.id);
-                                  }
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
+          : _TablePage(
+              header: const [
+                Expanded(child: _H('القسم')),
+                _H('عدد المنتجات', width: 110),
+                _H('', width: 56),
+              ],
+              rowCount: state.categories.length,
+              rowBuilder: (context, i) {
+                final c = state.categories[i];
+                return _PanelRow(
+                  key: Key('category-${c.id}'),
+                  last: i == state.categories.length - 1,
+                  onTap: () => _categoryDialog(
+                    context,
+                    cubit,
+                    existing: c,
+                    picker: picker,
                   ),
-                ],
-              ),
+                  children: [
+                    Expanded(child: _Name(c.name)),
+                    _Cell('${c.productCount}', width: 110),
+                    SizedBox(
+                      width: 56,
+                      child: IconButton(
+                        key: Key('delete-category-${c.id}'),
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        onPressed: () async {
+                          if (await _confirm(
+                            context,
+                            'تحذف القسم "${c.name}"؟',
+                          )) {
+                            await cubit.deleteCategory(c.id);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
     );
   }
@@ -280,71 +263,63 @@ class _Products extends StatelessWidget {
       ),
       body: state.products.isEmpty
           ? const Center(child: Text('مفيش منتجات لسه.'))
-          : _panelWrap(
-              ListView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
-                children: [
-                  _Panel(
-                    header: const [
-                      Expanded(child: _H('المنتج')),
-                      _H('السعر (ج.م)', width: 110),
-                      _H('اتباع', width: 90),
-                      _H('', width: 56),
-                    ],
-                    rows: [
-                      for (final p in state.products)
-                        _PanelRow(
-                          key: Key('product-${p.id}'),
-                          onTap: () => _productDialog(
-                            context,
-                            cubit,
-                            state.categories,
-                            existing: p,
-                            picker: picker,
-                          ),
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _Name(p.name),
-                                  if (p.brand.isNotEmpty)
-                                    Text(
-                                      p.brand,
-                                      style: const TextStyle(
-                                        fontSize: 10.5,
-                                        color: Color(0xFF9CA3AF),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            _Cell('${p.price}', width: 110),
-                            _Cell('${p.soldCount}', width: 90),
-                            SizedBox(
-                              width: 56,
-                              child: IconButton(
-                                key: Key('delete-product-${p.id}'),
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  size: 18,
-                                ),
-                                onPressed: () async {
-                                  if (await _confirm(
-                                    context,
-                                    'تحذف المنتج "${p.name}"؟',
-                                  )) {
-                                    await cubit.deleteProduct(p.id);
-                                  }
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
+          : _TablePage(
+              header: const [
+                Expanded(child: _H('المنتج')),
+                _H('السعر (ج.م)', width: 110),
+                _H('اتباع', width: 90),
+                _H('', width: 56),
+              ],
+              rowCount: state.products.length,
+              rowBuilder: (context, i) {
+                final p = state.products[i];
+                return _PanelRow(
+                  key: Key('product-${p.id}'),
+                  last: i == state.products.length - 1,
+                  onTap: () => _productDialog(
+                    context,
+                    cubit,
+                    state.categories,
+                    existing: p,
+                    picker: picker,
                   ),
-                ],
-              ),
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _Name(p.name),
+                          if (p.brand.isNotEmpty)
+                            Text(
+                              p.brand,
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                color: Color(0xFF9CA3AF),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    _Cell('${p.price}', width: 110),
+                    _Cell('${p.soldCount}', width: 90),
+                    SizedBox(
+                      width: 56,
+                      child: IconButton(
+                        key: Key('delete-product-${p.id}'),
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        onPressed: () async {
+                          if (await _confirm(
+                            context,
+                            'تحذف المنتج "${p.name}"؟',
+                          )) {
+                            await cubit.deleteProduct(p.id);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
     );
   }
@@ -501,70 +476,64 @@ class _Orders extends StatelessWidget {
       return const Center(child: Text('مفيش طلبات لسه.'));
     }
     final cubit = context.read<StoreAdminCubit>();
-    return _panelWrap(
-      ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
-        children: [
-          _Panel(
-            header: const [
-              Expanded(child: _H('الطلب')),
-              _H('الإجمالي (ج.م)', width: 110),
-              _H('الحالة', width: 120),
-              _H('', width: 56),
-            ],
-            rows: [
-              for (final o in state.orders)
-                _PanelRow(
-                  key: Key('order-${o.orderId}'),
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _Name('طلب #${o.number}'),
-                          Text(
-                            '${o.itemCount} عنصر',
-                            style: const TextStyle(
-                              fontSize: 10.5,
-                              color: Color(0xFF9CA3AF),
-                            ),
-                          ),
-                        ],
-                      ),
+    return _TablePage(
+      header: const [
+        Expanded(child: _H('الطلب')),
+        _H('الإجمالي (ج.م)', width: 110),
+        _H('الحالة', width: 120),
+        _H('', width: 56),
+      ],
+      rowCount: state.orders.length,
+      rowBuilder: (context, i) {
+        final o = state.orders[i];
+        return _PanelRow(
+          key: Key('order-${o.orderId}'),
+          last: i == state.orders.length - 1,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Name('طلب #${o.number}'),
+                  Text(
+                    '${o.itemCount} عنصر',
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: Color(0xFF9CA3AF),
                     ),
-                    _Cell('${o.total}', width: 110),
-                    SizedBox(
-                      width: 120,
-                      child: Text(
-                        o.status.label,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF6B7280),
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 56,
-                      child: o.status.next.isEmpty
-                          ? const SizedBox.shrink()
-                          : PopupMenuButton<StoreOrderStatus>(
-                              key: Key('status-${o.orderId}'),
-                              onSelected: (s) =>
-                                  cubit.setOrderStatus(o.orderId, s),
-                              itemBuilder: (_) => [
-                                for (final s in o.status.next)
-                                  PopupMenuItem(value: s, child: Text(s.label)),
-                              ],
-                            ),
-                    ),
-                  ],
+                  ),
+                ],
+              ),
+            ),
+            _Cell('${o.total}', width: 110),
+            SizedBox(
+              width: 120,
+              child: Text(
+                o.status.label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF6B7280),
                 ),
-            ],
-          ),
-        ],
-      ),
+              ),
+            ),
+            SizedBox(
+              width: 56,
+              child: o.status.next.isEmpty
+                  ? const SizedBox.shrink()
+                  : PopupMenuButton<StoreOrderStatus>(
+                      key: Key('status-${o.orderId}'),
+                      onSelected: (s) => cubit.setOrderStatus(o.orderId, s),
+                      itemBuilder: (_) => [
+                        for (final s in o.status.next)
+                          PopupMenuItem(value: s, child: Text(s.label)),
+                      ],
+                    ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -808,46 +777,154 @@ class _MetricCard extends StatelessWidget {
 }
 
 /// One dashboard table: a header line, then its rows.
-class _Panel extends StatelessWidget {
-  const _Panel({required this.header, required this.rows});
+/// A dashboard table page: a header band, then its rows, built lazily so a
+/// long catalog only builds what the screen shows.
+class _TablePage extends StatelessWidget {
+  const _TablePage({
+    required this.header,
+    required this.rowCount,
+    required this.rowBuilder,
+  });
 
   final List<Widget> header;
-  final List<Widget> rows;
+  final int rowCount;
+  final Widget Function(BuildContext, int) rowBuilder;
+
+  @override
+  Widget build(BuildContext context) => _panelWrap(
+    ListView.builder(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+      itemCount: rowCount + 1,
+      itemBuilder: (context, i) =>
+          i == 0 ? _HeaderBand(header: header) : rowBuilder(context, i - 1),
+    ),
+  );
+}
+
+class _HeaderBand extends StatelessWidget {
+  const _HeaderBand({required this.header});
+
+  final List<Widget> header;
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFFE7E7EF)),
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+    decoration: const BoxDecoration(
+      color: Color(0xFFF7F7FB),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      border: Border(
+        top: BorderSide(color: Color(0xFFE7E7EF)),
+        left: BorderSide(color: Color(0xFFE7E7EF)),
+        right: BorderSide(color: Color(0xFFE7E7EF)),
+      ),
     ),
-    clipBehavior: Clip.antiAlias,
+    child: Row(children: header),
+  );
+}
+
+/// The dashboard's loading state: the panel's own shape, not a bare spinner.
+class _LoadingPanel extends StatelessWidget {
+  const _LoadingPanel();
+
+  @override
+  Widget build(BuildContext context) => Center(
     child: Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          color: const Color(0xFFF7F7FB),
-          child: Row(children: header),
+        const SizedBox(
+          width: 26,
+          height: 26,
+          child: CircularProgressIndicator(strokeWidth: 2.4),
         ),
-        for (final row in rows) row,
+        const SizedBox(height: 14),
+        const Text(
+          'بنجهّز لوحة التحكم…',
+          style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+        ),
       ],
     ),
   );
 }
 
+/// The dashboard's failure state: what went wrong and one way forward.
+class _ErrorPanel extends StatelessWidget {
+  const _ErrorPanel({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: _panelWrap(
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE7E7EF)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.cloud_off_outlined,
+                size: 26,
+                color: Color(0xFF9CA3AF),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF374151),
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: onRetry,
+                child: const Text('إعادة المحاولة'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _PanelRow extends StatelessWidget {
-  const _PanelRow({super.key, required this.children, this.onTap});
+  const _PanelRow({
+    super.key,
+    required this.children,
+    this.onTap,
+    this.last = false,
+  });
 
   final List<Widget> children;
   final VoidCallback? onTap;
+  final bool last;
 
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Color(0xFFF0F0F5))),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: last
+            ? const BorderRadius.vertical(bottom: Radius.circular(16))
+            : null,
+        border: last
+            ? Border.all(color: const Color(0xFFE7E7EF))
+            : const Border(
+                top: BorderSide(color: Color(0xFFF0F0F5)),
+                left: BorderSide(color: Color(0xFFE7E7EF)),
+                right: BorderSide(color: Color(0xFFE7E7EF)),
+              ),
       ),
       child: Row(children: children),
     ),
