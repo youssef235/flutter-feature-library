@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'apps_api.dart';
 import 'apps_store.dart';
+import 'dashboard_customizer.dart';
 import 'local_runner.dart';
 import 'component_info.dart';
 import 'components_screen.dart';
@@ -2019,6 +2020,8 @@ class _AppDetailsBody extends StatelessWidget {
                 _BuildButton(store: store, app: app),
                 const SizedBox(height: 10),
                 LocalBuildPanel(app: app),
+                const SizedBox(height: 10),
+                DashboardCustomizer(store: store, app: app),
               ],
             ),
             if (t.id == 'store') ...[

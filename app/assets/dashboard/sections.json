@@ -1,0 +1,24 @@
+{
+  "features": {
+    "store_catalog": [
+      {
+        "collection": "categories",
+        "id": "store_catalog.categories",
+        "label": "الأقسام"
+      },
+      {
+        "collection": "products",
+        "id": "store_catalog.products",
+        "label": "المنتجات"
+      }
+    ],
+    "store_orders": [
+      {
+        "collection": "orders",
+        "id": "store_orders.orders",
+        "label": "الطلبات"
+      }
+    ]
+  },
+  "schema": 1
+}

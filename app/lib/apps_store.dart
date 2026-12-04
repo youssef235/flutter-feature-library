@@ -480,6 +480,49 @@ class AppsStore extends ChangeNotifier {
   Map<String, dynamic> _settingsWith(AppProject app, List<String> components) =>
       {...app.settings, 'template': app.templateId, 'features': components};
 
+  /// Saves the app's own dashboard: which pages it shows, in which order, and
+  /// what each page is called. The app's settings carry it, so the dashboard
+  /// config for this app is built from its own words, not a shared default.
+  Future<void> setDashboard(
+    String id, {
+    List<String> order = const [],
+    List<String> hidden = const [],
+    Map<String, String> labels = const {},
+  }) async {
+    final app = byId(id);
+    if (app == null) return;
+    final clean = {
+      if (order.isNotEmpty) 'order': order,
+      if (hidden.isNotEmpty) 'hidden': hidden,
+      if (labels.isNotEmpty)
+        'labels': {
+          for (final e in labels.entries)
+            if (e.value.trim().isNotEmpty) e.key: e.value.trim(),
+        },
+    };
+    final settings = _settingsWith(app, app.components);
+    if (clean.isEmpty) {
+      settings.remove('dashboard');
+    } else {
+      settings['dashboard'] = clean;
+    }
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null) {
+      app.settings = settings;
+      notifyListeners();
+      return;
+    }
+    try {
+      final saved = await api.update(uid, id, name: app.name, settings: settings);
+      app.settings = saved.settings;
+      _log('اتظبطت لوحة تحكم «${app.name}»', 'edited');
+      notifyListeners();
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
   Future<void> setComponents(String id, List<String> components) async {
     final app = byId(id);
     final uid = _userId;
