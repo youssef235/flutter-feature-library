@@ -273,9 +273,9 @@ Future<void> _categoryDialog(
             onPressed: () => Navigator.pop(c),
             child: const Text('إلغاء'),
           ),
-          FilledButton(
+          _SaveButton(
             key: const Key('save-category'),
-            onPressed: () async {
+            onSave: () async {
               final ok = await cubit.saveCategory(
                 StoreAdminCategoryInput(
                   name: name.text,
@@ -288,11 +288,40 @@ Future<void> _categoryDialog(
               );
               if (ok && c.mounted) Navigator.pop(c);
             },
-            child: const Text('حفظ'),
           ),
         ],
       ),
     ),
+  );
+}
+
+/// The dialogs' save button: shows "بيتحفظ…" and ignores presses until the
+/// save answers, so a slow server cannot get the same item twice.
+class _SaveButton extends StatefulWidget {
+  const _SaveButton({super.key, required this.onSave});
+  final Future<void> Function() onSave;
+
+  @override
+  State<_SaveButton> createState() => _SaveButtonState();
+}
+
+class _SaveButtonState extends State<_SaveButton> {
+  bool _saving = false;
+
+  Future<void> _press() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await widget.onSave();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: _saving ? null : _press,
+    child: Text(_saving ? 'بيتحفظ…' : 'حفظ'),
   );
 }
 
@@ -496,9 +525,9 @@ Future<void> _productDialog(
               onPressed: () => Navigator.pop(c),
               child: const Text('إلغاء'),
             ),
-            FilledButton(
+            _SaveButton(
               key: const Key('save-product'),
-              onPressed: () async {
+              onSave: () async {
                 final ok = await cubit.saveProduct(
                   StoreAdminProductInput(
                     categoryId: catId,
@@ -516,7 +545,6 @@ Future<void> _productDialog(
                 );
                 if (ok && c.mounted) Navigator.pop(c);
               },
-              child: const Text('حفظ'),
             ),
           ],
         ),
