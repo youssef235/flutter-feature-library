@@ -1,6 +1,8 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'soft_field.dart';
+
 /// The client's own Paymob details, typed here and checked here. Nothing is
 /// sent anywhere: saving needs a backend change the owner has not approved
 /// yet, so the button stays off and the values live only in this screen's
@@ -221,7 +223,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
                 fontSize: 11.5,
                 color: Midnight.muted,
               ),
-              border: const OutlineInputBorder(),
+              border: softFieldBorder,
             ),
           ),
           if (error != null)

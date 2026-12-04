@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'apps_store.dart';
 import 'dashboard_pages.dart';
+import 'soft_field.dart';
 
 /// The app owner's own dashboard, page by page: which pages show, in what
 /// order, and what each is called. Saved on the app, so every app has its own
@@ -242,7 +243,7 @@ class _DashboardCustomizerState extends State<DashboardCustomizer> {
                   fontSize: 12.5,
                   color: Midnight.muted,
                 ),
-                border: const OutlineInputBorder(),
+                border: softFieldBorder,
               ),
             ),
           ),

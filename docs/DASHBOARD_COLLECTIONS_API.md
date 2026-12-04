@@ -21,13 +21,24 @@ shows any app's data without code per app type. Today the shell
       { "name": "bookings", "label": "الحجوزات",
         "fields": [
           {"key":"customer","label":"العميل","type":"text","list":true},
-          {"key":"starts_at","label":"الميعاد","type":"datetime","list":true},
+          {"key":"starts_at","label":"الميعاد","type":"number","list":true},
           {"key":"status","label":"الحالة","type":"enum",
            "options":["new","confirmed","done","cancelled"],"list":true,"editable":true}
         ],
         "actions": ["create","update","delete"] } ] }
 
-Field types: text, longtext, number, money, bool, datetime, enum, image, ref.
+Field types are the ones the feature manifests already use:
+text, multiline, number, money, enum, icon, image, reference, toggle, list.
+(`reference` carries `refCollection`; `enum` carries `options`.)
+The describe response is built from each feature's `admin.collections[]` in
+`feature.manifest.json` (id, label, titleKey, subtitleKey, creatable,
+deletable, fields[{key,type,label,required,editable}]). No new manifest shape.
+
+Optional additions per field, with defaults so existing manifests need no edit
+(agreed with the Owner's side; manifests stay frozen):
+- `list`: show as a table column. Default true for the first 3 fields.
+- `filterable`: default true for `enum`, else false.
+- `sortable`: default false.
 The dashboard draws list columns, forms and filters from this alone.
 
 ## 2. List
