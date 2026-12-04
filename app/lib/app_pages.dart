@@ -1992,6 +1992,7 @@ class _BuildButton extends StatefulWidget {
 class _BuildButtonState extends State<_BuildButton> {
   bool _busy = false;
   ApkAbi _abi = ApkAbi.arm;
+  BuildTarget _target = BuildTarget.android;
 
   /// After a successful build, the picker stays hidden until the user asks
   /// for another build with a different APK type.
@@ -2014,6 +2015,100 @@ class _BuildButtonState extends State<_BuildButton> {
       'ملف واحد لكل المعماريات اللي يدعمها \u2066Flutter\u2069: \u2066ARM\u2069 و\u2066x86_64\u2069.',
     ),
   ];
+
+  /// The platform choice. iOS is offered as an unsigned file and says so
+  /// before the build starts, not after it finishes.
+  Widget _targetPicker() {
+    const options = [
+      (
+        BuildTarget.android,
+        'أندرويد (APK)',
+        'ملف يتثبّت على الموبايل على طول.',
+      ),
+      (
+        BuildTarget.ios,
+        'iOS (ملف غير موقّع)',
+        'ملف غير موقّع: مش هيتثبّت على الآيفون. التوقيع محتاج حساب Apple Developer.',
+      ),
+    ];
+    return Column(
+      key: const Key('target_picker'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(bottom: 6),
+          child: Text(
+            'نوع البناء',
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          ),
+        ),
+        for (final o in options)
+          InkWell(
+            key: Key('target_${o.$1.wire}'),
+            onTap: _busy ? null : () => setState(() => _target = o.$1),
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    _target == o.$1
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    size: 20,
+                    color: _target == o.$1
+                        ? Theme.of(context).colorScheme.primary
+                        : null,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          o.$2,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        Text(o.$3, style: const TextStyle(fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+
+  Widget _iosNote() {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('ios_unsigned_note'),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, size: 18),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'هيتنزّل ملف \u2066zip\u2069 فيه التطبيق بدون توقيع. '
+              'مش هيتثبّت على الآيفون، ومحتاج توقيع بحساب \u2066Apple Developer\u2069 على \u2066Mac\u2069.',
+              style: TextStyle(fontSize: 12, height: 1.5),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _picker() {
     return Column(
@@ -2081,11 +2176,14 @@ class _BuildButtonState extends State<_BuildButton> {
   }
 
   Widget _downloadButton(AppProject app) {
+    final ios = app.buildTarget == BuildTarget.ios;
     return PuiButton(
-      key: const Key('download_apk'),
+      key: Key(ios ? 'download_ios' : 'download_apk'),
       tint: _tint,
       loading: _busy,
-      label: _busy ? 'جاري تجهيز التحميل' : 'تحميل APK',
+      label: _busy
+          ? 'جاري تجهيز التحميل'
+          : (ios ? 'تحميل ملف iOS (غير موقّع)' : 'تحميل APK'),
       onPressed: _busy
           ? null
           : () async {
@@ -2093,7 +2191,9 @@ class _BuildButtonState extends State<_BuildButton> {
               setState(() => _busy = true);
               String msg;
               try {
-                final saved = await widget.store.downloadApk(app.id);
+                final saved = ios
+                    ? await widget.store.downloadIos(app.id)
+                    : await widget.store.downloadApk(app.id);
                 msg = saved
                     ? 'بدأ التحميل. المتصفح هيعرض شريط التقدّم، والملف كبير فممكن ياخد وقت.'
                     : 'التنزيل متاح من المتصفح فقط.';
@@ -2126,30 +2226,40 @@ class _BuildButtonState extends State<_BuildButton> {
       );
     }
     if (status == BuildStatus.success && !_another) {
+      final ios = app.buildTarget == BuildTarget.ios;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (ios) _iosNote(),
           _downloadButton(app),
           TextButton(
             key: const Key('build_another_apk'),
             onPressed: () => setState(() => _another = true),
-            child: const Text('بناء نسخة تانية (نوع APK مختلف)'),
+            child: const Text('بناء نسخة تانية (نوع مختلف)'),
           ),
         ],
       );
     }
+    final ios = _target == BuildTarget.ios;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _picker(),
+        _targetPicker(),
+        if (ios) _iosNote() else _picker(),
         PuiButton(
           key: const Key('start_build'),
           loading: _busy,
-          label: status == null ? 'ابدأ البناء' : 'إعادة البناء',
+          label: ios
+              ? 'ابدأ بناء iOS'
+              : (status == null ? 'ابدأ البناء' : 'إعادة البناء'),
           onPressed: _busy
               ? null
               : () => _run(() async {
-                  await widget.store.startBuild(app.id, abi: _abi);
+                  await widget.store.startBuild(
+                    app.id,
+                    abi: _abi,
+                    target: _target,
+                  );
                   if (mounted) setState(() => _another = false);
                 }),
         ),

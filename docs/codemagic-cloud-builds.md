@@ -47,3 +47,14 @@ Replace the GitHub-dispatch step behind `POST /api/v1/apps/{userId}/{appId}/buil
 `tools/cm_reference/cm_builds.js` is a runnable spec of steps 1-6 (JavaScript, mocks only), tested by
 `node tools/cm_reference/test_cm_builds.mjs`. `tools/ci_app_build.py` is the CI side:
 `python3 tools/ci_app_build.py android|ios --dry-run` exports the app and prints the build command.
+
+## What the site sends (frontend, done)
+- `POST .../build` takes `{"abi": "...", "platform": "ios"}`. The `platform` field only goes out when
+  it is `ios`: an Android build keeps the old body, so an older backend keeps working unchanged.
+- The build response may carry `platform`; without it the build counts as Android. The app detail
+  page keeps the requested platform on the project, so a finished iOS build shows
+  "تحميل ملف iOS (غير موقّع)" and the Android one keeps "تحميل APK".
+- If the backend ignores `platform` and answers with an Android build, the site says so
+  ("السيرفر الحالي لسه مش بيدعم بناء iOS") instead of letting an APK pass for an iOS file.
+- Covered by `app/test/ios_build_test.dart` (7 tests) and the `platform` case in
+  `app/test/apk_abi_wire_test.dart`.

@@ -107,6 +107,7 @@ class AppBuild {
     this.failureCode,
     this.failureMessage,
     this.progress,
+    this.target = BuildTarget.android,
   });
 
   final String buildId;
@@ -117,6 +118,10 @@ class AppBuild {
   final String? failureMessage;
   final BuildProgress? progress;
 
+  /// What the build produces: an Android APK or an unsigned iOS app.
+  /// Older servers do not report it, so it defaults to Android.
+  final BuildTarget target;
+
   factory AppBuild.fromJson(Map<String, dynamic> j) => AppBuild(
     buildId: j['buildId'] as String,
     appId: (j['appId'] as String?) ?? '',
@@ -125,6 +130,7 @@ class AppBuild {
     failureCode: j['failureCode'] as String?,
     failureMessage: j['failureMessage'] as String?,
     progress: BuildProgress.fromJson(j['progress']),
+    target: BuildTarget.parse(j['platform'] as String?),
   );
 }
 
@@ -182,6 +188,22 @@ enum ApkAbi {
   final String wire;
 }
 
+/// What a build produces. `wire` is the `platform` value the server takes.
+enum BuildTarget {
+  /// An installable APK.
+  android('android'),
+
+  /// A zip of the iOS app without a signature. It cannot be installed on an
+  /// iPhone as is: signing needs an Apple Developer account.
+  ios('ios');
+
+  const BuildTarget(this.wire);
+  final String wire;
+
+  static BuildTarget parse(String? v) =>
+      v == ios.wire ? ios : android;
+}
+
 /// The platform's apps and builds API (`/apps/{userId}/...`).
 abstract interface class AppsApi {
   Future<List<ServerApp>> list(String userId);
@@ -205,6 +227,7 @@ abstract interface class AppsApi {
     String userId,
     String appId, {
     ApkAbi abi = ApkAbi.arm,
+    BuildTarget target = BuildTarget.android,
   });
 
   Future<AppBuild> build(String userId, String appId, String buildId);
@@ -282,10 +305,15 @@ class HttpAppsApi implements AppsApi {
     String userId,
     String appId, {
     ApkAbi abi = ApkAbi.arm,
+    BuildTarget target = BuildTarget.android,
   }) async => AppBuild.fromJson(
     await _client.postJson(
       '${_app(userId, appId)}/build',
-      body: {'abi': abi.wire},
+      body: {
+        'abi': abi.wire,
+        // Android is the default, so the field only goes out when it differs.
+        if (target != BuildTarget.android) 'platform': target.wire,
+      },
     ),
   );
 

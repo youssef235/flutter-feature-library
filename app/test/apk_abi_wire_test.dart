@@ -27,11 +27,13 @@ void main() {
       await api.startBuild('u1', 'a1', abi: abi);
     }
     await api.startBuild('u1', 'a1');
+    await api.startBuild('u1', 'a1', target: BuildTarget.ios);
     expect(seen, [
       'POST /apps/u1/a1/build {"abi":"arm"}',
       'POST /apps/u1/a1/build {"abi":"emulator"}',
       'POST /apps/u1/a1/build {"abi":"universal"}',
       'POST /apps/u1/a1/build {"abi":"arm"}',
+      'POST /apps/u1/a1/build {"abi":"arm","platform":"ios"}',
     ]);
   });
 }

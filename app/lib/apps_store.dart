@@ -79,6 +79,7 @@ class AppProject {
     this.settings = const {},
     this.build,
     this.synced = true,
+    this.buildTarget = BuildTarget.android,
   });
 
   /// The server's id (a UUID). Legacy device-only apps keep their old
@@ -95,6 +96,10 @@ class AppProject {
 
   /// The newest build the server reported, null before the first build.
   AppBuild? build;
+
+  /// What the last build asked for. Kept on the project because the status
+  /// responses of older servers do not say which platform a build is for.
+  BuildTarget buildTarget;
 
   /// False for an app that exists only on this device.
   final bool synced;
@@ -486,16 +491,31 @@ class AppsStore extends ChangeNotifier {
   // ── builds ──
 
   /// Asks the server to build the app. The status then follows the server.
-  Future<void> startBuild(String id, {ApkAbi abi = ApkAbi.arm}) async {
+  Future<void> startBuild(
+    String id, {
+    ApkAbi abi = ApkAbi.arm,
+    BuildTarget target = BuildTarget.android,
+  }) async {
     final app = byId(id);
     final uid = _userId;
     final api = this.api;
     if (app == null || uid == null || api == null) return;
+    var ignoredIos = false;
     try {
-      app.build = await api.startBuild(uid, id, abi: abi);
-      _log('بدأ بناء «${app.name}»', 'building');
+      app.build = await api.startBuild(uid, id, abi: abi, target: target);
+      app.buildTarget = app.build?.target ?? target;
+      _log(
+        target == BuildTarget.ios
+            ? 'بدأ بناء iOS (ملف غير موقّع) لـ «${app.name}»'
+            : 'بدأ بناء «${app.name}»',
+        'building',
+      );
       notifyListeners();
       _syncPoller();
+      // An older server ignores the platform field and builds an APK. Say so
+      // instead of letting an APK pass for an iOS file.
+      ignoredIos =
+          target == BuildTarget.ios && app.build?.target != BuildTarget.ios;
     } on ApiException catch (e) {
       if (e.code == 'BUILD_ALREADY_RUNNING') {
         await _refreshBuild(app);
@@ -506,6 +526,11 @@ class AppsStore extends ChangeNotifier {
       throw AppsFailure(friendlyApiMessage(e));
     } catch (e) {
       throw AppsFailure(_messageOf(e));
+    }
+    if (ignoredIos) {
+      throw const AppsFailure(
+        'السيرفر الحالي لسه مش بيدعم بناء iOS، فالبناء اللي بدأ ده APK أندرويد.',
+      );
     }
   }
 
@@ -520,6 +545,9 @@ class AppsStore extends ChangeNotifier {
       } else if (current == null) {
         final all = await api.builds(uid, app.id);
         app.build = all.isEmpty ? null : all.first;
+      }
+      if (app.build?.target == BuildTarget.ios) {
+        app.buildTarget = BuildTarget.ios;
       }
       final b = app.build;
       if (b != null &&
@@ -586,6 +614,21 @@ class AppsStore extends ChangeNotifier {
     } catch (e) {
       throw AppsFailure(_messageOf(e));
     }
+  }
+
+  /// Same as [downloadApk] for an unsigned iOS build: the file is a zip that
+  /// holds the app without a signature, so it cannot be installed on an
+  /// iPhone until someone signs it with an Apple Developer account.
+  Future<bool> downloadIos(String id) async {
+    final app = byId(id);
+    final build = app?.build;
+    if (app == null || build == null) {
+      throw const AppsFailure('مفيش بناء جاهز للتحميل.');
+    }
+    if (app.buildTarget != BuildTarget.ios && build.target != BuildTarget.ios) {
+      throw const AppsFailure('البناء ده APK أندرويد، مش ملف iOS.');
+    }
+    return downloadApk(id);
   }
 
   /// Same as [downloadApk] for the source zip of the successful build.
@@ -745,18 +788,28 @@ class MemoryAppsApi implements AppsApi {
   /// The abi of the last build request, so tests can see what was sent.
   ApkAbi? lastAbi;
 
+  /// The platform of the last build request.
+  BuildTarget? lastTarget;
+
+  /// When false the server behaves like an older one: it ignores the platform
+  /// field and always reports an Android build.
+  bool echoesTarget = true;
+
   @override
   Future<AppBuild> startBuild(
     String userId,
     String appId, {
     ApkAbi abi = ApkAbi.arm,
+    BuildTarget target = BuildTarget.android,
   }) async {
     _maybeFail('startBuild');
     lastAbi = abi;
+    lastTarget = target;
     final b = AppBuild(
       buildId: 'b-${++_n}',
       appId: appId,
       status: BuildStatus.queued,
+      target: echoesTarget ? target : BuildTarget.android,
     );
     (_builds[appId] ??= []).insert(0, b);
     return b;
@@ -774,6 +827,7 @@ class MemoryAppsApi implements AppsApi {
       buildId: buildId,
       appId: appId,
       status: steps.removeAt(0),
+      target: current.target,
     );
     final list = _builds[appId]!;
     list[list.indexWhere((b) => b.buildId == buildId)] = next;
