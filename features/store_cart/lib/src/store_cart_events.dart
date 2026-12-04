@@ -17,3 +17,14 @@ final class StoreOrderPlaced extends AppEvent {
   final String shippingLabel;
   final String addressLabel;
 }
+
+/// Emitted when the user taps تأكيد الطلب (s7). The host decides what
+/// happens next: with a payment feature mounted it opens the payment screen
+/// with this total and places the order after the payment reads PAID; with
+/// none mounted it calls confirmOrder() straight away.
+final class StoreCheckoutStarted extends AppEvent {
+  const StoreCheckoutStarted(this.total);
+
+  /// The cart's total, in the app's currency.
+  final double total;
+}

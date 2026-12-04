@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'apps_api.dart';
 import 'composition_closure.dart';
 import 'presets/presets.dart';
@@ -456,6 +458,8 @@ class _BannaAppState extends State<BannaApp> {
     ),
   );
 
+  final List<StreamSubscription<Object?>> _storeFlow = [];
+
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
 
@@ -463,6 +467,37 @@ class _BannaAppState extends State<BannaApp> {
   void initState() {
     super.initState();
     _catalogFeature?.cartBarBuilder = _buildCartBar;
+    // The store's payment step: the cart announces a checkout with its
+    // total, the host opens the payment screen, and the order is placed
+    // only after the payment reads PAID (or straight away when no payment
+    // feature is composed). Features never import each other (rule 11).
+    _storeFlow.add(
+      widget.eventBus.on<StoreCheckoutStarted>().listen((event) {
+        final cart = widget.features
+            .whereType<StoreCartFeature>()
+            .firstOrNull;
+        final payment = widget.features
+            .whereType<StorePaymentFeature>()
+            .firstOrNull;
+        final uid = PreviewSession.userId ?? _sessionUserId;
+        if (cart == null) return;
+        if (payment == null || uid == null || event.total <= 0) {
+          cart.cubit.confirmOrder();
+          return;
+        }
+        payment.loadFor(uid, total: event.total);
+        _navigatorKey.currentState?.pushNamed(StorePaymentFeature.homeRoute);
+      }),
+    );
+    _storeFlow.add(
+      widget.eventBus.on<StorePaymentCompleted>().listen((_) {
+        widget.features
+            .whereType<StoreCartFeature>()
+            .firstOrNull
+            ?.cubit
+            .confirmOrder();
+      }),
+    );
     // Host-level routing driven by feature events: the auth feature never
     // knows what comes after login.
     // Registered last in initState (see restoreSavedSession below).
@@ -707,6 +742,14 @@ class _BannaAppState extends State<BannaApp> {
                   ? PlatformLoginPage(auth: auth)
                   : e.value(ctx),
     };
+  }
+
+  @override
+  void dispose() {
+    for (final sub in _storeFlow) {
+      sub.cancel();
+    }
+    super.dispose();
   }
 
   @override

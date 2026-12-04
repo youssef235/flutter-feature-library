@@ -88,7 +88,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                       : 'تأكيد الطلب — ${cartFormatPrice(cart.total)}',
                   onPressed: state.checkingOut
                       ? null
-                      : () => cubit.confirmOrder(),
+                      : () => cubit.startCheckout(),
                 ),
                 if (state.errorMessage != null)
                   Padding(

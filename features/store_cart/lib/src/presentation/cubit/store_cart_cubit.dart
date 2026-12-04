@@ -127,7 +127,15 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
 
   void selectPayment(String label) => emit(state.copyWith(paymentLabel: label));
 
-  /// The s7 تأكيد الطلب tap: places the order and emits StoreOrderPlaced.
+  /// The s7 تأكيد الطلب tap when a payment step may come first: announces
+  /// the total and lets the host decide. The order is placed by
+  /// [confirmOrder] once the host says so.
+  void startCheckout() {
+    if (state.checkingOut) return;
+    _eventBus.emit(StoreCheckoutStarted(state.cart?.total ?? 0));
+  }
+
+  /// Places the order and emits StoreOrderPlaced.
   Future<void> confirmOrder() async {
     final userId = state.userId;
     if (userId == null || state.checkingOut) return;
