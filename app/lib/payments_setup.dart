@@ -115,6 +115,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
                     style: const TextStyle(fontFamily: 'Cairo', fontSize: 12),
                   ),
                   selected: _mode == m,
+                  side: _mode == m ? null : softFieldBorder.borderSide,
                   onSelected: (_) => setState(() => _mode = m),
                 ),
               ),
