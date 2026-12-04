@@ -94,7 +94,9 @@ class StoreAdminScreen extends StatelessWidget {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1040),
-                  child: TabBar(tabs: [for (final t in tabs) Tab(text: t.label)]),
+                  child: TabBar(
+                    tabs: [for (final t in tabs) Tab(text: t.label)],
+                  ),
                 ),
               ),
             ),
@@ -185,7 +187,12 @@ class _Categories extends StatelessWidget {
         label: const Text('قسم جديد'),
       ),
       body: state.categories.isEmpty
-          ? const Center(child: Text('مفيش أقسام لسه. أضف أول قسم.'))
+          ? const _EmptyState(
+              key: Key('empty-categories'),
+              icon: Icons.category_outlined,
+              title: 'مفيش أقسام لسه. أضف أول قسم.',
+              hint: 'الأقسام بترتّب منتجات متجرك. اضغط "قسم جديد".',
+            )
           : _TablePage(
               header: const [
                 Expanded(child: _H('القسم')),
@@ -350,7 +357,14 @@ class _Products extends StatelessWidget {
         label: const Text('منتج جديد'),
       ),
       body: state.products.isEmpty
-          ? const Center(child: Text('مفيش منتجات لسه.'))
+          ? _EmptyState(
+              key: const Key('empty-products'),
+              icon: Icons.inventory_2_outlined,
+              title: 'مفيش منتجات لسه.',
+              hint: state.categories.isEmpty
+                  ? 'أضف قسم الأول، وبعدها أضف منتجاتك.'
+                  : 'اضغط "منتج جديد" وأضف أول منتج.',
+            )
           : _TablePage(
               header: const [
                 Expanded(child: _H('المنتج')),
@@ -560,7 +574,12 @@ class _Orders extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.orders.isEmpty) {
-      return const Center(child: Text('مفيش طلبات لسه.'));
+      return const _EmptyState(
+        key: Key('empty-orders'),
+        icon: Icons.receipt_long_outlined,
+        title: 'مفيش طلبات لسه.',
+        hint: 'أي طلب جديد من تطبيقك هيظهر هنا.',
+      );
     }
     final cubit = context.read<StoreAdminCubit>();
     return _TablePage(
@@ -1175,4 +1194,59 @@ String _money(num v) {
     out.write(digits[i]);
   }
   return out.toString();
+}
+
+/// What a list shows while it has nothing: an icon, what is missing, and
+/// what to do next.
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.hint,
+  });
+
+  final IconData icon;
+  final String title;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.10),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 30, color: scheme.primary),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              hint,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12.5,
+                height: 1.5,
+                color: scheme.onSurface.withValues(alpha: 0.6),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

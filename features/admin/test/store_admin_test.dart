@@ -264,7 +264,13 @@ void main() {
           reason: bad,
         );
       }
-      for (final ok in [null, '', '  ', 'http://h/a.png', ' https://h/a.png ']) {
+      for (final ok in [
+        null,
+        '',
+        '  ',
+        'http://h/a.png',
+        ' https://h/a.png ',
+      ]) {
         expect(validateProduct(p(ok)), isNull, reason: '$ok');
       }
     });
