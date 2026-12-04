@@ -21,14 +21,18 @@ shows any app's data without code per app type. Today the shell
       { "feature": "booking_calendar", "name": "bookings", "label": "الحجوزات",
         "fields": [
           {"key":"customer","label":"العميل","type":"text","list":true},
-          {"key":"starts_at","label":"الميعاد","type":"number","list":true},
+          {"key":"starts_at","label":"الميعاد","type":"datetime","list":true},
           {"key":"status","label":"الحالة","type":"enum",
            "options":["new","confirmed","done","cancelled"],"list":true,"editable":true}
         ],
         "actions": ["create","update","delete"] } ] }
 
 Field types are the ones the feature manifests already use:
-text, multiline, number, money, enum, icon, image, reference, toggle, list.
+text, multiline, number, money, enum, icon, image, reference, toggle, list,
+plus `datetime` (ISO-8601 text; not in a manifest yet, backend accepts it).
+Value rules (backend): `money` and `number` are integers only, `toggle` is
+true/false, `list` is a flat list of values, `datetime` is an ISO string.
+The collection name may be sent as `name`, `id` or `collection`.
 (`reference` carries `refCollection`; `enum` carries `options`.)
 The describe response is built from each feature's `admin.collections[]` in
 `feature.manifest.json` (id, label, titleKey, subtitleKey, creatable,
