@@ -12,3 +12,10 @@ ios-nocodesign-*.zip
 android-ci-*.apk
 android-app.apk
 ios-app-unsigned.zip
+
+# signing keys and their passwords never go into the repo
+*.jks
+*.jks.enc
+*.keystore
+*.password
+keystore.properties
