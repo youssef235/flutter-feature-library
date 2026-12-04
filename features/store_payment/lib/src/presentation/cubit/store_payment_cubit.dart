@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/entities/payment_intent.dart';
 import '../../domain/entities/store_payment.dart';
 import '../../domain/repositories/store_payment_repository.dart';
 import '../../store_payment_events.dart';
@@ -14,12 +17,24 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
   StorePaymentCubit({
     required StorePaymentRepository repository,
     required EventBus eventBus,
+    Duration pollInterval = const Duration(milliseconds: 2500),
+    Duration pollTimeout = const Duration(seconds: 60),
   }) : _repository = repository,
        _eventBus = eventBus,
+       _pollInterval = pollInterval,
+       _pollTimeout = pollTimeout,
        super(const StorePaymentState());
 
   final StorePaymentRepository _repository;
   final EventBus _eventBus;
+
+  /// How often the screen reads a pending intent (the contract asks for
+  /// every 2-3 seconds) and how long it keeps asking before giving up.
+  final Duration _pollInterval;
+  final Duration _pollTimeout;
+
+  String? _userId;
+  var _stopPolling = false;
 
   Future<void> Function()? _retryLoad;
 
@@ -29,6 +44,7 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
   /// Entry point for hosts: the user's saved methods plus the order
   /// total this screen pays.
   Future<void> loadFor(String userId, {required double total}) async {
+    _userId = userId;
     _retryLoad = () => loadFor(userId, total: total);
     emit(state.copyWith(status: StorePaymentStatus.loading, total: total));
     try {
@@ -84,4 +100,87 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
     );
     emit(state.copyWith(paying: false, completed: true));
   }
+
+  /// Creates a payment intent for [amountMinor] (piasters) and starts
+  /// reading its state. The gateway's webhook never reaches the app, so
+  /// this GET is the only source of truth for the outcome.
+  Future<void> startCheckout({
+    required int amountMinor,
+    String? description,
+  }) async {
+    final userId = _userId;
+    if (userId == null || state.phase == PaymentIntentPhase.creating) return;
+    _stopPolling = false;
+    emit(
+      state.copyWith(
+        phase: PaymentIntentPhase.creating,
+        intent: () => null,
+        intentError: () => null,
+      ),
+    );
+    try {
+      final intent = await _repository.createIntent(
+        userId,
+        amountMinor: amountMinor,
+        description: description,
+      );
+      if (isClosed) return;
+      emit(
+        state.copyWith(intent: () => intent, phase: _phaseOf(intent.status)),
+      );
+      _eventBus.emit(PaymentCheckoutRequested(intent.checkoutUrl, intent.id));
+      unawaited(_pollIntent(userId));
+    } on StorePaymentException catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          phase: PaymentIntentPhase.none,
+          intentError: () => e.message,
+        ),
+      );
+    }
+  }
+
+  /// The user closed the payment screen: stop asking. The intent keeps its
+  /// last known state; nothing is invented.
+  void stopPolling() => _stopPolling = true;
+
+  Future<void> _pollIntent(String userId) async {
+    final started = DateTime.now();
+    while (!isClosed && !_stopPolling) {
+      final current = state.intent;
+      if (current == null || current.isFinal) return;
+      if (DateTime.now().difference(started) >= _pollTimeout) {
+        emit(state.copyWith(phase: PaymentIntentPhase.timedOut));
+        return;
+      }
+      await Future<void>.delayed(_pollInterval);
+      if (isClosed || _stopPolling) return;
+      try {
+        final fresh = await _repository.intent(userId, current.id);
+        if (isClosed || _stopPolling) return;
+        emit(
+          state.copyWith(
+            intent: () => fresh,
+            phase: _phaseOf(fresh.status),
+            intentError: () => null,
+          ),
+        );
+        if (fresh.isFinal) return;
+      } on StorePaymentException catch (e) {
+        if (isClosed || _stopPolling) return;
+        // A failed read is not a failed payment: keep the intent and the
+        // last known state, and keep asking until the deadline.
+        emit(state.copyWith(intentError: () => e.message));
+      }
+    }
+  }
+
+  static PaymentIntentPhase _phaseOf(PaymentIntentStatus status) =>
+      switch (status) {
+        PaymentIntentStatus.pending => PaymentIntentPhase.waiting,
+        PaymentIntentStatus.paid => PaymentIntentPhase.paid,
+        PaymentIntentStatus.failed => PaymentIntentPhase.failed,
+        PaymentIntentStatus.canceled => PaymentIntentPhase.canceled,
+      };
 }

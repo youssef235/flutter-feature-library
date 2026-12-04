@@ -19,3 +19,13 @@ final class StorePaymentCompleted extends AppEvent {
   final int? installmentMonths;
   final double? monthlyAmount;
 }
+
+/// Emitted after the backend creates a payment intent: the host opens
+/// [checkoutUrl] in the browser or a web view. The app never waits for the
+/// gateway's webhook — it reads the intent's state instead.
+final class PaymentCheckoutRequested extends AppEvent {
+  const PaymentCheckoutRequested(this.checkoutUrl, this.intentId);
+
+  final String checkoutUrl;
+  final String intentId;
+}

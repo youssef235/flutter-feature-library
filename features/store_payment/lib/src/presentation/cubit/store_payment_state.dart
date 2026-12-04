@@ -2,6 +2,18 @@ part of 'store_payment_cubit.dart';
 
 enum StorePaymentStatus { loading, ready, failure }
 
+/// Where a payment intent stands on the screen. PENDING keeps the screen
+/// asking; PAID, FAILED and CANCELED never change again.
+enum PaymentIntentPhase {
+  none,
+  creating,
+  waiting,
+  paid,
+  failed,
+  canceled,
+  timedOut,
+}
+
 /// Which s9 option is selected.
 enum StorePaymentChoice { savedCard, cashOnDelivery, wallet, installments }
 
@@ -17,6 +29,9 @@ final class StorePaymentState {
     this.paying = false,
     this.completed = false,
     this.errorMessage,
+    this.intent,
+    this.phase = PaymentIntentPhase.none,
+    this.intentError,
   });
 
   final StorePaymentStatus status;
@@ -30,6 +45,14 @@ final class StorePaymentState {
   final bool paying;
   final bool completed;
   final String? errorMessage;
+
+  /// The live payment intent, once one was created.
+  final PaymentIntent? intent;
+  final PaymentIntentPhase phase;
+
+  /// Why the last intent call failed; the screen shows it without losing
+  /// the intent it already has.
+  final String? intentError;
 
   /// The selected option's display label for the completion event.
   String get selectedLabel => switch (choice) {
@@ -50,6 +73,9 @@ final class StorePaymentState {
     bool? paying,
     bool? completed,
     String? Function()? errorMessage,
+    PaymentIntent? Function()? intent,
+    PaymentIntentPhase? phase,
+    String? Function()? intentError,
   }) => StorePaymentState(
     status: status ?? this.status,
     methods: methods ?? this.methods,
@@ -62,5 +88,8 @@ final class StorePaymentState {
     paying: paying ?? this.paying,
     completed: completed ?? this.completed,
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+    intent: intent != null ? intent() : this.intent,
+    phase: phase ?? this.phase,
+    intentError: intentError != null ? intentError() : this.intentError,
   );
 }
