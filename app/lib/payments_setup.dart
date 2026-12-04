@@ -224,6 +224,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
                 color: Midnight.muted,
               ),
               border: softFieldBorder,
+              enabledBorder: softFieldBorder,
             ),
           ),
           if (error != null)
