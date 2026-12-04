@@ -24,6 +24,14 @@ abstract interface class NotificationsRepository {
   /// Marks every entry read and returns the updated inbox.
   Future<List<AppNotification>> markAllRead(String userId);
 
+  /// Creates an inbox entry for the user (owner or a product inside the
+  /// platform). Returns the stored entry.
+  Future<AppNotification> send(
+    String userId, {
+    required String title,
+    required String body,
+  });
+
   /// The push devices registered for the user, and who sends them.
   Future<PushDevices> devices(String userId);
 

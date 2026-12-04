@@ -29,6 +29,9 @@ final class FakeNotificationsRepository implements NotificationsRepository {
   /// Ids the user marked read, restored across restarts.
   final Set<String> _readIds = {};
 
+  /// Entries created in this session, newest first, shown above the seed.
+  final List<AppNotification> _sent = [];
+
   /// Devices registered in this session, keyed by token fingerprint. The
   /// fake backend sends nothing, so `sender` stays `log`.
   final Map<String, PushDevice> _devices = {};
@@ -110,7 +113,25 @@ final class FakeNotificationsRepository implements NotificationsRepository {
   @override
   Future<List<AppNotification>> fetchNotifications(String userId) async {
     await _simulateLatency();
-    return _seed();
+    return [..._sent, ..._seed()];
+  }
+
+  @override
+  Future<AppNotification> send(
+    String userId, {
+    required String title,
+    required String body,
+  }) async {
+    await _simulateLatency();
+    final entry = AppNotification(
+      id: 'sent-${_sent.length + 1}',
+      title: title,
+      body: body,
+      createdAt: _clock(),
+      isRead: false,
+    );
+    _sent.insert(0, entry);
+    return entry;
   }
 
   /// Twelve characters of a stable hash, mirroring the backend's
@@ -160,7 +181,7 @@ final class FakeNotificationsRepository implements NotificationsRepository {
   @override
   Future<List<AppNotification>> markAllRead(String userId) async {
     await _simulateLatency();
-    final items = _seed();
+    final items = [..._sent, ..._seed()];
     _readIds.addAll(items.map((item) => item.id));
     await _persist();
     return [for (final item in items) item.markRead()];

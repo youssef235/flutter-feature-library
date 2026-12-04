@@ -30,6 +30,19 @@ final class _NotificationsRepo implements NotificationsRepository {
   Future<List<AppNotification>> markAllRead(String userId) async => const [];
 
   @override
+  Future<AppNotification> send(
+    String userId, {
+    required String title,
+    required String body,
+  }) async => AppNotification(
+    id: 'n-sent',
+    title: title,
+    body: body,
+    createdAt: DateTime.utc(2026, 12, 4),
+    isRead: false,
+  );
+
+  @override
   Future<PushDevices> devices(String userId) async =>
       const PushDevices.none();
 

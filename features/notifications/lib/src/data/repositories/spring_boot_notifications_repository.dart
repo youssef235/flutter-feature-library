@@ -11,6 +11,7 @@ import '../dto/push_device_dto.dart';
 /// Endpoints (relative to the host-configured `ApiClient` base URL):
 ///  * `GET  /api/v1/notifications/{userId}`
 ///  * `POST /api/v1/notifications/{userId}/read-all`
+///  * `POST /api/v1/notifications/{userId}` (create an entry)
 ///  * `GET  /api/v1/notifications/{userId}/devices`
 ///  * `POST /api/v1/notifications/{userId}/devices` (register)
 ///  * `POST /api/v1/notifications/{userId}/devices/remove`
@@ -42,6 +43,23 @@ final class SpringBootNotificationsRepository
         '/api/v1/notifications/$userId/read-all',
       );
       return AppNotificationDto.listFromEnvelope(json);
+    } on ApiException catch (e) {
+      throw NotificationsException(e.message);
+    }
+  }
+
+  @override
+  Future<AppNotification> send(
+    String userId, {
+    required String title,
+    required String body,
+  }) async {
+    try {
+      final json = await _apiClient.postJson(
+        '/api/v1/notifications/$userId',
+        body: {'title': title, 'body': body},
+      );
+      return AppNotificationDto.fromJson(json).toDomain();
     } on ApiException catch (e) {
       throw NotificationsException(e.message);
     }

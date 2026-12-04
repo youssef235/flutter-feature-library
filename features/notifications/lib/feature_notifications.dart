@@ -25,6 +25,7 @@ export 'src/notifications_events.dart';
 export 'src/notifications_feature.dart';
 export 'src/presentation/cubit/notifications_cubit.dart';
 export 'src/presentation/cubit/notifications_state.dart';
+export 'src/presentation/widgets/send_notification_dialog.dart';
 export 'src/data/repositories/fake_notifications_repository.dart';
 export 'src/data/repositories/spring_boot_notifications_repository.dart';
 export 'src/domain/entities/app_notification.dart';

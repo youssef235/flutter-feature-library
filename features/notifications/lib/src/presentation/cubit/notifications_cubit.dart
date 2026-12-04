@@ -59,6 +59,29 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
     }
   }
 
+  /// Creates an inbox entry for the loaded user (owner side) and shows it
+  /// at the top of the list. Returns the stored entry, or null on failure.
+  Future<AppNotification?> send({
+    required String title,
+    required String body,
+  }) async {
+    final userId = _userId;
+    if (userId == null) return null;
+    try {
+      final entry = await _repository.send(userId, title: title, body: body);
+      _emitReady([entry, ...state.items]);
+      return entry;
+    } on NotificationsException catch (error) {
+      emit(
+        state.copyWith(
+          status: NotificationsStatus.error,
+          message: error.message,
+        ),
+      );
+      return null;
+    }
+  }
+
   void _emitReady(List<AppNotification> items) {
     emit(NotificationsState(status: NotificationsStatus.ready, items: items));
     _eventBus.emit(
