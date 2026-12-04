@@ -127,6 +127,14 @@ final class SpringBootStorePaymentRepository implements StorePaymentRepository {
       );
       return PaymentIntentDto.fromJson(json).intent;
     } on ApiException catch (e) {
+      // A missing intent endpoint (404 without a payment code) means the
+      // platform does not serve payments yet; say that, not "not found".
+      if (e.statusCode == 404 && e.code == null) {
+        throw const StorePaymentException(
+          'payment_unavailable',
+          'خدمة الدفع مش متاحة دلوقتي',
+        );
+      }
       throw _intentFailure(e);
     }
   }

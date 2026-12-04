@@ -29,7 +29,14 @@ class PaymentStatusPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = MidnightTint.violet.acc;
+    final failedToStart =
+        phase == PaymentIntentPhase.none && error != null;
     final (icon, title, note) = switch (phase) {
+      PaymentIntentPhase.none when failedToStart => (
+        Icons.error_outline,
+        'الدفع ما اتعملش',
+        'مفيش مبلغ اتخصم، تقدر تحاول تاني',
+      ),
       PaymentIntentPhase.none => (
         Icons.credit_card_outlined,
         'لسه مفيش عملية دفع',
@@ -123,7 +130,8 @@ class PaymentStatusPanel extends StatelessWidget {
             ),
           ],
           if (phase == PaymentIntentPhase.failed ||
-              phase == PaymentIntentPhase.canceled) ...[
+              phase == PaymentIntentPhase.canceled ||
+              failedToStart) ...[
             const SizedBox(height: 10),
             OutlinedButton(
               key: const Key('payment-retry'),

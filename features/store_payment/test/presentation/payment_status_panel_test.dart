@@ -55,6 +55,19 @@ void main() {
     expect(find.textContaining('هتظهر في الطلبات'), findsOneWidget);
   });
 
+  testWidgets('a failed start offers a retry instead of a blank state',
+      (t) async {
+    await _pump(
+      t,
+      PaymentIntentPhase.none,
+      error: 'خدمة الدفع مش متاحة دلوقتي',
+      onRetry: () {},
+    );
+    expect(find.text('الدفع ما اتعملش'), findsOneWidget);
+    expect(find.textContaining('مفيش مبلغ اتخصم'), findsOneWidget);
+    expect(find.byKey(const Key('payment-retry')), findsOneWidget);
+  });
+
   testWidgets('every phase renders without an exception', (t) async {
     for (final phase in PaymentIntentPhase.values) {
       await _pump(t, phase);

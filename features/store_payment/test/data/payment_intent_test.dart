@@ -147,6 +147,23 @@ void main() {
       );
     });
 
+    test('a missing payments endpoint reads as unavailable, not not-found',
+        () async {
+      final api = _StubApi(
+        error: const ApiException('Not Found', statusCode: 404),
+      );
+      final repo = SpringBootStorePaymentRepository(apiClient: api);
+
+      await expectLater(
+        repo.createIntent('u1', amountMinor: 25000),
+        throwsA(
+          isA<StorePaymentException>()
+              .having((e) => e.code, 'code', 'payment_unavailable')
+              .having((e) => e.message, 'message', contains('مش متاحة')),
+        ),
+      );
+    });
+
     test('AMOUNT_INVALID becomes an Arabic message', () async {
       final api = _StubApi(
         error: const ApiException('bad amount', statusCode: 400,
