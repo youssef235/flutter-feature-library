@@ -270,7 +270,7 @@ class StoreHomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _grid(context, home.flashProducts),
+                _flashGrid(context, home.flashProducts),
                 const SizedBox(height: 18),
               ],
               Row(
@@ -337,6 +337,24 @@ class StoreHomeScreen extends StatelessWidget {
             children: _cards(context, products),
           );
         },
+      );
+
+  /// The flash row is a small set of offers: two columns, never stretched
+  /// across a wide screen with empty cells beside them.
+  Widget _flashGrid(BuildContext context, List<StoreProduct> products) =>
+      Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 0.78,
+            children: _cards(context, products),
+          ),
+        ),
       );
 
   List<Widget> _cards(BuildContext context, List<StoreProduct> products) => [

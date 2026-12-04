@@ -132,9 +132,9 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                     ? null
                     : GestureDetector(
                         key: const Key('store_product.cart'),
-                        onTap: () => Navigator.of(
-                          context,
-                        ).pushNamed(context.read<StoreCatalogCubit>().cartRoute!),
+                        onTap: () => Navigator.of(context).pushNamed(
+                          context.read<StoreCatalogCubit>().cartRoute!,
+                        ),
                         child: Container(
                           width: 34,
                           height: 34,
@@ -152,268 +152,275 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                       ),
               ),
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                  children: [
-                    Stack(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
                       children: [
-                        Container(
-                          height: 280,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topRight,
-                              end: Alignment.bottomLeft,
-                              colors: [
-                                MidnightTint.violet.acc.withValues(
-                                  alpha: 0.302,
-                                ),
-                                MidnightTint.violet.acc.withValues(
-                                  alpha: 0.078,
-                                ),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(
-                              color: MidnightTint.violet.acc.withValues(
-                                alpha: 0.200,
-                              ),
-                            ),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: ContentImage(
-                            imageUrl: p.imageUrl,
-                            iconKey: p.iconKey,
-                            color: const Color(0xFF8B5CF6),
-                            iconSize: 84,
-                          ),
-                        ),
-                        PositionedDirectional(
-                          top: 12,
-                          start: 12,
-                          child: GestureDetector(
-                            key: const Key('store_product.heart'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => context
-                                .read<StoreCatalogCubit>()
-                                .toggleFavorite(p),
-                            child: Container(
-                              width: 34,
-                              height: 34,
+                        Stack(
+                          children: [
+                            Container(
+                              height: 280,
                               decoration: BoxDecoration(
-                                color: const Color(0x66000000),
-                                borderRadius: BorderRadius.circular(11),
+                                gradient: LinearGradient(
+                                  begin: Alignment.topRight,
+                                  end: Alignment.bottomLeft,
+                                  colors: [
+                                    MidnightTint.violet.acc.withValues(
+                                      alpha: 0.302,
+                                    ),
+                                    MidnightTint.violet.acc.withValues(
+                                      alpha: 0.078,
+                                    ),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(22),
+                                border: Border.all(
+                                  color: MidnightTint.violet.acc.withValues(
+                                    alpha: 0.200,
+                                  ),
+                                ),
                               ),
-                              child: Icon(
-                                state.favoriteIds.contains(p.id)
-                                    ? Icons.favorite
-                                    : Icons.favorite_border,
-                                size: 16,
-                                color: state.favoriteIds.contains(p.id)
-                                    ? _violet
-                                    : Midnight.label,
+                              clipBehavior: Clip.antiAlias,
+                              child: ContentImage(
+                                imageUrl: p.imageUrl,
+                                iconKey: p.iconKey,
+                                color: const Color(0xFF8B5CF6),
+                                iconSize: 84,
                               ),
                             ),
-                          ),
-                        ),
-                        if (p.discountPercent != null)
-                          PositionedDirectional(
-                            top: 12,
-                            end: 12,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEF4444),
-                                borderRadius: BorderRadius.circular(9),
-                              ),
-                              child: Text(
-                                '-${arabicDigits('${p.discountPercent}')}٪',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
+                            PositionedDirectional(
+                              top: 12,
+                              start: 12,
+                              child: GestureDetector(
+                                key: const Key('store_product.heart'),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => context
+                                    .read<StoreCatalogCubit>()
+                                    .toggleFavorite(p),
+                                child: Container(
+                                  width: 34,
+                                  height: 34,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0x66000000),
+                                    borderRadius: BorderRadius.circular(11),
+                                  ),
+                                  child: Icon(
+                                    state.favoriteIds.contains(p.id)
+                                        ? Icons.favorite
+                                        : Icons.favorite_border,
+                                    size: 16,
+                                    color: state.favoriteIds.contains(p.id)
+                                        ? _violet
+                                        : Midnight.label,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      p.name,
-                      style: TextStyle(
-                        color: Midnight.ink,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      p.brand,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: _violet,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.star_rounded,
-                          size: 14,
-                          color: MidnightTint.amber.acc,
+                            if (p.discountPercent != null)
+                              PositionedDirectional(
+                                top: 12,
+                                end: 12,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFEF4444),
+                                    borderRadius: BorderRadius.circular(9),
+                                  ),
+                                  child: Text(
+                                    '-${arabicDigits('${p.discountPercent}')}٪',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
+                        const SizedBox(height: 18),
                         Text(
-                          ' ${arabicDigits(p.rating.toStringAsFixed(1))} '
-                          '(${formatCount(p.ratingCount)} تقييم)',
+                          p.name,
                           style: TextStyle(
-                            fontSize: 10.5,
-                            color: Midnight.label,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          'بيع ${formatCount(p.soldCount)}+ مرة',
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            color: Midnight.muted,
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          formatPrice(p.price),
-                          style: TextStyle(
-                            fontSize: 19,
+                            color: Midnight.ink,
+                            fontSize: 18,
                             fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          p.brand,
+                          style: TextStyle(
+                            fontSize: 11,
                             color: _violet,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (p.oldPrice != null) ...[
-                          const SizedBox(width: 8),
-                          Text(
-                            formatPrice(p.oldPrice!),
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Midnight.muted,
-                              decoration: TextDecoration.lineThrough,
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.star_rounded,
+                              size: 14,
+                              color: MidnightTint.amber.acc,
                             ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (p.sizes.isNotEmpty) ...[
-                      const SizedBox(height: 22),
-                      Text(
-                        'المقاس EU — اختر مقاسك',
-                        style: TextStyle(
-                          color: Midnight.ink,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: [
-                          for (final s in p.sizes)
-                            GestureDetector(
-                              onTap: () => setState(() => _size = s),
-                              child: Container(
-                                width: 44,
-                                height: 44,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  gradient: _size == s
-                                      ? MidnightTint.violet.gradient
-                                      : null,
-                                  color: _size == s ? null : Midnight.glass2,
-                                  borderRadius: BorderRadius.circular(13),
-                                  border: Border.all(
-                                    color: _size == s
-                                        ? Colors.transparent
-                                        : Midnight.line,
-                                  ),
-                                ),
-                                child: Text(
-                                  s,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                    color: _size == s
-                                        ? MidnightTint.violet.ink
-                                        : Midnight.ink,
-                                  ),
-                                ),
+                            Text(
+                              ' ${arabicDigits(p.rating.toStringAsFixed(1))} '
+                              '(${formatCount(p.ratingCount)} تقييم)',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: Midnight.label,
                               ),
                             ),
-                        ],
-                      ),
-                    ],
-                    if (p.colors.isNotEmpty) ...[
-                      const SizedBox(height: 20),
-                      Row(
-                        children: [
+                            const SizedBox(width: 10),
+                            Text(
+                              'بيع ${formatCount(p.soldCount)}+ مرة',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: Midnight.muted,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              formatPrice(p.price),
+                              style: TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w900,
+                                color: _violet,
+                              ),
+                            ),
+                            if (p.oldPrice != null) ...[
+                              const SizedBox(width: 8),
+                              Text(
+                                formatPrice(p.oldPrice!),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Midnight.muted,
+                                  decoration: TextDecoration.lineThrough,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        if (p.sizes.isNotEmpty) ...[
+                          const SizedBox(height: 22),
                           Text(
-                            'اللون',
+                            'المقاس EU — اختر مقاسك',
                             style: TextStyle(
                               color: Midnight.ink,
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          const Spacer(),
-                          Text(
-                            _color ?? '',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: Midnight.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 12,
-                        children: [
-                          for (final c in p.colors)
-                            GestureDetector(
-                              onTap: () => setState(() => _color = c),
-                              child: Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: _swatch(c),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: _color == c
-                                        ? _violet
-                                        : Midnight.line,
-                                    width: _color == c ? 3 : 1,
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              for (final s in p.sizes)
+                                GestureDetector(
+                                  onTap: () => setState(() => _size = s),
+                                  child: Container(
+                                    width: 44,
+                                    height: 44,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      gradient: _size == s
+                                          ? MidnightTint.violet.gradient
+                                          : null,
+                                      color: _size == s
+                                          ? null
+                                          : Midnight.glass2,
+                                      borderRadius: BorderRadius.circular(13),
+                                      border: Border.all(
+                                        color: _size == s
+                                            ? Colors.transparent
+                                            : Midnight.line,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      s,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color: _size == s
+                                            ? MidnightTint.violet.ink
+                                            : Midnight.ink,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
+                            ],
+                          ),
                         ],
-                      ),
-                    ],
-                    const SizedBox(height: 18),
-                    GlassCard(
-                      radius: 16,
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        p.description,
-                        style: TextStyle(
-                          fontSize: 11,
-                          height: 1.9,
-                          color: Midnight.label,
+                        if (p.colors.isNotEmpty) ...[
+                          const SizedBox(height: 20),
+                          Row(
+                            children: [
+                              Text(
+                                'اللون',
+                                style: TextStyle(
+                                  color: Midnight.ink,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                _color ?? '',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Midnight.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 12,
+                            children: [
+                              for (final c in p.colors)
+                                GestureDetector(
+                                  onTap: () => setState(() => _color = c),
+                                  child: Container(
+                                    width: 32,
+                                    height: 32,
+                                    decoration: BoxDecoration(
+                                      color: _swatch(c),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: _color == c
+                                            ? _violet
+                                            : Midnight.line,
+                                        width: _color == c ? 3 : 1,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                        const SizedBox(height: 18),
+                        GlassCard(
+                          radius: 16,
+                          padding: const EdgeInsets.all(16),
+                          child: Text(
+                            p.description,
+                            style: TextStyle(
+                              fontSize: 11,
+                              height: 1.9,
+                              color: Midnight.label,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ],
