@@ -35,11 +35,17 @@ Future<(AppsStore, MemoryAppsApi, AppProject)> _openApp(
   await tester.pump();
   await tester.tap(find.text('التالي'));
   await tester.pumpAndSettle();
-  await tester.enterText(find.byType(TextField), 'تطبيقي الجديد');
+  // The name step is the last one before the review, so walk the components
+  // and colors steps first and fill the name right before the review.
   await tester.tap(find.text('التالي'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('التالي'));
   await tester.pumpAndSettle();
+  await tester.enterText(
+    find.byKey(const Key('wizard.name.field')),
+    'تطبيقي الجديد',
+  );
+  await tester.pump();
   await tester.tap(find.text('التالي'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('إنشاء التطبيق'));

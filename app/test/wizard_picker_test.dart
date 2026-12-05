@@ -34,9 +34,8 @@ Future<void> _openComponents(WidgetTester tester) async {
     ),
   );
   await tester.pump(const Duration(milliseconds: 100));
-  await tester.enterText(find.byType(EditableText), 'متجري');
-  await tester.tap(find.textContaining('التالي'));
-  await tester.pump(const Duration(milliseconds: 400));
+  // With a template already chosen the wizard opens straight on the components
+  // step; the app name is only asked for right before the review.
   await tester.pump(const Duration(milliseconds: 400));
 }
 
