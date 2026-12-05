@@ -17,6 +17,7 @@ import 'payments_setup.dart';
 import 'local_runner.dart';
 import 'component_info.dart';
 import 'components_screen.dart';
+import 'pages/page_frame.dart';
 import 'component_requires.dart';
 import 'composition_closure.dart';
 
@@ -51,88 +52,6 @@ String timeLabel(int ms) {
   return 'منذ ${arabicDigits(diff.inDays)} يوم';
 }
 
-/// Shared frame of the inner pages: brand, back link, title, body.
-class _PageFrame extends StatelessWidget {
-  const _PageFrame({
-    required this.title,
-    this.subtitle,
-    required this.children,
-    this.bottom,
-  });
-
-  /// A bar pinned under the scrolling content (the wizard's next button).
-  final Widget? bottom;
-
-  final String title;
-  final String? subtitle;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: PuiScaffold(
-        tint: _tint,
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: puiGutter(context, bottom: 40),
-                children: [
-                  Row(
-                    children: [
-                      const PuiBrand(),
-                      const Spacer(),
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          final nav = Navigator.of(context);
-                          // An app link can be the only page: go to the apps.
-                          if (nav.canPop()) {
-                            nav.pop();
-                          } else {
-                            nav.pushReplacementNamed('/apps');
-                          }
-                        },
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            '→ رجوع',
-                            style: TextStyle(color: Pui.muted, fontSize: 14),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: Pui.ink,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle!,
-                      style: TextStyle(color: Pui.muted, fontSize: 13),
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  ...children,
-                ],
-              ),
-            ),
-            ?bottom,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 void _toast(BuildContext context, String msg) {
   ScaffoldMessenger.maybeOf(context)?.showSnackBar(
     SnackBar(
@@ -140,63 +59,6 @@ void _toast(BuildContext context, String msg) {
         textDirection: TextDirection.rtl,
         child: Text(msg),
       ),
-    ),
-  );
-}
-
-/// Children laid out in 1 column on a phone, 2 on a tablet and 3 on a wide
-/// desktop page. Each child gets the same width.
-class _ResponsiveGrid extends StatelessWidget {
-  const _ResponsiveGrid({required this.children, this.compact = false});
-  final List<Widget> children;
-
-  /// Small cards (the component picker): up to 4 per row.
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, c) {
-      final cols = compact
-          ? (c.maxWidth >= 680 ? 4 : (c.maxWidth >= 520 ? 3 : 2))
-          : (c.maxWidth >= 900 ? 3 : (c.maxWidth >= 620 ? 2 : 1));
-      // Rows of equal-height cells, so cards of different text length line up.
-      return Column(
-        children: [
-          for (var i = 0; i < children.length; i += cols) ...[
-            if (i > 0) const SizedBox(height: 12),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var j = 0; j < cols; j++) ...[
-                    if (j > 0) const SizedBox(width: 12),
-                    Expanded(
-                      child: i + j < children.length
-                          ? children[i + j]
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ],
-      );
-    },
-  );
-}
-
-/// A form-sized column (name, review) centred on a wide page.
-class _Narrow extends StatelessWidget {
-  const _Narrow({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.topStart,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 640),
-      child: child,
     ),
   );
 }
@@ -211,11 +73,11 @@ class TemplatesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _PageFrame(
+    return PageFrame(
       title: 'القوالب',
       subtitle: 'اختار قالب جاهز وابدأ تطبيقك في أقل من دقيقة',
       children: [
-        _ResponsiveGrid(
+        ResponsiveGrid(
           children: [
             for (final t in AppTemplate.all)
               _TemplateCard(
@@ -776,7 +638,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
 
   @override
   Widget build(BuildContext context) {
-    return _PageFrame(
+    return PageFrame(
       title: 'تطبيق جديد',
       subtitle:
           'الخطوة ${arabicDigits(_step + 1)} من ${arabicDigits(_steps.length)} · ${_steps[_step]}',
@@ -896,7 +758,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
         return _nameStep();
       default:
         final t = _template!;
-        return _Narrow(
+        return Narrow(
           child: PuiCard(
             radius: 18,
             padding: const EdgeInsets.all(18),
@@ -928,7 +790,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
   /// card and a large field, because it is the one word the owner's customers
   /// read under the icon.
   Widget _nameStep() {
-    return _Narrow(
+    return Narrow(
       child: PuiCard(
         radius: 18,
         padding: const EdgeInsets.all(20),
@@ -1414,7 +1276,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
         // Wide screens watch the preview while they pick: the controls and the
         // app look stand next to each other instead of one above the other.
         if (box.maxWidth < 1000) {
-          return _Narrow(
+          return Narrow(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -1665,7 +1527,7 @@ class _ComponentPickerState extends State<_ComponentPicker> {
                     }),
                   ),
                   if (!_collapsed.contains(title))
-                    _ResponsiveGrid(
+                    ResponsiveGrid(
                       compact: true,
                       children: [
                         for (final f in fs)
@@ -2077,7 +1939,7 @@ class _AppDetailsBody extends StatelessWidget {
       builder: (context, _) {
         final app = store.byId(appId);
         if (app == null) {
-          return const _PageFrame(title: 'التطبيق غير موجود', children: []);
+          return const PageFrame(title: 'التطبيق غير موجود', children: []);
         }
         final build = app.build;
         final status = build?.status;
@@ -2088,7 +1950,7 @@ class _AppDetailsBody extends StatelessWidget {
         final t = app.template;
         final color = Color(t.colorValue);
         final byId = {for (final f in features) f.id: f};
-        return _PageFrame(
+        return PageFrame(
           title: app.name,
           subtitle: '${t.kind} · أندرويد',
           children: [
@@ -2475,7 +2337,7 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return _PageFrame(
+    return PageFrame(
       title: 'تعديل المكوّنات',
       subtitle: 'اضغط على المكوّن لإضافته أو إزالته',
       children: [
@@ -3028,7 +2890,7 @@ class HelpPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _PageFrame(
+    return PageFrame(
       title: 'المساعدة',
       subtitle: 'إجابات سريعة على أكتر الأسئلة',
       children: [
