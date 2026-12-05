@@ -1036,7 +1036,7 @@ class _MetricsStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final revenue = state.orders.fold<double>(0, (a, o) => a + o.total);
+    final revenue = activeRevenue(state.orders);
     final cards = <_Metric>[
       _Metric(
         'منتجات',
@@ -1059,7 +1059,7 @@ class _MetricsStrip extends StatelessWidget {
       _Metric(
         'إجمالي المبيعات',
         _money(revenue),
-        'جنيه من الطلبات',
+        'جنيه من الطلبات، بدون الملغي',
         Icons.payments_outlined,
       ),
     ];

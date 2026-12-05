@@ -160,6 +160,11 @@ final class StoreAdminOrder {
   final String? couponCode;
 }
 
+/// Sales total for the dashboard: canceled orders never count toward it.
+double activeRevenue(Iterable<StoreAdminOrder> orders) => orders
+    .where((o) => o.status != StoreOrderStatus.canceled)
+    .fold<double>(0, (a, o) => a + o.total);
+
 /// Domain failure; [message] is user-presentable Arabic.
 final class StoreAdminException implements Exception {
   const StoreAdminException(this.code, this.message);
