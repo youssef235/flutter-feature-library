@@ -24,7 +24,7 @@ PY
 )"
 echo "build command: $CMD"
 [ "$DRY" = "--dry-run" ] && { echo "dry run: stopping before the build"; exit 0; }
-cd "$WORK/src/app"
+cd "$WORK/src"
 flutter pub get
 eval "$CMD"
 APK="build/app/outputs/flutter-apk/app-release.apk"

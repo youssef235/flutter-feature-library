@@ -76,6 +76,29 @@ def prune(tmp):
         if not os.listdir(d):
             os.rmdir(d)
 
+def flatten(tmp):
+    """One project root: the app becomes the root of the export and the packages
+    it uses are vendored inside it under packages/. Before this, core/ and
+    features/ sat beside app/ as separate folders, so opening the export meant
+    wiring the pieces together by hand before anything ran."""
+    app = os.path.join(tmp, "app")
+    pkgs = os.path.join(app, "packages")
+    os.makedirs(pkgs, exist_ok=True)
+    shutil.move(os.path.join(tmp, "core"), os.path.join(pkgs, "core"))
+    shutil.move(os.path.join(tmp, "features"), os.path.join(pkgs, "features"))
+    docs = os.path.join(tmp, "docs")
+    if os.path.isdir(docs):
+        shutil.move(docs, os.path.join(app, "docs"))
+    pub = os.path.join(app, "pubspec.yaml")
+    text = open(pub, encoding="utf-8").read()
+    text = text.replace("path: ../core", "path: packages/core")
+    text = text.replace("path: ../features/", "path: packages/features/")
+    open(pub, "w", encoding="utf-8").write(text)
+    # features/*/pubspec.yaml already points at ../../core, which is
+    # packages/core from packages/features/<name> without a rewrite.
+    return app
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--template", required=True)
@@ -108,7 +131,8 @@ def main():
         if tar.returncode != 0:
             sys.exit("git archive failed: " + tar.stderr.decode())
         tarfile.open(fileobj=io.BytesIO(tar.stdout)).extractall(tmp, filter="data")
-        for d in ("app/test", "app/integration_test", "app/build", "app/pubspec.lock"):
+        for d in ("app/test", "app/integration_test", "app/build", "app/pubspec.lock",
+                  "app/.wrangler"):
             p = os.path.join(tmp, d)
             shutil.rmtree(p) if os.path.isdir(p) else (os.path.exists(p) and os.remove(p))
         sh([DART, "run", "tools/compose.dart", "--features", selected, "--template", preset], tmp)
@@ -124,12 +148,13 @@ def main():
                            "mode": a.theme_mode, "primary": a.primary, "secondary": a.secondary,
                            "card": a.card, "background": a.background,
                            "sha": head[:7], "selected": selected}
+        root = flatten(tmp)
         files = {}
-        for d, dirs, fs in os.walk(tmp):
+        for d, dirs, fs in os.walk(root):
             dirs.sort()
             for f in sorted(fs):
                 p = os.path.join(d, f)
-                files[os.path.relpath(p, tmp).replace(os.sep, "/")] = open(p, "rb").read()
+                files[os.path.relpath(p, root).replace(os.sep, "/")] = open(p, "rb").read()
         files["blueprint.json"] = bp.encode()
         files["README-EXPORT.md"] = readme.encode()
         inputs = {"library_sha": head, "catalog_sha": catalog, "preset": preset, "features": ids, "app_id": a.app_id,
@@ -169,7 +194,10 @@ same commit give the same zip.
 
 ## Build
 
-    cd app
+This zip is one Flutter project: `pubspec.yaml`, `lib/`, `android/` and `packages/`
+(the core and the features this app uses) all live in this folder. Open the folder in
+VS Code and run from here; nothing has to be assembled by hand.
+
     flutter pub get
     flutter build apk --release -t lib/main_generated.dart \\
       --dart-define=BANNA_AUTH_MODE=app \\
@@ -186,7 +214,7 @@ same commit give the same zip.
 
 The builder app (lib/main.dart and its pages) is not part of this export.
 Release signing is not set up here (debug signing, like the CI build).
-Design files live under `app/lib/design` and `app/assets/design`.
+Design files live under `lib/design` and `assets/design`.
 """
 
 main()

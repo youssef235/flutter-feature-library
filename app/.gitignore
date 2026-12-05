@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Cloudflare Pages deploy cache (never part of the source or an export)
+.wrangler/

@@ -26,8 +26,8 @@ def measure(path):
     z = zipfile.ZipFile(path)
     names = sorted(z.namelist())
     size = sum(i.file_size for i in z.infolist())
-    pub = z.read("app/pubspec.yaml").decode()
-    pkgs = sorted(set(re.findall(r"path: \.\./features/([a-z0-9_]+)", pub)))
+    pub = z.read("pubspec.yaml").decode()
+    pkgs = sorted(set(re.findall(r"path: packages/features/([a-z0-9_]+)", pub)))
     feats = json.loads(z.read("build-metadata.json"))["features"]
     return names, size, pkgs, feats
 
