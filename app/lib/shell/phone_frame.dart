@@ -23,6 +23,9 @@ class PhoneFrame extends StatelessWidget {
   static const double screenHeight = 844;
   static const double _bezel = 10;
   static const double _topBar = 30;
+  // The strip the home indicator lives in, so the app's own bottom bar is
+  // never drawn under it or under the frame's rounded corner.
+  static const double _bottomBar = 24;
 
   final Widget Function() narrow;
   final Widget Function() wide;
@@ -91,6 +94,7 @@ class PhoneDevice extends StatelessWidget {
 
   static const double _bezel = PhoneFrame._bezel;
   static const double _topBar = PhoneFrame._topBar;
+  static const double _bottomBar = PhoneFrame._bottomBar;
 
   @override
   Widget build(BuildContext context) {
@@ -162,8 +166,8 @@ class PhoneDevice extends StatelessWidget {
                   child: MediaQuery(
                     data: mq.copyWith(
                       size: screen,
-                      // The status strip below is already padded, so screens
-                      // inside see no extra top inset.
+                      // The status strip above and the home strip below are
+                      // already padded, so screens inside see no extra inset.
                       padding: EdgeInsets.zero,
                       viewPadding: EdgeInsets.zero,
                       viewInsets: EdgeInsets.zero,
@@ -173,7 +177,10 @@ class PhoneDevice extends StatelessWidget {
                         Positioned.fill(
                           child: Container(
                             color: Midnight.bg,
-                            padding: const EdgeInsets.only(top: _topBar),
+                            padding: const EdgeInsets.only(
+                              top: _topBar,
+                              bottom: _bottomBar,
+                            ),
                             child: child,
                           ),
                         ),
@@ -219,9 +226,9 @@ class PhoneDevice extends StatelessWidget {
                             ),
                           ),
                         ),
-                        // Home indicator.
+                        // Home indicator, inside its own strip.
                         Positioned(
-                          bottom: 6,
+                          bottom: 9,
                           left: 0,
                           right: 0,
                           child: IgnorePointer(
