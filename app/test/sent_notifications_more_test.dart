@@ -30,9 +30,6 @@ void main() {
     final bus = EventBus();
     final auth = AuthFeature()
       ..init(FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore()));
-    final notifications = NotificationsFeature(
-      repository: FakeNotificationsRepository(latency: Duration.zero),
-    )..init(FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore()));
     await t.runAsync(() async {
       await auth.cubit.signIn('user@banna.app', 'password123');
     });
