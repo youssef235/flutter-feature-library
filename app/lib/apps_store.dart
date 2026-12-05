@@ -453,12 +453,16 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
-  /// What this app's owner already sent, newest first.
-  Future<List<SentNotification>> sentNotifications(String appId) async {
+  /// What this app's owner already sent, newest first, one page at a time.
+  Future<SentNotificationsPage> sentNotifications(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  }) async {
     final api = this.api;
     if (api == null) throw const AppsFailure('سجّل دخولك الأول.');
     try {
-      return await api.sentNotifications(appId);
+      return await api.sentNotifications(appId, page: page, size: size);
     } catch (e) {
       throw AppsFailure(_messageOf(e));
     }
@@ -946,12 +950,29 @@ class MemoryAppsApi implements AppsApi {
   /// The list the fake returns for the sent-notifications panel.
   List<SentNotification> sentItems = const [];
   String? lastSentQuery;
+  int? lastSentPage;
+  int? lastSentSize;
 
   @override
-  Future<List<SentNotification>> sentNotifications(String appId) async {
+  Future<SentNotificationsPage> sentNotifications(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  }) async {
     _maybeFail('sent');
     lastSentQuery = appId;
-    return sentItems;
+    lastSentPage = page;
+    lastSentSize = size;
+    final start = page * size;
+    final items = start >= sentItems.length
+        ? const <SentNotification>[]
+        : sentItems.skip(start).take(size).toList();
+    return SentNotificationsPage(
+      items: items,
+      total: sentItems.length,
+      page: page,
+      size: size,
+    );
   }
 
   @override

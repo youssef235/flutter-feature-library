@@ -228,6 +228,25 @@ class SentNotification {
   }
 }
 
+/// One page of "الإشعارات المُرسلة" as the store-admin route returns it:
+/// newest first, with the server's own total so the panel knows whether there
+/// is another page to ask for.
+class SentNotificationsPage {
+  const SentNotificationsPage({
+    required this.items,
+    required this.total,
+    this.page = 0,
+    this.size = 20,
+  });
+
+  final List<SentNotification> items;
+  final int total;
+  final int page;
+  final int size;
+
+  bool get hasMore => page * size + items.length < total;
+}
+
 abstract interface class AppsApi {
   Future<List<ServerApp>> list(String userId);
 
@@ -256,8 +275,12 @@ abstract interface class AppsApi {
     String? customerId,
   });
 
-  /// What this app's owner already sent, newest first.
-  Future<List<SentNotification>> sentNotifications(String appId);
+  /// What this app's owner already sent, newest first, one page at a time.
+  Future<SentNotificationsPage> sentNotifications(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  });
 
   Future<AppBuild> startBuild(
     String userId,
@@ -356,16 +379,30 @@ class HttpAppsApi implements AppsApi {
   }
 
   @override
-  Future<List<SentNotification>> sentNotifications(String appId) async {
+  Future<SentNotificationsPage> sentNotifications(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  }) async {
     final body = await _client.getJson(
-      '/api/v1/store-admin/${Uri.encodeComponent(appId)}/notifications',
+      '/api/v1/store-admin/${Uri.encodeComponent(appId)}/notifications'
+      '?page=$page&size=$size',
     );
-    final items = body['items'];
-    if (items is! List) return const [];
-    return [
-      for (final e in items)
-        if (e is Map<String, dynamic>) SentNotification.fromJson(e),
+    final raw = body['items'];
+    final items = <SentNotification>[
+      if (raw is List)
+        for (final e in raw)
+          if (e is Map<String, dynamic>) SentNotification.fromJson(e),
     ];
+    final total = body['total'];
+    final sizeOut = body['size'];
+    return SentNotificationsPage(
+      items: items,
+      // An older server without a total still gets a usable list: one page.
+      total: total is int ? total : items.length,
+      page: page,
+      size: sizeOut is int ? sizeOut : size,
+    );
   }
 
   @override
