@@ -301,12 +301,34 @@ class _Categories extends StatelessWidget {
                     picker: picker,
                   ),
                   children: [
-                    Expanded(child: _Name(c.name)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _Name(c.name),
+                          if (c.subtitle.trim().isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 3),
+                              child: Text(
+                                c.subtitle.trim(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  color: Color(0xFF9CA3AF),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                     _Cell('${c.productCount}', width: 110),
                     SizedBox(
                       width: 56,
                       child: IconButton(
                         key: Key('delete-category-${c.id}'),
+                        tooltip: 'حذف القسم',
                         icon: const Icon(Icons.delete_outline, size: 18),
                         onPressed: () async {
                           if (await _confirm(
@@ -670,6 +692,53 @@ Future<void> _productDialog(
   );
 }
 
+
+/// The order status as a tinted chip, so a shop owner reads the state at a
+/// glance instead of parsing a grey word.
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.status});
+
+  final StoreOrderStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (fg, bg) = switch (status) {
+      StoreOrderStatus.preparing => (
+        const Color(0xFFB45309),
+        const Color(0xFFFEF3C7),
+      ),
+      StoreOrderStatus.onTheWay => (
+        const Color(0xFF1D4ED8),
+        const Color(0xFFDBEAFE),
+      ),
+      StoreOrderStatus.delivered => (
+        const Color(0xFF047857),
+        const Color(0xFFD1FAE5),
+      ),
+      StoreOrderStatus.canceled => (
+        const Color(0xFFB91C1C),
+        const Color(0xFFFEE2E2),
+      ),
+    };
+    return Container(
+      key: Key('order-status-${status.wire}'),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        status.label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          color: fg,
+        ),
+      ),
+    );
+  }
+}
+
 class _Orders extends StatelessWidget {
   const _Orders({required this.state});
   final StoreAdminState state;
@@ -717,15 +786,7 @@ class _Orders extends StatelessWidget {
             _Cell('${o.total}', width: 110),
             SizedBox(
               width: 120,
-              child: Text(
-                o.status.label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF6B7280),
-                ),
-              ),
+              child: Center(child: _StatusChip(status: o.status)),
             ),
             SizedBox(
               width: 56,
@@ -733,6 +794,7 @@ class _Orders extends StatelessWidget {
                   ? const SizedBox.shrink()
                   : PopupMenuButton<StoreOrderStatus>(
                       key: Key('status-${o.orderId}'),
+                      tooltip: 'تغيير حالة الطلب',
                       onSelected: (s) => cubit.setOrderStatus(o.orderId, s),
                       itemBuilder: (_) => [
                         for (final s in o.status.next)
