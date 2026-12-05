@@ -1,0 +1,953 @@
+import 'package:app_core/app_core.dart';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'dart:async';
+
+import '../../apps_store.dart';
+import '../../components_screen.dart';
+import '../../component_requires.dart';
+import '../../shell/embed_route.dart';
+import '../../ui/pui.dart';
+import '../details_page.dart';
+import '../labels.dart';
+import '../page_frame.dart';
+import '../preview_widgets.dart';
+import '../templates_page.dart';
+import 'component_picker.dart';
+
+MidnightTint get _tint => MidnightTint.platform;
+
+/// Labeled step indicator of the wizard, in the style of the owner's
+/// approved mockup: numbered circles joined by a line, the current step in
+/// blue. Labels are the real four steps.
+class _WizardStepper extends StatelessWidget {
+  const _WizardStepper({required this.current, required this.labels});
+
+  final int current;
+  final List<String> labels;
+
+  static const _icons = [
+    Icons.grid_view_rounded,
+    Icons.edit_outlined,
+    Icons.extension_outlined,
+    Icons.check_rounded,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final narrow = constraints.maxWidth < 460;
+        final size = narrow ? 36.0 : 44.0;
+        Widget step(int i) {
+          final active = i == current;
+          final done = i < current;
+          return SizedBox(
+            width: narrow ? 64 : 80,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: active ? Pui.primary : Pui.surface,
+                    border: Border.all(
+                      color: active || done ? Pui.primary : Pui.line,
+                      width: 1.5,
+                    ),
+                    boxShadow: active
+                        ? [
+                            BoxShadow(
+                              color: Pui.primary.withValues(alpha: 0.3),
+                              blurRadius: 14,
+                              offset: const Offset(0, 4),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Icon(
+                    _icons[i % _icons.length],
+                    size: narrow ? 18 : 22,
+                    color: active
+                        ? Colors.white
+                        : (done ? Pui.primary : Pui.muted),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    labels[i],
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      color: active ? Pui.primary : Pui.muted,
+                      fontSize: 12.5,
+                      fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < labels.length; i++) ...[
+              if (i > 0)
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: size / 2 - 1),
+                    child: Container(
+                      height: 2,
+                      color: i <= current ? Pui.primary : Pui.line,
+                    ),
+                  ),
+                ),
+              step(i),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class NewAppWizard extends StatefulWidget {
+  const NewAppWizard({
+    super.key,
+    required this.features,
+    required this.store,
+    this.initial,
+  });
+
+  final List<FeatureModule> features;
+  final AppsStore store;
+  final AppTemplate? initial;
+
+  @override
+  State<NewAppWizard> createState() => _NewAppWizardState();
+}
+
+class _NewAppWizardState extends State<NewAppWizard> {
+  late int _step = widget.initial == null ? 0 : 1;
+  late AppTemplate? _template = widget.initial;
+  late final TextEditingController _name = TextEditingController(
+    text: widget.initial == null ? '' : '',
+  );
+  late final Set<String> _components = {...?widget.initial?.components};
+  String? _error;
+  List<String> _autoAdded = const [];
+
+  /// The app's look: light by default, with the template's own color until
+  /// the owner picks one. Stored on the app and read by every build path.
+  bool _dark = false;
+  String? _primaryHex;
+  String? _secondaryHex;
+  String? _cardHex;
+  String? _backgroundHex;
+
+  String _titleOf(String id) {
+    for (final f in widget.features) {
+      if (f.id == id) return ComponentsScreen.titleOf(f);
+    }
+    return id;
+  }
+
+  // The name is asked last, right before the review: the owner picks what the
+  // app is made of first and names it once he has seen the shape of it.
+  static const _steps = ['القالب', 'المكوّنات', 'الألوان', 'الاسم', 'المراجعة'];
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _pick(AppTemplate t) => setState(() {
+    _template = t;
+    _components
+      ..clear()
+      ..addAll(t.components);
+    _error = null;
+  });
+
+  bool _created = false;
+  bool _creating = false;
+
+  Future<void> _next() async {
+    if (_step == 0 && _template == null) {
+      setState(() => _error = 'اختار قالب الأول');
+      return;
+    }
+    if (_step == 3 && _name.text.trim().length < 2) {
+      setState(() => _error = 'اكتب اسم التطبيق (حرفين على الأقل)');
+      return;
+    }
+    if (_step == 1 && _components.isEmpty) {
+      setState(() => _error = 'اختار مكوّن واحد على الأقل');
+      return;
+    }
+    if (_step == 1) {
+      // Mandatory dependencies are added before the review, never left for
+      // the build request to reject.
+      final List<String> added;
+      try {
+        added = missingRequirements(_components, target: 'android');
+      } on RequirementsUnresolved catch (e) {
+        setState(() => _error = e.message);
+        return;
+      }
+      _components.addAll(added);
+      _autoAdded = added;
+    }
+    if (_step == _steps.length - 1) {
+      // A double tap or a repeated submit must create one app only.
+      if (_created || _creating) return;
+      setState(() {
+        _creating = true;
+        _error = null;
+      });
+      final AppProject app;
+      try {
+        app = await widget.store.create(
+          name: _name.text,
+          template: _template!,
+          components: _components.toList(),
+          theme: {
+            'themeMode': _dark ? 'dark' : 'light',
+            'primaryColor': ?_primaryHex,
+            'secondaryColor': ?_secondaryHex,
+            'cardColor': ?_cardHex,
+            'backgroundColor': ?_backgroundHex,
+          },
+        );
+      } on AppsFailure catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _creating = false;
+          _error = e.message;
+        });
+        return;
+      }
+      _created = true;
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
+          pageBuilder: (_, _, _) => AppDetailsPage(
+            features: widget.features,
+            store: widget.store,
+            appId: app.id,
+          ),
+          transitionDuration: Duration.zero,
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _step++;
+      _error = null;
+    });
+  }
+
+  void _back() {
+    if (_step == 0 || (widget.initial != null && _step == 1)) {
+      Navigator.of(context).maybePop();
+    } else {
+      setState(() {
+        _step--;
+        _error = null;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PageFrame(
+      title: 'تطبيق جديد',
+      subtitle:
+          'الخطوة ${arabicDigits(_step + 1)} من ${arabicDigits(_steps.length)} · ${_steps[_step]}',
+      bottom: _bottomBar(),
+      children: [
+        _WizardStepper(current: _step, labels: _steps),
+        const SizedBox(height: 20),
+        _body(),
+      ],
+    );
+  }
+
+  Widget _bottomBar() {
+    final n = _components.length;
+    return PuiBottomBar(
+      key: const Key('wizard-bottom-bar'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                _error!,
+                style: const TextStyle(color: Pui.danger, fontSize: 13),
+              ),
+            ),
+          Row(
+            children: [
+              SizedBox(
+                width: 150,
+                child: PuiButton(ghost: true, label: 'رجوع', onPressed: _back),
+              ),
+              Expanded(
+                child: Center(
+                  child: _step == 1
+                      ? Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 9,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Pui.accentSoft,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.task_alt_rounded,
+                                color: Pui.primary,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'المختار: ${arabicDigits(n)}',
+                                key: const Key('wizard-selected-count'),
+                                style: TextStyle(
+                                  color: Pui.ink,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ),
+              SizedBox(
+                width: 200,
+                child: PuiButton(
+                  tint: _tint,
+                  label: _step == _steps.length - 1
+                      ? 'إنشاء التطبيق'
+                      : 'التالي',
+                  loading: _creating,
+                  onPressed: _creating ? null : _next,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _body() {
+    switch (_step) {
+      case 0:
+        return TemplateStep(selected: _template, onPick: _pick);
+      case 1:
+        final picker = PuiCard(
+          radius: 18,
+          padding: const EdgeInsets.all(18),
+          child: ComponentPicker(
+            features: widget.features,
+            template: _template!,
+            selected: _components,
+            onChanged: () => setState(() => _error = null),
+          ),
+        );
+        if (_template!.id == 'blank' ||
+            EmbedRoute.validFeatures(_template!.id, const ['auth']) == null) {
+          return picker;
+        }
+        return EmulatorSplit(
+          key: const Key('wizard.emulator.split'),
+          templateId: _template!.id,
+          selected: _components,
+          picker: picker,
+          features: widget.features,
+        );
+      case 2:
+        return _colorsStep();
+      case 3:
+        return _nameStep();
+      default:
+        final t = _template!;
+        return Narrow(
+          child: PuiCard(
+            radius: 18,
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _kv('الاسم', _name.text.trim()),
+                _kv('القالب', t.title),
+                _kv('المكوّنات', '${arabicDigits(_components.length)} مكوّن'),
+                _kv('الشاشات', '${arabicDigits(t.screens)} شاشة تقريبًا'),
+                _kv('المظهر', _lookLabel),
+                if (_autoAdded.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      'أضفنا تلقائيًا لأنها لازمة لمكوّنات اخترتها: '
+                      '${_autoAdded.map(_titleOf).join('، ')}',
+                      style: TextStyle(color: Pui.muted, fontSize: 12.5),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+    }
+  }
+
+  /// The last thing asked before the review: the app's name. It gets a full
+  /// card and a large field, because it is the one word the owner's customers
+  /// read under the icon.
+  Widget _nameStep() {
+    return Narrow(
+      child: PuiCard(
+        radius: 18,
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: Pui.accentSoft,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(
+                    Icons.badge_outlined,
+                    color: Pui.primary,
+                    size: 21,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'اسم تطبيقك',
+                        style: TextStyle(
+                          color: Pui.ink,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'الاسم اللي هيظهر تحت الأيقونة على الموبايل',
+                        style: TextStyle(color: Pui.muted, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            TextField(
+              key: const Key('wizard.name.field'),
+              controller: _name,
+              autofocus: true,
+              style: TextStyle(
+                color: Pui.ink,
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+              ),
+              onChanged: (_) => setState(() => _error = null),
+              onSubmitted: (_) => _next(),
+              decoration: InputDecoration(
+                hintText: 'مثال: متجر يوسف',
+                hintStyle: TextStyle(
+                  color: Pui.muted,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+                prefixIcon: Icon(Icons.edit_outlined, size: 19, color: Pui.muted),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 20,
+                ),
+                filled: true,
+                fillColor: Pui.surface2,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: Pui.line),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: Pui.line),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: Pui.accent, width: 1.6),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'حرفين على الأقل. تقدر تغيّره بعدين من صفحة التطبيق.',
+              style: TextStyle(color: Pui.muted, fontSize: 11.5),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The colors the owner can pick, as `#RRGGBB`.
+  static const _swatches = [
+    '#2457E6',
+    '#0D9488',
+    '#7C3AED',
+    '#E11D48',
+    '#F59E0B',
+    '#16A34A',
+    '#0EA5E9',
+    '#111827',
+  ];
+
+  /// Ready-made looks, so a client can pick one in a tap.
+  static const _presets = <(String, String, bool, String?, String?)>[
+    ('بَنّاء', 'الأزرق الافتراضي', false, null, null),
+    ('غامق', 'أزرق على أسود', true, '#2457E6', '#7C3AED'),
+    ('دافئ', 'برتقالي وأحمر', false, '#F59E0B', '#E11D48'),
+    ('أخضر', 'أخضر وسماء', false, '#16A34A', '#0EA5E9'),
+  ];
+
+  Color get _defaultPrimary => Color(_template!.colorValue);
+
+  Color? _colorOf(String? hex) => hex == null
+      ? null
+      : Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));
+
+  bool get _isDefaultLook =>
+      !_dark &&
+      _primaryHex == null &&
+      _secondaryHex == null &&
+      _cardHex == null &&
+      _backgroundHex == null;
+
+  String get _lookLabel {
+    if (_isDefaultLook) return 'الافتراضي';
+    final parts = <String>[_dark ? 'غامق' : 'فاتح'];
+    if (_primaryHex != null) parts.add('أساسي \u2066$_primaryHex\u2069');
+    if (_secondaryHex != null) parts.add('ثانوي \u2066$_secondaryHex\u2069');
+    if (_cardHex != null) parts.add('كارت \u2066$_cardHex\u2069');
+    if (_backgroundHex != null) parts.add('خلفية \u2066$_backgroundHex\u2069');
+    return parts.join(' · ');
+  }
+
+  void _resetLook() => setState(() {
+    _dark = false;
+    _primaryHex = null;
+    _secondaryHex = null;
+    _cardHex = null;
+    _backgroundHex = null;
+  });
+
+  Widget _colorsStep() {
+    Widget modeChip(String label, bool dark, Key key) {
+      final on = _dark == dark;
+      return InkWell(
+        key: key,
+        onTap: () => setState(() => _dark = dark),
+        borderRadius: BorderRadius.circular(99),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          decoration: BoxDecoration(
+            color: on ? Pui.accentSoft : Pui.surface2,
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: on ? Pui.primary : Pui.line),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                dark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                size: 16,
+                color: on ? Pui.primary : Pui.muted,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  color: on ? Pui.primary : Pui.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget presetCard(
+      String name,
+      String note,
+      bool dark,
+      String? primary,
+      String? secondary,
+      int index,
+    ) {
+      final on =
+          _dark == dark &&
+          _primaryHex == primary &&
+          _secondaryHex == secondary &&
+          _cardHex == null &&
+          _backgroundHex == null;
+      final p = _colorOf(primary) ?? _defaultPrimary;
+      final sec = _colorOf(secondary) ?? p;
+      return InkWell(
+        key: Key('preset_$index'),
+        onTap: () => setState(() {
+          _dark = dark;
+          _primaryHex = primary;
+          _secondaryHex = secondary;
+          _cardHex = null;
+          _backgroundHex = null;
+        }),
+        borderRadius: BorderRadius.circular(13),
+        child: Container(
+          width: 132,
+          margin: const EdgeInsetsDirectional.only(end: 8),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: on ? Pui.accentSoft : Pui.surface2,
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: on ? Pui.primary : Pui.line),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: [p, sec]),
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: dark
+                          ? const Color(0xFF0B0F1C)
+                          : const Color(0xFFF6F7FB),
+                      borderRadius: BorderRadius.circular(7),
+                      border: Border.all(color: Pui.line),
+                    ),
+                  ),
+                  const Spacer(),
+                  if (on)
+                    Icon(Icons.check_circle, size: 16, color: Pui.primary),
+                ],
+              ),
+              const SizedBox(height: 7),
+              Text(
+                name,
+                style: TextStyle(
+                  color: Pui.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(note, style: TextStyle(color: Pui.muted, fontSize: 11)),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget swatchBlock(
+      String label,
+      String hint,
+      String? value,
+      ValueChanged<String?> onPick,
+      String prefix,
+    ) {
+      Widget dot(String? hex, Key key) {
+        final c = _colorOf(hex);
+        final chosen = value == hex;
+        return Padding(
+          padding: const EdgeInsetsDirectional.only(end: 8, bottom: 8),
+          child: InkWell(
+            key: key,
+            onTap: () => onPick(hex),
+            borderRadius: BorderRadius.circular(99),
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: c ?? Pui.surface2,
+                border: Border.all(
+                  color: chosen ? Pui.ink : Pui.line,
+                  width: chosen ? 2.4 : 1,
+                ),
+              ),
+              child: c == null
+                  ? Icon(Icons.format_color_reset, size: 16, color: Pui.muted)
+                  : chosen
+                  ? Icon(
+                      Icons.check,
+                      size: 16,
+                      color: c.computeLuminance() > .45
+                          ? const Color(0xFF111827)
+                          : Colors.white,
+                    )
+                  : null,
+            ),
+          ),
+        );
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(hint, style: TextStyle(color: Pui.muted, fontSize: 11.5)),
+          const SizedBox(height: 8),
+          Wrap(
+            children: [
+              dot(null, Key('${prefix}_default')),
+              for (final hex in _swatches) dot(hex, Key('${prefix}_$hex')),
+            ],
+          ),
+        ],
+      );
+    }
+
+    final card = PuiCard(
+      radius: 18,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'شكل التطبيق',
+                  style: TextStyle(
+                    color: Pui.ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              TextButton(
+                key: const Key('look_reset'),
+                onPressed: _isDefaultLook ? null : _resetLook,
+                child: const Text('رجّع الافتراضي'),
+              ),
+            ],
+          ),
+          Text(
+            'اختار شكل جاهز، أو ظبّط كل حاجة لوحدها. الشكل بيتحفظ على '
+            'التطبيق وبيتطبق في البناء الجاي.',
+            style: TextStyle(color: Pui.muted, fontSize: 12.5, height: 1.6),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 108,
+            child: ListView(
+              key: const Key('look_presets'),
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (var i = 0; i < _presets.length; i++)
+                  presetCard(
+                    _presets[i].$1,
+                    _presets[i].$2,
+                    _presets[i].$3,
+                    _presets[i].$4,
+                    _presets[i].$5,
+                    i,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'الوضع',
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            'فاتح للنهار، غامق لليل. بيغيّر الخلفية ولون النص.',
+            style: TextStyle(color: Pui.muted, fontSize: 11.5),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              modeChip('فاتح', false, const Key('theme_mode_light')),
+              const SizedBox(width: 8),
+              modeChip('غامق', true, const Key('theme_mode_dark')),
+            ],
+          ),
+          const SizedBox(height: 16),
+          swatchBlock(
+            'اللون الأساسي',
+            'الأزرار والعناوين والأشرطة.',
+            _primaryHex,
+            (v) => setState(() => _primaryHex = v),
+            'primary',
+          ),
+          const SizedBox(height: 10),
+          swatchBlock(
+            'اللون الثانوي',
+            'بيكمّل الأول في التدرجات.',
+            _secondaryHex,
+            (v) => setState(() => _secondaryHex = v),
+            'secondary',
+          ),
+          const SizedBox(height: 10),
+          swatchBlock(
+            'لون الكارت',
+            'خلفية الكروت والقوائم.',
+            _cardHex,
+            (v) => setState(() => _cardHex = v),
+            'card',
+          ),
+          const SizedBox(height: 10),
+          swatchBlock(
+            'لون الخلفية',
+            'خلفية الشاشات.',
+            _backgroundHex,
+            (v) => setState(() => _backgroundHex = v),
+            'background',
+          ),
+        ],
+      ),
+    );
+    final preview = LookPreview(
+      primary: _colorOf(_primaryHex) ?? _defaultPrimary,
+      secondary:
+          _colorOf(_secondaryHex) ?? _colorOf(_primaryHex) ?? _defaultPrimary,
+      dark: _dark,
+      card: _colorOf(_cardHex),
+      background: _colorOf(_backgroundHex),
+      title: _name.text.trim().isEmpty ? 'تطبيقك' : _name.text.trim(),
+    );
+    final previewCard = PuiCard(
+      key: const Key('look_preview_card'),
+      radius: 18,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.phone_iphone_rounded, size: 16, color: Pui.primary),
+              const SizedBox(width: 6),
+              Text(
+                'معاينة حية',
+                style: TextStyle(
+                  color: Pui.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'بتتغير مع كل اختيار',
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Pui.muted, fontSize: 11),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          preview,
+        ],
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Wide screens watch the preview while they pick: the controls and the
+        // app look stand next to each other instead of one above the other.
+        if (box.maxWidth < 1000) {
+          return Narrow(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                card,
+                const SizedBox(height: 14),
+                previewCard,
+              ],
+            ),
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: card),
+            const SizedBox(width: 16),
+            SizedBox(width: 380, child: previewCard),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _kv(String k, String v) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(
+      children: [
+        Text(k, style: TextStyle(color: Pui.muted, fontSize: 13)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            v,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+// ───────────────────────── help ─────────────────────────
