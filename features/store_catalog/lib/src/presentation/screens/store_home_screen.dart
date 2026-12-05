@@ -414,9 +414,9 @@ class _Countdown extends StatelessWidget {
     return Row(
       children: [
         for (var i = 0; i < parts.length; i++) ...[
-          if (i > 0) const Text(' : ', style: TextStyle(fontSize: 9.5)),
+          if (i > 0) const Text(' : ', style: TextStyle(fontSize: 10)),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3.5),
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
             decoration: BoxDecoration(
               color: Midnight.glass2,
               borderRadius: BorderRadius.circular(7),
@@ -425,7 +425,7 @@ class _Countdown extends StatelessWidget {
             child: Text(
               parts[i],
               style: TextStyle(
-                fontSize: 9.5,
+                fontSize: 10.5,
                 fontWeight: FontWeight.w800,
                 color: _violet,
               ),
