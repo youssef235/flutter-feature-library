@@ -5,6 +5,7 @@ import 'package:banna_app/local_runner.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'support/memory_apps_api.dart';
 
 /// Walks the wizard up to the colors step (template, name, components).
 Future<(AppsStore, AppProject?)> _toColors(
@@ -14,7 +15,7 @@ Future<(AppsStore, AppProject?)> _toColors(
   tester.view.physicalSize = const Size(390, 2800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final store = AppsStore.memory();
+  final store = AppsStore.memory(api: MemoryAppsApi());
   final features = <FeatureModule>[
     AuthFeature()..init(
       FeatureContext(eventBus: EventBus(), storage: InMemoryKeyValueStore()),
@@ -175,7 +176,7 @@ void main() {
   });
 
   test('the saved colors reach the build blueprint', () async {
-    final store = AppsStore.memory();
+    final store = AppsStore.memory(api: MemoryAppsApi());
     store.bindUser('u1');
     await Future<void>.delayed(const Duration(milliseconds: 20));
     final app = await store.create(
@@ -204,7 +205,7 @@ void main() {
   });
 
   test('setTheme saves the look and keeps the rest of the settings', () async {
-    final store = AppsStore.memory();
+    final store = AppsStore.memory(api: MemoryAppsApi());
     store.bindUser('u1');
     await Future<void>.delayed(const Duration(milliseconds: 20));
     final app = await store.create(

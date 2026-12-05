@@ -1,0 +1,210 @@
+// Test-only in-memory AppsApi. Lives outside lib/ so no fake ships in the app.
+import 'package:app_core/app_core.dart' show ApiException;
+import 'package:banna_app/apps_api.dart';
+
+/// In-memory [AppsApi] for tests and for hosts started without a backend.
+class MemoryAppsApi implements AppsApi {
+  final Map<String, List<ServerApp>> _apps = {};
+  final Map<String, List<AppBuild>> _builds = {};
+  int _n = 0;
+
+  /// Statuses the next [build] polls return, per build id, in order.
+  final Map<String, List<BuildStatus>> script = {};
+
+  /// Makes the named call fail once with this error.
+  final Map<String, ApiException> failNext = {};
+
+  void _maybeFail(String op) {
+    final e = failNext.remove(op);
+    if (e != null) throw e;
+  }
+
+  @override
+  Future<List<ServerApp>> list(String userId) async {
+    _maybeFail('list');
+    return List.of(_apps[userId] ?? const []);
+  }
+
+  @override
+  Future<ServerApp> create(
+    String userId, {
+    required String name,
+    required Map<String, dynamic> settings,
+  }) async {
+    _maybeFail('create');
+    final app = ServerApp(
+      id: 'srv-${++_n}',
+      name: name,
+      template: (settings['template'] as String?) ?? 'blank',
+      features: List<String>.from(settings['features'] as List? ?? const []),
+      settings: settings,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+    );
+    (_apps[userId] ??= []).add(app);
+    return app;
+  }
+
+  @override
+  Future<ServerApp> update(
+    String userId,
+    String appId, {
+    required String name,
+    required Map<String, dynamic> settings,
+  }) async {
+    _maybeFail('update');
+    final list = _apps[userId] ?? [];
+    final i = list.indexWhere((a) => a.id == appId);
+    if (i < 0) throw const ApiException('not found', statusCode: 404);
+    list[i] = ServerApp(
+      id: appId,
+      name: name,
+      template: (settings['template'] as String?) ?? list[i].template,
+      features: List<String>.from(settings['features'] as List? ?? const []),
+      settings: settings,
+      createdAt: list[i].createdAt,
+    );
+    return list[i];
+  }
+
+  /// What the last [sendNotification] got, so tests can see what was sent.
+  Map<String, dynamic>? lastNotification;
+  int notificationCount = 0;
+
+  @override
+  Future<int> sendNotification(
+    String appId, {
+    required String title,
+    required String body,
+    String? customerId,
+  }) async {
+    _maybeFail('notify');
+    lastNotification = {
+      'appId': appId,
+      'title': title,
+      'body': body,
+      if (customerId != null && customerId.isNotEmpty) 'userId': customerId,
+    };
+    return customerId != null && customerId.isNotEmpty ? 1 : notificationCount;
+  }
+
+  /// The list the fake returns for the sent-notifications panel.
+  List<SentNotification> sentItems = const [];
+  String? lastSentQuery;
+  int? lastSentPage;
+  int? lastSentSize;
+
+  @override
+  Future<SentNotificationsPage> sentNotifications(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  }) async {
+    _maybeFail('sent');
+    lastSentQuery = appId;
+    lastSentPage = page;
+    lastSentSize = size;
+    final start = page * size;
+    final items = start >= sentItems.length
+        ? const <SentNotification>[]
+        : sentItems.skip(start).take(size).toList();
+    return SentNotificationsPage(
+      items: items,
+      total: sentItems.length,
+      page: page,
+      size: size,
+    );
+  }
+
+  @override
+  Future<void> delete(String userId, String appId) async {
+    _maybeFail('delete');
+    (_apps[userId] ?? []).removeWhere((a) => a.id == appId);
+  }
+
+  /// The abi of the last build request, so tests can see what was sent.
+  ApkAbi? lastAbi;
+
+  /// The platform of the last build request.
+  BuildTarget? lastTarget;
+
+  /// When false the server behaves like an older one: it ignores the platform
+  /// field and always reports an Android build.
+  bool echoesTarget = true;
+
+  @override
+  Future<AppBuild> startBuild(
+    String userId,
+    String appId, {
+    ApkAbi abi = ApkAbi.arm,
+    BuildTarget target = BuildTarget.android,
+  }) async {
+    _maybeFail('startBuild');
+    lastAbi = abi;
+    lastTarget = target;
+    final b = AppBuild(
+      buildId: 'b-${++_n}',
+      appId: appId,
+      status: BuildStatus.queued,
+      target: echoesTarget ? target : BuildTarget.android,
+    );
+    (_builds[appId] ??= []).insert(0, b);
+    return b;
+  }
+
+  @override
+  Future<AppBuild> build(String userId, String appId, String buildId) async {
+    _maybeFail('build');
+    final steps = script[buildId];
+    final current = (_builds[appId] ?? []).firstWhere(
+      (b) => b.buildId == buildId,
+    );
+    if (steps == null || steps.isEmpty) return current;
+    final next = AppBuild(
+      buildId: buildId,
+      appId: appId,
+      status: steps.removeAt(0),
+      target: current.target,
+    );
+    final list = _builds[appId]!;
+    list[list.indexWhere((b) => b.buildId == buildId)] = next;
+    return next;
+  }
+
+  @override
+  Future<List<AppBuild>> builds(String userId, String appId) async {
+    _maybeFail('builds');
+    return List.of(_builds[appId] ?? const []);
+  }
+
+  @override
+  Future<ApkLink> downloadLink(
+    String userId,
+    String appId,
+    String buildId,
+  ) async {
+    _maybeFail('download');
+    linksIssued++;
+    return ApkLink(
+      url: 'https://signed.example/$buildId?n=$linksIssued',
+      fileName: 'app-$appId.apk',
+    );
+  }
+
+  @override
+  Future<ApkLink> downloadSourceLink(
+    String userId,
+    String appId,
+    String buildId,
+  ) async {
+    _maybeFail('downloadSource');
+    sourceLinksIssued++;
+    return ApkLink(
+      url: 'https://signed.example/src/$buildId?n=$sourceLinksIssued',
+      fileName: 'source-$appId.zip',
+    );
+  }
+
+  /// How many signed links were requested (each click asks for a fresh one).
+  int linksIssued = 0;
+  int sourceLinksIssued = 0;
+}

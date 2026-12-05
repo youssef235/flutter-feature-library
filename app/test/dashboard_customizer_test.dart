@@ -3,6 +3,7 @@ import 'package:banna_app/dashboard_customizer.dart';
 import 'package:banna_app/dashboard_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'support/memory_apps_api.dart';
 
 /// The app owner arranges their own dashboard: order, hidden pages, names.
 /// Every app saves its own, so two apps never share a dashboard layout.
@@ -34,7 +35,7 @@ void main() {
     addTearDown(t.view.reset);
     DashboardPages.loader = (features) async => given;
     addTearDown(() => DashboardPages.loader = null);
-    store = AppsStore.memory();
+    store = AppsStore.memory(api: MemoryAppsApi());
     store.bindUser('user-1');
     app = (await t.runAsync(
       () => store.create(

@@ -2,6 +2,7 @@ import 'package:banna_app/app_deep_link.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'support/memory_apps_api.dart';
 
 void main() {
   test('app links parse and print back', () {
@@ -37,7 +38,7 @@ void main() {
   testWidgets('loading, then the app page; a stranger id says it is missing', (
     tester,
   ) async {
-    final store = AppsStore.memory();
+    final store = AppsStore.memory(api: MemoryAppsApi());
     store.bindUser('u1');
     final log = <String>[];
     final app = await tester.runAsync(
@@ -62,7 +63,7 @@ void main() {
     tester,
   ) async {
     // No api yet: the list has not loaded.
-    final store = AppsStore.memory()
+    final store = AppsStore.memory(api: MemoryAppsApi())
       ..api = null
       ..bindUser('u2');
     await tester.pumpWidget(host(store, const AppLink('x'), []));
@@ -73,7 +74,7 @@ void main() {
   testWidgets('an admin link opens the admin once, on top of the page', (
     tester,
   ) async {
-    final store = AppsStore.memory();
+    final store = AppsStore.memory(api: MemoryAppsApi());
     store.bindUser('u1');
     final log = <String>[];
     final app = await tester.runAsync(

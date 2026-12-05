@@ -5,6 +5,7 @@ import 'package:banna_app/ui/platform_home_page.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'support/memory_apps_api.dart';
 
 /// The platform home page (after sign-in) shows the platform itself. It never
 /// lists the client's apps; those stay on the "تطبيقاتي" page ('/apps').
@@ -16,7 +17,7 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    store = AppsStore.memory();
+    store = AppsStore.memory(api: MemoryAppsApi());
     features = <FeatureModule>[
       AuthFeature()..init(
         FeatureContext(eventBus: EventBus(), storage: InMemoryKeyValueStore()),

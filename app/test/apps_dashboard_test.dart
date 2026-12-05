@@ -4,13 +4,14 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:banna_app/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/memory_apps_api.dart';
 
 void main() {
   testWidgets('dashboard buttons work: wizard creates an app', (tester) async {
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final store = AppsStore.memory();
+    final store = AppsStore.memory(api: MemoryAppsApi());
     final features = <FeatureModule>[
       AuthFeature()..init(
         FeatureContext(eventBus: EventBus(), storage: InMemoryKeyValueStore()),
@@ -81,7 +82,7 @@ void main() {
   });
 
   test('each user sees only their own apps', () async {
-    final store = AppsStore.memory();
+    final store = AppsStore.memory(api: MemoryAppsApi());
     store.bindUser('user-a');
     await Future<void>.delayed(const Duration(milliseconds: 10));
     await store.create(
@@ -97,7 +98,7 @@ void main() {
   });
 
   test('two creates in the same millisecond get different ids', () async {
-    final store = AppsStore.memory();
+    final store = AppsStore.memory(api: MemoryAppsApi());
     store.bindUser('user-a');
     await Future<void>.delayed(const Duration(milliseconds: 10));
     final ids = <String>{};

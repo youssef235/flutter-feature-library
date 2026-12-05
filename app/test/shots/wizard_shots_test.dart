@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'shot_support.dart';
+import '../support/memory_apps_api.dart';
 
 class _Stub extends FeatureModule {
   _Stub(this.id);
@@ -35,7 +36,7 @@ void main() {
     testWidgets('components step ${t.id}', (tester) async {
       Directory('/tmp/shots').createSync(recursive: true);
       final ids = {...AppTemplate.core, ...t.components};
-      final store = AppsStore.memory();
+      final store = AppsStore.memory(api: MemoryAppsApi());
       final features = [for (final id in ids) _Stub(id)];
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -70,7 +71,7 @@ void main() {
     Directory('/tmp/shots').createSync(recursive: true);
     final t = AppTemplate.all.firstWhere((e) => e.id == 'store');
     final ids = {...AppTemplate.core, ...t.components};
-    final store = AppsStore.memory();
+    final store = AppsStore.memory(api: MemoryAppsApi());
     final features = [for (final id in ids) _Stub(id)];
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

@@ -3,6 +3,7 @@ import 'package:banna_app/apps_api.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/memory_apps_api.dart';
 
 Future<AppsStore> _store(MemoryAppsApi api) async {
   final store = AppsStore.memory(api: api)

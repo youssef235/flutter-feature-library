@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'shot_support.dart';
+import '../support/memory_apps_api.dart';
 
 class _Stub extends FeatureModule {
   _Stub(this.id);

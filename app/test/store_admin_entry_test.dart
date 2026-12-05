@@ -4,13 +4,14 @@ import 'package:banna_app/apps_store.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'support/memory_apps_api.dart';
 
 void main() {
   Future<(AppsStore, List<FeatureModule>)> setup(WidgetTester t) async {
     t.view.physicalSize = const Size(390, 2400);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    final store = AppsStore.memory();
+    final store = AppsStore.memory(api: MemoryAppsApi());
     final auth = AuthFeature()
       ..init(
         FeatureContext(eventBus: EventBus(), storage: InMemoryKeyValueStore()),

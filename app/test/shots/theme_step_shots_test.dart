@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'shot_support.dart';
+import '../support/memory_apps_api.dart';
 
 class _Stub extends FeatureModule {
   _Stub(this.id);
@@ -60,7 +61,7 @@ void main() {
           debugShowCheckedModeBanner: false,
           home: NewAppWizard(
             features: [for (final id in AppTemplate.store.components) _Stub(id)],
-            store: AppsStore.memory(),
+            store: AppsStore.memory(api: MemoryAppsApi()),
             initial: AppTemplate.store,
           ),
         ),

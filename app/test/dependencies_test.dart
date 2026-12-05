@@ -4,6 +4,7 @@ import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/component_requires.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/memory_apps_api.dart';
 
 class _Stub extends FeatureModule {
   _Stub(this.id);
@@ -58,7 +59,7 @@ void main() {
       MaterialApp(
         home: NewAppWizard(
           features: [for (final id in ids) _Stub(id)],
-          store: AppsStore.memory(),
+          store: AppsStore.memory(api: MemoryAppsApi()),
           initial: t,
         ),
       ),
