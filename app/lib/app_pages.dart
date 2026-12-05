@@ -3337,8 +3337,9 @@ Future<AdminPickedImage?> _pickGalleryImage() async {
   return AdminPickedImage(filename: f.name, bytes: await f.readAsBytes());
 }
 
-/// The live look of the app inside the wizard: the same colours the tokens
-/// apply, on a small mock of a screen. Not a full app preview.
+/// The live look of the app inside the wizard: a whole phone screen drawn with
+/// the colours the owner is picking, so he sees his choice on a header, a
+/// banner, category tiles, product cards, a button and the bottom bar at once.
 class _LookPreview extends StatelessWidget {
   const _LookPreview({
     required this.primary,
@@ -3363,124 +3364,381 @@ class _LookPreview extends StatelessWidget {
         (dark ? const Color(0xFF0B0F1C) : const Color(0xFFF6F7FB));
     final ink = dark ? const Color(0xFFEEF2FB) : const Color(0xFF111827);
     final muted = dark ? const Color(0xFF8D97B4) : const Color(0xFF6B7280);
-    final surface = card ?? (dark ? const Color(0x14FFFFFF) : Colors.white);
+    final surface = card ?? (dark ? const Color(0xFF151B2B) : Colors.white);
+    final line = dark ? const Color(0xFF232B3F) : const Color(0xFFE7E9F2);
     final onAccent = primary.computeLuminance() > .45
         ? const Color(0xFF111827)
         : Colors.white;
-    return Container(
-      key: const Key('theme_preview'),
-      padding: const EdgeInsets.all(14),
+
+    Widget cardShell({required Widget child, EdgeInsets? padding}) => Container(
+      padding: padding ?? const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Pui.line),
+        color: surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: line),
       ),
+      child: child,
+    );
+
+    Widget productTile(String name, String price, String old) => cardShell(
+      padding: const EdgeInsets.all(8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            height: 54,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  primary.withValues(alpha: 0.22),
+                  secondary.withValues(alpha: 0.16),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            alignment: Alignment.center,
+            child: Icon(Icons.image_outlined, size: 18, color: primary),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: ink,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 3),
           Row(
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [primary, secondary]),
-                  borderRadius: BorderRadius.circular(11),
+              Text(
+                price,
+                style: TextStyle(
+                  color: primary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  old,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: muted,
+                    fontSize: 9,
+                    decoration: TextDecoration.lineThrough,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    Widget navItem(IconData icon, String label, {bool on = false}) => Expanded(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 17, color: on ? primary : muted),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 9,
+              fontWeight: on ? FontWeight.w900 : FontWeight.w600,
+              color: on ? primary : muted,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Container(
+      key: const Key('theme_preview'),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xFF0A0E18) : const Color(0xFFEDEFF7),
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: line),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Container(
+          color: bg,
+          height: 600,
+          child: Column(
+            children: [
+              // status bar
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: Row(
                   children: [
                     Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      '9:41',
                       style: TextStyle(
                         color: ink,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    Text(
-                      'شكل التطبيق عند العميل',
-                      style: TextStyle(color: muted, fontSize: 11),
+                    const Spacer(),
+                    Icon(Icons.signal_cellular_alt, size: 11, color: muted),
+                    const SizedBox(width: 4),
+                    Icon(Icons.wifi, size: 11, color: muted),
+                    const SizedBox(width: 4),
+                    Icon(Icons.battery_full, size: 11, color: muted),
+                  ],
+                ),
+              ),
+              // header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: [primary, secondary]),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Icon(Icons.storefront, size: 14, color: onAccent),
                     ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: ink,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.search, size: 16, color: muted),
+                    const SizedBox(width: 10),
+                    Icon(Icons.notifications_none, size: 16, color: muted),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // banner
+                      Container(
+                        height: 112,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topRight,
+                            end: Alignment.bottomLeft,
+                            colors: [primary, secondary],
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'تخفيضات نهاية الموسم',
+                              style: TextStyle(
+                                color: onAccent,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'لحد ٥٠٪ على تشكيلة الشتا',
+                              style: TextStyle(
+                                color: onAccent.withValues(alpha: 0.85),
+                                fontSize: 9.5,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: onAccent,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                'تسوّق دلوقتي',
+                                style: TextStyle(
+                                  color: primary,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      // category tiles
+                      Row(
+                        children: [
+                          for (final c in ['أحذية', 'ملابس', 'شنط', 'إكسسوارات'])
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 6,
+                                ),
+                                child: cardShell(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Container(
+                                        width: 22,
+                                        height: 22,
+                                        decoration: BoxDecoration(
+                                          color: primary.withValues(
+                                            alpha: 0.16,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            7,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          Icons.category_outlined,
+                                          size: 12,
+                                          color: primary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        c,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: ink,
+                                          fontSize: 8.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Text(
+                            'وصل حديثًا',
+                            style: TextStyle(
+                              color: ink,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            'عرض الكل',
+                            style: TextStyle(
+                              color: primary,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: productTile(
+                              'ساعة ذكية',
+                              'ج ١٬٠٩٩',
+                              'ج ١٬٤٩٩',
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: productTile(
+                              'تيشيرت أوفرسايز',
+                              'ج ٣٥٠',
+                              'ج ٤٢٠',
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: productTile('شنطة جلد', 'ج ٨٥٠', 'ج ٩٩٠'),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: productTile(
+                              'كوتشي رياضي',
+                              'ج ١٬٢٥٠',
+                              'ج ١٬٦٠٠',
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // wide action button
+                      Container(
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(colors: [primary, secondary]),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          'أضف للسلة',
+                          style: TextStyle(
+                            color: onAccent,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // bottom bar
+              Container(
+                height: 54,
+                decoration: BoxDecoration(
+                  color: surface,
+                  border: Border(top: BorderSide(color: line)),
+                ),
+                child: Row(
+                  children: [
+                    navItem(Icons.home_rounded, 'الرئيسية', on: true),
+                    navItem(Icons.grid_view_rounded, 'الأقسام'),
+                    navItem(Icons.shopping_bag_outlined, 'السلة'),
+                    navItem(Icons.person_outline, 'حسابي'),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Container(
-            height: 56,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [primary, secondary]),
-              borderRadius: BorderRadius.circular(13),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              'العرض الرئيسي',
-              style: TextStyle(
-                color: onAccent,
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(11),
-            decoration: BoxDecoration(
-              color: surface,
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: Pui.line),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'عنصر في القائمة',
-                        style: TextStyle(
-                          color: ink,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        'السعر والتقييم',
-                        style: TextStyle(color: muted, fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [primary, secondary]),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    'احجز',
-                    style: TextStyle(
-                      color: onAccent,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
