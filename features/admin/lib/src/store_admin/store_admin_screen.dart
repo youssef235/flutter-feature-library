@@ -277,11 +277,18 @@ class _Categories extends StatelessWidget {
             )
           : _TablePage(
               header: const [
+                _H('', width: 48),
                 Expanded(child: _H('القسم')),
                 _H('عدد المنتجات', width: 110),
                 _H('', width: 56),
               ],
               rowCount: state.categories.length,
+              searchHint: 'ابحث باسم القسم...',
+              searchKey: const Key('search-categories'),
+              searchText: (i) {
+                final c = state.categories[i];
+                return '${c.name} ${c.subtitle}';
+              },
               rowBuilder: (context, i) {
                 final c = state.categories[i];
                 return _PanelRow(
@@ -294,6 +301,13 @@ class _Categories extends StatelessWidget {
                     picker: picker,
                   ),
                   children: [
+                    SizedBox(
+                      width: 48,
+                      child: _RowThumb(
+                        url: c.imageUrl,
+                        fallbackIcon: Icons.category_outlined,
+                      ),
+                    ),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -471,12 +485,19 @@ class _Products extends StatelessWidget {
             )
           : _TablePage(
               header: const [
+                _H('', width: 48),
                 Expanded(child: _H('المنتج')),
                 _H('السعر (ج.م)', width: 110),
                 _H('اتباع', width: 90),
                 _H('', width: 56),
               ],
               rowCount: state.products.length,
+              searchHint: 'ابحث باسم المنتج أو الماركة...',
+              searchKey: const Key('search-products'),
+              searchText: (i) {
+                final p = state.products[i];
+                return '${p.name} ${p.brand}';
+              },
               rowBuilder: (context, i) {
                 final p = state.products[i];
                 return _PanelRow(
@@ -490,6 +511,13 @@ class _Products extends StatelessWidget {
                     picker: picker,
                   ),
                   children: [
+                    SizedBox(
+                      width: 48,
+                      child: _RowThumb(
+                        url: p.imageUrl,
+                        fallbackIcon: Icons.inventory_2_outlined,
+                      ),
+                    ),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -741,6 +769,12 @@ class _Orders extends StatelessWidget {
         _H('', width: 56),
       ],
       rowCount: state.orders.length,
+      searchHint: 'ابحث برقم الطلب أو الحالة...',
+      searchKey: const Key('search-orders'),
+      searchText: (i) {
+        final o = state.orders[i];
+        return '${o.number} ${o.status.label} ${o.total}';
+      },
       rowBuilder: (context, i) {
         final o = state.orders[i];
         return _PanelRow(
@@ -1115,25 +1149,234 @@ class _MetricCard extends StatelessWidget {
 /// One dashboard table: a header line, then its rows.
 /// A dashboard table page: a header band, then its rows, built lazily so a
 /// long catalog only builds what the screen shows.
-class _TablePage extends StatelessWidget {
+/// A small square image for a table row: the picture when there is one, the
+/// first letter of the name otherwise, so rows never look broken or empty.
+class _RowThumb extends StatelessWidget {
+  const _RowThumb({required this.url, required this.fallbackIcon});
+
+  final String? url;
+  final IconData fallbackIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final u = (url ?? '').trim();
+    return Container(
+      width: 36,
+      height: 36,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: scheme.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: u.startsWith('http')
+          ? Image.network(
+              u,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) =>
+                  Icon(fallbackIcon, size: 16, color: scheme.primary),
+            )
+          : Center(
+              child: Icon(fallbackIcon, size: 16, color: scheme.primary),
+            ),
+    );
+  }
+}
+
+/// A dashboard table: an optional search box, the header band, one page of
+/// rows, and a pager once the list runs past a single page. Paging is local to
+/// the rows the screen already loaded, so the counts stay truthful.
+class _TablePage extends StatefulWidget {
   const _TablePage({
     required this.header,
     required this.rowCount,
     required this.rowBuilder,
+    this.searchText,
+    this.searchHint = 'ابحث...',
+    this.searchKey,
   });
 
   final List<Widget> header;
   final int rowCount;
   final Widget Function(BuildContext, int) rowBuilder;
 
+  /// What the search box matches against for a row, by index.
+  final String Function(int index)? searchText;
+  final String searchHint;
+  final Key? searchKey;
+
   @override
-  Widget build(BuildContext context) => _panelWrap(
-    ListView.builder(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
-      itemCount: rowCount + 1,
-      itemBuilder: (context, i) =>
-          i == 0 ? _HeaderBand(header: header) : rowBuilder(context, i - 1),
+  State<_TablePage> createState() => _TablePageState();
+}
+
+/// How many rows one page of a dashboard table holds.
+const _rowsPerPage = 10;
+
+class _TablePageState extends State<_TablePage> {
+  final _search = TextEditingController();
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  List<int> get _matched {
+    final all = [for (var i = 0; i < widget.rowCount; i++) i];
+    final q = _search.text.trim().toLowerCase();
+    final text = widget.searchText;
+    if (q.isEmpty || text == null) return all;
+    return [
+      for (final i in all)
+        if (text(i).toLowerCase().contains(q)) i,
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final matched = _matched;
+    final pages = (matched.length + _rowsPerPage - 1) ~/ _rowsPerPage;
+    final page = pages == 0 ? 0 : _page.clamp(0, pages - 1);
+    final start = page * _rowsPerPage;
+    final end = (start + _rowsPerPage).clamp(0, matched.length);
+    return _panelWrap(
+      ListView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+        children: [
+          if (widget.searchText != null) ...[
+            const SizedBox(height: 8),
+            _TableSearch(
+              controller: _search,
+              hint: widget.searchHint,
+              fieldKey: widget.searchKey ?? const Key('table-search'),
+              onChanged: (_) => setState(() => _page = 0),
+            ),
+            const SizedBox(height: 10),
+          ],
+          _HeaderBand(header: widget.header),
+          if (matched.isEmpty)
+            Container(
+              key: const Key('table-no-match'),
+              padding: const EdgeInsets.symmetric(vertical: 28),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(16),
+                ),
+                border: Border.fromBorderSide(
+                  BorderSide(color: Color(0xFFE7E7EF)),
+                ),
+              ),
+              child: const Center(
+                child: Text(
+                  'مفيش نتائج مطابقة للبحث.',
+                  style: TextStyle(fontSize: 12.5, color: Color(0xFF9CA3AF)),
+                ),
+              ),
+            )
+          else
+            for (var k = start; k < end; k++)
+              widget.rowBuilder(context, matched[k]),
+          if (pages > 1) ...[
+            const SizedBox(height: 12),
+            _Pager(
+              page: page,
+              pages: pages,
+              shownFrom: start + 1,
+              shownTo: end,
+              total: matched.length,
+              onPage: (p) => setState(() => _page = p),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The search box above a dashboard table.
+class _TableSearch extends StatelessWidget {
+  const _TableSearch({
+    required this.controller,
+    required this.hint,
+    required this.fieldKey,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final Key fieldKey;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 40,
+    child: TextField(
+      key: fieldKey,
+      controller: controller,
+      onChanged: onChanged,
+      style: const TextStyle(fontSize: 12.5),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF9CA3AF)),
+        prefixIcon: const Icon(Icons.search, size: 18),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: EdgeInsets.zero,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFFE7E7EF)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFFE7E7EF)),
+        ),
+      ),
     ),
+  );
+}
+
+/// Which slice of the table the owner is looking at, and the way to the next.
+class _Pager extends StatelessWidget {
+  const _Pager({
+    required this.page,
+    required this.pages,
+    required this.shownFrom,
+    required this.shownTo,
+    required this.total,
+    required this.onPage,
+  });
+
+  final int page;
+  final int pages;
+  final int shownFrom;
+  final int shownTo;
+  final int total;
+  final ValueChanged<int> onPage;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      IconButton(
+        key: const Key('table-next'),
+        onPressed: page + 1 < pages ? () => onPage(page + 1) : null,
+        icon: const Icon(Icons.chevron_right, size: 20),
+        tooltip: 'الصفحة اللي بعدها',
+      ),
+      Text(
+        '$shownFrom–$shownTo من $total',
+        key: const Key('table-page-label'),
+        style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+      ),
+      IconButton(
+        key: const Key('table-prev'),
+        onPressed: page > 0 ? () => onPage(page - 1) : null,
+        icon: const Icon(Icons.chevron_left, size: 20),
+        tooltip: 'الصفحة اللي قبلها',
+      ),
+    ],
   );
 }
 
