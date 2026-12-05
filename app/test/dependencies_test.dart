@@ -64,15 +64,16 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.enterText(find.byType(EditableText), 'متجري');
-    await tester.tap(find.textContaining('التالي'));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 400));
-    // Turn the catalog off while the cart stays on.
+    // The components step comes first: turn the catalog off while the cart
+    // stays on, then walk the colors and the name to the review.
     await tester.tap(find.text('كتالوج المتجر'));
     await tester.pump();
     await tester.tap(find.textContaining('التالي'));
     await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.textContaining('التالي'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.enterText(find.byKey(const Key('wizard.name.field')), 'متجري');
+    await tester.pump();
     await tester.tap(find.textContaining('التالي'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.textContaining('أضفنا تلقائيًا'), findsOneWidget);

@@ -32,19 +32,32 @@ Future<(AppsStore, AppProject?)> _toColors(
   await tester.pumpAndSettle();
   await tester.tap(find.text('تطبيق فارغ'));
   await tester.pump();
-  await tester.tap(find.text('التالي'));
-  await tester.pumpAndSettle();
-  await tester.enterText(find.byType(TextField), 'تطبيقي الجديد');
+  // The wizard asks for the components and the colors before the name.
   await tester.tap(find.text('التالي'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('التالي'));
   await tester.pumpAndSettle();
   if (!create) return (store, null);
-  await tester.tap(find.text('التالي'));
-  await tester.pumpAndSettle();
+  await _toReview(tester);
   await tester.tap(find.text('إنشاء التطبيق'));
   await tester.pumpAndSettle();
   return (store, store.apps.single);
+}
+
+/// Fills the name step (the last one before the review) and moves on. Call it
+/// from the colors step; it moves to the name step itself.
+Future<void> _toReview(
+  WidgetTester tester, [
+  String name = 'تطبيقي الجديد',
+]) async {
+  if (find.byKey(const Key('wizard.name.field')).evaluate().isEmpty) {
+    await tester.tap(find.text('التالي'));
+    await tester.pumpAndSettle();
+  }
+  await tester.enterText(find.byKey(const Key('wizard.name.field')), name);
+  await tester.pump();
+  await tester.tap(find.text('التالي'));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -52,7 +65,7 @@ void main() {
     tester,
   ) async {
     final (store, _) = await _toColors(tester);
-    expect(find.text('الخطوة ٤ من ٥ · الألوان'), findsOneWidget);
+    expect(find.text('الخطوة ٣ من ٥ · الألوان'), findsOneWidget);
     expect(find.text('شكل التطبيق'), findsOneWidget);
     expect(find.byKey(const Key('theme_preview')), findsOneWidget);
     expect(find.byKey(const Key('theme_mode_light')), findsOneWidget);
@@ -74,8 +87,7 @@ void main() {
     await tester.pump();
     // The preview follows the picks before anything is saved.
     expect(find.byKey(const Key('theme_preview')), findsOneWidget);
-    await tester.tap(find.text('التالي'));
-    await tester.pumpAndSettle();
+    await _toReview(tester);
     expect(find.textContaining('غامق'), findsOneWidget);
     await tester.tap(find.text('إنشاء التطبيق'));
     await tester.pumpAndSettle();
@@ -91,8 +103,7 @@ void main() {
     final (store, _) = await _toColors(tester);
     await tester.tap(find.byKey(const Key('preset_1')));
     await tester.pump();
-    await tester.tap(find.text('التالي'));
-    await tester.pumpAndSettle();
+    await _toReview(tester);
     await tester.tap(find.text('إنشاء التطبيق'));
     await tester.pumpAndSettle();
     final app = store.apps.single;
@@ -110,8 +121,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('look_reset')));
     await tester.pump();
-    await tester.tap(find.text('التالي'));
-    await tester.pumpAndSettle();
+    await _toReview(tester);
     expect(find.text('الافتراضي'), findsOneWidget);
     await tester.tap(find.text('إنشاء التطبيق'));
     await tester.pumpAndSettle();
@@ -138,8 +148,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('background_#111827')));
     await tester.pump();
-    await tester.tap(find.text('التالي'));
-    await tester.pumpAndSettle();
+    await _toReview(tester);
     await tester.tap(find.text('إنشاء التطبيق'));
     await tester.pumpAndSettle();
     final app = store.apps.single;

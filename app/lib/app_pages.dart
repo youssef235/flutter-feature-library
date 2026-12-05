@@ -667,7 +667,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
     return id;
   }
 
-  static const _steps = ['القالب', 'الاسم', 'المكوّنات', 'الألوان', 'المراجعة'];
+  // The name is asked last, right before the review: the owner picks what the
+  // app is made of first and names it once he has seen the shape of it.
+  static const _steps = ['القالب', 'المكوّنات', 'الألوان', 'الاسم', 'المراجعة'];
 
   @override
   void dispose() {
@@ -691,15 +693,15 @@ class _NewAppWizardState extends State<NewAppWizard> {
       setState(() => _error = 'اختار قالب الأول');
       return;
     }
-    if (_step == 1 && _name.text.trim().length < 2) {
+    if (_step == 3 && _name.text.trim().length < 2) {
       setState(() => _error = 'اكتب اسم التطبيق (حرفين على الأقل)');
       return;
     }
-    if (_step == 2 && _components.isEmpty) {
+    if (_step == 1 && _components.isEmpty) {
       setState(() => _error = 'اختار مكوّن واحد على الأقل');
       return;
     }
-    if (_step == 2) {
+    if (_step == 1) {
       // Mandatory dependencies are added before the review, never left for
       // the build request to reject.
       final List<String> added;
@@ -810,7 +812,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
               ),
               Expanded(
                 child: Center(
-                  child: _step == 2
+                  child: _step == 1
                       ? Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -867,52 +869,6 @@ class _NewAppWizardState extends State<NewAppWizard> {
       case 0:
         return _TemplateStep(selected: _template, onPick: _pick);
       case 1:
-        return _Narrow(
-          child: PuiCard(
-            radius: 18,
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'اسم تطبيقك',
-                  style: TextStyle(
-                    color: Pui.ink,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _name,
-                  autofocus: true,
-                  style: TextStyle(color: Pui.ink, fontSize: 16),
-                  onChanged: (_) => setState(() => _error = null),
-                  onSubmitted: (_) => _next(),
-                  decoration: InputDecoration(
-                    hintText: 'مثال: اسم تطبيقك',
-                    hintStyle: TextStyle(color: Pui.muted),
-                    filled: true,
-                    fillColor: Pui.surface2,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(13),
-                      borderSide: BorderSide(color: Pui.line),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(13),
-                      borderSide: BorderSide(color: Pui.line),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(color: Pui.accent),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      case 2:
         final picker = PuiCard(
           radius: 18,
           padding: const EdgeInsets.all(18),
@@ -934,8 +890,10 @@ class _NewAppWizardState extends State<NewAppWizard> {
           picker: picker,
           features: widget.features,
         );
-      case 3:
+      case 2:
         return _Narrow(child: _colorsStep());
+      case 3:
+        return _nameStep();
       default:
         final t = _template!;
         return _Narrow(
@@ -964,6 +922,106 @@ class _NewAppWizardState extends State<NewAppWizard> {
           ),
         );
     }
+  }
+
+  /// The last thing asked before the review: the app's name. It gets a full
+  /// card and a large field, because it is the one word the owner's customers
+  /// read under the icon.
+  Widget _nameStep() {
+    return _Narrow(
+      child: PuiCard(
+        radius: 18,
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: Pui.accentSoft,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(
+                    Icons.badge_outlined,
+                    color: Pui.primary,
+                    size: 21,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'اسم تطبيقك',
+                        style: TextStyle(
+                          color: Pui.ink,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'الاسم اللي هيظهر تحت الأيقونة على الموبايل',
+                        style: TextStyle(color: Pui.muted, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            TextField(
+              key: const Key('wizard.name.field'),
+              controller: _name,
+              autofocus: true,
+              style: TextStyle(
+                color: Pui.ink,
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+              ),
+              onChanged: (_) => setState(() => _error = null),
+              onSubmitted: (_) => _next(),
+              decoration: InputDecoration(
+                hintText: 'مثال: متجر يوسف',
+                hintStyle: TextStyle(
+                  color: Pui.muted,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+                prefixIcon: Icon(Icons.edit_outlined, size: 19, color: Pui.muted),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 20,
+                ),
+                filled: true,
+                fillColor: Pui.surface2,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: Pui.line),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: Pui.line),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: Pui.accent, width: 1.6),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'حرفين على الأقل. تقدر تغيّره بعدين من صفحة التطبيق.',
+              style: TextStyle(color: Pui.muted, fontSize: 11.5),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// The colors the owner can pick, as `#RRGGBB`.
