@@ -82,20 +82,96 @@ class StoreAdminScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: DefaultTabController(
         length: tabs.length,
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('إدارة المتجر'),
+            toolbarHeight: 66,
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.white,
+            elevation: 0,
+            titleSpacing: 20,
+            title: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.storefront_outlined,
+                    size: 20,
+                    color: scheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'إدارة المتجر',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      'طلباتك وأقسامك ومنتجاتك في مكان واحد',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: scheme.onSurface.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
             bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(46),
+              preferredSize: const Size.fromHeight(56),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1040),
-                  child: TabBar(
-                    tabs: [for (final t in tabs) Tab(text: t.label)],
+                  child: Container(
+                    margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF3F4FA),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: TabBar(
+                      dividerColor: Colors.transparent,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicator: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(11),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x14000000),
+                            blurRadius: 8,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      labelColor: scheme.primary,
+                      unselectedLabelColor: const Color(0xFF6B7280),
+                      labelStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      unselectedLabelStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      tabs: [
+                        for (final t in tabs) Tab(height: 38, text: t.label),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -187,11 +263,18 @@ class _Categories extends StatelessWidget {
         label: const Text('قسم جديد'),
       ),
       body: state.categories.isEmpty
-          ? const _EmptyState(
-              key: Key('empty-categories'),
+          ? _EmptyState(
+              key: const Key('empty-categories'),
               icon: Icons.category_outlined,
               title: 'مفيش أقسام لسه. أضف أول قسم.',
               hint: 'الأقسام بترتّب منتجات متجرك. اضغط "قسم جديد".',
+              action: FilledButton.icon(
+                key: const Key('empty-add-category'),
+                onPressed: () =>
+                    _categoryDialog(context, cubit, picker: picker),
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('أضف أول قسم'),
+              ),
             )
           : _TablePage(
               header: const [
@@ -364,6 +447,20 @@ class _Products extends StatelessWidget {
               hint: state.categories.isEmpty
                   ? 'أضف قسم الأول، وبعدها أضف منتجاتك.'
                   : 'اضغط "منتج جديد" وأضف أول منتج.',
+              action: state.categories.isEmpty
+                  ? null
+                  : FilledButton.icon(
+                      key: const Key('empty-add-product'),
+                      onPressed: () =>
+                          _productDialog(
+                            context,
+                            cubit,
+                            state.categories,
+                            picker: picker,
+                          ),
+                      icon: const Icon(Icons.add, size: 18),
+                      label: const Text('أضف أول منتج'),
+                    ),
             )
           : _TablePage(
               header: const [
@@ -1204,11 +1301,15 @@ class _EmptyState extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.hint,
+    this.action,
   });
 
   final IconData icon;
   final String title;
   final String hint;
+
+  /// The button that starts the first item, so an empty tab is not a dead end.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -1244,6 +1345,10 @@ class _EmptyState extends StatelessWidget {
                 color: scheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
+            if (action != null) ...[
+              const SizedBox(height: 18),
+              action!,
+            ],
           ],
         ),
       ),
