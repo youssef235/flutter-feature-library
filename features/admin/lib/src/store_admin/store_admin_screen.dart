@@ -5,6 +5,8 @@ import '../domain/entities/admin_collection.dart'
     show AdminImagePicker, AdminPickedImage;
 import 'store_admin.dart';
 import 'store_admin_cubit.dart';
+import 'store_admin_layout.dart';
+import 'store_admin_metrics.dart';
 
 /// Owner screen: three tabs (الأقسام / المنتجات / الطلبات). Mount it with a
 /// [StoreAdminCubit] already provided above, or use [StoreAdminScreen.create].
@@ -200,7 +202,7 @@ class StoreAdminScreen extends StatelessWidget {
               }
               return Column(
                 children: [
-                  _MetricsStrip(state: s),
+                  MetricsStrip(state: s),
                   const SizedBox(height: 12),
                   Expanded(
                     child: TabBarView(
@@ -1020,133 +1022,6 @@ class _ImageFieldState extends State<_ImageField> {
   }
 }
 
-/// A dashboard page's content, kept to a readable width on a desktop.
-Widget _panelWrap(Widget child) => Center(
-  child: ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 1040),
-    child: child,
-  ),
-);
-
-/// The four numbers an owner looks at first, above every dashboard tab.
-class _MetricsStrip extends StatelessWidget {
-  const _MetricsStrip({required this.state});
-
-  final StoreAdminState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final revenue = activeRevenue(state.orders);
-    final cards = <_Metric>[
-      _Metric(
-        'منتجات',
-        '${state.products.length}',
-        'في الكتالوج',
-        Icons.inventory_2_outlined,
-      ),
-      _Metric(
-        'أقسام',
-        '${state.categories.length}',
-        'قسم',
-        Icons.category_outlined,
-      ),
-      _Metric(
-        'طلبات',
-        '${state.orders.length}',
-        'طلب',
-        Icons.receipt_long_outlined,
-      ),
-      _Metric(
-        'إجمالي المبيعات',
-        _money(revenue),
-        'جنيه من الطلبات، بدون الملغي',
-        Icons.payments_outlined,
-      ),
-    ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-      child: _panelWrap(
-        LayoutBuilder(
-          builder: (context, box) {
-            final perRow = box.maxWidth >= 720 ? 4 : 2;
-            final width = (box.maxWidth - 12 * (perRow - 1)) / perRow;
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                for (final c in cards)
-                  SizedBox(
-                    width: width,
-                    child: _MetricCard(metric: c),
-                  ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _Metric {
-  const _Metric(this.label, this.value, this.hint, this.icon);
-  final String label;
-  final String value;
-  final String hint;
-  final IconData icon;
-}
-
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({required this.metric});
-
-  final _Metric metric;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: const Color(0xFFE7E7EF)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(metric.icon, size: 15, color: const Color(0xFF8B5CF6)),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                metric.label,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF6B7280),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          metric.value,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF111827),
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          metric.hint,
-          style: const TextStyle(fontSize: 10, color: Color(0xFF9CA3AF)),
-        ),
-      ],
-    ),
-  );
-}
-
 /// One dashboard table: a header line, then its rows.
 /// A dashboard table page: a header band, then its rows, built lazily so a
 /// long catalog only builds what the screen shows.
@@ -1241,7 +1116,7 @@ class _TablePageState extends State<_TablePage> {
     final page = pages == 0 ? 0 : _page.clamp(0, pages - 1);
     final start = page * _rowsPerPage;
     final end = (start + _rowsPerPage).clamp(0, matched.length);
-    return _panelWrap(
+    return panelWrap(
       ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
         children: [
@@ -1435,7 +1310,7 @@ class _ErrorPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: _panelWrap(
+    child: panelWrap(
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Container(
@@ -1570,18 +1445,6 @@ class _Name extends StatelessWidget {
       color: Color(0xFF111827),
     ),
   );
-}
-
-/// Dashboard numbers stay in Latin digits: an Arabic zero reads as a dot at
-/// dashboard sizes, and an owner scanning a table needs clear figures.
-String _money(num v) {
-  final digits = v.round().toString();
-  final out = StringBuffer();
-  for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) out.write('٬');
-    out.write(digits[i]);
-  }
-  return out.toString();
 }
 
 /// What a list shows while it has nothing: an icon, what is missing, and
