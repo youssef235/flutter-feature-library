@@ -94,36 +94,54 @@ class StoreProductCard extends StatelessWidget {
                     end: 6,
                     child: _Badge('جديد', _violet, MidnightTint.violet.ink),
                   ),
+                // The rating rides the image, so the title and the price row
+                // keep their full width.
+                PositionedDirectional(
+                  bottom: 6,
+                  start: 6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xE6FFFFFF),
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.star_rounded,
+                          size: 12,
+                          color: MidnightTint.amber.acc,
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          arabicDigits(product.rating.toStringAsFixed(1)),
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: Midnight.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  product.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Midnight.ink,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Icon(
-                Icons.star_rounded,
-                size: 13,
-                color: MidnightTint.amber.acc,
-              ),
-              const SizedBox(width: 2),
-              Text(
-                arabicDigits(product.rating.toStringAsFixed(1)),
-                style: TextStyle(fontSize: 11, color: Midnight.muted),
-              ),
-            ],
+          Text(
+            product.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Midnight.ink,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           const SizedBox(height: 6),
           Row(
