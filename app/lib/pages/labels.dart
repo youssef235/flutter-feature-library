@@ -21,3 +21,15 @@ String timeLabel(int ms) {
   if (diff.inHours < 24) return 'منذ ${arabicDigits(diff.inHours)} ساعة';
   return 'منذ ${arabicDigits(diff.inDays)} يوم';
 }
+
+/// One-line message at the bottom of the screen, right to left.
+void showToast(BuildContext context, String msg) {
+  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+    SnackBar(
+      content: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Text(msg),
+      ),
+    ),
+  );
+}

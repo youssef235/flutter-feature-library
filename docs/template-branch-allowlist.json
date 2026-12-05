@@ -1,9 +1,12 @@
 {
-  "paths": ["app/lib/restaurant_config.dart", "app/lib/connectors/*"],
+  "paths": [
+    "app/lib/restaurant_config.dart",
+    "app/lib/connectors/*"
+  ],
   "paths_note": "restaurant_config.dart is feature config; connectors are feature wiring (rule 11). Both from the step 1 classification.",
   "lines": [
     {
-      "file": "app/lib/app_pages.dart",
+      "file": "app/lib/pages/details_page.dart",
       "text": "if (t.id == 'store') ...[",
       "reason": "The 'open store admin' button calls store-only code (StoreAdminScreen).",
       "task": "P2-F generic admin / P2-H"
