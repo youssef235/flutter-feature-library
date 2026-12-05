@@ -5,8 +5,8 @@ import '../domain/entities/admin_collection.dart'
     show AdminImagePicker, AdminPickedImage;
 import 'store_admin.dart';
 import 'store_admin_cubit.dart';
-import 'store_admin_layout.dart';
 import 'store_admin_metrics.dart';
+import 'store_admin_tables.dart';
 
 /// Owner screen: three tabs (الأقسام / المنتجات / الطلبات). Mount it with a
 /// [StoreAdminCubit] already provided above, or use [StoreAdminScreen.create].
@@ -192,10 +192,10 @@ class StoreAdminScreen extends StatelessWidget {
             ).showSnackBar(SnackBar(content: Text(s.message!))),
             builder: (context, s) {
               if (s.status == StoreAdminStatus.loading) {
-                return const _LoadingPanel();
+                return const LoadingPanel();
               }
               if (s.status == StoreAdminStatus.failure) {
-                return _ErrorPanel(
+                return ErrorPanel(
                   message: s.message ?? 'حصلت مشكلة، حاول مرة أخرى.',
                   onRetry: context.read<StoreAdminCubit>().load,
                 );
@@ -271,18 +271,18 @@ class _Categories extends StatelessWidget {
         label: const Text('قسم جديد'),
       ),
       body: state.categories.isEmpty
-          ? _EmptyState(
+          ? EmptyStatePanel(
               key: const Key('empty-categories'),
               icon: Icons.category_outlined,
               title: 'مفيش أقسام لسه. أضف أول قسم.',
               hint: 'الأقسام بترتّب منتجات متجرك. اضغط "قسم جديد".',
             )
-          : _TablePage(
+          : TablePage(
               header: const [
-                _H('', width: 48),
-                Expanded(child: _H('القسم')),
-                _H('عدد المنتجات', width: 110),
-                _H('', width: 56),
+                HeaderCell('', width: 48),
+                Expanded(child: HeaderCell('القسم')),
+                HeaderCell('عدد المنتجات', width: 110),
+                HeaderCell('', width: 56),
               ],
               rowCount: state.categories.length,
               searchHint: 'ابحث باسم القسم...',
@@ -293,7 +293,7 @@ class _Categories extends StatelessWidget {
               },
               rowBuilder: (context, i) {
                 final c = state.categories[i];
-                return _PanelRow(
+                return PanelRow(
                   key: Key('category-${c.id}'),
                   last: i == state.categories.length - 1,
                   onTap: () => _categoryDialog(
@@ -305,7 +305,7 @@ class _Categories extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: 48,
-                      child: _RowThumb(
+                      child: RowThumb(
                         url: c.imageUrl,
                         fallbackIcon: Icons.category_outlined,
                       ),
@@ -315,7 +315,7 @@ class _Categories extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _Name(c.name),
+                          NameCell(c.name),
                           if (c.subtitle.trim().isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: 3),
@@ -332,7 +332,7 @@ class _Categories extends StatelessWidget {
                         ],
                       ),
                     ),
-                    _Cell('${c.productCount}', width: 110),
+                    BodyCell('${c.productCount}', width: 110),
                     SizedBox(
                       width: 56,
                       child: IconButton(
@@ -477,7 +477,7 @@ class _Products extends StatelessWidget {
         label: const Text('منتج جديد'),
       ),
       body: state.products.isEmpty
-          ? _EmptyState(
+          ? EmptyStatePanel(
               key: const Key('empty-products'),
               icon: Icons.inventory_2_outlined,
               title: 'مفيش منتجات لسه.',
@@ -485,13 +485,13 @@ class _Products extends StatelessWidget {
                   ? 'أضف قسم الأول، وبعدها أضف منتجاتك.'
                   : 'اضغط "منتج جديد" وأضف أول منتج.',
             )
-          : _TablePage(
+          : TablePage(
               header: const [
-                _H('', width: 48),
-                Expanded(child: _H('المنتج')),
-                _H('السعر (ج.م)', width: 110),
-                _H('اتباع', width: 90),
-                _H('', width: 56),
+                HeaderCell('', width: 48),
+                Expanded(child: HeaderCell('المنتج')),
+                HeaderCell('السعر (ج.م)', width: 110),
+                HeaderCell('اتباع', width: 90),
+                HeaderCell('', width: 56),
               ],
               rowCount: state.products.length,
               searchHint: 'ابحث باسم المنتج أو الماركة...',
@@ -502,7 +502,7 @@ class _Products extends StatelessWidget {
               },
               rowBuilder: (context, i) {
                 final p = state.products[i];
-                return _PanelRow(
+                return PanelRow(
                   key: Key('product-${p.id}'),
                   last: i == state.products.length - 1,
                   onTap: () => _productDialog(
@@ -515,7 +515,7 @@ class _Products extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: 48,
-                      child: _RowThumb(
+                      child: RowThumb(
                         url: p.imageUrl,
                         fallbackIcon: Icons.inventory_2_outlined,
                       ),
@@ -524,7 +524,7 @@ class _Products extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _Name(p.name),
+                          NameCell(p.name),
                           if (p.brand.isNotEmpty)
                             Text(
                               p.brand,
@@ -536,8 +536,8 @@ class _Products extends StatelessWidget {
                         ],
                       ),
                     ),
-                    _Cell('${p.price}', width: 110),
-                    _Cell('${p.soldCount}', width: 90),
+                    BodyCell('${p.price}', width: 110),
+                    BodyCell('${p.soldCount}', width: 90),
                     SizedBox(
                       width: 56,
                       child: IconButton(
@@ -756,7 +756,7 @@ class _Orders extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.orders.isEmpty) {
-      return const _EmptyState(
+      return const EmptyStatePanel(
         key: Key('empty-orders'),
         icon: Icons.receipt_long_outlined,
         title: 'مفيش طلبات لسه.',
@@ -764,12 +764,12 @@ class _Orders extends StatelessWidget {
       );
     }
     final cubit = context.read<StoreAdminCubit>();
-    return _TablePage(
+    return TablePage(
       header: const [
-        Expanded(child: _H('الطلب')),
-        _H('الإجمالي (ج.م)', width: 110),
-        _H('الحالة', width: 120),
-        _H('', width: 56),
+        Expanded(child: HeaderCell('الطلب')),
+        HeaderCell('الإجمالي (ج.م)', width: 110),
+        HeaderCell('الحالة', width: 120),
+        HeaderCell('', width: 56),
       ],
       rowCount: state.orders.length,
       searchHint: 'ابحث برقم الطلب أو الحالة...',
@@ -780,7 +780,7 @@ class _Orders extends StatelessWidget {
       },
       rowBuilder: (context, i) {
         final o = state.orders[i];
-        return _PanelRow(
+        return PanelRow(
           key: Key('order-${o.orderId}'),
           last: i == state.orders.length - 1,
           children: [
@@ -788,7 +788,7 @@ class _Orders extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Name('طلب #${o.number}'),
+                  NameCell('طلب #${o.number}'),
                   Text(
                     '${o.itemCount} عنصر',
                     style: const TextStyle(
@@ -799,7 +799,7 @@ class _Orders extends StatelessWidget {
                 ],
               ),
             ),
-            _Cell('${o.total}', width: 110),
+            BodyCell('${o.total}', width: 110),
             SizedBox(
               width: 120,
               child: Center(child: _StatusChip(status: o.status)),
@@ -1018,486 +1018,6 @@ class _ImageFieldState extends State<_ImageField> {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// One dashboard table: a header line, then its rows.
-/// A dashboard table page: a header band, then its rows, built lazily so a
-/// long catalog only builds what the screen shows.
-/// A small square image for a table row: the picture when there is one, the
-/// first letter of the name otherwise, so rows never look broken or empty.
-class _RowThumb extends StatelessWidget {
-  const _RowThumb({required this.url, required this.fallbackIcon});
-
-  final String? url;
-  final IconData fallbackIcon;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final u = (url ?? '').trim();
-    return Container(
-      width: 36,
-      height: 36,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: scheme.primary.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: u.startsWith('http')
-          ? Image.network(
-              u,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) =>
-                  Icon(fallbackIcon, size: 16, color: scheme.primary),
-            )
-          : Center(
-              child: Icon(fallbackIcon, size: 16, color: scheme.primary),
-            ),
-    );
-  }
-}
-
-/// A dashboard table: an optional search box, the header band, one page of
-/// rows, and a pager once the list runs past a single page. Paging is local to
-/// the rows the screen already loaded, so the counts stay truthful.
-class _TablePage extends StatefulWidget {
-  const _TablePage({
-    required this.header,
-    required this.rowCount,
-    required this.rowBuilder,
-    this.searchText,
-    this.searchHint = 'ابحث...',
-    this.searchKey,
-  });
-
-  final List<Widget> header;
-  final int rowCount;
-  final Widget Function(BuildContext, int) rowBuilder;
-
-  /// What the search box matches against for a row, by index.
-  final String Function(int index)? searchText;
-  final String searchHint;
-  final Key? searchKey;
-
-  @override
-  State<_TablePage> createState() => _TablePageState();
-}
-
-/// How many rows one page of a dashboard table holds.
-const _rowsPerPage = 10;
-
-class _TablePageState extends State<_TablePage> {
-  final _search = TextEditingController();
-  int _page = 0;
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
-  List<int> get _matched {
-    final all = [for (var i = 0; i < widget.rowCount; i++) i];
-    final q = _search.text.trim().toLowerCase();
-    final text = widget.searchText;
-    if (q.isEmpty || text == null) return all;
-    return [
-      for (final i in all)
-        if (text(i).toLowerCase().contains(q)) i,
-    ];
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final matched = _matched;
-    final pages = (matched.length + _rowsPerPage - 1) ~/ _rowsPerPage;
-    final page = pages == 0 ? 0 : _page.clamp(0, pages - 1);
-    final start = page * _rowsPerPage;
-    final end = (start + _rowsPerPage).clamp(0, matched.length);
-    return panelWrap(
-      ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
-        children: [
-          if (widget.searchText != null) ...[
-            const SizedBox(height: 8),
-            _TableSearch(
-              controller: _search,
-              hint: widget.searchHint,
-              fieldKey: widget.searchKey ?? const Key('table-search'),
-              onChanged: (_) => setState(() => _page = 0),
-            ),
-            const SizedBox(height: 10),
-          ],
-          _HeaderBand(header: widget.header),
-          if (matched.isEmpty)
-            Container(
-              key: const Key('table-no-match'),
-              padding: const EdgeInsets.symmetric(vertical: 28),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(16),
-                ),
-                border: Border.fromBorderSide(
-                  BorderSide(color: Color(0xFFE7E7EF)),
-                ),
-              ),
-              child: const Center(
-                child: Text(
-                  'مفيش نتائج مطابقة للبحث.',
-                  style: TextStyle(fontSize: 12.5, color: Color(0xFF9CA3AF)),
-                ),
-              ),
-            )
-          else
-            for (var k = start; k < end; k++)
-              widget.rowBuilder(context, matched[k]),
-          if (pages > 1) ...[
-            const SizedBox(height: 12),
-            _Pager(
-              page: page,
-              pages: pages,
-              shownFrom: start + 1,
-              shownTo: end,
-              total: matched.length,
-              onPage: (p) => setState(() => _page = p),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// The search box above a dashboard table.
-class _TableSearch extends StatelessWidget {
-  const _TableSearch({
-    required this.controller,
-    required this.hint,
-    required this.fieldKey,
-    required this.onChanged,
-  });
-
-  final TextEditingController controller;
-  final String hint;
-  final Key fieldKey;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 40,
-    child: TextField(
-      key: fieldKey,
-      controller: controller,
-      onChanged: onChanged,
-      style: const TextStyle(fontSize: 12.5),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF9CA3AF)),
-        prefixIcon: const Icon(Icons.search, size: 18),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: EdgeInsets.zero,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE7E7EF)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE7E7EF)),
-        ),
-      ),
-    ),
-  );
-}
-
-/// Which slice of the table the owner is looking at, and the way to the next.
-class _Pager extends StatelessWidget {
-  const _Pager({
-    required this.page,
-    required this.pages,
-    required this.shownFrom,
-    required this.shownTo,
-    required this.total,
-    required this.onPage,
-  });
-
-  final int page;
-  final int pages;
-  final int shownFrom;
-  final int shownTo;
-  final int total;
-  final ValueChanged<int> onPage;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      IconButton(
-        key: const Key('table-next'),
-        onPressed: page + 1 < pages ? () => onPage(page + 1) : null,
-        icon: const Icon(Icons.chevron_right, size: 20),
-        tooltip: 'الصفحة اللي بعدها',
-      ),
-      Text(
-        '$shownFrom–$shownTo من $total',
-        key: const Key('table-page-label'),
-        style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
-      ),
-      IconButton(
-        key: const Key('table-prev'),
-        onPressed: page > 0 ? () => onPage(page - 1) : null,
-        icon: const Icon(Icons.chevron_left, size: 20),
-        tooltip: 'الصفحة اللي قبلها',
-      ),
-    ],
-  );
-}
-
-class _HeaderBand extends StatelessWidget {
-  const _HeaderBand({required this.header});
-
-  final List<Widget> header;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-    decoration: const BoxDecoration(
-      color: Color(0xFFF7F7FB),
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      border: Border(
-        top: BorderSide(color: Color(0xFFE7E7EF)),
-        left: BorderSide(color: Color(0xFFE7E7EF)),
-        right: BorderSide(color: Color(0xFFE7E7EF)),
-      ),
-    ),
-    child: Row(children: header),
-  );
-}
-
-/// The dashboard's loading state: the panel's own shape, not a bare spinner.
-class _LoadingPanel extends StatelessWidget {
-  const _LoadingPanel();
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(
-          width: 26,
-          height: 26,
-          child: CircularProgressIndicator(strokeWidth: 2.4),
-        ),
-        const SizedBox(height: 14),
-        const Text(
-          'بنجهّز لوحة التحكم…',
-          style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
-        ),
-      ],
-    ),
-  );
-}
-
-/// The dashboard's failure state: what went wrong and one way forward.
-class _ErrorPanel extends StatelessWidget {
-  const _ErrorPanel({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: panelWrap(
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE7E7EF)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.cloud_off_outlined,
-                size: 26,
-                color: Color(0xFF9CA3AF),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF374151),
-                ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: onRetry,
-                child: const Text('إعادة المحاولة'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class _PanelRow extends StatelessWidget {
-  const _PanelRow({
-    super.key,
-    required this.children,
-    this.onTap,
-    this.last = false,
-  });
-
-  final List<Widget> children;
-  final VoidCallback? onTap;
-  final bool last;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: last
-            ? const BorderRadius.vertical(bottom: Radius.circular(16))
-            : null,
-        border: last
-            ? Border.all(color: const Color(0xFFE7E7EF))
-            : const Border(
-                top: BorderSide(color: Color(0xFFF0F0F5)),
-                left: BorderSide(color: Color(0xFFE7E7EF)),
-                right: BorderSide(color: Color(0xFFE7E7EF)),
-              ),
-      ),
-      child: Row(children: children),
-    ),
-  );
-}
-
-/// A column heading: names sit at the row's right, numbers in fixed columns.
-class _H extends StatelessWidget {
-  const _H(this.text, {this.width});
-
-  final String text;
-  final double? width;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: width,
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: const TextStyle(
-        fontSize: 10.5,
-        fontWeight: FontWeight.w800,
-        color: Color(0xFF6B7280),
-      ),
-    ),
-  );
-}
-
-class _Cell extends StatelessWidget {
-  const _Cell(this.text, {this.width});
-
-  final String text;
-  final double? width;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: width,
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        color: Color(0xFF374151),
-      ),
-    ),
-  );
-}
-
-class _Name extends StatelessWidget {
-  const _Name(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: const TextStyle(
-      fontSize: 13,
-      fontWeight: FontWeight.w700,
-      color: Color(0xFF111827),
-    ),
-  );
-}
-
-/// What a list shows while it has nothing: an icon, what is missing, and
-/// what to do next.
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.hint,
-  });
-
-  final IconData icon;
-  final String title;
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: scheme.primary.withValues(alpha: 0.10),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 30, color: scheme.primary),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              hint,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12.5,
-                height: 1.5,
-                color: scheme.onSurface.withValues(alpha: 0.6),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
