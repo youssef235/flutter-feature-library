@@ -1,6 +1,8 @@
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../pages/templates_page.dart';
 import 'package:app_core/app_core.dart';
 
 import '../app_pages.dart';
@@ -71,7 +73,14 @@ class _PlatformHomePageState extends State<PlatformHomePage> {
   void _apps() => Navigator.of(context).pushNamed('/apps');
   void _templates() => _push(
     context,
-    TemplatesPage(features: widget.features, store: widget.store),
+    TemplatesPage(
+      features: widget.features,
+      store: widget.store,
+      onPick: (ctx, t) => _push(
+        ctx,
+        NewAppWizard(features: widget.features, store: widget.store, initial: t),
+      ),
+    ),
   );
   void _help() => _push(context, const HelpPage());
   void _components() => Navigator.of(context).pushNamed('/components');

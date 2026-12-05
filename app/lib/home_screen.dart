@@ -7,6 +7,8 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'pages/templates_page.dart';
+
 import 'app_pages.dart';
 import 'apps_api.dart';
 import 'apps_store.dart';
@@ -48,7 +50,16 @@ class _HomeScreenState extends State<HomeScreen> {
   );
   void _templates() => _push(
     context,
-    TemplatesPage(features: widget.features, store: widget.store),
+    TemplatesPage(
+      features: widget.features,
+      store: widget.store,
+      onPick: (ctx, t) => Navigator.of(ctx).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              NewAppWizard(features: widget.features, store: widget.store, initial: t),
+        ),
+      ),
+    ),
   );
   void _help() => _push(context, const HelpPage());
   void _components() => Navigator.of(context).pushNamed('/components');
