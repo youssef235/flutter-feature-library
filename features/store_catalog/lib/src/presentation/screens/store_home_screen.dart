@@ -88,11 +88,23 @@ class StoreHomeScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+                padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
                 child: Row(
                   children: [
-                    Icon(Icons.search, size: 18, color: Midnight.muted),
-                    const SizedBox(width: 10),
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        gradient: MidnightTint.violet.gradient,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Icon(
+                        Icons.search,
+                        size: 17,
+                        color: MidnightTint.violet.ink,
+                      ),
+                    ),
+                    const SizedBox(width: 11),
                     Expanded(
                       child: Text(
                         'دوّر على منتج أو ماركة...',
@@ -100,16 +112,22 @@ class StoreHomeScreen extends StatelessWidget {
                       ),
                     ),
                     Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        gradient: MidnightTint.violet.gradient,
-                        borderRadius: BorderRadius.circular(10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 6,
                       ),
-                      child: Icon(
-                        Icons.tune,
-                        size: 16,
-                        color: MidnightTint.violet.ink,
+                      decoration: BoxDecoration(
+                        color: Midnight.glass2,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: Midnight.line),
+                      ),
+                      child: Text(
+                        'بحث',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          color: Midnight.ink,
+                        ),
                       ),
                     ),
                   ],
@@ -199,7 +217,38 @@ class StoreHomeScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Icon(Icons.lock_outline, size: 54, color: _violet),
+                      Container(
+                        width: 76,
+                        height: 76,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: MidnightTint.violet.acc.withValues(alpha: 0.16),
+                          border: Border.all(
+                            color: MidnightTint.violet.acc.withValues(
+                              alpha: 0.38,
+                            ),
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.percent,
+                              size: 20,
+                              color: MidnightTint.violet.acc,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '٥٠٪',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                                color: Midnight.ink,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
