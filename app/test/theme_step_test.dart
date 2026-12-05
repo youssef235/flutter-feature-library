@@ -75,6 +75,23 @@ void main() {
     store.dispose();
   });
 
+  testWidgets('a wide screen keeps the preview next to the controls', (
+    tester,
+  ) async {
+    final (store, _) = await _toColors(tester);
+    tester.view.physicalSize = const Size(1280, 1000);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('look_preview_card')), findsOneWidget);
+    expect(find.byKey(const Key('theme_preview')), findsOneWidget);
+    // Side by side: the preview starts at the top of the page, not below the
+    // controls the way it does on a phone.
+    final previewTop =
+        tester.getTopLeft(find.byKey(const Key('look_preview_card'))).dy;
+    final controlsTop = tester.getTopLeft(find.text('شكل التطبيق')).dy;
+    expect((previewTop - controlsTop).abs(), lessThan(60));
+    store.dispose();
+  });
+
   testWidgets('picking a color and dark mode saves them on the app', (
     tester,
   ) async {

@@ -891,7 +891,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           features: widget.features,
         );
       case 2:
-        return _Narrow(child: _colorsStep());
+        return _colorsStep();
       case 3:
         return _nameStep();
       default:
@@ -1259,7 +1259,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
       );
     }
 
-    return PuiCard(
+    final card = PuiCard(
       radius: 18,
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -1361,20 +1361,79 @@ class _NewAppWizardState extends State<NewAppWizard> {
             (v) => setState(() => _backgroundHex = v),
             'background',
           ),
-          const SizedBox(height: 8),
-          _LookPreview(
-            primary: _colorOf(_primaryHex) ?? _defaultPrimary,
-            secondary:
-                _colorOf(_secondaryHex) ??
-                _colorOf(_primaryHex) ??
-                _defaultPrimary,
-            dark: _dark,
-            card: _colorOf(_cardHex),
-            background: _colorOf(_backgroundHex),
-            title: _name.text.trim().isEmpty ? 'تطبيقك' : _name.text.trim(),
-          ),
         ],
       ),
+    );
+    final preview = _LookPreview(
+      primary: _colorOf(_primaryHex) ?? _defaultPrimary,
+      secondary:
+          _colorOf(_secondaryHex) ?? _colorOf(_primaryHex) ?? _defaultPrimary,
+      dark: _dark,
+      card: _colorOf(_cardHex),
+      background: _colorOf(_backgroundHex),
+      title: _name.text.trim().isEmpty ? 'تطبيقك' : _name.text.trim(),
+    );
+    final previewCard = PuiCard(
+      key: const Key('look_preview_card'),
+      radius: 18,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.phone_iphone_rounded, size: 16, color: Pui.primary),
+              const SizedBox(width: 6),
+              Text(
+                'معاينة حية',
+                style: TextStyle(
+                  color: Pui.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'بتتغير مع كل اختيار',
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Pui.muted, fontSize: 11),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          preview,
+        ],
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Wide screens watch the preview while they pick: the controls and the
+        // app look stand next to each other instead of one above the other.
+        if (box.maxWidth < 1000) {
+          return _Narrow(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                card,
+                const SizedBox(height: 14),
+                previewCard,
+              ],
+            ),
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: card),
+            const SizedBox(width: 16),
+            SizedBox(width: 380, child: previewCard),
+          ],
+        );
+      },
     );
   }
 
