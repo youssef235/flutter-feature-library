@@ -274,13 +274,6 @@ class _Categories extends StatelessWidget {
               icon: Icons.category_outlined,
               title: 'مفيش أقسام لسه. أضف أول قسم.',
               hint: 'الأقسام بترتّب منتجات متجرك. اضغط "قسم جديد".',
-              action: FilledButton.icon(
-                key: const Key('empty-add-category'),
-                onPressed: () =>
-                    _categoryDialog(context, cubit, picker: picker),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('أضف أول قسم'),
-              ),
             )
           : _TablePage(
               header: const [
@@ -475,20 +468,6 @@ class _Products extends StatelessWidget {
               hint: state.categories.isEmpty
                   ? 'أضف قسم الأول، وبعدها أضف منتجاتك.'
                   : 'اضغط "منتج جديد" وأضف أول منتج.',
-              action: state.categories.isEmpty
-                  ? null
-                  : FilledButton.icon(
-                      key: const Key('empty-add-product'),
-                      onPressed: () =>
-                          _productDialog(
-                            context,
-                            cubit,
-                            state.categories,
-                            picker: picker,
-                          ),
-                      icon: const Icon(Icons.add, size: 18),
-                      label: const Text('أضف أول منتج'),
-                    ),
             )
           : _TablePage(
               header: const [
@@ -1369,15 +1348,11 @@ class _EmptyState extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.hint,
-    this.action,
   });
 
   final IconData icon;
   final String title;
   final String hint;
-
-  /// The button that starts the first item, so an empty tab is not a dead end.
-  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -1413,10 +1388,6 @@ class _EmptyState extends StatelessWidget {
                 color: scheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
-            if (action != null) ...[
-              const SizedBox(height: 18),
-              action!,
-            ],
           ],
         ),
       ),
