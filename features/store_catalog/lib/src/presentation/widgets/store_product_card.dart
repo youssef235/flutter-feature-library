@@ -98,15 +98,32 @@ class StoreProductCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
-            product.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Midnight.ink,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w800,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  product.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(
+                Icons.star_rounded,
+                size: 13,
+                color: MidnightTint.amber.acc,
+              ),
+              const SizedBox(width: 2),
+              Text(
+                arabicDigits(product.rating.toStringAsFixed(1)),
+                style: TextStyle(fontSize: 11, color: Midnight.muted),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           Row(
@@ -140,13 +157,6 @@ class StoreProductCard extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Icon(Icons.star_rounded, size: 14, color: MidnightTint.amber.acc),
-              const SizedBox(width: 2),
-              Text(
-                arabicDigits(product.rating.toStringAsFixed(1)),
-                style: TextStyle(fontSize: 11.5, color: Midnight.muted),
               ),
             ],
           ),
