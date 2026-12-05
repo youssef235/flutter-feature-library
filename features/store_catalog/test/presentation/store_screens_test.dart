@@ -304,6 +304,57 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
   });
+  testWidgets('a flash sale whose end has passed says it is over instead of '
+      'three 00:00:00 chips', (tester) async {
+    final ended = StoreCatalogCubit(
+      repository: _EndedFlashRepository(),
+      eventBus: eventBus,
+    );
+    await tester.runAsync(() => ended.load());
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: ended,
+          child: const StoreHomeScreen(config: StoreCatalogConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('عروض الفلاش'), findsOneWidget);
+    expect(find.byKey(const Key('flash.ended')), findsOneWidget);
+    expect(find.text('انتهى العرض'), findsOneWidget);
+    // The chips are gone, so no ٠٠ boxes are drawn.
+    expect(find.text('٠٠'), findsNothing);
+  });
+}
+
+/// The store whose flash sale ended two hours ago.
+class _EndedFlashRepository implements StoreCatalogRepository {
+  final _fake = FakeStoreCatalogRepository();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Function.apply(
+    // ignore: avoid_dynamic_calls
+    (_fake as dynamic).noSuchMethod,
+    [invocation],
+  );
+
+  @override
+  Future<StoreHome> home() async {
+    final h = await _fake.home();
+    return StoreHome(
+      storeName: h.storeName,
+      categories: h.categories,
+      flashProducts: h.flashProducts,
+      flashEndsAt: DateTime.now().subtract(const Duration(hours: 2)),
+      newProducts: h.newProducts,
+    );
+  }
 }
 
 class _EmptyHomeRepository implements StoreCatalogRepository {
