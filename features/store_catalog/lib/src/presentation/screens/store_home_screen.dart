@@ -512,7 +512,7 @@ class _ImageBanner extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: SizedBox(
-        height: 168,
+        height: 186,
         width: double.infinity,
         child: Stack(
           fit: StackFit.expand,
@@ -541,21 +541,63 @@ class _ImageBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (banner.title.isNotEmpty)
+                    Row(
+                      children: [
+                        Container(
+                          key: const Key('store.banner.badge'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: MidnightTint.violet.acc.withValues(
+                              alpha: 0.92,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            'عرض خاص',
+                            style: TextStyle(
+                              color: MidnightTint.violet.ink,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  if (banner.title.isNotEmpty) const SizedBox(height: 8),
+                  if (banner.title.isNotEmpty)
                     Text(
                       banner.title,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 19,
+                        fontSize: 21,
+                        height: 1.2,
                         fontWeight: FontWeight.w900,
+                        shadows: [
+                          Shadow(color: Color(0x66000000), blurRadius: 8),
+                        ],
                       ),
                     ),
                   if (banner.subtitle.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      banner.subtitle,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
+                    const SizedBox(height: 7),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.34),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        banner.subtitle,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -565,21 +607,36 @@ class _ImageBanner extends StatelessWidget {
                       key: const Key('store.banner.cta'),
                       onTap: onTap,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 9,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(16, 9, 12, 9),
                         decoration: BoxDecoration(
                           gradient: MidnightTint.violet.gradient,
                           borderRadius: BorderRadius.circular(11),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x40000000),
+                              blurRadius: 10,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
                         ),
-                        child: Text(
-                          banner.ctaLabel,
-                          style: TextStyle(
-                            color: MidnightTint.violet.ink,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              banner.ctaLabel,
+                              style: TextStyle(
+                                color: MidnightTint.violet.ink,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              Icons.arrow_back_rounded,
+                              size: 15,
+                              color: MidnightTint.violet.ink,
+                            ),
+                          ],
                         ),
                       ),
                     ),
