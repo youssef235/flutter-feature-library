@@ -540,6 +540,7 @@ class _Products extends StatelessWidget {
                       width: 56,
                       child: IconButton(
                         key: Key('delete-product-${p.id}'),
+                        tooltip: 'حذف المنتج',
                         icon: const Icon(Icons.delete_outline, size: 18),
                         onPressed: () async {
                           if (await _confirm(
