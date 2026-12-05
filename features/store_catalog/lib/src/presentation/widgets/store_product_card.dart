@@ -111,7 +111,7 @@ class StoreProductCard extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              Flexible(
+              Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
@@ -127,11 +127,11 @@ class StoreProductCard extends StatelessWidget {
                         ),
                       ),
                       if (product.oldPrice != null) ...[
-                        const SizedBox(width: 5),
+                        const SizedBox(width: 6),
                         Text(
                           formatPrice(product.oldPrice!),
                           style: TextStyle(
-                            fontSize: 10.5,
+                            fontSize: 11,
                             color: Midnight.muted,
                             decoration: TextDecoration.lineThrough,
                           ),
@@ -141,8 +141,7 @@ class StoreProductCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
-              const Spacer(),
+              const SizedBox(width: 8),
               Icon(Icons.star_rounded, size: 14, color: MidnightTint.amber.acc),
               const SizedBox(width: 2),
               Text(
