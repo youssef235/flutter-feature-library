@@ -121,13 +121,13 @@ class TablePageState extends State<TablePage> {
                   bottom: Radius.circular(16),
                 ),
                 border: Border.fromBorderSide(
-                  BorderSide(color: Color(0xFFE7E7EF)),
+                  BorderSide(color: Color(0xFFDFE7F6)),
                 ),
               ),
               child: const Center(
                 child: Text(
                   'مفيش نتائج مطابقة للبحث.',
-                  style: TextStyle(fontSize: 12.5, color: Color(0xFF9CA3AF)),
+                  style: TextStyle(fontSize: 12.5, color: Color(0xFF8A93A8)),
                 ),
               ),
             )
@@ -175,18 +175,18 @@ class TableSearch extends StatelessWidget {
       style: const TextStyle(fontSize: 12.5),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF9CA3AF)),
+        hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF8A93A8)),
         prefixIcon: const Icon(Icons.search, size: 18),
         filled: true,
         fillColor: Colors.white,
         contentPadding: EdgeInsets.zero,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE7E7EF)),
+          borderSide: const BorderSide(color: Color(0xFFDFE7F6)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE7E7EF)),
+          borderSide: const BorderSide(color: Color(0xFFDFE7F6)),
         ),
       ),
     ),
@@ -224,7 +224,7 @@ class Pager extends StatelessWidget {
       Text(
         '$shownFrom–$shownTo من $total',
         key: const Key('table-page-label'),
-        style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+        style: const TextStyle(fontSize: 12, color: Color(0xFF5A647C)),
       ),
       IconButton(
         key: const Key('table-prev'),
@@ -248,9 +248,9 @@ class HeaderBand extends StatelessWidget {
       color: Color(0xFFF7F7FB),
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       border: Border(
-        top: BorderSide(color: Color(0xFFE7E7EF)),
-        left: BorderSide(color: Color(0xFFE7E7EF)),
-        right: BorderSide(color: Color(0xFFE7E7EF)),
+        top: BorderSide(color: Color(0xFFDFE7F6)),
+        left: BorderSide(color: Color(0xFFDFE7F6)),
+        right: BorderSide(color: Color(0xFFDFE7F6)),
       ),
     ),
     child: Row(children: header),
@@ -274,7 +274,7 @@ class LoadingPanel extends StatelessWidget {
         const SizedBox(height: 14),
         const Text(
           'بنجهّز لوحة التحكم…',
-          style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+          style: TextStyle(fontSize: 12, color: Color(0xFF5A647C)),
         ),
       ],
     ),
@@ -298,7 +298,7 @@ class ErrorPanel extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE7E7EF)),
+            border: Border.all(color: const Color(0xFFDFE7F6)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -306,7 +306,7 @@ class ErrorPanel extends StatelessWidget {
               const Icon(
                 Icons.cloud_off_outlined,
                 size: 26,
-                color: Color(0xFF9CA3AF),
+                color: Color(0xFF8A93A8),
               ),
               const SizedBox(height: 12),
               Text(
@@ -354,11 +354,11 @@ class PanelRow extends StatelessWidget {
             ? const BorderRadius.vertical(bottom: Radius.circular(16))
             : null,
         border: last
-            ? Border.all(color: const Color(0xFFE7E7EF))
+            ? Border.all(color: const Color(0xFFDFE7F6))
             : const Border(
                 top: BorderSide(color: Color(0xFFF0F0F5)),
-                left: BorderSide(color: Color(0xFFE7E7EF)),
-                right: BorderSide(color: Color(0xFFE7E7EF)),
+                left: BorderSide(color: Color(0xFFDFE7F6)),
+                right: BorderSide(color: Color(0xFFDFE7F6)),
               ),
       ),
       child: Row(children: children),
@@ -382,7 +382,7 @@ class HeaderCell extends StatelessWidget {
       style: const TextStyle(
         fontSize: 10.5,
         fontWeight: FontWeight.w800,
-        color: Color(0xFF6B7280),
+        color: Color(0xFF5A647C),
       ),
     ),
   );

@@ -53,7 +53,10 @@ class MetricsStrip extends StatelessWidget {
                 for (final c in cards)
                   SizedBox(
                     width: width,
-                    child: _MetricCard(metric: c),
+                    child: _MetricCard(
+                      metric: c,
+                      highlight: c.label == 'إجمالي المبيعات',
+                    ),
                   ),
               ],
             );
@@ -73,52 +76,76 @@ class _Metric {
 }
 
 class _MetricCard extends StatelessWidget {
-  const _MetricCard({required this.metric});
+  const _MetricCard({required this.metric, this.highlight = false});
 
   final _Metric metric;
+  final bool highlight;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: const Color(0xFFE7E7EF)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(metric.icon, size: 15, color: const Color(0xFF8B5CF6)),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                metric.label,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF6B7280),
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(
+        color: highlight ? const Color(0xFFF2F6FF) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFDFE7F6)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x142457E6),
+            blurRadius: 12,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(metric.icon, size: 16, color: scheme.primary),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  metric.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF5A647C),
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          metric.value,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF111827),
+            ],
           ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          metric.hint,
-          style: const TextStyle(fontSize: 10, color: Color(0xFF9CA3AF)),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: 10),
+          Text(
+            metric.value,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              height: 1.1,
+              color: highlight ? scheme.primary : const Color(0xFF0E1220),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            metric.hint,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 10, color: Color(0xFF8A93A8)),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -168,7 +168,7 @@ class StoreAdminScreen extends StatelessWidget {
                         ],
                       ),
                       labelColor: scheme.primary,
-                      unselectedLabelColor: const Color(0xFF6B7280),
+                      unselectedLabelColor: const Color(0xFF5A647C),
                       labelStyle: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
@@ -304,7 +304,7 @@ class _Categories extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontSize: 10.5,
-                                  color: Color(0xFF9CA3AF),
+                                  color: Color(0xFF8A93A8),
                                 ),
                               ),
                             ),
@@ -417,7 +417,7 @@ class _Products extends StatelessWidget {
                               p.brand,
                               style: const TextStyle(
                                 fontSize: 10.5,
-                                color: Color(0xFF9CA3AF),
+                                color: Color(0xFF8A93A8),
                               ),
                             ),
                         ],
@@ -542,7 +542,7 @@ class _Orders extends StatelessWidget {
                     '${o.itemCount} عنصر',
                     style: const TextStyle(
                       fontSize: 10.5,
-                      color: Color(0xFF9CA3AF),
+                      color: Color(0xFF8A93A8),
                     ),
                   ),
                 ],

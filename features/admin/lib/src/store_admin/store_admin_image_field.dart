@@ -103,7 +103,7 @@ class StoreImageFieldState extends State<StoreImageField> {
           decoration: BoxDecoration(
             color: const Color(0xFFF7F7FB),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE7E7EF)),
+            border: Border.all(color: const Color(0xFFDFE7F6)),
           ),
           clipBehavior: Clip.antiAlias,
           child: valid
@@ -122,7 +122,7 @@ class StoreImageFieldState extends State<StoreImageField> {
                       const Icon(
                         Icons.add_photo_alternate_outlined,
                         size: 22,
-                        color: Color(0xFF9CA3AF),
+                        color: Color(0xFF8A93A8),
                       ),
                       const SizedBox(height: 6),
                       const Text(
@@ -131,7 +131,7 @@ class StoreImageFieldState extends State<StoreImageField> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 10.5,
-                          color: Color(0xFF9CA3AF),
+                          color: Color(0xFF8A93A8),
                         ),
                       ),
                     ],
