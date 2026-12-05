@@ -384,6 +384,27 @@ class _Countdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final left = endsAt.difference(DateTime.now());
+    // A flash sale whose end has passed shows ٠٠:٠٠:٠٠ chips, which read as
+    // empty boxes. Say it is over instead.
+    if (left.inSeconds <= 0) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+        decoration: BoxDecoration(
+          color: Midnight.glass2,
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(color: Midnight.line),
+        ),
+        child: Text(
+          'انتهى العرض',
+          key: const Key('flash.ended'),
+          style: TextStyle(
+            fontSize: 9.5,
+            fontWeight: FontWeight.w800,
+            color: Midnight.muted,
+          ),
+        ),
+      );
+    }
     String two(int v) => arabicDigits(v.toString().padLeft(2, '0'));
     final parts = [
       two(left.inHours.clamp(0, 99)),
