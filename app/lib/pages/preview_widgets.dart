@@ -1,0 +1,675 @@
+import 'dart:async';
+
+import 'package:app_core/app_core.dart';
+
+import '../ui/pui.dart';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'package:feature_admin/feature_admin.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../apps_api.dart';
+import '../apps_store.dart';
+import '../component_requires.dart';
+import '../composition_closure.dart';
+import '../preview_session.dart';
+import '../components_screen.dart';
+import '../shell/inline_preview.dart';
+import 'labels.dart';
+
+String _clock(int seconds) {
+  final m = seconds ~/ 60;
+  final r = seconds % 60;
+  return arabicDigits(
+    '${m.toString().padLeft(2, '0')}:${r.toString().padLeft(2, '0')}',
+  );
+}
+
+/// Real build progress: current step, steps done of total, elapsed time and
+/// a bar that is labelled as an estimate. Without data from the backend it
+/// shows an indeterminate bar and says nothing more than the truth.
+class BuildProgressView extends StatelessWidget {
+  const BuildProgressView({super.key, required this.progress});
+
+  final BuildProgress? progress;
+
+  @override
+  Widget build(BuildContext context) {
+    const amber = Pui.warn;
+    final p = progress;
+    if (p != null && p.phase == 'DONE') {
+      // The backend's time numbers are not reliable for finished builds,
+      // so a DONE build shows only the outcome.
+      return const Text(
+        'اكتمل البناء',
+        key: Key('build_progress'),
+        style: TextStyle(
+          color: Pui.accent,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      key: const Key('build_progress'),
+      children: [
+        ClipRRect(
+          borderRadius: const BorderRadius.all(Radius.circular(99)),
+          child: SizedBox(
+            height: 8,
+            child: LinearProgressIndicator(
+              value: p == null ? null : p.percent / 100,
+              color: amber,
+              backgroundColor: Pui.soft,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (p == null)
+          const Text(
+            'البناء بياخد كام دقيقة. بنتابع حالته من السيرفر وهتتحدّث الصفحة لوحدها.',
+            style: TextStyle(color: amber, fontSize: 12),
+          )
+        else ...[
+          Text(
+            p.stepLabel,
+            key: const Key('build_step'),
+            style: const TextStyle(
+              color: amber,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Text(
+                'الخطوة ${arabicDigits(p.stepIndex)} من ${arabicDigits(p.stepTotal)}',
+                key: const Key('build_step_count'),
+                style: TextStyle(color: Pui.muted, fontSize: 12),
+              ),
+              const Spacer(),
+              Text(
+                'الوقت: ${_clock(p.elapsedSeconds)}',
+                key: const Key('build_elapsed'),
+                style: TextStyle(color: Pui.muted, fontSize: 12),
+              ),
+            ],
+          ),
+          if (p.estimate)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                'الشريط تقدير تقريبي (${arabicDigits(p.percent)}٪)',
+                key: const Key('build_estimate'),
+                style: TextStyle(color: Pui.muted, fontSize: 11),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The wizard's components step with a live phone beside the cards (a button
+/// opens it on narrow screens). The phone shows exactly what the app will
+/// contain: [compositionClosure], the same set the export and the APK use.
+/// Changes are applied after a short pause so a burst of taps loads once.
+class EmulatorSplit extends StatefulWidget {
+  const EmulatorSplit({
+    super.key,
+    required this.templateId,
+    required this.selected,
+    required this.picker,
+    required this.features,
+  });
+
+  final List<FeatureModule> features;
+  final String templateId;
+  final Set<String> selected;
+  final Widget picker;
+
+  @override
+  State<EmulatorSplit> createState() => EmulatorSplitState();
+}
+
+class EmulatorSplitState extends State<EmulatorSplit> {
+  static const _pause = Duration(milliseconds: 700);
+  Timer? _timer;
+  List<String> _shown = const [];
+  String _toast = '';
+
+  List<String> _closure() {
+    try {
+      return compositionClosure(widget.selected);
+    } on RequirementsUnresolved {
+      return widget.selected.toList()..sort();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = _closure();
+  }
+
+  @override
+  void didUpdateWidget(covariant EmulatorSplit oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final now = _closure();
+    if (now.join(',') == _shown.join(',')) {
+      _timer?.cancel();
+      return;
+    }
+    _timer?.cancel();
+    _timer = Timer(_pause, () {
+      if (!mounted) return;
+      final added = now.where((e) => !_shown.contains(e)).toList();
+      setState(() {
+        _toast = added.isEmpty
+            ? 'تم تحديث المعاينة'
+            : 'اتضاف للمعاينة: ${added.map(_titleOfId).join('، ')}';
+        _shown = now;
+      });
+    });
+  }
+
+  String _titleOfId(String id) {
+    for (final f in widget.features) {
+      if (f.id == id) return ComponentsScreen.titleOf(f);
+    }
+    return id;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Widget _phone() => Column(
+    children: [
+      if (_toast.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            _toast,
+            key: const Key('wizard.emulator.toast'),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Pui.muted, fontSize: 12.5),
+          ),
+        ),
+      SizedBox(
+        height: 640,
+        child: EmbeddedPreviewPanel(
+          key: ValueKey('wizard.emulator.${_shown.join(',')}'),
+          templateId: widget.templateId,
+          features: _shown,
+        ),
+      ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 1000;
+    if (wide) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: widget.picker),
+          const SizedBox(width: 20),
+          SizedBox(width: 360, child: _phone()),
+        ],
+      );
+    }
+    return Column(
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const Key('wizard.emulator.open'),
+            icon: const Icon(Icons.phone_iphone_rounded),
+            label: const Text('شوف المعاينة'),
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => SizedBox(height: 700, child: _phone()),
+            ),
+          ),
+        ),
+        widget.picker,
+      ],
+    );
+  }
+}
+
+/// Opens the device gallery and returns the chosen image for upload.
+/// The store admin of [app], following the app's saved dashboard. Shared by
+/// the "إدارة المتجر" button and the `/app/<id>/admin` link.
+Widget storeAdminPageFor(AppProject app) => StoreAdminScreen.create(
+  repository: storeAdminRepository(),
+  appId: app.id,
+  imagePicker: _pickGalleryImage,
+  tabs: StoreAdminTab.fromSettings(app.settings['dashboard']),
+);
+
+Future<AdminPickedImage?> _pickGalleryImage() async {
+  final f = await ImagePicker().pickImage(
+    source: ImageSource.gallery,
+    maxWidth: 1600,
+    imageQuality: 85,
+  );
+  if (f == null) return null;
+  return AdminPickedImage(filename: f.name, bytes: await f.readAsBytes());
+}
+
+/// The live look of the app inside the wizard: a whole phone screen drawn with
+/// the colours the owner is picking, so he sees his choice on a header, a
+/// banner, category tiles, product cards, a button and the bottom bar at once.
+class LookPreview extends StatelessWidget {
+  const LookPreview({
+    super.key,
+    required this.primary,
+    required this.secondary,
+    required this.dark,
+    required this.title,
+    this.card,
+    this.background,
+  });
+
+  final Color primary;
+  final Color secondary;
+  final bool dark;
+  final String title;
+  final Color? card;
+  final Color? background;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg =
+        background ??
+        (dark ? const Color(0xFF0B0F1C) : const Color(0xFFF6F7FB));
+    final ink = dark ? const Color(0xFFEEF2FB) : const Color(0xFF111827);
+    final muted = dark ? const Color(0xFF8D97B4) : const Color(0xFF6B7280);
+    final surface = card ?? (dark ? const Color(0xFF151B2B) : Colors.white);
+    final line = dark ? const Color(0xFF232B3F) : const Color(0xFFE7E9F2);
+    final onAccent = primary.computeLuminance() > .45
+        ? const Color(0xFF111827)
+        : Colors.white;
+
+    Widget cardShell({required Widget child, EdgeInsets? padding}) => Container(
+      padding: padding ?? const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: line),
+      ),
+      child: child,
+    );
+
+    Widget productTile(String name, String price, String old) => cardShell(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 54,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  primary.withValues(alpha: 0.22),
+                  secondary.withValues(alpha: 0.16),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            alignment: Alignment.center,
+            child: Icon(Icons.image_outlined, size: 18, color: primary),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: ink,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Row(
+            children: [
+              Text(
+                price,
+                style: TextStyle(
+                  color: primary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  old,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: muted,
+                    fontSize: 9,
+                    decoration: TextDecoration.lineThrough,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    Widget navItem(IconData icon, String label, {bool on = false}) => Expanded(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 17, color: on ? primary : muted),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 9,
+              fontWeight: on ? FontWeight.w900 : FontWeight.w600,
+              color: on ? primary : muted,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Container(
+      key: const Key('theme_preview'),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xFF0A0E18) : const Color(0xFFEDEFF7),
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: line),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Container(
+          color: bg,
+          height: 600,
+          child: Column(
+            children: [
+              // status bar
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: Row(
+                  children: [
+                    Text(
+                      '9:41',
+                      style: TextStyle(
+                        color: ink,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const Spacer(),
+                    Icon(Icons.signal_cellular_alt, size: 11, color: muted),
+                    const SizedBox(width: 4),
+                    Icon(Icons.wifi, size: 11, color: muted),
+                    const SizedBox(width: 4),
+                    Icon(Icons.battery_full, size: 11, color: muted),
+                  ],
+                ),
+              ),
+              // header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: [primary, secondary]),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Icon(Icons.storefront, size: 14, color: onAccent),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: ink,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.search, size: 16, color: muted),
+                    const SizedBox(width: 10),
+                    Icon(Icons.notifications_none, size: 16, color: muted),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // banner
+                      Container(
+                        height: 112,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topRight,
+                            end: Alignment.bottomLeft,
+                            colors: [primary, secondary],
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'تخفيضات نهاية الموسم',
+                              style: TextStyle(
+                                color: onAccent,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'لحد ٥٠٪ على تشكيلة الشتا',
+                              style: TextStyle(
+                                color: onAccent.withValues(alpha: 0.85),
+                                fontSize: 9.5,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: onAccent,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                'تسوّق دلوقتي',
+                                style: TextStyle(
+                                  color: primary,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      // category tiles
+                      Row(
+                        children: [
+                          for (final c in ['أحذية', 'ملابس', 'شنط', 'إكسسوارات'])
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 6,
+                                ),
+                                child: cardShell(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Container(
+                                        width: 22,
+                                        height: 22,
+                                        decoration: BoxDecoration(
+                                          color: primary.withValues(
+                                            alpha: 0.16,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            7,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          Icons.category_outlined,
+                                          size: 12,
+                                          color: primary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        c,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: ink,
+                                          fontSize: 8.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Text(
+                            'وصل حديثًا',
+                            style: TextStyle(
+                              color: ink,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            'عرض الكل',
+                            style: TextStyle(
+                              color: primary,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: productTile(
+                              'ساعة ذكية',
+                              'ج ١٬٠٩٩',
+                              'ج ١٬٤٩٩',
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: productTile(
+                              'تيشيرت أوفرسايز',
+                              'ج ٣٥٠',
+                              'ج ٤٢٠',
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: productTile('شنطة جلد', 'ج ٨٥٠', 'ج ٩٩٠'),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: productTile(
+                              'كوتشي رياضي',
+                              'ج ١٬٢٥٠',
+                              'ج ١٬٦٠٠',
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // wide action button
+                      Container(
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(colors: [primary, secondary]),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          'أضف للسلة',
+                          style: TextStyle(
+                            color: onAccent,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // bottom bar
+              Container(
+                height: 54,
+                decoration: BoxDecoration(
+                  color: surface,
+                  border: Border(top: BorderSide(color: line)),
+                ),
+                child: Row(
+                  children: [
+                    navItem(Icons.home_rounded, 'الرئيسية', on: true),
+                    navItem(Icons.grid_view_rounded, 'الأقسام'),
+                    navItem(Icons.shopping_bag_outlined, 'السلة'),
+                    navItem(Icons.person_outline, 'حسابي'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
