@@ -252,6 +252,7 @@ class EmulatorSplitState extends State<EmulatorSplit> {
 Widget storeAdminPageFor(AppProject app) => StoreAdminScreen.create(
   repository: storeAdminRepository(),
   appId: app.id,
+  storeName: app.name,
   imagePicker: _pickGalleryImage,
   tabs: StoreAdminTab.fromSettings(app.settings['dashboard']),
 );

@@ -13,6 +13,7 @@ final class StoreAdminState {
     this.orders = const [],
     this.message,
     this.busy = false,
+    this.loadedAt,
   });
 
   final StoreAdminStatus status;
@@ -24,6 +25,10 @@ final class StoreAdminState {
   final String? message;
   final bool busy;
 
+  /// When the lists were last read from the server; the dashboard header
+  /// shows it so the owner knows how fresh the numbers are.
+  final DateTime? loadedAt;
+
   StoreAdminState copyWith({
     StoreAdminStatus? status,
     List<StoreAdminCategory>? categories,
@@ -31,6 +36,7 @@ final class StoreAdminState {
     List<StoreAdminOrder>? orders,
     String? Function()? message,
     bool? busy,
+    DateTime? loadedAt,
   }) => StoreAdminState(
     status: status ?? this.status,
     categories: categories ?? this.categories,
@@ -38,6 +44,7 @@ final class StoreAdminState {
     orders: orders ?? this.orders,
     message: message != null ? message() : this.message,
     busy: busy ?? this.busy,
+    loadedAt: loadedAt ?? this.loadedAt,
   );
 }
 
@@ -68,6 +75,7 @@ final class StoreAdminCubit extends Cubit<StoreAdminState> {
           categories: cats,
           products: prods,
           orders: orders,
+          loadedAt: DateTime.now(),
         ),
       );
     } catch (e) {
@@ -100,6 +108,7 @@ final class StoreAdminCubit extends Cubit<StoreAdminState> {
           categories: cats,
           products: prods,
           orders: orders,
+          loadedAt: DateTime.now(),
         ),
       );
     } catch (e) {

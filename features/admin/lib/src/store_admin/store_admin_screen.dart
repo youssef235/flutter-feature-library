@@ -6,7 +6,9 @@ import '../domain/entities/admin_collection.dart'
 import 'store_admin.dart';
 import 'store_admin_cubit.dart';
 import 'store_admin_dialogs.dart';
+import 'store_admin_header.dart';
 import 'store_admin_metrics.dart';
+import 'store_admin_orders.dart';
 import 'store_admin_tables.dart';
 
 /// Owner screen: three tabs (الأقسام / المنتجات / الطلبات). Mount it with a
@@ -62,9 +64,14 @@ class StoreAdminTab {
 class StoreAdminScreen extends StatelessWidget {
   const StoreAdminScreen({
     super.key,
+    this.storeName = 'متجري',
     this.imagePicker,
     this.tabs = StoreAdminTab.defaults,
   });
+
+  /// The app's own name, shown in the header so an owner with several stores
+  /// knows which one he is editing.
+  final String storeName;
 
   /// Which tabs show, in order, with their names.
   final List<StoreAdminTab> tabs;
@@ -75,12 +82,17 @@ class StoreAdminScreen extends StatelessWidget {
   static Widget create({
     required StoreAdminRepository repository,
     required String appId,
+    String storeName = 'متجري',
     AdminImagePicker? imagePicker,
     List<StoreAdminTab> tabs = StoreAdminTab.defaults,
   }) => BlocProvider(
     create: (_) =>
         StoreAdminCubit(repository: repository, appId: appId)..load(),
-    child: StoreAdminScreen(imagePicker: imagePicker, tabs: tabs),
+    child: StoreAdminScreen(
+      storeName: storeName,
+      imagePicker: imagePicker,
+      tabs: tabs,
+    ),
   );
 
   @override
@@ -97,55 +109,18 @@ class StoreAdminScreen extends StatelessWidget {
             surfaceTintColor: Colors.white,
             elevation: 0,
             titleSpacing: 20,
-            title: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.storefront_outlined,
-                    size: 20,
-                    color: scheme.primary,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text(
-                        'إدارة المتجر',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      Text(
-                        'طلباتك وأقسامك ومنتجاتك في مكان واحد',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: scheme.onSurface.withValues(alpha: 0.55),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            title: BlocBuilder<StoreAdminCubit, StoreAdminState>(
+              builder: (context, s) => StoreAdminHeader(
+                storeName: storeName,
+                loadedAt: s.loadedAt,
+                onRefresh: () => context.read<StoreAdminCubit>().load(),
+              ),
             ),
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(56),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1040),
+                  constraints: const BoxConstraints(maxWidth: 1180),
                   child: Container(
                     margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
                     padding: const EdgeInsets.all(4),
@@ -218,7 +193,7 @@ class StoreAdminScreen extends StatelessWidget {
                               state: s,
                               picker: imagePicker,
                             ),
-                            _ => _Orders(state: s),
+                            _ => OrdersTab(state: s),
                           },
                       ],
                     ),
@@ -448,132 +423,3 @@ class _Products extends StatelessWidget {
     );
   }
 }
-
-
-
-
-/// The order status as a tinted chip, so a shop owner reads the state at a
-/// glance instead of parsing a grey word.
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.status});
-
-  final StoreOrderStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final (fg, bg) = switch (status) {
-      StoreOrderStatus.preparing => (
-        const Color(0xFFB45309),
-        const Color(0xFFFEF3C7),
-      ),
-      StoreOrderStatus.onTheWay => (
-        const Color(0xFF1D4ED8),
-        const Color(0xFFDBEAFE),
-      ),
-      StoreOrderStatus.delivered => (
-        const Color(0xFF047857),
-        const Color(0xFFD1FAE5),
-      ),
-      StoreOrderStatus.canceled => (
-        const Color(0xFFB91C1C),
-        const Color(0xFFFEE2E2),
-      ),
-    };
-    return Container(
-      key: Key('order-status-${status.wire}'),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        status.label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          color: fg,
-        ),
-      ),
-    );
-  }
-}
-
-class _Orders extends StatelessWidget {
-  const _Orders({required this.state});
-  final StoreAdminState state;
-
-  @override
-  Widget build(BuildContext context) {
-    if (state.orders.isEmpty) {
-      return const EmptyStatePanel(
-        key: Key('empty-orders'),
-        icon: Icons.receipt_long_outlined,
-        title: 'مفيش طلبات لسه.',
-        hint: 'أي طلب جديد من تطبيقك هيظهر هنا.',
-      );
-    }
-    final cubit = context.read<StoreAdminCubit>();
-    return TablePage(
-      header: const [
-        Expanded(child: HeaderCell('الطلب')),
-        HeaderCell('الإجمالي (ج.م)', width: 110),
-        HeaderCell('الحالة', width: 120),
-        HeaderCell('', width: 56),
-      ],
-      rowCount: state.orders.length,
-      searchHint: 'ابحث برقم الطلب أو الحالة...',
-      searchKey: const Key('search-orders'),
-      searchText: (i) {
-        final o = state.orders[i];
-        return '${o.number} ${o.status.label} ${o.total}';
-      },
-      rowBuilder: (context, i) {
-        final o = state.orders[i];
-        return PanelRow(
-          key: Key('order-${o.orderId}'),
-          last: i == state.orders.length - 1,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  NameCell('طلب #${o.number}'),
-                  Text(
-                    '${o.itemCount} عنصر',
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      color: Color(0xFF8A93A8),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            BodyCell('${o.total}', width: 110),
-            SizedBox(
-              width: 120,
-              child: Center(child: _StatusChip(status: o.status)),
-            ),
-            SizedBox(
-              width: 56,
-              child: o.status.next.isEmpty
-                  ? const SizedBox.shrink()
-                  : PopupMenuButton<StoreOrderStatus>(
-                      key: Key('status-${o.orderId}'),
-                      tooltip: 'تغيير حالة الطلب',
-                      onSelected: (s) => cubit.setOrderStatus(o.orderId, s),
-                      itemBuilder: (_) => [
-                        for (final s in o.status.next)
-                          PopupMenuItem(value: s, child: Text(s.label)),
-                      ],
-                    ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// Image URL field with an optional "upload from device" button and a live
-/// preview. The picker is supplied by the host; without it only the URL box
-/// shows.

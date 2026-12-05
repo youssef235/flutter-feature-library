@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// A dashboard page's content, kept to a readable width on a desktop.
 Widget panelWrap(Widget child) => Center(
   child: ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 1040),
+    constraints: const BoxConstraints(maxWidth: 1180),
     child: child,
   ),
 );
