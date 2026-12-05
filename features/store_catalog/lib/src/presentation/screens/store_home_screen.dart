@@ -204,56 +204,69 @@ class StoreHomeScreen extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 14),
-              SizedBox(
-                height: 78,
-                child: Row(
-                  children: [
-                    for (final c in home.categories.take(4))
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 8),
-                          child: GestureDetector(
-                            onTap: () => _openListing(context, c),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Midnight.glass2,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: Midnight.line),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  SizedBox(
-                                    width: 28,
-                                    height: 28,
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: ContentImage(
-                                        imageUrl: c.imageUrl,
-                                        iconKey: c.iconKey,
-                                        color: Midnight.label,
-                                        iconSize: 17,
-                                      ),
-                                    ),
+              if (home.categories.isNotEmpty)
+                SizedBox(
+                  height: 92,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.zero,
+                    itemCount: home.categories.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final c = home.categories[index];
+                      final tint = _categoryTint(index);
+                      return SizedBox(
+                        width: 76,
+                        child: GestureDetector(
+                          onTap: () => _openListing(context, c),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Midnight.glass2,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: Midnight.line),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 36,
+                                  height: 36,
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: tint.acc.withValues(alpha: 0.18),
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    c.name,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      color: Midnight.ink,
-                                    ),
+                                  child: ContentImage(
+                                    imageUrl: c.imageUrl,
+                                    iconKey: c.iconKey,
+                                    color: tint.acc,
+                                    iconSize: 17,
                                   ),
-                                ],
-                              ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  c.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: Midnight.ink,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                      ),
-                  ],
+                      );
+                    },
+                  ),
                 ),
-              ),
               const SizedBox(height: 20),
               if (config.flashSaleEnabled && home.flashProducts.isNotEmpty) ...[
                 Row(
@@ -530,4 +543,16 @@ class _ImageBanner extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Category tiles cycle through the palette, so a long strip reads as a set of
+/// distinct sections instead of one flat row of identical boxes.
+MidnightTint _categoryTint(int index) {
+  const tints = <MidnightTint>[
+    MidnightTint.violetBase,
+    MidnightTint.amberBase,
+    MidnightTint.skyBase,
+    MidnightTint.platformBase,
+  ];
+  return tints[index % tints.length];
 }

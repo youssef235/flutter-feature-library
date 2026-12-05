@@ -331,6 +331,37 @@ void main() {
     // The chips are gone, so no ٠٠ boxes are drawn.
     expect(find.text('٠٠'), findsNothing);
   });
+
+  testWidgets('every category is in the strip, not only the first four', (
+    tester,
+  ) async {
+    await tester.runAsync(() => cubit.load());
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreHomeScreen(config: StoreCatalogConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // The strip scrolls, so a store with more than four sections keeps them.
+    for (final name in [
+      'أحذية',
+      'ملابس رجالي',
+      'إكسسوارات',
+      'شنط',
+      'إلكترونيات',
+      'موبايلات',
+    ]) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+  });
 }
 
 /// The store whose flash sale ended two hours ago.
