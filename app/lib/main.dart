@@ -8,6 +8,7 @@ import 'apps_store.dart';
 import 'feature_groups.dart';
 import 'version_guard.dart';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
@@ -70,6 +71,10 @@ import 'ui/welcome_page.dart';
 /// Empty means the app runs against the in-memory fake repository.
 const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
+/// Kept alive so the semantics handle is not garbage collected.
+// ignore: unused_element
+SemanticsHandle? _semantics;
+
 /// Host app: proves the features compose.
 ///
 /// Everything below is host code - it owns the event bus, storage and
@@ -77,6 +82,13 @@ const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 /// importing another feature.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // `?a11y=1` turns the semantics tree on at boot. Without it Flutter web
+  // keeps accessibility off until the user finds the hidden "Enable
+  // accessibility" button, which leaves automated checks and screen readers
+  // with nothing to read on canvas-rendered pages like the store dashboard.
+  if (Uri.base.queryParameters.containsKey('a11y')) {
+    _semantics = WidgetsBinding.instance.ensureSemantics();
+  }
   // The preview embedded in the platform is this same app loaded in an
   // iframe at `/#/preview-embed/tpl-<template>`. It never reads the owner's
   // saved state: no stored session, in-memory storage, its own client.
