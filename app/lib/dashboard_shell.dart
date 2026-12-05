@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apps_store.dart';
@@ -46,6 +47,24 @@ List<DashboardEntry> resolveDashboard(
   return out;
 }
 
+/// The icon a dashboard page gets, read from what the page holds. Every page
+/// falls back to a plain dashboard icon, so a new feature never shows a blank
+/// tile.
+IconData dashboardIcon(DashboardPage page) {
+  final key = '${page.collection} ${page.shortId}'.toLowerCase();
+  bool has(List<String> words) => words.any(key.contains);
+  if (has(['order', 'طلب'])) return Icons.receipt_long_outlined;
+  if (has(['product', 'منتج', 'dish', 'menu'])) return Icons.inventory_2_outlined;
+  if (has(['categor', 'قسم', 'section'])) return Icons.category_outlined;
+  if (has(['review', 'rating', 'تقييم'])) return Icons.star_outline;
+  if (has(['coupon', 'كوبون', 'offer'])) return Icons.local_offer_outlined;
+  if (has(['customer', 'user', 'عميل'])) return Icons.group_outlined;
+  if (has(['notif', 'إشعار'])) return Icons.notifications_none;
+  if (has(['book', 'موعد', 'حجز'])) return Icons.calendar_month_outlined;
+  if (has(['branch', 'فرع'])) return Icons.storefront_outlined;
+  return Icons.dashboard_outlined;
+}
+
 /// The dashboard of any app: a menu built from the app's own features and a
 /// body per page. [pageBuilder] draws a page; pages it returns null for show
 /// the "not connected yet" state, so nothing pretends to have data.
@@ -87,30 +106,151 @@ class _DashboardShellState extends State<DashboardShell> {
   @override
   Widget build(BuildContext context) {
     final entries = _entries;
+    final tint = MidnightTint.violet;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            'داشبورد ${widget.app.name}',
-            key: const Key('shell.title'),
-          ),
+        backgroundColor: Midnight.bg,
+        body: SafeArea(
+          child: entries == null
+              ? const Center(child: CircularProgressIndicator())
+              : entries.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      'التطبيق ده مفيهوش ميزات ليها صفحات إدارة.',
+                      key: Key('shell.none'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Midnight.label,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                )
+              : _body(context, entries, tint),
         ),
-        body: entries == null
-            ? const Center(child: CircularProgressIndicator())
-            : entries.isEmpty
-            ? const Center(
-                child: Text(
-                  'التطبيق ده مفيهوش ميزات ليها صفحات إدارة.',
-                  key: Key('shell.none'),
-                ),
-              )
-            : _body(context, entries),
       ),
     );
   }
 
-  Widget _body(BuildContext context, List<DashboardEntry> entries) {
+  /// The app name and how many pages its dashboard has: the header of every
+  /// dashboard, wide or narrow.
+  Widget _header(MidnightTint tint) => Container(
+    key: const Key('shell.header'),
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [
+          tint.acc.withValues(alpha: 0.22),
+          tint.acc.withValues(alpha: 0.06),
+        ],
+      ),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: tint.acc.withValues(alpha: 0.22)),
+    ),
+    child: Row(
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            gradient: tint.gradient,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(Icons.space_dashboard_outlined, size: 20, color: tint.ink),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'داشبورد ${widget.app.name}',
+                key: const Key('shell.title'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Midnight.ink,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                '${_entries?.length ?? 0} صفحة إدارة · بتتحكم فيها من هنا',
+                style: TextStyle(
+                  color: Midnight.label,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  /// One menu row (wide) or pill (narrow).
+  Widget _menuItem(
+    DashboardEntry entry,
+    int k,
+    int current,
+    MidnightTint tint, {
+    required bool wide,
+  }) {
+    final on = k == current;
+    return Padding(
+      padding: EdgeInsets.only(bottom: wide ? 6 : 0),
+      child: Material(
+        color: on ? tint.acc.withValues(alpha: 0.16) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          key: Key('shell.item.${entry.page.shortId}'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => setState(() => _index = k),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: wide ? 12 : 12,
+              vertical: wide ? 11 : 9,
+            ),
+            child: Row(
+              mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
+              children: [
+                Icon(
+                  dashboardIcon(entry.page),
+                  size: 17,
+                  color: on ? tint.acc : Midnight.label,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  entry.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: on ? FontWeight.w900 : FontWeight.w700,
+                    color: on ? Midnight.ink : Midnight.label,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    List<DashboardEntry> entries,
+    MidnightTint tint,
+  ) {
     final i = _index.clamp(0, entries.length - 1);
     final entry = entries[i];
     final wide = MediaQuery.sizeOf(context).width >= 700;
@@ -120,49 +260,83 @@ class _DashboardShellState extends State<DashboardShell> {
           key: Key('shell.empty.${entry.page.shortId}'),
           entry: entry,
         );
-    final menu = [
-      for (var k = 0; k < entries.length; k++)
-        ListTile(
-          key: Key('shell.item.${entries[k].page.shortId}'),
-          selected: k == i,
-          title: Text(entries[k].label),
-          onTap: () => setState(() => _index = k),
-        ),
-    ];
     if (wide) {
-      return Row(
-        children: [
-          SizedBox(width: 220, child: ListView(children: menu)),
-          const VerticalDivider(width: 1),
-          Expanded(child: content),
-        ],
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 236,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _header(tint),
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: ListView(
+                      padding: EdgeInsets.zero,
+                      children: [
+                        for (var k = 0; k < entries.length; k++)
+                          _menuItem(entries[k], k, i, tint, wide: true),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Midnight.glass2,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: Midnight.line),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: content,
+              ),
+            ),
+          ],
+        ),
       );
     }
-    return Column(
-      children: [
-        SizedBox(
-          height: 56,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (var k = 0; k < entries.length; k++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 8,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _header(tint),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 42,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (var k = 0; k < entries.length; k++)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 6),
+                    child: _menuItem(entries[k], k, i, tint, wide: false),
                   ),
-                  child: ChoiceChip(
-                    key: Key('shell.item.${entries[k].page.shortId}'),
-                    label: Text(entries[k].label),
-                    selected: k == i,
-                    onSelected: (_) => setState(() => _index = k),
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
-        Expanded(child: content),
-      ],
+          const SizedBox(height: 10),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: Midnight.glass2,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(18),
+                ),
+                border: Border.all(color: Midnight.line),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: content,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -180,11 +354,38 @@ class _NotConnected extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(entry.label, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 8),
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: MidnightTint.violet.acc.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                dashboardIcon(entry.page),
+                size: 24,
+                color: MidnightTint.violet.acc,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              entry.label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Midnight.ink,
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 6),
             Text(
               'الصفحة دي لسه مش متوصلة بـAPI التطبيق (${entry.page.collection}).',
               textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Midnight.label,
+                fontSize: 11.5,
+                height: 1.5,
+              ),
             ),
           ],
         ),

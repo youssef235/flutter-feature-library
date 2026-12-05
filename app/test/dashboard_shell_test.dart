@@ -36,6 +36,52 @@ void main() {
     expect(r.map((e) => e.label), ['مبيعاتي', 'التاني']);
   });
 
+  test('a page icon follows what the page holds, with a plain fallback', () {
+    expect(
+      dashboardIcon(const DashboardPage(
+        id: 'store.orders',
+        collection: 'store-orders',
+        label: 'الطلبات',
+      )),
+      Icons.receipt_long_outlined,
+    );
+    expect(
+      dashboardIcon(const DashboardPage(
+        id: 'store.products',
+        collection: 'products',
+        label: 'المنتجات',
+      )),
+      Icons.inventory_2_outlined,
+    );
+    expect(
+      dashboardIcon(const DashboardPage(
+        id: 'x.unknown',
+        collection: 'mystery',
+        label: 'حاجة',
+      )),
+      Icons.dashboard_outlined,
+    );
+  });
+
+  testWidgets('a phone-sized dashboard keeps the header and every page pill', (
+    tester,
+  ) async {
+    DashboardPages.loader = (features) async => _pages;
+    addTearDown(() => DashboardPages.loader = null);
+    await tester.binding.setSurfaceSize(const Size(390, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(home: DashboardShell(app: _app(const {}))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shell.header')), findsOneWidget);
+    expect(find.byKey(const Key('shell.item.one')), findsOneWidget);
+    expect(find.byKey(const Key('shell.item.three')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('shell.item.three')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shell.empty.three')), findsOneWidget);
+  });
+
   testWidgets(
     'any app gets a menu from its features and an honest empty page',
     (tester) async {
