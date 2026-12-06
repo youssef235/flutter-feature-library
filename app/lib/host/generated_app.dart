@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_store_cart/feature_store_cart.dart';
+import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../connectors/connector.dart';
@@ -77,6 +79,35 @@ class _GeneratedAppState extends State<GeneratedApp> {
   @override
   void initState() {
     super.initState();
+    // The store's payment step, wired exactly as the platform host wires it:
+    // the cart announces a checkout with its total, the payment screen opens,
+    // and the order is placed only after the payment completes (or straight
+    // away when no payment feature is composed). Without this the tap on
+    // تأكيد الطلب went to nobody, and the button looked dead in the built app.
+    widget.eventBus.on<StoreCheckoutStarted>().listen((event) {
+      final cart = widget.features.whereType<StoreCartFeature>().firstOrNull;
+      final payment = widget.features
+          .whereType<StorePaymentFeature>()
+          .firstOrNull;
+      final uid = _sessionUserId;
+      if (cart == null) return;
+      if (payment == null || uid == null || event.total <= 0) {
+        unawaited(cart.cubit.confirmOrder());
+        return;
+      }
+      payment.loadFor(uid, total: event.total);
+      _navigatorKey.currentState?.pushNamed(StorePaymentFeature.homeRoute);
+    });
+    widget.eventBus.on<StorePaymentCompleted>().listen((event) {
+      final cart = widget.features.whereType<StoreCartFeature>().firstOrNull;
+      if (cart == null) return;
+      // The method the user actually chose is the one the order carries.
+      cart.cubit.selectPayment(event.methodLabel);
+      unawaited(cart.cubit.confirmOrder());
+      _navigatorKey.currentState?.popUntil(
+        (route) => route.settings.name != StorePaymentFeature.homeRoute,
+      );
+    });
     _core = AppCoreConnector(
       eventBus: widget.eventBus,
       features: widget.features,

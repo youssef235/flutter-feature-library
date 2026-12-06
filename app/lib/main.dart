@@ -513,12 +513,13 @@ class _BannaAppState extends State<BannaApp> {
       }),
     );
     _storeFlow.add(
-      widget.eventBus.on<StorePaymentCompleted>().listen((_) {
-        widget.features
+      widget.eventBus.on<StorePaymentCompleted>().listen((event) {
+        final cart = widget.features
             .whereType<StoreCartFeature>()
-            .firstOrNull
-            ?.cubit
-            .confirmOrder();
+            .firstOrNull;
+        // The method the user actually chose is the one the order carries.
+        cart?.cubit.selectPayment(event.methodLabel);
+        cart?.cubit.confirmOrder();
         // Leave the payment screen: the checkout behind it shows the order
         // confirmation, exactly as it did before a payment step existed.
         _navigatorKey.currentState?.popUntil(
