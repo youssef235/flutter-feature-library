@@ -68,8 +68,14 @@ def main():
         subprocess.run([sys.executable,
                         os.path.join(ROOT, "tools", "apply_signing.py")],
                        cwd=src, check=True)
+    artifact = (env.get("BANNA_ARTIFACT", "apk") or "apk").strip().lower()
+    if artifact not in ("apk", "aab"):
+        sys.exit("bad BANNA_ARTIFACT")
     if platform == "android":
-        build = ["flutter", "build", "apk", "--release", "-t", "lib/main_generated.dart", "--dart-define-from-file=" + dp]
+        if artifact == "aab":
+            build = ["flutter", "build", "appbundle", "--release", "-t", "lib/main_generated.dart", "--dart-define-from-file=" + dp]
+        else:
+            build = ["flutter", "build", "apk", "--release", "-t", "lib/main_generated.dart", "--dart-define-from-file=" + dp]
     else:
         build = ["flutter", "build", "ios", "--release", "--no-codesign", "-t", "lib/main_generated.dart",
                  "--dart-define-from-file=" + dp]
@@ -80,8 +86,12 @@ def main():
     subprocess.run(["flutter", "pub", "get"], cwd=app, check=True)
     subprocess.run(build, cwd=app, check=True)
     if platform == "android":
-        shutil.copyfile(os.path.join(app, "build/app/outputs/flutter-apk/app-release.apk"), os.path.join(ROOT, "android-app.apk"))
-        print("OK android-app.apk")
+        if artifact == "aab":
+            shutil.copyfile(os.path.join(app, "build/app/outputs/bundle/release/app-release.aab"), os.path.join(ROOT, "android-app.aab"))
+            print("OK android-app.aab")
+        else:
+            shutil.copyfile(os.path.join(app, "build/app/outputs/flutter-apk/app-release.apk"), os.path.join(ROOT, "android-app.apk"))
+            print("OK android-app.apk")
     else:
         runner = os.path.join(app, "build/ios/iphoneos/Runner.app")
         if not os.path.isdir(runner):
