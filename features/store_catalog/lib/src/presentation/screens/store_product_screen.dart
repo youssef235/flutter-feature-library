@@ -203,8 +203,9 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                   vertical: 4,
                 ),
                 color: Midnight.accent,
-                child: Text(
-                  'خصم ${arabicDigits('${p.discountPercent}')}٪',
+                child: _Percent(
+                  prefix: 'خصم',
+                  value: arabicDigits('${p.discountPercent}'),
                   style: MidnightType.micro.copyWith(
                     color: Midnight.bg,
                     letterSpacing: 0,
@@ -272,9 +273,12 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           ],
           if (p.oldPrice != null && p.oldPrice! > p.price) ...[
             const SizedBox(width: 10),
-            Text(
-              'وفّر ${arabicDigits('${p.discountPercent ?? (100 - (p.price / p.oldPrice!) * 100).round()}')}٪',
+            _Percent(
               key: const Key('product.discount'),
+              prefix: 'وفّر',
+              value: arabicDigits(
+                '${p.discountPercent ?? (100 - (p.price / p.oldPrice!) * 100).round()}',
+              ),
               style: MidnightType.label.copyWith(color: Midnight.accent),
             ),
           ],
@@ -660,6 +664,33 @@ class _SideSection extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A percentage as Arabic writes it: the word, then the digits, then the sign
+/// on the left. A Row fixes that order instead of leaving it to the bidi
+/// algorithm, which puts the sign on the wrong side of the digits.
+class _Percent extends StatelessWidget {
+  const _Percent({
+    super.key,
+    required this.value,
+    required this.style,
+    this.prefix,
+  });
+
+  final String value;
+  final TextStyle style;
+  final String? prefix;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    textDirection: TextDirection.rtl,
+    children: [
+      if (prefix != null) Text(prefix!, style: style),
+      Text(value, style: style),
+      Text('٪', style: style),
+    ],
+  );
 }
 
 class _Step extends StatelessWidget {
