@@ -24,8 +24,6 @@ String formatPrice(num price) {
   return '${arabicDigits(grouped)} ج';
 }
 
-Color get _violet => MidnightTint.violet.acc;
-
 /// Product thumbnail icon from the catalog id (local, rule 11).
 IconData storeOrderProductIcon(String id) {
   if (id.contains('watch')) return Icons.watch_outlined;
@@ -42,7 +40,7 @@ Widget _thumb(StoreOrder order, int i, String id) {
       ? order.productImageUrls[i]
       : null;
   final icon = Center(
-    child: Icon(storeOrderProductIcon(id), size: 22, color: _violet),
+    child: Icon(storeOrderProductIcon(id), size: 20, color: Midnight.muted),
   );
   if (url == null || url.isEmpty) return icon;
   return Image.network(
@@ -102,24 +100,19 @@ class StoreOrdersScreen extends StatelessWidget {
                         alignment: Alignment.center,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         decoration: BoxDecoration(
-                          color: selected
-                              ? MidnightTint.violet.acc.withValues(alpha: 0.180)
-                              : Midnight.glass2,
-                          borderRadius: BorderRadius.circular(13),
                           border: Border.all(
-                            color: selected
-                                ? MidnightTint.violet.acc.withValues(
-                                    alpha: 0.502,
-                                  )
-                                : Midnight.line,
+                            color: selected ? Midnight.accent : Midnight.line,
                           ),
                         ),
                         child: Text(
                           tab.arabicLabel,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: selected ? Midnight.ink : Midnight.muted,
+                          style: MidnightType.label.copyWith(
+                            color: selected
+                                ? Midnight.accent
+                                : Midnight.muted,
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w500,
                           ),
                         ),
                       ),
@@ -178,7 +171,7 @@ class StoreOrdersScreen extends StatelessWidget {
     return ListView.separated(
       padding: AppFrameInsets.list(context, top: 0, bottom: 20),
       itemCount: state.orders.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      separatorBuilder: (_, __) => const SizedBox.shrink(),
       itemBuilder: (context, i) {
         final order = state.orders[i];
         return _OrderCard(
