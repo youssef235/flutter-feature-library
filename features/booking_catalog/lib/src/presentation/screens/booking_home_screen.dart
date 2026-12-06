@@ -226,10 +226,14 @@ class _SearchBar extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.search, size: 16, color: Midnight.muted),
-          SizedBox(width: 8),
-          Text(
-            'دور على خدمة أو أخصائي...',
-            style: TextStyle(color: Midnight.muted, fontSize: 12),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'دور على خدمة أو أخصائي...',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: Midnight.muted, fontSize: 12),
+            ),
           ),
         ],
       ),
