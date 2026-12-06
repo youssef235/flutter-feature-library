@@ -230,66 +230,60 @@ class _OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    return InkWell(
       onTap: onTap,
-      radius: 18,
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'طلب رقم ${order.number}',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: Midnight.ink,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: Midnight.line)),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'طلب رقم ${order.number}',
+                    style: MidnightType.bodyStrong.copyWith(
+                      color: Midnight.ink,
+                    ),
                   ),
                 ),
-              ),
-              _StatusBadge(label: order.statusLabel, style: order.badgeStyle),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              for (final entry in order.productIds.take(3).indexed) ...[
-                Container(
-                  width: 44,
-                  height: 44,
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1B1433),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: _thumb(order, entry.$1, entry.$2),
-                ),
-                const SizedBox(width: 8),
+                _StatusBadge(label: order.statusLabel, style: order.badgeStyle),
               ],
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  order.etaLabel,
-                  style: TextStyle(fontSize: 10.5, color: Midnight.muted),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                for (final entry in order.productIds.take(3).indexed) ...[
+                  Container(
+                    width: 44,
+                    height: 44,
+                    color: Midnight.placeholder,
+                    child: _thumb(order, entry.$1, entry.$2),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    order.etaLabel,
+                    style: MidnightType.label.copyWith(color: Midnight.muted),
+                  ),
                 ),
-              ),
-              Text(
-                formatPrice(order.total),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  color: _violet,
+                Text(
+                  formatPrice(order.total),
+                  style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -303,24 +297,12 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = switch (style) {
-      'way' => MidnightTint.sky.acc,
-      'prep' => MidnightTint.amber.acc,
-      _ => SemanticColors.success,
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 9.5,
-          color: color,
-          fontWeight: FontWeight.w800,
-        ),
+    final moving = style == 'way' || style == 'prep';
+    return Text(
+      label,
+      style: MidnightType.label.copyWith(
+        color: moving ? Midnight.accent : Midnight.muted,
+        fontWeight: moving ? FontWeight.w600 : FontWeight.w500,
       ),
     );
   }
