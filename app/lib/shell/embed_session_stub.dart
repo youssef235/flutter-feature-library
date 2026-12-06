@@ -1,0 +1,7 @@
+/// The session a page hands its preview.
+typedef EmbedSession = ({String token, String? userId, String? appId});
+
+/// Not a browser: there is no page to ask, so there is no session.
+Future<EmbedSession?> awaitEmbedSession({
+  Duration timeout = const Duration(seconds: 20),
+}) async => null;

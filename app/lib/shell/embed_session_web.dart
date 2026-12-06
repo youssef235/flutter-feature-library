@@ -1,0 +1,44 @@
+import 'dart:async';
+import 'dart:js_interop';
+
+import 'package:web/web.dart' as web;
+
+import 'embed_frame_web.dart' show notifyParent;
+import 'embed_route.dart';
+
+/// The session a page hands its preview.
+typedef EmbedSession = ({String token, String? userId, String? appId});
+
+/// Asks the page for the app's session and waits for it.
+///
+/// The preview announces itself with `hello` and the page answers with the
+/// customer token it got for this app. Nothing is read from the owner's saved
+/// state here: the token arrives in the message and dies with the page.
+Future<EmbedSession?> awaitEmbedSession({
+  Duration timeout = const Duration(seconds: 20),
+}) {
+  final done = Completer<EmbedSession?>();
+  final ownOrigin = web.window.location.origin;
+  late final JSFunction listener;
+  void finish(EmbedSession? session) {
+    if (done.isCompleted) return;
+    web.window.removeEventListener('message', listener);
+    done.complete(session);
+  }
+
+  listener = ((web.MessageEvent e) {
+    if (e.origin != ownOrigin) return;
+    final got = EmbedMessage.sessionOf(e.data.dartify());
+    if (got == null) return;
+    finish((token: got.token, userId: got.userId, appId: got.appId));
+  }).toJS;
+  web.window.addEventListener('message', listener);
+  notifyParent(EmbedMessage.hello);
+  return done.future.timeout(
+    timeout,
+    onTimeout: () {
+      web.window.removeEventListener('message', listener);
+      return null;
+    },
+  );
+}

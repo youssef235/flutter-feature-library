@@ -50,6 +50,7 @@ import 'shell/preview_shell.dart';
 import 'shell/inline_preview.dart';
 import 'shell/embed_host.dart';
 import 'shell/embed_route.dart';
+import 'shell/embed_session.dart';
 import 'build_config.dart';
 import 'connectors/core_connector.dart';
 import 'connectors/connector.dart';
@@ -744,10 +745,20 @@ class _BannaAppState extends State<BannaApp> {
             builder: (_) => EmbedGate(
               start: () async {
                 PreviewSession.onPreviewOpened?.call();
-                // The owner's own app when the URL names it, else the
-                // template's sample app.
-                final appId =
-                    widget.embed?.ownerAppId ?? PreviewSession.appIds[id];
+                final ownerAppId = widget.embed?.ownerAppId;
+                if (ownerAppId != null) {
+                  // The page fetched this app's session with the owner's
+                  // token; this side only ever holds the customer token.
+                  final session = await awaitEmbedSession();
+                  if (session == null) {
+                    throw StateError('preview session did not arrive');
+                  }
+                  if (client != null) {
+                    PreviewSession.applySession(api: client, session: session);
+                  }
+                  return;
+                }
+                final appId = PreviewSession.appIds[id];
                 if (appId == null || client == null) return;
                 await PreviewSession.start(api: client, appId: appId);
               },

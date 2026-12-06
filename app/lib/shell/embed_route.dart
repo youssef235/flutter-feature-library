@@ -234,7 +234,12 @@ abstract final class EmbedMessage {
   static const String type = 'binaa-preview';
   static const String ready = 'ready';
   static const String failed = 'failed';
-  static const Set<String> allowedEvents = {ready, failed};
+
+  /// The preview asks the page for the app's session, as soon as it
+  /// boots. The page answers with [session], never with its own token.
+  static const String hello = 'hello';
+  static const String session = 'session';
+  static const Set<String> allowedEvents = {ready, failed, hello};
 
   /// The event of a received message, or null when it must be ignored:
   /// wrong origin, wrong shape, wrong type or an event outside the list.
@@ -250,4 +255,39 @@ abstract final class EmbedMessage {
     if (event is! String || !allowedEvents.contains(event)) return null;
     return event;
   }
+
+  /// The app session the page hands its preview: the customer token the
+  /// backend issued for the app, never the owner's own token. Null when the
+  /// message is not one.
+  static ({String token, String? userId, String? appId})? sessionOf(
+    Object? data,
+  ) {
+    if (data is! Map) return null;
+    if (data['type'] != type) return null;
+    if (data['event'] != session) return null;
+    final token = data['token'];
+    if (token is! String || token.isEmpty || token.length > 4096) {
+      return null;
+    }
+    String? str(Object? v) =>
+        v is String && v.isNotEmpty && v.length <= 128 ? v : null;
+    return (
+      token: token,
+      userId: str(data['userId']),
+      appId: str(data['appId']),
+    );
+  }
+
+  /// The message a page sends its preview with [session].
+  static Map<String, Object?> sessionMessage({
+    required String token,
+    String? userId,
+    String? appId,
+  }) => {
+    'type': type,
+    'event': session,
+    'token': token,
+    'userId': ?userId,
+    'appId': ?appId,
+  };
 }

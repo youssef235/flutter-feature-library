@@ -4,6 +4,7 @@ import 'dart:ui_web' as ui_web;
 import 'package:material_ui/material_ui.dart';
 import 'package:web/web.dart' as web;
 
+import '../preview_session.dart';
 import 'embed_route.dart';
 
 int _frames = 0;
@@ -93,9 +94,33 @@ class _EmbedFrameState extends State<_EmbedFrame> {
         ownOrigin: web.window.location.origin,
         data: e.data.dartify(),
       );
-      if (event != null) widget.onEvent(event);
+      if (event == null) return;
+      if (event == EmbedMessage.hello) {
+        _answerHello();
+        return;
+      }
+      widget.onEvent(event);
     }).toJS;
     web.window.addEventListener('message', _listener);
+  }
+
+  /// The preview asked for the app's session: fetch it here, with the
+  /// owner's token, and hand the preview the customer token it got back.
+  Future<void> _answerHello() async {
+    final appId = widget.appId;
+    if (appId == null) return;
+    final session = await PreviewSession.sessionFor(appId);
+    if (session == null) return;
+    final win = _iframe.contentWindow;
+    if (win == null) return;
+    win.postMessage(
+      EmbedMessage.sessionMessage(
+        token: session.token,
+        userId: session.userId,
+        appId: session.appId,
+      ).jsify(),
+      web.window.location.origin.toJS,
+    );
   }
 
   @override

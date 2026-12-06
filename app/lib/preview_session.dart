@@ -113,6 +113,33 @@ class PreviewSession {
     onUserChanged?.call();
   }
 
+  /// The app's preview session, fetched here with the owner's own token.
+  /// The owner token never leaves this side: what comes back is a customer
+  /// token for that app, and that is what the preview receives.
+  static Future<({String token, String? userId, String? appId})?> sessionFor(
+    String appId,
+  ) async {
+    final api = client;
+    if (api == null) return null;
+    try {
+      final (token, uid) = await _fetch(api, appId);
+      return (token: token, userId: uid, appId: appId);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Stamps a session the page handed the preview on its own client.
+  static void applySession({
+    required HttpApiClient api,
+    required ({String token, String? userId, String? appId}) session,
+  }) {
+    api.bearerToken = session.token;
+    api.onSessionExpired = null;
+    userId = session.userId;
+    onUserChanged?.call();
+  }
+
   static Future<(String, String?)> _fetch(
     HttpApiClient api,
     String appId,
