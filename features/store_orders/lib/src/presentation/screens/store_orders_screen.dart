@@ -157,15 +157,22 @@ class StoreOrdersScreen extends StatelessWidget {
       );
     }
     if (state.orders.isEmpty) {
-      return EmptyState(
-        keyName: 'orders.empty',
-        icon: Icons.receipt_long_outlined,
-        title: 'لسه مفيش طلبات',
-        message: 'أول ما تطلب حاجة هتلاقيها هنا ومتابعة توصيلها.',
-        hint: 'ارجع للمتجر واختار اللي يعجبك.',
-        actionLabel: 'ارجع للمتجر',
-        onAction: () => ShellHome.backToHome(context),
-        badge: true,
+      // Capped so the block and its button read like a card on a wide
+      // screen instead of a button stretched across 1400px.
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: EmptyState(
+            keyName: 'orders.empty',
+            icon: Icons.receipt_long_outlined,
+            title: 'لسه مفيش طلبات',
+            message: 'أول ما تطلب حاجة هتلاقيها هنا ومتابعة توصيلها.',
+            hint: 'ارجع للمتجر واختار اللي يعجبك.',
+            actionLabel: 'ارجع للمتجر',
+            onAction: () => ShellHome.backToHome(context),
+            badge: true,
+          ),
+        ),
       );
     }
     return ListView.separated(
