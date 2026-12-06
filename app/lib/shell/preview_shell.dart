@@ -170,36 +170,40 @@ class _PreviewShellState extends State<PreviewShell> {
                                 child: Center(
                                   child: Container(
                                     key: const Key('nav_active_rule'),
-                                    width: 28,
-                                    height: 2,
+                                    width: 26,
+                                    height: 1,
                                     color: Midnight.ink,
                                   ),
                                 ),
                               ),
-                            Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    widget.tabs[i].icon,
-                                    size: 24,
-                                    color: i == _index
-                                        ? Midnight.ink
-                                        : Midnight.muted,
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    widget.tabs[i].label,
-                                    style: MidnightType.label.copyWith(
+                            Align(
+                              alignment: Alignment.topCenter,
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      widget.tabs[i].icon,
+                                      size: 22,
                                       color: i == _index
                                           ? Midnight.ink
                                           : Midnight.muted,
-                                      fontWeight: i == _index
-                                          ? FontWeight.w600
-                                          : FontWeight.w400,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      widget.tabs[i].label,
+                                      style: MidnightType.label.copyWith(
+                                        color: i == _index
+                                            ? Midnight.ink
+                                            : Midnight.muted,
+                                        fontWeight: i == _index
+                                            ? FontWeight.w600
+                                            : FontWeight.w400,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
