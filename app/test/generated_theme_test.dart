@@ -9,7 +9,6 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_theme_mode/feature_theme_mode.dart';
-import 'package:flutter/widgets.dart' show Size;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
