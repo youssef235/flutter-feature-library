@@ -8,8 +8,8 @@ import '../cubit/catalog_state.dart';
 import '../widgets/catalog_format.dart';
 import '../widgets/dish_detail_widgets.dart';
 
-/// The dish detail screen (design restaurant/r3): hero, description,
-/// required size, optional extras, quantity, and the add-to-cart bar
+/// The dish detail screen in the Atelier language: square photo, name,
+/// facts, description, the required size, the optional extras and the bar
 /// with the live total. Arabic-first RTL, pure UI (rule 12).
 class DishDetailScreen extends StatelessWidget {
   const DishDetailScreen({
@@ -34,110 +34,101 @@ class DishDetailScreen extends StatelessWidget {
           body = Center(
             child: Text(
               'اختار طبق من المنيو',
-              style: TextStyle(color: Midnight.muted),
+              style: MidnightType.body.copyWith(color: Midnight.muted),
             ),
           );
         } else {
           final item = selection.item;
+          final facts = MidnightType.label.copyWith(
+            color: Midnight.muted,
+            fontSize: 10.5,
+          );
           body = ListView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            padding: EdgeInsets.zero,
             children: [
-              Container(
-                height: 150,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: MidnightTint.amber.acc.withValues(alpha: 0.333),
-                  ),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: [Color(0xFF4A2C0E), Color(0xFF1F1408)],
+              if (item.imageUrl != null)
+                SizedBox(
+                  height: 220,
+                  width: double.infinity,
+                  child: ColoredBox(
+                    color: Midnight.placeholder,
+                    child: ContentImage(
+                      imageUrl: item.imageUrl,
+                      iconKey: item.iconKey,
+                      color: Midnight.muted,
+                    ),
                   ),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: ContentImage(
-                  imageUrl: item.imageUrl,
-                  iconKey: item.iconKey,
-                  iconSize: 64,
-                  color: MidnightTint.amber.acc,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (item.badge != null) ...[
+                      Text(
+                        item.badge!,
+                        style: MidnightType.label.copyWith(
+                          color: Midnight.accent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                    ],
+                    Text(
                       item.name,
-                      style: TextStyle(
+                      style: MidnightType.displayXl.copyWith(
                         fontSize: 20,
-                        fontWeight: FontWeight.w900,
+                        height: 1.35,
                         color: Midnight.ink,
                       ),
                     ),
-                  ),
-                  if (item.badge != null) ...[
-                    const SizedBox(width: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: MidnightTint.amber.acc.withValues(alpha: 0.149),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        item.badge!,
-                        style: TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w800,
-                          color: MidnightTint.amber.acc,
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 4,
+                      children: [
+                        if (config.showRatings && item.rating != null)
+                          Text(
+                            '★ ${catalogDigits('${item.rating}')} '
+                            '(${catalogDigits('${item.ratingCount ?? 0}')} تقييم)',
+                            style: facts,
+                          ),
+                        Text(
+                          catalogDigits(
+                            state.menu?.restaurant.deliveryTime ?? '',
+                          ),
+                          style: facts,
                         ),
+                        if (config.showCalories && item.calories != null)
+                          Text(
+                            '${catalogDigits('${item.calories}')} سعر حراري',
+                            style: facts,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      item.description,
+                      style: MidnightType.body.copyWith(
+                        color: Midnight.muted,
+                        height: 1.7,
                       ),
                     ),
+                    const SizedBox(height: 22),
+                    if (item.sizes.isNotEmpty)
+                      SizeSelector(
+                        selection: selection,
+                        onSelected: (id) =>
+                            context.read<CatalogCubit>().selectSize(id),
+                      ),
+                    ExtraSelector(
+                      selection: selection,
+                      onToggled: (id) =>
+                          context.read<CatalogCubit>().toggleExtra(id),
+                    ),
+                    const SizedBox(height: 20),
                   ],
-                ],
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 12,
-                children: [
-                  if (config.showRatings && item.rating != null)
-                    Text(
-                      '★ ${catalogDigits('${item.rating}')} (${catalogDigits('${item.ratingCount ?? 0}')} تقييم)',
-                      style: TextStyle(fontSize: 10, color: Midnight.muted),
-                    ),
-                  Text(
-                    catalogDigits(state.menu?.restaurant.deliveryTime ?? ''),
-                    style: TextStyle(fontSize: 10, color: Midnight.muted),
-                  ),
-                  if (config.showCalories && item.calories != null)
-                    Text(
-                      '${catalogDigits('${item.calories}')} سعر حراري',
-                      style: TextStyle(fontSize: 10, color: Midnight.muted),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                item.description,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  height: 1.8,
-                  color: Midnight.muted,
                 ),
-              ),
-              const SizedBox(height: 18),
-              if (item.sizes.isNotEmpty)
-                SizeSelector(
-                  selection: selection,
-                  onSelected: (id) =>
-                      context.read<CatalogCubit>().selectSize(id),
-                ),
-              ExtraSelector(
-                selection: selection,
-                onToggled: (id) => context.read<CatalogCubit>().toggleExtra(id),
               ),
             ],
           );

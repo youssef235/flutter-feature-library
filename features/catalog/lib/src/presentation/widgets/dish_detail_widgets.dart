@@ -4,8 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/dish_selection.dart';
 import 'catalog_format.dart';
 
-Color get _amber => MidnightTint.amber.acc;
-
+/// A small square hairline label: إجباري / اختياري.
 class _Tag extends StatelessWidget {
   const _Tag(this.label);
 
@@ -13,26 +12,47 @@ class _Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-    decoration: BoxDecoration(
-      color: label == 'إجباري'
-          ? MidnightTint.amber.acc.withValues(alpha: 0.149)
-          : Midnight.glass2,
-      borderRadius: BorderRadius.circular(8),
-    ),
+    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+    decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
     child: Text(
       label,
-      style: TextStyle(
-        fontSize: 9,
-        fontWeight: FontWeight.w800,
-        color: label == 'إجباري' ? _amber : Midnight.muted,
+      style: MidnightType.label.copyWith(
+        color: Midnight.muted,
+        fontWeight: FontWeight.w500,
       ),
     ),
   );
 }
 
-/// The required-size selector on the dish detail screen (design r3):
-/// three side-by-side tiles. Pure UI (rule 12).
+/// A section heading with its rule: title, tag, then a hairline.
+class _SectionHead extends StatelessWidget {
+  const _SectionHead({required this.title, required this.tag});
+
+  final String title;
+  final String tag;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              title,
+              style: MidnightType.section.copyWith(color: Midnight.ink),
+            ),
+            const SizedBox(width: 10),
+            _Tag(tag),
+          ],
+        ),
+        const SizedBox(height: 10),
+      ],
+    );
+  }
+}
+
+/// The required-size selector: square tiles, the chosen one filled with ink.
 class SizeSelector extends StatelessWidget {
   const SizeSelector({
     super.key,
@@ -45,25 +65,10 @@ class SizeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text(
-              'الحجم',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: Midnight.ink,
-              ),
-            ),
-            const SizedBox(width: 10),
-            const _Tag('إجباري'),
-          ],
-        ),
-        const SizedBox(height: 10),
+        const _SectionHead(title: 'الحجم', tag: 'إجباري'),
         Row(
           children: [
             for (final size in selection.item.sizes)
@@ -72,41 +77,40 @@ class SizeSelector extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.only(end: 8),
                   child: GestureDetector(
                     key: Key('catalog.size.${size.id}'),
+                    behavior: HitTestBehavior.opaque,
                     onTap: () => onSelected(size.id),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      height: 46,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        gradient: size.id == selection.sizeId
-                            ? tint.gradient
-                            : null,
                         color: size.id == selection.sizeId
-                            ? null
-                            : Midnight.glass,
-                        borderRadius: BorderRadius.circular(14),
-                        border: size.id == selection.sizeId
-                            ? null
-                            : Border.all(color: Midnight.line),
+                            ? Midnight.ink
+                            : null,
+                        border: Border.all(
+                          color: size.id == selection.sizeId
+                              ? Midnight.ink
+                              : Midnight.line,
+                        ),
                       ),
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             size.label,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
+                            style: MidnightType.bodyStrong.copyWith(
                               color: size.id == selection.sizeId
-                                  ? tint.ink
+                                  ? Midnight.bg
                                   : Midnight.ink,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           Text(
                             catalogPrice(size.price),
-                            style: TextStyle(
-                              fontSize: 10,
+                            style: MidnightType.label.copyWith(
                               color: size.id == selection.sizeId
-                                  ? tint.ink
+                                  ? Midnight.bg
                                   : Midnight.muted,
+                              fontFeatures: MidnightType.tabular,
                             ),
                           ),
                         ],
@@ -117,14 +121,14 @@ class SizeSelector extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
       ],
     );
   }
 }
 
-/// The optional extras checklist on the dish detail screen (design r3).
-/// Pure UI (rule 12).
+/// The optional extras: rows separated by hairlines, a square checkbox at the
+/// start, the surcharge at the end.
 class ExtraSelector extends StatelessWidget {
   const ExtraSelector({
     super.key,
@@ -137,81 +141,57 @@ class ExtraSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
     if (selection.item.extras.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text(
-              'إضافات',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: Midnight.ink,
-              ),
-            ),
-            const SizedBox(width: 10),
-            const _Tag('اختياري'),
-          ],
-        ),
-        const SizedBox(height: 10),
+        const _SectionHead(title: 'إضافات', tag: 'اختياري'),
         for (final extra in selection.item.extras)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: GestureDetector(
-              key: Key('catalog.extra.${extra.id}'),
-              onTap: () => onToggled(extra.id),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 14,
-                ),
-                decoration: BoxDecoration(
-                  color: Midnight.glass,
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: Midnight.line),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 22,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        gradient: selection.extraIds.contains(extra.id)
-                            ? tint.gradient
-                            : null,
-                        borderRadius: BorderRadius.circular(7),
-                        border: selection.extraIds.contains(extra.id)
-                            ? null
-                            : Border.all(color: const Color(0x33FFFFFF)),
-                      ),
-                      child: selection.extraIds.contains(extra.id)
-                          ? Icon(Icons.check, size: 14, color: tint.ink)
+          GestureDetector(
+            key: Key('catalog.extra.${extra.id}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onToggled(extra.id),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: Color(0x00000000))),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 18,
+                    height: 18,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selection.extraIds.contains(extra.id)
+                          ? Midnight.accent
                           : null,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        extra.label,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: Midnight.ink,
-                        ),
+                      border: Border.all(
+                        color: selection.extraIds.contains(extra.id)
+                            ? Midnight.accent
+                            : Midnight.line,
                       ),
                     ),
-                    Text(
-                      '+${catalogPrice(extra.price)}',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: _amber,
-                      ),
+                    child: selection.extraIds.contains(extra.id)
+                        ? Icon(Icons.check, size: 12, color: Midnight.bg)
+                        : null,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      extra.label,
+                      style: MidnightType.body.copyWith(color: Midnight.ink),
                     ),
-                  ],
-                ),
+                  ),
+                  Text(
+                    '+${catalogPrice(extra.price)}',
+                    style: MidnightType.label.copyWith(
+                      color: Midnight.accent,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: MidnightType.tabular,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -220,8 +200,7 @@ class ExtraSelector extends StatelessWidget {
   }
 }
 
-/// Quantity stepper + add-to-cart bar with the live total (design r3).
-/// Pure UI (rule 12).
+/// Quantity stepper plus the one filled action, with the live total.
 class AddToCartBar extends StatelessWidget {
   const AddToCartBar({
     super.key,
@@ -236,71 +215,75 @@ class AddToCartBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
-    Widget step(Key key, IconData icon, bool filled, VoidCallback onTap) =>
-        GestureDetector(
-          key: key,
-          onTap: onTap,
-          child: Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              gradient: filled ? tint.gradient : null,
-              color: filled ? null : Midnight.glass2,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(
-              icon,
-              size: 16,
-              color: filled ? tint.ink : Midnight.muted,
-            ),
-          ),
-        );
+    Widget step(Key key, IconData icon, VoidCallback onTap) => GestureDetector(
+      key: key,
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: 26,
+        height: 26,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
+        child: Icon(icon, size: 14, color: Midnight.ink),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: Midnight.glass,
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: Midnight.line),
-            ),
-            child: Row(
-              children: [
-                step(
-                  const Key('catalog.quantity.plus'),
-                  Icons.add,
-                  true,
-                  () => onQuantityChanged(selection.quantity + 1),
-                ),
-                const SizedBox(width: 12),
-                Text(
+          Row(
+            children: [
+              step(
+                const Key('catalog.quantity.plus'),
+                Icons.add,
+                () => onQuantityChanged(selection.quantity + 1),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Text(
                   catalogDigits('${selection.quantity}'),
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
+                  style: MidnightType.bodyStrong.copyWith(
                     color: Midnight.ink,
+                    fontFeatures: MidnightType.tabular,
                   ),
                 ),
-                const SizedBox(width: 12),
-                step(
-                  const Key('catalog.quantity.minus'),
-                  Icons.remove,
-                  false,
-                  () => onQuantityChanged(selection.quantity - 1),
-                ),
-              ],
-            ),
+              ),
+              step(
+                const Key('catalog.quantity.minus'),
+                Icons.remove,
+                () => onQuantityChanged(selection.quantity - 1),
+              ),
+            ],
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
-            child: GradientButton(
-              key: const Key('catalog.addToCart'),
-              tint: tint,
-              label: 'إضافة للسلة — ${catalogPrice(selection.totalPrice)}',
-              onPressed: selection.canAddToCart ? onAdd : null,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Material(
+                  key: const Key('catalog.addToCart'),
+                  color: selection.canAddToCart
+                      ? Midnight.accent
+                      : Midnight.accent.withValues(alpha: .4),
+                  borderRadius: BorderRadius.circular(2),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(2),
+                    onTap: selection.canAddToCart ? onAdd : null,
+                    child: SizedBox(
+                      height: 48,
+                      child: Center(
+                        child: Text(
+                          'إضافة للسلة — ${catalogPrice(selection.totalPrice)}',
+                          style: MidnightType.bodyStrong.copyWith(
+                            color: Midnight.bg,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ],
