@@ -91,6 +91,8 @@ void main() {
     );
     await tester.pump();
     for (final route in [
+      '/store-orders',
+      '/store-cart',
       '/notifications',
       '/store-favorites',
       '/store-coupons',
@@ -100,6 +102,18 @@ void main() {
     ]) {
       expect(find.byKey(Key('more_$route')), findsOneWidget, reason: route);
     }
+    // Every row the account tab has must be on the page, not just the first
+    // few: the row list is one Column, so nothing is dropped by scrolling.
+    expect(
+      find
+          .byWidgetPredicate((w) {
+            final k = w.key;
+            return k is ValueKey<String> && k.value.startsWith('more_/');
+          })
+          .evaluate()
+          .length,
+      8,
+    );
     // R2-HON: payment is composed (route exists) but never listed.
     expect(find.byKey(const Key('more_/store-payment')), findsNothing);
     expect(find.text('طرق الدفع'), findsNothing);
