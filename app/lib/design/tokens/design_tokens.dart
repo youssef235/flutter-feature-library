@@ -47,7 +47,7 @@ abstract final class DesignElevation {
 }
 
 abstract final class DesignTypography {
-  static const String arabicFontFamily = 'NotoSansArabic';
+  static const String arabicFontFamily = 'IBMPlexSansArabic';
   static const double compactLineHeight = 1.45;
   static const double bodyLineHeight = 1.7;
   static const double headingLineHeight = 1.35;

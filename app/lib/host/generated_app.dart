@@ -222,9 +222,11 @@ class _GeneratedAppState extends State<GeneratedApp> {
       darkTheme: DesignTheme.dark(),
       // The Material theme and the Midnight tokens must agree: the tokens
       // paint the backgrounds and text, the Material theme paints the cards
-      // and dialogs. Mapping a light choice to ThemeMode.dark put dark cards
-      // under dark text, so the picker now drives both.
-      themeMode: MidnightThemeConfig.light ? ThemeMode.light : ThemeMode.dark,
+      // and dialogs. A "system" choice resolves to whichever token is live, so
+      // the two never disagree.
+      themeMode: _themeMode == ThemeMode.system
+          ? (MidnightThemeConfig.light ? ThemeMode.light : ThemeMode.dark)
+          : _themeMode,
       locale: _locale,
       initialRoute: AuthFeature.loginRoute,
       routes: {

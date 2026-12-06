@@ -204,7 +204,7 @@ abstract final class Midnight {
     Color(0x0A000000),
   ];
 
-  static const String font = 'NotoSansArabic';
+  static const String font = 'IBMPlexSansArabic';
 
   static ThemeData theme(MidnightTint tint) {
     final base = ThemeData(
@@ -230,13 +230,11 @@ abstract final class Midnight {
   }
 }
 
-/// The Atelier type scale (mobile). Sizes, line heights, weights and tracking
-/// are the approved spec values; the families it names (Alexandria for
-/// display, IBM Plex Sans Arabic for text) are not bundled yet, so both point
-/// at the bundled Arabic face until they are.
+/// The Atelier type scale (mobile): the approved spec sizes, line heights,
+/// weights and tracking, set in the two families it names.
 abstract final class MidnightType {
-  static const String displayFamily = 'NotoSansArabic';
-  static const String textFamily = 'NotoSansArabic';
+  static const String displayFamily = 'Alexandria';
+  static const String textFamily = 'IBMPlexSansArabic';
 
   /// Hero headline: 27 / 34, 700, -0.02em.
   static const TextStyle displayXl = TextStyle(
