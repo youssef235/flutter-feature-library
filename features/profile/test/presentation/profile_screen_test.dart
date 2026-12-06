@@ -38,6 +38,36 @@ void main() {
     expect(find.text('تعديل الملف الشخصي'), findsOneWidget);
   });
 
+  testWidgets('the footer rows render once the profile is ready', (
+    tester,
+  ) async {
+    // Regression: the footer was only passed on the error path, so a loaded
+    // account tab showed none of the screens that have no tab.
+    final eventBus = EventBus();
+    addTearDown(eventBus.dispose);
+    final repository = FakeProfileRepository(
+      store: InMemoryKeyValueStore(),
+      latency: Duration.zero,
+    )..registerIdentity(identity);
+    final cubit = ProfileCubit(repository: repository, eventBus: eventBus);
+    addTearDown(cubit.close);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: BlocProvider.value(
+          value: cubit,
+          child: const ProfileScreen(
+            footer: SizedBox(key: Key('account_rows'), height: 10),
+          ),
+        ),
+      ),
+    );
+    await cubit.loadFor(identity);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('account_rows')), findsOneWidget);
+  });
+
   testWidgets('sign out button asks the host to end the session', (
     tester,
   ) async {

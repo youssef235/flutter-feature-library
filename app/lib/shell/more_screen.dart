@@ -167,7 +167,16 @@ class _Row extends StatelessWidget {
                 style: MidnightType.body.copyWith(color: Midnight.ink),
               ),
             ),
-            Icon(Icons.chevron_left_rounded, size: 18, color: Midnight.muted),
+            // The package draws chevron_left as ">" here, so flip it: in RTL
+            // the row's affordance points toward the progress direction.
+            Transform.flip(
+              flipX: true,
+              child: Icon(
+                Icons.chevron_left_rounded,
+                size: 18,
+                color: Midnight.muted,
+              ),
+            ),
           ],
         ),
       ),
