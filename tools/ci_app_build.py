@@ -48,6 +48,9 @@ def main():
     src = os.path.join(work, "src")
     with zipfile.ZipFile(zp) as z:
         z.extractall(src)
+    # The exported source ships with the build as an artifact, so the
+    # platform's source card has a real download for every build.
+    shutil.copyfile(zp, os.path.join(ROOT, "app-source.zip"))
     meta = json.load(open(os.path.join(src, "build-metadata.json"), encoding="utf-8"))
     bp = json.load(open(os.path.join(src, "blueprint.json"), encoding="utf-8"))["settings"]
     defines = {
