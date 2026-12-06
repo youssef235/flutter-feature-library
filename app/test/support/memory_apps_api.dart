@@ -170,6 +170,38 @@ class MemoryAppsApi implements AppsApi {
     return next;
   }
 
+  /// Build ids this fake was asked to cancel, in order.
+  final List<String> cancelled = [];
+
+  @override
+  Future<AppBuild> cancelBuild(
+    String userId,
+    String appId,
+    String buildId,
+  ) async {
+    _maybeFail('cancelBuild');
+    cancelled.add(buildId);
+    final list = _builds[appId] ?? [];
+    final i = list.indexWhere((b) => b.buildId == buildId);
+    if (i < 0) throw const ApiException('BUILD_NOT_FOUND');
+    final current = list[i];
+    // A finished build keeps its real state; a running one becomes canceled.
+    final next = current.status.terminal
+        ? current
+        : AppBuild(
+            buildId: current.buildId,
+            appId: current.appId,
+            status: BuildStatus.canceled,
+            failureCode: current.failureCode,
+            failureMessage: current.failureMessage,
+            progress: current.progress,
+            stages: current.stages,
+            target: current.target,
+          );
+    list[i] = next;
+    return next;
+  }
+
   @override
   Future<List<AppBuild>> builds(String userId, String appId) async {
     _maybeFail('builds');

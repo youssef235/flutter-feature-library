@@ -201,7 +201,10 @@ class _AppDetailsBody extends StatelessWidget {
                   ),
                   if (running) ...[
                     const SizedBox(height: 16),
-                    BuildProgressView(progress: build?.progress),
+                    BuildProgressView(
+                      progress: build?.progress,
+                      stages: build?.stages ?? const [],
+                    ),
                   ],
                   if (failed) ...[
                     const SizedBox(height: 12),
@@ -619,6 +622,7 @@ class _BuildButton extends StatefulWidget {
 
 class _BuildButtonState extends State<_BuildButton> {
   bool _busy = false;
+  bool _cancelling = false;
   ApkAbi _abi = ApkAbi.arm;
   BuildTarget _target = BuildTarget.android;
 
@@ -791,6 +795,39 @@ class _BuildButtonState extends State<_BuildButton> {
     );
   }
 
+  /// Asks before cancelling, then waits for the server's answer: the build
+  /// comes back with its own state, so a build that already finished is shown
+  /// finished, not cancelled.
+  Future<void> _cancel(String appId) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('إلغاء البناء؟'),
+        content: const Text('البناء هيتوقف ومش هيكمّل. تقدر تبدأ بناء جديد بعدها.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('رجوع'),
+          ),
+          TextButton(
+            key: const Key('cancel_build_confirm'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('إلغاء البناء'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _cancelling = true);
+    try {
+      await widget.store.cancelBuild(appId);
+    } on AppsFailure catch (e) {
+      if (mounted) showToast(context, e.message);
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
+    }
+  }
+
   Future<void> _run(Future<void> Function() action, {String? done}) async {
     setState(() => _busy = true);
     try {
@@ -846,11 +883,26 @@ class _BuildButtonState extends State<_BuildButton> {
     final app = widget.app;
     final status = app.buildStatus;
     if (app.building) {
-      return PuiButton(
-        ghost: true,
-        loading: true,
-        label: 'جاري البناء',
-        onPressed: null,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PuiButton(
+            ghost: true,
+            loading: true,
+            label: 'جاري البناء',
+            onPressed: null,
+          ),
+          const SizedBox(height: 8),
+          // Cancelling is offered while the build is queued or running, and
+          // only there: a finished build has nothing to cancel.
+          PuiButton(
+            key: const Key('cancel_build'),
+            ghost: true,
+            loading: _cancelling,
+            label: 'إلغاء البناء',
+            onPressed: _cancelling ? null : () => _cancel(app.id),
+          ),
+        ],
       );
     }
     if (status == BuildStatus.success && !_another) {

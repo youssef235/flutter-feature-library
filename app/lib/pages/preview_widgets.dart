@@ -26,13 +26,106 @@ String _clock(int seconds) {
   );
 }
 
+/// The build's stages, one row each, in the order the server sent them. The
+/// stage that is running is marked, and every row carries its own state word,
+/// so "ملغي" never reads as "فشل".
+class _BuildStages extends StatelessWidget {
+  const _BuildStages({required this.stages});
+
+  final List<BuildStage> stages;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const Key('build_stages'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < stages.length; i++)
+          Padding(
+            padding: EdgeInsets.only(bottom: i == stages.length - 1 ? 0 : 6),
+            child: Row(
+              children: [
+                _StageDot(status: stages[i].status),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    stages[i].title,
+                    key: Key('build_stage_${stages[i].key}'),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: stages[i].status == StageStatus.running
+                          ? FontWeight.w800
+                          : FontWeight.w600,
+                      color: stages[i].status == StageStatus.pending
+                          ? Pui.muted
+                          : Pui.ink,
+                    ),
+                  ),
+                ),
+                Text(
+                  stages[i].status.label,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: switch (stages[i].status) {
+                      StageStatus.done => Pui.accent,
+                      StageStatus.running => Pui.warn,
+                      StageStatus.failed => Pui.danger,
+                      StageStatus.canceled => Pui.muted,
+                      StageStatus.pending => Pui.muted,
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _StageDot extends StatelessWidget {
+  const _StageDot({required this.status});
+
+  final StageStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (status) {
+      StageStatus.done => Pui.accent,
+      StageStatus.running => Pui.warn,
+      StageStatus.failed => Pui.danger,
+      StageStatus.canceled => Pui.muted,
+      StageStatus.pending => Pui.line,
+    };
+    return Container(
+      width: 14,
+      height: 14,
+      decoration: BoxDecoration(
+        color: status == StageStatus.pending ? Colors.transparent : color,
+        border: Border.all(color: color, width: 2),
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+}
+
 /// Real build progress: current step, steps done of total, elapsed time and
 /// a bar that is labelled as an estimate. Without data from the backend it
 /// shows an indeterminate bar and says nothing more than the truth.
 class BuildProgressView extends StatelessWidget {
-  const BuildProgressView({super.key, required this.progress});
+  const BuildProgressView({
+    super.key,
+    required this.progress,
+    this.stages = const [],
+  });
 
   final BuildProgress? progress;
+
+  /// The build's stages, in order, as the server reports them. Empty when the
+  /// server does not send them: the screen then shows the overall state only,
+  /// and never invents a step.
+  final List<BuildStage> stages;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +148,10 @@ class BuildProgressView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       key: const Key('build_progress'),
       children: [
+        if (stages.isNotEmpty) ...[
+          _BuildStages(stages: stages),
+          const SizedBox(height: 12),
+        ],
         ClipRRect(
           borderRadius: const BorderRadius.all(Radius.circular(99)),
           child: SizedBox(

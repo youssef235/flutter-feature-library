@@ -681,6 +681,27 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
+  /// Asks the server to cancel a build that has not finished. The answer is
+  /// the build's own state: a build that already finished comes back with its
+  /// real state, so the screen never says "ملغي" for something that built.
+  Future<void> cancelBuild(String id) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    final build = app?.build;
+    if (app == null || uid == null || api == null || build == null) return;
+    try {
+      app.build = await api.cancelBuild(uid, id, build.buildId);
+      _log('طلب إلغاء بناء «${app.name}»', 'cancel');
+      notifyListeners();
+      _syncPoller();
+    } on ApiException catch (e) {
+      throw AppsFailure(friendlyApiMessage(e));
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
   Future<void> _refreshBuild(AppProject app) async {
     final uid = _userId;
     final api = this.api;

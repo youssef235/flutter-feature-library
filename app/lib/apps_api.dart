@@ -8,7 +8,8 @@ enum BuildStatus {
   inProgress,
   success,
   failure,
-  timedOut;
+  timedOut,
+  canceled;
 
   static BuildStatus parse(String? raw) => switch (raw) {
     'QUEUED' => queued,
@@ -17,11 +18,16 @@ enum BuildStatus {
     'SUCCESS' => success,
     'FAILURE' => failure,
     'TIMED_OUT' => timedOut,
+    'CANCELED' => canceled,
     // An unknown value is treated as still running, never as success.
     _ => inProgress,
   };
 
-  bool get terminal => this == success || this == failure || this == timedOut;
+  bool get terminal =>
+      this == success ||
+      this == failure ||
+      this == timedOut ||
+      this == canceled;
 
   String get label => switch (this) {
     queued => 'في الانتظار',
@@ -30,6 +36,7 @@ enum BuildStatus {
     success => 'اكتمل البناء',
     failure => 'فشل البناء',
     timedOut => 'انتهت مهلة البناء',
+    canceled => 'ملغي',
   };
 }
 
@@ -97,6 +104,75 @@ class BuildProgress {
   }
 }
 
+/// One stage of a build, as the build job reports it: the same keys on every
+/// build of a platform, so the stepper never invents a step.
+class BuildStage {
+  const BuildStage({
+    required this.key,
+    required this.label,
+    required this.status,
+  });
+
+  final String key;
+  final String label;
+  final StageStatus status;
+
+  /// Arabic name of a known stage key; an unknown key keeps the label the
+  /// server sent, so nothing is invented.
+  String get title => switch (key) {
+    'prepare' => 'تجهيز المشروع',
+    'branding' => 'الثيم والاسم والأيقونة',
+    'signing' => 'التوقيع',
+    'apk' => 'بناء APK',
+    'aab' => 'بناء AAB',
+    'ios' => 'بناء iOS',
+    _ => label.isEmpty ? key : label,
+  };
+
+  static BuildStage? fromJson(Object? raw) {
+    if (raw is! Map<String, dynamic>) return null;
+    final key = (raw['key'] as String?)?.trim() ?? '';
+    if (key.isEmpty) return null;
+    return BuildStage(
+      key: key,
+      label: (raw['label'] as String?) ?? '',
+      status: StageStatus.parse(raw['status'] as String?),
+    );
+  }
+
+  /// The stages of one build, in the order the server sent them.
+  static List<BuildStage> listFromJson(Object? raw) => raw is List
+      ? [for (final e in raw) ?fromJson(e)]
+      : const [];
+}
+
+/// How one stage of a build is doing.
+enum StageStatus {
+  pending,
+  running,
+  done,
+  failed,
+  canceled;
+
+  static StageStatus parse(String? raw) => switch (raw) {
+    'RUNNING' => running,
+    'DONE' => done,
+    'FAILED' => failed,
+    'CANCELED' => canceled,
+    _ => pending,
+  };
+
+  String get label => switch (this) {
+    pending => 'منتظر',
+    running => 'شغال',
+    done => 'تم',
+    failed => 'فشل',
+    canceled => 'ملغي',
+  };
+
+  bool get finished => this == done || this == failed || this == canceled;
+}
+
 /// One build of an app, as the backend reports it.
 class AppBuild {
   const AppBuild({
@@ -107,6 +183,7 @@ class AppBuild {
     this.failureCode,
     this.failureMessage,
     this.progress,
+    this.stages = const [],
     this.target = BuildTarget.android,
   });
 
@@ -117,6 +194,11 @@ class AppBuild {
   final String? failureCode;
   final String? failureMessage;
   final BuildProgress? progress;
+
+  /// The build's stages, in order. Empty when the server does not report
+  /// them (a finished build read from the history list, or an older server):
+  /// the screen then shows the overall state only.
+  final List<BuildStage> stages;
 
   /// What the build produces: an Android APK or an unsigned iOS app.
   /// Older servers do not report it, so it defaults to Android.
@@ -130,6 +212,7 @@ class AppBuild {
     failureCode: j['failureCode'] as String?,
     failureMessage: j['failureMessage'] as String?,
     progress: BuildProgress.fromJson(j['progress']),
+    stages: BuildStage.listFromJson(j['stages']),
     target: BuildTarget.parse(j['platform'] as String?),
   );
 }
@@ -291,6 +374,11 @@ abstract interface class AppsApi {
 
   Future<AppBuild> build(String userId, String appId, String buildId);
 
+  /// Asks the server to cancel a build that has not finished. The answer is
+  /// the build's state: a build that already finished comes back with its
+  /// real state, not an error.
+  Future<AppBuild> cancelBuild(String userId, String appId, String buildId);
+
   /// Newest first.
   Future<List<AppBuild>> builds(String userId, String appId);
 
@@ -429,6 +517,19 @@ class HttpAppsApi implements AppsApi {
           '${_app(userId, appId)}/builds/${Uri.encodeComponent(buildId)}',
         ),
       );
+
+  @override
+  Future<AppBuild> cancelBuild(
+    String userId,
+    String appId,
+    String buildId,
+  ) async => AppBuild.fromJson(
+    await _client.postJson(
+      'apps/${Uri.encodeComponent(userId)}/${Uri.encodeComponent(appId)}'
+      '/builds/${Uri.encodeComponent(buildId)}/cancel',
+      body: const <String, dynamic>{},
+    ),
+  );
 
   @override
   Future<List<AppBuild>> builds(String userId, String appId) async {
