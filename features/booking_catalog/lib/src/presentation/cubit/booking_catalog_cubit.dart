@@ -112,8 +112,8 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
 
   /// Bottom tabs, avatar, search: leaves as an event for the host. A
   /// specialty tile passes its name so the host can pre-fill the search.
-  void navigate(BookingNavDestination destination, {String? query}) =>
-      _eventBus.emit(BookingNavRequested(destination: destination, query: query));
+  void navigate(BookingNavDestination destination, {String? query}) => _eventBus
+      .emit(BookingNavRequested(destination: destination, query: query));
 
   /// Loads one specialist's profile (design b3).
   Future<void> openSpecialist(String specialistId) async {

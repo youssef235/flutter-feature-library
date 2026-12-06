@@ -7,6 +7,8 @@ final class BookingVenue {
     required this.distanceKm,
     required this.priceFrom,
     required this.nextSlotLabel,
+    this.iconKey,
+    this.imageUrl,
   });
 
   final String id;
@@ -15,6 +17,10 @@ final class BookingVenue {
   final double distanceKm;
   final int priceFrom;
   final String nextSlotLabel;
+
+  /// The venue's picture: a backend URL, or `asset:...` for demo data.
+  final String? iconKey;
+  final String? imageUrl;
 
   @override
   bool operator ==(Object other) =>

@@ -108,9 +108,8 @@ class BookingHomeScreen extends StatelessWidget {
                       if (i > 0) const SizedBox(width: 9),
                       Expanded(
                         child: GestureDetector(
-                          onTap: () => context
-                              .read<BookingCatalogCubit>()
-                              .navigate(
+                          onTap: () =>
+                              context.read<BookingCatalogCubit>().navigate(
                                 BookingNavDestination.search,
                                 query: home.specialties[i].name,
                               ),
@@ -386,7 +385,15 @@ class _VenueRow extends StatelessWidget {
             color: MidnightTint.sky.acc.withValues(alpha: 0.141),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(Icons.storefront, size: 22, color: _sky),
+          clipBehavior: Clip.antiAlias,
+          child: venue.imageUrl == null
+              ? Icon(Icons.storefront, size: 22, color: _sky)
+              : ContentImage(
+                  imageUrl: venue.imageUrl,
+                  iconKey: venue.iconKey,
+                  iconSize: 22,
+                  color: _sky,
+                ),
         ),
         const SizedBox(width: 11),
         Expanded(
@@ -519,36 +526,61 @@ class _PromoBanner extends StatelessWidget {
           color: MidnightTint.sky.acc.withValues(alpha: 0.400),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            promo.title,
-            style: TextStyle(
-              color: Midnight.ink,
-              fontSize: 14.5,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            promo.subtitle,
-            style: TextStyle(color: Midnight.label, fontSize: 10.5),
-          ),
-          const SizedBox(height: 9),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-            decoration: BoxDecoration(
-              gradient: MidnightTint.sky.gradient,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              promo.cta,
-              style: TextStyle(
-                color: _skyInk,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w800,
+          if (promo.imageUrl != null) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                width: 54,
+                height: 54,
+                child: ContentImage(
+                  imageUrl: promo.imageUrl,
+                  iconSize: 24,
+                  color: _sky,
+                ),
               ),
+            ),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  promo.title,
+                  style: TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  promo.subtitle,
+                  style: TextStyle(color: Midnight.label, fontSize: 10.5),
+                ),
+                const SizedBox(height: 9),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: MidnightTint.sky.gradient,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    promo.cta,
+                    style: TextStyle(
+                      color: _skyInk,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

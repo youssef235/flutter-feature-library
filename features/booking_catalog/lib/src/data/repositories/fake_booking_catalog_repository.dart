@@ -13,16 +13,33 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
   static const _delay = Duration(milliseconds: 50);
 
   static const _specialties = [
-    BookingSpecialty(id: 'bspec-barber', name: 'حلاقة', imageUrl: 'asset:assets/placeholders/spec-barber.png'),
-    BookingSpecialty(id: 'bspec-dental', name: 'أسنان', imageUrl: 'asset:assets/placeholders/spec-dental.png'),
-    BookingSpecialty(id: 'bspec-spa', name: 'سبا', imageUrl: 'asset:assets/placeholders/spec-spa.png'),
-    BookingSpecialty(id: 'bspec-training', name: 'تدريب', imageUrl: 'asset:assets/placeholders/spec-training.png'),
+    BookingSpecialty(
+      id: 'bspec-barber',
+      name: 'حلاقة',
+      imageUrl: 'asset:assets/placeholders/spec-barber.png',
+    ),
+    BookingSpecialty(
+      id: 'bspec-dental',
+      name: 'أسنان',
+      imageUrl: 'asset:assets/placeholders/spec-dental.png',
+    ),
+    BookingSpecialty(
+      id: 'bspec-spa',
+      name: 'سبا',
+      imageUrl: 'asset:assets/placeholders/spec-spa.png',
+    ),
+    BookingSpecialty(
+      id: 'bspec-training',
+      name: 'تدريب',
+      imageUrl: 'asset:assets/placeholders/spec-training.png',
+    ),
   ];
 
   static const _venues = [
     BookingVenue(
       id: 'bvn-elegance',
       name: 'صالون إليجانس',
+      imageUrl: 'asset:assets/placeholders/venue-salon.png',
       tags: 'حلاقة + عناية',
       distanceKm: 1.2,
       priceFrom: 80,
@@ -31,6 +48,7 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
     BookingVenue(
       id: 'bvn-smilecare',
       name: 'عيادة سمايل كير',
+      imageUrl: 'asset:assets/placeholders/venue-clinic.png',
       tags: 'أسنان',
       distanceKm: 2.0,
       priceFrom: 300,
@@ -67,6 +85,7 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
     featuredSpecialists: _featured,
     nearbyVenues: _venues,
     promo: BookingPromo(
+      imageUrl: 'asset:assets/placeholders/promo-first-booking.png',
       title: 'خصم ٢٥٪ على أول حجز',
       subtitle: 'للعملاء الجداد — على كل خدمات العناية والسبا',
       cta: 'احجز دلوقتي',

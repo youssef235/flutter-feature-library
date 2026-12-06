@@ -7,21 +7,26 @@ final class BookingPromo {
     required this.title,
     required this.subtitle,
     required this.cta,
+    this.imageUrl,
   });
 
   final String title;
   final String subtitle;
   final String cta;
 
+  /// Artwork for the banner (a backend URL, or `asset:...` for demo data).
+  final String? imageUrl;
+
   @override
   bool operator ==(Object other) =>
       other is BookingPromo &&
       other.title == title &&
       other.subtitle == subtitle &&
-      other.cta == cta;
+      other.cta == cta &&
+      other.imageUrl == imageUrl;
 
   @override
-  int get hashCode => Object.hash(title, subtitle, cta);
+  int get hashCode => Object.hash(title, subtitle, cta, imageUrl);
 }
 
 /// A featured specialist card on the home (design b1 أخصائيين مميزين).
