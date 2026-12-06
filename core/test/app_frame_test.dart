@@ -39,4 +39,44 @@ void main() {
     );
     expect(tester.getSize(find.byKey(const Key('content'))).width, 390);
   });
+
+  testWidgets('AppFrameInsets centers a list inside the same column', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    late double inset;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            inset = AppFrameInsets.of(context, maxWidth: 760);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    expect(inset, 320);
+  });
+
+  testWidgets('AppFrameInsets keeps the phone padding on a narrow page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    late double inset;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            inset = AppFrameInsets.of(context, maxWidth: 760);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    expect(inset, 20);
+  });
 }

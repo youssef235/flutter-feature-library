@@ -110,7 +110,12 @@ class StoreCheckoutScreen extends StatelessWidget {
               const MidnightAppBar(title: 'إتمام الشراء'),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                  padding: EdgeInsets.fromLTRB(
+                    AppFrameInsets.of(context),
+                    0,
+                    AppFrameInsets.of(context),
+                    16,
+                  ),
                   children: [
                     const _SectionTitle('عنوان الشحن'),
                     GlassCard(

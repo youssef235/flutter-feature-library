@@ -36,3 +36,23 @@ class AppFrame extends StatelessWidget {
     ),
   );
 }
+
+/// The horizontal inset that puts a scrolling list's content in the same
+/// centered column as [AppFrame].
+///
+/// A list positions its own children through its padding, so wrapping it in
+/// [AppFrame] would reindent the whole screen. Asking for the inset keeps the
+/// change to the one line that matters.
+abstract final class AppFrameInsets {
+  /// [min] on a narrow page, half of what is left over once [maxWidth] is
+  /// used, on a wide one.
+  static double of(
+    BuildContext context, {
+    double maxWidth = 760,
+    double min = 20,
+  }) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width <= maxWidth) return min;
+    return ((width - maxWidth) / 2).clamp(min, double.infinity);
+  }
+}

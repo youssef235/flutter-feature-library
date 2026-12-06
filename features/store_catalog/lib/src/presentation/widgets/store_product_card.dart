@@ -83,7 +83,7 @@ class StoreProductCard extends StatelessWidget {
                     top: 6,
                     end: 6,
                     child: _Badge(
-                      '-${arabicDigits('${product.discountPercent}')}٪',
+                      'خصم ${arabicDigits('${product.discountPercent}')}٪',
                       const Color(0xFFEF4444),
                       Colors.white,
                     ),

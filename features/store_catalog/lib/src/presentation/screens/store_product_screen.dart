@@ -64,7 +64,12 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
         return MidnightScaffold(
           tint: MidnightTint.violet,
           bottom: Container(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+            padding: EdgeInsets.fromLTRB(
+              AppFrameInsets.of(context, maxWidth: 1120),
+              14,
+              AppFrameInsets.of(context, maxWidth: 1120),
+              14,
+            ),
             decoration: BoxDecoration(
               color: Midnight.bg.withValues(alpha: 0.92),
               border: Border(top: BorderSide(color: Midnight.line)),
@@ -160,7 +165,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                       Stack(
                         children: [
                           Container(
-                            height: 280,
+                            height: wide ? 360 : 280,
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.topRight,
@@ -231,7 +236,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                                   borderRadius: BorderRadius.circular(9),
                                 ),
                                 child: Text(
-                                  '-${arabicDigits('${p.discountPercent}')}٪',
+                                  'خصم ${arabicDigits('${p.discountPercent}')}٪',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 11,
@@ -247,7 +252,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                         p.name,
                         style: TextStyle(
                           color: Midnight.ink,
-                          fontSize: 18,
+                          fontSize: wide ? 24 : 18,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
@@ -287,7 +292,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                             ' ${arabicDigits(p.rating.toStringAsFixed(1))} '
                             '(${formatCount(p.ratingCount)} تقييم)',
                             style: TextStyle(
-                              fontSize: 10.5,
+                              fontSize: wide ? 12 : 10.5,
                               color: Midnight.label,
                             ),
                           ),
@@ -295,7 +300,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                           Text(
                             'بيع ${formatCount(p.soldCount)}+ مرة',
                             style: TextStyle(
-                              fontSize: 10.5,
+                              fontSize: wide ? 12 : 10.5,
                               color: Midnight.muted,
                             ),
                           ),
@@ -308,7 +313,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                             formatPrice(p.price),
                             key: const Key('product.price'),
                             style: TextStyle(
-                              fontSize: 21,
+                              fontSize: wide ? 26 : 21,
                               fontWeight: FontWeight.w900,
                               color: _violet,
                             ),
@@ -319,7 +324,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                               formatPrice(p.oldPrice!),
                               key: const Key('product.old-price'),
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: wide ? 15 : 13,
                                 color: Midnight.muted,
                                 decoration: TextDecoration.lineThrough,
                                 decorationColor: Midnight.muted,

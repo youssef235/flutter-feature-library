@@ -47,8 +47,9 @@ class StoreCartScreen extends StatelessWidget {
                 : ((cart.subtotal - cart.seasonDiscount) /
                           cart.freeShippingThreshold)
                       .clamp(0.0, 1.0);
+            final inset = AppFrameInsets.of(context);
             body = ListView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+              padding: EdgeInsets.fromLTRB(inset, 4, inset, 16),
               children: [
                 if (cart.remainingForFreeShipping > 0) ...[
                   GlassCard(
