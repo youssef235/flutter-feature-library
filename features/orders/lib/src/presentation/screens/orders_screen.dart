@@ -86,25 +86,24 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   );
           }
           Widget tab(int i, String label) => Expanded(
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(end: i == 0 ? 8 : 0),
-              child: GestureDetector(
-                onTap: () => setState(() => _tab = i),
-                child: Container(
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  decoration: BoxDecoration(
-                    gradient: _tab == i ? tint.gradient : null,
-                    color: _tab == i ? null : Midnight.glass2,
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w800,
-                      color: _tab == i ? tint.ink : Midnight.muted,
+            child: GestureDetector(
+              onTap: () => setState(() => _tab = i),
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: _tab == i ? Midnight.ink : Colors.transparent,
+                      width: 1.5,
                     ),
+                  ),
+                ),
+                child: Text(
+                  label,
+                  style: MidnightType.bodyStrong.copyWith(
+                    color: _tab == i ? Midnight.ink : Midnight.muted,
                   ),
                 ),
               ),
@@ -113,8 +112,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
           return Column(
             children: [
               const MidnightAppBar(title: 'طلباتي'),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 20),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: Midnight.line)),
+                ),
                 child: Row(children: [tab(0, 'جارية'), tab(1, 'سابقة')]),
               ),
               Expanded(child: body),

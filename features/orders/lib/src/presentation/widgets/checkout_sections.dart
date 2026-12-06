@@ -215,96 +215,76 @@ class OrderCard extends StatelessWidget {
   final VoidCallback? onReorder;
   final VoidCallback? onRate;
 
-  Widget _small(
-    String label,
-    VoidCallback onTap, {
-    bool primary = false,
-    Key? key,
-  }) {
-    final tint = MidnightTint.amber;
-    return GestureDetector(
-      key: key,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-        decoration: BoxDecoration(
-          gradient: primary ? tint.gradient : null,
-          color: primary ? null : Midnight.glass2,
-          borderRadius: BorderRadius.circular(11),
-          border: primary ? null : Border.all(color: Midnight.line),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w800,
-            color: primary ? tint.ink : Midnight.ink,
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final ongoing = order.status.isOngoing;
-    final icon = order.lines.isEmpty
-        ? Icons.restaurant
-        : orderLineIcon(order.lines.first.itemName);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-      child: GlassCard(
-        onTap: onTap,
-        radius: 18,
-        padding: const EdgeInsets.all(14),
+    Widget link(String label, VoidCallback onTap, {bool accent = true}) =>
+        GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 14),
+            child: Text(
+              label,
+              style: MidnightType.label.copyWith(
+                color: accent ? Midnight.accent : Midnight.muted,
+              ),
+            ),
+          ),
+        );
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: Midnight.line)),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                OrderGlyph(icon: icon, size: 58),
-                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         '${order.restaurantName} — ${order.orderNumber}',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                        style: MidnightType.bodyStrong.copyWith(
                           color: Midnight.ink,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         order.placedLabel,
-                        style: TextStyle(fontSize: 12, color: Midnight.muted),
+                        style: MidnightType.label.copyWith(
+                          color: Midnight.muted,
+                        ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 10),
                 StatusPill(status: order.status),
               ],
             ),
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 10),
-              child: Divider(color: Midnight.line, height: 1),
-            ),
+            const SizedBox(height: 8),
             Text(
               order.itemsSummary,
-              style: TextStyle(fontSize: 13, color: Midnight.label),
+              style: MidnightType.body.copyWith(
+                fontSize: 11,
+                color: Midnight.muted,
+              ),
             ),
             if (ongoing) ...[
               const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(3),
-                child: LinearProgressIndicator(
-                  value: order.status == OrderStatus.onTheWay ? .7 : .35,
-                  minHeight: 5,
-                  backgroundColor: Midnight.glass2,
-                  valueColor: const AlwaysStoppedAnimation(ordersAmber),
-                ),
+              LinearProgressIndicator(
+                value: order.status == OrderStatus.onTheWay ? .7 : .35,
+                minHeight: 2,
+                backgroundColor: Midnight.line,
+                valueColor: AlwaysStoppedAnimation(Midnight.accent),
               ),
             ],
             const SizedBox(height: 12),
@@ -312,41 +292,54 @@ class OrderCard extends StatelessWidget {
               children: [
                 Text(
                   ordersPrice(order.total),
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
-                    color: ordersAmber,
+                  style: MidnightType.bodyStrong.copyWith(
+                    color: Midnight.ink,
+                    fontFeatures: MidnightType.tabular,
                   ),
                 ),
                 const Spacer(),
                 if (ongoing && onTrack != null)
-                  _small(
-                    'تتبع مباشر',
-                    onTrack!,
-                    primary: true,
+                  GestureDetector(
                     key: Key('orders.card.track.${order.id}'),
+                    onTap: onTrack,
+                    behavior: HitTestBehavior.opaque,
+                    child: Text(
+                      'تتبع مباشر',
+                      style: MidnightType.label.copyWith(
+                        color: Midnight.accent,
+                      ),
+                    ),
                   ),
                 if (!ongoing && onReorder != null)
-                  _small(
-                    'إعادة الطلب',
-                    onReorder!,
-                    primary: true,
+                  GestureDetector(
                     key: Key('orders.card.reorder.${order.id}'),
+                    onTap: onReorder,
+                    behavior: HitTestBehavior.opaque,
+                    child: Text(
+                      'إعادة الطلب',
+                      style: MidnightType.label.copyWith(
+                        color: Midnight.accent,
+                      ),
+                    ),
                   ),
                 if (!ongoing &&
                     order.status == OrderStatus.delivered &&
-                    onRate != null) ...[
-                  const SizedBox(width: 8),
-                  _small(
-                    'قيم',
-                    onRate!,
-                    key: Key('orders.card.rate.${order.id}'),
+                    onRate != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 14),
+                    child: GestureDetector(
+                      key: Key('orders.card.rate.${order.id}'),
+                      onTap: onRate,
+                      behavior: HitTestBehavior.opaque,
+                      child: Text(
+                        'قيم',
+                        style: MidnightType.label.copyWith(
+                          color: Midnight.muted,
+                        ),
+                      ),
+                    ),
                   ),
-                ],
-                if (onTap != null) ...[
-                  const SizedBox(width: 8),
-                  if (ongoing) _small('التفاصيل', onTap!),
-                ],
+                if (onTap != null && ongoing) link('التفاصيل', onTap!, accent: false),
               ],
             ),
           ],

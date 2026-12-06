@@ -62,23 +62,16 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (status) {
-      OrderStatus.delivered => ordersGreen,
-      OrderStatus.cancelled => ordersRed,
-      _ => ordersAmber,
+      OrderStatus.delivered => Midnight.muted,
+      OrderStatus.cancelled => Midnight.accent,
+      _ => Midnight.ink,
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: .15),
-        borderRadius: BorderRadius.circular(9),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(border: Border.all(color: color)),
       child: Text(
         status.arabicLabel,
-        style: TextStyle(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w800,
-          color: color,
-        ),
+        style: MidnightType.label.copyWith(color: color),
       ),
     );
   }
