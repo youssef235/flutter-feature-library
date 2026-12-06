@@ -84,22 +84,44 @@ class StatusPill extends StatelessWidget {
   }
 }
 
-/// A heading used above checkout sections.
+/// A heading above a checkout section. With a [number] it draws the 18px
+/// square outline the numbered sections use.
 class OrdersHeading extends StatelessWidget {
-  const OrdersHeading(this.text, {super.key});
+  const OrdersHeading(this.text, {super.key, this.number});
 
   final String text;
+  final int? number;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10, top: 6),
-    child: Text(
+  Widget build(BuildContext context) {
+    final title = Text(
       text,
-      style: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w800,
-        color: Midnight.ink,
+      style: MidnightType.section.copyWith(color: Midnight.ink),
+    );
+    if (number == null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10, top: 6),
+        child: title,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10, top: 6),
+      child: Row(
+        children: [
+          Container(
+            width: 18,
+            height: 18,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
+            child: Text(
+              ordersDigits('$number'),
+              style: MidnightType.label.copyWith(color: Midnight.muted),
+            ),
+          ),
+          const SizedBox(width: 8),
+          title,
+        ],
       ),
-    ),
-  );
+    );
+  }
 }

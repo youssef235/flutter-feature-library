@@ -5,17 +5,20 @@ import '../../domain/entities/checkout.dart';
 import '../../domain/entities/order.dart';
 import 'orders_format.dart';
 
-/// The delivery-speed picker (design r6): سريع / عادي / استلام من الفرع
-/// as three side-by-side tiles. Pure UI (rule 12).
+/// The delivery-speed picker in the Atelier language: three equal cells with
+/// hairlines, the chosen one filled with ink, and the chosen window written
+/// under them. Pure UI (rule 12).
 class DeliverySpeedPicker extends StatelessWidget {
   const DeliverySpeedPicker({
     super.key,
     required this.selected,
     required this.pickupEnabled,
     required this.onSelected,
+    this.number,
   });
 
   final DeliverySpeed selected;
+  final int? number;
   final bool pickupEnabled;
   final ValueChanged<DeliverySpeed> onSelected;
 
@@ -27,7 +30,7 @@ class DeliverySpeedPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const OrdersHeading('سرعة التوصيل'),
+        OrdersHeading('سرعة التوصيل', number: number),
         Row(
           children: [
             for (final speed in speeds)
@@ -36,49 +39,40 @@ class DeliverySpeedPicker extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.only(end: 8),
                   child: GestureDetector(
                     key: Key('orders.speed.${speed.name}'),
+                    behavior: HitTestBehavior.opaque,
                     onTap: () => onSelected(speed),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                        horizontal: 4,
-                      ),
+                      height: 54,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: speed == selected
-                            ? MidnightTint.amber.acc.withValues(alpha: 0.122)
-                            : Midnight.glass,
-                        borderRadius: BorderRadius.circular(14),
+                        color: speed == selected ? Midnight.ink : null,
                         border: Border.all(
                           color: speed == selected
-                              ? MidnightTint.amber.acc.withValues(alpha: 0.600)
+                              ? Midnight.ink
                               : Midnight.line,
                         ),
                       ),
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             speed.label,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
-                              color: Midnight.ink,
+                            style: MidnightType.bodyStrong.copyWith(
+                              height: 1.2,
+                              color: speed == selected
+                                  ? Midnight.bg
+                                  : Midnight.ink,
                             ),
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            speed.timeLabel,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: Midnight.muted,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 2),
                           Text(
                             speed.fee == 0 ? 'مجانًا' : ordersPrice(speed.fee),
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w900,
-                              color: speed.fee == 0 ? ordersGreen : ordersAmber,
+                            style: MidnightType.label.copyWith(
+                              height: 1.2,
+                              color: speed == selected
+                                  ? Midnight.bg
+                                  : Midnight.muted,
+                              fontFeatures: MidnightType.tabular,
                             ),
                           ),
                         ],
@@ -88,6 +82,11 @@ class DeliverySpeedPicker extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          selected.timeLabel,
+          style: MidnightType.label.copyWith(color: Midnight.muted),
         ),
       ],
     );
@@ -110,28 +109,34 @@ class _TotalsRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: bold ? 14 : 12,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-              color: bold ? Midnight.ink : Midnight.label,
-            ),
+            style: bold
+                ? MidnightType.section.copyWith(color: Midnight.ink)
+                : MidnightType.body.copyWith(
+                    fontSize: 11,
+                    color: Midnight.muted,
+                  ),
           ),
         ),
         Text(
           value,
-          style: TextStyle(
-            fontSize: bold ? 15 : 12,
-            fontWeight: FontWeight.w900,
-            color: color ?? (bold ? ordersAmber : Midnight.ink),
-          ),
+          style: bold
+              ? MidnightType.bodyStrong.copyWith(
+                  fontSize: 15,
+                  color: Midnight.ink,
+                  fontFeatures: MidnightType.tabular,
+                )
+              : MidnightType.body.copyWith(
+                  color: color ?? Midnight.ink,
+                  fontFeatures: MidnightType.tabular,
+                ),
         ),
       ],
     ),
   );
 }
 
-/// The checkout totals card (design r6). Pure UI (rule 12) - every
-/// number comes from [CheckoutDraft].
+/// The checkout totals in the Atelier language: hairline rows and a rule
+/// before the total. Every number comes from [CheckoutDraft].
 class CheckoutSummary extends StatelessWidget {
   const CheckoutSummary({super.key, required this.draft});
 
@@ -140,27 +145,25 @@ class CheckoutSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cart = draft.cart;
-    return GlassCard(
-      radius: 18,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          _TotalsRow('المجموع الفرعي', ordersPrice(cart.subtotal)),
-          if (cart.couponCode != null)
-            _TotalsRow(
-              'الخصم (${cart.couponCode})',
-              '-${ordersPrice(cart.discount)}',
-              color: ordersGreen,
-            ),
+    return Column(
+      children: [
+        _TotalsRow('المجموع الفرعي', ordersPrice(cart.subtotal)),
+        if (cart.couponCode != null)
           _TotalsRow(
-            'التوصيل (${draft.speed.label})',
-            ordersPrice(draft.speed.fee),
+            'الخصم (${cart.couponCode})',
+            ordersPrice(cart.discount),
+            color: Midnight.accent,
           ),
-          _TotalsRow('رسوم الخدمة', ordersPrice(cart.serviceFee)),
-          Divider(color: Midnight.line, height: 16),
-          _TotalsRow('الإجمالي', ordersPrice(draft.total), bold: true),
-        ],
-      ),
+        _TotalsRow(
+          'التوصيل (${draft.speed.label})',
+          ordersPrice(draft.speed.fee),
+        ),
+        _TotalsRow('رسوم الخدمة', ordersPrice(cart.serviceFee)),
+        const SizedBox(height: 8),
+        Container(height: 1, color: Midnight.line),
+        const SizedBox(height: 10),
+        _TotalsRow('الإجمالي', ordersPrice(draft.total), bold: true),
+      ],
     );
   }
 }
