@@ -5,7 +5,8 @@ import '../../domain/entities/user_profile.dart';
 
 /// Avatar + name + email. Pure presentation: receives an entity and renders
 /// it. The avatar is the backend's `avatarUrl` when there is one, otherwise
-/// the first letter of the real name. Nothing here is invented.
+/// the first letter of the real name. Nothing here is invented. The Atelier
+/// language has no gradients or shadows: the avatar is a hairline circle.
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({super.key, required this.profile});
 
@@ -13,30 +14,23 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.platform;
     final url = profile.avatarUrl;
     final initial = Container(
       key: const Key('profile_avatar'),
-      width: 84,
-      height: 84,
+      width: 76,
+      height: 76,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        gradient: tint.gradient,
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: tint.acc2.withValues(alpha: .35),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        border: Border.all(color: Midnight.line),
       ),
       child: Text(
         _initial,
         style: TextStyle(
-          color: tint.ink,
-          fontSize: 34,
-          fontWeight: FontWeight.w800,
+          fontFamily: MidnightType.displayFamily,
+          color: Midnight.ink,
+          fontSize: 26,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -47,8 +41,8 @@ class ProfileHeader extends StatelessWidget {
             key: const Key('profile_avatar_image'),
             child: Image.network(
               url,
-              width: 84,
-              height: 84,
+              width: 76,
+              height: 76,
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => initial,
             ),
@@ -59,17 +53,13 @@ class ProfileHeader extends StatelessWidget {
         Text(
           profile.displayName.isEmpty ? 'مستخدم بدون اسم' : profile.displayName,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: Midnight.ink,
-            fontSize: 21,
-            fontWeight: FontWeight.w800,
-          ),
+          style: MidnightType.section.copyWith(color: Midnight.ink),
         ),
         const SizedBox(height: 4),
         Text(
           profile.email,
           textDirection: TextDirection.ltr,
-          style: TextStyle(color: Midnight.muted, fontSize: 13),
+          style: MidnightType.body.copyWith(color: Midnight.muted),
         ),
       ],
     );

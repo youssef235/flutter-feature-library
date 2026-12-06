@@ -7,8 +7,9 @@ import '../cubit/profile_cubit.dart';
 import '../cubit/profile_state.dart';
 import '../widgets/profile_header.dart';
 
-/// Read-only profile view in the platform's design language. Pure UI
-/// (standing rule 12): renders [ProfileState] and forwards taps.
+/// The account screen in the Atelier language: a hairline header, hairline
+/// rows, one accent action. Pure UI (standing rule 12): renders [ProfileState]
+/// and forwards taps.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, this.footer});
 
@@ -46,6 +47,8 @@ class ProfileScreen extends StatelessWidget {
             Expanded(
               child: BlocBuilder<ProfileCubit, ProfileState>(
                 builder: (context, state) {
+                  final rows =
+                      footer ?? ProfileFeature.footerBuilder?.call(context);
                   switch (state.status) {
                     case ProfileStatus.initial:
                     case ProfileStatus.loading:
@@ -57,19 +60,13 @@ class ProfileScreen extends StatelessWidget {
                           onRetry: () => context.read<ProfileCubit>().retry(),
                         );
                       }
-                      return _Body(
-                        state: state,
-                        tint: tint,
-                        footer:
-                            footer ??
-                            ProfileFeature.footerBuilder?.call(context),
-                      );
+                      return _Body(state: state, footer: rows);
                     case ProfileStatus.ready:
                     case ProfileStatus.saving:
                       if (state.profile == null) {
                         return const Center(child: CircularProgressIndicator());
                       }
-                      return _Body(state: state, tint: tint);
+                      return _Body(state: state, footer: rows);
                   }
                 },
               ),
@@ -82,10 +79,9 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.state, required this.tint, this.footer});
+  const _Body({required this.state, this.footer});
 
   final ProfileState state;
-  final MidnightTint tint;
   final Widget? footer;
 
   @override
@@ -96,17 +92,15 @@ class _Body extends StatelessWidget {
     void edit() =>
         Navigator.of(context).pushNamed(ProfileFeature.editProfileRoute);
     return ListView(
-      padding: AppFrameInsets.list(context, maxWidth: 720, top: 4),
+      padding: AppFrameInsets.list(context, maxWidth: 720, top: 0),
       children: [
-        GlassCard(
-          radius: 22,
-          padding: const EdgeInsets.fromLTRB(18, 24, 18, 22),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
           child: ProfileHeader(profile: profile),
         ),
-        const SizedBox(height: 14),
-        GlassCard(
-          radius: 18,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        Divider(height: 1, thickness: 1, color: Midnight.line),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             children: [
               _InfoRow(
@@ -116,7 +110,7 @@ class _Body extends StatelessWidget {
                 emptyHint: 'لم تضف رقم هاتف بعد',
                 onAdd: edit,
               ),
-              Divider(height: 1, color: Midnight.line),
+              Divider(height: 1, thickness: 1, color: Midnight.line),
               _InfoRow(
                 icon: Icons.notes_rounded,
                 label: 'نبذة',
@@ -124,12 +118,13 @@ class _Body extends StatelessWidget {
                 emptyHint: 'لم تكتب نبذة بعد',
                 onAdd: edit,
               ),
+              Divider(height: 1, thickness: 1, color: Midnight.line),
             ],
           ),
         ),
         if (state.status == ProfileStatus.error && state.message != null)
           Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
             child: Text(
               state.message!,
               style: const TextStyle(
@@ -138,24 +133,85 @@ class _Body extends StatelessWidget {
               ),
             ),
           ),
-        const SizedBox(height: 18),
-        GradientButton(
-          key: const Key('profile_edit'),
-          tint: tint,
-          icon: Icons.edit_outlined,
-          label: 'تعديل الملف الشخصي',
-          onPressed: state.status == ProfileStatus.saving ? null : edit,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+          child: _Action(
+            key: const Key('profile_edit'),
+            label: 'تعديل الملف الشخصي',
+            icon: Icons.edit_outlined,
+            primary: true,
+            onTap: state.status == ProfileStatus.saving ? null : edit,
+          ),
         ),
-        const SizedBox(height: 10),
-        GradientButton(
-          key: const Key('profile_sign_out'),
-          ghost: true,
-          icon: Icons.logout,
-          label: 'تسجيل الخروج',
-          onPressed: () => context.read<ProfileCubit>().requestSignOut(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+          child: _Action(
+            key: const Key('profile_sign_out'),
+            label: 'تسجيل الخروج',
+            icon: Icons.logout,
+            primary: false,
+            onTap: () => context.read<ProfileCubit>().requestSignOut(),
+          ),
         ),
-        if (footer != null) ...[const SizedBox(height: 18), footer!],
+        if (footer != null) ...[
+          const SizedBox(height: 24),
+          Divider(height: 1, thickness: 1, color: Midnight.line),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: footer,
+          ),
+        ],
+        const SizedBox(height: 24),
       ],
+    );
+  }
+}
+
+/// One accent action and one quiet one: a flat fill, square-ish edges, no
+/// gradient and no shadow.
+class _Action extends StatelessWidget {
+  const _Action({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.primary,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool primary;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = primary ? const Color(0xFFFFFFFF) : Midnight.ink;
+    return Material(
+      color: primary ? Midnight.accent : Colors.transparent,
+      borderRadius: BorderRadius.circular(2),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(2),
+        child: Container(
+          height: 50,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(2),
+            border: primary ? null : Border.all(color: Midnight.line),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: fg),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: MidnightType.bodyStrong.copyWith(color: fg),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -178,11 +234,11 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 15),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: Midnight.muted),
+          Icon(icon, size: 19, color: Midnight.muted),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -190,18 +246,16 @@ class _InfoRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(color: Midnight.muted, fontSize: 12),
+                  style: MidnightType.label.copyWith(color: Midnight.muted),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 4),
                 Text(
                   value ?? emptyHint,
-                  style: TextStyle(
+                  style: MidnightType.body.copyWith(
                     color: value == null ? Midnight.muted : Midnight.ink,
-                    fontSize: 14.5,
                     fontWeight: value == null
-                        ? FontWeight.w500
-                        : FontWeight.w700,
-                    height: 1.45,
+                        ? FontWeight.w400
+                        : FontWeight.w600,
                   ),
                 ),
               ],
@@ -212,11 +266,7 @@ class _InfoRow extends StatelessWidget {
               onTap: onAdd,
               child: Text(
                 'أضف',
-                style: TextStyle(
-                  color: MidnightTint.platform.acc,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: MidnightType.bodyStrong.copyWith(color: Midnight.accent),
               ),
             ),
         ],
