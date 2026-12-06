@@ -107,10 +107,10 @@ void main() {
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
   });
 
-  testWidgets('the featured picks from the server fill the fallback row, '
-      'and the listing is not called for them', (tester) async {
-    // allProducts throws: if the home reached for the listing, the row would
-    // stay empty and this test would fail.
+  testWidgets('a store with one featured pick opens on it as the hero, '
+      'and the listing is not called for it', (tester) async {
+    // allProducts throws: if the home reached for the listing, the screen
+    // would fail instead of showing the pick the server sent.
     final cubit = StoreCatalogCubit(
       repository: _ThrowingListing(featured: const [_product]),
       eventBus: bus,
@@ -118,8 +118,11 @@ void main() {
     addTearDown(cubit.close);
     await pumpHome(tester, cubit);
 
-    expect(find.text('المنتجات'), findsOneWidget);
+    // The pick is the full-bleed hero, so it is not repeated in a grid and no
+    // heading is drawn for a section that has nothing left in it.
+    expect(find.byKey(const Key('store_home.hero')), findsOneWidget);
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
+    expect(find.text('المنتجات'), findsNothing);
     expect(find.text('لسه مفيش منتجات'), findsNothing);
   });
 

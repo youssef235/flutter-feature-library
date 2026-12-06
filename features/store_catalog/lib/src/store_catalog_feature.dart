@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +26,10 @@ final class StoreCatalogFeature extends FeatureModule {
     this.config = const StoreCatalogConfig(),
     this.cartRoute,
   }) : _repositoryOverride = repository;
+
+  /// The host's cart count, passed down the way it passes the cart bar: the
+  /// catalog never imports the cart feature (rule 11). Null hides the badge.
+  ValueListenable<int>? cartCount;
 
   /// Set by a host that previews the template under another name (the
   /// platform preview shows the owner's app name). Null shows the store's own.
@@ -83,7 +88,7 @@ final class StoreCatalogFeature extends FeatureModule {
   Map<String, WidgetBuilder> get routes => {
     homeRoute: (context) => BlocProvider.value(
       value: _cubit,
-      child: StoreHomeScreen(config: config),
+      child: StoreHomeScreen(config: config, cartCount: cartCount),
     ),
     if (config.reviewsEnabled)
       reviewsRoute: (context) => BlocProvider.value(

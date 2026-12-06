@@ -194,14 +194,14 @@ abstract final class Midnight {
   static Color get glass2 =>
       _l ? const Color(0xFFEFE9DE) : const Color(0xFF232120);
 
-  /// The hero scrim: 96% to 4% black in five stops, so type stays readable
-  /// over any photo.
+  /// The hero scrim: 96% black at the bottom, where the type sits, fading to
+  /// 4% at the top in five stops, so the photo stays readable over any shot.
   static List<Color> get heroScrim => const [
-    Color(0xF5000000),
-    Color(0xB8000000),
-    Color(0x7A000000),
-    Color(0x3D000000),
     Color(0x0A000000),
+    Color(0x3D000000),
+    Color(0x7A000000),
+    Color(0xB8000000),
+    Color(0xF5000000),
   ];
 
   static const String font = 'IBMPlexSansArabic';

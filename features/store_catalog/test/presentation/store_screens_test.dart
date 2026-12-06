@@ -35,10 +35,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    // The store's name is the brand in the app bar and the headline of the
-    // opener block, so it appears twice by design.
-    expect(find.text('ستايل هب'), findsNWidgets(2));
-    expect(find.byKey(const Key('store_home.opener')), findsOneWidget);
+    // The store's name is the app bar brand; the hero carries a product.
+    expect(find.text('ستايل هب'), findsOneWidget);
+    expect(find.byKey(const Key('store_home.hero')), findsOneWidget);
     expect(find.byKey(const Key('home.search')), findsOneWidget);
     expect(find.text('عروض الفلاش'), findsOneWidget);
     expect(find.text('وصل حديثًا'), findsOneWidget);
@@ -70,8 +69,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    // Brand in the app bar plus the headline of the opener block.
-    expect(find.text('متجر يوسف'), findsNWidgets(2));
+    expect(find.text('متجر يوسف'), findsOneWidget);
     expect(find.text('ستايل هب'), findsNothing);
   });
 
@@ -97,7 +95,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('عرض الجمعة'), findsOneWidget);
     expect(find.byKey(const Key('store.banner.cta')), findsOneWidget);
-    expect(find.byKey(const Key('store_home.opener')), findsNothing);
+    expect(find.byKey(const Key('store_home.hero')), findsOneWidget);
   });
 
   testWidgets('an empty store shows a message, not blank sections', (
@@ -314,34 +312,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
   });
-  testWidgets('a flash sale whose end has passed says it is over instead of '
-      'three 00:00:00 chips', (tester) async {
-    final ended = StoreCatalogCubit(
-      repository: _EndedFlashRepository(),
-      eventBus: eventBus,
-    );
-    await tester.runAsync(() => ended.load());
-    tester.view.physicalSize = const Size(390, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
-        home: BlocProvider.value(
-          value: ended,
-          child: const StoreHomeScreen(config: StoreCatalogConfig()),
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-
-    expect(find.text('عروض الفلاش'), findsOneWidget);
-    expect(find.byKey(const Key('flash.ended')), findsOneWidget);
-    expect(find.text('انتهى العرض'), findsOneWidget);
-    // The chips are gone, so no ٠٠ boxes are drawn.
-    expect(find.text('٠٠'), findsNothing);
-  });
-
   testWidgets('every category is in the strip, not only the first four', (
     tester,
   ) async {

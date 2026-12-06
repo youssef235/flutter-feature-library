@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,9 +19,12 @@ import 'store_product_screen.dart';
 /// rounded images and no shadows. Pure UI (rule 12): the template's bottom nav
 /// belongs to the host shell, not this feature.
 class StoreHomeScreen extends StatelessWidget {
-  const StoreHomeScreen({super.key, required this.config});
+  const StoreHomeScreen({super.key, required this.config, this.cartCount});
 
   final StoreCatalogConfig config;
+
+  /// The host's cart count; null keeps the icon bare.
+  final ValueListenable<int>? cartCount;
 
   void _openListing(BuildContext context, StoreCategory category) {
     final cubit = context.read<StoreCatalogCubit>();
@@ -87,27 +91,33 @@ class StoreHomeScreen extends StatelessWidget {
               StoreCatalogFeature.storeNameOverride ?? home.storeName;
           // The newest row: the server's own new items, else the featured
           // picks, else the newest listing. Nothing is invented to fill it.
-          final newest = home.newProducts.isNotEmpty
-              ? home.newProducts
-              : state.latestProducts;
-          final heading = home.newProducts.isNotEmpty ? 'وصل حديثًا' : 'المنتجات';
           final hero = _HeroData.of(home);
+          final heroProductId = hero?.productId;
+          List<StoreProduct> withoutHero(List<StoreProduct> items) =>
+              heroProductId == null
+              ? items
+              : [
+                  for (final p in items)
+                    if (p.id != heroProductId) p,
+                ];
+          final newest = withoutHero(
+            home.newProducts.isNotEmpty
+                ? home.newProducts
+                : state.latestProducts,
+          );
+          final heading = home.newProducts.isNotEmpty ? 'وصل حديثًا' : 'المنتجات';
           final list = ListView(
             padding: EdgeInsets.zero,
             children: [
               _Bar(
                 storeName: storeName,
+                cartCount: cartCount,
                 onSearch: () => _push(context, const StoreSearchScreen()),
                 onCart: () => _push(context, const StoreCategoriesScreen()),
               ),
               if (hero != null)
                 _Hero(
                   data: hero,
-                  onTap: () => _push(context, const StoreCategoriesScreen()),
-                )
-              else
-                _Opener(
-                  storeName: storeName,
                   onTap: () => _push(context, const StoreCategoriesScreen()),
                 ),
               if (home.categories.isNotEmpty)
@@ -116,21 +126,6 @@ class StoreHomeScreen extends StatelessWidget {
                   onAll: () => _openAll(context),
                   onPick: (c) => _openListing(context, c),
                 ),
-              if (config.flashSaleEnabled && home.flashProducts.isNotEmpty) ...[
-                const SizedBox(height: MidnightSpace.section),
-                _SectionHeader(
-                  title: 'عروض الفلاش',
-                  trailing: _Countdown(endsAt: home.flashEndsAt),
-                ),
-                const SizedBox(height: MidnightSpace.x3),
-                _Rail(
-                  products: home.flashProducts,
-                  favoriteIds: state.favoriteIds,
-                  onProduct: (p) => _openProduct(context, p.id),
-                  onFavorite: (p) =>
-                      context.read<StoreCatalogCubit>().toggleFavorite(p),
-                ),
-              ],
               if (newest.isNotEmpty) ...[
                 const SizedBox(height: MidnightSpace.section),
                 _SectionHeader(
@@ -145,7 +140,7 @@ class StoreHomeScreen extends StatelessWidget {
                   onFavorite: (p) =>
                       context.read<StoreCatalogCubit>().toggleFavorite(p),
                 ),
-              ] else
+              ] else if (hero == null)
                 const Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: MidnightSpace.gutter,
@@ -158,6 +153,19 @@ class StoreHomeScreen extends StatelessWidget {
                     hint: 'ارجع تاني قريب، أو اتفرج على الأقسام فوق.',
                   ),
                 ),
+              if (config.flashSaleEnabled &&
+                  withoutHero(home.flashProducts).isNotEmpty) ...[
+                const SizedBox(height: MidnightSpace.section),
+                const _SectionHeader(title: 'عروض الفلاش'),
+                const SizedBox(height: MidnightSpace.x3),
+                _Rail(
+                  products: withoutHero(home.flashProducts),
+                  favoriteIds: state.favoriteIds,
+                  onProduct: (p) => _openProduct(context, p.id),
+                  onFavorite: (p) =>
+                      context.read<StoreCatalogCubit>().toggleFavorite(p),
+                ),
+              ],
               const SizedBox(height: MidnightSpace.x8),
             ],
           );
@@ -177,6 +185,7 @@ final class _HeroData {
     required this.kicker,
     required this.title,
     required this.cta,
+    required this.productId,
   });
 
   final String? imageUrl;
@@ -185,18 +194,38 @@ final class _HeroData {
   final String title;
   final String cta;
 
-  /// Only the dashboard banner fills the photo hero. Without one the home
-  /// opens on a typographic block: the newest product already has a card of
-  /// its own below, and a photo hero would show it twice.
+  /// The product whose photo fills the hero; it leaves the sections below.
+  final String? productId;
+
+  /// The hero is always a full-bleed photo: the dashboard banner when there is
+  /// one, else the newest product the store actually has, with its own photo,
+  /// name and brand. That product then leaves the sections below so the same
+  /// thing is never shown twice.
   static _HeroData? of(StoreHome home) {
     final banner = home.banner;
-    if (banner == null) return null;
+    if (banner != null) {
+      return _HeroData(
+        imageUrl: banner.imageUrl,
+        iconKey: null,
+        kicker: banner.subtitle,
+        title: banner.title.isEmpty ? home.storeName : banner.title,
+        cta: banner.ctaLabel.isEmpty ? 'اكتشف المجموعة' : banner.ctaLabel,
+        productId: null,
+      );
+    }
+    final first = [
+      ...home.newProducts,
+      ...home.flashProducts,
+      ...home.featuredProducts,
+    ].firstOrNull;
+    if (first == null) return null;
     return _HeroData(
-      imageUrl: banner.imageUrl,
-      iconKey: null,
-      kicker: banner.subtitle,
-      title: banner.title.isEmpty ? home.storeName : banner.title,
-      cta: banner.ctaLabel.isEmpty ? 'اكتشف المجموعة' : banner.ctaLabel,
+      imageUrl: first.imageUrl,
+      iconKey: first.iconKey,
+      kicker: first.brand,
+      title: first.name,
+      cta: 'اكتشف المجموعة',
+      productId: first.id,
     );
   }
 }
@@ -208,9 +237,11 @@ class _Bar extends StatelessWidget {
     required this.storeName,
     required this.onSearch,
     required this.onCart,
+    this.cartCount,
   });
 
   final String storeName;
+  final ValueListenable<int>? cartCount;
   final VoidCallback onSearch;
   final VoidCallback onCart;
 
@@ -232,10 +263,14 @@ class _Bar extends StatelessWidget {
           const Spacer(),
           _BarIcon(icon: Icons.search, onTap: onSearch, keyName: 'home.search'),
           const SizedBox(width: MidnightSpace.x2),
-          _BarIcon(
-            icon: Icons.shopping_bag_outlined,
-            onTap: onCart,
-            keyName: 'home.cart',
+          ValueListenableBuilder<int>(
+            valueListenable: cartCount ?? ValueNotifier<int>(0),
+            builder: (context, count, _) => _BarIcon(
+              icon: Icons.shopping_bag_outlined,
+              onTap: onCart,
+              keyName: 'home.cart',
+              badge: count,
+            ),
           ),
         ],
       ),
@@ -248,11 +283,15 @@ class _BarIcon extends StatelessWidget {
     required this.icon,
     required this.onTap,
     required this.keyName,
+    this.badge = 0,
   });
 
   final IconData icon;
   final VoidCallback onTap;
   final String keyName;
+
+  /// The host's live count: a circle in the accent, nothing at zero.
+  final int badge;
 
   @override
   Widget build(BuildContext context) {
@@ -263,69 +302,42 @@ class _BarIcon extends StatelessWidget {
       child: SizedBox(
         width: 44,
         height: 44,
-        child: Icon(icon, size: 20, color: Midnight.ink),
-      ),
-    );
-  }
-}
-
-/// The opening block when the dashboard has not set a banner: the store's name
-/// set large between two hairlines. No photo, no offer and no claim is made up
-/// to fill it.
-class _Opener extends StatelessWidget {
-  const _Opener({required this.storeName, required this.onTap});
-
-  final String storeName;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      key: const Key('store_home.opener'),
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(
-          MidnightSpace.gutter,
-          MidnightSpace.x6,
-          MidnightSpace.gutter,
-          MidnightSpace.x5,
-        ),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: Midnight.line)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
+          alignment: Alignment.center,
           children: [
-            Text(
-              'المجموعة الجديدة',
-              style: MidnightType.micro.copyWith(color: Midnight.muted),
-            ),
-            const SizedBox(height: MidnightSpace.x2),
-            Text(
-              storeName,
-              style: MidnightType.displayXl.copyWith(color: Midnight.ink),
-            ),
-            const SizedBox(height: MidnightSpace.x3),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'تصفّح الأقسام',
-                  style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+            Icon(icon, size: 20, color: Midnight.ink),
+            if (badge > 0)
+              PositionedDirectional(
+                top: 6,
+                start: 4,
+                child: Container(
+                  key: const Key('home.cart.count'),
+                  constraints: const BoxConstraints(minWidth: 15),
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  height: 15,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Midnight.accent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    arabicDigits('$badge'),
+                    style: const TextStyle(
+                      fontSize: 9,
+                      height: 1,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
-                const SizedBox(width: MidnightSpace.x1),
-                Icon(Icons.arrow_back, size: 15, color: Midnight.ink),
-              ],
-            ),
-            const SizedBox(height: MidnightSpace.x1),
-            Container(height: 1, width: 120, color: Midnight.ink),
+              ),
           ],
         ),
       ),
     );
   }
 }
+
 
 /// Full-bleed hero, 252 tall: the photo, the scrim that keeps type readable
 /// over it, the kicker, the headline and the one link.
@@ -492,11 +504,10 @@ class _CategoryItem extends StatelessWidget {
 
 /// A section heading: 14.5/600, with either the countdown or "عرض الكل".
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, this.onSeeAll, this.trailing});
+  const _SectionHeader({required this.title, this.onSeeAll});
 
   final String title;
   final VoidCallback? onSeeAll;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -506,7 +517,6 @@ class _SectionHeader extends StatelessWidget {
         children: [
           Text(title, style: MidnightType.section.copyWith(color: Midnight.ink)),
           const Spacer(),
-          if (trailing != null) trailing!,
           if (onSeeAll != null)
             GestureDetector(
               key: const Key('store_home.see_all'),
@@ -729,35 +739,3 @@ class _ProductCard extends StatelessWidget {
   }
 }
 
-/// The flash countdown (٠٤ : ٥٩ : ٣٢), computed at build time.
-class _Countdown extends StatelessWidget {
-  const _Countdown({required this.endsAt});
-
-  final DateTime endsAt;
-
-  @override
-  Widget build(BuildContext context) {
-    final left = endsAt.difference(DateTime.now());
-    // A flash sale whose end has passed says so instead of showing zeros.
-    if (left.inSeconds <= 0) {
-      return Text(
-        'انتهى العرض',
-        key: const Key('flash.ended'),
-        style: MidnightType.label.copyWith(color: Midnight.muted),
-      );
-    }
-    String two(int v) => arabicDigits(v.toString().padLeft(2, '0'));
-    final parts = [
-      two(left.inHours.clamp(0, 99)),
-      two(left.inMinutes.remainder(60).clamp(0, 59)),
-      two(left.inSeconds.remainder(60).clamp(0, 59)),
-    ];
-    return Text(
-      parts.join(' : '),
-      style: MidnightType.label.copyWith(
-        color: Midnight.muted,
-        fontFeatures: MidnightType.tabular,
-      ),
-    );
-  }
-}
