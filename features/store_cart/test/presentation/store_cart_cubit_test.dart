@@ -81,6 +81,23 @@ void main() {
     },
   );
 
+  test('a confirm tap without a user says why instead of doing nothing', () async {
+    // The store app has not restored a session: the tap must still answer.
+    await cubit.confirmOrder();
+    expect(cubit.state.checkingOut, isFalse);
+    expect(cubit.state.errorMessage, isNotNull);
+    expect(cubit.state.errorMessage, isNot(''));
+  });
+
+  test('a failure that is not a cart error never leaves the button stuck', () async {
+    final repo = _ThrowingRepository();
+    final c = StoreCartCubit(repository: repo, eventBus: EventBus());
+    await c.loadFor('u1');
+    await c.confirmOrder();
+    expect(c.state.checkingOut, isFalse);
+    expect(c.state.errorMessage, isNotNull);
+  });
+
   test('confirmOrder on an empty cart surfaces a friendly error', () async {
     await cubit.loadFor('u1');
     await cubit.clear();
@@ -88,6 +105,25 @@ void main() {
     expect(cubit.state.lastOrder, isNull);
     expect(cubit.state.errorMessage, 'السلة فاضية');
   });
+}
+
+final class _ThrowingRepository implements StoreCartRepository {
+  final _inner = FakeStoreCartRepository();
+
+  @override
+  Future<StoreCartView> view(String userId, ShippingMethod shipping) =>
+      _inner.view(userId, shipping);
+
+  @override
+  Future<StoreCheckoutResult> checkout(
+    String userId, {
+    String? addressLabel,
+    ShippingMethod? shipping,
+    String? paymentLabel,
+  }) async => throw StateError('bad body');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 final class _FlakyRepository implements StoreCartRepository {

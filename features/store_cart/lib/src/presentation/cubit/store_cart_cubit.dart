@@ -137,9 +137,20 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
 
   /// Places the order and emits StoreOrderPlaced.
   Future<void> confirmOrder() async {
+    if (state.checkingOut) return;
     final userId = state.userId;
-    if (userId == null || state.checkingOut) return;
-    emit(state.copyWith(checkingOut: true));
+    if (userId == null) {
+      // A tap that cannot place the order still has to answer: a button that
+      // does nothing looks broken, and the user cannot tell why.
+      emit(
+        state.copyWith(
+          checkingOut: false,
+          errorMessage: () => 'مش قادرين نأكد الطلب دلوقتي. اقفل التطبيق وافتحه وجرّب تاني.',
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(checkingOut: true, errorMessage: () => null));
     try {
       final result = await _repository.checkout(
         userId,
@@ -160,6 +171,15 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       );
     } on StoreCartException catch (e) {
       emit(state.copyWith(checkingOut: false, errorMessage: () => e.message));
+    } catch (_) {
+      // Anything else (a timeout, a bad body) used to escape and leave the
+      // button spinning forever, which reads as "the button does nothing".
+      emit(
+        state.copyWith(
+          checkingOut: false,
+          errorMessage: () => 'السيرفر مردّش على الطلب. جرّب تأكيد الطلب تاني.',
+        ),
+      );
     }
   }
 }
