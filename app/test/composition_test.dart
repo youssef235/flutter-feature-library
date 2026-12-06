@@ -600,6 +600,7 @@ void main() {
         emits(isA<StoreOrderPlaced>()),
       );
       await storeCart.cubit.selectShipping(ShippingMethod.pickup);
+      storeCart.cubit.selectAddress('١٢ شارع التحرير، الجيزة');
       await storeCart.cubit.confirmOrder();
       await placed;
       expect(storeCart.cubit.state.lastOrder!.orderNumber, startsWith('SO-'));
@@ -635,6 +636,7 @@ void main() {
         colorLabel: 'بنفسجي ليلي',
       );
       await storeCart.cubit.selectShipping(ShippingMethod.pickup);
+      storeCart.cubit.selectAddress('١٢ شارع التحرير، الجيزة');
       await storeCart.cubit.confirmOrder();
       await Future<void>.delayed(const Duration(milliseconds: 100));
       expect(repo.calls, greaterThan(before));
@@ -649,7 +651,13 @@ void main() {
       final storePayment = StorePaymentFeature(repository: fake)..init(context);
       addTearDown(storePayment.cubit.close);
 
-      await storePayment.cubit.loadFor('u1', total: 4292);
+      // The order exists before the intent: the server takes the amount
+      // from it, so the payment screen is given its number.
+      await storePayment.cubit.loadFor(
+        'u1',
+        total: 4292,
+        orderNumber: 'SO-1001',
+      );
       await storePayment.cubit.select(StorePaymentChoice.installments);
       expect(storePayment.cubit.state.plans[0].monthlyAmount, 1463);
 

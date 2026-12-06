@@ -2,7 +2,6 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/entities/store_cart.dart';
 import '../cubit/store_cart_cubit.dart';
 import '../widgets/store_cart_format.dart';
 
@@ -183,71 +182,6 @@ class StoreCheckoutScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                    ),
-                    const _SectionTitle('شركة الشحن'),
-                    Row(
-                      children: [
-                        for (final method in ShippingMethod.values)
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.only(end: 8),
-                              child: GestureDetector(
-                                onTap: () => cubit.selectShipping(method),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 14,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: cart.shippingMethod == method
-                                        ? MidnightTint.violet.acc.withValues(
-                                            alpha: 0.122,
-                                          )
-                                        : Midnight.glass,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: cart.shippingMethod == method
-                                          ? _violet
-                                          : Midnight.line,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        method.label,
-                                        style: TextStyle(
-                                          color: Midnight.ink,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        method.eta,
-                                        style: TextStyle(
-                                          fontSize: 9,
-                                          color: Midnight.muted,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 10),
-                                      Text(
-                                        method.cost == 0
-                                            ? 'مجانًا'
-                                            : cartFormatPrice(method.cost),
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w800,
-                                          color: method.cost == 0
-                                              ? SemanticColors.successSoft
-                                              : _violet,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
                     ),
                     const _SectionTitle('طريقة الدفع'),
                     GlassCard(

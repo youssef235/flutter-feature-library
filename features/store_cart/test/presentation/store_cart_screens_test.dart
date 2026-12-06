@@ -88,10 +88,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('عنوان الشحن'), findsOneWidget);
-    expect(find.text('شركة الشحن'), findsOneWidget);
-    expect(find.text('أرامكس'), findsOneWidget);
-    expect(find.text('Bosta'), findsOneWidget);
-    expect(find.text('استلام من الفرع'), findsOneWidget);
+    // The customer no longer picks a shipping company.
+    expect(find.text('شركة الشحن'), findsNothing);
+    // The courier is the app's one method, shown in the summary with the
+    // cost the server returned.
+    expect(find.text('الشحن (أرامكس)'), findsOneWidget);
     expect(find.text('طريقة الدفع'), findsOneWidget);
 
     await tester.runAsync(() => cubit.confirmOrder());

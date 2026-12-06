@@ -7,6 +7,10 @@ import '../../store_cart_events.dart';
 
 part 'store_cart_state.dart';
 
+/// The one courier every order ships with: the customer no longer picks a
+/// company. Flip this line to change it for every order.
+const ShippingMethod kStoreShippingMethod = ShippingMethod.aramex;
+
 /// Coordinates the store cart and checkout (designs s6-s7). Pure UI +
 /// events (rule 12): catalog add-to-cart arrives as parameters via the
 /// host (which listens to StoreProductAddedToCart), and a placed order
@@ -29,7 +33,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   final EventBus _eventBus;
 
   ShippingMethod get _shipping =>
-      state.cart?.shippingMethod ?? ShippingMethod.aramex;
+      state.cart?.shippingMethod ?? kStoreShippingMethod;
 
   Future<void> Function()? _retryLoad;
 
