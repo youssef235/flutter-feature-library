@@ -196,13 +196,13 @@ class BookingSlotsScreen extends StatelessWidget {
                               ),
                             if (day != null) ...[
                               _SlotSection(
-                                title: 'الصبح',
+                                title: 'صباحًا',
                                 period: 'morning',
                                 day: day,
                                 state: state,
                               ),
                               _SlotSection(
-                                title: 'بليل',
+                                title: 'مساءً',
                                 period: 'night',
                                 day: day,
                                 state: state,
@@ -221,6 +221,20 @@ class BookingSlotsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A slot label ("١٠:٣٠") as minutes from midnight, so the cells read in
+/// clock order from right to left.
+int _slotMinutes(String label) {
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  final western = label.split('').map((c) {
+    final i = eastern.indexOf(c);
+    return i < 0 ? c : '$i';
+  }).join();
+  final parts = western.split(':');
+  final hour = int.tryParse(parts.first.trim()) ?? 0;
+  final minute = parts.length > 1 ? int.tryParse(parts[1].trim()) ?? 0 : 0;
+  return hour * 60 + minute;
 }
 
 /// One filled action bar in the Atelier language.
@@ -333,7 +347,10 @@ class _SlotSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<BookingFlowCubit>();
-    final slots = day.slots.where((s) => s.period == period).toList();
+    final slots = day.slots.where((s) => s.period == period).toList()
+      ..sort((a, b) => _slotMinutes(a.timeLabel).compareTo(
+        _slotMinutes(b.timeLabel),
+      ));
     if (slots.isEmpty) return const SizedBox.shrink();
     final rows = <Widget>[];
     for (var i = 0; i < slots.length; i += 3) {

@@ -100,8 +100,8 @@ void main() {
       host(const BookingSlotsScreen(config: BookingFlowConfig(), userId: 'u1')),
     );
     await tester.pump();
-    expect(find.text('الصبح'), findsOneWidget);
-    expect(find.text('بليل'), findsOneWidget);
+    expect(find.text('صباحًا'), findsOneWidget);
+    expect(find.text('مساءً'), findsOneWidget);
     expect(find.text('محجوز'), findsNWidgets(3));
     await tester.tap(find.text('٦:٠٠'));
     await tester.pump();
