@@ -7,10 +7,10 @@ import '../cubit/orders_cubit.dart';
 import '../cubit/orders_state.dart';
 import '../widgets/orders_format.dart';
 
-/// The live tracking screen (design restaurant/r10): dark map with the
-/// courier pin, ETA banner, and a bottom sheet with the courier card and
-/// the four-step timeline. Arabic-first RTL, pure UI (rule 12). The host
-/// may wire [onCall] / [onChat] (rule 11).
+/// The live tracking screen (design restaurant/r10) in the Atelier language:
+/// a hairline timeline, the courier as a plain type row, and one accent
+/// square marking the current step. Arabic-first RTL, pure UI (rule 12).
+/// The host may wire [onCall] / [onChat] (rule 11).
 class OrderTrackingScreen extends StatelessWidget {
   const OrderTrackingScreen({super.key, this.onCall, this.onChat});
 
@@ -19,294 +19,182 @@ class OrderTrackingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
-    return BlocBuilder<OrdersCubit, OrdersState>(
-      builder: (context, state) {
-        final order = state.selected;
-        if (order == null) {
-          return MidnightScaffold(
-            tint: tint,
-            child: Center(
+    return MidnightScaffold(
+      tint: MidnightTint.amber,
+      child: BlocBuilder<OrdersCubit, OrdersState>(
+        builder: (context, state) {
+          final order = state.selected;
+          if (order == null) {
+            return Center(
               child: Text(
                 'اختار طلب من السجل',
-                style: TextStyle(color: Midnight.onDarkMuted),
+                style: MidnightType.body.copyWith(color: Midnight.muted),
               ),
-            ),
-          );
-        }
-        return Scaffold(
-          backgroundColor: const Color(0xFF0B1220),
-          body: Stack(
-            children: [
-              const Positioned.fill(child: _MapBackdrop()),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xEE0F172A),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Midnight.line),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.two_wheeler, color: ordersAmber),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'الطيار في الطريق إليك',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                                color: Midnight.onDark,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            order.steps
-                                    .where(
-                                      (s) => s.state != TrackingStepState.done,
-                                    )
-                                    .map((s) => s.timeLabel)
-                                    .firstOrNull ??
-                                '',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w900,
-                              color: ordersAmber,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: _Sheet(order: order, onCall: onCall, onChat: onChat),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _MapBackdrop extends StatelessWidget {
-  const _MapBackdrop();
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _MapPainter(),
-    child: Align(
-      alignment: const Alignment(.1, -.25),
-      child: Container(
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: ordersAmber,
-          boxShadow: [
-            BoxShadow(color: ordersAmber.withValues(alpha: .5), blurRadius: 24),
-          ],
-        ),
-        child: const Icon(Icons.two_wheeler, color: Color(0xFF2A1300)),
+            );
+          }
+          return _Body(order: order, onCall: onCall, onChat: onChat);
+        },
       ),
-    ),
-  );
-}
-
-class _MapPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final grid = Paint()
-      ..color = const Color(0xFF1E293B)
-      ..strokeWidth = 1;
-    for (double x = 0; x < size.width; x += 34) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
-    }
-    for (double y = 0; y < size.height; y += 34) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
-    }
-    final road = Paint()
-      ..color = const Color(0xFF334155)
-      ..strokeWidth = 7
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    final path = Path()
-      ..moveTo(size.width * .1, size.height * .55)
-      ..quadraticBezierTo(
-        size.width * .5,
-        size.height * .2,
-        size.width * .9,
-        size.height * .35,
-      );
-    canvas.drawPath(path, road);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = ordersAmber.withValues(alpha: .7)
-        ..strokeWidth = 3
-        ..style = PaintingStyle.stroke,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class _Sheet extends StatelessWidget {
-  const _Sheet({required this.order, this.onCall, this.onChat});
+class _Body extends StatelessWidget {
+  const _Body({required this.order, this.onCall, this.onChat});
 
   final Order order;
   final VoidCallback? onCall;
   final VoidCallback? onChat;
 
-  Widget _round(IconData icon, VoidCallback? onTap, Key key) => GestureDetector(
+  Widget _hairline() => Container(height: 1, color: Midnight.line);
+
+  Widget _action(String label, VoidCallback? onTap, Key key) => Material(
     key: key,
-    onTap: onTap,
-    child: Container(
-      width: 40,
-      height: 40,
-      margin: const EdgeInsetsDirectional.only(start: 8),
-      decoration: BoxDecoration(
-        color: Midnight.glass2,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Midnight.line),
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Text(
+          label,
+          style: MidnightType.bodyStrong.copyWith(color: Midnight.accent),
+        ),
       ),
-      child: Icon(icon, size: 20, color: ordersAmber),
     ),
   );
+
+  Widget _marker(TrackingStepState state) {
+    final color = switch (state) {
+      TrackingStepState.done => Midnight.muted,
+      TrackingStepState.current => Midnight.accent,
+      TrackingStepState.upcoming => Midnight.line,
+    };
+    return Container(
+      width: 8,
+      height: 8,
+      margin: const EdgeInsets.only(top: 6),
+      color: color,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final courier = order.courier;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-      decoration: const BoxDecoration(
-        color: Color(0xFF0F172A),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      children: [
+        Row(
           children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Midnight.line,
-                borderRadius: BorderRadius.circular(2),
+            Text(
+              'تتبع الطلب',
+              style: MidnightType.label.copyWith(color: Midnight.muted),
+            ),
+            const Spacer(),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                '#${ordersDigits('${order.id}')}',
+                style: MidnightType.body.copyWith(
+                  fontFeatures: MidnightType.tabular,
+                  color: Midnight.muted,
+                ),
               ),
             ),
-            const SizedBox(height: 14),
-            if (courier != null)
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: MidnightTint.amber.acc.withValues(
-                      alpha: 0.200,
-                    ),
-                    child: Icon(Icons.person, color: ordersAmber),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          courier.name,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: Midnight.onDark,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          '★ ${ordersDigits('${courier.rating}')} • ${courier.vehicleLabel}',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: Midnight.onDarkMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  _round(Icons.call, onCall, const Key('orders.call')),
-                  _round(
-                    Icons.chat_bubble_outline,
-                    onChat,
-                    const Key('orders.chat'),
-                  ),
-                ],
-              ),
-            const SizedBox(height: 14),
-            Divider(color: Midnight.line, height: 1),
-            const SizedBox(height: 10),
-            if (order.steps.isEmpty)
-              Text(
-                'مفيش تتبع متاح للطلب ده',
-                style: TextStyle(color: Midnight.onDarkMuted),
-              )
-            else
-              for (final step in order.steps)
-                Padding(
-                  key: Key('orders.step.${step.label}'),
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  child: Row(
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'الطيار في الطريق إليك',
+          style: MidnightType.displayXl.copyWith(color: Midnight.ink),
+        ),
+        const SizedBox(height: 18),
+        _hairline(),
+        if (courier != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        switch (step.state) {
-                          TrackingStepState.done => Icons.check_circle,
-                          TrackingStepState.current =>
-                            Icons.radio_button_checked,
-                          TrackingStepState.upcoming => Icons.radio_button_off,
-                        },
-                        size: 20,
-                        color: step.state == TrackingStepState.upcoming
-                            ? Midnight.onDarkMuted
-                            : (step.state == TrackingStepState.done
-                                  ? ordersGreen
-                                  : ordersAmber),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          step.label,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: step.state == TrackingStepState.current
-                                ? FontWeight.w800
-                                : FontWeight.w500,
-                            color: step.state == TrackingStepState.upcoming
-                                ? Midnight.onDarkMuted
-                                : Midnight.onDark,
-                          ),
+                      Text(
+                        courier.name,
+                        style: MidnightType.bodyStrong.copyWith(
+                          color: Midnight.ink,
                         ),
                       ),
+                      const SizedBox(height: 4),
                       Text(
-                        step.timeLabel,
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: Midnight.onDarkMuted,
+                        '★ ${ordersDigits('${courier.rating}')} · '
+                        '${courier.vehicleLabel}',
+                        style: MidnightType.body.copyWith(
+                          fontSize: 12,
+                          color: Midnight.muted,
                         ),
                       ),
                     ],
                   ),
                 ),
+                if (onChat != null)
+                  _action('راسل', onChat, const Key('orders.chat')),
+                if (onCall != null) ...[
+                  const SizedBox(width: 20),
+                  _action('اتصل', onCall, const Key('orders.call')),
+                ],
+              ],
+            ),
+          ),
+        _hairline(),
+        const SizedBox(height: 6),
+        if (order.steps.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Text(
+              'مفيش تتبع متاح للطلب ده',
+              style: MidnightType.body.copyWith(color: Midnight.muted),
+            ),
+          )
+        else
+          for (final step in order.steps) ...[
+            Padding(
+              key: Key('orders.step.${step.label}'),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _marker(step.state),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      step.label,
+                      style: MidnightType.body.copyWith(
+                        fontSize: 14,
+                        fontWeight: step.state == TrackingStepState.current
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                        color: step.state == TrackingStepState.upcoming
+                            ? Midnight.muted
+                            : Midnight.ink,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    step.timeLabel,
+                    style: MidnightType.body.copyWith(
+                      fontFeatures: MidnightType.tabular,
+                      fontSize: 12,
+                      color: step.state == TrackingStepState.current
+                          ? Midnight.accent
+                          : Midnight.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (step != order.steps.last) _hairline(),
           ],
-        ),
-      ),
+      ],
     );
   }
 }
