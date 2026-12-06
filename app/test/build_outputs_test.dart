@@ -46,7 +46,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.textContaining('غير متاح: محتاج بناء أندرويد'), findsOneWidget);
-    expect(find.textContaining('غير متاح: السيرفر لسه مبيوفّرش'), findsOneWidget);
+    expect(find.textContaining('غير متاح: محتاج بناء ناجح الأول'), findsWidgets);
     expect(find.textContaining('غير متاح: التطبيق لسه من غير مفتاح'), findsOneWidget);
     expect(find.text('حمّل APK'), findsNothing);
   });
@@ -71,7 +71,35 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('حمّل APK'), findsOneWidget);
     expect(find.textContaining('جاهز للتحميل'), findsOneWidget);
-    expect(find.textContaining('غير متاح: السيرفر لسه مبيوفّرش'), findsOneWidget);
+    // The build is an APK, so the AAB card offers to start a bundle build.
+    for (var i = 0; i < 5 && find.text('اطلب نسخة AAB').evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('اطلب نسخة AAB'), findsOneWidget);
+  });
+
+  testWidgets('an AAB build offers the bundle and says the APK is not there', (
+    tester,
+  ) async {
+    final api = MemoryAppsApi()..downloadFileName = 'app-a-1.aab';
+    late AppsStore store;
+    await tester.runAsync(
+      () async => store = await storeWith(
+        api,
+        build: const AppBuild(
+          buildId: 'b-2',
+          appId: 'a-1',
+          status: BuildStatus.success,
+        ),
+      ),
+    );
+    await tester.pumpWidget(wrap(store));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('حمّل AAB'), findsOneWidget);
+    expect(find.textContaining('طلع حزمة AAB مش APK'), findsOneWidget);
+    expect(find.text('حمّل APK'), findsNothing);
   });
 
   testWidgets('the signing card shows the fingerprint the server reports', (

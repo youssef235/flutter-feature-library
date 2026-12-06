@@ -26,17 +26,37 @@ class BuildOutputsSection extends StatefulWidget {
 class _BuildOutputsSectionState extends State<BuildOutputsSection> {
   SigningInfo _signing = const SigningInfo.notConfigured();
   bool _loadingSigning = true;
+  String? _fileName;
+  bool _probing = true;
 
   @override
   void initState() {
     super.initState();
     _loadSigning();
+    _probeFile();
+  }
+
+  /// The server fixes the file type when a build starts, so the page asks for
+  /// the name of the newest build's file: a name ending in .aab means this
+  /// build made a Play Store bundle, not an APK.
+  Future<void> _probeFile() async {
+    final name = await widget.store.downloadFileName(widget.app.id);
+    if (!mounted) return;
+    setState(() {
+      _fileName = name;
+      _probing = false;
+    });
   }
 
   @override
   void didUpdateWidget(covariant BuildOutputsSection old) {
     super.didUpdateWidget(old);
-    if (old.app.id != widget.app.id) _loadSigning();
+    if (old.app.id != widget.app.id) {
+      _loadSigning();
+      _probeFile();
+    } else if (old.app.build?.buildId != widget.app.build?.buildId) {
+      _probeFile();
+    }
   }
 
   Future<void> _loadSigning() async {
@@ -69,15 +89,18 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
     final built = build != null && build.status == BuildStatus.success;
     final ios = app.buildTarget == BuildTarget.ios ||
         build?.target == BuildTarget.ios;
+    final isBundle = _fileName?.toLowerCase().endsWith('.aab') ?? false;
 
     final cards = <Widget>[
       _OutputCard(
         key: const Key('output.apk'),
         title: 'ملف APK',
-        line: built && !ios
+        line: built && !ios && !isBundle
             ? 'جاهز للتحميل — ملف التثبيت على أندرويد.'
+            : isBundle
+            ? 'غير متاح: البناء الحالي طلع حزمة AAB مش APK.'
             : 'غير متاح: محتاج بناء أندرويد ناجح الأول.',
-        action: built && !ios
+        action: built && !ios && !isBundle
             ? _Action('حمّل APK', () => _run(
                 () => widget.store.downloadApk(app.id),
                 'بدأ تنزيل الـAPK.',
@@ -87,8 +110,33 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
       _OutputCard(
         key: const Key('output.aab'),
         title: 'حزمة AAB',
-        line: 'غير متاح: السيرفر لسه مبيوفّرش رابط منفصل لحزمة جوجل بلاي.',
-        action: null,
+        line: _probing
+            ? 'بنسأل السيرفر عن نوع ملف البناء…'
+            : isBundle
+            ? 'جاهز للتحميل — حزمة جوجل بلاي من البناء ده.'
+            : built && !ios
+            ? 'غير متاح: البناء الحالي ملف APK. اطلب نسخة AAB لو محتاجها.'
+            : 'غير متاح: محتاج بناء ناجح الأول.',
+        action: isBundle
+            ? _Action('حمّل AAB', () => _run(
+                () => widget.store.downloadApk(app.id),
+                'بدأ تنزيل حزمة AAB.',
+              ))
+            : built && !ios
+            ? _Action('اطلب نسخة AAB', () async {
+                await _run(
+                  () async {
+                    await widget.store.startBuild(
+                      app.id,
+                      artifact: BuildArtifact.aab,
+                    );
+                    return true;
+                  },
+                  'بدأ بناء حزمة AAB. هتلاقي المراحل فوق.',
+                );
+                await _probeFile();
+              })
+            : null,
       ),
       _OutputCard(
         key: const Key('output.ios'),

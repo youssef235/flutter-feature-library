@@ -272,6 +272,16 @@ enum ApkAbi {
 }
 
 /// What a build produces. `wire` is the `platform` value the server takes.
+/// Which file a build produces. The type is fixed when the build starts.
+enum BuildArtifact {
+  apk('apk'),
+  aab('aab');
+
+  const BuildArtifact(this.wire);
+
+  final String wire;
+}
+
 enum BuildTarget {
   /// An installable APK.
   android('android'),
@@ -370,6 +380,7 @@ abstract interface class AppsApi {
     String appId, {
     ApkAbi abi = ApkAbi.arm,
     BuildTarget target = BuildTarget.android,
+    BuildArtifact artifact = BuildArtifact.apk,
   });
 
   Future<AppBuild> build(String userId, String appId, String buildId);
@@ -503,6 +514,7 @@ class HttpAppsApi implements AppsApi {
     String appId, {
     ApkAbi abi = ApkAbi.arm,
     BuildTarget target = BuildTarget.android,
+    BuildArtifact artifact = BuildArtifact.apk,
   }) async => AppBuild.fromJson(
     await _client.postJson(
       '${_app(userId, appId)}/build',
@@ -510,6 +522,8 @@ class HttpAppsApi implements AppsApi {
         'abi': abi.wire,
         // Android is the default, so the field only goes out when it differs.
         if (target != BuildTarget.android) 'platform': target.wire,
+        // The file type is fixed when the build starts; an APK is the default.
+        if (artifact != BuildArtifact.apk) 'artifact': artifact.wire,
       },
     ),
   );

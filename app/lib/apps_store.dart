@@ -642,6 +642,7 @@ class AppsStore extends ChangeNotifier {
     String id, {
     ApkAbi abi = ApkAbi.arm,
     BuildTarget target = BuildTarget.android,
+    BuildArtifact artifact = BuildArtifact.apk,
   }) async {
     final app = byId(id);
     final uid = _userId;
@@ -649,7 +650,13 @@ class AppsStore extends ChangeNotifier {
     if (app == null || uid == null || api == null) return;
     var ignoredIos = false;
     try {
-      app.build = await api.startBuild(uid, id, abi: abi, target: target);
+      app.build = await api.startBuild(
+        uid,
+        id,
+        abi: abi,
+        target: target,
+        artifact: artifact,
+      );
       app.buildTarget = app.build?.target ?? target;
       _log(
         target == BuildTarget.ios
@@ -797,6 +804,23 @@ class AppsStore extends ChangeNotifier {
       throw const AppsFailure('البناء ده APK أندرويد، مش ملف iOS.');
     }
     return downloadApk(id);
+  }
+
+  /// The file name the server would hand out for the newest successful build,
+  /// so a screen can tell an APK from an AAB without downloading it. Null when
+  /// there is no build or the server cannot answer.
+  Future<String?> downloadFileName(String id) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    final build = app?.build;
+    if (app == null || uid == null || api == null || build == null) return null;
+    if (build.status != BuildStatus.success) return null;
+    try {
+      return (await api.downloadLink(uid, id, build.buildId)).fileName;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// The app's signing key as the server reports it. A server without the

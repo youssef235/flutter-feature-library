@@ -137,10 +137,12 @@ class MemoryAppsApi implements AppsApi {
     String appId, {
     ApkAbi abi = ApkAbi.arm,
     BuildTarget target = BuildTarget.android,
+    BuildArtifact artifact = BuildArtifact.apk,
   }) async {
     _maybeFail('startBuild');
     lastAbi = abi;
     lastTarget = target;
+    artifacts.add(artifact);
     final b = AppBuild(
       buildId: 'b-${++_n}',
       appId: appId,
@@ -169,6 +171,13 @@ class MemoryAppsApi implements AppsApi {
     list[list.indexWhere((b) => b.buildId == buildId)] = next;
     return next;
   }
+
+  /// The file name [downloadLink] hands out; ends in .aab for a bundle build.
+  /// Null keeps the default `app-<id>.apk` name.
+  String? downloadFileName;
+
+  /// The artifact each started build asked for, in order.
+  final List<BuildArtifact> artifacts = [];
 
   /// What [signing] answers. Defaults to no key configured.
   SigningInfo signingInfo = const SigningInfo.notConfigured();
@@ -227,7 +236,7 @@ class MemoryAppsApi implements AppsApi {
     linksIssued++;
     return ApkLink(
       url: 'https://signed.example/$buildId?n=$linksIssued',
-      fileName: 'app-$appId.apk',
+      fileName: downloadFileName ?? 'app-$appId.apk',
     );
   }
 
