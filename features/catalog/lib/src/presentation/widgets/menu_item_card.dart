@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/menu.dart';
 import 'catalog_format.dart';
 
-/// One dish row in the menu list (design r2): glyph tile, name, optional
-/// badge, description, price and the + button. Pure UI (rule 12).
+/// One dish row (Atelier, restaurant type): name, description, price, a
+/// 64px photo only when the dish has one, and a 30px outline square with
+/// "+". Rows are separated by a hairline, never boxed in a card.
 class MenuItemCard extends StatelessWidget {
   const MenuItemCard({super.key, required this.item, required this.onTap});
 
@@ -14,97 +15,92 @@ class MenuItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-      child: GlassCard(
-        key: Key('catalog.item.${item.id}'),
-        onTap: onTap,
-        radius: 18,
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final description = item.description.trim();
+    return GestureDetector(
+      key: Key('catalog.item.${item.id}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Column(
           children: [
-            DishGlyph(iconKey: item.iconKey, imageUrl: item.imageUrl, size: 92),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (item.badge != null) ...[
+                          Text(
+                            item.badge!,
+                            style: MidnightType.label.copyWith(
+                              color: Midnight.accent,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                        ],
+                        Text(
                           item.name,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                          style: MidnightType.bodyStrong.copyWith(
+                            fontSize: 13,
                             color: Midnight.ink,
                           ),
                         ),
-                      ),
-                      if (item.badge != null) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: MidnightTint.amber.acc.withValues(
-                              alpha: 0.149,
-                            ),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            item.badge!,
-                            style: TextStyle(
+                        if (description.isNotEmpty) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            description,
+                            style: MidnightType.body.copyWith(
                               fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                              color: tint.acc,
+                              color: Midnight.muted,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
+                        ],
                       ],
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    item.description,
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.5,
-                      color: Midnight.muted,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          gradient: tint.gradient,
-                          borderRadius: BorderRadius.circular(12),
+                  const SizedBox(width: 12),
+                  Text(
+                    catalogPrice(item.price),
+                    style: MidnightType.bodyStrong.copyWith(
+                      color: Midnight.ink,
+                      fontFeatures: MidnightType.tabular,
+                    ),
+                  ),
+                  if (item.imageUrl != null) ...[
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 64,
+                      height: 64,
+                      child: ColoredBox(
+                        color: Midnight.placeholder,
+                        child: ContentImage(
+                          imageUrl: item.imageUrl,
+                          iconKey: item.iconKey,
+                          color: Midnight.muted,
                         ),
-                        child: Icon(Icons.add, size: 22, color: tint.ink),
                       ),
-                      const Spacer(),
-                      Text(
-                        catalogPrice(item.price),
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w900,
-                          color: tint.acc,
-                        ),
-                      ),
-                    ],
+                    ),
+                  ],
+                  const SizedBox(width: 12),
+                  Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Midnight.line),
+                    ),
+                    child: Icon(Icons.add, size: 16, color: Midnight.ink),
                   ),
                 ],
               ),
             ),
+            Container(height: 1, color: Midnight.line),
           ],
         ),
       ),

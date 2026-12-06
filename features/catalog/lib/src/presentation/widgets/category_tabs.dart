@@ -3,51 +3,55 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/menu.dart';
 
-/// Horizontal category tabs (design r2: برجر / شاورما / وجبات ...).
-/// Pure UI (rule 12).
+/// The sticky category rail (Atelier, restaurant type): text only, 12px,
+/// the active one underlined in the accent. No chips, no fills.
 class CategoryTabs extends StatelessWidget {
   const CategoryTabs({
     super.key,
     required this.categories,
     required this.selectedId,
     required this.onSelected,
+    this.inset = 20,
   });
 
   final List<MenuCategory> categories;
   final String? selectedId;
   final ValueChanged<String> onSelected;
+  final double inset;
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
     return SizedBox(
-      height: 48,
+      height: 38,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.symmetric(horizontal: inset),
         itemCount: categories.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => const SizedBox(width: 20),
         itemBuilder: (context, index) {
           final category = categories[index];
           final selected = category.id == selectedId;
           return GestureDetector(
             key: Key('catalog.category.${category.id}'),
+            behavior: HitTestBehavior.opaque,
             onTap: () => onSelected(category.id),
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              decoration: BoxDecoration(
-                gradient: selected ? tint.gradient : null,
-                color: selected ? null : Midnight.glass2,
-                borderRadius: BorderRadius.circular(13),
-                border: selected ? null : Border.all(color: Midnight.line),
-              ),
-              child: Text(
-                category.name,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
-                  color: selected ? tint.ink : Midnight.label,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.only(bottom: 5),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: selected ? Midnight.accent : Colors.transparent,
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+                child: Text(
+                  category.name,
+                  style: MidnightType.bodyStrong.copyWith(
+                    fontSize: 12,
+                    color: selected ? Midnight.ink : Midnight.muted,
+                  ),
                 ),
               ),
             ),
