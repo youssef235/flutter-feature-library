@@ -37,6 +37,15 @@ android {
         versionName = flutter.versionName
     }
 
+    // The Firebase plugins ship lint tasks that break on the CI's toolchain
+    // (a Java 21 method missing at lint time), and a release build runs them
+    // as lintVital. The app's own checks are the analyzer and the test suite,
+    // so the Android lint pass is off for release builds.
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

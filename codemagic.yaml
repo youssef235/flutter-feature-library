@@ -23,7 +23,7 @@ workflows:
     max_build_duration: 30
     environment:
       flutter: stable
-      java: 17
+      java: 21
     scripts:
       - name: Build release APK (store preset)
         script: bash tools/android_ci_check.sh store
@@ -37,7 +37,7 @@ workflows:
     max_build_duration: 30
     environment:
       flutter: stable
-      java: 17
+      java: 21
     scripts:
       - name: Build the app APK
         script: python3 tools/ci_app_build.py android
