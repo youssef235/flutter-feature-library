@@ -57,7 +57,7 @@ class _TemplateCard extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: AlignmentDirectional.topStart,
@@ -73,28 +73,25 @@ class _TemplateCard extends StatelessWidget {
             ),
           ],
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: SizedBox(
-                width: 92,
-                height: 92,
-                child: Image.asset(
-                  'assets/templates/${template.id}.webp',
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
-                  filterQuality: FilterQuality.high,
-                  excludeFromSemantics: true,
-                  errorBuilder: (_, _, _) => ColoredBox(
-                    color: white.withValues(alpha: .18),
-                    child: Icon(templateIcon(template.id), color: white),
-                  ),
+            SizedBox(
+              height: 164,
+              child: Image.asset(
+                'assets/templates/${template.id}.webp',
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+                filterQuality: FilterQuality.high,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) => ColoredBox(
+                  color: white.withValues(alpha: .18),
+                  child: Icon(templateIcon(template.id), color: white),
                 ),
               ),
             ),
-            const SizedBox(width: 14),
-            Expanded(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -114,35 +111,45 @@ class _TemplateCard extends StatelessWidget {
                     template.title,
                     style: TextStyle(
                       color: white,
-                      fontSize: 16,
+                      fontSize: 17,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 4),
                   Text(
                     template.blurb,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: white.withValues(alpha: .93),
-                      fontSize: 11.5,
-                      height: 1.4,
+                      fontSize: 12,
+                      height: 1.45,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${arabicDigits(template.screens)} شاشة · '
-                    '${arabicDigits(template.components.length)} مكوّنات',
-                    style: TextStyle(
-                      color: white.withValues(alpha: .95),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${arabicDigits(template.screens)} شاشة · '
+                          '${arabicDigits(template.components.length)} مكوّنات',
+                          style: TextStyle(
+                            color: white.withValues(alpha: .95),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_left,
+                        size: 20,
+                        color: white.withValues(alpha: .9),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_left, color: white.withValues(alpha: .9)),
           ],
         ),
       ),
