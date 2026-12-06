@@ -3,6 +3,7 @@ import 'package:banna_app/app_pages.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'support/memory_apps_api.dart';
 
 class _Stub extends FeatureModule {

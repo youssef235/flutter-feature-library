@@ -33,6 +33,50 @@ void main() {
     expect(seen.length, codes.length, reason: 'no two codes share a message');
   });
 
+  test('only a request that never reached the server says that', () {
+    // A transport failure: the core says so in its own words, no status.
+    expect(
+      friendlyApiMessage(
+        const ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة تانية.'),
+      ),
+      contains('تعذّر الاتصال'),
+    );
+    // Our own parse failure, no status: not the network either.
+    expect(
+      friendlyApiMessage(const ApiException('رد غير متوقع من السيرفر')),
+      isNot(contains('تعذّر الاتصال')),
+    );
+    // A 500 is the server answering, so it is never "could not connect".
+    expect(
+      friendlyApiMessage(const ApiException('boom', statusCode: 500)),
+      isNot(contains('تعذّر الاتصال')),
+    );
+    // A 400 with a reason from the backend keeps that reason.
+    expect(
+      friendlyApiMessage(
+        const ApiException('الصورة أكبر من 5 ميجا', statusCode: 400),
+      ),
+      'الصورة أكبر من 5 ميجا',
+    );
+    // An English 400 with a code shows the code, never the network.
+    final english = friendlyApiMessage(
+      const ApiException(
+        'payload too large',
+        statusCode: 400,
+        code: 'MEDIA_TOO_LARGE',
+      ),
+    );
+    expect(english, contains('MEDIA_TOO_LARGE'));
+    expect(english, isNot(contains('تعذّر الاتصال')));
+    expect(english, isNot(contains('payload too large')));
+  });
+
+  test('a failure in our own code is not blamed on the network', () {
+    final m = friendlyApiMessage(StateError('null check'));
+    expect(m, isNot(contains('تعذّر الاتصال')));
+    expect(m, contains('غير متوقع'));
+  });
+
   test('401 and 403 are told apart', () {
     expect(
       friendlyApiMessage(const ApiException('x', statusCode: 401)),

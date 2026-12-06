@@ -9,6 +9,7 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'support/memory_apps_api.dart';
 
 void main() {

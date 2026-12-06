@@ -3,6 +3,7 @@ import 'package:banna_app/apps_api.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'support/memory_apps_api.dart';
 
 Future<AppsStore> _store(MemoryAppsApi api) async {
@@ -185,6 +186,17 @@ void main() {
       'حصل خطأ. جرّب مرة تانية.',
     );
     expect(m(const ApiException('رسالة عربية')), 'رسالة عربية');
-    expect(friendlyApiMessage(Exception('socket')), contains('تعذّر الاتصال'));
+    // A bare exception is not proof the request never arrived.
+    expect(
+      friendlyApiMessage(Exception('socket')),
+      isNot(contains('تعذّر الاتصال')),
+    );
+    // The transport layer's own words are the only thing that say it.
+    expect(
+      friendlyApiMessage(
+        const ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة تانية.'),
+      ),
+      contains('تعذّر الاتصال'),
+    );
   });
 }

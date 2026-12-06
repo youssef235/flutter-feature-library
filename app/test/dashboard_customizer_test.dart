@@ -3,6 +3,7 @@ import 'package:banna_app/dashboard_customizer.dart';
 import 'package:banna_app/dashboard_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'support/memory_apps_api.dart';
 
 /// The app owner arranges their own dashboard: order, hidden pages, names.
@@ -74,7 +75,9 @@ void main() {
   testWidgets('the pages show in the app own order', (t) async {
     await open(t, pages);
     expect(find.byKey(const Key('dashboard.card')), findsOneWidget);
-    final first = t.getTopLeft(find.byKey(const Key('dashboard.row.categories')));
+    final first = t.getTopLeft(
+      find.byKey(const Key('dashboard.row.categories')),
+    );
     final last = t.getTopLeft(find.byKey(const Key('dashboard.row.orders')));
     expect(first.dy, lessThan(last.dy));
     expect(find.text('لوحة التحكم'), findsOneWidget);
@@ -98,8 +101,12 @@ void main() {
     t,
   ) async {
     await open(t, pages);
-    final up = t.widget<IconButton>(find.byKey(const Key('dashboard.up.categories')));
-    final down = t.widget<IconButton>(find.byKey(const Key('dashboard.down.orders')));
+    final up = t.widget<IconButton>(
+      find.byKey(const Key('dashboard.up.categories')),
+    );
+    final down = t.widget<IconButton>(
+      find.byKey(const Key('dashboard.down.orders')),
+    );
     expect(up.onPressed, isNull);
     expect(down.onPressed, isNull);
   });
@@ -126,9 +133,7 @@ void main() {
     });
   });
 
-  testWidgets('a saved layout comes back when the page opens again', (
-    t,
-  ) async {
+  testWidgets('a saved layout comes back when the page opens again', (t) async {
     await open(t, pages);
     savedSettings()['dashboard'] = {
       'order': ['store_orders.orders'],
@@ -147,7 +152,9 @@ void main() {
     );
     await t.pump(const Duration(milliseconds: 50));
     final orders = t.getTopLeft(find.byKey(const Key('dashboard.row.orders')));
-    final products = t.getTopLeft(find.byKey(const Key('dashboard.row.products')));
+    final products = t.getTopLeft(
+      find.byKey(const Key('dashboard.row.products')),
+    );
     expect(orders.dy, lessThan(products.dy), reason: 'saved order first');
     final switchWidget = t.widget<Switch>(
       find.byKey(const Key('dashboard.show.categories')),

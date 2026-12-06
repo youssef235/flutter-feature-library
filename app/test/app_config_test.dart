@@ -6,17 +6,15 @@ void main() {
     const build = {'auth', 'store_catalog', 'store_orders', 'profile'};
 
     test('the server closes a feature the build has', () {
-      expect(
-        shownFeatures(build, ['auth', 'store_catalog', 'profile']),
-        {'auth', 'store_catalog', 'profile'},
-      );
+      expect(shownFeatures(build, ['auth', 'store_catalog', 'profile']), {
+        'auth',
+        'store_catalog',
+        'profile',
+      });
     });
 
     test('the server never opens a feature the build does not have', () {
-      expect(
-        shownFeatures(build, ['auth', 'crm', 'erp']),
-        {'auth'},
-      );
+      expect(shownFeatures(build, ['auth', 'crm', 'erp']), {'auth'});
     });
 
     test('an empty list closes everything', () {

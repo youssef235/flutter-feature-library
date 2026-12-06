@@ -39,18 +39,29 @@ void main() {
     test('without the profile no profile package or code is pulled in', () {
       final ids = resolveFeatures(const ['store_catalog'], deps, factories);
       expect(packageIds(ids, factories), isNot(contains('profile')));
-      expect(renderRegistry(ids, factories), isNot(contains('feature_profile')));
+      expect(
+        renderRegistry(ids, factories),
+        isNot(contains('feature_profile')),
+      );
       final choice = renderCoreChoice(ids);
       expect(choice, contains('PlainCoreConnector'));
       expect(choice, isNot(contains('core_connector.dart')));
       expect(choice, contains('coreHasProfile = false'));
-      final bookings = resolveFeatures(const ['booking_catalog'], deps, factories);
+      final bookings = resolveFeatures(
+        const ['booking_catalog'],
+        deps,
+        factories,
+      );
       expect(packageIds(bookings, factories), isNot(contains('profile')));
     });
 
     test('the core connector wires only the composed features', () {
       // Profile alone: its wiring and nothing of settings or theme_mode.
-      final ids = resolveFeatures(const ['store_catalog', 'profile'], deps, factories);
+      final ids = resolveFeatures(
+        const ['store_catalog', 'profile'],
+        deps,
+        factories,
+      );
       expect(packageIds(ids, factories), contains('profile'));
       final choice = renderCoreChoice(ids);
       expect(choice, contains("import 'profile_wiring.dart'"));
@@ -58,31 +69,53 @@ void main() {
       expect(choice, isNot(contains('theme_mode')));
       expect(choice, contains('coreHasProfile = true'));
       // Settings and theme_mode alone, without the profile.
-      final looks = resolveFeatures(const ['store_catalog', 'settings', 'theme_mode'], deps, factories);
+      final looks = resolveFeatures(
+        const ['store_catalog', 'settings', 'theme_mode'],
+        deps,
+        factories,
+      );
       final c2 = renderCoreChoice(looks);
       expect(c2, contains('SettingsWiring, ThemeModeWiring'));
       expect(c2, isNot(contains('ProfileWiring')));
       // The full set is the committed default (platform build): CoreConnector.
-      final all = resolveFeatures(const ['store_catalog', 'profile', 'settings', 'theme_mode'], deps, factories);
+      final all = resolveFeatures(
+        const ['store_catalog', 'profile', 'settings', 'theme_mode'],
+        deps,
+        factories,
+      );
       expect(
         File('lib/connectors/core_choice.g.dart').readAsStringSync(),
         renderCoreChoice(all),
       );
     });
 
-    test('settings, notifications and theme_mode are packages only when picked', () {
-      final ids = resolveFeatures(const ['store_catalog', 'profile'], deps, factories);
-      final pk = packageIds(ids, factories);
-      for (final f in ['settings', 'notifications', 'theme_mode']) {
-        expect(pk, isNot(contains(f)));
-      }
-      final hooks = renderHostHooks(ids);
-      expect(hooks, isNot(contains('feature_settings')));
-      expect(hooks, isNot(contains('feature_theme_mode')));
-      expect(hooks, isNot(contains('feature_notifications')));
-      final picked = resolveFeatures(const ['store_catalog', 'settings', 'notifications', 'theme_mode'], deps, factories);
-      expect(packageIds(picked, factories), containsAll(['settings', 'notifications', 'theme_mode']));
-    });
+    test(
+      'settings, notifications and theme_mode are packages only when picked',
+      () {
+        final ids = resolveFeatures(
+          const ['store_catalog', 'profile'],
+          deps,
+          factories,
+        );
+        final pk = packageIds(ids, factories);
+        for (final f in ['settings', 'notifications', 'theme_mode']) {
+          expect(pk, isNot(contains(f)));
+        }
+        final hooks = renderHostHooks(ids);
+        expect(hooks, isNot(contains('feature_settings')));
+        expect(hooks, isNot(contains('feature_theme_mode')));
+        expect(hooks, isNot(contains('feature_notifications')));
+        final picked = resolveFeatures(
+          const ['store_catalog', 'settings', 'notifications', 'theme_mode'],
+          deps,
+          factories,
+        );
+        expect(
+          packageIds(picked, factories),
+          containsAll(['settings', 'notifications', 'theme_mode']),
+        );
+      },
+    );
 
     test('auto-adds what a feature requires', () {
       final ids = resolveFeatures(const ['store_cart'], deps, factories);
@@ -137,10 +170,7 @@ void main() {
         ' store_catalog , store_cart ',
       ], workingDirectory: '..');
       expect(ok.exitCode, 0, reason: '${ok.stderr}');
-      expect(
-        (ok.stdout as String).trim(),
-        'auth,store_catalog,store_cart',
-      );
+      expect((ok.stdout as String).trim(), 'auth,store_catalog,store_cart');
 
       final registry = '${tmp.path}/registry.g.dart';
       final pubspec = File('${tmp.path}/pubspec.yaml')
@@ -162,37 +192,40 @@ void main() {
       expect(pubspec.readAsStringSync(), before);
     });
 
-    test('the CLI fails (exit 2, writes nothing) when FEATURES is empty or blank', () async {
-      final tmp = Directory.systemTemp.createTempSync('compose_empty');
-      addTearDown(() => tmp.deleteSync(recursive: true));
-      final registry = '${tmp.path}/registry.g.dart';
-      final pubspec = File('${tmp.path}/pubspec.yaml')
-        ..writeAsStringSync(File('pubspec.yaml').readAsStringSync());
-      final before = pubspec.readAsStringSync();
-      for (final raw in ['', ' , ,']) {
-        final r = await Process.run('dart', [
-          'run',
-          'tools/compose.dart',
-          '--features',
-          raw,
-          '--pubspec',
-          pubspec.path,
-          '--registry',
-          registry,
-        ], workingDirectory: '..');
-        expect(r.exitCode, 2, reason: 'raw="$raw"');
-        expect(r.stderr as String, contains('features is empty'));
-      }
-      expect(File(registry).existsSync(), isFalse);
-      expect(pubspec.readAsStringSync(), before);
-    });
+    test(
+      'the CLI fails (exit 2, writes nothing) when FEATURES is empty or blank',
+      () async {
+        final tmp = Directory.systemTemp.createTempSync('compose_empty');
+        addTearDown(() => tmp.deleteSync(recursive: true));
+        final registry = '${tmp.path}/registry.g.dart';
+        final pubspec = File('${tmp.path}/pubspec.yaml')
+          ..writeAsStringSync(File('pubspec.yaml').readAsStringSync());
+        final before = pubspec.readAsStringSync();
+        for (final raw in ['', ' , ,']) {
+          final r = await Process.run('dart', [
+            'run',
+            'tools/compose.dart',
+            '--features',
+            raw,
+            '--pubspec',
+            pubspec.path,
+            '--registry',
+            registry,
+          ], workingDirectory: '..');
+          expect(r.exitCode, 2, reason: 'raw="$raw"');
+          expect(r.stderr as String, contains('features is empty'));
+        }
+        expect(File(registry).existsSync(), isFalse);
+        expect(pubspec.readAsStringSync(), before);
+      },
+    );
 
     test('the store connector pulls only the packages of its parts', () {
       // Changed on purpose (package split, step 1): it used to pin that one
       // store feature brought all seven store packages.
-      final pkgs = packageIds(const ['store_catalog'], factories)
-          .where((i) => i.startsWith('store_'))
-          .toList();
+      final pkgs = packageIds(const [
+        'store_catalog',
+      ], factories).where((i) => i.startsWith('store_')).toList();
       expect(pkgs, ['store_catalog']);
       expect(
         connectorsFor(const ['store_catalog'], factories),

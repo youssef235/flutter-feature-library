@@ -38,27 +38,33 @@ void main() {
 
   test('a page icon follows what the page holds, with a plain fallback', () {
     expect(
-      dashboardIcon(const DashboardPage(
-        id: 'store.orders',
-        collection: 'store-orders',
-        label: 'الطلبات',
-      )),
+      dashboardIcon(
+        const DashboardPage(
+          id: 'store.orders',
+          collection: 'store-orders',
+          label: 'الطلبات',
+        ),
+      ),
       Icons.receipt_long_outlined,
     );
     expect(
-      dashboardIcon(const DashboardPage(
-        id: 'store.products',
-        collection: 'products',
-        label: 'المنتجات',
-      )),
+      dashboardIcon(
+        const DashboardPage(
+          id: 'store.products',
+          collection: 'products',
+          label: 'المنتجات',
+        ),
+      ),
       Icons.inventory_2_outlined,
     );
     expect(
-      dashboardIcon(const DashboardPage(
-        id: 'x.unknown',
-        collection: 'mystery',
-        label: 'حاجة',
-      )),
+      dashboardIcon(
+        const DashboardPage(
+          id: 'x.unknown',
+          collection: 'mystery',
+          label: 'حاجة',
+        ),
+      ),
       Icons.dashboard_outlined,
     );
   });

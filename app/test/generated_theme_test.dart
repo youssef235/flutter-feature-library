@@ -31,7 +31,9 @@ void main() {
       StoreCatalogFeature()..init(ctx),
       ThemeModeFeature()..init(ctx),
     ];
-    await tester.pumpWidget(GeneratedApp(template: 'store', eventBus: bus, features: features));
+    await tester.pumpWidget(
+      GeneratedApp(template: 'store', eventBus: bus, features: features),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(MidnightThemeConfig.light, isFalse);
   });
@@ -49,7 +51,9 @@ void main() {
       StoreCatalogFeature()..init(ctx),
       SettingsFeature()..init(ctx),
     ];
-    await tester.pumpWidget(GeneratedApp(template: 'store', eventBus: bus, features: features));
+    await tester.pumpWidget(
+      GeneratedApp(template: 'store', eventBus: bus, features: features),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     UserSettings pick(AppThemeMode m) => UserSettings(
       userId: 'u1',
@@ -79,7 +83,9 @@ void main() {
       SettingsFeature()..init(ctx),
       ThemeModeFeature()..init(ctx),
     ];
-    await tester.pumpWidget(GeneratedApp(template: 'store', eventBus: bus, features: features));
+    await tester.pumpWidget(
+      GeneratedApp(template: 'store', eventBus: bus, features: features),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     bus.emit(
       const SettingsUpdated(

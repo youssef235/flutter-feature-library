@@ -40,8 +40,14 @@ void main() {
     final ids = resolveFeatures(preset, deps, factories);
     final text = renderRegistry(ids, factories);
     for (final cls in const [
-      'CatalogFeature', 'CartFeature', 'OrdersFeature', 'FavoritesFeature',
-      'RatingFeature', 'AddressesFeature', 'CouponsFeature', 'LoyaltyFeature',
+      'CatalogFeature',
+      'CartFeature',
+      'OrdersFeature',
+      'FavoritesFeature',
+      'RatingFeature',
+      'AddressesFeature',
+      'CouponsFeature',
+      'LoyaltyFeature',
       'SupportFeature',
     ]) {
       expect(text, contains('$cls('), reason: cls);
@@ -53,7 +59,10 @@ void main() {
   test('without addresses, orders gets no change-address route', () {
     final ids = resolveFeatures(const ['orders'], deps, factories);
     expect(ids, isNot(contains('addresses')));
-    expect(renderRegistry(ids, factories), isNot(contains('changeAddressRoute')));
+    expect(
+      renderRegistry(ids, factories),
+      isNot(contains('changeAddressRoute')),
+    );
   });
 
   test('the restaurant package ids stay the legacy ones', () {

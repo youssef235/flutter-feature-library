@@ -183,8 +183,9 @@ class MemoryAppsApi implements AppsApi {
   PaymobSettings paymob = const PaymobSettings.empty();
   final List<Map<String, String?>> paymobSaves = [];
 
-  static String? _last4(String? v) =>
-      v == null || v.isEmpty ? null : v.substring(v.length < 4 ? 0 : v.length - 4);
+  static String? _last4(String? v) => v == null || v.isEmpty
+      ? null
+      : v.substring(v.length < 4 ? 0 : v.length - 4);
 
   @override
   Future<PaymobSettings> paymobSettings(String userId) async {

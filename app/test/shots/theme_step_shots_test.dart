@@ -60,7 +60,9 @@ void main() {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           home: NewAppWizard(
-            features: [for (final id in AppTemplate.store.components) _Stub(id)],
+            features: [
+              for (final id in AppTemplate.store.components) _Stub(id),
+            ],
             store: AppsStore.memory(api: MemoryAppsApi()),
             initial: AppTemplate.store,
           ),

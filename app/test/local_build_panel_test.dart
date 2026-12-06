@@ -79,42 +79,45 @@ void main() {
     expect(find.textContaining('run.ps1'), findsOneWidget);
   });
 
-  testWidgets('build on my computer: sends the app, shows progress, downloads', (
+  testWidgets(
+    'build on my computer: sends the app, shows progress, downloads',
+    (tester) async {
+      final fake = _Fake(
+        states: const [
+          LocalJob(state: 'exporting', step: 'تجهيز الكود المصدري'),
+          LocalJob(state: 'building', step: 'بناء الـ APK', lastLine: 'Gradle'),
+          LocalJob(state: 'done', step: 'جاهز', bytes: 100),
+        ],
+      );
+      debugLocalRunner = fake;
+      await _pump(tester);
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('local_build')));
+      await tester.pump();
+      await tester.pump();
+      expect(fake.sentId, 'app-1');
+      expect(fake.sentName, 'مطعم الأمل');
+      expect(fake.sent, {
+        'template': 'restaurant',
+        'features': ['auth', 'catalog'],
+        'themeMode': 'dark',
+        'primaryColor': '#112233',
+      });
+      expect(find.byKey(const Key('local_progress')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text('بناء الـ APK'), findsOneWidget);
+      expect(find.text('Gradle'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.byKey(const Key('local_download')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('local_download')));
+      await tester.pump();
+      expect(fake.downloaded, 'job1');
+    },
+  );
+
+  testWidgets('failed build shows the error and offers to retry', (
     tester,
   ) async {
-    final fake = _Fake(
-      states: const [
-        LocalJob(state: 'exporting', step: 'تجهيز الكود المصدري'),
-        LocalJob(state: 'building', step: 'بناء الـ APK', lastLine: 'Gradle'),
-        LocalJob(state: 'done', step: 'جاهز', bytes: 100),
-      ],
-    );
-    debugLocalRunner = fake;
-    await _pump(tester);
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('local_build')));
-    await tester.pump();
-    await tester.pump();
-    expect(fake.sentId, 'app-1');
-    expect(fake.sentName, 'مطعم الأمل');
-    expect(fake.sent, {
-      'template': 'restaurant',
-      'features': ['auth', 'catalog'],
-      'themeMode': 'dark',
-      'primaryColor': '#112233',
-    });
-    expect(find.byKey(const Key('local_progress')), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
-    expect(find.text('بناء الـ APK'), findsOneWidget);
-    expect(find.text('Gradle'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
-    expect(find.byKey(const Key('local_download')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('local_download')));
-    await tester.pump();
-    expect(fake.downloaded, 'job1');
-  });
-
-  testWidgets('failed build shows the error and offers to retry', (tester) async {
     debugLocalRunner = _Fake(
       states: const [
         LocalJob(state: 'failed', step: 'فشل', error: 'flutter not found'),

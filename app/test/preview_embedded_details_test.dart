@@ -5,6 +5,7 @@ import 'package:banna_app/shell/inline_preview.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'support/memory_apps_api.dart';
 
 /// The preview is always on the details page, as an iframe that makes its own

@@ -837,7 +837,9 @@ class AppsStore extends ChangeNotifier {
   }) async {
     final uid = _userId;
     final api = this.api;
-    if (uid == null || api == null) throw const AppsFailure('سجّل دخولك الأول.');
+    if (uid == null || api == null) {
+      throw const AppsFailure('سجّل دخولك الأول.');
+    }
     try {
       final saved = await api.savePaymobSettings(
         uid,
@@ -977,9 +979,25 @@ class AppsStore extends ChangeNotifier {
 /// A user-presentable reason an apps action failed.
 /// Arabic text for a failed platform call. Known backend codes and statuses
 /// get a specific message; any other English or empty backend text is never
-/// shown raw.
+/// shown raw. A request that never reached the server is the only thing
+/// called "could not connect"; every other failure names the reason the
+/// server gave.
 String friendlyApiMessage(Object e) {
-  if (e is! ApiException) return 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.';
+  if (e is! ApiException) {
+    // Something broke on our side (a parse, a null, a bug): not the network.
+    return 'حصل خطأ غير متوقع. جرّب تاني، ولو اتكرر ابعتلي الرسالة دي.';
+  }
+
+  if (e.statusCode == null) {
+    // The transport layer says so in its own words when the request never
+    // got an answer (no connection, CORS, DNS, timeout). Anything else with
+    // no status came from our side and must not be blamed on the network.
+    if (e.message.contains('تعذّر الاتصال')) {
+      return 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.';
+    }
+    final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(e.message);
+    return arabic ? e.message : 'حصل خطأ. جرّب مرة تانية.';
+  }
   const byCode = <String, String>{
     'DOWNLOAD_MOVED': 'صفحتك قديمة. حدّث الصفحة وجرّب التحميل تاني.',
     'BUILD_NOT_READY': 'البناء لسه ما اكتملش.',
@@ -1009,8 +1027,11 @@ String friendlyApiMessage(Object e) {
     case final int c when c >= 500:
       return 'السيرفر عنده مشكلة مؤقتة. جرّب بعد شوية.';
   }
+  // A 400/422 and anything unmapped: the server said why, so say it.
   final hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(e.message);
-  return hasArabic ? e.message : 'حصل خطأ. جرّب مرة تانية.';
+  if (hasArabic) return e.message;
+  if (e.code != null) return 'السيرفر رفض الطلب (${e.code}). جرّب تاني.';
+  return 'السيرفر رفض الطلب (${e.statusCode}). جرّب تاني.';
 }
 
 class AppsFailure implements Exception {

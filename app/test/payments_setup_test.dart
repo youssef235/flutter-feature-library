@@ -1,5 +1,4 @@
 import 'package:app_core/app_core.dart';
-import 'package:banna_app/apps_api.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/payments_setup.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,9 +122,7 @@ void main() {
     expect(find.textContaining('•••• 4321'), findsWidgets);
   });
 
-  testWidgets('a save that fails says so and keeps the typed keys', (
-    t,
-  ) async {
+  testWidgets('a save that fails says so and keeps the typed keys', (t) async {
     api.failNext['savePaymobSettings'] = const ApiException('الشبكة وقعت');
     await open(t);
     await t.enterText(find.byKey(const Key('paymob.secret')), 'sk_test_abc123');

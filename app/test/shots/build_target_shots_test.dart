@@ -76,11 +76,7 @@ void main() {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: designTheme(),
-          home: AppDetailsPage(
-            features: features,
-            store: store,
-            appId: app.id,
-          ),
+          home: AppDetailsPage(features: features, store: store, appId: app.id),
         ),
       ),
     );

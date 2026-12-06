@@ -4,6 +4,7 @@ import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/ui/platform_features.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'support/memory_apps_api.dart';
 
 Future<(AppsStore, MemoryAppsApi, String)> _readyApp() async {

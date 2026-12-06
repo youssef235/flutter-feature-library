@@ -46,8 +46,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.textContaining('غير متاح: محتاج بناء أندرويد'), findsOneWidget);
-    expect(find.textContaining('غير متاح: محتاج بناء ناجح الأول'), findsWidgets);
-    expect(find.textContaining('غير متاح: التطبيق لسه من غير مفتاح'), findsOneWidget);
+    expect(
+      find.textContaining('غير متاح: محتاج بناء ناجح الأول'),
+      findsWidgets,
+    );
+    expect(
+      find.textContaining('غير متاح: التطبيق لسه من غير مفتاح'),
+      findsOneWidget,
+    );
     expect(find.text('حمّل APK'), findsNothing);
   });
 
@@ -72,7 +78,11 @@ void main() {
     expect(find.text('حمّل APK'), findsOneWidget);
     expect(find.textContaining('جاهز للتحميل'), findsOneWidget);
     // The build is an APK, so the AAB card offers to start a bundle build.
-    for (var i = 0; i < 5 && find.text('اطلب نسخة AAB').evaluate().isEmpty; i++) {
+    for (
+      var i = 0;
+      i < 5 && find.text('اطلب نسخة AAB').evaluate().isEmpty;
+      i++
+    ) {
       await tester.pump(const Duration(milliseconds: 50));
     }
     expect(find.text('اطلب نسخة AAB'), findsOneWidget);

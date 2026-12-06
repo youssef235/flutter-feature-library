@@ -646,8 +646,7 @@ void main() {
       addTearDown(eventBus.dispose);
       final context = _freshContext(eventBus);
       final fake = FakeStorePaymentRepository();
-      final storePayment = StorePaymentFeature(repository: fake)
-        ..init(context);
+      final storePayment = StorePaymentFeature(repository: fake)..init(context);
       addTearDown(storePayment.cubit.close);
 
       await storePayment.cubit.loadFor('u1', total: 4292);

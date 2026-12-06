@@ -32,7 +32,9 @@ Future<void> _signedIn(
   final bus = EventBus();
   final ctx = FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore());
   final features = build(ctx);
-  await tester.pumpWidget(GeneratedApp(template: 'store', eventBus: bus, features: features));
+  await tester.pumpWidget(
+    GeneratedApp(template: 'store', eventBus: bus, features: features),
+  );
   await tester.pump(const Duration(milliseconds: 100));
   final auth = features.whereType<AuthFeature>().first;
   await tester.runAsync(() async {

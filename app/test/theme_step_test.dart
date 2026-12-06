@@ -5,6 +5,7 @@ import 'package:banna_app/local_runner.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'support/memory_apps_api.dart';
 
 /// Walks the wizard up to the colors step (template, name, components).
@@ -22,7 +23,9 @@ Future<(AppsStore, AppProject?)> _toColors(
     ),
   ];
   await tester.pumpWidget(
-    MaterialApp(home: HomeScreen(features: features, store: store)),
+    MaterialApp(
+      home: HomeScreen(features: features, store: store),
+    ),
   );
   final auth = features.whereType<AuthFeature>().first;
   await tester.runAsync(() async {
@@ -86,8 +89,9 @@ void main() {
     expect(find.byKey(const Key('theme_preview')), findsOneWidget);
     // Side by side: the preview starts at the top of the page, not below the
     // controls the way it does on a phone.
-    final previewTop =
-        tester.getTopLeft(find.byKey(const Key('look_preview_card'))).dy;
+    final previewTop = tester
+        .getTopLeft(find.byKey(const Key('look_preview_card')))
+        .dy;
     final controlsTop = tester.getTopLeft(find.text('شكل التطبيق')).dy;
     expect((previewTop - controlsTop).abs(), lessThan(60));
     store.dispose();

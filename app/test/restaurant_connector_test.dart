@@ -216,7 +216,8 @@ void composeTests() {
     // is imported when every store feature is composed; a partial selection
     // is covered by store_parts_test.dart.
     final t = renderConnectors(
-      resolveFeatures(const [
+      resolveFeatures(
+        const [
           'store_catalog',
           'store_cart',
           'store_payment',
@@ -224,7 +225,10 @@ void composeTests() {
           'store_favorites',
           'store_coupons',
           'store_support',
-        ], deps, fac),
+        ],
+        deps,
+        fac,
+      ),
       fac,
     );
     expect(t, contains("import 'store_connector.dart';"));

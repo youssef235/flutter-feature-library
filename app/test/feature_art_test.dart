@@ -13,7 +13,8 @@ void main() {
       expect(
         featureArtPaths.containsKey(id) || featureArtFallbackIds.contains(id),
         isTrue,
-        reason: '$id has no art in featureArtPaths and is not a listed fallback',
+        reason:
+            '$id has no art in featureArtPaths and is not a listed fallback',
       );
     }
   });
@@ -27,20 +28,22 @@ void main() {
     }
   });
 
-  testWidgets('a component with art draws its svg, one without draws the icon',
-      (tester) async {
-    await tester.pumpWidget(
-      const Directionality(
-        textDirection: TextDirection.rtl,
-        child: Column(
-          children: [
-            FeatureArt(id: 'auth', fallbackIcon: Icons.lock_rounded),
-            FeatureArt(id: 'no_such_component', fallbackIcon: Icons.star),
-          ],
+  testWidgets(
+    'a component with art draws its svg, one without draws the icon',
+    (tester) async {
+      await tester.pumpWidget(
+        const Directionality(
+          textDirection: TextDirection.rtl,
+          child: Column(
+            children: [
+              FeatureArt(id: 'auth', fallbackIcon: Icons.lock_rounded),
+              FeatureArt(id: 'no_such_component', fallbackIcon: Icons.star),
+            ],
+          ),
         ),
-      ),
-    );
-    expect(find.byType(SvgPicture), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsOneWidget);
-  });
+      );
+      expect(find.byType(SvgPicture), findsOneWidget);
+      expect(find.byIcon(Icons.star), findsOneWidget);
+    },
+  );
 }

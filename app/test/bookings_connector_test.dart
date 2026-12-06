@@ -141,12 +141,12 @@ void main() {
   });
 
   test('a bookings app imports only the bookings connector', () {
-    final deps =
-        jsonDecode(File('../docs/feature-dependencies.json').readAsStringSync())
-            as Map<String, dynamic>;
-    final fac =
-        jsonDecode(File('../docs/feature-factories.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final deps = jsonDecode(
+      File('../docs/feature-dependencies.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final fac = jsonDecode(
+      File('../docs/feature-factories.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final preset = List<String>.from(
       (deps['template_presets'] as Map)['bookings'] as List,
     );

@@ -5,6 +5,7 @@ import 'package:banna_app/home_screen.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'support/memory_apps_api.dart';
 
 Future<AppsStore> _store(MemoryAppsApi api) async {
@@ -30,7 +31,9 @@ Future<(AppsStore, MemoryAppsApi, AppProject)> _openApp(
     ),
   ];
   await tester.pumpWidget(
-    MaterialApp(home: HomeScreen(features: features, store: store)),
+    MaterialApp(
+      home: HomeScreen(features: features, store: store),
+    ),
   );
   final auth = features.whereType<AuthFeature>().first;
   await tester.runAsync(() async {
@@ -110,11 +113,7 @@ void main() {
     await expectLater(
       store.downloadIos(app.id),
       throwsA(
-        isA<AppsFailure>().having(
-          (e) => e.message,
-          'message',
-          contains('APK'),
-        ),
+        isA<AppsFailure>().having((e) => e.message, 'message', contains('APK')),
       ),
     );
     expect(api.linksIssued, 0);

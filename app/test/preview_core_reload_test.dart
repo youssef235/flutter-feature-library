@@ -43,8 +43,7 @@ final class _NotificationsRepo implements NotificationsRepository {
   );
 
   @override
-  Future<PushDevices> devices(String userId) async =>
-      const PushDevices.none();
+  Future<PushDevices> devices(String userId) async => const PushDevices.none();
 
   @override
   Future<PushDevice> registerDevice(

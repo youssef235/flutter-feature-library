@@ -136,9 +136,8 @@ void main() {
       final image = await boundary.toImage(pixelRatio: 1);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       Directory('/tmp/shots').createSync(recursive: true);
-      await File('/tmp/shots/embed-look.png').writeAsBytes(
-        data!.buffer.asUint8List(),
-      );
+      await File('/tmp/shots/embed-look.png')
+          .writeAsBytes(data!.buffer.asUint8List());
     });
     MidnightThemeConfig.reset();
   });
