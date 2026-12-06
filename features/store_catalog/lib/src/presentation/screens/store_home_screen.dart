@@ -50,6 +50,8 @@ class StoreHomeScreen extends StatelessWidget {
       tint: MidnightTint.violet,
       child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
         builder: (context, state) {
+          final wide =
+              MediaQuery.sizeOf(context).width >= AppBreakpoints.expanded;
           final home = state.home;
           if (home == null) {
             if (state.status == StoreCatalogStatus.failure) {
@@ -60,7 +62,7 @@ class StoreHomeScreen extends StatelessWidget {
             }
             return const Center(child: CircularProgressIndicator());
           }
-          return ListView(
+          final list = ListView(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
             children: [
               Row(
@@ -70,7 +72,7 @@ class StoreHomeScreen extends StatelessWidget {
                       StoreCatalogFeature.storeNameOverride ?? home.storeName,
                       style: TextStyle(
                         color: Midnight.ink,
-                        fontSize: 20,
+                        fontSize: wide ? 26 : 20,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -254,68 +256,7 @@ class StoreHomeScreen extends StatelessWidget {
                 ),
               const SizedBox(height: 14),
               if (home.categories.isNotEmpty)
-                SizedBox(
-                  height: 92,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.zero,
-                    itemCount: home.categories.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      final c = home.categories[index];
-                      final tint = _categoryTint(index);
-                      return SizedBox(
-                        width: 76,
-                        child: GestureDetector(
-                          onTap: () => _openListing(context, c),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Midnight.glass2,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: Midnight.line),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 36,
-                                  height: 36,
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: tint.acc.withValues(alpha: 0.18),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: ContentImage(
-                                    imageUrl: c.imageUrl,
-                                    iconKey: c.iconKey,
-                                    color: tint.acc,
-                                    iconSize: 17,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  c.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: Midnight.ink,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+                _categories(context, home.categories, wide: wide),
               const SizedBox(height: 20),
               if (config.flashSaleEnabled && home.flashProducts.isNotEmpty) ...[
                 Row(
@@ -324,7 +265,7 @@ class StoreHomeScreen extends StatelessWidget {
                       'عروض الفلاش',
                       style: TextStyle(
                         color: Midnight.ink,
-                        fontSize: 14,
+                        fontSize: wide ? 18 : 14,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -333,7 +274,7 @@ class StoreHomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _flashGrid(context, home.flashProducts),
+                _grid(context, home.flashProducts, maxColumns: wide ? 4 : 2),
                 const SizedBox(height: 18),
               ],
               Row(
@@ -342,7 +283,7 @@ class StoreHomeScreen extends StatelessWidget {
                     'وصل حديثًا',
                     style: TextStyle(
                       color: Midnight.ink,
-                      fontSize: 14,
+                      fontSize: wide ? 18 : 14,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -350,7 +291,7 @@ class StoreHomeScreen extends StatelessWidget {
                   Text(
                     'عرض الكل',
                     style: TextStyle(
-                      fontSize: 10.5,
+                      fontSize: wide ? 12.5 : 10.5,
                       color: _violet,
                       fontWeight: FontWeight.w700,
                     ),
@@ -361,29 +302,37 @@ class StoreHomeScreen extends StatelessWidget {
               if (home.newProducts.isEmpty)
                 const EmptyState(
                   icon: Icons.storefront_outlined,
-                  message: 'لسه مفيش منتجات هنا. ارجع تاني قريب.',
+                  title: 'لسه مفيش منتجات',
+                  message: 'المتجر لسه بيجهّز أول منتجاته.',
+                  hint: 'ارجع تاني قريب، أو اتفرج على الأقسام فوق.',
                 )
               else
                 _grid(context, home.newProducts),
             ],
           );
+          return AppFrame(child: list);
         },
       ),
     );
   }
 
-  Widget _grid(BuildContext context, List<StoreProduct> products) =>
-      LayoutBuilder(
+  Widget _grid(
+    BuildContext context,
+    List<StoreProduct> products, {
+    int maxColumns = 5,
+  }) => LayoutBuilder(
         builder: (context, box) {
           // Wide screens get more columns instead of two stretched cards.
           final width = box.maxWidth;
-          final columns = width >= 1200
-              ? 5
-              : width >= 900
-              ? 4
-              : width >= 620
-              ? 3
-              : 2;
+          final columns =
+              (width >= 1200
+                      ? 5
+                      : width >= 900
+                      ? 4
+                      : width >= 620
+                      ? 3
+                      : 2)
+                  .clamp(2, maxColumns);
           final ratio = switch (columns) {
             2 => 0.78,
             3 => 0.86,
@@ -402,23 +351,42 @@ class StoreHomeScreen extends StatelessWidget {
         },
       );
 
-  /// The flash row is a small set of offers: two columns, never stretched
-  /// across a wide screen with empty cells beside them.
-  Widget _flashGrid(BuildContext context, List<StoreProduct> products) =>
-      Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 0.78,
-            children: _cards(context, products),
+  /// The category tiles: a scroll strip on a phone, a wrapped set of tiles
+  /// when the page is wide enough to show them all.
+  Widget _categories(
+    BuildContext context,
+    List<StoreCategory> categories, {
+    required bool wide,
+  }) {
+    final size = wide ? 104.0 : 76.0;
+    final height = wide ? 116.0 : 92.0;
+    final tiles = [
+      for (var i = 0; i < categories.length; i++)
+        SizedBox(
+          width: size,
+          height: height,
+          child: _CategoryTile(
+            category: categories[i],
+            tint: _categoryTint(i),
+            wide: wide,
+            onTap: () => _openListing(context, categories[i]),
           ),
         ),
+    ];
+    if (!wide) {
+      return SizedBox(
+        height: height,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.zero,
+          itemCount: tiles.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (_, i) => tiles[i],
+        ),
       );
+    }
+    return Wrap(spacing: 10, runSpacing: 10, children: tiles);
+  }
 
   List<Widget> _cards(BuildContext context, List<StoreProduct> products) => [
     for (final p in products)
@@ -661,4 +629,68 @@ MidnightTint _categoryTint(int index) {
     MidnightTint.platformBase,
   ];
   return tints[index % tints.length];
+}
+
+/// One category tile of the store home. [wide] raises the icon and the label
+/// for the larger page scale.
+class _CategoryTile extends StatelessWidget {
+  const _CategoryTile({
+    required this.category,
+    required this.tint,
+    required this.wide,
+    required this.onTap,
+  });
+
+  final StoreCategory category;
+  final MidnightTint tint;
+  final bool wide;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final box = wide ? 48.0 : 36.0;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 6, vertical: wide ? 12 : 10),
+        decoration: BoxDecoration(
+          color: Midnight.glass2,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Midnight.line),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: box,
+              height: box,
+              padding: EdgeInsets.all(wide ? 11 : 8),
+              decoration: BoxDecoration(
+                color: tint.acc.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: ContentImage(
+                imageUrl: category.imageUrl,
+                iconKey: category.iconKey,
+                color: tint.acc,
+                iconSize: wide ? 22 : 17,
+              ),
+            ),
+            SizedBox(height: wide ? 10 : 8),
+            Text(
+              category.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: wide ? 12 : 10.5,
+                fontWeight: FontWeight.w800,
+                color: Midnight.ink,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

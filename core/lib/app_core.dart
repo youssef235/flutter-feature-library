@@ -7,6 +7,7 @@ library;
 
 export 'src/theme/app_colors.dart';
 export 'src/theme/app_spacing.dart';
+export 'src/theme/app_frame.dart';
 export 'src/theme/app_theme.dart';
 export 'src/networking/api_client.dart';
 export 'src/storage/key_value_store.dart';

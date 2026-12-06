@@ -119,7 +119,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('عروض الفلاش'), findsNothing);
-    expect(find.text('لسه مفيش منتجات هنا. ارجع تاني قريب.'), findsOneWidget);
+    // An empty store says what is happening and what to do, not one bare line.
+    expect(find.text('لسه مفيش منتجات'), findsOneWidget);
+    expect(find.text('المتجر لسه بيجهّز أول منتجاته.'), findsOneWidget);
+    expect(find.text('ارجع تاني قريب، أو اتفرج على الأقسام فوق.'), findsOneWidget);
   });
 
   testWidgets('flash_sale_enabled: no hides the flash section', (tester) async {
