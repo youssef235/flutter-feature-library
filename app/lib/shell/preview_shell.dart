@@ -142,53 +142,72 @@ class _PreviewShellState extends State<PreviewShell> {
               ),
           ],
         ),
+        // The approved store-home nav: a 95% canvas fill with a 1px top rule,
+        // 74 tall plus the safe area, and the current tab marked in ink with a
+        // short rule sitting on that top edge. No shadow, no pill, no accent.
         bottomNavigationBar: Container(
           decoration: BoxDecoration(
-            color: Midnight.bg,
-            border: Border(
-              top: BorderSide(color: Midnight.muted.withAlpha(60)),
-            ),
+            color: Midnight.navSurface,
+            border: Border(top: BorderSide(color: Midnight.line)),
           ),
           child: SafeArea(
             top: false,
-            child: Row(
-              children: [
-                for (var i = 0; i < widget.tabs.length; i++)
-                  Expanded(
-                    child: InkWell(
-                      onTap: () => setState(() => _index = i),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
+            child: SizedBox(
+              height: MidnightSize.navBar,
+              child: Row(
+                children: [
+                  for (var i = 0; i < widget.tabs.length; i++)
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => setState(() => _index = i),
+                        child: Stack(
                           children: [
-                            Icon(
-                              widget.tabs[i].icon,
-                              size: 24,
-                              color: i == _index
-                                  ? (MidnightThemeConfig.primary ??
-                                        MidnightTint.platform.acc)
-                                  : Midnight.muted,
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              widget.tabs[i].label,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: i == _index
-                                    ? FontWeight.w800
-                                    : FontWeight.w500,
-                                color: i == _index
-                                    ? Midnight.ink
-                                    : Midnight.muted,
+                            if (i == _index)
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                child: Center(
+                                  child: Container(
+                                    key: const Key('nav_active_rule'),
+                                    width: 28,
+                                    height: 2,
+                                    color: Midnight.ink,
+                                  ),
+                                ),
+                              ),
+                            Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    widget.tabs[i].icon,
+                                    size: 24,
+                                    color: i == _index
+                                        ? Midnight.ink
+                                        : Midnight.muted,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    widget.tabs[i].label,
+                                    style: MidnightType.label.copyWith(
+                                      color: i == _index
+                                          ? Midnight.ink
+                                          : Midnight.muted,
+                                      fontWeight: i == _index
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
