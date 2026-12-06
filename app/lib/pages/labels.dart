@@ -21,6 +21,15 @@ String latinDigits(Object n) => n.toString();
 /// Kept as an alias for the callers that still spell it this way.
 String arabicDigits(Object n) => latinDigits(n);
 
+/// How many screens a template has, with the noun agreeing with the number:
+/// 1 شاشة واحدة، 2 شاشتين، 3-10 شاشات، 11+ شاشة.
+String screensLabel(int n) {
+  if (n == 1) return 'شاشة واحدة';
+  if (n == 2) return 'شاشتين';
+  if (n >= 3 && n <= 10) return '${latinDigits(n)} شاشات';
+  return '${latinDigits(n)} شاشة';
+}
+
 String timeLabel(int ms) {
   final diff = DateTime.now().difference(
     DateTime.fromMillisecondsSinceEpoch(ms),

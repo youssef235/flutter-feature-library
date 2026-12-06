@@ -32,10 +32,7 @@ class TemplatesPage extends StatelessWidget {
         ResponsiveGrid(
           children: [
             for (final t in AppTemplate.all)
-              _TemplateCard(
-                template: t,
-                onTap: () => onPick(context, t),
-              ),
+              _TemplateCard(template: t, onTap: () => onPick(context, t)),
           ],
         ),
       ],
@@ -131,7 +128,7 @@ class _TemplateCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '${arabicDigits(template.screens)} شاشة · '
+                          '${screensLabel(template.screens)} · '
                           '${arabicDigits(template.components.length)} مكوّنات',
                           style: TextStyle(
                             color: white.withValues(alpha: .95),
@@ -166,11 +163,7 @@ class _TemplateCard extends StatelessWidget {
 /// no canned preview. On a narrow page the cards stack and the preview stays
 /// out, like before.
 class TemplateStep extends StatelessWidget {
-  const TemplateStep({
-    super.key,
-    required this.selected,
-    required this.onPick,
-  });
+  const TemplateStep({super.key, required this.selected, required this.onPick});
 
   final AppTemplate? selected;
   final ValueChanged<AppTemplate> onPick;
@@ -321,28 +314,28 @@ class TypeCard extends StatelessWidget {
                     ),
                     if (template.kind != template.title)
                       PositionedDirectional(
-                      top: 0,
-                      start: 12,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Color(template.colorValue),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          template.kind,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: .4,
+                        top: 0,
+                        start: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Color(template.colorValue),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            template.kind,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: .4,
+                            ),
                           ),
                         ),
                       ),
-                    ),
                     if (selected)
                       PositionedDirectional(
                         top: 0,
@@ -404,7 +397,7 @@ class TypeCard extends StatelessWidget {
                       Container(width: 1, height: 36, color: Pui.line),
                       _stat(
                         Icons.grid_view_rounded,
-                        '${arabicDigits(template.screens)} شاشات',
+                        screensLabel(template.screens),
                       ),
                     ],
                   ),

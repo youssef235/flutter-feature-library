@@ -206,14 +206,12 @@ class _NavBar extends StatelessWidget {
           _NavLink('المساعدة', onTap: onHelp),
         ],
         const Spacer(),
-        Tooltip(
-          message: 'الحساب',
-          child: IconButton(
-            key: const Key('home.account'),
-            onPressed: onAccount,
-            icon: const Icon(Icons.person_outline_rounded, size: 20),
-            color: Pui.ink,
-          ),
+        IconButton(
+          key: const Key('home.account'),
+          tooltip: 'الحساب',
+          onPressed: onAccount,
+          icon: const Icon(Icons.person_outline_rounded, size: 20),
+          color: Pui.ink,
         ),
         const SizedBox(width: 6),
         GestureDetector(
@@ -385,10 +383,9 @@ class _Stats extends StatelessWidget {
   final bool wide;
   final AppsStore store;
 
-  static String _d(int n) {
-    const d = '٠١٢٣٤٥٦٧٨٩';
-    return '$n'.split('').map((c) => d[int.parse(c)]).join();
-  }
+  /// Counts read in Latin digits (29), never Arabic-Indic (٢٩), like every
+  /// other number in the app.
+  static String _d(int n) => latinDigits(n);
 
   @override
   Widget build(BuildContext context) {
