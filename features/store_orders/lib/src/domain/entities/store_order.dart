@@ -17,7 +17,7 @@ final class StoreOrder {
   final String number;
   final StoreOrderStatus status;
 
-  /// "في الطريق" / "بيتراجع" / "اتسلم" / "ملغية".
+  /// "في الطريق" / "قيد التحضير" / "اتسلم" / "ملغية".
   final String statusLabel;
 
   /// Badge color family: "way" / "prep" / "done".
@@ -56,6 +56,7 @@ enum StoreOrderStatus {
 /// The s11 tabs, in the design's order.
 enum StoreOrdersTab {
   all('all', 'الكل'),
+  preparing('preparing', 'قيد التحضير'),
   onTheWay('on_the_way', 'قيد التوصيل'),
   delivered('delivered', 'اتسلمت'),
   canceled('canceled', 'ملغية');

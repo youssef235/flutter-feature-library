@@ -19,7 +19,7 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
     StoreOrder(
       number: 'SH-2793',
       status: StoreOrderStatus.preparing,
-      statusLabel: 'بيتراجع',
+      statusLabel: 'قيد التحضير',
       badgeStyle: 'prep',
       etaLabel: 'أمبارح — ٢ منتج',
       itemsSummary: '٢ منتج',
@@ -123,9 +123,8 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
   Future<List<StoreOrder>> orders(String userId, String tab) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     bool matches(StoreOrder o) => switch (tab) {
-      'on_the_way' =>
-        o.status == StoreOrderStatus.onTheWay ||
-            o.status == StoreOrderStatus.preparing,
+      'preparing' => o.status == StoreOrderStatus.preparing,
+      'on_the_way' => o.status == StoreOrderStatus.onTheWay,
       'delivered' => o.status == StoreOrderStatus.delivered,
       'canceled' => o.status == StoreOrderStatus.canceled,
       _ => true,

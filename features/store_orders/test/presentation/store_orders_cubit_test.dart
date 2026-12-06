@@ -25,8 +25,10 @@ void main() {
 
   test('the tabs filter the list', () async {
     await cubit.loadFor('u1');
+    await cubit.selectTab('u1', StoreOrdersTab.preparing);
+    expect(cubit.state.orders, hasLength(1));
     await cubit.selectTab('u1', StoreOrdersTab.onTheWay);
-    expect(cubit.state.orders, hasLength(2));
+    expect(cubit.state.orders, hasLength(1));
     await cubit.selectTab('u1', StoreOrdersTab.delivered);
     expect(cubit.state.orders, hasLength(2));
     await cubit.selectTab('u1', StoreOrdersTab.canceled);
