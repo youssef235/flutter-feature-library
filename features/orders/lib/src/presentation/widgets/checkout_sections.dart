@@ -250,11 +250,32 @@ class OrderCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '${order.restaurantName} — ${order.orderNumber}',
-                        style: MidnightType.bodyStrong.copyWith(
-                          color: Midnight.ink,
-                        ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              order.restaurantName,
+                              overflow: TextOverflow.ellipsis,
+                              style: MidnightType.bodyStrong.copyWith(
+                                color: Midnight.ink,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            ' — ',
+                            style: MidnightType.bodyStrong.copyWith(
+                              color: Midnight.muted,
+                            ),
+                          ),
+                          Text(
+                            order.orderNumber,
+                            textDirection: TextDirection.ltr,
+                            style: MidnightType.bodyStrong.copyWith(
+                              color: Midnight.muted,
+                              fontFeatures: MidnightType.tabular,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 4),
                       Text(

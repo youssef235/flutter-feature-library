@@ -99,7 +99,8 @@ void main() {
 
       expect(find.text('جارية'), findsOneWidget);
       expect(find.text('سابقة'), findsOneWidget);
-      expect(find.text('مطعم الشرق — #١٠٤٣'), findsOneWidget);
+      expect(find.text('مطعم الشرق'), findsOneWidget);
+      expect(find.text('#١٠٤٣'), findsOneWidget);
       expect(find.text('تم التأكيد'), findsOneWidget);
 
       await tester.tap(find.text('سابقة'));
@@ -132,7 +133,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('مطعم الشرق — #١٠٤٣'));
+      await tester.tap(find.text('مطعم الشرق'));
       expect(opened?.id, 1043);
     });
   });
