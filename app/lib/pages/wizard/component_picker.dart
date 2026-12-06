@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 
+import '../../ui/feature_art.dart';
 import '../../ui/pui.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -364,6 +365,9 @@ class _GroupHeader extends StatelessWidget {
   }
 }
 
+/// One gradient card per component, in the look the Owner sent: a small
+/// label, a bold title, two lines of what it does, the feature's own art and
+/// a clear selected state.
 class _ComponentCard extends StatelessWidget {
   const _ComponentCard({
     required this.id,
@@ -387,9 +391,31 @@ class _ComponentCard extends StatelessWidget {
   final String? hint;
   final VoidCallback? onAddHint;
 
+  /// Six gradients for the whole picker, so neighbouring cards differ but the
+  /// page still reads as one palette.
+  static const List<List<Color>> _palette = [
+    [Color(0xFF7C5CFF), Color(0xFFA78BFA)],
+    [Color(0xFF12B8A6), Color(0xFF5EEAD4)],
+    [Color(0xFFF59E0B), Color(0xFFFBBF24)],
+    [Color(0xFFEC4899), Color(0xFFF472B6)],
+    [Color(0xFF3B82F6), Color(0xFF60A5FA)],
+    [Color(0xFF8B5CF6), Color(0xFF22D3EE)],
+  ];
+
+  /// Stable across rebuilds and runs: the same component keeps its colour.
+  List<Color> get _tint {
+    var sum = 0;
+    for (final unit in id.codeUnits) {
+      sum += unit;
+    }
+    return _palette[sum % _palette.length];
+  }
+
   @override
   Widget build(BuildContext context) {
     final screens = info?.adds.length ?? 0;
+    final tint = _tint;
+    final white = Colors.white;
     return Semantics(
       button: true,
       selected: on,
@@ -400,116 +426,141 @@ class _ComponentCard extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(
-            color: on ? Pui.accentSoft : Pui.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: on ? Pui.primary : Pui.line,
-              width: on ? 1.8 : 1,
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: tint,
             ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: on ? white : white.withValues(alpha: 0.18),
+              width: on ? 2.5 : 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: tint.last.withValues(alpha: on ? 0.45 : 0.25),
+                blurRadius: on ? 20 : 12,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Align(
-                alignment: AlignmentDirectional.topEnd,
-                child: Icon(
-                  on
-                      ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  color: on ? Pui.primary : Pui.line,
-                  size: 22,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      on ? 'مفعّل' : 'متاح',
+                      style: TextStyle(
+                        color: white.withValues(alpha: 0.95),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    on
+                        ? Icons.check_circle_rounded
+                        : Icons.add_circle_outline_rounded,
+                    color: white.withValues(alpha: on ? 1 : 0.8),
+                    size: 20,
+                  ),
+                ],
               ),
-              Icon(
-                info?.icon ?? Icons.extension_rounded,
-                color: Pui.primary,
-                size: 30,
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               Text(
                 title,
-                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: Pui.ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
+                  color: white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  height: 1.2,
                 ),
               ),
               if (info != null) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
                   info!.what,
-                  textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Pui.muted,
+                    color: white.withValues(alpha: 0.93),
                     fontSize: 11.5,
-                    height: 1.4,
+                    height: 1.35,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Tooltip(
-                  message: info!.adds.join(' • '),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.desktop_windows_outlined,
-                        size: 13,
-                        color: Pui.muted,
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          'بيضيف: ${arabicDigits(screens)} ${screens == 1 ? 'شاشة' : 'شاشات'}',
-                          style: TextStyle(color: Pui.muted, fontSize: 11),
+              ],
+              const SizedBox(height: 6),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'بيضيف: ${arabicDigits(screens)} '
+                          '${screens == 1 ? 'شاشة' : 'شاشات'}',
+                          style: TextStyle(
+                            color: white.withValues(alpha: 0.9),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                    ],
+                        if (requiredBy != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'مطلوب لـ $requiredBy',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: white,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-              if (requiredBy != null) ...[
-                const SizedBox(height: 8),
-                PuiTag(
-                  on
-                      ? 'مطلوب لـ $requiredBy'
-                      : 'هيتضاف تلقائيًا · مطلوب لـ $requiredBy',
-                  tone: PuiTone.warn,
-                ),
-              ],
+                  const SizedBox(width: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: SizedBox(
+                      width: 72,
+                      height: 34,
+                      child: FeatureArt(
+                        id: id,
+                        fallbackIcon: info?.icon ?? Icons.extension_rounded,
+                        height: 34,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               if (hint != null) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  children: [
-                    Text(
-                      hint!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Pui.ink,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
+                const SizedBox(height: 6),
+                GestureDetector(
+                  key: const Key('component-add-partners'),
+                  onTap: onAddHint,
+                  child: Text(
+                    '$hint · ضيفه',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: white,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      decoration: TextDecoration.underline,
                     ),
-                    GestureDetector(
-                      key: const Key('component-add-partners'),
-                      onTap: onAddHint,
-                      child: Text(
-                        'ضيفه',
-                        style: TextStyle(
-                          color: Pui.primary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ],

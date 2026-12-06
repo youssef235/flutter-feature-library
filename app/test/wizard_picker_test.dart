@@ -66,7 +66,7 @@ void main() {
     final cards = find.textContaining('بيضيف:').evaluate().length;
     expect(cards, greaterThan(0));
     expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(cards));
-    expect(find.byIcon(Icons.radio_button_unchecked_rounded), findsNothing);
+    expect(find.byIcon(Icons.add_circle_outline_rounded), findsNothing);
 
     await tester.ensureVisible(
       find.byKey(const Key('component-filter-notChosen')),
@@ -74,7 +74,7 @@ void main() {
     await tester.tap(find.byKey(const Key('component-filter-notChosen')));
     await tester.pump();
     expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
-    expect(find.byIcon(Icons.radio_button_unchecked_rounded), findsWidgets);
+    expect(find.byIcon(Icons.add_circle_outline_rounded), findsWidgets);
   });
 
   testWidgets('components are grouped, counted, and pinned above a bar', (
