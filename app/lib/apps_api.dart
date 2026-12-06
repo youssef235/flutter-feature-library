@@ -409,6 +409,13 @@ abstract interface class AppsApi {
   /// The app's signing key, as the server reports it: never the key itself,
   /// only the alias and the certificate fingerprint.
   Future<SigningInfo> signing(String userId, String appId);
+
+  /// Uploads one image and answers the URL the server stored it at.
+  Future<String> uploadImage({
+    required List<int> bytes,
+    required String filename,
+    required String contentType,
+  });
 }
 
 /// [AppsApi] against the platform backend, using the host's shared client
@@ -599,6 +606,26 @@ class HttpAppsApi implements AppsApi {
       SigningInfo.fromJson(
         await _client.getJson('${_app(userId, appId)}/signing'),
       );
+
+  @override
+  Future<String> uploadImage({
+    required List<int> bytes,
+    required String filename,
+    required String contentType,
+  }) async {
+    final body = await _client.postMultipart(
+      'media/upload',
+      field: 'file',
+      filename: filename,
+      bytes: bytes,
+      contentType: contentType,
+    );
+    final url = body['url'];
+    if (url is! String || url.isEmpty) {
+      throw const ApiException('رد غير متوقع من السيرفر');
+    }
+    return url;
+  }
 }
 
 /// Where the browser fetches the file from, and the name it is saved under.

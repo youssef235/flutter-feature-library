@@ -179,6 +179,21 @@ class MemoryAppsApi implements AppsApi {
   /// The artifact each started build asked for, in order.
   final List<BuildArtifact> artifacts = [];
 
+  /// The URL [uploadImage] answers, and the uploads it received.
+  String uploadedUrl = 'https://cdn.example/icon.png';
+  final List<String> uploads = [];
+
+  @override
+  Future<String> uploadImage({
+    required List<int> bytes,
+    required String filename,
+    required String contentType,
+  }) async {
+    _maybeFail('uploadImage');
+    uploads.add('$filename:${bytes.length}');
+    return uploadedUrl;
+  }
+
   /// What [signing] answers. Defaults to no key configured.
   SigningInfo signingInfo = const SigningInfo.notConfigured();
 

@@ -813,6 +813,57 @@ class AppsStore extends ChangeNotifier {
     return downloadApk(id);
   }
 
+  /// Uploads an image and answers its URL on the server. Used for the app
+  /// icon; the bytes never leave this method.
+  Future<String> uploadIcon(
+    List<int> bytes, {
+    String filename = 'icon.png',
+    String contentType = 'image/png',
+  }) async {
+    final api = this.api;
+    if (api == null) throw const AppsFailure('سجّل دخولك الأول.');
+    try {
+      return await api.uploadImage(
+        bytes: bytes,
+        filename: filename,
+        contentType: contentType,
+      );
+    } on ApiException catch (e) {
+      throw AppsFailure(friendlyApiMessage(e));
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
+  /// Saves the uploaded icon on the app; a null [url] removes it and the app
+  /// falls back to the generated letter tile.
+  Future<void> setIcon(String id, String? url) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    if (app == null || uid == null || api == null) return;
+    final settings = _settingsWith(app, app.components);
+    if (url == null || url.isEmpty) {
+      settings.remove('iconUrl');
+    } else {
+      settings['iconUrl'] = url;
+    }
+    try {
+      final saved = await api.update(
+        uid,
+        id,
+        name: app.name,
+        settings: settings,
+      );
+      app.name = saved.name;
+      app.settings = saved.settings;
+      _log('أيقونة «${app.name}» اتحدّثت', 'settings');
+      notifyListeners();
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
   /// The file name the server would hand out for the newest successful build,
   /// so a screen can tell an APK from an AAB without downloading it. Null when
   /// there is no build or the server cannot answer.
