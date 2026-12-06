@@ -9,12 +9,64 @@ API_BASE_URL. Output (kept as Codemagic artifacts):
   android -> android-app.apk (debug-signed)      ios -> ios-app-unsigned.zip (Runner.app, NOT signed:
   it cannot be installed on a device until it is signed with an Apple developer identity).
 --dry-run exports and prints the build command, then stops (no Flutter needed)."""
-import json, os, shutil, subprocess, sys, tempfile, zipfile
+import base64, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, "local_runner"))
 from runner import validate  # noqa: E402
+
+
+SHARED_PACKAGE = "com.banna.store"
+
+
+def apply_google_services(app):
+    """Put this app's own Firebase config where gradle expects it.
+
+    The exported project ships one shared google-services.json for the shared
+    package. Once every generated app carries its own applicationId, that file
+    is the wrong client and the google-services plugin fails the build (or,
+    worse, ships an app Firebase does not know). The platform registers the
+    package ahead of time and sends the matching file as BANNA_GOOGLE_SERVICES
+    (base64 of the JSON, so it survives an environment variable).
+
+    Two things are checked here rather than trusted: the package gradle will
+    actually build (read from the generated build.gradle.kts, not from the
+    metadata) and the package inside the config. A mismatch stops the build."""
+    gradle = os.path.join(app, "android", "app", "build.gradle.kts")
+    if not os.path.isfile(gradle):
+        sys.exit("android/app/build.gradle.kts missing from the export")
+    text = open(gradle, encoding="utf-8").read()
+    found = re.search(r'^\s*applicationId\s*=\s*"([A-Za-z0-9_.]+)"', text, re.M)
+    if not found:
+        sys.exit("applicationId is not a literal in build.gradle.kts: the "
+                 "generator did not give the app its own package")
+    package = found.group(1)
+    raw = (os.environ.get("BANNA_GOOGLE_SERVICES", "") or "").strip()
+    target = os.path.join(app, "android", "app", "google-services.json")
+    if not raw:
+        # No per-app config: only the shared package can still be built.
+        if package != SHARED_PACKAGE:
+            sys.exit("no BANNA_GOOGLE_SERVICES for package " + package)
+        print("[firebase] keeping the shared google-services.json for " + package)
+        return
+    try:
+        config = json.loads(base64.b64decode(raw, validate=True))
+    except Exception:
+        sys.exit("BANNA_GOOGLE_SERVICES is not base64 JSON")
+    clients = config.get("client") or []
+    packages = []
+    for client in clients:
+        info = client.get("client_info") or {}
+        android = info.get("android_client_info") or {}
+        if android.get("package_name"):
+            packages.append(android["package_name"])
+    if package not in packages:
+        sys.exit("google-services.json has no client for package %s (it has: %s)"
+                 % (package, ", ".join(packages) or "none"))
+    with open(target, "w", encoding="utf-8") as out:
+        json.dump(config, out, ensure_ascii=False, indent=2)
+    print("[firebase] wrote google-services.json for " + package)
 
 
 def main():
@@ -67,6 +119,8 @@ def main():
         # The export is one project root: the app itself is the root of the
         # zip, so its android dir sits directly under the extraction folder.
         app = src
+    if os.path.isdir(os.path.join(app, "android")):
+        apply_google_services(app)
     if os.environ.get("SIGNING_URL", "").strip():
         # Per-app release signing. The platform mints a one-time URL per build;
         # the same script the GitHub workflow uses redeems it, writes the
