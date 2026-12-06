@@ -32,9 +32,9 @@ final class OrderLine {
 
 /// Lifecycle shown on the orders screen: جارية then سابقة.
 enum OrderStatus {
-  confirmed('تم التأكيد', true),
+  preparing('قيد التحضير', true),
   onTheWay('في الطريق', true),
-  delivered('اتسلّم', false),
+  delivered('تم التسليم', false),
   cancelled('ملغي', false);
 
   const OrderStatus(this.arabicLabel, this.isOngoing);
@@ -43,7 +43,7 @@ enum OrderStatus {
   final bool isOngoing;
 
   static OrderStatus parse(String value) => switch (value) {
-    'CONFIRMED' => OrderStatus.confirmed,
+    'PREPARING' => OrderStatus.preparing,
     'ON_THE_WAY' => OrderStatus.onTheWay,
     'DELIVERED' => OrderStatus.delivered,
     'CANCELLED' => OrderStatus.cancelled,

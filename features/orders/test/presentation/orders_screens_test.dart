@@ -101,7 +101,7 @@ void main() {
       expect(find.text('سابقة'), findsOneWidget);
       expect(find.text('مطعم الشرق'), findsOneWidget);
       expect(find.text('#١٠٤٣'), findsOneWidget);
-      expect(find.text('تم التأكيد'), findsOneWidget);
+      expect(find.text('قيد التحضير'), findsOneWidget);
 
       await tester.tap(find.text('سابقة'));
       await tester.pumpAndSettle();
@@ -244,7 +244,7 @@ void registerDetailTrackingTests() {
 
       expect(find.text('طلب'), findsOneWidget);
       expect(find.text('#١٠٤٣'), findsOneWidget);
-      expect(find.text('اتسلّم'), findsOneWidget);
+      expect(find.text('تم التسليم'), findsOneWidget);
       expect(find.text('مطعم الشرق'), findsOneWidget);
       expect(
         find.text('الثلاثاء ٢٤ نوفمبر، ١٠:٢٧ م'),

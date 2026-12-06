@@ -80,7 +80,7 @@ void main() {
         expect(cubit.state.status, OrdersStatus.placed);
         final order = cubit.state.lastPlaced!;
         expect(order.orderNumber, '#١٠٤٣');
-        expect(order.status, OrderStatus.confirmed);
+        expect(order.status, OrderStatus.preparing);
         expect(order.subtotal, 380);
         expect(order.discount, 95);
         expect(order.total, 305);

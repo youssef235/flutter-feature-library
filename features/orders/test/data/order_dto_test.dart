@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Mirrors the backend OrderResponse field-for-field (camelCase).
 Map<String, dynamic> orderJson({
   int id = 1043,
-  String status = 'CONFIRMED',
+  String status = 'PREPARING',
   List<Map<String, dynamic>>? steps,
   Map<String, dynamic>? courier,
 }) => {
@@ -58,7 +58,7 @@ void main() {
       final order = OrderDto.fromJson(orderJson()).order;
 
       expect(order.orderNumber, '#١٠٤٣');
-      expect(order.status, OrderStatus.confirmed);
+      expect(order.status, OrderStatus.preparing);
       expect(order.itemCount, 4);
       expect(order.itemsSummary, 'برجر كلاسيك ×2، شاورما عربي، ميلك شيك لوتس');
       expect(order.lines.first.customization, 'وسط + جبنة زيادة + بيكون');
