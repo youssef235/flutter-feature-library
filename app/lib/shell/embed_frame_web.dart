@@ -18,6 +18,7 @@ Widget buildEmbedFrame(
   void Function(String event) onEvent, {
   List<String>? features,
   Map<String, String> look = const {},
+  String? appId,
 }) => _EmbedFrame(
   key: ValueKey(
     'embed.$templateId.${features?.join(',')}.${look.entries.map((e) => '${e.key}${e.value}').join()}.$attempt',
@@ -25,6 +26,7 @@ Widget buildEmbedFrame(
   templateId: templateId,
   features: features,
   look: look,
+  appId: appId,
   onEvent: onEvent,
 );
 
@@ -44,11 +46,13 @@ class _EmbedFrame extends StatefulWidget {
     required this.onEvent,
     this.features,
     this.look = const {},
+    this.appId,
   });
 
   final String templateId;
   final List<String>? features;
   final Map<String, String> look;
+  final String? appId;
   final void Function(String event) onEvent;
 
   @override
@@ -69,6 +73,7 @@ class _EmbedFrameState extends State<_EmbedFrame> {
         widget.templateId,
         features: widget.features,
         look: widget.look,
+        appId: widget.appId,
       )
       ..title = 'معاينة التطبيق'
       ..referrerPolicy = 'no-referrer';

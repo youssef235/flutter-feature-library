@@ -118,8 +118,13 @@ Future<void> main() async {
   // The embedded preview talks to the backend only when its template needs a
   // session of its own (the store); the others show the template's sample
   // data and never call the backend with anyone's token.
+  // A preview of the owner's own app needs a session of its own too: the
+  // backend signs a customer of that app in, so the preview shows the
+  // app's real catalog instead of the template's sample data.
   final embedNeedsApi =
-      embed != null && PreviewSession.needsSession(embed.templateId!);
+      embed != null &&
+      (embed.ownerAppId != null ||
+          PreviewSession.needsSession(embed.templateId!));
   final apiClient = _apiBaseUrl.isEmpty || (embed != null && !embedNeedsApi)
       ? null
       : HttpApiClient(baseUrl: apiBaseWithVersion(_apiBaseUrl));
@@ -739,14 +744,21 @@ class _BannaAppState extends State<BannaApp> {
             builder: (_) => EmbedGate(
               start: () async {
                 PreviewSession.onPreviewOpened?.call();
-                final appId = PreviewSession.appIds[id];
+                // The owner's own app when the URL names it, else the
+                // template's sample app.
+                final appId =
+                    widget.embed?.ownerAppId ?? PreviewSession.appIds[id];
                 if (appId == null || client == null) return;
                 await PreviewSession.start(api: client, appId: appId);
               },
               builder: (_) => PreviewShell(
                 tabs: tabs,
                 builders: routeMap,
-                notice: previewDataNotice,
+                // A preview of the owner's own app shows that app's real
+                // data, so the sample-data line would be a lie.
+                notice: widget.embed?.ownerAppId == null
+                    ? previewDataNotice
+                    : null,
               ),
             ),
           );

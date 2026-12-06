@@ -41,6 +41,7 @@ class EmbeddedPreviewPanel extends StatefulWidget {
     required this.templateId,
     this.features,
     this.look = const {},
+    this.appId,
     this.lazy = false,
   });
 
@@ -53,6 +54,11 @@ class EmbeddedPreviewPanel extends StatefulWidget {
   /// The app's own colors and mode, so the preview looks like the app the
   /// owner built rather than the bare template.
   final Map<String, String> look;
+
+  /// The owner's own app. The preview signs in as a customer of it, so it
+  /// shows that app's real name, catalog and look, not the template's
+  /// sample data. Null previews the bare template.
+  final String? appId;
 
   /// Below the details the page scrolls: the iframe (and its session) only
   /// start once the panel has come into view.
@@ -309,6 +315,7 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
     onEvent,
     features: widget.features,
     look: widget.look,
+    appId: widget.appId,
   );
 }
 

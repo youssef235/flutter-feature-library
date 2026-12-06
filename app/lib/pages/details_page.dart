@@ -88,6 +88,7 @@ class _AppDetailsPageState extends State<AppDetailsPage> {
                     templateId: id,
                     features: app!.components,
                     look: EmbedRoute.lookOf(app.settings, name: app.name),
+                    appId: app.id,
                   ),
                 ),
               ),
@@ -295,6 +296,7 @@ class _AppDetailsBody extends StatelessWidget {
                 templateId: t.id,
                 features: app.components,
                 look: EmbedRoute.lookOf(app.settings, name: app.name),
+                appId: app.id,
                 lazy: true,
               ),
             if (ready) ...[

@@ -10,6 +10,49 @@ void main() {
   EmbedRoute? parse(String fragment) =>
       EmbedRoute.parse(Uri.parse('https://x.test/#$fragment'));
 
+  group('the owner app in the URL', () {
+    const id = 'c38bf7a3-0e91-48d0-ab81-65fde841283c';
+
+    test('the app id travels with the template, the features and the look', () {
+      final u = EmbedRoute.urlForLook(
+        'store',
+        features: const ['store_catalog'],
+        look: const {'n': 'sacdcas'},
+        appId: id,
+      );
+      final r = EmbedRoute.parse(Uri.parse('https://x.test$u'))!;
+      expect(r.templateId, 'store');
+      expect(r.ownerAppId, id);
+      expect(r.features, contains('store_catalog'));
+      expect(r.look['n'], 'sacdcas');
+    });
+
+    test('a bare template URL names no owner app', () {
+      final r = EmbedRoute.parse(
+        Uri.parse('https://x.test/#/preview-embed/tpl-store'),
+      )!;
+      expect(r.ownerAppId, isNull);
+    });
+
+    test('an app id that is not one is dropped', () {
+      for (final bad in ['../etc', 'a', '', 'x/../y', 'app id']) {
+        final r = EmbedRoute.parse(
+          Uri.parse(
+            'https://x.test/#/preview-embed/tpl-store?a=${Uri.encodeComponent(bad)}',
+          ),
+        )!;
+        expect(r.ownerAppId, isNull, reason: bad);
+      }
+    });
+
+    test('urlForLook drops an id that is not one', () {
+      expect(
+        EmbedRoute.urlForLook('store', appId: 'no spaces allowed here'),
+        '/#/preview-embed/tpl-store',
+      );
+    });
+  });
+
   group('the look in the URL', () {
     test('a URL with the app colors parses back to the same look', () {
       const look = {

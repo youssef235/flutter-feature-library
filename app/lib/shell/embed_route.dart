@@ -8,7 +8,13 @@ import 'preview_shell.dart';
 /// This file is pure Dart: what the embed route accepts, the URL the parent
 /// builds, and the only messages the two sides exchange.
 class EmbedRoute {
-  const EmbedRoute._(this.appId, this.templateId, this.features, this.look);
+  const EmbedRoute._(
+    this.appId,
+    this.templateId,
+    this.features,
+    this.look,
+    this.ownerAppId,
+  );
 
   /// Path prefix inside the URL fragment.
   static const String prefix = '/preview-embed/';
@@ -28,9 +34,20 @@ class EmbedRoute {
   /// colors). Empty when the URL carries none: the template's look is shown.
   final Map<String, String> look;
 
+  /// The owner's own app from `?a=<appId>`. The preview then signs in as a
+  /// customer of THAT app, so it shows the app's real store name, catalog
+  /// and theme instead of the template's sample data. Null for a plain
+  /// template preview (the wizard, before the app exists).
+  final String? ownerAppId;
+
   bool get isValid => templateId != null;
 
   static final RegExp _featureId = RegExp(r'^[a-z][a-z0-9_]{0,39}$');
+
+  /// An owner app id: the backend's ids are uuids, and this also accepts a
+  /// plain id. Anything else is dropped, so a crafted URL cannot name a
+  /// path or an empty app.
+  static final RegExp _appId = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$');
 
   /// `look` keys and the settings keys they come from.
   static const lookKeys = <String, String>{
@@ -148,10 +165,13 @@ class EmbedRoute {
     final raw = q < 0 ? rest : rest.substring(0, q);
     final templateId = templateIdFor(raw);
     List<String>? features;
+    String? ownerAppId;
     var look = <String, String>{};
     if (templateId != null && q >= 0) {
       try {
         final query = Uri.splitQueryString(rest.substring(q + 1));
+        final a = query['a']?.trim();
+        if (a != null && _appId.hasMatch(a)) ownerAppId = a;
         final list = query['f'];
         if (list != null) {
           features = validFeatures(templateId, list.split(',').take(60));
@@ -175,7 +195,7 @@ class EmbedRoute {
         look = <String, String>{};
       }
     }
-    return EmbedRoute._(raw, templateId, features, look);
+    return EmbedRoute._(raw, templateId, features, look, ownerAppId);
   }
 
   /// The URL for one app: its features and its own look.
@@ -183,9 +203,12 @@ class EmbedRoute {
     String templateId, {
     List<String>? features,
     Map<String, String> look = const {},
+    String? appId,
   }) {
     final valid = features == null ? null : validFeatures(templateId, features);
+    final app = appId != null && _appId.hasMatch(appId) ? appId : null;
     final parts = <String>[
+      if (app != null) 'a=$app',
       if (valid != null) 'f=${valid.join(',')}',
       for (final k in lookKeys.keys)
         if (look[k] != null)
