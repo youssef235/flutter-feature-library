@@ -160,12 +160,23 @@ class StoreCheckoutScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          Text(
-                            'تغيير',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: _violet,
-                              fontWeight: FontWeight.w700,
+                          TextButton(
+                            key: const Key('checkout.change-address'),
+                            onPressed: () =>
+                                _editAddress(context, cubit, state.addressLabel),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(44, 36),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              foregroundColor: _violet,
+                            ),
+                            child: const Text(
+                              'تغيير',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -415,3 +426,70 @@ class _SectionTitle extends StatelessWidget {
 }
 
 Color get _violet => MidnightTint.violet.acc;
+
+/// The shipping address belongs to the user: the sheet writes it back to the
+/// cart, and the order posts that exact text.
+Future<void> _editAddress(
+  BuildContext context,
+  StoreCartCubit cubit,
+  String current,
+) async {
+  final value = await showDialog<String>(
+    context: context,
+    builder: (_) => _AddressDialog(initial: current),
+  );
+  if (value != null && value.isNotEmpty) cubit.selectAddress(value);
+}
+
+/// Owns its text controller: the field outlives the future the caller awaits,
+/// so the dialog disposes it, not the caller.
+class _AddressDialog extends StatefulWidget {
+  const _AddressDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_AddressDialog> createState() => _AddressDialogState();
+}
+
+class _AddressDialogState extends State<_AddressDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initial,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() => Navigator.of(context).pop(_controller.text.trim());
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('عنوان الشحن'),
+    content: TextField(
+      key: const Key('checkout.address-field'),
+      controller: _controller,
+      autofocus: true,
+      minLines: 1,
+      maxLines: 3,
+      textInputAction: TextInputAction.done,
+      decoration: const InputDecoration(
+        hintText: 'الشارع، رقم المبنى، المدينة',
+      ),
+      onSubmitted: (_) => _save(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('إلغاء'),
+      ),
+      TextButton(
+        key: const Key('checkout.address-save'),
+        onPressed: _save,
+        child: const Text('حفظ'),
+      ),
+    ],
+  );
+}

@@ -154,4 +154,35 @@ void main() {
     expect(find.text('shell open'), findsOneWidget);
     expect(ShellHome.requests.value, before + 1);
   });
+
+  testWidgets('the checkout address can be changed and the cart keeps it', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreCheckoutScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await tester.tap(find.byKey(const Key('checkout.change-address')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('checkout.address-field')),
+      'شارع التحرير ٥، الجيزة',
+    );
+    await tester.tap(find.byKey(const Key('checkout.address-save')));
+    await tester.pumpAndSettle();
+
+    expect(cubit.state.addressLabel, 'شارع التحرير ٥، الجيزة');
+    expect(find.text('شارع التحرير ٥، الجيزة'), findsOneWidget);
+  });
 }
