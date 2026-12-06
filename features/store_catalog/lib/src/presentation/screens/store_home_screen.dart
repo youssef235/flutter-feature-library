@@ -291,48 +291,85 @@ class StoreHomeScreen extends StatelessWidget {
                 _flashRow(context, home.flashProducts, wide: wide),
                 const SizedBox(height: 18),
               ],
-              Row(
-                children: [
-                  Text(
-                    'وصل حديثًا',
-                    style: TextStyle(
-                      color: Midnight.ink,
-                      fontSize: wide ? 18 : 14,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const Spacer(),
-                  GestureDetector(
-                    key: const Key('store_home.see_all'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => _openAll(context),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 4,
+              if (home.newProducts.isNotEmpty) ...[
+                Row(
+                  children: [
+                    Text(
+                      'وصل حديثًا',
+                      style: TextStyle(
+                        color: Midnight.ink,
+                        fontSize: wide ? 18 : 14,
+                        fontWeight: FontWeight.w800,
                       ),
-                      child: Text(
-                        'عرض الكل',
-                        style: TextStyle(
-                          fontSize: wide ? 12.5 : 10.5,
-                          color: _violet,
-                          fontWeight: FontWeight.w700,
+                    ),
+                    const Spacer(),
+                    GestureDetector(
+                      key: const Key('store_home.see_all'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _openAll(context),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          'عرض الكل',
+                          style: TextStyle(
+                            fontSize: wide ? 12.5 : 10.5,
+                            color: _violet,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (home.newProducts.isEmpty)
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _grid(context, home.newProducts),
+              ] else if (state.latestProducts.isNotEmpty) ...[
+                // No flash and no new items: the store's own products, newest
+                // first, under a plain heading instead of an empty home.
+                Row(
+                  children: [
+                    Text(
+                      'المنتجات',
+                      style: TextStyle(
+                        color: Midnight.ink,
+                        fontSize: wide ? 18 : 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const Spacer(),
+                    GestureDetector(
+                      key: const Key('store_home.see_all'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _openAll(context),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          'عرض الكل',
+                          style: TextStyle(
+                            fontSize: wide ? 12.5 : 10.5,
+                            color: _violet,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _grid(context, state.latestProducts),
+              ] else
                 const EmptyState(
                   icon: Icons.storefront_outlined,
                   title: 'لسه مفيش منتجات',
                   message: 'المتجر لسه بيجهّز أول منتجاته.',
                   hint: 'ارجع تاني قريب، أو اتفرج على الأقسام فوق.',
-                )
-              else
-                _grid(context, home.newProducts),
+                ),
             ],
           );
           return AppFrame(child: list);

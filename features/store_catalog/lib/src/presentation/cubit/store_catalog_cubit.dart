@@ -40,6 +40,11 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
         const Duration(seconds: 25),
       );
       emit(state.copyWith(status: StoreCatalogStatus.ready, home: home));
+      // A store with products must never show an empty home: with no flash
+      // and no new items, the newest products stand in under a plain heading.
+      if (home.flashProducts.isEmpty && home.newProducts.isEmpty) {
+        await _loadLatest();
+      }
     } on StoreCatalogException catch (e) {
       emit(
         state.copyWith(
@@ -54,6 +59,18 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
           errorMessage: () => 'تعذّر التحميل، جرّب مرة تانية',
         ),
       );
+    }
+  }
+
+  /// The fallback row: the store's newest products, capped so the home keeps
+  /// its shape. A failure leaves the home as it was (no invented data).
+  Future<void> _loadLatest() async {
+    try {
+      final products = await _repository.allProducts(StoreSort.newest);
+      if (isClosed) return;
+      emit(state.copyWith(latestProducts: products.take(12).toList()));
+    } catch (_) {
+      // Nothing to add: the home shows whatever it already had.
     }
   }
 

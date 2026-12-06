@@ -8,6 +8,7 @@ final class StoreCatalogState {
   const StoreCatalogState({
     this.status = StoreCatalogStatus.loading,
     this.home,
+    this.latestProducts = const [],
     this.listingStatus = StoreCatalogStatus.loading,
     this.listingCategory,
     this.listingAll = false,
@@ -26,6 +27,11 @@ final class StoreCatalogState {
 
   final StoreCatalogStatus status;
   final StoreHome? home;
+
+  /// The store's own products, newest first, loaded only when the home has
+  /// no flash and no new items: a store with products never shows an empty
+  /// home.
+  final List<StoreProduct> latestProducts;
 
   final StoreCatalogStatus listingStatus;
   final StoreCategory? listingCategory;
@@ -53,6 +59,7 @@ final class StoreCatalogState {
   StoreCatalogState copyWith({
     StoreCatalogStatus? status,
     StoreHome? home,
+    List<StoreProduct>? latestProducts,
     StoreCatalogStatus? listingStatus,
     StoreCategory? listingCategory,
     bool? listingAll,
@@ -70,6 +77,7 @@ final class StoreCatalogState {
   }) => StoreCatalogState(
     status: status ?? this.status,
     home: home ?? this.home,
+    latestProducts: latestProducts ?? this.latestProducts,
     listingStatus: listingStatus ?? this.listingStatus,
     listingCategory: listingCategory ?? this.listingCategory,
     listingAll: listingAll ?? this.listingAll,
