@@ -220,7 +220,11 @@ class _GeneratedAppState extends State<GeneratedApp> {
       scaffoldMessengerKey: PushService.instance.messengerKey,
       theme: designTheme(),
       darkTheme: DesignTheme.dark(),
-      themeMode: _themeMode == ThemeMode.light ? ThemeMode.dark : _themeMode,
+      // The Material theme and the Midnight tokens must agree: the tokens
+      // paint the backgrounds and text, the Material theme paints the cards
+      // and dialogs. Mapping a light choice to ThemeMode.dark put dark cards
+      // under dark text, so the picker now drives both.
+      themeMode: MidnightThemeConfig.light ? ThemeMode.light : ThemeMode.dark,
       locale: _locale,
       initialRoute: AuthFeature.loginRoute,
       routes: {

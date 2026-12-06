@@ -10,6 +10,7 @@ import 'package:feature_settings/feature_settings.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_theme_mode/feature_theme_mode.dart';
 import 'package:flutter/widgets.dart' show Size;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -67,6 +68,18 @@ void main() {
     bus.emit(SettingsUpdated(pick(AppThemeMode.light)));
     await tester.pump(const Duration(milliseconds: 50));
     expect(MidnightThemeConfig.light, isTrue);
+    // The Material theme follows the tokens: a light choice used to be handed
+    // ThemeMode.dark, which put dark cards under dark text.
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.light,
+    );
+    bus.emit(SettingsUpdated(pick(AppThemeMode.dark)));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
   });
 
   testWidgets('with theme_mode composed, Settings does not override it', (
