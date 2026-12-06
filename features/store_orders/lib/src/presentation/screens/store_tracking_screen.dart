@@ -6,10 +6,9 @@ import '../../domain/entities/store_order.dart';
 import '../cubit/store_orders_cubit.dart';
 import 'store_orders_screen.dart' show arabicDigits, formatPrice;
 
-Color get _violet => MidnightTint.violet.acc;
-
-/// The s12 tracking screen: courier + tracking number, the vertical
-/// timeline, the product lines and the totals block. Pure UI (rule 12).
+/// The order tracking screen in the Atelier language: the courier as a hairline
+/// row, the timeline as square marks on a hairline rail, the lines and the
+/// totals as hairline rows. Pure UI (rule 12).
 class StoreTrackingScreen extends StatelessWidget {
   const StoreTrackingScreen({super.key});
 
@@ -34,14 +33,19 @@ class StoreTrackingScreen extends StatelessWidget {
             padding: AppFrameInsets.list(context),
             children: [
               if (order.courier.isNotEmpty)
-                GlassCard(
-                  radius: 18,
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: Midnight.line),
+                    ),
+                  ),
                   child: Row(
                     children: [
                       Icon(
                         Icons.local_shipping_outlined,
-                        color: _violet,
-                        size: 22,
+                        color: Midnight.muted,
+                        size: 20,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -50,73 +54,47 @@ class StoreTrackingScreen extends StatelessWidget {
                           children: [
                             Text(
                               'شحنتك ${order.statusLabel}',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
+                              style: MidnightType.bodyStrong.copyWith(
                                 color: Midnight.ink,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               '${order.courier} — رقم التتبع ${order.trackingNumber}',
-                              style: TextStyle(
-                                fontSize: 10,
+                              style: MidnightType.label.copyWith(
                                 color: Midnight.muted,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: MidnightTint.violet.acc.withValues(
-                            alpha: 0.180,
-                          ),
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                        child: Text(
-                          order.etaLabel,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: Midnight.ink,
-                          ),
+                      const SizedBox(width: 8),
+                      Text(
+                        order.etaLabel,
+                        style: MidnightType.label.copyWith(
+                          color: Midnight.accent,
                         ),
                       ),
                     ],
                   ),
                 ),
               if (order.steps.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                GlassCard(
-                  radius: 20,
-                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 6),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < order.steps.length; i++)
-                        _StepTile(
-                          step: order.steps[i],
-                          last: i == order.steps.length - 1,
-                        ),
-                    ],
-                  ),
+                const SizedBox(height: 18),
+                Text(
+                  'حالة الشحنة',
+                  style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
                 ),
+                const SizedBox(height: 12),
+                for (var i = 0; i < order.steps.length; i++)
+                  _StepTile(
+                    step: order.steps[i],
+                    last: i == order.steps.length - 1,
+                  ),
               ],
               if (order.lines.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                GlassCard(
-                  radius: 20,
-                  child: Column(
-                    children: [
-                      for (final line in order.lines) _LineTile(line: line),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 8),
+                Divider(height: 1, thickness: 1, color: Midnight.line),
+                for (final line in order.lines) _LineTile(line: line),
                 _Totals(order: order),
               ],
             ],
@@ -152,33 +130,33 @@ class _StepTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: 24,
+            width: 16,
             child: Column(
               children: [
                 Container(
-                  width: 22,
-                  height: 22,
+                  width: 12,
+                  height: 12,
+                  margin: const EdgeInsets.only(top: 3),
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: done
-                        ? const Color(0xFF8B5CF6)
-                        : current
-                        ? MidnightTint.violet.acc.withValues(alpha: 0.200)
-                        : const Color(0xFF232A40),
-                    border: current
-                        ? Border.all(color: _violet, width: 2)
-                        : null,
+                    color: done ? Midnight.accent : null,
+                    border: Border.all(
+                      color: done
+                          ? Midnight.accent
+                          : current
+                          ? Midnight.accent
+                          : Midnight.line,
+                      width: current ? 1.5 : 1,
+                    ),
                   ),
-                  child: done
-                      ? const Icon(Icons.check, size: 13, color: Colors.white)
-                      : null,
                 ),
                 if (!last)
-                  Expanded(child: Container(width: 2, color: Midnight.line)),
+                  Expanded(
+                    child: Container(width: 1, color: Midnight.line),
+                  ),
               ],
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 18),
@@ -187,28 +165,28 @@ class _StepTile extends StatelessWidget {
                 children: [
                   Text(
                     step.title,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: current
-                          ? _violet
-                          : pending
-                          ? Midnight.label
-                          : Midnight.ink,
+                    style: MidnightType.body.copyWith(
+                      color: pending ? Midnight.muted : Midnight.ink,
+                      fontWeight: current ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
                   if (step.subtitle.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
                       step.subtitle,
-                      style: TextStyle(fontSize: 10, color: Midnight.muted),
+                      style: MidnightType.label.copyWith(
+                        color: Midnight.muted,
+                      ),
                     ),
                   ],
                   if (step.atLabel.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
                       step.atLabel,
-                      style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                      style: MidnightType.micro.copyWith(
+                        color: Midnight.muted,
+                        letterSpacing: 0,
+                      ),
                     ),
                   ],
                 ],
@@ -229,21 +207,18 @@ class _LineTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(
-              color: const Color(0xFF1B1433),
-              borderRadius: BorderRadius.circular(12),
-            ),
+            color: Midnight.placeholder,
             child: ContentImage(
               imageUrl: line.imageUrl,
               iconKey: line.iconKey,
-              iconSize: 22,
-              color: _violet,
+              iconSize: 20,
+              color: Midnight.muted,
             ),
           ),
           const SizedBox(width: 12),
@@ -253,27 +228,19 @@ class _LineTile extends StatelessWidget {
               children: [
                 Text(
                   line.name,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: Midnight.ink,
-                  ),
+                  style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   '${line.optionsLabel} ×${arabicDigits('${line.quantity}')}',
-                  style: TextStyle(fontSize: 10, color: Midnight.muted),
+                  style: MidnightType.label.copyWith(color: Midnight.muted),
                 ),
               ],
             ),
           ),
           Text(
             formatPrice(line.lineTotal),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w900,
-              color: _violet,
-            ),
+            style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
           ),
         ],
       ),
@@ -288,45 +255,40 @@ class _Totals extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget row(String label, String value, {bool bold = false, Color? color}) =>
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: bold ? 14 : 12,
-                    fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-                    color: bold ? Midnight.ink : Midnight.label,
-                  ),
-                ),
-              ),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: bold ? 15 : 12,
-                  fontWeight: FontWeight.w900,
-                  color: color ?? (bold ? _violet : Midnight.ink),
-                ),
-              ),
-            ],
+    Widget row(String label, String value, {bool bold = false}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: bold
+                  ? MidnightType.bodyStrong.copyWith(color: Midnight.ink)
+                  : MidnightType.label.copyWith(color: Midnight.muted),
+            ),
           ),
-        );
-    return GlassCard(
-      radius: 20,
-      padding: const EdgeInsets.all(16),
+          Text(
+            value,
+            style: bold
+                ? MidnightType.bodyStrong.copyWith(color: Midnight.ink)
+                : MidnightType.body.copyWith(color: Midnight.ink),
+          ),
+        ],
+      ),
+    );
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: Midnight.line)),
+      ),
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
       child: Column(
         children: [
           row('المجموع الفرعي', formatPrice(order.subtotal)),
-          row(
-            'خصم التخفيضات',
-            '-${formatPrice(order.seasonDiscount)}',
-            color: SemanticColors.success,
-          ),
+          row('خصم التخفيضات', '-${formatPrice(order.seasonDiscount)}'),
           row('الشحن', formatPrice(order.shippingCost)),
-          Divider(color: Midnight.line, height: 14),
+          const SizedBox(height: 4),
+          Divider(height: 1, thickness: 1, color: Midnight.line),
+          const SizedBox(height: 4),
           row('الإجمالي', formatPrice(order.total), bold: true),
         ],
       ),
