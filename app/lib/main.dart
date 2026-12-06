@@ -7,6 +7,7 @@ import 'api_base.dart';
 import 'apps_store.dart';
 import 'feature_groups.dart';
 import 'version_guard.dart';
+import 'push/push_service.dart';
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -525,6 +526,17 @@ class _BannaAppState extends State<BannaApp> {
         );
       }),
     );
+    // Push: the notification permission, the device token and its refresh
+    // follow the signed-in user, so the backend can actually reach a phone.
+    final notifications = widget.features
+        .whereType<NotificationsFeature>()
+        .firstOrNull;
+    if (notifications != null) {
+      PushService.instance.attach(notifications.repository);
+    }
+    widget.eventBus.on<UserSignedOut>().listen(
+      (_) => unawaited(PushService.instance.stop()),
+    );
     // Host-level routing driven by feature events: the auth feature never
     // knows what comes after login.
     // Registered last in initState (see restoreSavedSession below).
@@ -540,6 +552,7 @@ class _BannaAppState extends State<BannaApp> {
         // the user actually opens, which keeps shared-IP rate limits safe.
         final uid = session.userId;
         _sessionUserId = uid;
+        unawaited(PushService.instance.start(uid));
         _loadedGroups.clear();
         _ensureGroup('core');
         _loadServerConfig();
@@ -754,6 +767,7 @@ class _BannaAppState extends State<BannaApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       navigatorKey: _navigatorKey,
+      scaffoldMessengerKey: PushService.instance.messengerKey,
       theme: theme,
       darkTheme: theme,
       themeMode: ThemeMode.light,
@@ -973,6 +987,7 @@ class _BannaAppState extends State<BannaApp> {
     return MaterialApp(
       title: BuildConfig.title,
       navigatorKey: _navigatorKey,
+      scaffoldMessengerKey: PushService.instance.messengerKey,
       theme: BuildConfig.isGenerated
           ? Midnight.theme(MidnightTint.platform)
           : Pui.theme(),

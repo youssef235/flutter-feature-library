@@ -35,6 +35,10 @@ final class NotificationsFeature extends FeatureModule {
   /// The live cubit, available after [init].
   NotificationsCubit get cubit => _cubit;
 
+  /// The repository the feature runs against, available after [init]. A
+  /// host that also registers push tokens uses the same client.
+  NotificationsRepository get repository => _repository;
+
   @override
   String get id => 'notifications';
 

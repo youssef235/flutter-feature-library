@@ -107,6 +107,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   # Platform only: gallery picker for the store admin. export_source drops it.
   image_picker: ^1.2.4
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
 
 dev_dependencies:
   flutter_test:

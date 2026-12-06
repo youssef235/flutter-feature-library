@@ -2,6 +2,9 @@
     <!-- Release builds have no network without this: debug/profile add it
          themselves, release does not. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13+ asks the user before an app may post notifications.
+         The push registration requests it on first launch. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="demo_app"
         android:name="${applicationName}"

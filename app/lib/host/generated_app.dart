@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
+import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +11,7 @@ import '../connectors/core_choice.g.dart';
 import '../connectors/core_connector_base.dart' show PlainCoreConnector;
 import '../connectors/connector_host.dart';
 import '../connectors/connectors.g.dart';
+import '../push/push_service.dart';
 import '../shell/more_screen.dart';
 import '../shell/preview_shell.dart';
 import 'feature_hooks.g.dart';
@@ -79,7 +83,10 @@ class _GeneratedAppState extends State<GeneratedApp> {
       apiClient: widget.apiClient,
       navigator: () => _navigatorKey.currentState,
       onSessionStarted: _onSessionStarted,
-      onSessionEnding: () => _sessionUserId = null,
+      onSessionEnding: () {
+        _sessionUserId = null;
+        unawaited(PushService.instance.stop());
+      },
       onSessionEnded: () => _navigatorKey.currentState?.pushNamedAndRemoveUntil(
         AuthFeature.loginRoute,
         (_) => false,
@@ -116,6 +123,13 @@ class _GeneratedAppState extends State<GeneratedApp> {
   void _onSessionStarted(AuthSession session) {
     final uid = session.userId;
     _sessionUserId = uid;
+    final pushApi = widget.apiClient;
+    if (pushApi != null) {
+      PushService.instance.attach(
+        SpringBootNotificationsRepository(apiClient: pushApi),
+      );
+    }
+    unawaited(PushService.instance.start(uid));
     loadSessionFeatures(widget.features, uid);
     // Each mounted connector loads its data and its entry route (nothing
     // else asks for the store catalog, so the home tab spun forever).
@@ -148,6 +162,7 @@ class _GeneratedAppState extends State<GeneratedApp> {
     return MaterialApp(
       title: GeneratedConfig.title,
       navigatorKey: _navigatorKey,
+      scaffoldMessengerKey: PushService.instance.messengerKey,
       theme: designTheme(),
       darkTheme: DesignTheme.dark(),
       themeMode: _themeMode == ThemeMode.light ? ThemeMode.dark : _themeMode,
