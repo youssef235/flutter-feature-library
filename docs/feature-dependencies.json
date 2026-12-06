@@ -593,7 +593,10 @@
    "store_orders",
    "store_favorites",
    "store_coupons",
-   "store_support"
+   "store_support",
+   "notifications",
+   "profile",
+   "settings"
   ],
   "bookings": [
    "auth",

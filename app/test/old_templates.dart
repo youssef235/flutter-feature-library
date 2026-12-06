@@ -38,6 +38,9 @@ const oldTemplates = <String, Map<String, Object>>{
       'store_favorites',
       'store_coupons',
       'store_support',
+      'notifications',
+      'profile',
+      'settings',
     ],
   },
   'bookings': {
