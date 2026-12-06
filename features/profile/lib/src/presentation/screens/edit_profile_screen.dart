@@ -5,9 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../cubit/profile_cubit.dart';
 import '../cubit/profile_state.dart';
 
-/// Edit form for the signed-in user's profile. Pure UI (rule 12): field
-/// contents go straight to `ProfileCubit.save`; validation is limited to
-/// what the form itself needs (a name must exist to render).
+/// Edit form for the signed-in user's profile, in the Atelier language: fields
+/// sit on the page between hairlines, and one accent action saves. Pure UI
+/// (rule 12): field contents go straight to `ProfileCubit.save`; validation is
+/// limited to what the form itself needs (a name must exist to render).
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -40,21 +41,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.platform;
     return MidnightScaffold(
-      tint: tint,
+      tint: MidnightTint.platform,
       child: SafeArea(
         child: Column(
           children: [
             const MidnightAppBar(title: 'تعديل الملف الشخصي'),
-            Expanded(child: _form(tint)),
+            Expanded(child: _form()),
           ],
         ),
       ),
     );
   }
 
-  Widget _form(MidnightTint tint) {
+  Widget _form() {
     return BlocConsumer<ProfileCubit, ProfileState>(
       listener: (context, state) {
         if (state.status == ProfileStatus.ready) {
@@ -66,48 +66,39 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         if (profile == null) {
           return const Center(child: CircularProgressIndicator());
         }
+        final saving = state.status == ProfileStatus.saving;
         return Form(
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
             children: [
-              GlassCard(
-                radius: 18,
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    TextFormField(
-                      key: const Key('profile_name_field'),
-                      controller: _nameController,
-                      decoration: const InputDecoration(labelText: 'الاسم'),
-                      validator: (value) =>
-                          (value == null || value.trim().isEmpty)
-                          ? 'الاسم مطلوب'
-                          : null,
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      key: const Key('profile_phone_field'),
-                      controller: _phoneController,
-                      decoration: const InputDecoration(
-                        labelText: 'رقم الهاتف',
-                      ),
-                      keyboardType: TextInputType.phone,
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      key: const Key('profile_bio_field'),
-                      controller: _bioController,
-                      decoration: const InputDecoration(labelText: 'نبذة'),
-                      maxLines: 3,
-                    ),
-                  ],
-                ),
+              _Field(
+                fieldKey: const Key('profile_name_field'),
+                controller: _nameController,
+                label: 'الاسم',
+                validator: (value) =>
+                    (value == null || value.trim().isEmpty)
+                    ? 'الاسم مطلوب'
+                    : null,
               ),
-              const SizedBox(height: 18),
+              Divider(height: 1, thickness: 1, color: Midnight.line),
+              _Field(
+                fieldKey: const Key('profile_phone_field'),
+                controller: _phoneController,
+                label: 'رقم الهاتف',
+                keyboardType: TextInputType.phone,
+              ),
+              Divider(height: 1, thickness: 1, color: Midnight.line),
+              _Field(
+                fieldKey: const Key('profile_bio_field'),
+                controller: _bioController,
+                label: 'نبذة',
+                maxLines: 3,
+              ),
+              Divider(height: 1, thickness: 1, color: Midnight.line),
               if (state.status == ProfileStatus.error && state.message != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.only(top: 14),
                   child: Text(
                     state.message!,
                     style: const TextStyle(
@@ -116,28 +107,96 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                   ),
                 ),
-              GradientButton(
-                key: const Key('profile_save'),
-                tint: tint,
-                loading: state.status == ProfileStatus.saving,
-                label: 'حفظ',
-                onPressed: state.status == ProfileStatus.saving
-                    ? null
-                    : () {
-                        if (!_formKey.currentState!.validate()) return;
-                        context.read<ProfileCubit>().save(
-                          profile.copyWith(
-                            displayName: _nameController.text.trim(),
-                            phone: _phoneController.text.trim(),
-                            bio: _bioController.text.trim(),
+              const SizedBox(height: 26),
+              Material(
+                color: Midnight.accent,
+                borderRadius: BorderRadius.circular(2),
+                child: InkWell(
+                  key: const Key('profile_save'),
+                  borderRadius: BorderRadius.circular(2),
+                  onTap: saving
+                      ? null
+                      : () {
+                          if (!_formKey.currentState!.validate()) return;
+                          context.read<ProfileCubit>().save(
+                            profile.copyWith(
+                              displayName: _nameController.text.trim(),
+                              phone: _phoneController.text.trim(),
+                              bio: _bioController.text.trim(),
+                            ),
+                          );
+                        },
+                  child: Container(
+                    height: 50,
+                    alignment: Alignment.center,
+                    child: saving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Color(0xFFFFFFFF),
+                              ),
+                            ),
+                          )
+                        : Text(
+                            'حفظ',
+                            style: MidnightType.bodyStrong.copyWith(
+                              color: const Color(0xFFFFFFFF),
+                            ),
                           ),
-                        );
-                      },
+                  ),
+                ),
               ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// A field with no box: the label above the line, the value on it.
+class _Field extends StatelessWidget {
+  const _Field({
+    required this.fieldKey,
+    required this.controller,
+    required this.label,
+    this.validator,
+    this.keyboardType,
+    this.maxLines = 1,
+  });
+
+  final Key fieldKey;
+  final TextEditingController controller;
+  final String label;
+  final String? Function(String?)? validator;
+  final TextInputType? keyboardType;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      key: fieldKey,
+      controller: controller,
+      validator: validator,
+      keyboardType: keyboardType,
+      maxLines: maxLines,
+      style: MidnightType.body.copyWith(color: Midnight.ink),
+      cursorColor: Midnight.accent,
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: MidnightType.label.copyWith(color: Midnight.muted),
+        floatingLabelStyle: MidnightType.label.copyWith(
+          color: Midnight.muted,
+        ),
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+      ),
     );
   }
 }
