@@ -254,15 +254,6 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
   }
 
   @override
-  Future<List<String>> searchTrends() async => const [
-    'سنيكرز إير',
-    'جاكيت جلد',
-    'ساعات رجالي',
-    'شنط كروس',
-    'سماعات بلوتوث',
-  ];
-
-  @override
   Future<StoreProduct> product(String productId) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     return sampleProducts.firstWhere(

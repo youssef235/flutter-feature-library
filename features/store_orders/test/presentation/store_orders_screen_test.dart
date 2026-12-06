@@ -90,4 +90,35 @@ void main() {
     expect(find.text('الإجمالي'), findsOneWidget);
     expect(find.textContaining('٤٬٢٩٢'), findsWidgets);
   });
+
+  testWidgets('a screen nobody loaded asks for the list itself', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpOrders(tester);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump();
+    expect(find.textContaining('SH-2841'), findsOneWidget);
+  });
+
+  testWidgets('an empty tab shows the empty state with a way back', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await pumpOrders(tester);
+    await tester.pump();
+    await tester.runAsync(
+      () => cubit.selectTab('u1', StoreOrdersTab.canceled),
+    );
+    await pumpOrders(tester);
+    await tester.pump();
+    expect(find.text('لسه مفيش طلبات'), findsOneWidget);
+    expect(find.text('ارجع للمتجر'), findsOneWidget);
+  });
 }

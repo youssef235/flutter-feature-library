@@ -84,9 +84,13 @@ void main() {
     expect(cubit.state.searchQuery, '');
   });
 
-  test('openSearch loads the trend chips once', () async {
+  test('openSearch builds the chips from the catalog, never empty', () async {
     await cubit.openSearch();
-    expect(cubit.state.searchTrends, hasLength(5));
-    expect(cubit.state.searchTrends.first, 'سنيكرز إير');
+    expect(cubit.state.searchTrends, isNotEmpty);
+    expect(cubit.state.searchTrends.length, lessThanOrEqualTo(6));
+    for (final chip in cubit.state.searchTrends) {
+      await cubit.search(chip);
+      expect(cubit.state.searchResults, isNotEmpty, reason: chip);
+    }
   });
 }

@@ -12,34 +12,51 @@ final class SpringBootStoreOrdersRepository implements StoreOrdersRepository {
 
   final ApiClient _apiClient;
 
+  /// A slow or dead connection is a state the screen shows, not a spinner
+  /// that never ends.
+  static const Duration _timeout = Duration(seconds: 25);
+
+  static const StoreOrdersException _unreachable = StoreOrdersException(
+    'unreachable',
+    'مش قادرين نحمّل طلباتك دلوقتي. اتأكد من النت وجرّب تاني.',
+  );
+
   StoreOrdersException _failure(ApiException e) => switch (e.statusCode) {
     404 => const StoreOrdersException('not_found', 'الطلب ده مش موجود'),
     400 => StoreOrdersException('invalid', e.message),
     _ => StoreOrdersException('server', e.message),
   };
 
-  @override
-  Future<List<StoreOrder>> orders(String userId, String tab) async {
+  /// Runs one call and turns every failure into a [StoreOrdersException]: a
+  /// network error or a timeout is not an ApiException, and it used to escape
+  /// the cubit and leave the screen loading forever.
+  Future<T> _call<T>(Future<T> Function() run) async {
     try {
-      final json = await _apiClient.getJson(
-        'store-orders/${Uri.encodeComponent(userId)}?tab=$tab',
-      );
-      return StoreOrderListDto.fromJson(json).orders;
+      return await run().timeout(_timeout);
     } on ApiException catch (e) {
       throw _failure(e);
+    } on StoreOrdersException {
+      rethrow;
+    } catch (_) {
+      throw _unreachable;
     }
   }
 
   @override
-  Future<StoreOrderDetail> order(String userId, String number) async {
-    try {
-      final json = await _apiClient.getJson(
-        'store-orders/${Uri.encodeComponent(userId)}'
-        '/${Uri.encodeComponent(number)}',
-      );
-      return StoreOrderDetailDto.fromJson(json).detail;
-    } on ApiException catch (e) {
-      throw _failure(e);
-    }
-  }
+  Future<List<StoreOrder>> orders(String userId, String tab) => _call(() async {
+    final json = await _apiClient.getJson(
+      'store-orders/${Uri.encodeComponent(userId)}?tab=$tab',
+    );
+    return StoreOrderListDto.fromJson(json).orders;
+  });
+
+  @override
+  Future<StoreOrderDetail> order(String userId, String number) =>
+      _call(() async {
+        final json = await _apiClient.getJson(
+          'store-orders/${Uri.encodeComponent(userId)}'
+          '/${Uri.encodeComponent(number)}',
+        );
+        return StoreOrderDetailDto.fromJson(json).detail;
+      });
 }

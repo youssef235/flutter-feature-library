@@ -25,9 +25,6 @@ abstract interface class StoreCatalogRepository {
   /// Free-text search over name and brand (design s5), sorted.
   Future<List<StoreProduct>> search(String query, StoreSort sort);
 
-  /// The s5 "ترند دلوقتي" chips.
-  Future<List<String>> searchTrends();
-
   /// The s13 overview block for one product.
   Future<StoreReviewSummary> reviewSummary(String productId);
 

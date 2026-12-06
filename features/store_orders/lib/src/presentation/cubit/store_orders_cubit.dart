@@ -22,6 +22,11 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
   final StoreOrdersRepository _repository;
   final EventBus _eventBus;
 
+  /// The last resort: anything the repository did not turn into a
+  /// StoreOrdersException still ends on the screen's error state instead of
+  /// leaving the spinner up.
+  static const String _failed = 'حصل خطأ في تحميل الطلبات. جرّب تاني.';
+
   Future<void> Function()? _retryLoad;
 
   /// Re-runs the last load that was started; the screen's retry button.
@@ -41,6 +46,13 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
           errorMessage: () => e.message,
         ),
       );
+    } catch (_) {
+      emit(
+        state.copyWith(
+          status: StoreOrdersStatus.failure,
+          errorMessage: () => _failed,
+        ),
+      );
     }
   }
 
@@ -56,6 +68,13 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
         state.copyWith(
           status: StoreOrdersStatus.failure,
           errorMessage: () => e.message,
+        ),
+      );
+    } catch (_) {
+      emit(
+        state.copyWith(
+          status: StoreOrdersStatus.failure,
+          errorMessage: () => _failed,
         ),
       );
     }
@@ -76,6 +95,13 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
         state.copyWith(
           detailStatus: StoreOrdersStatus.failure,
           errorMessage: () => e.message,
+        ),
+      );
+    } catch (_) {
+      emit(
+        state.copyWith(
+          detailStatus: StoreOrdersStatus.failure,
+          errorMessage: () => _failed,
         ),
       );
     }

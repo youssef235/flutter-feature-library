@@ -52,4 +52,26 @@ void main() {
     expect(cubit.state.detailStatus, StoreOrdersStatus.failure);
     expect(cubit.state.errorMessage, isNotEmpty);
   });
+
+  test('an unexpected repository error ends on the failure state', () async {
+    final broken = StoreOrdersCubit(
+      repository: _BrokenOrders(),
+      eventBus: eventBus,
+    );
+    await broken.loadFor('u1');
+    expect(broken.state.status, StoreOrdersStatus.failure);
+    expect(broken.state.errorMessage, isNotNull);
+  });
+}
+
+/// A repository that throws something the cubit does not know about: the
+/// state still has to end on failure, never on a spinner.
+final class _BrokenOrders implements StoreOrdersRepository {
+  @override
+  Future<List<StoreOrder>> orders(String userId, String tab) async =>
+      throw StateError('boom');
+
+  @override
+  Future<StoreOrderDetail> order(String userId, String number) async =>
+      throw StateError('boom');
 }

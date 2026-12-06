@@ -120,7 +120,8 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                           ),
                       ],
                     ),
-                    if (state.searchQuery.isEmpty) ...[
+                    if (state.searchQuery.isEmpty &&
+                        state.searchTrends.isNotEmpty) ...[
                       const SizedBox(height: 20),
                       Text(
                         'ترند دلوقتي',

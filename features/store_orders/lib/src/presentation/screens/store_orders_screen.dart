@@ -128,7 +128,12 @@ class StoreOrdersScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              Expanded(child: _body(context, state, cubit)),
+              Expanded(
+                child: _AutoLoad(
+                  userId: userId,
+                  child: _body(context, state, cubit),
+                ),
+              ),
             ],
           ),
         );
@@ -152,12 +157,14 @@ class StoreOrdersScreen extends StatelessWidget {
       );
     }
     if (state.orders.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         keyName: 'orders.empty',
         icon: Icons.receipt_long_outlined,
         title: 'لسه مفيش طلبات',
         message: 'أول ما تطلب حاجة هتلاقيها هنا ومتابعة توصيلها.',
         hint: 'ارجع للمتجر واختار اللي يعجبك.',
+        actionLabel: 'ارجع للمتجر',
+        onAction: () => ShellHome.backToHome(context),
         badge: true,
       );
     }
@@ -176,6 +183,36 @@ class StoreOrdersScreen extends StatelessWidget {
       },
     );
   }
+}
+
+/// Asks for the list the first time the screen opens in the idle state.
+/// A host that never called `loadFor` (an embedded preview without an app
+/// session, a deep link) used to leave the spinner up forever.
+class _AutoLoad extends StatefulWidget {
+  const _AutoLoad({required this.userId, required this.child});
+
+  final String userId;
+  final Widget child;
+
+  @override
+  State<_AutoLoad> createState() => _AutoLoadState();
+}
+
+class _AutoLoadState extends State<_AutoLoad> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final cubit = context.read<StoreOrdersCubit>();
+      if (cubit.state.status == StoreOrdersStatus.idle) {
+        cubit.loadFor(widget.userId);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _OrderCard extends StatelessWidget {

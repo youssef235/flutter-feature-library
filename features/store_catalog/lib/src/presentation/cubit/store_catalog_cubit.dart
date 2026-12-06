@@ -117,20 +117,38 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     }
   }
 
-  /// Opens the search screen (design s5): loads the trend chips.
+  /// Opens the search screen (design s5). The "ترند دلوقتي" chips come from
+  /// this app's own catalog, so a chip always finds something: the backend's
+  /// list was hand-written and several chips returned zero results.
   Future<void> openSearch() async {
     if (state.searchTrends.isNotEmpty) return;
     try {
-      final trends = await _repository.searchTrends();
-      emit(state.copyWith(searchTrends: trends));
-    } on StoreCatalogException catch (e) {
-      emit(
-        state.copyWith(
-          searchStatus: StoreCatalogStatus.failure,
-          errorMessage: () => e.message,
-        ),
-      );
+      final home = state.home ?? await _repository.home();
+      emit(state.copyWith(searchTrends: _trendsFrom(home)));
+    } catch (_) {
+      // The chips are a shortcut, not the screen: when the catalog cannot be
+      // read the search still opens, without them.
     }
+  }
+
+  /// Chips from real products: brands first (short and chip-sized), then the
+  /// product names, at most six and never a repeat.
+  static List<String> _trendsFrom(StoreHome home) {
+    final out = <String>[];
+    void add(String value) {
+      final label = value.trim();
+      if (label.isEmpty || out.length >= 6 || out.contains(label)) return;
+      out.add(label);
+    }
+
+    final products = [...home.flashProducts, ...home.newProducts];
+    for (final product in products) {
+      add(product.brand);
+    }
+    for (final product in products) {
+      add(product.name);
+    }
+    return out;
   }
 
   /// Runs a search (design s5); a blank query clears the results.

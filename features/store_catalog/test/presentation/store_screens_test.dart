@@ -200,10 +200,14 @@ void main() {
       ),
     );
     await tester.runAsync(() => cubit.openSearch());
+    await tester.pump(const Duration(milliseconds: 200));
     await tester.pump();
     expect(find.text('البحث'), findsOneWidget);
     expect(find.text('ترند دلوقتي'), findsOneWidget);
-    expect(find.text('سنيكرز إير'), findsOneWidget);
+    // The chips come from this app's own catalog, so the first one is a
+    // brand the catalog really has.
+    expect(cubit.state.searchTrends, isNotEmpty);
+    expect(find.text(cubit.state.searchTrends.first), findsOneWidget);
 
     await tester.runAsync(() => cubit.search('سنيكرز'));
     await tester.pumpWidget(
