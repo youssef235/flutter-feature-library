@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
 
+import 'pages/page_frame.dart';
+import 'ui/feature_art.dart';
 import 'ui/pui.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -91,40 +93,46 @@ class ComponentsScreen extends StatelessWidget {
               style: TextStyle(color: Pui.muted, fontSize: 13),
             ),
             const SizedBox(height: 20),
-            PuiCard(
-              radius: 20,
-              padding: const EdgeInsets.all(20),
-              child: Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (final f in features)
-                    GestureDetector(
-                      key: Key('home.feature.${f.id}'),
-                      onTap: () =>
-                          Navigator.of(context).pushNamed(f.initialRoute),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 9,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Pui.surface2,
-                          borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: Pui.line),
-                        ),
-                        child: Text(
-                          _arabicTitles[f.id] ?? f.title,
-                          style: TextStyle(
-                            color: Pui.ink,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+            ResponsiveGrid(
+              compact: true,
+              children: [
+                for (final f in features)
+                  PuiCard(
+                    key: Key('home.feature.${f.id}'),
+                    padding: EdgeInsets.zero,
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(f.initialRoute),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ClipRRect(
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(22),
+                          ),
+                          child: FeatureArt(
+                            id: f.id,
+                            fallbackIcon: Icons.widgets_outlined,
+                            height: 84,
                           ),
                         ),
-                      ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                          child: Text(
+                            _arabicTitles[f.id] ?? f.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Pui.ink,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ],
         ),
