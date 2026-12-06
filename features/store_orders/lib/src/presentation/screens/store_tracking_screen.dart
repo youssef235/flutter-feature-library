@@ -31,7 +31,7 @@ class StoreTrackingScreen extends StatelessWidget {
           );
         } else {
           body = ListView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            padding: AppFrameInsets.list(context),
             children: [
               if (order.courier.isNotEmpty)
                 GlassCard(

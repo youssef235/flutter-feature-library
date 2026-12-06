@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/repositories/store_catalog_repository.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
+import '../widgets/store_grid.dart';
 import '../widgets/store_product_card.dart';
 import 'store_product_screen.dart';
 
@@ -43,8 +44,12 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
             child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
               builder: (context, state) {
                 final cubit = context.read<StoreCatalogCubit>();
+                final width = MediaQuery.sizeOf(context).width;
+                final columns = storeGridColumns(width);
+                final wide = width >= AppBreakpoints.expanded;
+                final inset = AppFrameInsets.forWidth(width, maxWidth: 1120);
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                  padding: EdgeInsets.fromLTRB(inset, 4, inset, 20),
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -121,7 +126,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                         'ترند دلوقتي',
                         style: TextStyle(
                           color: Midnight.ink,
-                          fontSize: 14,
+                          fontSize: wide ? 18 : 14,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -154,29 +159,27 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                         'نتائج مقترحة',
                         style: TextStyle(
                           color: Midnight.ink,
-                          fontSize: 14,
+                          fontSize: wide ? 18 : 14,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 12),
                       if (state.searchResults.isEmpty)
-                        Padding(
-                          padding: EdgeInsets.symmetric(vertical: 24),
-                          child: Center(
-                            child: Text(
-                              'مفيش نتائج مطابقة',
-                              style: TextStyle(color: Midnight.muted),
-                            ),
-                          ),
+                        const EmptyState(
+                          keyName: 'search.empty',
+                          icon: Icons.search_off_rounded,
+                          title: 'مفيش نتائج مطابقة',
+                          message: 'جرّب كلمة أقصر أو اسم ماركة.',
+                          hint: 'أو اتفرج على الأقسام وترند دلوقتي فوق.',
                         )
                       else
                         GridView.count(
-                          crossAxisCount: 2,
+                          crossAxisCount: columns,
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           mainAxisSpacing: 12,
                           crossAxisSpacing: 12,
-                          childAspectRatio: 0.78,
+                          childAspectRatio: storeGridRatio(columns),
                           children: [
                             for (final p in state.searchResults)
                               StoreProductCard(

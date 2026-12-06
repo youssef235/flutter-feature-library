@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/repositories/store_catalog_repository.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
+import '../widgets/store_grid.dart';
 import '../widgets/store_product_card.dart';
 import 'store_product_screen.dart';
 
@@ -30,13 +31,16 @@ class StoreListingScreen extends StatelessWidget {
               onRetry: context.read<StoreCatalogCubit>().retry,
             );
           } else {
+            final width = MediaQuery.sizeOf(context).width;
+            final columns = storeGridColumns(width);
+            final inset = AppFrameInsets.forWidth(width);
             body = Column(
               children: [
                 SizedBox(
                   height: 44,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: EdgeInsets.symmetric(horizontal: inset),
                     children: [
                       for (final sort in StoreSort.values)
                         Padding(
@@ -59,11 +63,11 @@ class StoreListingScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: GridView.count(
-                    crossAxisCount: 2,
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                    crossAxisCount: columns,
+                    padding: EdgeInsets.fromLTRB(inset, 12, inset, 20),
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 0.78,
+                    childAspectRatio: storeGridRatio(columns),
                     children: [
                       for (final p in state.listingProducts)
                         StoreProductCard(

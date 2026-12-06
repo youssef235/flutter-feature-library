@@ -115,7 +115,7 @@ class _InboxList extends StatelessWidget {
     }
     final sections = groupByDay(state.items, DateTime.now());
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: AppFrameInsets.list(context, top: 24, bottom: 24),
       children: [
         for (final section in sections) ...[
           Padding(

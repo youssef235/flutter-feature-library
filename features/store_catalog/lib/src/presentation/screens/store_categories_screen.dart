@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/store_product.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
+import '../widgets/store_grid.dart';
 import 'store_listing_screen.dart';
 
 /// The categories directory (design s2): الأقسام, the season-offer strip,
@@ -37,8 +38,11 @@ class StoreCategoriesScreen extends StatelessWidget {
                 if (home == null) {
                   return const Center(child: CircularProgressIndicator());
                 }
+                final width = MediaQuery.sizeOf(context).width;
+                final columns = storeGridColumns(width);
+                final inset = AppFrameInsets.forWidth(width);
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                  padding: EdgeInsets.fromLTRB(inset, 4, inset, 24),
                   children: [
                     Container(
                       padding: const EdgeInsets.all(18),
@@ -106,7 +110,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     GridView.count(
-                      crossAxisCount: 2,
+                      crossAxisCount: columns,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       mainAxisSpacing: 12,

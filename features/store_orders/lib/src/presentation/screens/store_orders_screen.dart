@@ -152,15 +152,17 @@ class StoreOrdersScreen extends StatelessWidget {
       );
     }
     if (state.orders.isEmpty) {
-      return Center(
-        child: Text(
-          'لسه مفيش طلبات هنا',
-          style: TextStyle(color: Midnight.muted),
-        ),
+      return const EmptyState(
+        keyName: 'orders.empty',
+        icon: Icons.receipt_long_outlined,
+        title: 'لسه مفيش طلبات',
+        message: 'أول ما تطلب حاجة هتلاقيها هنا ومتابعة توصيلها.',
+        hint: 'ارجع للمتجر واختار اللي يعجبك.',
+        badge: true,
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: AppFrameInsets.list(context, top: 0, bottom: 20),
       itemCount: state.orders.length,
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, i) {

@@ -50,8 +50,27 @@ abstract final class AppFrameInsets {
     BuildContext context, {
     double maxWidth = 760,
     double min = 20,
+  }) =>
+      forWidth(MediaQuery.sizeOf(context).width, maxWidth: maxWidth, min: min);
+
+  /// A list's padding with that inset on both sides.
+  static EdgeInsets list(
+    BuildContext context, {
+    double maxWidth = 760,
+    double min = 20,
+    double top = 4,
+    double bottom = 24,
   }) {
-    final width = MediaQuery.sizeOf(context).width;
+    final inset = of(context, maxWidth: maxWidth, min: min);
+    return EdgeInsets.fromLTRB(inset, top, inset, bottom);
+  }
+
+  /// The same inset for a page width already in hand.
+  static double forWidth(
+    double width, {
+    double maxWidth = 760,
+    double min = 20,
+  }) {
     if (width <= maxWidth) return min;
     return ((width - maxWidth) / 2).clamp(min, double.infinity);
   }

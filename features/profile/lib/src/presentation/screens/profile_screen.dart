@@ -120,7 +120,10 @@ class _Body extends StatelessWidget {
             padding: const EdgeInsets.only(top: 12),
             child: Text(
               state.message!,
-              style: const TextStyle(color: SemanticColors.danger, fontSize: 12.5),
+              style: const TextStyle(
+                color: SemanticColors.danger,
+                fontSize: 12.5,
+              ),
             ),
           ),
         const SizedBox(height: 18),
