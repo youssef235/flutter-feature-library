@@ -10,7 +10,7 @@ final class StoreCartState {
     this.userId,
     this.addressLabel =
         'المنزل — ١٢ شارع التحرير، الدور ٣، شقة ٧، الدقي، الجيزة',
-    this.paymentLabel = 'البطاقة المنتهية بـ ٤٢١٠ (فيزا)',
+    this.paymentLabel = 'الدفع عند الاستلام',
     this.checkingOut = false,
     this.lastOrder,
     this.errorMessage,

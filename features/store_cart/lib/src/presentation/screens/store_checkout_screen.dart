@@ -273,7 +273,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'فيزا — تنتهي ٠٩/٢٨',
+                                  'تتأكد في خطوة الدفع',
                                   style: TextStyle(
                                     fontSize: 9.5,
                                     color: Midnight.muted,
