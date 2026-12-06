@@ -78,17 +78,13 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           bottom: _BuyBar(
             quantity: _quantity,
             total: formatPrice(p.price * _quantity),
-            onMinus: _quantity > 1
-                ? () => setState(() => _quantity--)
-                : null,
+            onMinus: _quantity > 1 ? () => setState(() => _quantity--) : null,
             onPlus: () => setState(() => _quantity++),
             onAdd: () => _addToCart(p),
           ),
           child: Column(
             children: [
-              _Bar(
-                cartRoute: context.read<StoreCatalogCubit>().cartRoute,
-              ),
+              _Bar(cartRoute: context.read<StoreCatalogCubit>().cartRoute),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, box) {
@@ -126,12 +122,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                             SizedBox(
                               width: 320,
                               child: ListView(
-                                padding: const EdgeInsets.fromLTRB(
-                                  0,
-                                  0,
-                                  8,
-                                  20,
-                                ),
+                                padding: const EdgeInsets.fromLTRB(0, 0, 8, 20),
                                 children: _sideColumn(context, state, p),
                               ),
                             ),
@@ -176,8 +167,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
             child: GestureDetector(
               key: const Key('store_product.heart'),
               behavior: HitTestBehavior.opaque,
-              onTap: () =>
-                  context.read<StoreCatalogCubit>().toggleFavorite(p),
+              onTap: () => context.read<StoreCatalogCubit>().toggleFavorite(p),
               child: Container(
                 width: 40,
                 height: 40,
@@ -198,14 +188,10 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
               top: 12,
               end: 12,
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 color: Midnight.accent,
-                child: _Percent(
-                  prefix: 'خصم',
-                  value: arabicDigits('${p.discountPercent}'),
+                child: Text(
+                  'خصم ${arabicDigits('${p.discountPercent}')}٪',
                   style: MidnightType.micro.copyWith(
                     color: Midnight.bg,
                     letterSpacing: 0,
@@ -273,12 +259,9 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           ],
           if (p.oldPrice != null && p.oldPrice! > p.price) ...[
             const SizedBox(width: 10),
-            _Percent(
+            Text(
+              'وفّر ${arabicDigits('${p.discountPercent ?? (100 - (p.price / p.oldPrice!) * 100).round()}')}٪',
               key: const Key('product.discount'),
-              prefix: 'وفّر',
-              value: arabicDigits(
-                '${p.discountPercent ?? (100 - (p.price / p.oldPrice!) * 100).round()}',
-              ),
               style: MidnightType.label.copyWith(color: Midnight.accent),
             ),
           ],
@@ -459,52 +442,63 @@ class _BuyBar extends StatelessWidget {
         color: Midnight.bg,
         border: Border(top: BorderSide(color: Midnight.line)),
       ),
-      child: Row(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: Midnight.line),
-            ),
-            child: Row(
-              textDirection: TextDirection.ltr,
-              children: [
-                _Step(Icons.remove, onMinus),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Text(
-                    arabicDigits('$quantity'),
-                    style: MidnightType.bodyStrong.copyWith(
-                      color: Midnight.ink,
-                    ),
-                  ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1120),
+          child: Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: Midnight.line),
                 ),
-                _Step(Icons.add, onPlus, filled: true),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Material(
-              color: Midnight.accent,
-              borderRadius: BorderRadius.circular(2),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(2),
-                onTap: onAdd,
-                child: SizedBox(
-                  height: 48,
-                  child: Center(
-                    child: Text(
-                      'أضف للسلة — $total',
-                      style: MidnightType.bodyStrong.copyWith(
-                        color: Midnight.bg,
+                child: Row(
+                  textDirection: TextDirection.ltr,
+                  children: [
+                    _Step(Icons.remove, onMinus),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Text(
+                        arabicDigits('$quantity'),
+                        style: MidnightType.bodyStrong.copyWith(
+                          color: Midnight.ink,
+                        ),
+                      ),
+                    ),
+                    _Step(Icons.add, onPlus, filled: true),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: Material(
+                      color: Midnight.accent,
+                      borderRadius: BorderRadius.circular(2),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(2),
+                        onTap: onAdd,
+                        child: SizedBox(
+                          height: 48,
+                          child: Center(
+                            child: Text(
+                              'أضف للسلة — $total',
+                              style: MidnightType.bodyStrong.copyWith(
+                                color: Midnight.bg,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -664,33 +658,6 @@ class _SideSection extends StatelessWidget {
       ],
     );
   }
-}
-
-/// A percentage as Arabic writes it: the word, then the digits, then the sign
-/// on the left. A Row fixes that order instead of leaving it to the bidi
-/// algorithm, which puts the sign on the wrong side of the digits.
-class _Percent extends StatelessWidget {
-  const _Percent({
-    super.key,
-    required this.value,
-    required this.style,
-    this.prefix,
-  });
-
-  final String value;
-  final TextStyle style;
-  final String? prefix;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    textDirection: TextDirection.rtl,
-    children: [
-      if (prefix != null) Text(prefix!, style: style),
-      Text(value, style: style),
-      Text('٪', style: style),
-    ],
-  );
 }
 
 class _Step extends StatelessWidget {
