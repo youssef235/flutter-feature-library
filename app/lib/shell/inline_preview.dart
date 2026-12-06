@@ -216,7 +216,7 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
                                         ),
                                         const SizedBox(height: 14),
                                         const Text(
-                                          'بنحمّل معاينة تطبيقك…',
+                                          'بنحمل معاينة تطبيقك…',
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
                                             color: Color(0xFF111827),

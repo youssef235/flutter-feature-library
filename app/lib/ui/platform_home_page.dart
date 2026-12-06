@@ -203,7 +203,14 @@ class _Page extends StatelessWidget {
               onHelp: onHelp,
             ),
           ),
-          boxed(_Hero(wide: wide, onNew: onNew, onTemplates: onTemplates)),
+          boxed(
+            _Hero(
+              wide: wide,
+              onNew: onNew,
+              onTemplates: onTemplates,
+              featureCount: featureCount,
+            ),
+          ),
           band(_TechStrip(wide: wide)),
           boxed(
             _Features(
@@ -211,6 +218,7 @@ class _Page extends StatelessWidget {
               onTemplates: onTemplates,
               onComponents: onComponents,
               onHelp: onHelp,
+              featureCount: featureCount,
             ),
           ),
           band(
@@ -440,11 +448,13 @@ class _Hero extends StatelessWidget {
     required this.wide,
     required this.onNew,
     required this.onTemplates,
+    required this.featureCount,
   });
 
   final bool wide;
   final VoidCallback onNew;
   final VoidCallback onTemplates;
+  final int featureCount;
 
   @override
   Widget build(BuildContext context) {
@@ -484,7 +494,7 @@ class _Hero extends StatelessWidget {
         const SizedBox(
           width: 500,
           child: Text(
-            'اختار القالب والمكوّنات، شوف المعاينة الحية، وحمّل تطبيق Android جاهز. كل ده من مكان واحد.',
+            'اختار القالب والمكوّنات، شوف المعاينة الحية، وحمل تطبيق Android جاهز. كل ده من مكان واحد.',
             style: TextStyle(
               fontSize: 18,
               height: 1.85,
@@ -502,9 +512,9 @@ class _Hero extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 28),
-        const Text(
-          '٣٠ ميزة جاهزة في كتالوج واحد',
-          style: TextStyle(fontSize: 13, color: HomePalette.muted),
+        Text(
+          '$featureCount ميزة جاهزة في كتالوج واحد',
+          style: const TextStyle(fontSize: 13, color: HomePalette.muted),
         ),
       ],
     );
@@ -590,8 +600,10 @@ class _Features extends StatelessWidget {
     required this.onTemplates,
     required this.onComponents,
     required this.onHelp,
+    required this.featureCount,
   });
 
+  final int featureCount;
   final bool wide;
   final VoidCallback onTemplates;
   final VoidCallback onComponents;
@@ -630,13 +642,13 @@ class _Features extends StatelessWidget {
       _FeatureCard(
         icon: Icons.auto_awesome,
         title: 'ركّب المكوّنات',
-        text: 'اختار من ٣٠ ميزة جاهزة وشوف المعاينة الحية.',
+        text: 'اختار من $featureCount ميزة جاهزة وشوف المعاينة الحية.',
         link: 'المكوّنات',
         onTap: onComponents,
       ),
       _FeatureCard(
         icon: Icons.download_rounded,
-        title: 'ابنِ وحمّل',
+        title: 'ابنِ وحمل',
         text: 'تطبيق Android جاهز كملف APK أو AAB، وكود Flutter.',
         link: 'كيف يشتغل',
         onTap: onHelp,
@@ -955,7 +967,7 @@ class _PhoneSection extends StatelessWidget {
         const SizedBox(
           width: 430,
           child: Text(
-            'شوف تطبيقك على شاشة موبايل حقيقية قبل ما تبنيه، وحمّله جاهز للتجربة والنشر.',
+            'شوف تطبيقك على شاشة موبايل حقيقية قبل ما تبنيه، وحمله جاهز للتجربة والنشر.',
             style: TextStyle(
               fontSize: 17,
               height: 1.85,

@@ -129,7 +129,7 @@ void main() {
     await setup(t, const Size(1500, 1000));
     expect(find.byKey(const Key('preview.loading')), findsOneWidget);
     expect(find.byKey(const Key('preview.loading.slow')), findsNothing);
-    expect(find.text('بنحمّل معاينة تطبيقك…'), findsOneWidget);
+    expect(find.text('بنحمل معاينة تطبيقك…'), findsOneWidget);
     await t.pump(PreviewHost.slowHintAfter + const Duration(seconds: 1));
     expect(find.byKey(const Key('preview.loading.slow')), findsOneWidget);
     // Ready clears it.
