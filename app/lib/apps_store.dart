@@ -813,6 +813,49 @@ class AppsStore extends ChangeNotifier {
     return downloadApk(id);
   }
 
+  /// The owner's Paymob keys as the server reports them (masked, last 4 only).
+  /// A server without the endpoint is not an error: nothing is configured.
+  Future<PaymobSettings> loadPaymob() async {
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null) return const PaymobSettings.empty();
+    try {
+      return await api.paymobSettings(uid);
+    } catch (_) {
+      return const PaymobSettings.empty();
+    }
+  }
+
+  /// Saves the Paymob keys the owner typed; a field left empty keeps the value
+  /// already saved on the server.
+  Future<PaymobSettings> savePaymob({
+    String? secretKey,
+    String? publicKey,
+    String? integrationId,
+    String? hmacSecret,
+    String? mode,
+  }) async {
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null) throw const AppsFailure('سجّل دخولك الأول.');
+    try {
+      final saved = await api.savePaymobSettings(
+        uid,
+        secretKey: secretKey,
+        publicKey: publicKey,
+        integrationId: integrationId,
+        hmacSecret: hmacSecret,
+        mode: mode,
+      );
+      notifyListeners();
+      return saved;
+    } on ApiException catch (e) {
+      throw AppsFailure(friendlyApiMessage(e));
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
   /// Uploads an image and answers its URL on the server. Used for the app
   /// icon; the bytes never leave this method.
   Future<String> uploadIcon(

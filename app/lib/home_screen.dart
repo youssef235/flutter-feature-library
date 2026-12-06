@@ -7,6 +7,7 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'pages/account_page.dart';
 import 'pages/templates_page.dart';
 
 import 'app_pages.dart';
@@ -55,14 +56,18 @@ class _HomeScreenState extends State<HomeScreen> {
       store: widget.store,
       onPick: (ctx, t) => Navigator.of(ctx).push(
         MaterialPageRoute<void>(
-          builder: (_) =>
-              NewAppWizard(features: widget.features, store: widget.store, initial: t),
+          builder: (_) => NewAppWizard(
+            features: widget.features,
+            store: widget.store,
+            initial: t,
+          ),
         ),
       ),
     ),
   );
   void _help() => _push(context, const HelpPage());
   void _components() => Navigator.of(context).pushNamed('/components');
+  void _account() => _push(context, AccountPage(store: widget.store));
   void _details(AppProject a, {bool dashboard = false}) => _push(
     context,
     AppDetailsPage(
@@ -103,6 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTemplates: _templates,
                     onComponents: _components,
                     onHelp: _help,
+                    onAccount: _account,
                   ),
                   const SizedBox(height: 28),
                   _PageHead(first: first, wide: wide, onNew: _newApp),
@@ -162,6 +168,7 @@ class _NavBar extends StatelessWidget {
     required this.onTemplates,
     required this.onComponents,
     required this.onHelp,
+    required this.onAccount,
   });
 
   final String name;
@@ -170,6 +177,7 @@ class _NavBar extends StatelessWidget {
   final VoidCallback onTemplates;
   final VoidCallback onComponents;
   final VoidCallback onHelp;
+  final VoidCallback onAccount;
 
   @override
   Widget build(BuildContext context) {
@@ -198,6 +206,16 @@ class _NavBar extends StatelessWidget {
           _NavLink('المساعدة', onTap: onHelp),
         ],
         const Spacer(),
+        Tooltip(
+          message: 'الحساب',
+          child: IconButton(
+            key: const Key('home.account'),
+            onPressed: onAccount,
+            icon: const Icon(Icons.person_outline_rounded, size: 20),
+            color: Pui.ink,
+          ),
+        ),
+        const SizedBox(width: 6),
         GestureDetector(
           key: const Key('home.signOut'),
           onTap: onSignOut,

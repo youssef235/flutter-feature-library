@@ -272,6 +272,37 @@ enum ApkAbi {
 }
 
 /// What a build produces. `wire` is the `platform` value the server takes.
+/// The owner's Paymob configuration as the server reports it: masked, so the
+/// screen can say what is saved without ever holding the secret.
+class PaymobSettings {
+  const PaymobSettings({
+    required this.configured,
+    this.mode,
+    this.secretKeyLast4,
+    this.publicKeyLast4,
+    this.integrationId,
+    this.hmacSecretLast4,
+  });
+
+  const PaymobSettings.empty() : this(configured: false);
+
+  final bool configured;
+  final String? mode;
+  final String? secretKeyLast4;
+  final String? publicKeyLast4;
+  final String? integrationId;
+  final String? hmacSecretLast4;
+
+  factory PaymobSettings.fromJson(Map<String, dynamic> j) => PaymobSettings(
+    configured: j['configured'] == true,
+    mode: j['mode'] as String?,
+    secretKeyLast4: j['secretKeyLast4'] as String?,
+    publicKeyLast4: j['publicKeyLast4'] as String?,
+    integrationId: j['integrationId'] as String?,
+    hmacSecretLast4: j['hmacSecretLast4'] as String?,
+  );
+}
+
 /// Which file a build produces. The type is fixed when the build starts.
 enum BuildArtifact {
   apk('apk'),
@@ -409,6 +440,19 @@ abstract interface class AppsApi {
   /// The app's signing key, as the server reports it: never the key itself,
   /// only the alias and the certificate fingerprint.
   Future<SigningInfo> signing(String userId, String appId);
+
+  /// The owner's Paymob keys, masked: the server never returns a full secret.
+  Future<PaymobSettings> paymobSettings(String userId);
+
+  /// Saves the keys the owner typed. A null field keeps whatever is saved.
+  Future<PaymobSettings> savePaymobSettings(
+    String userId, {
+    String? secretKey,
+    String? publicKey,
+    String? integrationId,
+    String? hmacSecret,
+    String? mode,
+  });
 
   /// Uploads one image and answers the URL the server stored it at.
   Future<String> uploadImage({
@@ -606,6 +650,35 @@ class HttpAppsApi implements AppsApi {
       SigningInfo.fromJson(
         await _client.getJson('${_app(userId, appId)}/signing'),
       );
+
+  @override
+  Future<PaymobSettings> paymobSettings(String userId) async =>
+      PaymobSettings.fromJson(
+        await _client.getJson('payments/settings/${Uri.encodeComponent(userId)}'),
+      );
+
+  @override
+  Future<PaymobSettings> savePaymobSettings(
+    String userId, {
+    String? secretKey,
+    String? publicKey,
+    String? integrationId,
+    String? hmacSecret,
+    String? mode,
+  }) async => PaymobSettings.fromJson(
+    await _client.putJson(
+      'payments/settings/${Uri.encodeComponent(userId)}',
+      body: {
+        if (secretKey != null && secretKey.isNotEmpty) 'secretKey': secretKey,
+        if (publicKey != null && publicKey.isNotEmpty) 'publicKey': publicKey,
+        if (integrationId != null && integrationId.isNotEmpty)
+          'integrationId': integrationId,
+        if (hmacSecret != null && hmacSecret.isNotEmpty)
+          'hmacSecret': hmacSecret,
+        if (mode != null && mode.isNotEmpty) 'mode': mode,
+      },
+    ),
+  );
 
   @override
   Future<String> uploadImage({

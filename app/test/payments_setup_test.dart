@@ -1,32 +1,43 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/apps_api.dart';
+import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/payments_setup.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Paymob card checks the client's own keys and sends nothing. The save
-/// button stays off until the backend is approved to store them.
+import 'support/memory_apps_api.dart';
+
+/// The Paymob card on the owner's account: checks the keys, saves them on the
+/// server, shows only the last four back, and never erases a saved key.
 void main() {
+  late MemoryAppsApi api;
+  late AppsStore store;
+
+  setUp(() {
+    api = MemoryAppsApi();
+    store = AppsStore.memory(api: api);
+    store.bindUser('u-1');
+  });
+
   Future<void> open(WidgetTester t) async {
-    t.view.physicalSize = const Size(900, 1400);
+    t.view.physicalSize = const Size(900, 1600);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
-          body: SingleChildScrollView(child: PaymobSetupCard()),
+          body: SingleChildScrollView(child: PaymobSetupCard(store: store)),
         ),
       ),
     );
-    await t.pump();
+    await t.pumpAndSettle();
   }
 
-  testWidgets('every field the client must provide is on the card', (
-    t,
-  ) async {
+  testWidgets('every field the owner must provide is on the card', (t) async {
     await open(t);
     for (final k in [
       'paymob.secret',
       'paymob.public',
-      'paymob.api',
       'paymob.integration',
       'paymob.hmac',
       'paymob.mode.test',
@@ -34,14 +45,18 @@ void main() {
     ]) {
       expect(find.byKey(Key(k)), findsOneWidget, reason: k);
     }
-    expect(find.textContaining('مش بتتحفظ'), findsOneWidget);
+    expect(find.byKey(const Key('paymob.api')), findsNothing);
+    expect(find.textContaining('مفيش مفاتيح محفوظة'), findsOneWidget);
   });
 
-  testWidgets('the save button is off and says why', (t) async {
+  testWidgets('save is off until something is typed, then on', (t) async {
     await open(t);
-    final save = t.widget<FilledButton>(find.byKey(const Key('paymob.save')));
-    expect(save.onPressed, isNull);
-    expect(find.textContaining('مقفول'), findsOneWidget);
+    FilledButton save() =>
+        t.widget<FilledButton>(find.byKey(const Key('paymob.save')));
+    expect(save().onPressed, isNull);
+    await t.enterText(find.byKey(const Key('paymob.secret')), 'sk_test_abc123');
+    await t.pump();
+    expect(save().onPressed, isNotNull);
   });
 
   testWidgets('a test key in live mode is caught', (t) async {
@@ -65,36 +80,59 @@ void main() {
     await t.enterText(find.byKey(const Key('paymob.integration')), '12345,abc');
     await t.pump();
     expect(find.byKey(const Key('paymob.integration.error')), findsOneWidget);
-    await t.enterText(find.byKey(const Key('paymob.integration')), '12345, 67890');
+    await t.enterText(
+      find.byKey(const Key('paymob.integration')),
+      '12345, 67890',
+    );
     await t.pump();
     expect(find.byKey(const Key('paymob.integration.error')), findsNothing);
   });
 
-  testWidgets('a complete matching set is called ready, and no key leaves', (
-    t,
-  ) async {
-    bool? ready;
-    t.view.physicalSize = const Size(900, 1400);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: PaymobSetupCard(onReady: (v) => ready = v),
-          ),
-        ),
-      ),
-    );
+  testWidgets('saving sends the keys and shows only the last four', (t) async {
+    await open(t);
     await t.enterText(find.byKey(const Key('paymob.secret')), 'sk_test_abc123');
     await t.enterText(find.byKey(const Key('paymob.public')), 'pk_test_abc123');
-    await t.enterText(find.byKey(const Key('paymob.api')), 'apikey123');
     await t.enterText(find.byKey(const Key('paymob.integration')), '123456');
     await t.pump();
-    expect(find.byKey(const Key('paymob.ready')), findsOneWidget);
-    expect(ready, isTrue);
-    // The key appears once: inside its own (obscured) field. The callback
-    // only ever says ready or not, so there is no channel for a key to leave.
+    await t.tap(find.byKey(const Key('paymob.save')));
+    await t.pumpAndSettle();
+
+    expect(api.paymobSaves.single['secretKey'], 'sk_test_abc123');
+    expect(api.paymobSaves.single['mode'], 'test');
+    expect(find.byKey(const Key('paymob.saved')), findsOneWidget);
+    expect(find.textContaining('•••• c123'), findsWidgets);
+    // The full key is gone from the screen once saved.
+    expect(find.text('sk_test_abc123'), findsNothing);
+  });
+
+  testWidgets('an empty field keeps the saved key', (t) async {
+    await open(t);
+    await t.enterText(find.byKey(const Key('paymob.secret')), 'sk_live_4321');
+    await t.tap(find.byKey(const Key('paymob.mode.live')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('paymob.save')));
+    await t.pumpAndSettle();
+
+    // Now save only an integration id: the secret must go out as null.
+    await t.enterText(find.byKey(const Key('paymob.integration')), '999888');
+    await t.pump();
+    await t.tap(find.byKey(const Key('paymob.save')));
+    await t.pumpAndSettle();
+    expect(api.paymobSaves.last['secretKey'], isNull);
+    expect(api.paymob.secretKeyLast4, '4321');
+    expect(find.textContaining('•••• 4321'), findsWidgets);
+  });
+
+  testWidgets('a save that fails says so and keeps the typed keys', (
+    t,
+  ) async {
+    api.failNext['savePaymobSettings'] = const ApiException('الشبكة وقعت');
+    await open(t);
+    await t.enterText(find.byKey(const Key('paymob.secret')), 'sk_test_abc123');
+    await t.pump();
+    await t.tap(find.byKey(const Key('paymob.save')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('paymob.error')), findsOneWidget);
     expect(find.text('sk_test_abc123'), findsOneWidget);
   });
 }

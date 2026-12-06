@@ -179,6 +179,47 @@ class MemoryAppsApi implements AppsApi {
   /// The artifact each started build asked for, in order.
   final List<BuildArtifact> artifacts = [];
 
+  /// What the Paymob endpoints answer, and the payloads they received.
+  PaymobSettings paymob = const PaymobSettings.empty();
+  final List<Map<String, String?>> paymobSaves = [];
+
+  static String? _last4(String? v) =>
+      v == null || v.isEmpty ? null : v.substring(v.length < 4 ? 0 : v.length - 4);
+
+  @override
+  Future<PaymobSettings> paymobSettings(String userId) async {
+    _maybeFail('paymobSettings');
+    return paymob;
+  }
+
+  @override
+  Future<PaymobSettings> savePaymobSettings(
+    String userId, {
+    String? secretKey,
+    String? publicKey,
+    String? integrationId,
+    String? hmacSecret,
+    String? mode,
+  }) async {
+    _maybeFail('savePaymobSettings');
+    paymobSaves.add({
+      'secretKey': secretKey,
+      'publicKey': publicKey,
+      'integrationId': integrationId,
+      'hmacSecret': hmacSecret,
+      'mode': mode,
+    });
+    paymob = PaymobSettings(
+      configured: true,
+      mode: mode ?? paymob.mode,
+      secretKeyLast4: _last4(secretKey) ?? paymob.secretKeyLast4,
+      publicKeyLast4: _last4(publicKey) ?? paymob.publicKeyLast4,
+      integrationId: integrationId ?? paymob.integrationId,
+      hmacSecretLast4: _last4(hmacSecret) ?? paymob.hmacSecretLast4,
+    );
+    return paymob;
+  }
+
   /// The URL [uploadImage] answers, and the uploads it received.
   String uploadedUrl = 'https://cdn.example/icon.png';
   final List<String> uploads = [];

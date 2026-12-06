@@ -17,7 +17,6 @@ import '../components_screen.dart';
 import '../component_requires.dart';
 import '../dashboard_customizer.dart';
 import '../local_runner.dart';
-import '../payments_setup.dart';
 import '../sent_notifications_dialog.dart';
 import '../shell/embed_route.dart';
 import '../shell/inline_preview.dart';
@@ -241,10 +240,6 @@ class _AppDetailsBody extends StatelessWidget {
                 // 2026-12-04): builds run on Codemagic only. LocalBuildPanel
                 // stays in the code, dormant, for a later return.
                 DashboardCustomizer(store: store, app: app),
-                const SizedBox(height: 10),
-                // The client's own Paymob keys: checked here, saved nowhere
-                // until the backend is approved to store them.
-                const PaymobSetupCard(),
               ],
             ),
             if (t.id == 'store') ...[
@@ -771,7 +766,9 @@ class _BuildButtonState extends State<_BuildButton> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('إلغاء البناء؟'),
-        content: const Text('البناء هيتوقف ومش هيكمّل. تقدر تبدأ بناء جديد بعدها.'),
+        content: const Text(
+          'البناء هيتوقف ومش هيكمّل. تقدر تبدأ بناء جديد بعدها.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),

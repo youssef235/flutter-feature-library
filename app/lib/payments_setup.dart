@@ -1,18 +1,18 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'apps_api.dart';
+import 'apps_store.dart';
 import 'soft_field.dart';
 
-/// The client's own Paymob details, typed here and checked here. Nothing is
-/// sent anywhere: saving needs a backend change the owner has not approved
-/// yet, so the button stays off and the values live only in this screen's
-/// fields (they are never logged, stored or put in a URL).
+/// The owner's own Paymob keys: typed here, checked here, and saved on the
+/// server against the owner's account (not per app). The server answers only
+/// the last four characters of each key, so a saved key can be confirmed but
+/// never read back. A field left empty keeps the value already saved.
 class PaymobSetupCard extends StatefulWidget {
-  const PaymobSetupCard({super.key, this.onReady});
+  const PaymobSetupCard({super.key, required this.store});
 
-  /// Called with true when every required field passes its check. No value is
-  /// passed out: the caller learns "ready", not the keys.
-  final ValueChanged<bool>? onReady;
+  final AppsStore store;
 
   @override
   State<PaymobSetupCard> createState() => _PaymobSetupCardState();
@@ -21,14 +21,34 @@ class PaymobSetupCard extends StatefulWidget {
 class _PaymobSetupCardState extends State<PaymobSetupCard> {
   final _secret = TextEditingController();
   final _public = TextEditingController();
-  final _api = TextEditingController();
   final _integration = TextEditingController();
   final _hmac = TextEditingController();
   String _mode = 'test';
+  PaymobSettings _saved = const PaymobSettings.empty();
+  bool _loading = true;
+  bool _saving = false;
+  String? _message;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final saved = await widget.store.loadPaymob();
+    if (!mounted) return;
+    setState(() {
+      _saved = saved;
+      _mode = saved.mode ?? 'test';
+      _loading = false;
+    });
+  }
 
   @override
   void dispose() {
-    for (final c in [_secret, _public, _api, _integration, _hmac]) {
+    for (final c in [_secret, _public, _integration, _hmac]) {
       c.dispose();
     }
     super.dispose();
@@ -60,14 +80,59 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
     return null;
   }
 
-  bool get _ready =>
-      _secret.text.trim().isNotEmpty &&
-      _public.text.trim().isNotEmpty &&
-      _api.text.trim().isNotEmpty &&
-      _integration.text.trim().isNotEmpty &&
+  bool get _valid =>
       checkKey(_secret.text, 'sk_', _mode) == null &&
       checkKey(_public.text, 'pk_', _mode) == null &&
       checkIntegration(_integration.text) == null;
+
+  bool get _changed =>
+      _secret.text.trim().isNotEmpty ||
+      _public.text.trim().isNotEmpty ||
+      _integration.text.trim().isNotEmpty ||
+      _hmac.text.trim().isNotEmpty ||
+      _mode != (_saved.mode ?? 'test');
+
+  bool get _canSave => !_saving && _valid && _changed;
+
+  Future<void> _save() async {
+    setState(() {
+      _saving = true;
+      _message = null;
+      _error = null;
+    });
+    try {
+      final saved = await widget.store.savePaymob(
+        secretKey: _secret.text.trim().isEmpty ? null : _secret.text.trim(),
+        publicKey: _public.text.trim().isEmpty ? null : _public.text.trim(),
+        integrationId: _integration.text.trim().isEmpty
+            ? null
+            : _integration.text.trim(),
+        hmacSecret: _hmac.text.trim().isEmpty ? null : _hmac.text.trim(),
+        mode: _mode,
+      );
+      if (!mounted) return;
+      setState(() {
+        _saved = saved;
+        _saving = false;
+        _message = 'اتحفظت';
+        for (final c in [_secret, _public, _integration, _hmac]) {
+          c.clear();
+        }
+      });
+    } on AppsFailure catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = e.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = 'مقدرتش أحفظ. جرّب تاني.';
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Container(
@@ -92,8 +157,9 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
         ),
         const SizedBox(height: 4),
         Text(
-          'بيانات حساب Paymob بتاعك انت، عشان الفلوس تروح لك على طول. '
-          'لسه مش بتتحفظ: الحفظ محتاج موافقة على الباك إند.',
+          'مفاتيح حساب Paymob بتاعك انت، عشان الفلوس تروح لك على طول. '
+          'بتتحفظ على حسابك في المنصة، والسيرفر بيرجّع آخر 4 أرقام بس. '
+          'أي خانة تسيبها فاضية بتفضل زي ما هي محفوظة.',
           style: TextStyle(
             fontFamily: 'Cairo',
             fontSize: 11.5,
@@ -101,6 +167,31 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
             color: Midnight.muted,
           ),
         ),
+        const SizedBox(height: 10),
+        if (_loading)
+          Text(
+            'بجيب المحفوظ…',
+            key: const Key('paymob.loading'),
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 12,
+              color: Midnight.muted,
+            ),
+          )
+        else
+          Text(
+            _saved.configured
+                ? 'محفوظ عندك دلوقتي: الوضع ${_saved.mode == 'live' ? 'حقيقي' : 'تجريبي'}'
+                      '${_saved.integrationId == null ? '' : ' · تكامل ${_saved.integrationId}'}'
+                : 'مفيش مفاتيح محفوظة لسه',
+            key: const Key('paymob.state'),
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 12,
+              height: 1.6,
+              color: _saved.configured ? Midnight.ink : Midnight.muted,
+            ),
+          ),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
@@ -116,7 +207,10 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
                   ),
                   selected: _mode == m,
                   side: _mode == m ? null : softFieldBorder.borderSide,
-                  onSelected: (_) => setState(() => _mode = m),
+                  onSelected: (_) => setState(() {
+                    _mode = m;
+                    _message = null;
+                  }),
                 ),
               ),
           ],
@@ -127,6 +221,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
           'Secret Key',
           _secret,
           'sk_test_… أو sk_live_…',
+          _saved.secretKeyLast4,
           (v) => checkKey(v, 'sk_', _mode),
         ),
         _field(
@@ -134,27 +229,28 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
           'Public Key',
           _public,
           'pk_test_… أو pk_live_…',
+          _saved.publicKeyLast4,
           (v) => checkKey(v, 'pk_', _mode),
-        ),
-        _field(
-          'paymob.api',
-          'API Key',
-          _api,
-          'نفس المفتاح في الوضعين',
-          (_) => null,
         ),
         _field(
           'paymob.integration',
           'Integration ID',
           _integration,
           'رقم التكامل لكل وسيلة دفع، مفصول بفاصلة',
+          _saved.integrationId,
           checkIntegration,
         ),
-        _field('paymob.hmac', 'HMAC Secret', _hmac, 'من لوحة Paymob', (_) => null),
-        const SizedBox(height: 4),
+        _field(
+          'paymob.hmac',
+          'HMAC Secret',
+          _hmac,
+          'من لوحة Paymob',
+          _saved.hmacSecretLast4,
+          (_) => null,
+        ),
+        const SizedBox(height: 2),
         Text(
-          'Webhook URL و Redirect URL بيتحطوا في صفحة الـ Integration ID على Paymob، '
-          'وهنعرضهم لك جاهزين للنسخ بعد ما الحفظ يتفتح.',
+          'Webhook URL و Redirect URL بيتحطوا في صفحة الـ Integration ID على Paymob.',
           style: TextStyle(
             fontFamily: 'Cairo',
             fontSize: 11,
@@ -170,20 +266,30 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
           children: [
             FilledButton(
               key: const Key('paymob.save'),
-              onPressed: null,
-              child: const Text(
-                'احفظ (مقفول لحد موافقة الباك إند)',
-                style: TextStyle(fontFamily: 'Cairo', fontSize: 12),
+              onPressed: _canSave ? _save : null,
+              child: Text(
+                _saving ? 'بيتحفظ…' : 'احفظ',
+                style: const TextStyle(fontFamily: 'Cairo', fontSize: 12),
               ),
             ),
-            if (_ready)
+            if (_message != null)
               Text(
-                'البيانات شكلها سليم',
-                key: const Key('paymob.ready'),
+                _message!,
+                key: const Key('paymob.saved'),
                 style: TextStyle(
                   fontFamily: 'Cairo',
                   fontSize: 12,
-                  color: Midnight.muted,
+                  color: Midnight.ink,
+                ),
+              ),
+            if (_error != null)
+              Text(
+                _error!,
+                key: const Key('paymob.error'),
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.error,
                 ),
               ),
           ],
@@ -197,6 +303,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
     String label,
     TextEditingController controller,
     String hint,
+    String? savedTail,
     String? Function(String) check,
   ) {
     final error = check(controller.text);
@@ -209,16 +316,16 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
             key: Key(key),
             controller: controller,
             obscureText: key == 'paymob.secret' || key == 'paymob.hmac',
-            onChanged: (_) {
-              setState(() {});
-              widget.onReady?.call(_ready);
-            },
+            onChanged: (_) => setState(() {
+              _message = null;
+              _error = null;
+            }),
             style: const TextStyle(fontFamily: 'Cairo', fontSize: 12.5),
             decoration: InputDecoration(
               isDense: true,
               labelText: label,
               labelStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 12),
-              hintText: hint,
+              hintText: savedTail == null ? hint : 'محفوظ: •••• $savedTail',
               hintStyle: TextStyle(
                 fontFamily: 'Cairo',
                 fontSize: 11.5,
