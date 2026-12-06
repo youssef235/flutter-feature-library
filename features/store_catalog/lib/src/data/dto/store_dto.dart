@@ -68,6 +68,7 @@ final class StoreHomeDto {
         flashProducts: productsOf('flashProducts'),
         flashEndsAt: DateTime.parse(json['flashEndsAt'] as String),
         newProducts: productsOf('newProducts'),
+        featuredProducts: productsOf('featuredProducts'),
         banner: _bannerOf(json['banner']),
       ),
     );

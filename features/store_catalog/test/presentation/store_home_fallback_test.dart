@@ -6,9 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// A store whose home has no flash and no new items, but does have products.
 final class _NoNewHome implements StoreCatalogRepository {
-  _NoNewHome(this.items);
+  _NoNewHome(this.items, {this.featured = const []});
 
   final List<StoreProduct> items;
+  final List<StoreProduct> featured;
 
   @override
   Future<StoreHome> home() async => StoreHome(
@@ -17,10 +18,39 @@ final class _NoNewHome implements StoreCatalogRepository {
     flashProducts: const [],
     flashEndsAt: DateTime(2027),
     newProducts: const [],
+    featuredProducts: featured,
   );
 
   @override
   Future<List<StoreProduct>> allProducts(StoreSort sort) async => items;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Featured picks on the home, and a listing call that would blow up: proves
+/// the fallback row comes from the home bundle alone.
+final class _ThrowingListing implements StoreCatalogRepository {
+  _ThrowingListing({required this.featured});
+
+  final List<StoreProduct> featured;
+
+  @override
+  Future<StoreHome> home() async => StoreHome(
+    storeName: 'متجر يوسف',
+    categories: const [],
+    flashProducts: const [],
+    flashEndsAt: DateTime(2027),
+    newProducts: const [],
+    featuredProducts: featured,
+  );
+
+  @override
+  Future<List<StoreProduct>> allProducts(StoreSort sort) async =>
+      throw const StoreCatalogException(
+        'LISTING_UNUSED',
+        'should not be called',
+      );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -75,6 +105,50 @@ void main() {
     expect(find.text('عروض الفلاش'), findsNothing);
     expect(find.text('لسه مفيش منتجات'), findsNothing);
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
+  });
+
+  testWidgets('the featured picks from the server fill the fallback row, '
+      'and the listing is not called for them', (tester) async {
+    // allProducts throws: if the home reached for the listing, the row would
+    // stay empty and this test would fail.
+    final cubit = StoreCatalogCubit(
+      repository: _ThrowingListing(featured: const [_product]),
+      eventBus: bus,
+    );
+    addTearDown(cubit.close);
+    await pumpHome(tester, cubit);
+
+    expect(find.text('المنتجات'), findsOneWidget);
+    expect(find.text('سنيكرز إير رانر'), findsOneWidget);
+    expect(find.text('لسه مفيش منتجات'), findsNothing);
+  });
+
+  testWidgets('more than eight featured picks are capped at eight', (
+    tester,
+  ) async {
+    final many = [
+      for (var i = 0; i < 11; i++)
+        StoreProduct(
+          id: 'sp-$i',
+          categoryId: 'scat-shoes',
+          name: 'منتج $i',
+          brand: '',
+          description: '',
+          price: 100.0 + i,
+          rating: 4,
+          ratingCount: 1,
+          soldCount: 0,
+        ),
+    ];
+    final cubit = StoreCatalogCubit(
+      repository: _NoNewHome(const [], featured: many),
+      eventBus: bus,
+    );
+    addTearDown(cubit.close);
+    await pumpHome(tester, cubit);
+
+    expect(cubit.state.latestProducts.length, 8);
+    expect(cubit.state.latestProducts.first.id, 'sp-0');
   });
 
   testWidgets('a store with no products at all keeps the empty state', (

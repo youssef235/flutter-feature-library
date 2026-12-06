@@ -41,9 +41,19 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
       );
       emit(state.copyWith(status: StoreCatalogStatus.ready, home: home));
       // A store with products must never show an empty home: with no flash
-      // and no new items, the newest products stand in under a plain heading.
+      // and no new items, the store's featured picks stand in under a plain
+      // heading. Only when the server sent none does the newest listing fill
+      // the row.
       if (home.flashProducts.isEmpty && home.newProducts.isEmpty) {
-        await _loadLatest();
+        if (home.featuredProducts.isNotEmpty) {
+          emit(
+            state.copyWith(
+              latestProducts: home.featuredProducts.take(8).toList(),
+            ),
+          );
+        } else {
+          await _loadLatest();
+        }
       }
     } on StoreCatalogException catch (e) {
       emit(

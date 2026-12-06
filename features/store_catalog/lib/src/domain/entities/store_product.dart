@@ -108,6 +108,7 @@ final class StoreHome {
     required this.flashProducts,
     required this.flashEndsAt,
     required this.newProducts,
+    this.featuredProducts = const [],
     this.banner,
   });
 
@@ -117,6 +118,11 @@ final class StoreHome {
   final List<StoreProduct> flashProducts;
   final DateTime flashEndsAt;
   final List<StoreProduct> newProducts;
+
+  /// The store's featured picks, up to eight, in the same shape as
+  /// [flashProducts]. The backend fills it for every app; the home uses it
+  /// when there is neither a flash offer nor a new item to show.
+  final List<StoreProduct> featuredProducts;
 
   /// Dashboard-managed home banner; null keeps the built-in one.
   final StoreBanner? banner;

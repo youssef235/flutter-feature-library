@@ -88,6 +88,15 @@ void main() {
     expect(home.banner?.ctaLabel, 'تسوّق');
   });
 
+  test('home DTO reads the featured picks, and none when the key is absent', () {
+    final withPicks = StoreHomeDto.fromJson({
+      ...homeJson(),
+      'featuredProducts': [_product()],
+    }).home;
+    expect(withPicks.featuredProducts.single.id, 'sp-air-runner');
+    expect(StoreHomeDto.fromJson(homeJson()).home.featuredProducts, isEmpty);
+  });
+
   test('home without a banner (or with an empty imageUrl) has none', () {
     expect(StoreHomeDto.fromJson(homeJson()).home.banner, isNull);
     expect(
