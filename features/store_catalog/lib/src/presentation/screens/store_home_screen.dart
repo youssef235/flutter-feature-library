@@ -7,15 +7,15 @@ import '../../store_catalog_config.dart';
 import '../../store_catalog_feature.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
-import '../widgets/store_product_card.dart';
 import 'store_categories_screen.dart';
 import 'store_listing_screen.dart';
 import 'store_search_screen.dart';
 import 'store_product_screen.dart';
 
-/// The store home (design s1): ستايل هب header with bell, search bar,
-/// offer banner, category chips, عروض الفلاش with countdown, وصل حديثًا
-/// grid. Arabic-first RTL, pure UI (rule 12). The template's bottom nav
+/// The store home in the approved "أتيليه" language: a full-bleed hero with
+/// the headline over the photo, a hairline service strip, a category row, then
+/// the sections. Photography and type carry the page; there are no cards, no
+/// rounded images and no shadows. Pure UI (rule 12): the template's bottom nav
 /// belongs to the host shell, not this feature.
 class StoreHomeScreen extends StatelessWidget {
   const StoreHomeScreen({super.key, required this.config});
@@ -56,14 +56,23 @@ class StoreHomeScreen extends StatelessWidget {
     );
   }
 
+  void _push(BuildContext context, Widget screen) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider.value(
+          value: context.read<StoreCatalogCubit>(),
+          child: screen,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
       tint: MidnightTint.violet,
       child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
         builder: (context, state) {
-          final wide =
-              MediaQuery.sizeOf(context).width >= AppBreakpoints.expanded;
           final home = state.home;
           if (home == null) {
             if (state.status == StoreCatalogStatus.failure) {
@@ -74,302 +83,83 @@ class StoreHomeScreen extends StatelessWidget {
             }
             return const Center(child: CircularProgressIndicator());
           }
+          final storeName =
+              StoreCatalogFeature.storeNameOverride ?? home.storeName;
+          // The newest row: the server's own new items, else the featured
+          // picks, else the newest listing. Nothing is invented to fill it.
+          final newest = home.newProducts.isNotEmpty
+              ? home.newProducts
+              : state.latestProducts;
+          final heading = home.newProducts.isNotEmpty ? 'وصل حديثًا' : 'المنتجات';
+          final hero = _HeroData.of(home);
           final list = ListView(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+            padding: EdgeInsets.zero,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      StoreCatalogFeature.storeNameOverride ?? home.storeName,
-                      style: TextStyle(
-                        color: Midnight.ink,
-                        fontSize: wide ? 26 : 20,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                ],
+              _Bar(
+                storeName: storeName,
+                onSearch: () => _push(context, const StoreSearchScreen()),
+                onCart: () => _push(context, const StoreCategoriesScreen()),
               ),
-              const SizedBox(height: 16),
-              GlassCard(
-                radius: 17,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => BlocProvider.value(
-                      value: context.read<StoreCatalogCubit>(),
-                      child: const StoreSearchScreen(),
-                    ),
-                  ),
-                ),
-                padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        gradient: MidnightTint.violet.gradient,
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: Icon(
-                        Icons.search,
-                        size: 17,
-                        color: MidnightTint.violet.ink,
-                      ),
-                    ),
-                    const SizedBox(width: 11),
-                    Expanded(
-                      child: Text(
-                        'دوّر على منتج أو ماركة...',
-                        style: TextStyle(fontSize: 12.5, color: Midnight.muted),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Midnight.glass2,
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: Midnight.line),
-                      ),
-                      child: Text(
-                        'بحث',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
-                          color: Midnight.ink,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              if (home.banner != null)
-                _ImageBanner(
-                  banner: home.banner!,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => BlocProvider.value(
-                        value: context.read<StoreCatalogCubit>(),
-                        child: const StoreCategoriesScreen(),
-                      ),
-                    ),
-                  ),
+              if (hero != null)
+                _Hero(
+                  data: hero,
+                  onTap: () => _push(context, const StoreCategoriesScreen()),
                 )
               else
-                Container(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
-                      colors: [
-                        MidnightTint.violet.acc.withValues(alpha: 0.349),
-                        Color(0x1F8B5CF6),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: MidnightTint.violet.acc.withValues(alpha: 0.302),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'تخفيضات نهاية الموسم',
-                              style: TextStyle(
-                                color: Midnight.ink,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'لحد ٥٠٪ على تشكيلة الشتا',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Midnight.label,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            GestureDetector(
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => BlocProvider.value(
-                                    value: context.read<StoreCatalogCubit>(),
-                                    child: const StoreCategoriesScreen(),
-                                  ),
-                                ),
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  gradient: MidnightTint.violet.gradient,
-                                  borderRadius: BorderRadius.circular(11),
-                                ),
-                                child: Text(
-                                  'تسوّق دلوقتي',
-                                  style: TextStyle(
-                                    color: MidnightTint.violet.ink,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        width: 76,
-                        height: 76,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: MidnightTint.violet.acc.withValues(
-                            alpha: 0.16,
-                          ),
-                          border: Border.all(
-                            color: MidnightTint.violet.acc.withValues(
-                              alpha: 0.38,
-                            ),
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.percent,
-                              size: 20,
-                              color: MidnightTint.violet.acc,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '٥٠٪',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w900,
-                                color: Midnight.ink,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                _Opener(
+                  storeName: storeName,
+                  onTap: () => _push(context, const StoreCategoriesScreen()),
                 ),
-              const SizedBox(height: 14),
+              const _ServiceStrip(),
               if (home.categories.isNotEmpty)
-                _categories(context, home.categories, wide: wide),
-              const SizedBox(height: 20),
+                _CategoryRow(
+                  categories: home.categories,
+                  onAll: () => _openAll(context),
+                  onPick: (c) => _openListing(context, c),
+                ),
               if (config.flashSaleEnabled && home.flashProducts.isNotEmpty) ...[
-                Row(
-                  children: [
-                    Text(
-                      'عروض الفلاش',
-                      style: TextStyle(
-                        color: Midnight.ink,
-                        fontSize: wide ? 18 : 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    _Countdown(endsAt: home.flashEndsAt),
-                  ],
+                const SizedBox(height: MidnightSpace.section),
+                _SectionHeader(
+                  title: 'عروض الفلاش',
+                  trailing: _Countdown(endsAt: home.flashEndsAt),
                 ),
-                const SizedBox(height: 12),
-                _flashRow(context, home.flashProducts, wide: wide),
-                const SizedBox(height: 18),
+                const SizedBox(height: MidnightSpace.x3),
+                _Rail(
+                  products: home.flashProducts,
+                  favoriteIds: state.favoriteIds,
+                  onProduct: (p) => _openProduct(context, p.id),
+                  onFavorite: (p) =>
+                      context.read<StoreCatalogCubit>().toggleFavorite(p),
+                ),
               ],
-              if (home.newProducts.isNotEmpty) ...[
-                Row(
-                  children: [
-                    Text(
-                      'وصل حديثًا',
-                      style: TextStyle(
-                        color: Midnight.ink,
-                        fontSize: wide ? 18 : 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const Spacer(),
-                    GestureDetector(
-                      key: const Key('store_home.see_all'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => _openAll(context),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          'عرض الكل',
-                          style: TextStyle(
-                            fontSize: wide ? 12.5 : 10.5,
-                            color: _violet,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+              if (newest.isNotEmpty) ...[
+                const SizedBox(height: MidnightSpace.section),
+                _SectionHeader(
+                  title: heading,
+                  onSeeAll: () => _openAll(context),
                 ),
-                const SizedBox(height: 12),
-                _grid(context, home.newProducts),
-              ] else if (state.latestProducts.isNotEmpty) ...[
-                // No flash and no new items: the store's own products, newest
-                // first, under a plain heading instead of an empty home.
-                Row(
-                  children: [
-                    Text(
-                      'المنتجات',
-                      style: TextStyle(
-                        color: Midnight.ink,
-                        fontSize: wide ? 18 : 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const Spacer(),
-                    GestureDetector(
-                      key: const Key('store_home.see_all'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => _openAll(context),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          'عرض الكل',
-                          style: TextStyle(
-                            fontSize: wide ? 12.5 : 10.5,
-                            color: _violet,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: MidnightSpace.x3),
+                _Grid(
+                  products: newest,
+                  favoriteIds: state.favoriteIds,
+                  onProduct: (p) => _openProduct(context, p.id),
+                  onFavorite: (p) =>
+                      context.read<StoreCatalogCubit>().toggleFavorite(p),
                 ),
-                const SizedBox(height: 12),
-                _grid(context, state.latestProducts),
               ] else
-                const EmptyState(
-                  icon: Icons.storefront_outlined,
-                  title: 'لسه مفيش منتجات',
-                  message: 'المتجر لسه بيجهّز أول منتجاته.',
-                  hint: 'ارجع تاني قريب، أو اتفرج على الأقسام فوق.',
+                const Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: MidnightSpace.gutter,
+                    vertical: MidnightSpace.x8,
+                  ),
+                  child: EmptyState(
+                    icon: Icons.storefront_outlined,
+                    title: 'لسه مفيش منتجات',
+                    message: 'المتجر لسه بيجهّز أول منتجاته.',
+                    hint: 'ارجع تاني قريب، أو اتفرج على الأقسام فوق.',
+                  ),
                 ),
+              const SizedBox(height: MidnightSpace.x8),
             ],
           );
           return AppFrame(child: list);
@@ -377,121 +167,610 @@ class StoreHomeScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  /// The flash offers: as many cards as the offers, never two cards stranded
-  /// in a wide row with empty cells beside them.
-  Widget _flashRow(
-    BuildContext context,
-    List<StoreProduct> products, {
-    required bool wide,
-  }) {
-    final columns = products.length.clamp(2, wide ? 4 : 2);
-    return Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: columns * 272.0),
-        child: GridView.count(
-          crossAxisCount: columns,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 0.78,
-          children: _cards(context, products),
+/// What the hero shows: the dashboard banner when there is one, else the
+/// newest product the store actually has. No stock headline is written in.
+final class _HeroData {
+  const _HeroData({
+    required this.imageUrl,
+    required this.iconKey,
+    required this.kicker,
+    required this.title,
+    required this.cta,
+  });
+
+  final String? imageUrl;
+  final String? iconKey;
+  final String kicker;
+  final String title;
+  final String cta;
+
+  /// Only the dashboard banner fills the photo hero. Without one the home
+  /// opens on a typographic block: the newest product already has a card of
+  /// its own below, and a photo hero would show it twice.
+  static _HeroData? of(StoreHome home) {
+    final banner = home.banner;
+    if (banner == null) return null;
+    return _HeroData(
+      imageUrl: banner.imageUrl,
+      iconKey: null,
+      kicker: banner.subtitle,
+      title: banner.title.isEmpty ? home.storeName : banner.title,
+      cta: banner.ctaLabel.isEmpty ? 'اكتشف المجموعة' : banner.ctaLabel,
+    );
+  }
+}
+
+/// The app bar: the store's name at the leading edge, search and cart at the
+/// trailing one, 52 tall, a hairline underneath.
+class _Bar extends StatelessWidget {
+  const _Bar({
+    required this.storeName,
+    required this.onSearch,
+    required this.onCart,
+  });
+
+  final String storeName;
+  final VoidCallback onSearch;
+  final VoidCallback onCart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MidnightSize.appBar,
+      padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.gutter),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: Midnight.line)),
+      ),
+      child: Row(
+        children: [
+          Text(
+            storeName,
+            key: const Key('store_home.brand'),
+            style: MidnightType.brand.copyWith(color: Midnight.ink),
+          ),
+          const Spacer(),
+          _BarIcon(icon: Icons.search, onTap: onSearch, keyName: 'home.search'),
+          const SizedBox(width: MidnightSpace.x2),
+          _BarIcon(
+            icon: Icons.shopping_bag_outlined,
+            onTap: onCart,
+            keyName: 'home.cart',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BarIcon extends StatelessWidget {
+  const _BarIcon({
+    required this.icon,
+    required this.onTap,
+    required this.keyName,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final String keyName;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      key: Key(keyName),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Icon(icon, size: 20, color: Midnight.ink),
+      ),
+    );
+  }
+}
+
+/// The opening block when the dashboard has not set a banner: the store's name
+/// set large between two hairlines. No photo, no offer and no claim is made up
+/// to fill it.
+class _Opener extends StatelessWidget {
+  const _Opener({required this.storeName, required this.onTap});
+
+  final String storeName;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      key: const Key('store_home.opener'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          MidnightSpace.gutter,
+          MidnightSpace.x6,
+          MidnightSpace.gutter,
+          MidnightSpace.x5,
+        ),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: Midnight.line)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'المجموعة الجديدة',
+              style: MidnightType.micro.copyWith(color: Midnight.muted),
+            ),
+            const SizedBox(height: MidnightSpace.x2),
+            Text(
+              storeName,
+              style: MidnightType.displayXl.copyWith(color: Midnight.ink),
+            ),
+            const SizedBox(height: MidnightSpace.x3),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'تصفّح الأقسام',
+                  style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+                ),
+                const SizedBox(width: MidnightSpace.x1),
+                Icon(Icons.arrow_back, size: 15, color: Midnight.ink),
+              ],
+            ),
+            const SizedBox(height: MidnightSpace.x1),
+            Container(height: 1, width: 120, color: Midnight.ink),
+          ],
         ),
       ),
     );
   }
-
-  Widget _grid(
-    BuildContext context,
-    List<StoreProduct> products, {
-    int maxColumns = 5,
-  }) => LayoutBuilder(
-    builder: (context, box) {
-      // Wide screens get more columns instead of two stretched cards.
-      final width = box.maxWidth;
-      final columns =
-          (width >= 1200
-                  ? 5
-                  : width >= 900
-                  ? 4
-                  : width >= 620
-                  ? 3
-                  : 2)
-              .clamp(2, maxColumns);
-      final ratio = switch (columns) {
-        2 => 0.78,
-        3 => 0.86,
-        4 => 0.92,
-        _ => 1.0,
-      };
-      return GridView.count(
-        crossAxisCount: columns,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: ratio,
-        children: _cards(context, products),
-      );
-    },
-  );
-
-  /// The category tiles: a scroll strip on a phone, a wrapped set of tiles
-  /// when the page is wide enough to show them all.
-  Widget _categories(
-    BuildContext context,
-    List<StoreCategory> categories, {
-    required bool wide,
-  }) {
-    final size = wide ? 104.0 : 76.0;
-    final height = wide ? 116.0 : 92.0;
-    final tiles = [
-      for (var i = 0; i < categories.length; i++)
-        SizedBox(
-          width: size,
-          height: height,
-          child: _CategoryTile(
-            category: categories[i],
-            tint: _categoryTint(i),
-            wide: wide,
-            onTap: () => _openListing(context, categories[i]),
-          ),
-        ),
-    ];
-    if (!wide) {
-      return SizedBox(
-        height: height,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.zero,
-          itemCount: tiles.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
-          itemBuilder: (_, i) => tiles[i],
-        ),
-      );
-    }
-    return Wrap(spacing: 10, runSpacing: 10, children: tiles);
-  }
-
-  List<Widget> _cards(BuildContext context, List<StoreProduct> products) => [
-    for (final p in products)
-      StoreProductCard(
-        product: p,
-        isFavorite: context
-            .read<StoreCatalogCubit>()
-            .state
-            .favoriteIds
-            .contains(p.id),
-        onFavorite: () => context.read<StoreCatalogCubit>().toggleFavorite(p),
-        onTap: () => _openProduct(context, p.id),
-      ),
-  ];
 }
 
-Color get _violet => MidnightTint.violet.acc;
+/// Full-bleed hero, 252 tall: the photo, the scrim that keeps type readable
+/// over it, the kicker, the headline and the one link.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.data, required this.onTap});
 
-/// The flash countdown chips (٠٤ : ٥٩ : ٣٢), computed at build time.
+  final _HeroData data;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: MidnightSize.hero,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Container(
+            color: Midnight.placeholder,
+            child: ContentImage(
+              imageUrl: data.imageUrl,
+              iconKey: data.iconKey,
+              color: Midnight.muted,
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: Midnight.heroScrim,
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            start: MidnightSpace.gutter,
+            end: MidnightSpace.gutter,
+            bottom: MidnightSpace.x5,
+            child: GestureDetector(
+              key: const Key('store_home.hero'),
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (data.kicker.isNotEmpty)
+                    Text(
+                      data.kicker,
+                      style: MidnightType.micro.copyWith(
+                        color: Midnight.onDarkMuted,
+                      ),
+                    ),
+                  const SizedBox(height: MidnightSpace.x2),
+                  Text(
+                    data.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: MidnightType.displayXl.copyWith(
+                      color: Midnight.onDark,
+                    ),
+                  ),
+                  const SizedBox(height: MidnightSpace.x3),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        data.cta,
+                        key: const Key('store.banner.cta'),
+                        style: MidnightType.bodyStrong.copyWith(
+                          color: Midnight.onDark,
+                        ),
+                      ),
+                      const SizedBox(width: MidnightSpace.x1),
+                      const Icon(
+                        Icons.arrow_back,
+                        size: 15,
+                        color: Midnight.onDark,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: MidnightSpace.x1),
+                  Container(height: 1, width: 132, color: Midnight.onDark),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Three service facts between two hairlines, 36 tall.
+class _ServiceStrip extends StatelessWidget {
+  const _ServiceStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    const facts = ['توصيل في ٤٨ ساعة', 'استبدال ١٤ يوم', 'دفع عند الاستلام'];
+    return Container(
+      height: MidnightSize.serviceStrip,
+      padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.gutter),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Midnight.line),
+        ),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < facts.length; i++) ...[
+            if (i > 0)
+              Container(
+                width: 1,
+                height: 14,
+                margin: const EdgeInsets.symmetric(horizontal: MidnightSpace.x3),
+                color: Midnight.line,
+              ),
+            Expanded(
+              child: Text(
+                facts[i],
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: MidnightType.label.copyWith(color: Midnight.muted),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The category row: text only, 40 tall, the active one in the accent with a
+/// 2px rule under it.
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({
+    required this.categories,
+    required this.onAll,
+    required this.onPick,
+  });
+
+  final List<StoreCategory> categories;
+  final VoidCallback onAll;
+  final void Function(StoreCategory) onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: MidnightSize.categoryRow,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.gutter),
+        children: [
+          _CategoryItem(label: 'الكل', active: true, onTap: onAll),
+          for (final c in categories)
+            _CategoryItem(label: c.name, active: false, onTap: () => onPick(c)),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryItem extends StatelessWidget {
+  const _CategoryItem({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      key: Key('home.category.$label'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: MidnightSpace.x5),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              label,
+              style: MidnightType.bodyStrong.copyWith(
+                color: active ? Midnight.accent : Midnight.muted,
+              ),
+            ),
+            const SizedBox(height: MidnightSpace.x1 + 2),
+            Container(
+              height: 2,
+              width: 26,
+              color: active ? Midnight.accent : Colors.transparent,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A section heading: 14.5/600, with either the countdown or "عرض الكل".
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, this.onSeeAll, this.trailing});
+
+  final String title;
+  final VoidCallback? onSeeAll;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.gutter),
+      child: Row(
+        children: [
+          Text(title, style: MidnightType.section.copyWith(color: Midnight.ink)),
+          const Spacer(),
+          if (trailing != null) trailing!,
+          if (onSeeAll != null)
+            GestureDetector(
+              key: const Key('store_home.see_all'),
+              behavior: HitTestBehavior.opaque,
+              onTap: onSeeAll,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'عرض الكل',
+                    style: MidnightType.link.copyWith(color: Midnight.ink),
+                  ),
+                  const SizedBox(height: 2),
+                  Container(height: 1, width: 44, color: Midnight.ink),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The flash offers as a horizontal rail of 172-wide cards.
+class _Rail extends StatelessWidget {
+  const _Rail({
+    required this.products,
+    required this.favoriteIds,
+    required this.onProduct,
+    required this.onFavorite,
+  });
+
+  final List<StoreProduct> products;
+  final Set<String> favoriteIds;
+  final void Function(StoreProduct) onProduct;
+  final void Function(StoreProduct) onFavorite;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: MidnightSize.railCard + 84,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.gutter),
+        itemCount: products.length,
+        separatorBuilder: (_, __) => const SizedBox(width: MidnightSpace.x3),
+        itemBuilder: (_, i) => SizedBox(
+          width: MidnightSize.railCard,
+          child: _ProductCard(
+            product: products[i],
+            isFavorite: favoriteIds.contains(products[i].id),
+            onTap: () => onProduct(products[i]),
+            onFavorite: () => onFavorite(products[i]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The two-column grid of the newest items.
+class _Grid extends StatelessWidget {
+  const _Grid({
+    required this.products,
+    required this.favoriteIds,
+    required this.onProduct,
+    required this.onFavorite,
+  });
+
+  final List<StoreProduct> products;
+  final Set<String> favoriteIds;
+  final void Function(StoreProduct) onProduct;
+  final void Function(StoreProduct) onFavorite;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Wide screens get more columns instead of two stretched cards.
+        final width = box.maxWidth;
+        final columns = width >= 1200
+            ? 5
+            : width >= 900
+            ? 4
+            : width >= 620
+            ? 3
+            : 2;
+        return GridView.count(
+          crossAxisCount: columns,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: MidnightSpace.x6,
+          crossAxisSpacing: MidnightSpace.x3,
+          childAspectRatio: columns == 2 ? 0.66 : 0.72,
+          children: [
+            for (final p in products)
+              _ProductCard(
+                product: p,
+                isFavorite: favoriteIds.contains(p.id),
+                onTap: () => onProduct(p),
+                onFavorite: () => onFavorite(p),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One product: square image, square badge, name, price. No card, no shadow.
+class _ProductCard extends StatelessWidget {
+  const _ProductCard({
+    required this.product,
+    required this.isFavorite,
+    required this.onTap,
+    required this.onFavorite,
+  });
+
+  final StoreProduct product;
+  final bool isFavorite;
+  final VoidCallback onTap;
+  final VoidCallback onFavorite;
+
+  @override
+  Widget build(BuildContext context) {
+    final discount = product.discountPercent;
+    return GestureDetector(
+      key: Key('store_card.${product.id}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AspectRatio(
+            aspectRatio: 1,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Container(
+                  color: Midnight.placeholder,
+                  child: ContentImage(
+                    imageUrl: product.imageUrl,
+                    iconKey: product.iconKey,
+                    color: Midnight.muted,
+                  ),
+                ),
+                if (product.isNew || (discount ?? 0) > 0)
+                  PositionedDirectional(
+                    top: MidnightSpace.x2,
+                    start: MidnightSpace.x2,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: MidnightSpace.x2,
+                        vertical: MidnightSpace.x1,
+                      ),
+                      color: Midnight.bg,
+                      child: Text(
+                        product.isNew
+                            ? 'جديد'
+                            : '٪${arabicDigits('$discount')}',
+                        style: MidnightType.label.copyWith(
+                          color: Midnight.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                PositionedDirectional(
+                  top: 0,
+                  end: 0,
+                  child: GestureDetector(
+                    key: Key('store_card.heart.${product.id}'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onFavorite,
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        size: 17,
+                        color: isFavorite ? Midnight.accent : Midnight.ink,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: MidnightSpace.x2 + 2),
+          Text(
+            product.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+          ),
+          const SizedBox(height: MidnightSpace.x1),
+          Row(
+            children: [
+              Text(
+                formatPrice(product.price).replaceAll(' ج', ''),
+                style: MidnightType.bodyStrong.copyWith(
+                  color: Midnight.ink,
+                  fontFeatures: MidnightType.tabular,
+                ),
+              ),
+              const SizedBox(width: 3),
+              Text(
+                'ج.م',
+                style: MidnightType.micro.copyWith(
+                  color: Midnight.muted,
+                  letterSpacing: 0,
+                  fontSize: 9.5,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The flash countdown (٠٤ : ٥٩ : ٣٢), computed at build time.
 class _Countdown extends StatelessWidget {
   const _Countdown({required this.endsAt});
 
@@ -500,25 +779,12 @@ class _Countdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final left = endsAt.difference(DateTime.now());
-    // A flash sale whose end has passed shows ٠٠:٠٠:٠٠ chips, which read as
-    // empty boxes. Say it is over instead.
+    // A flash sale whose end has passed says so instead of showing zeros.
     if (left.inSeconds <= 0) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-        decoration: BoxDecoration(
-          color: Midnight.glass2,
-          borderRadius: BorderRadius.circular(7),
-          border: Border.all(color: Midnight.line),
-        ),
-        child: Text(
-          'انتهى العرض',
-          key: const Key('flash.ended'),
-          style: TextStyle(
-            fontSize: 9.5,
-            fontWeight: FontWeight.w800,
-            color: Midnight.muted,
-          ),
-        ),
+      return Text(
+        'انتهى العرض',
+        key: const Key('flash.ended'),
+        style: MidnightType.label.copyWith(color: Midnight.muted),
       );
     }
     String two(int v) => arabicDigits(v.toString().padLeft(2, '0'));
@@ -527,255 +793,11 @@ class _Countdown extends StatelessWidget {
       two(left.inMinutes.remainder(60).clamp(0, 59)),
       two(left.inSeconds.remainder(60).clamp(0, 59)),
     ];
-    return Row(
-      children: [
-        for (var i = 0; i < parts.length; i++) ...[
-          if (i > 0) const Text(' : ', style: TextStyle(fontSize: 10)),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-            decoration: BoxDecoration(
-              color: Midnight.glass2,
-              borderRadius: BorderRadius.circular(7),
-              border: Border.all(color: Midnight.line),
-            ),
-            child: Text(
-              parts[i],
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w800,
-                color: _violet,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// The dashboard banner: a real image with the title, subtitle and button
-/// the store owner set. Falls back to the gradient while the image loads.
-class _ImageBanner extends StatelessWidget {
-  const _ImageBanner({required this.banner, required this.onTap});
-
-  final StoreBanner banner;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: SizedBox(
-        height: 186,
-        width: double.infinity,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(
-              color: MidnightTint.violet.acc.withValues(alpha: 0.25),
-              child: ContentImage(
-                imageUrl: banner.imageUrl,
-                color: Midnight.label,
-                iconSize: 40,
-              ),
-            ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x14000000), Color(0xB3000000)],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (banner.title.isNotEmpty)
-                    Row(
-                      children: [
-                        Container(
-                          key: const Key('store.banner.badge'),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: MidnightTint.violet.acc.withValues(
-                              alpha: 0.92,
-                            ),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'عرض خاص',
-                            style: TextStyle(
-                              color: MidnightTint.violet.ink,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  if (banner.title.isNotEmpty) const SizedBox(height: 8),
-                  if (banner.title.isNotEmpty)
-                    Text(
-                      banner.title,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 21,
-                        height: 1.2,
-                        fontWeight: FontWeight.w900,
-                        shadows: [
-                          Shadow(color: Color(0x66000000), blurRadius: 8),
-                        ],
-                      ),
-                    ),
-                  if (banner.subtitle.isNotEmpty) ...[
-                    const SizedBox(height: 7),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.34),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        banner.subtitle,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                  if (banner.ctaLabel.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    GestureDetector(
-                      key: const Key('store.banner.cta'),
-                      onTap: onTap,
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(16, 9, 12, 9),
-                        decoration: BoxDecoration(
-                          gradient: MidnightTint.violet.gradient,
-                          borderRadius: BorderRadius.circular(11),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x40000000),
-                              blurRadius: 10,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              banner.ctaLabel,
-                              style: TextStyle(
-                                color: MidnightTint.violet.ink,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Icon(
-                              Icons.arrow_back_rounded,
-                              size: 15,
-                              color: MidnightTint.violet.ink,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Category tiles cycle through the palette, so a long strip reads as a set of
-/// distinct sections instead of one flat row of identical boxes.
-MidnightTint _categoryTint(int index) {
-  const tints = <MidnightTint>[
-    MidnightTint.violetBase,
-    MidnightTint.amberBase,
-    MidnightTint.skyBase,
-    MidnightTint.platformBase,
-  ];
-  return tints[index % tints.length];
-}
-
-/// One category tile of the store home. [wide] raises the icon and the label
-/// for the larger page scale.
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    required this.category,
-    required this.tint,
-    required this.wide,
-    required this.onTap,
-  });
-
-  final StoreCategory category;
-  final MidnightTint tint;
-  final bool wide;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final box = wide ? 48.0 : 36.0;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 6, vertical: wide ? 12 : 10),
-        decoration: BoxDecoration(
-          color: Midnight.glass2,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Midnight.line),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: box,
-              height: box,
-              padding: EdgeInsets.all(wide ? 11 : 8),
-              decoration: BoxDecoration(
-                color: tint.acc.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: ContentImage(
-                imageUrl: category.imageUrl,
-                iconKey: category.iconKey,
-                color: tint.acc,
-                iconSize: wide ? 22 : 17,
-              ),
-            ),
-            SizedBox(height: wide ? 10 : 8),
-            Text(
-              category.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: wide ? 12 : 10.5,
-                fontWeight: FontWeight.w800,
-                color: Midnight.ink,
-              ),
-            ),
-          ],
-        ),
+    return Text(
+      parts.join(' : '),
+      style: MidnightType.label.copyWith(
+        color: Midnight.muted,
+        fontFeatures: MidnightType.tabular,
       ),
     );
   }

@@ -35,9 +35,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('ستايل هب'), findsOneWidget);
-    expect(find.text('تخفيضات نهاية الموسم'), findsOneWidget);
-    expect(find.text('دوّر على منتج أو ماركة...'), findsOneWidget);
+    // The store's name is the brand in the app bar and the headline of the
+    // opener block, so it appears twice by design.
+    expect(find.text('ستايل هب'), findsNWidgets(2));
+    expect(find.byKey(const Key('store_home.opener')), findsOneWidget);
+    expect(find.byKey(const Key('home.search')), findsOneWidget);
     expect(find.text('عروض الفلاش'), findsOneWidget);
     expect(find.text('وصل حديثًا'), findsOneWidget);
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
@@ -68,7 +70,8 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('متجر يوسف'), findsOneWidget);
+    // Brand in the app bar plus the headline of the opener block.
+    expect(find.text('متجر يوسف'), findsNWidgets(2));
     expect(find.text('ستايل هب'), findsNothing);
   });
 
@@ -94,7 +97,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('عرض الجمعة'), findsOneWidget);
     expect(find.byKey(const Key('store.banner.cta')), findsOneWidget);
-    expect(find.text('تخفيضات نهاية الموسم'), findsNothing);
+    expect(find.byKey(const Key('store_home.opener')), findsNothing);
   });
 
   testWidgets('an empty store shows a message, not blank sections', (
@@ -241,7 +244,7 @@ void main() {
     );
     await tester.pump();
     expect(find.byIcon(Icons.notifications_outlined), findsNothing);
-    await tester.tap(find.text('دوّر على منتج أو ماركة...'));
+    await tester.tap(find.byKey(const Key('home.search')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(StoreSearchScreen), findsOneWidget);
