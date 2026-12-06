@@ -161,7 +161,7 @@ class _CustomColorDialogState extends State<_CustomColorDialog> {
                   height: 44,
                   decoration: BoxDecoration(
                     color: color,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(2),
                     border: Border.all(color: Pui.line),
                   ),
                 ),
@@ -173,7 +173,7 @@ class _CustomColorDialogState extends State<_CustomColorDialog> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 color: color,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(2),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,13 +239,13 @@ class _Swatch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: BorderRadius.circular(2),
     child: Container(
       width: 26,
       height: 26,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(2),
         border: Border.all(color: chosen ? Pui.ink : Pui.line),
       ),
     ),

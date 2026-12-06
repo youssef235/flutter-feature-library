@@ -181,7 +181,6 @@ class _NavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initial = name.isEmpty ? 'ب' : name.characters.first;
     return Row(
       children: [
         GestureDetector(
@@ -224,16 +223,13 @@ class _NavBar extends StatelessWidget {
               height: 36,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Pui.blue,
+                color: Pui.surface2,
                 borderRadius: BorderRadius.circular(2),
               ),
-              child: Text(
-                initial,
-                style: TextStyle(
-                  color: Pui.ink,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14,
-                ),
+              child: Icon(
+                Icons.logout_rounded,
+                size: 18,
+                color: Pui.ink,
               ),
             ),
           ),

@@ -129,7 +129,7 @@ class _DashboardCustomizerState extends State<DashboardCustomizer> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Midnight.glass,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(2),
           border: Border.all(color: Midnight.line),
         ),
         child: Text(
@@ -148,7 +148,7 @@ class _DashboardCustomizerState extends State<DashboardCustomizer> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Midnight.glass,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(2),
         border: Border.all(color: Midnight.line),
       ),
       child: Column(
@@ -213,7 +213,7 @@ class _DashboardCustomizerState extends State<DashboardCustomizer> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: Midnight.bg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(2),
         border: Border.all(color: Midnight.line),
       ),
       child: Row(
