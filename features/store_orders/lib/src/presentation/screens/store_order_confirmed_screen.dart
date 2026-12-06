@@ -3,11 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'store_orders_screen.dart' show arabicDigits, formatPrice;
 
-Color get _violet => MidnightTint.violet.acc;
-
-/// The s10 success screen ("طلبك اتأكد!"): recap card, a track-shipment
-/// row and the two actions. Pure UI (rule 12): the host supplies the
-/// order facts and wires the callbacks (rule 11).
+/// The order confirmation in the Atelier language: a square accent mark, type
+/// that carries the news, the recap as hairline rows, one accent action and a
+/// quiet link. Pure UI (rule 12): the host supplies the order facts and wires
+/// the callbacks (rule 11).
 class StoreOrderConfirmedScreen extends StatelessWidget {
   const StoreOrderConfirmedScreen({
     super.key,
@@ -32,128 +31,152 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget row(String k, String v, {bool accent = false}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(
-        children: [
-          Text(k, style: TextStyle(fontSize: 11, color: Midnight.label)),
-          const Spacer(),
-          Text(
-            v,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              color: accent ? _violet : Midnight.ink,
+    Widget row(String k, String v, {bool accent = false, bool last = false}) =>
+        Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(
+                children: [
+                  Text(
+                    k,
+                    style: MidnightType.label.copyWith(color: Midnight.muted),
+                  ),
+                  const Spacer(),
+                  Text(
+                    v,
+                    style: MidnightType.bodyStrong.copyWith(
+                      color: accent ? Midnight.accent : Midnight.ink,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
-    );
+            if (!last) Divider(height: 1, thickness: 1, color: Midnight.line),
+          ],
+        );
+
     return MidnightScaffold(
       tint: MidnightTint.violet,
-      bottom: Padding(
+      bottom: Container(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: Midnight.line)),
+        ),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GradientButton(
-              tint: MidnightTint.violet,
-              label: 'تتبع الطلب',
-              onPressed: onTrack,
+            Material(
+              color: Midnight.accent,
+              borderRadius: BorderRadius.circular(2),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(2),
+                onTap: onTrack,
+                child: SizedBox(
+                  height: 48,
+                  child: Center(
+                    child: Text(
+                      'تتبع الطلب',
+                      style: MidnightType.bodyStrong.copyWith(
+                        color: Midnight.bg,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: 10),
-            GradientButton(
-              tint: MidnightTint.violet,
-              ghost: true,
-              label: 'متابعة التسوق',
+            const SizedBox(height: 6),
+            TextButton(
               onPressed: onContinueShopping,
+              child: Text(
+                'متابعة التسوق',
+                style: MidnightType.link.copyWith(color: Midnight.ink),
+              ),
             ),
           ],
         ),
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 56, 20, 16),
+        padding: const EdgeInsets.fromLTRB(20, 44, 20, 20),
         children: [
           Center(
             child: Container(
-              width: 76,
-              height: 76,
+              width: 64,
+              height: 64,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0x268B5CF6),
-                border: Border.all(
-                  color: MidnightTint.violet.acc.withValues(alpha: 0.400),
-                ),
+                border: Border.all(color: Midnight.accent),
               ),
-              child: Icon(Icons.check, size: 34, color: _violet),
+              child: Icon(Icons.check, size: 30, color: Midnight.accent),
             ),
           ),
           const SizedBox(height: 22),
           Center(
             child: Text(
               'طلبك اتأكد!',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                color: Midnight.ink,
-              ),
+              style: MidnightType.displayXl.copyWith(color: Midnight.ink),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(
             'شكرًا يا $customerName، هنجهز طلبك ونشحنه في أقرب وقت، وهيوصلك إشعار أول ما يتحرك.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 11.5,
-              height: 1.7,
+            style: MidnightType.body.copyWith(
               color: Midnight.muted,
+              height: 1.8,
             ),
           ),
-          const SizedBox(height: 24),
-          GlassCard(
-            radius: 20,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            child: Column(
-              children: [
-                row('رقم الطلب', '#$orderNumber', accent: true),
-                row(
-                  'عدد المنتجات',
-                  '${arabicDigits('$itemCount')} ${itemCount == 1 ? 'منتج' : 'منتجات'}',
-                ),
-                row('الإجمالي المدفوع', formatPrice(total)),
-                row('التوصيل المتوقع', etaLabel),
-                row('شركة الشحن', courier),
-              ],
-            ),
+          const SizedBox(height: 26),
+          Divider(height: 1, thickness: 1, color: Midnight.line),
+          row('رقم الطلب', '#$orderNumber', accent: true),
+          row(
+            'عدد المنتجات',
+            '${arabicDigits('$itemCount')} ${itemCount == 1 ? 'منتج' : 'منتجات'}',
           ),
-          const SizedBox(height: 12),
-          GlassCard(
-            radius: 18,
+          row('الإجمالي المدفوع', formatPrice(total)),
+          row('التوصيل المتوقع', etaLabel),
+          row('شركة الشحن', courier, last: true),
+          Divider(height: 1, thickness: 1, color: Midnight.line),
+          const SizedBox(height: 18),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: onTrack,
             child: Row(
               children: [
-                Icon(Icons.chevron_left, color: _violet, size: 20),
-                const Spacer(),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      'تتبع شحنتك لحظة بلحظة',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: Midnight.ink,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'من التجهيز لحد باب البيت',
-                      style: TextStyle(fontSize: 9.5, color: Midnight.muted),
-                    ),
-                  ],
+                Icon(
+                  Icons.local_shipping_outlined,
+                  color: Midnight.muted,
+                  size: 20,
                 ),
                 const SizedBox(width: 10),
-                Icon(Icons.local_shipping_outlined, color: _violet, size: 22),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'تتبع شحنتك لحظة بلحظة',
+                        style: MidnightType.bodyStrong.copyWith(
+                          color: Midnight.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'من التجهيز لحد باب البيت',
+                        style: MidnightType.label.copyWith(
+                          color: Midnight.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Transform.flip(
+                  flipX: true,
+                  child: Icon(
+                    Icons.chevron_left,
+                    color: Midnight.muted,
+                    size: 20,
+                  ),
+                ),
               ],
             ),
           ),
