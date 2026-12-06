@@ -17,7 +17,27 @@ import os
 import sys
 import urllib.request
 
-APP_DIR = os.path.join("app", "android", "app")
+# The GitHub workflow runs this after gen_app.sh in a full checkout, where the
+# app sits under app/. The Codemagic path builds an exported project whose root
+# IS the app, so the android dir is directly under it. Both layouts are real;
+# guessing wrong used to fail the build with a bare FileNotFoundError.
+CANDIDATE_DIRS = (os.path.join("app", "android", "app"),
+                  os.path.join("android", "app"))
+
+
+def resolve_app_dir():
+    for candidate in CANDIDATE_DIRS:
+        if os.path.isdir(candidate):
+            return candidate
+    print("signing scaffold not found. Looked for:")
+    for candidate in CANDIDATE_DIRS:
+        print("  " + os.path.abspath(candidate))
+    print("Working directory: " + os.getcwd())
+    print("Entries here: " + ", ".join(sorted(os.listdir("."))[:20]))
+    return None
+
+
+APP_DIR = resolve_app_dir() or CANDIDATE_DIRS[0]
 GRADLE = os.path.join(APP_DIR, "build.gradle.kts")
 KEYSTORE = os.path.join(APP_DIR, "keystore.p12")
 KEY_PROPS = os.path.join(APP_DIR, "key.properties")
@@ -56,6 +76,10 @@ PROPS_LOADER = """val keystoreProperties = Properties().apply {
 
 
 def main() -> int:
+    if not os.path.isdir(APP_DIR):
+        # resolve_app_dir already printed what it looked for and where.
+        return 1
+
     url = os.environ.get("SIGNING_URL", "").strip()
     if not url:
         print("SIGNING_URL is empty; nothing to do (run with debug signing).")

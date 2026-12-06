@@ -60,6 +60,10 @@ def main():
     dp = os.path.join(work, "defines.json")
     json.dump(defines, open(dp, "w", encoding="utf-8"), ensure_ascii=False)
     app = os.path.join(src, "app")
+    if not os.path.isdir(os.path.join(app, "android")):
+        # The export is one project root: the app itself is the root of the
+        # zip, so its android dir sits directly under the extraction folder.
+        app = src
     if os.environ.get("SIGNING_URL", "").strip():
         # Per-app release signing. The platform mints a one-time URL per build;
         # the same script the GitHub workflow uses redeems it, writes the
@@ -67,7 +71,7 @@ def main():
         # instead of shipping a debug-signed release.
         subprocess.run([sys.executable,
                         os.path.join(ROOT, "tools", "apply_signing.py")],
-                       cwd=src, check=True)
+                       cwd=app, check=True)
     artifact = (env.get("BANNA_ARTIFACT", "apk") or "apk").strip().lower()
     if artifact not in ("apk", "aab"):
         sys.exit("bad BANNA_ARTIFACT")
