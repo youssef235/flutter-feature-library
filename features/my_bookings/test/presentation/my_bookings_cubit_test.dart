@@ -20,9 +20,9 @@ void main() {
     await cubit.loadFor('u1');
     expect(cubit.state.visible, hasLength(2));
     cubit.selectTab(MyBookingsTab.past);
-    expect(cubit.state.visible.single.statusLabel, 'اتعمل');
+    expect(cubit.state.visible.single.statusLabel, 'مكتمل');
     cubit.selectTab(MyBookingsTab.canceled);
-    expect(cubit.state.visible.single.statusLabel, 'اتلغى');
+    expect(cubit.state.visible.single.statusLabel, 'ملغي');
   });
 
   test('opening a booking emits the event and loads the detail', () async {

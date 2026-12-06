@@ -59,13 +59,15 @@ final class MyBooking {
     _ => MyBookingsTab.upcoming,
   };
 
-  String get statusLabel =>
-      badge ??
-      switch (status) {
-        'completed' => 'اتعمل',
-        'canceled' => 'اتلغى',
-        _ => 'قادم',
-      };
+  String get statusLabel => badge ?? statusText;
+
+  /// The booking's state as a chip: مؤكد / مكتمل / ملغي. [badge] is a note
+  /// about the timing ("بكرة"), never the state itself.
+  String get statusText => switch (status) {
+    'completed' => 'مكتمل',
+    'canceled' => 'ملغي',
+    _ => 'مؤكد',
+  };
 
   /// "حلاقة + ذقن — كريم عادل".
   String get title => '$serviceName — $specialistName';

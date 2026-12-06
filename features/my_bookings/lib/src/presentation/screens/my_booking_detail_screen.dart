@@ -47,27 +47,23 @@ class MyBookingDetailScreen extends StatelessWidget {
                     Color? fgColor,
                     Color? bgColor,
                   }) {
-                    final fg = fgColor ?? _sky;
-                    final bg =
-                        bgColor ??
-                        MidnightTint.sky.acc.withValues(alpha: 0.122);
+                    final fg = fgColor ?? Midnight.ink;
                     return Expanded(
                       child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
                         onTap: onTap,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          height: 46,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: bg,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: fg.withValues(alpha: .4)),
+                            border: Border.all(
+                              color: fgColor ?? Midnight.line,
+                            ),
                           ),
                           child: Text(
                             label,
-                            style: TextStyle(
+                            style: MidnightType.bodyStrong.copyWith(
                               color: fg,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
@@ -76,87 +72,55 @@ class MyBookingDetailScreen extends StatelessWidget {
                   }
 
                   return ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                     children: [
-                      GlassCard(
-                        radius: 18,
-                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 46,
-                              height: 46,
-                              decoration: BoxDecoration(
-                                color: MidnightTint.sky.acc.withValues(
-                                  alpha: 0.141,
-                                ),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Icon(
-                                Icons.calendar_month_outlined,
-                                size: 22,
-                                color: _sky,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    b.whenLabel,
-                                    style: TextStyle(
-                                      color: Midnight.ink,
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    '${b.title} — ${b.venueName}',
-                                    style: TextStyle(
-                                      color: Midnight.muted,
-                                      fontSize: 10,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                      Text(
+                        b.whenLabel,
+                        style: MidnightType.displayXl.copyWith(
+                          color: Midnight.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${b.title} — ${b.venueName}',
+                        style: MidnightType.body.copyWith(
+                          color: Midnight.muted,
                         ),
                       ),
                       if (b.cancelable && b.countdownHours != null) ...[
-                        const SizedBox(height: 12),
-                        GlassCard(
-                          radius: 18,
-                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                          child: Column(
+                        const SizedBox(height: 20),
+                        Container(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              top: BorderSide(color: Midnight.line),
+                              bottom: BorderSide(color: Midnight.line),
+                            ),
+                          ),
+                          child: Row(
                             children: [
-                              Text(
-                                'فاضل على ميعادك',
-                                style: TextStyle(
-                                  color: Midnight.muted,
-                                  fontSize: 10.5,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'فاضل على ميعادك',
+                                      style: MidnightType.label.copyWith(
+                                        color: Midnight.muted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      '${myBookingsDigits('${b.countdownHours}')} ساعة '
+                                      '${myBookingsDigits('${b.countdownMinutes ?? 0}')} دقيقة',
+                                      style: MidnightType.bodyStrong.copyWith(
+                                        fontSize: 17,
+                                        color: Midnight.ink,
+                                        fontFeatures: MidnightType.tabular,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              const SizedBox(height: 12),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  _CountBox(
-                                    value: myBookingsDigits(
-                                      '${b.countdownHours}',
-                                    ),
-                                    unit: 'ساعة',
-                                  ),
-                                  const SizedBox(width: 10),
-                                  _CountBox(
-                                    value: myBookingsDigits(
-                                      '${b.countdownMinutes ?? 0}',
-                                    ),
-                                    unit: 'دقيقة',
-                                  ),
-                                ],
                               ),
                             ],
                           ),
@@ -164,34 +128,24 @@ class MyBookingDetailScreen extends StatelessWidget {
                       ],
                       const SizedBox(height: 20),
                       Padding(
-                        padding: EdgeInsets.only(bottom: 11),
+                        padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
                           'التفاصيل',
-                          style: TextStyle(
+                          style: MidnightType.section.copyWith(
                             color: Midnight.ink,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14,
                           ),
                         ),
                       ),
-                      GlassCard(
-                        radius: 17,
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                        child: Column(
-                          children: [
-                            _Line('رقم الحجز', '${b.number}#'),
-                            _Line(
-                              'العربون المطلوب',
-                              myBookingsPrice(b.payNowEgp),
-                            ),
-                            _Line(
-                              'الباقي في الصالون',
-                              myBookingsPrice(b.remainingEgp),
-                            ),
-                            if (b.address.isNotEmpty)
-                              _Line('العنوان', b.address),
-                          ],
-                        ),
+                      Column(
+                        children: [
+                          _Line('رقم الحجز', '${b.number}#'),
+                          _Line('العربون المطلوب', myBookingsPrice(b.payNowEgp)),
+                          _Line(
+                            'الباقي في الصالون',
+                            myBookingsPrice(b.remainingEgp),
+                          ),
+                          if (b.address.isNotEmpty) _Line('العنوان', b.address),
+                        ],
                       ),
                       if (b.cancelable) ...[
                         const SizedBox(height: 14),
@@ -210,23 +164,17 @@ class MyBookingDetailScreen extends StatelessWidget {
                                 state.canceling
                                     ? null
                                     : () => cubit.cancel(userId, b.id),
-                                fgColor: SemanticColors.danger,
-                                bgColor: const Color(0x14F87171),
+                                fgColor: Midnight.muted,
                               ),
                             ],
                           ],
                         ),
                         const SizedBox(height: 14),
-                        GlassCard(
-                          radius: 15,
-                          padding: EdgeInsets.all(14),
-                          child: Text(
-                            'تقدر تلغي حجزك من هنا في أي وقت قبل الموعد.',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              color: Midnight.label,
-                              height: 1.8,
-                            ),
+                        Text(
+                          'تقدر تلغي حجزك من هنا في أي وقت قبل الموعد.',
+                          style: MidnightType.label.copyWith(
+                            color: Midnight.muted,
+                            height: 1.8,
                           ),
                         ),
                       ] else if (b.rateable) ...[
@@ -259,40 +207,6 @@ class MyBookingDetailScreen extends StatelessWidget {
   }
 }
 
-Color get _sky => MidnightTint.sky.acc;
-
-class _CountBox extends StatelessWidget {
-  const _CountBox({required this.value, required this.unit});
-
-  final String value;
-  final String unit;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 66,
-    padding: const EdgeInsets.symmetric(vertical: 12),
-    decoration: BoxDecoration(
-      color: Midnight.glass2,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: Midnight.line),
-    ),
-    child: Column(
-      children: [
-        Text(
-          value,
-          style: TextStyle(
-            color: _sky,
-            fontSize: 21,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(unit, style: TextStyle(color: Midnight.muted, fontSize: 9)),
-      ],
-    ),
-  );
-}
-
 class _Line extends StatelessWidget {
   const _Line(this.label, this.value);
 
@@ -301,17 +215,22 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 7),
+    padding: const EdgeInsets.symmetric(vertical: 9),
     child: Row(
       children: [
-        Text(label, style: TextStyle(fontSize: 11.5, color: Midnight.muted)),
+        Text(
+          label,
+          style: MidnightType.body.copyWith(
+            fontSize: 11,
+            color: Midnight.muted,
+          ),
+        ),
         const Spacer(),
         Text(
           value,
-          style: TextStyle(
-            fontSize: 11.5,
+          style: MidnightType.bodyStrong.copyWith(
             color: Midnight.ink,
-            fontWeight: FontWeight.w800,
+            fontFeatures: MidnightType.tabular,
           ),
         ),
       ],

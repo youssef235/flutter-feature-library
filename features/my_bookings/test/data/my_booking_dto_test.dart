@@ -21,7 +21,7 @@ void main() {
     final b = MyBookingDto.fromJson(json('confirmed')).booking;
     expect(b.whenLabel, 'الجمعة ٢٧ نوفمبر — ٦:٠٠ م');
     expect(b.cancelable, isTrue);
-    expect(b.statusLabel, 'قادم');
+    expect(b.statusLabel, 'مؤكد');
   });
 
   test(
