@@ -226,6 +226,9 @@ String? validateProduct(StoreAdminProductInput i) {
   if (!(i.price > 0)) return 'السعر لازم يكون أكبر من صفر.';
   final old = i.oldPrice;
   if (old != null && old <= 0) return 'السعر قبل الخصم لازم يكون أكبر من صفر.';
+  // The old price is the crossed-out one: below the current price it is not a
+  // discount, it is a mistake, so the form refuses it before the round trip.
+  if (old != null && old <= i.price) return 'السعر قبل الخصم لازم يكون أكبر من السعر.';
   return _checkUrl(i.imageUrl);
 }
 

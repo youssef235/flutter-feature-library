@@ -184,6 +184,51 @@ void main() {
     });
 
     testWidgets(
+      'the product form sends جديد and the old price, and refuses an old '
+      'price below the price',
+      (t) async {
+        // A tall viewport keeps the whole product form on screen, so the
+        // switch at the bottom of the dialog is tappable.
+        t.view.physicalSize = const Size(900, 1800);
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        final r = _repo();
+        await _mount(t, r);
+        await t.tap(find.text('المنتجات'));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const Key('add-product')));
+        await t.pumpAndSettle();
+        await t.enterText(find.byKey(const Key('prod-name')), 'كوتشي');
+        await t.enterText(find.byKey(const Key('prod-price')), '100');
+        await t.enterText(find.byKey(const Key('prod-old-price')), '90');
+        await t.tap(find.byKey(const Key('save-product')));
+        await t.pumpAndSettle();
+        expect(
+          find.text('السعر قبل الخصم لازم يكون أكبر من السعر.'),
+          findsOneWidget,
+        );
+        expect((await r.products('app1')).length, 1);
+
+        await t.enterText(find.byKey(const Key('prod-old-price')), '120');
+        await t.ensureVisible(find.byKey(const Key('prod-new')));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const Key('prod-new')));
+        await t.pumpAndSettle();
+        expect(
+          t.widget<SwitchListTile>(find.byKey(const Key('prod-new'))).value,
+          isTrue,
+        );
+        await t.tap(find.byKey(const Key('save-product')));
+        await t.pumpAndSettle();
+        final saved = (await r.products('app1')).last;
+        expect(saved.name, 'كوتشي');
+        expect(saved.price, 100);
+        expect(saved.oldPrice, 120);
+        expect(saved.isNew, isTrue);
+      },
+    );
+
+    testWidgets(
       'order status: valid change works, only valid options offered',
       (t) async {
         final r = _repo();
@@ -313,6 +358,8 @@ void main() {
             categoryId: 'c',
             name: ' n ',
             price: 5,
+            oldPrice: 9,
+            isNew: true,
             sizes: ['M'],
           ),
         );
@@ -324,11 +371,15 @@ void main() {
           'brand',
           'description',
           'price',
+          'oldPrice',
           'isNew',
           'sizes',
           'colors',
         });
         expect(body['name'], 'n');
+        // The two fields the dashboard used to hide go out on the wire.
+        expect(body['oldPrice'], 9);
+        expect(body['isNew'], isTrue);
         await repo.setOrderStatus('a', 'u1:1', StoreOrderStatus.onTheWay);
         expect(api.calls.last, 'PATCH store-admin/a/orders/u1%3A1/status');
         expect(api.body, {'status': 'ON_THE_WAY'});
