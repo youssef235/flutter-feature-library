@@ -76,6 +76,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 fieldKey: const Key('profile_name_field'),
                 controller: _nameController,
                 label: 'الاسم',
+                hint: 'اسمك كما يظهر للعملاء',
                 validator: (value) =>
                     (value == null || value.trim().isEmpty)
                     ? 'الاسم مطلوب'
@@ -86,6 +87,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 fieldKey: const Key('profile_phone_field'),
                 controller: _phoneController,
                 label: 'رقم الهاتف',
+                hint: 'أضف رقم هاتفك',
                 keyboardType: TextInputType.phone,
               ),
               Divider(height: 1, thickness: 1, color: Midnight.line),
@@ -93,6 +95,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 fieldKey: const Key('profile_bio_field'),
                 controller: _bioController,
                 label: 'نبذة',
+                hint: 'اكتب سطرين عنك',
                 maxLines: 3,
               ),
               Divider(height: 1, thickness: 1, color: Midnight.line),
@@ -163,6 +166,7 @@ class _Field extends StatelessWidget {
     required this.fieldKey,
     required this.controller,
     required this.label,
+    this.hint,
     this.validator,
     this.keyboardType,
     this.maxLines = 1,
@@ -171,32 +175,46 @@ class _Field extends StatelessWidget {
   final Key fieldKey;
   final TextEditingController controller;
   final String label;
+  final String? hint;
   final String? Function(String?)? validator;
   final TextInputType? keyboardType;
   final int maxLines;
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      key: fieldKey,
-      controller: controller,
-      validator: validator,
-      keyboardType: keyboardType,
-      maxLines: maxLines,
-      style: MidnightType.body.copyWith(color: Midnight.ink),
-      cursorColor: Midnight.accent,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: MidnightType.label.copyWith(color: Midnight.muted),
-        floatingLabelStyle: MidnightType.label.copyWith(
-          color: Midnight.muted,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: Text(
+            label,
+            style: MidnightType.label.copyWith(color: Midnight.muted),
+          ),
         ),
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
-      ),
+        TextFormField(
+          key: fieldKey,
+          controller: controller,
+          validator: validator,
+          keyboardType: keyboardType,
+          maxLines: maxLines,
+          style: MidnightType.body.copyWith(color: Midnight.ink),
+          cursorColor: Midnight.accent,
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: MidnightType.body.copyWith(
+              color: Midnight.muted.withValues(alpha: 0.62),
+            ),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            errorBorder: InputBorder.none,
+            focusedErrorBorder: InputBorder.none,
+            isDense: true,
+            contentPadding: const EdgeInsets.only(top: 6, bottom: 14),
+          ),
+        ),
+      ],
     );
   }
 }
