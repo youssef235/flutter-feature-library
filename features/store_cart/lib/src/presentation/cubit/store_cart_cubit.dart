@@ -132,7 +132,19 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   /// [confirmOrder] once the host says so.
   void startCheckout() {
     if (state.checkingOut) return;
-    _eventBus.emit(StoreCheckoutStarted(state.cart?.total ?? 0));
+    final total = state.cart?.total ?? 0;
+    if (total <= 0) {
+      // A tap always answers: an empty cart says so instead of a dead button.
+      emit(
+        state.copyWith(
+          errorMessage: () =>
+              'السلة فاضية. ضيف منتج الأول وبعدين أكد الطلب.',
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(errorMessage: () => null));
+    _eventBus.emit(StoreCheckoutStarted(total));
   }
 
   /// Places the order and emits StoreOrderPlaced.
