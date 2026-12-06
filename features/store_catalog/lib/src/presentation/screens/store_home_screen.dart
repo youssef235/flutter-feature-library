@@ -33,6 +33,18 @@ class StoreHomeScreen extends StatelessWidget {
     );
   }
 
+  /// "عرض الكل" on the newest row: every product in the store, sorted.
+  void _openAll(BuildContext context) {
+    final cubit = context.read<StoreCatalogCubit>();
+    cubit.openAll();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            BlocProvider.value(value: cubit, child: const StoreListingScreen()),
+      ),
+    );
+  }
+
   void _openProduct(BuildContext context, String productId) {
     final cubit = context.read<StoreCatalogCubit>();
     cubit.openProduct(productId);
@@ -290,12 +302,23 @@ class StoreHomeScreen extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  Text(
-                    'عرض الكل',
-                    style: TextStyle(
-                      fontSize: wide ? 12.5 : 10.5,
-                      color: _violet,
-                      fontWeight: FontWeight.w700,
+                  GestureDetector(
+                    key: const Key('store_home.see_all'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _openAll(context),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 4,
+                      ),
+                      child: Text(
+                        'عرض الكل',
+                        style: TextStyle(
+                          fontSize: wide ? 12.5 : 10.5,
+                          color: _violet,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ),
                 ],

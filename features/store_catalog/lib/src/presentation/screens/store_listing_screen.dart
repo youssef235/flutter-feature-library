@@ -95,7 +95,9 @@ class StoreListingScreen extends StatelessWidget {
           return Column(
             children: [
               MidnightAppBar(
-                title: c?.name ?? 'المنتجات',
+                title: state.listingAll
+                    ? 'كل المنتجات'
+                    : (c?.name ?? 'المنتجات'),
                 trailing: c == null
                     ? null
                     : Text(

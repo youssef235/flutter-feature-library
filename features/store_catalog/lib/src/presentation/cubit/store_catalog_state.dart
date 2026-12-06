@@ -10,6 +10,7 @@ final class StoreCatalogState {
     this.home,
     this.listingStatus = StoreCatalogStatus.loading,
     this.listingCategory,
+    this.listingAll = false,
     this.listingProducts = const [],
     this.listingSort = StoreSort.bestSelling,
     this.detailStatus = StoreCatalogStatus.loading,
@@ -28,6 +29,10 @@ final class StoreCatalogState {
 
   final StoreCatalogStatus listingStatus;
   final StoreCategory? listingCategory;
+
+  /// True when the listing shows every product in the store ("عرض الكل")
+  /// rather than one category.
+  final bool listingAll;
   final List<StoreProduct> listingProducts;
   final StoreSort listingSort;
 
@@ -50,6 +55,7 @@ final class StoreCatalogState {
     StoreHome? home,
     StoreCatalogStatus? listingStatus,
     StoreCategory? listingCategory,
+    bool? listingAll,
     List<StoreProduct>? listingProducts,
     StoreSort? listingSort,
     StoreCatalogStatus? detailStatus,
@@ -66,6 +72,7 @@ final class StoreCatalogState {
     home: home ?? this.home,
     listingStatus: listingStatus ?? this.listingStatus,
     listingCategory: listingCategory ?? this.listingCategory,
+    listingAll: listingAll ?? this.listingAll,
     listingProducts: listingProducts ?? this.listingProducts,
     listingSort: listingSort ?? this.listingSort,
     detailStatus: detailStatus ?? this.detailStatus,

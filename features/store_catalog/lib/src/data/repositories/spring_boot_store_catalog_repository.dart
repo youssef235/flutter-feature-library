@@ -41,6 +41,24 @@ final class SpringBootStoreCatalogRepository implements StoreCatalogRepository {
   }
 
   @override
+  Future<List<StoreProduct>> allProducts(StoreSort sort) async {
+    try {
+      final home = await this.home();
+      final byId = <String, StoreProduct>{};
+      for (final category in home.categories) {
+        for (final p in await products(category.id, sort)) {
+          byId[p.id] = p;
+        }
+      }
+      return sortProducts(byId.values.toList(), sort);
+    } on StoreCatalogException {
+      rethrow;
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
   Future<List<StoreProduct>> search(String query, StoreSort sort) async {
     try {
       final json = await _apiClient.getJson(

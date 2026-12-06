@@ -67,6 +67,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
       state.copyWith(
         listingStatus: StoreCatalogStatus.loading,
         listingCategory: category,
+        listingAll: false,
         listingSort: sort,
       ),
     );
@@ -88,8 +89,40 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     }
   }
 
+  /// Every product in the store, for a section that offers "عرض الكل".
+  Future<void> openAll({StoreSort sort = StoreSort.bestSelling}) async {
+    _retryLoad = () => openAll(sort: sort);
+    emit(
+      state.copyWith(
+        listingStatus: StoreCatalogStatus.loading,
+        listingAll: true,
+        listingSort: sort,
+      ),
+    );
+    try {
+      final products = await _repository.allProducts(sort);
+      emit(
+        state.copyWith(
+          listingStatus: StoreCatalogStatus.ready,
+          listingProducts: products,
+        ),
+      );
+    } on StoreCatalogException catch (e) {
+      emit(
+        state.copyWith(
+          listingStatus: StoreCatalogStatus.failure,
+          errorMessage: () => e.message,
+        ),
+      );
+    }
+  }
+
   /// Re-sorts the open listing (design s3 sort chips).
   Future<void> changeSort(StoreSort sort) async {
+    if (state.listingAll) {
+      await openAll(sort: sort);
+      return;
+    }
     final category = state.listingCategory;
     if (category == null) return;
     await openCategory(category, sort: sort);

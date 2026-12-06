@@ -206,6 +206,12 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
   }
 
   @override
+  Future<List<StoreProduct>> allProducts(StoreSort sort) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    return sortProducts([...sampleProducts], sort);
+  }
+
+  @override
   Future<List<StoreProduct>> products(String categoryId, StoreSort sort) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     if (sampleCategories.every((c) => c.id != categoryId)) {
