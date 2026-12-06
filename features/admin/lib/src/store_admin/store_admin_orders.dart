@@ -135,7 +135,7 @@ class OrdersTab extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        NameCell('طلب #${o.number}'),
+                        NameCell('طلب رقم ${o.number}'),
                         Text(
                           details,
                           maxLines: 1,
