@@ -39,7 +39,7 @@ workflows:
       flutter: stable
       java: 21
     scripts:
-      - name: Build the app APK
+      - name: Build the app
         script: python3 tools/ci_app_build.py android
     artifacts:
       - android-app.apk

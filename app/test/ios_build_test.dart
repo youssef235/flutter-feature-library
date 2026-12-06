@@ -201,6 +201,10 @@ void main() {
     expect(find.byKey(const Key('download_apk')), findsOneWidget);
     expect(find.text('تحميل APK'), findsOneWidget);
     expect(find.byKey(const Key('ios_unsigned_note')), findsNothing);
+    // The source download sits on the app's own page too, not only on the
+    // outputs page: one successful build, both files reachable from here.
+    expect(find.byKey(const Key('download_source')), findsOneWidget);
+    expect(find.text('تحميل كود المصدر'), findsOneWidget);
     store.dispose();
   });
 }
