@@ -162,7 +162,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
 
   // The name is asked last, right before the review: the owner picks what the
   // app is made of first and names it once he has seen the shape of it.
-  static const _steps = ['القالب', 'المكوّنات', 'الألوان', 'الاسم', 'المراجعة'];
+  static const _steps = wizardSteps;
 
   @override
   void dispose() {

@@ -4,6 +4,16 @@ import '../presets/presets.dart';
 
 IconData templateIcon(String id) => Presets.templateIconFor(id);
 
+/// The wizard's steps, in order: the one place that says how many steps a
+/// build takes. The wizard draws them and the home page counts them.
+const List<String> wizardSteps = [
+  'القالب',
+  'المكوّنات',
+  'الألوان',
+  'الاسم',
+  'المراجعة',
+];
+
 String arabicDigits(Object n) {
   const d = '٠١٢٣٤٥٦٧٨٩';
   return n.toString().split('').map((c) {

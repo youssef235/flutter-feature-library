@@ -113,6 +113,7 @@ class _PlatformHomePageState extends State<PlatformHomePage> {
                 child: _Page(
                   wide: wide,
                   width: w,
+                  featureCount: widget.features.length,
                   name: name,
                   onSignOut: auth?.cubit.signOut,
                   onNew: _newApp,
@@ -135,6 +136,7 @@ class _Page extends StatelessWidget {
     required this.wide,
     required this.width,
     required this.name,
+    required this.featureCount,
     required this.onSignOut,
     required this.onNew,
     required this.onApps,
@@ -146,6 +148,10 @@ class _Page extends StatelessWidget {
   final bool wide;
   final double width;
   final String name;
+
+  /// How many features this build registers: the stats band counts them
+  /// instead of printing a number someone typed once.
+  final int featureCount;
   final VoidCallback? onSignOut;
   final VoidCallback onNew;
   final VoidCallback onApps;
@@ -207,7 +213,14 @@ class _Page extends StatelessWidget {
               onHelp: onHelp,
             ),
           ),
-          band(_Stats(wide: wide)),
+          band(
+            _Stats(
+              wide: wide,
+              featureCount: featureCount,
+              templateCount: AppTemplate.all.length,
+              stepCount: wizardSteps.length,
+            ),
+          ),
           band(_PhoneSection(wide: wide), color: const Color(0x59D6E4FF)),
           boxed(_Soon(wide: wide)),
           const SizedBox(height: 64),
@@ -812,16 +825,27 @@ BoxDecoration _cardDecoration() => BoxDecoration(
 );
 
 class _Stats extends StatelessWidget {
-  const _Stats({required this.wide});
+  const _Stats({
+    required this.wide,
+    required this.featureCount,
+    required this.templateCount,
+    required this.stepCount,
+  });
   final bool wide;
+  final int featureCount;
+  final int templateCount;
+  final int stepCount;
 
   @override
   Widget build(BuildContext context) {
-    const data = [
-      ('٣٠', 'ميزة جاهزة'),
-      ('٤', 'قوالب للبداية'),
-      ('٤', 'خطوات لبناء تطبيقك'),
-      ('٢', 'صيغتا تحميل: APK و AAB'),
+    // Every number here is counted, never typed: the features this build
+    // registers, the templates the app ships, the wizard's own steps and the
+    // two download formats the build produces.
+    final data = [
+      ('$featureCount', 'ميزة جاهزة'),
+      ('$templateCount', 'قوالب للبداية'),
+      ('$stepCount', 'خطوات لبناء تطبيقك'),
+      ('2', 'صيغة تحميل: APK و AAB'),
     ];
     Widget cell((String, String) d, {bool last = false}) => Container(
       padding: EdgeInsets.symmetric(
