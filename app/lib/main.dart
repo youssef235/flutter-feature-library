@@ -50,6 +50,7 @@ import 'shell/preview_shell.dart';
 import 'shell/inline_preview.dart';
 import 'shell/embed_host.dart';
 import 'shell/embed_route.dart';
+import 'shell/app_config.dart';
 import 'shell/embed_session.dart';
 import 'build_config.dart';
 import 'connectors/core_connector.dart';
@@ -541,6 +542,7 @@ class _BannaAppState extends State<BannaApp> {
         _sessionUserId = uid;
         _loadedGroups.clear();
         _ensureGroup('core');
+        _loadServerConfig();
         widget.features
                 .whereType<BookingCatalogFeature>()
                 .firstOrNull
@@ -626,6 +628,24 @@ class _BannaAppState extends State<BannaApp> {
           .firstOrNull
           ?.restoreSavedSession();
     });
+  }
+
+  /// Asks the server what this app may show, once a session exists. The
+  /// answer can only remove screens: a closed feature's tab and routes are
+  /// never built, so an end user never sees a button that leads to nothing.
+  Future<void> _loadServerConfig() async {
+    final client = widget.apiClient;
+    if (client == null || BuildConfig.appId.isEmpty) return;
+    try {
+      final config = await loadServerAppConfig(client);
+      final features = config?.features;
+      if (features == null || !mounted) return;
+      final shown = shownFeatures(BuildConfig.enabledFeatures, features);
+      if (shown.length == BuildConfig.enabledFeatures.length) return;
+      setState(() => _serverFeatures = shown);
+    } catch (_) {
+      // The build's list stands: a server that cannot answer closes nothing.
+    }
   }
 
   String? _sessionUserId;
@@ -714,8 +734,13 @@ class _BannaAppState extends State<BannaApp> {
     return out;
   }
 
+  /// The server's list for this app once it answered, else null. The build
+  /// owns what exists; the server can only close a feature of that build
+  /// (see shownFeatures).
+  Set<String>? _serverFeatures;
+
   List<FeatureModule> get _enabled {
-    final ids = BuildConfig.enabledFeatures;
+    final ids = _serverFeatures ?? BuildConfig.enabledFeatures;
     return widget.features.where((f) => ids.contains(f.id)).toList();
   }
 
@@ -796,6 +821,21 @@ class _BannaAppState extends State<BannaApp> {
 
   /// Builder only: app links (`/app/<id>`, `/app/<id>/admin`) and the real
   /// not-found page for any other address that is in no table.
+  /// The route a generated app answers an address it does not contain with:
+  /// its home, never an error page.
+  Route<void> _homeInsteadOf(
+    RouteSettings settings,
+    Map<String, WidgetBuilder> routes,
+  ) {
+    final home = routes.containsKey('/home')
+        ? '/home'
+        : routes.keys.firstOrNull;
+    return MaterialPageRoute<void>(
+      settings: settings,
+      builder: (_) => _GoHome(target: home),
+    );
+  }
+
   Route<void> _platformRoute(RouteSettings settings) {
     final link = AppLink.parse(settings.name);
     if (link != null) {
@@ -952,7 +992,12 @@ class _BannaAppState extends State<BannaApp> {
       // MaterialApp tries the routes table first; only an address that is in
       // no table lands here (also when it is the first address, e.g. a typed
       // URL), so it gets a real not-found page instead of a blank screen.
-      onGenerateRoute: BuildConfig.isGenerated ? null : _platformRoute,
+      // A generated app has no not-found page: an address it does not
+      // contain (a feature the server closed, an old link) lands home, so an
+      // end user never meets an error screen for a screen that is off.
+      onGenerateRoute: BuildConfig.isGenerated
+          ? (settings) => _homeInsteadOf(settings, routeMap)
+          : _platformRoute,
       routes: {
         ..._guarded(routeMap),
         // Deep link to a preview: the same iframe panel, on its own page.
@@ -989,4 +1034,31 @@ class _BannaAppState extends State<BannaApp> {
       },
     );
   }
+}
+
+/// Sends the app to [target] without drawing anything in between. Used for an
+/// address the generated app does not contain: no text, no error, just home.
+class _GoHome extends StatefulWidget {
+  const _GoHome({required this.target});
+
+  final String? target;
+
+  @override
+  State<_GoHome> createState() => _GoHomeState();
+}
+
+class _GoHomeState extends State<_GoHome> {
+  @override
+  void initState() {
+    super.initState();
+    final target = widget.target;
+    if (target == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil(target, (_) => false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
