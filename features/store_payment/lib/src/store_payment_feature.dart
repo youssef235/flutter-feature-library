@@ -28,6 +28,10 @@ final class StorePaymentFeature extends FeatureModule {
 
   final StorePaymentRepository? _repositoryOverride;
   late final StorePaymentRepository _repository;
+  /// Set by the host: places the store order the payment settles and returns
+  /// its order number. The intent's amount comes from that order.
+  Future<String?> Function()? orderCreator;
+
   late final StorePaymentCubit _cubit;
 
   /// The live cubit, available after [init].
@@ -48,6 +52,8 @@ final class StorePaymentFeature extends FeatureModule {
     _cubit = StorePaymentCubit(
       repository: _repository,
       eventBus: context.eventBus,
+      // Read lazily: the host wires the order step after the features build.
+      createOrder: () async => orderCreator?.call(),
     );
   }
 

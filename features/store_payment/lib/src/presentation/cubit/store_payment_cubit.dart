@@ -15,6 +15,7 @@ part 'store_payment_state.dart';
 /// knows about checkout or orders.
 final class StorePaymentCubit extends Cubit<StorePaymentState> {
   StorePaymentCubit({
+    this.createOrder,
     required StorePaymentRepository repository,
     required EventBus eventBus,
     Duration pollInterval = const Duration(milliseconds: 2500),
@@ -27,6 +28,11 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
 
   final StorePaymentRepository _repository;
   final EventBus _eventBus;
+
+  /// Asks the host to place the store order this payment settles. The server
+  /// takes the intent's amount from that order, so the order has to exist
+  /// before the intent is created.
+  final Future<String?> Function()? createOrder;
 
   /// How often the screen reads a pending intent (the contract asks for
   /// every 2-3 seconds) and how long it keeps asking before giving up.
@@ -105,7 +111,10 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
       _confirm();
       return;
     }
-    final orderNumber = state.orderNumber;
+    var orderNumber = state.orderNumber;
+    if (orderNumber == null || orderNumber.isEmpty) {
+      orderNumber = await createOrder?.call();
+    }
     if (orderNumber == null || orderNumber.isEmpty) {
       emit(
         state.copyWith(

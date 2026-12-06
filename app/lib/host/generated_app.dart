@@ -95,6 +95,17 @@ class _GeneratedAppState extends State<GeneratedApp> {
         unawaited(cart.cubit.confirmOrder());
         return;
       }
+      payment.orderCreator = () async {
+        // The order exists before the intent: the server reads the amount
+        // from it. Cash on delivery carries its own label, a card pays now.
+        cart.cubit.selectPayment(
+          payment.cubit.state.choice == StorePaymentChoice.cashOnDelivery
+              ? 'الدفع عند الاستلام'
+              : 'card',
+        );
+        await cart.cubit.confirmOrder();
+        return cart.cubit.state.lastOrder?.orderNumber;
+      };
       payment.loadFor(uid, total: event.total);
       _navigatorKey.currentState?.pushNamed(StorePaymentFeature.homeRoute);
     });
