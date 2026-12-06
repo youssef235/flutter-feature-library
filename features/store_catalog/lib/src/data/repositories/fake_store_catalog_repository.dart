@@ -284,7 +284,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
       helpfulCount: 12,
       hasPhoto: true,
       ago: 'منذ يومين',
-      storeReply: 'رد المتجر',
+      storeReply: 'شكراً يا محمد، نورتنا. لو محتاج مقاس تاني إحنا تحت أمرك.',
     ),
     StoreReview(
       id: 'sr-2',
@@ -297,7 +297,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
       helpfulCount: 8,
       hasPhoto: false,
       ago: 'منذ أسبوع',
-      storeReply: 'رد المتجر',
+      storeReply: 'شكراً يا سارة، وآسفين على العلبة. اتكلمنا مع شركة الشحن.',
     ),
     StoreReview(
       id: 'sr-3',
@@ -310,7 +310,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
       helpfulCount: 5,
       hasPhoto: false,
       ago: 'منذ أسبوعين',
-      storeReply: 'رد المتجر',
+      storeReply: 'شكراً يا عمر، نورتنا تاني.',
     ),
   ];
 
