@@ -72,13 +72,6 @@ def main():
         subprocess.run([sys.executable,
                         os.path.join(ROOT, "tools", "apply_signing.py")],
                        cwd=app, check=True)
-    # Launcher icons and the iOS display name. The platform serves one zip
-    # with every density and the AppIcon set; the name patch is what makes an
-    # iPhone show the app's name instead of "Demo App". Runs for both
-    # platforms, and does nothing when the platform sent no ICON_URL.
-    subprocess.run([sys.executable,
-                    os.path.join(ROOT, "tools", "apply_icon.py")],
-                   cwd=app, check=True)
     artifact = (env.get("BANNA_ARTIFACT", "apk") or "apk").strip().lower()
     if artifact not in ("apk", "aab"):
         sys.exit("bad BANNA_ARTIFACT")
