@@ -45,7 +45,12 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
                 _ => ListView(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  padding: AppFrameInsets.list(
+                    context,
+                    maxWidth: 720,
+                    top: AppSpacing.lg,
+                    bottom: AppSpacing.lg,
+                  ),
                   children: [
                     if (config.themePicker) ...[
                       SettingsSectionHeader(title: strings.appearance),

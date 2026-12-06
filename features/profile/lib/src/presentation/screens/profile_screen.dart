@@ -84,7 +84,7 @@ class _Body extends StatelessWidget {
     void edit() =>
         Navigator.of(context).pushNamed(ProfileFeature.editProfileRoute);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      padding: AppFrameInsets.list(context, maxWidth: 720, top: 4),
       children: [
         GlassCard(
           radius: 22,
