@@ -46,47 +46,42 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                 final cubit = context.read<StoreCatalogCubit>();
                 final width = MediaQuery.sizeOf(context).width;
                 final columns = storeGridColumns(width);
-                final wide = width >= AppBreakpoints.expanded;
                 final inset = AppFrameInsets.forWidth(width, maxWidth: 1120);
                 return ListView(
                   padding: EdgeInsets.fromLTRB(inset, 4, inset, 20),
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 4,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
                       decoration: BoxDecoration(
-                        color: Midnight.glass,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: MidnightTint.violet.acc.withValues(
-                            alpha: 0.600,
-                          ),
+                        border: Border(
+                          bottom: BorderSide(color: Midnight.line),
                         ),
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.search, size: 18, color: _violet),
+                          Icon(Icons.search, size: 18, color: Midnight.muted),
                           const SizedBox(width: 10),
                           Expanded(
                             child: TextField(
                               controller: _controller,
                               textInputAction: TextInputAction.search,
-                              style: TextStyle(
+                              style: MidnightType.body.copyWith(
                                 color: Midnight.ink,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
                               ),
                               decoration: InputDecoration(
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
                                 filled: false,
+                                isDense: true,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10,
+                                ),
                                 hintText: 'دوّر على منتج…',
-                                hintStyle: TextStyle(
-                                  color: Midnight.muted,
-                                  fontSize: 12,
+                                hintStyle: MidnightType.body.copyWith(
+                                  color: Midnight.muted.withValues(
+                                    alpha: 0.62,
+                                  ),
                                 ),
                               ),
                               onSubmitted: (q) => cubit.search(q),
@@ -96,8 +91,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                           if (state.searchQuery.isNotEmpty)
                             Text(
                               '${formatCount(state.searchResults.length)} نتيجة',
-                              style: TextStyle(
-                                fontSize: 10,
+                              style: MidnightType.label.copyWith(
                                 color: Midnight.muted,
                               ),
                             ),
@@ -125,10 +119,8 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                       const SizedBox(height: 20),
                       Text(
                         'ترند دلوقتي',
-                        style: TextStyle(
+                        style: MidnightType.section.copyWith(
                           color: Midnight.ink,
-                          fontSize: wide ? 18 : 14,
-                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -158,10 +150,8 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                     else if (state.searchQuery.isNotEmpty) ...[
                       Text(
                         'نتائج مقترحة',
-                        style: TextStyle(
+                        style: MidnightType.section.copyWith(
                           color: Midnight.ink,
-                          fontSize: wide ? 18 : 14,
-                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -213,8 +203,6 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
   }
 }
 
-Color get _violet => MidnightTint.violet.acc;
-
 class _Chip extends StatelessWidget {
   const _Chip(this.label, {required this.on, this.big = false});
   final String label;
@@ -224,22 +212,17 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: EdgeInsets.symmetric(
-      horizontal: big ? 16 : 14,
-      vertical: big ? 12 : 10,
+      horizontal: big ? 14 : 12,
+      vertical: big ? 10 : 9,
     ),
     decoration: BoxDecoration(
-      color: on
-          ? MidnightTint.violet.acc.withValues(alpha: 0.180)
-          : Midnight.glass2,
-      borderRadius: BorderRadius.circular(big ? 14 : 12),
-      border: Border.all(color: on ? _violet : Midnight.line),
+      border: Border.all(color: on ? Midnight.accent : Midnight.line),
     ),
     child: Text(
       label,
-      style: TextStyle(
-        fontSize: big ? 11.5 : 11,
-        fontWeight: FontWeight.w800,
-        color: on ? const Color(0xFFC4B5FD) : Midnight.ink,
+      style: MidnightType.label.copyWith(
+        color: on ? Midnight.accent : Midnight.ink,
+        fontWeight: on ? FontWeight.w600 : FontWeight.w500,
       ),
     ),
   );
