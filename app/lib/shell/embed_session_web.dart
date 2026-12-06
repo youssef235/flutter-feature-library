@@ -50,3 +50,10 @@ bool embedIsFramed() {
   if (parent == null) return false;
   return parent != web.window;
 }
+
+/// The token of the platform sign-in this origin already holds. Only a
+/// preview opened on its own uses it: inside a frame the page hands the
+/// preview its own customer token instead, and this is never called.
+String? ownerTokenHere() => EmbedRoute.tokenFromSessionJson(
+  web.window.localStorage.getItem(EmbedRoute.sessionKey),
+);

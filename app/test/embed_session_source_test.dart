@@ -28,4 +28,31 @@ void main() {
       );
     });
   });
+  sessionJsonTests();
+}
+
+void sessionJsonTests() {
+  group('stored session token', () {
+    test('reads a plain session object', () {
+      expect(
+        EmbedRoute.tokenFromSessionJson('{"token":"abc","email":"x"}'),
+        'abc',
+      );
+    });
+
+    test('reads a session stored as a JSON string of JSON', () {
+      expect(
+        EmbedRoute.tokenFromSessionJson('"{\\"token\\":\\"abc\\"}"'),
+        'abc',
+      );
+    });
+
+    test('no session, empty token and junk all read as null', () {
+      expect(EmbedRoute.tokenFromSessionJson(null), isNull);
+      expect(EmbedRoute.tokenFromSessionJson(''), isNull);
+      expect(EmbedRoute.tokenFromSessionJson('{"token":""}'), isNull);
+      expect(EmbedRoute.tokenFromSessionJson('not json'), isNull);
+      expect(EmbedRoute.tokenFromSessionJson('[1,2]'), isNull);
+    });
+  });
 }

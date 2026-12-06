@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../presets/presets.dart';
 import 'preview_shell.dart';
 
@@ -41,6 +43,27 @@ class EmbedRoute {
   final String? ownerAppId;
 
   bool get isValid => templateId != null;
+
+  /// The key the platform stores its own sign-in under, in this origin's
+  /// local storage. Read only by a preview that runs with no page around it.
+  static const String sessionKey = 'flutter.feature_auth.session.v1';
+
+  /// The bearer token inside a stored platform session, or null when the
+  /// value is missing or is not a session. The platform stores it as JSON,
+  /// sometimes as a JSON string of JSON, so both shapes are read.
+  static String? tokenFromSessionJson(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    Object? value;
+    try {
+      value = jsonDecode(raw);
+      if (value is String) value = jsonDecode(value);
+    } catch (_) {
+      return null;
+    }
+    if (value is! Map) return null;
+    final token = value['token'];
+    return token is String && token.isNotEmpty ? token : null;
+  }
 
   /// Whether the preview must wait for the page that frames it before it can
   /// start. An embedded preview of an owner app gets its session from that

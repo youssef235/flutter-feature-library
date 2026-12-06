@@ -8,3 +8,6 @@ Future<EmbedSession?> awaitEmbedSession({
 
 /// Not a browser: there is no page around this preview.
 bool embedIsFramed() => false;
+
+/// Not a browser: there is no stored session on this origin.
+String? ownerTokenHere() => null;

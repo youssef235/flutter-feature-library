@@ -766,6 +766,8 @@ class _BannaAppState extends State<BannaApp> {
                   // this origin's own session, the same call the preview
                   // panel makes. No owner token crosses into a frame here.
                   if (client == null) return;
+                  final own = ownerTokenHere();
+                  if (own != null) client.bearerToken = own;
                   await PreviewSession.start(api: client, appId: ownerAppId);
                   return;
                 }
