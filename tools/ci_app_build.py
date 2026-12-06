@@ -60,6 +60,14 @@ def main():
     dp = os.path.join(work, "defines.json")
     json.dump(defines, open(dp, "w", encoding="utf-8"), ensure_ascii=False)
     app = os.path.join(src, "app")
+    if os.environ.get("SIGNING_URL", "").strip():
+        # Per-app release signing. The platform mints a one-time URL per build;
+        # the same script the GitHub workflow uses redeems it, writes the
+        # keystore and patches the gradle anchor. It stops the build on drift
+        # instead of shipping a debug-signed release.
+        subprocess.run([sys.executable,
+                        os.path.join(ROOT, "tools", "apply_signing.py")],
+                       cwd=src, check=True)
     if platform == "android":
         build = ["flutter", "build", "apk", "--release", "-t", "lib/main_generated.dart", "--dart-define-from-file=" + dp]
     else:
