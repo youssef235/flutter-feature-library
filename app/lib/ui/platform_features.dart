@@ -434,9 +434,16 @@ class PlatformFeaturePage extends StatelessWidget {
                 key: const Key('platform.back'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () => Navigator.of(context).maybePop(),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text('→ رجوع', style: PuiText.mut),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      PuiChevron(size: 13),
+                      SizedBox(width: 6),
+                      Text('رجوع', style: PuiText.mut),
+                    ],
+                  ),
                 ),
               ),
             ],

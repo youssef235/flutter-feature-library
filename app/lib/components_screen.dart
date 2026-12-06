@@ -69,9 +69,16 @@ class ComponentsScreen extends StatelessWidget {
                   GestureDetector(
                     key: const Key('components.back'),
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: Text(
-                      '← تطبيقاتي',
-                      style: TextStyle(color: Pui.muted, fontSize: 13.5),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const PuiChevron(size: 13),
+                        const SizedBox(width: 6),
+                        Text(
+                          'تطبيقاتي',
+                          style: TextStyle(color: Pui.muted, fontSize: 13.5),
+                        ),
+                      ],
                     ),
                   ),
                 ],

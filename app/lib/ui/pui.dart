@@ -5,30 +5,30 @@ import 'package:material_ui/material_ui.dart';
 /// blue, lime, navy, white rounded cards, soft shadows, Cairo). Host code
 /// only: generated apps and the embedded preview never use it.
 abstract final class Pui {
-  static const Color bg = Color(0xFFF3F7FF);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surface2 = Color(0xFFF5F8FF);
-  static const Color ink = Color(0xFF0E1220);
-  static const Color muted = Color(0xFF5A647C);
-  static const Color line = Color(0xFFDFE7F6);
-  static const Color soft = Color(0xFFE6EEFF);
+  static const Color bg = Color(0xFFF6F2EA);
+  static const Color surface = Color(0xFFFBF7F0);
+  static const Color surface2 = Color(0xFFF1EBE0);
+  static const Color ink = Color(0xFF17150F);
+  static const Color muted = Color(0xFF7C7365);
+  static const Color line = Color(0xFFE0D8C9);
+  static const Color soft = Color(0xFFEFE8DB);
 
   // Bright palette. [primary] is the action colour; the rest colour tiles
   // and stickers.
-  static const Color primary = Color(0xFF2F6BFF);
-  static const Color pink = Color(0xFFDCE7FF);
-  static const Color teal = Color(0xFF2F6BFF);
-  static const Color blue = Color(0xFFBFD3FF);
-  static const Color coral = Color(0xFFEAF1FF);
-  static const Color sky = Color(0xFF2F6BFF);
+  static const Color primary = Color(0xFF8C3B23);
+  static const Color pink = Color(0xFFF0E4DC);
+  static const Color teal = Color(0xFF8C3B23);
+  static const Color blue = Color(0xFFE7DCD0);
+  static const Color coral = Color(0xFFF3E9E2);
+  static const Color sky = Color(0xFF8C3B23);
 
   /// Text and outlines that mean "on / ok" (teal).
-  static const Color accent = Color(0xFF2457E6);
-  static const Color accentSoft = Color(0xFFE6EEFF);
+  static const Color accent = Color(0xFF8C3B23);
+  static const Color accentSoft = Color(0xFFF0E4DC);
   static const Color warn = Color(0xFF7A5200);
   static const Color warnSoft = Color(0xFFFFF0B8);
   static const Color danger = Color(0xFFD92D20);
-  static const String font = 'Cairo';
+  static const String font = 'Alexandria';
 
   static const List<Color> tiles = [
     pink,
@@ -39,17 +39,10 @@ abstract final class Pui {
   ];
   static Color tile(int i) => tiles[i % tiles.length];
 
-  /// Soft shadow (the old hard offset shadow, kept by name; [o] scales it).
-  static List<BoxShadow> hardShadow([double o = 4]) => [
-    BoxShadow(
-      color: const Color(0x1F2457E6),
-      blurRadius: o * 4,
-      offset: Offset(0, o),
-    ),
-  ];
-  static const List<BoxShadow> shadow = [
-    BoxShadow(color: Color(0x1F2457E6), blurRadius: 12, offset: Offset(0, 3)),
-  ];
+  /// The Atelier language has no shadows: depth is hairlines and photography.
+  /// Kept by name so call sites keep compiling.
+  static List<BoxShadow> hardShadow([double o = 4]) => const [];
+  static const List<BoxShadow> shadow = [];
 
   static ThemeData theme() => ThemeData(
     useMaterial3: true,
@@ -97,7 +90,7 @@ class PuiCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.radius = 22,
+    this.radius = 2,
     this.onTap,
     this.borderColor,
     this.color,
@@ -119,7 +112,7 @@ class PuiCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? Pui.surface,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor ?? Pui.line, width: 1.5),
+        border: Border.all(color: borderColor ?? Pui.line, width: 1),
         boxShadow: Pui.hardShadow(3),
       ),
       child: child,
@@ -227,10 +220,10 @@ class PuiTag extends StatelessWidget {
       PuiTone.neutral => (Pui.soft, Pui.ink),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Pui.line),
+        borderRadius: BorderRadius.circular(2),
       ),
       child: Text(
         text,
@@ -252,11 +245,63 @@ class PuiIconTile extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: Pui.tile(index),
-      borderRadius: BorderRadius.circular(size * .32),
+      color: Pui.surface2,
+      borderRadius: BorderRadius.circular(2),
     ),
     child: Icon(icon, size: size * .5, color: Pui.ink),
   );
+}
+
+/// A painted chevron. The dashboard used to write an arrow character (→ / ←)
+/// next to its labels; the Arabic font has no glyph for it and drew a box.
+/// This draws the shape itself, so it never depends on the font.
+class PuiChevron extends StatelessWidget {
+  const PuiChevron({super.key, this.back = true, this.color, this.size = 14});
+
+  /// Points left, the RTL "back" direction. False points right.
+  final bool back;
+  final Color? color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: CustomPaint(
+      painter: _ChevronPainter(
+        back: back,
+        color: color ?? Pui.muted,
+      ),
+    ),
+  );
+}
+
+class _ChevronPainter extends CustomPainter {
+  const _ChevronPainter({required this.back, required this.color});
+
+  final bool back;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+    final w = size.width;
+    final h = size.height;
+    final path = Path()
+      ..moveTo(back ? w * .62 : w * .38, h * .16)
+      ..lineTo(back ? w * .34 : w * .66, h * .5)
+      ..lineTo(back ? w * .62 : w * .38, h * .84);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ChevronPainter oldDelegate) =>
+      oldDelegate.back != back || oldDelegate.color != color;
 }
 
 class PuiBrand extends StatelessWidget {

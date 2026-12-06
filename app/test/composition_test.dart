@@ -384,9 +384,12 @@ void main() {
       ]);
       expect(draft.cart.subtotal, 100);
 
+      // The default repository is seeded with the demo history, so the
+      // placed order is one more row, not the only row.
+      final beforeCount = orders.cubit.state.orders.length;
       await orders.cubit.confirm();
       await placed;
-      expect(orders.cubit.state.orders, hasLength(1));
+      expect(orders.cubit.state.orders, hasLength(beforeCount + 1));
     });
 
     test(

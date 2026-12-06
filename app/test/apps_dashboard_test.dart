@@ -57,7 +57,7 @@ void main() {
     expect(find.byKey(const Key('start_build')), findsOneWidget);
     expect(find.byKey(const Key('download_apk')), findsNothing);
 
-    await tester.tap(find.text('→ رجوع'));
+    await tester.tap(find.text('رجوع'));
     await tester.pumpAndSettle();
     expect(find.text('١'), findsWidgets);
 

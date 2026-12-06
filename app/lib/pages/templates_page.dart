@@ -48,27 +48,15 @@ class _TemplateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Color(template.colorValue);
-    final white = Colors.white;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            colors: [color, Color.lerp(color, Colors.white, .34)!],
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: .3),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          color: Pui.surface,
+          border: Border.all(color: Pui.line),
+          borderRadius: BorderRadius.circular(2),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -82,8 +70,12 @@ class _TemplateCard extends StatelessWidget {
                 filterQuality: FilterQuality.high,
                 excludeFromSemantics: true,
                 errorBuilder: (_, _, _) => ColoredBox(
-                  color: white.withValues(alpha: .18),
-                  child: Icon(templateIcon(template.id), color: white),
+                  color: Pui.surface2,
+                  child: Icon(
+                    templateIcon(template.id),
+                    color: Pui.muted,
+                    size: 28,
+                  ),
                 ),
               ),
             ),
@@ -96,9 +88,9 @@ class _TemplateCard extends StatelessWidget {
                     Text(
                       template.kind,
                       style: TextStyle(
-                        color: white.withValues(alpha: .95),
+                        color: Pui.muted,
                         fontSize: 10,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                         letterSpacing: .6,
                       ),
                     ),
@@ -107,9 +99,9 @@ class _TemplateCard extends StatelessWidget {
                   Text(
                     template.title,
                     style: TextStyle(
-                      color: white,
+                      color: Pui.ink,
                       fontSize: 17,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -118,11 +110,13 @@ class _TemplateCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: white.withValues(alpha: .93),
+                      color: Pui.muted,
                       fontSize: 12,
                       height: 1.45,
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  Container(height: 1, color: Pui.line),
                   const SizedBox(height: 10),
                   Row(
                     children: [
@@ -131,17 +125,13 @@ class _TemplateCard extends StatelessWidget {
                           '${screensLabel(template.screens)} · '
                           '${arabicDigits(template.components.length)} مكوّنات',
                           style: TextStyle(
-                            color: white.withValues(alpha: .95),
+                            color: Pui.muted,
                             fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                      Icon(
-                        Icons.chevron_left,
-                        size: 20,
-                        color: white.withValues(alpha: .9),
-                      ),
+                      const PuiChevron(size: 14),
                     ],
                   ),
                 ],

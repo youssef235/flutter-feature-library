@@ -51,10 +51,20 @@ class PageFrame extends StatelessWidget {
                           }
                         },
                         child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            '→ رجوع',
-                            style: TextStyle(color: Pui.muted, fontSize: 14),
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const PuiChevron(size: 13),
+                              const SizedBox(width: 6),
+                              Text(
+                                'رجوع',
+                                style: TextStyle(
+                                  color: Pui.muted,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
