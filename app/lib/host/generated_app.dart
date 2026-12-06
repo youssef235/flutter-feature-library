@@ -108,6 +108,19 @@ class _GeneratedAppState extends State<GeneratedApp> {
         (route) => route.settings.name != StorePaymentFeature.homeRoute,
       );
     });
+    final cartFeature = widget.features
+        .whereType<StoreCartFeature>()
+        .firstOrNull;
+    final paymentsApi = widget.apiClient;
+    if (cartFeature != null && paymentsApi != null) {
+      final payments = SpringBootStorePaymentRepository(apiClient: paymentsApi);
+      cartFeature.paymentMethodsLoader = () async {
+        final uid = _sessionUserId;
+        if (uid == null) return const <String>[];
+        final methods = await payments.methods(uid);
+        return [for (final m in methods) m.title];
+      };
+    }
     _core = AppCoreConnector(
       eventBus: widget.eventBus,
       features: widget.features,

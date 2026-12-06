@@ -538,6 +538,19 @@ class _BannaAppState extends State<BannaApp> {
     widget.eventBus.on<UserSignedOut>().listen(
       (_) => unawaited(PushService.instance.stop()),
     );
+    final cartFeature = widget.features
+        .whereType<StoreCartFeature>()
+        .firstOrNull;
+    final paymentsApi = widget.apiClient;
+    if (cartFeature != null && paymentsApi != null) {
+      final payments = SpringBootStorePaymentRepository(apiClient: paymentsApi);
+      cartFeature.paymentMethodsLoader = () async {
+        final uid = _sessionUserId;
+        if (uid == null) return const <String>[];
+        final methods = await payments.methods(uid);
+        return [for (final m in methods) m.title];
+      };
+    }
     // Host-level routing driven by feature events: the auth feature never
     // knows what comes after login.
     // Registered last in initState (see restoreSavedSession below).

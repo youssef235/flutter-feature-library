@@ -251,45 +251,47 @@ class StoreCheckoutScreen extends StatelessWidget {
                     GlassCard(
                       radius: 18,
                       padding: const EdgeInsets.all(14),
-                      child: Row(
+                      child: Column(
                         children: [
-                          Icon(
-                            Icons.credit_card,
-                            size: 22,
-                            color: Midnight.label,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  state.paymentLabel,
-                                  style: TextStyle(
-                                    color: Midnight.ink,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                          // The methods the server offers this user, never an
+                          // invented card. No methods keeps cash on delivery.
+                          for (final method in state.paymentMethods.isEmpty
+                              ? const ['الدفع عند الاستلام']
+                              : state.paymentMethods)
+                            InkWell(
+                              key: Key('checkout.payment.$method'),
+                              onTap: () => cubit.selectPayment(method),
+                              borderRadius: BorderRadius.circular(12),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
                                 ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'تتأكد في خطوة الدفع',
-                                  style: TextStyle(
-                                    fontSize: 9.5,
-                                    color: Midnight.muted,
-                                  ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      state.paymentLabel == method
+                                          ? Icons.radio_button_checked
+                                          : Icons.radio_button_unchecked,
+                                      size: 18,
+                                      color: state.paymentLabel == method
+                                          ? _violet
+                                          : Midnight.muted,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        method,
+                                        style: TextStyle(
+                                          color: Midnight.ink,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
-                          Text(
-                            'تغيير',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: _violet,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
                         ],
                       ),
                     ),

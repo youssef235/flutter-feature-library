@@ -16,9 +16,14 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   StoreCartCubit({
     required StoreCartRepository repository,
     required EventBus eventBus,
+    this.loadPaymentMethods,
   }) : _repository = repository,
        _eventBus = eventBus,
        super(const StoreCartState());
+
+  /// Asks the host for the user's real payment methods. The cart never
+  /// invents one: an empty answer keeps cash on delivery.
+  final Future<List<String>> Function()? loadPaymentMethods;
 
   final StoreCartRepository _repository;
   final EventBus _eventBus;
@@ -42,6 +47,28 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       ),
     );
     await _refresh(userId);
+    await _loadPaymentMethods();
+  }
+
+  Future<void> _loadPaymentMethods() async {
+    final load = loadPaymentMethods;
+    if (load == null) return;
+    List<String> methods;
+    try {
+      methods = await load();
+    } catch (_) {
+      // A server that cannot answer leaves the cash-on-delivery default.
+      return;
+    }
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        paymentMethods: methods,
+        paymentLabel: methods.isEmpty || methods.contains(state.paymentLabel)
+            ? null
+            : methods.first,
+      ),
+    );
   }
 
   Future<void> _refresh(String userId) async {

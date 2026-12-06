@@ -29,6 +29,10 @@ final class StoreCartFeature extends FeatureModule {
 
   final StoreCartRepository? _repositoryOverride;
   late final StoreCartRepository _repository;
+  /// Set by the host: the user's real payment methods (labels, in the
+  /// server's order) for the signed-in user. Null keeps cash on delivery.
+  Future<List<String>> Function()? paymentMethodsLoader;
+
   late final StoreCartCubit _cubit;
 
   /// The live cubit, available after [init].
@@ -53,6 +57,8 @@ final class StoreCartFeature extends FeatureModule {
     _cubit = StoreCartCubit(
       repository: _repository,
       eventBus: context.eventBus,
+      // Read lazily: the host sets the loader after the features are built.
+      loadPaymentMethods: () async => paymentMethodsLoader?.call() ?? const [],
     );
   }
 

@@ -11,6 +11,7 @@ final class StoreCartState {
     this.addressLabel =
         'المنزل — ١٢ شارع التحرير، الدور ٣، شقة ٧، الدقي، الجيزة',
     this.paymentLabel = 'الدفع عند الاستلام',
+    this.paymentMethods = const [],
     this.checkingOut = false,
     this.lastOrder,
     this.errorMessage,
@@ -25,6 +26,10 @@ final class StoreCartState {
   final String addressLabel;
   final String paymentLabel;
 
+  /// The methods the server actually offers this user, in its order. Empty
+  /// means it offers none, and the cart keeps cash on delivery.
+  final List<String> paymentMethods;
+
   final bool checkingOut;
   final StoreCheckoutResult? lastOrder;
   final String? errorMessage;
@@ -35,6 +40,7 @@ final class StoreCartState {
     String? userId,
     String? addressLabel,
     String? paymentLabel,
+    List<String>? paymentMethods,
     bool? checkingOut,
     StoreCheckoutResult? Function()? lastOrder,
     String? Function()? errorMessage,
@@ -44,6 +50,7 @@ final class StoreCartState {
     userId: userId ?? this.userId,
     addressLabel: addressLabel ?? this.addressLabel,
     paymentLabel: paymentLabel ?? this.paymentLabel,
+    paymentMethods: paymentMethods ?? this.paymentMethods,
     checkingOut: checkingOut ?? this.checkingOut,
     lastOrder: lastOrder != null ? lastOrder() : this.lastOrder,
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
