@@ -40,7 +40,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                 }
                 final width = MediaQuery.sizeOf(context).width;
                 final columns = storeGridColumns(width);
-                final inset = AppFrameInsets.forWidth(width);
+                final inset = AppFrameInsets.forWidth(width, maxWidth: 1120);
                 return ListView(
                   padding: EdgeInsets.fromLTRB(inset, 4, inset, 24),
                   children: [

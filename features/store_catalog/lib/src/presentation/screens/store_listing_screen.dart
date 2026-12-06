@@ -33,7 +33,7 @@ class StoreListingScreen extends StatelessWidget {
           } else {
             final width = MediaQuery.sizeOf(context).width;
             final columns = storeGridColumns(width);
-            final inset = AppFrameInsets.forWidth(width);
+            final inset = AppFrameInsets.forWidth(width, maxWidth: 1120);
             body = Column(
               children: [
                 SizedBox(

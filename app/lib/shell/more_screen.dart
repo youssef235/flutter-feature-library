@@ -101,7 +101,15 @@ class MoreScreen extends StatelessWidget {
               // of three lines pinned to the two ends of the window.
               Material(
                 color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(16),
+                elevation: 2,
+                shadowColor: const Color(0x22000000),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(
+                    color: Theme.of(context).dividerColor
+                        .withValues(alpha: .45),
+                  ),
+                ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
