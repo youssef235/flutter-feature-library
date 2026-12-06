@@ -13,10 +13,10 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
   static const _delay = Duration(milliseconds: 50);
 
   static const _specialties = [
-    BookingSpecialty(id: 'bspec-barber', name: 'حلاقة'),
-    BookingSpecialty(id: 'bspec-dental', name: 'أسنان'),
-    BookingSpecialty(id: 'bspec-spa', name: 'سبا'),
-    BookingSpecialty(id: 'bspec-training', name: 'تدريب'),
+    BookingSpecialty(id: 'bspec-barber', name: 'حلاقة', imageUrl: 'asset:assets/placeholders/spec-barber.png'),
+    BookingSpecialty(id: 'bspec-dental', name: 'أسنان', imageUrl: 'asset:assets/placeholders/spec-dental.png'),
+    BookingSpecialty(id: 'bspec-spa', name: 'سبا', imageUrl: 'asset:assets/placeholders/spec-spa.png'),
+    BookingSpecialty(id: 'bspec-training', name: 'تدريب', imageUrl: 'asset:assets/placeholders/spec-training.png'),
   ];
 
   static const _venues = [
