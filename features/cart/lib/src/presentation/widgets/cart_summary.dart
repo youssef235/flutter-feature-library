@@ -5,8 +5,8 @@ import '../../cart_config.dart';
 import '../../domain/entities/cart.dart';
 import 'cart_format.dart';
 
-/// The totals card (design r5): subtotal, discount, delivery, service
-/// fee, total. Pure UI (rule 12) - every number comes from [Cart].
+/// The totals in the Atelier language: hairline rows, the total set apart by
+/// a rule and a heavier face. Every number comes from [Cart].
 class CartSummary extends StatelessWidget {
   const CartSummary({super.key, required this.cart, required this.config});
 
@@ -16,26 +16,24 @@ class CartSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-      child: GlassCard(
-        radius: 18,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            _Row('المجموع الفرعي', cartPrice(cart.subtotal)),
-            if (cart.coupon != null)
-              _Row(
-                'الخصم (${cart.coupon!.code})',
-                '-${cartPrice(cart.discount)}',
-                color: SemanticColors.success,
-              ),
-            _Row('التوصيل', cartPrice(cart.deliveryFee)),
-            if (config.serviceFee > 0)
-              _Row('رسوم الخدمة', cartPrice(cart.serviceFee)),
-            Divider(color: Midnight.line, height: 16),
-            _Row('الإجمالي', cartPrice(cart.total), bold: true),
-          ],
-        ),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      child: Column(
+        children: [
+          _Row('المجموع الفرعي', cartPrice(cart.subtotal)),
+          if (cart.coupon != null)
+            _Row(
+              'الخصم (${cart.coupon!.code})',
+              '-${cartPrice(cart.discount)}',
+              color: Midnight.accent,
+            ),
+          _Row('التوصيل', cartPrice(cart.deliveryFee)),
+          if (config.serviceFee > 0)
+            _Row('رسوم الخدمة', cartPrice(config.serviceFee)),
+          const SizedBox(height: 8),
+          Container(height: 1, color: Midnight.line),
+          const SizedBox(height: 10),
+          _Row('الإجمالي', cartPrice(cart.total), bold: true),
+        ],
       ),
     );
   }
@@ -52,26 +50,32 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: bold ? 17 : 14.5,
-                fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-                color: bold ? Midnight.ink : Midnight.label,
-              ),
+              style: bold
+                  ? MidnightType.section.copyWith(color: Midnight.ink)
+                  : MidnightType.body.copyWith(
+                      fontSize: 11,
+                      color: Midnight.muted,
+                    ),
             ),
           ),
           Text(
             value,
-            style: TextStyle(
-              fontSize: bold ? 19 : 14.5,
-              fontWeight: FontWeight.w900,
-              color: color ?? (bold ? MidnightTint.amber.acc : Midnight.ink),
-            ),
+            style: bold
+                ? MidnightType.bodyStrong.copyWith(
+                    fontSize: 15,
+                    color: Midnight.ink,
+                    fontFeatures: MidnightType.tabular,
+                  )
+                : MidnightType.body.copyWith(
+                    color: color ?? Midnight.ink,
+                    fontFeatures: MidnightType.tabular,
+                  ),
           ),
         ],
       ),

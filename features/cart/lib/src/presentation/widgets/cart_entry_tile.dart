@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/cart.dart';
 import 'cart_format.dart';
 
-/// One cart entry (design r5): glyph tile, name, customization summary,
-/// line total, quantity stepper. Pure UI (rule 12).
+/// One cart entry in the Atelier language: name, customization, a square
+/// stepper and the line total, separated by a hairline. No card, no art.
 class CartEntryTile extends StatelessWidget {
   const CartEntryTile({
     super.key,
@@ -18,126 +18,88 @@ class CartEntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
-    Widget step(Key key, IconData icon, bool filled, VoidCallback onTap) =>
-        GestureDetector(
-          key: key,
-          onTap: onTap,
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              gradient: filled ? tint.gradient : null,
-              color: filled ? null : Midnight.glass2,
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Icon(
-              icon,
-              size: 20,
-              color: filled ? tint.ink : Midnight.muted,
-            ),
-          ),
-        );
+    Widget step(Key key, IconData icon, VoidCallback onTap) => GestureDetector(
+      key: key,
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: 26,
+        height: 26,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
+        child: Icon(icon, size: 14, color: Midnight.ink),
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
-      child: GlassCard(
-        radius: 20,
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    tint.acc.withValues(alpha: 0.32),
-                    tint.acc.withValues(alpha: 0.10),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Icon(
-                cartItemIcon(entry.itemId),
-                size: 40,
-                color: tint.acc,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    entry.itemName,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: Midnight.ink,
-                    ),
-                  ),
-                  if (entry.customizationSummary.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      entry.customizationSummary,
-                      style: TextStyle(fontSize: 12, color: Midnight.muted),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  Row(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Midnight.glass,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Midnight.line),
-                        ),
-                        child: Row(
-                          children: [
-                            step(
-                              Key('cart.entry.${entry.itemId}.plus'),
-                              Icons.add,
-                              true,
-                              () => onQuantityChanged(entry.quantity + 1),
-                            ),
-                            const SizedBox(width: 12),
-                            Text(
-                              cartDigits('${entry.quantity}'),
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                color: Midnight.ink,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            step(
-                              Key('cart.entry.${entry.itemId}.minus'),
-                              Icons.remove,
-                              false,
-                              () => onQuantityChanged(entry.quantity - 1),
-                            ),
-                          ],
+                      Text(
+                        entry.itemName,
+                        style: MidnightType.bodyStrong.copyWith(
+                          color: Midnight.ink,
                         ),
                       ),
-                      const Spacer(),
-                      Text(
-                        cartPrice(entry.lineTotal),
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: tint.acc,
+                      if (entry.customizationSummary.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          entry.customizationSummary,
+                          style: MidnightType.body.copyWith(
+                            fontSize: 10,
+                            color: Midnight.muted,
+                          ),
                         ),
+                      ],
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          step(
+                            Key('cart.entry.${entry.itemId}.plus'),
+                            Icons.add,
+                            () => onQuantityChanged(entry.quantity + 1),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Text(
+                              cartDigits('${entry.quantity}'),
+                              style: MidnightType.bodyStrong.copyWith(
+                                color: Midnight.ink,
+                                fontFeatures: MidnightType.tabular,
+                              ),
+                            ),
+                          ),
+                          step(
+                            Key('cart.entry.${entry.itemId}.minus'),
+                            Icons.remove,
+                            () => onQuantityChanged(entry.quantity - 1),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  cartPrice(entry.lineTotal),
+                  style: MidnightType.bodyStrong.copyWith(
+                    color: Midnight.ink,
+                    fontFeatures: MidnightType.tabular,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          Container(height: 1, color: Midnight.line),
+        ],
       ),
     );
   }

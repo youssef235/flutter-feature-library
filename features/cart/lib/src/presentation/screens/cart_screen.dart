@@ -10,9 +10,9 @@ import '../widgets/cart_format.dart';
 import '../widgets/cart_summary.dart';
 import '../widgets/coupon_field.dart';
 
-/// The cart screen (design restaurant/r5): entries with quantity
-/// steppers, clear action, promo field, totals card, checkout bar.
-/// Arabic-first RTL, pure UI (rule 12).
+/// The cart in the Atelier language: entry rows split by hairlines, the promo
+/// line, the totals and the one filled action. Arabic-first RTL, pure UI
+/// (rule 12).
 class CartScreen extends StatelessWidget {
   const CartScreen({
     super.key,
@@ -31,7 +31,6 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
     return BlocBuilder<CartCubit, CartState>(
       builder: (context, state) {
         final hasEntries = !state.cart.isEmpty;
@@ -40,14 +39,40 @@ class CartScreen extends StatelessWidget {
             state.status == CartStatus.initial) {
           body = const Center(child: CircularProgressIndicator());
         } else if (!hasEntries) {
-          body = EmptyState(
-            keyName: 'cart.empty',
-            icon: Icons.shopping_basket_outlined,
-            title: 'سلتك فاضية',
-            message: 'لسه مضفتش أي منتج.',
-            hint: 'اتفرج على المنتجات، وأي حاجة تضيفها هتلاقيها هنا.',
-            tint: MidnightTint.amber,
-            badge: true,
+          body = Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'سلتك فاضية',
+                    key: const Key('cart.empty.title'),
+                    textAlign: TextAlign.center,
+                    style: MidnightType.section.copyWith(color: Midnight.ink),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'لسه مضفتش أي منتج.',
+                    textAlign: TextAlign.center,
+                    style: MidnightType.body.copyWith(
+                      fontSize: 11,
+                      color: Midnight.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'اتفرج على المنتجات، وأي حاجة تضيفها هتلاقيها هنا.',
+                    key: const Key('cart.empty.hint'),
+                    textAlign: TextAlign.center,
+                    style: MidnightType.body.copyWith(
+                      fontSize: 11,
+                      color: Midnight.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           );
         } else {
           final cart = state.cart;
@@ -71,7 +96,7 @@ class CartScreen extends StatelessWidget {
           );
         }
         return MidnightScaffold(
-          tint: tint,
+          tint: MidnightTint.amber,
           bottom: !hasEntries
               ? null
               : Padding(
@@ -79,23 +104,43 @@ class CartScreen extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      GradientButton(
+                      Material(
                         key: const Key('cart.checkout'),
-                        tint: tint,
-                        label: 'إتمام الطلب — ${cartPrice(state.cart.total)}',
-                        onPressed: () {
-                          context.read<CartCubit>().checkout();
-                          onCheckout();
-                        },
+                        color: Midnight.accent,
+                        borderRadius: BorderRadius.circular(2),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(2),
+                          onTap: () {
+                            context.read<CartCubit>().checkout();
+                            onCheckout();
+                          },
+                          child: SizedBox(
+                            height: 48,
+                            child: Center(
+                              child: Text(
+                                'إتمام الطلب — '
+                                '${cartPrice(state.cart.total)}',
+                                style: MidnightType.bodyStrong.copyWith(
+                                  color: Midnight.bg,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 10),
-                      KeyedSubtree(
+                      GestureDetector(
                         key: const Key('cart.addMore'),
-                        child: GradientButton(
-                          tint: tint,
-                          ghost: true,
-                          label: 'إضافة المزيد من المنيو',
-                          onPressed: onAddMore,
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onAddMore,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Text(
+                            'إضافة المزيد من المنيو',
+                            style: MidnightType.body.copyWith(
+                              color: Midnight.muted,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -110,12 +155,10 @@ class CartScreen extends StatelessWidget {
                     : GestureDetector(
                         key: const Key('cart.clear'),
                         onTap: () => context.read<CartCubit>().clearAll(),
-                        child: const Text(
+                        child: Text(
                           'تفريغ',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: SemanticColors.danger,
+                          style: MidnightType.body.copyWith(
+                            color: Midnight.accent,
                           ),
                         ),
                       ),
