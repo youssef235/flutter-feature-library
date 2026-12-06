@@ -61,44 +61,42 @@ class MyBookingsScreen extends StatelessWidget {
                   final cubit = context.read<MyBookingsCubit>();
                   return Column(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(color: Midnight.line),
+                          ),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: Row(
                           children: [
                             for (final (tab, label) in _tabs)
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  end: 8,
-                                ),
-                                child: GestureDetector(
-                                  onTap: () => cubit.selectTab(tab),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 9,
+                              GestureDetector(
+                                onTap: () => cubit.selectTab(tab),
+                                behavior: HitTestBehavior.opaque,
+                                child: Container(
+                                  padding: const EdgeInsets.only(
+                                    left: 14,
+                                    right: 14,
+                                    top: 10,
+                                    bottom: 9,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: state.tab == tab
+                                            ? Midnight.ink
+                                            : Colors.transparent,
+                                        width: 1.5,
+                                      ),
                                     ),
-                                    decoration: BoxDecoration(
+                                  ),
+                                  child: Text(
+                                    label,
+                                    style: MidnightType.bodyStrong.copyWith(
                                       color: state.tab == tab
-                                          ? MidnightTint.sky.acc.withValues(
-                                              alpha: 0.141,
-                                            )
-                                          : Midnight.glass2,
-                                      borderRadius: BorderRadius.circular(13),
-                                      border: Border.all(
-                                        color: state.tab == tab
-                                            ? _sky
-                                            : Midnight.line,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      label,
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w800,
-                                        color: state.tab == tab
-                                            ? _sky
-                                            : Midnight.muted,
-                                      ),
+                                          ? Midnight.ink
+                                          : Midnight.muted,
                                     ),
                                   ),
                                 ),
@@ -108,9 +106,13 @@ class MyBookingsScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: state.visible.isEmpty
-                            ? const EmptyState(
-                                icon: Icons.event_note_outlined,
-                                message: 'مفيش حجوزات هنا',
+                            ? Center(
+                                child: Text(
+                                  'مفيش حجوزات هنا',
+                                  style: MidnightType.body.copyWith(
+                                    color: Midnight.muted,
+                                  ),
+                                ),
                               )
                             : ListView(
                                 padding: const EdgeInsets.fromLTRB(
@@ -144,8 +146,6 @@ class MyBookingsScreen extends StatelessWidget {
   }
 }
 
-Color get _sky => MidnightTint.sky.acc;
-
 class _BookingCard extends StatelessWidget {
   const _BookingCard({
     required this.booking,
@@ -161,126 +161,100 @@ class _BookingCard extends StatelessWidget {
   final VoidCallback onReschedule;
   final VoidCallback onRate;
 
-  static (Color, Color) _badge(String label) {
-    if (label.contains('اتلغى')) {
-      return (SemanticColors.danger, const Color(0x26F87171));
-    }
-    if (label.contains('اتعمل')) {
-      return (SemanticColors.successSoft, const Color(0x264ADE80));
-    }
-    return (_sky, MidnightTint.sky.acc.withValues(alpha: 0.149));
+  Color _statusColor(String label) {
+    if (label.contains('اتلغى')) return Midnight.accent;
+    if (label.contains('اتعمل')) return Midnight.muted;
+    return Midnight.ink;
   }
 
   @override
   Widget build(BuildContext context) {
-    final (fg, bg) = _badge(booking.statusLabel);
     Widget action(String label, VoidCallback onPressed, {bool accent = true}) =>
         GestureDetector(
           onTap: onPressed,
+          behavior: HitTestBehavior.opaque,
           child: Padding(
-            padding: const EdgeInsetsDirectional.only(end: 14),
+            padding: const EdgeInsetsDirectional.only(end: 16),
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w800,
-                color: accent ? _sky : Midnight.muted,
+              style: MidnightType.label.copyWith(
+                color: accent ? Midnight.accent : Midnight.muted,
               ),
             ),
           ),
         );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: GestureDetector(
-        onTap: onTap,
-        child: GlassCard(
-          radius: 18,
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: MidnightTint.sky.acc.withValues(alpha: 0.141),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(
-                      booking.title.contains('حلاقة')
-                          ? Icons.content_cut
-                          : Icons.calendar_month_outlined,
-                      size: 22,
-                      color: _sky,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          booking.title,
-                          style: TextStyle(
-                            color: Midnight.ink,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13.5,
-                          ),
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: Midnight.line)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        booking.title,
+                        style: MidnightType.bodyStrong.copyWith(
+                          color: Midnight.ink,
                         ),
-                        const SizedBox(height: 5),
-                        Text(
-                          booking.whenLabel,
-                          style: TextStyle(fontSize: 10, color: Midnight.muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: bg,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      booking.statusLabel,
-                      style: TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
-                        color: fg,
                       ),
+                      const SizedBox(height: 4),
+                      Text(
+                        booking.whenLabel,
+                        style: MidnightType.label.copyWith(
+                          color: Midnight.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: _statusColor(booking.statusLabel)),
+                  ),
+                  child: Text(
+                    booking.statusLabel,
+                    style: MidnightType.label.copyWith(
+                      color: _statusColor(booking.statusLabel),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Divider(height: 1, color: Midnight.line),
-              const SizedBox(height: 11),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
               Row(
                 children: [
                   if (booking.reschedulable)
                     action('إعادة جدولة', onReschedule),
-                  if (booking.cancelable) ...[
-                    if (config.cancelEnabled)
-                      action('إلغاء', onTap, accent: false),
-                  ],
+                  if (booking.cancelable && config.cancelEnabled)
+                    action('إلغاء', onTap, accent: false),
                   if (booking.rateable) action('قيّم', onRate),
                   const Spacer(),
                   Flexible(
                     child: Text(
                       booking.note ?? booking.venueName,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 10, color: Midnight.muted),
+                      style: MidnightType.label.copyWith(
+                        color: Midnight.muted,
+                      ),
                     ),
                   ),
                 ],
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );
