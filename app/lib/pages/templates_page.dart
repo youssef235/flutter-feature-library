@@ -78,11 +78,12 @@ class _TemplateCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
               child: SizedBox(
-                width: 64,
-                height: 64,
+                width: 92,
+                height: 92,
                 child: Image.asset(
                   'assets/templates/${template.id}.webp',
                   fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
                   filterQuality: FilterQuality.high,
                   excludeFromSemantics: true,
                   errorBuilder: (_, _, _) => ColoredBox(
