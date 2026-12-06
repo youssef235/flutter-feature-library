@@ -15,6 +15,7 @@ import '../page_frame.dart';
 import '../preview_widgets.dart';
 import '../templates_page.dart';
 import 'component_picker.dart';
+import 'custom_color_dialog.dart';
 
 MidnightTint get _tint => MidnightTint.platform;
 
@@ -690,8 +691,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
       String hint,
       String? value,
       ValueChanged<String?> onPick,
-      String prefix,
-    ) {
+      String prefix, {
+      bool custom = false,
+    }) {
       Widget dot(String? hex, Key key) {
         final c = _colorOf(hex);
         final chosen = value == hex;
@@ -745,6 +747,53 @@ class _NewAppWizardState extends State<NewAppWizard> {
             children: [
               dot(null, Key('${prefix}_default')),
               for (final hex in _swatches) dot(hex, Key('${prefix}_$hex')),
+              if (custom)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8, bottom: 8),
+                  child: InkWell(
+                    key: const Key('primary_custom'),
+                    onTap: () async {
+                      final picked = await showCustomColorDialog(
+                        context,
+                        initial: value,
+                      );
+                      if (picked == null) return;
+                      onPick(picked);
+                    },
+                    borderRadius: BorderRadius.circular(99),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const SweepGradient(
+                          colors: [
+                            Color(0xFFEF4444),
+                            Color(0xFFF59E0B),
+                            Color(0xFF22C55E),
+                            Color(0xFF06B6D4),
+                            Color(0xFF6366F1),
+                            Color(0xFFEC4899),
+                            Color(0xFFEF4444),
+                          ],
+                        ),
+                        border: Border.all(
+                          color: value != null && !_swatches.contains(value)
+                              ? Pui.ink
+                              : Pui.line,
+                          width: value != null && !_swatches.contains(value)
+                              ? 2.4
+                              : 1,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.colorize,
+                        size: 15,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ],
@@ -824,10 +873,16 @@ class _NewAppWizardState extends State<NewAppWizard> {
           const SizedBox(height: 16),
           swatchBlock(
             'اللون الأساسي',
-            'الأزرار والعناوين والأشرطة.',
+            'الأزرار والعناوين والأشرطة. تقدر تختار لون مخصص من عجلة الألوان.',
             _primaryHex,
-            (v) => setState(() => _primaryHex = v),
+            (v) => setState(() {
+              _primaryHex = v;
+              // One pick gives a matching pair: the secondary follows the
+              // primary unless the owner already chose one himself.
+              if (v != null) _secondaryHex ??= shadeOf(v, -0.14);
+            }),
             'primary',
+            custom: true,
           ),
           const SizedBox(height: 10),
           swatchBlock(
