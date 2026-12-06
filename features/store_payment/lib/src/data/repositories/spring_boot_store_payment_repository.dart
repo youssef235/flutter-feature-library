@@ -112,16 +112,16 @@ final class SpringBootStorePaymentRepository implements StorePaymentRepository {
   @override
   Future<PaymentIntent> createIntent(
     String userId, {
-    required int amountMinor,
-    String? currency,
+    required String orderNumber,
+    int? amountMinor,
     String? description,
   }) async {
     try {
       final json = await _apiClient.postJson(
         'payments/${Uri.encodeComponent(userId)}/intents',
+        // The amount comes from the order on the server: never sent here.
         body: {
-          'amountMinor': amountMinor,
-          'currency': (currency ?? 'EGP').toUpperCase(),
+          'orderNumber': orderNumber,
           if (description != null) 'description': description,
         },
       );

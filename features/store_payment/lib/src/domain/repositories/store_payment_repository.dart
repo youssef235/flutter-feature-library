@@ -19,12 +19,13 @@ abstract interface class StorePaymentRepository {
   /// The s9 تقسيط chips for an order total.
   Future<List<InstallmentPlan>> installments(double total);
 
-  /// Creates a payment intent for [amountMinor] (piasters) and returns it
-  /// with the gateway's checkoutUrl to open.
+  /// Creates a payment intent for the store order [orderNumber] and returns
+  /// it with the gateway's checkoutUrl to open. The server takes the amount
+  /// from the order, so no amount is sent.
   Future<PaymentIntent> createIntent(
     String userId, {
-    required int amountMinor,
-    String? currency,
+    required String orderNumber,
+    int? amountMinor,
     String? description,
   });
 

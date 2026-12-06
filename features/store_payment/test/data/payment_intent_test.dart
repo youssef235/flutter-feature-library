@@ -99,21 +99,23 @@ void main() {
   });
 
   group('SpringBootStorePaymentRepository intents', () {
-    test('creates an intent on the user path with the amount in piasters',
+    test('creates an intent on the user path for an order, with no amount',
         () async {
       final api = _StubApi(reply: _reply());
       final repo = SpringBootStorePaymentRepository(apiClient: api);
 
       final intent = await repo.createIntent(
         'u1',
+        orderNumber: 'SO-1',
         amountMinor: 25000,
         description: 'طلب رقم 12',
       );
 
       expect(api.lastPath, 'payments/u1/intents');
+      // The server takes the amount from the order: the body carries only
+      // the order number and the description.
       expect(api.lastBody, {
-        'amountMinor': 25000,
-        'currency': 'EGP',
+        'orderNumber': 'SO-1',
         'description': 'طلب رقم 12',
       });
       expect(intent.checkoutUrl, 'http://localhost:8080/pay/pi-1');
@@ -155,7 +157,7 @@ void main() {
       final repo = SpringBootStorePaymentRepository(apiClient: api);
 
       await expectLater(
-        repo.createIntent('u1', amountMinor: 25000),
+        repo.createIntent('u1', orderNumber: 'SO-1', amountMinor: 25000),
         throwsA(
           isA<StorePaymentException>()
               .having((e) => e.code, 'code', 'payment_unavailable')
@@ -172,7 +174,7 @@ void main() {
       final repo = SpringBootStorePaymentRepository(apiClient: api);
 
       await expectLater(
-        repo.createIntent('u1', amountMinor: 0),
+        repo.createIntent('u1', orderNumber: 'SO-1', amountMinor: 0),
         throwsA(
           isA<StorePaymentException>()
               .having((e) => e.code, 'code', 'amount_invalid')
@@ -186,19 +188,19 @@ void main() {
     test('refuses an amount outside the contract limits', () async {
       final repo = FakeStorePaymentRepository();
       await expectLater(
-        repo.createIntent('u1', amountMinor: 0),
+        repo.createIntent('u1', orderNumber: 'SO-1', amountMinor: 0),
         throwsA(isA<StorePaymentException>()),
       );
       await expectLater(
-        repo.createIntent('u1', amountMinor: 100000001),
+        repo.createIntent('u1', orderNumber: 'SO-1', amountMinor: 100000001),
         throwsA(isA<StorePaymentException>()),
       );
     });
 
-    test('refuses a currency that is not three letters', () async {
+    test('refuses an empty order number', () async {
       final repo = FakeStorePaymentRepository();
       await expectLater(
-        repo.createIntent('u1', amountMinor: 100, currency: 'EG'),
+        repo.createIntent('u1', orderNumber: ' '),
         throwsA(isA<StorePaymentException>()),
       );
     });
@@ -208,6 +210,7 @@ void main() {
       await expectLater(
         repo.createIntent(
           'u1',
+          orderNumber: 'SO-1',
           amountMinor: 100,
           description: 'x' * 201,
         ),
@@ -217,7 +220,7 @@ void main() {
 
     test('a settled intent reads back final', () async {
       final repo = FakeStorePaymentRepository();
-      final created = await repo.createIntent('u1', amountMinor: 25000);
+      final created = await repo.createIntent('u1', orderNumber: 'SO-1', amountMinor: 25000);
       expect(created.isFinal, isFalse);
 
       repo.settle(created.id, PaymentIntentStatus.paid);

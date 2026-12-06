@@ -165,9 +165,7 @@ class StorePaymentScreen extends StatelessWidget {
                       PaymentStatusPanel(
                         phase: state.phase,
                         error: state.intentError,
-                        onRetry: () => cubit.startCheckout(
-                          amountMinor: (state.total * 100).round(),
-                        ),
+                        onRetry: cubit.pay,
                       ),
                     ],
                     const SizedBox(height: 14),

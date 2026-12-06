@@ -16,7 +16,7 @@ void main() {
   tearDown(() => cubit.close());
 
   test('loads the design methods and the order total', () async {
-    await cubit.loadFor('u1', total: 4292);
+    await cubit.loadFor('u1', total: 4292, orderNumber: 'SO-1');
     expect(cubit.state.methods, hasLength(2));
     expect(cubit.state.methods.first.last4, '4210');
     expect(cubit.state.total, 4292);
@@ -24,7 +24,7 @@ void main() {
   });
 
   test('selecting installments prices the 3 plans', () async {
-    await cubit.loadFor('u1', total: 4292);
+    await cubit.loadFor('u1', total: 4292, orderNumber: 'SO-1');
     await cubit.select(StorePaymentChoice.installments);
     expect(cubit.state.plans, hasLength(3));
     // Design s9: ٣ شهور ١٬٤٦٣ / ٦ شهور ٧٥٣ / ١٢ شهر ٣٩٥.
@@ -43,7 +43,7 @@ void main() {
       pollTimeout: const Duration(seconds: 2),
     );
     addTearDown(online.close);
-    await online.loadFor('u1', total: 4292);
+    await online.loadFor('u1', total: 4292, orderNumber: 'SO-1');
     final completed = bus.on<StorePaymentCompleted>().first;
     await online.select(StorePaymentChoice.installments);
     online.selectInstallment(6);
@@ -62,7 +62,7 @@ void main() {
   });
 
   test('pay on cash on delivery carries no plan', () async {
-    await cubit.loadFor('u1', total: 4292);
+    await cubit.loadFor('u1', total: 4292, orderNumber: 'SO-1');
     StorePaymentCompleted? event;
     final sub = bus.on<StorePaymentCompleted>().listen((e) => event = e);
     addTearDown(sub.cancel);

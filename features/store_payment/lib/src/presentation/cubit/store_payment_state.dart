@@ -23,6 +23,7 @@ final class StorePaymentState {
     this.status = StorePaymentStatus.loading,
     this.methods = const [],
     this.total = 0,
+    this.orderNumber,
     this.choice = StorePaymentChoice.savedCard,
     this.plans = const [],
     this.selectedMonths,
@@ -35,6 +36,9 @@ final class StorePaymentState {
   });
 
   final StorePaymentStatus status;
+
+  /// The store order this payment settles; the intent is created from it.
+  final String? orderNumber;
   final List<StorePaymentMethod> methods;
 
   /// The order total this screen pays (إجمالي الطلب).
@@ -66,6 +70,7 @@ final class StorePaymentState {
   StorePaymentState copyWith({
     StorePaymentStatus? status,
     List<StorePaymentMethod>? methods,
+    String? orderNumber,
     double? total,
     StorePaymentChoice? choice,
     List<InstallmentPlan>? plans,
@@ -79,6 +84,7 @@ final class StorePaymentState {
   }) => StorePaymentState(
     status: status ?? this.status,
     methods: methods ?? this.methods,
+    orderNumber: orderNumber ?? this.orderNumber,
     total: total ?? this.total,
     choice: choice ?? this.choice,
     plans: plans ?? this.plans,

@@ -26,7 +26,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.runAsync(() => cubit.loadFor('u1', total: 4292));
+    await tester.runAsync(() => cubit.loadFor('u1', total: 4292, orderNumber: 'SO-1'));
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -99,7 +99,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.runAsync(() => cubit.loadFor('u1', total: 0));
+    await tester.runAsync(() => cubit.loadFor('u1', total: 0, orderNumber: 'SO-1'));
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(

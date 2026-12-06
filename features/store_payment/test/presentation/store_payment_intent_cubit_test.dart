@@ -13,15 +13,15 @@ final class _CountingRepository implements StorePaymentRepository {
   @override
   Future<PaymentIntent> createIntent(
     String userId, {
-    required int amountMinor,
-    String? currency,
+    required String orderNumber,
+    int? amountMinor,
     String? description,
   }) {
     creates++;
     return _inner.createIntent(
       userId,
+      orderNumber: orderNumber,
       amountMinor: amountMinor,
-      currency: currency,
       description: description,
     );
   }
@@ -81,7 +81,7 @@ void main() {
     await cubit.loadFor('u1', total: 250);
     final requested = bus.on<PaymentCheckoutRequested>().first;
 
-    await cubit.startCheckout(amountMinor: 25000);
+    await cubit.startCheckout(orderNumber: 'SO-1', amountMinor: 25000);
     final event = await requested;
 
     expect(event.checkoutUrl, startsWith('http'));
@@ -94,7 +94,7 @@ void main() {
 
   test('a paid intent stops the polling and shows success', () async {
     await cubit.loadFor('u1', total: 250);
-    await cubit.startCheckout(amountMinor: 25000);
+    await cubit.startCheckout(orderNumber: 'SO-1', amountMinor: 25000);
     final id = cubit.state.intent!.id;
 
     fake.settle(id, PaymentIntentStatus.paid);
@@ -109,7 +109,7 @@ void main() {
 
   test('a failed intent shows failure', () async {
     await cubit.loadFor('u1', total: 250);
-    await cubit.startCheckout(amountMinor: 25000);
+    await cubit.startCheckout(orderNumber: 'SO-1', amountMinor: 25000);
     fake.settle(cubit.state.intent!.id, PaymentIntentStatus.failed);
     await Future<void>.delayed(const Duration(milliseconds: 40));
     expect(cubit.state.phase, PaymentIntentPhase.failed);
@@ -117,7 +117,7 @@ void main() {
 
   test('a canceled intent is an ending, not an error', () async {
     await cubit.loadFor('u1', total: 250);
-    await cubit.startCheckout(amountMinor: 25000);
+    await cubit.startCheckout(orderNumber: 'SO-1', amountMinor: 25000);
     fake.settle(cubit.state.intent!.id, PaymentIntentStatus.canceled);
     await Future<void>.delayed(const Duration(milliseconds: 40));
     expect(cubit.state.phase, PaymentIntentPhase.canceled);
@@ -126,14 +126,14 @@ void main() {
 
   test('a pending intent stops at the deadline', () async {
     await cubit.loadFor('u1', total: 250);
-    await cubit.startCheckout(amountMinor: 25000);
+    await cubit.startCheckout(orderNumber: 'SO-1', amountMinor: 25000);
     await Future<void>.delayed(const Duration(milliseconds: 200));
     expect(cubit.state.phase, PaymentIntentPhase.timedOut);
   });
 
   test('closing the screen stops the reads', () async {
     await cubit.loadFor('u1', total: 250);
-    await cubit.startCheckout(amountMinor: 25000);
+    await cubit.startCheckout(orderNumber: 'SO-1', amountMinor: 25000);
     await Future<void>.delayed(const Duration(milliseconds: 15));
     cubit.stopPolling();
     final reads = repository.reads;
@@ -143,7 +143,7 @@ void main() {
 
   test('reopening the screen clears the previous attempt', () async {
     await cubit.loadFor('u1', total: 250);
-    await cubit.startCheckout(amountMinor: 0);
+    await cubit.startCheckout(orderNumber: 'SO-1', amountMinor: 0);
     expect(cubit.state.intentError, isNotNull);
 
     await cubit.loadFor('u1', total: 250);
@@ -155,7 +155,7 @@ void main() {
 
   test('a refused amount shows an Arabic message and no intent', () async {
     await cubit.loadFor('u1', total: 250);
-    await cubit.startCheckout(amountMinor: 0);
+    await cubit.startCheckout(orderNumber: 'SO-1', amountMinor: 0);
     expect(cubit.state.intent, isNull);
     expect(cubit.state.phase, PaymentIntentPhase.none);
     expect(cubit.state.intentError, contains('أكبر من صفر'));

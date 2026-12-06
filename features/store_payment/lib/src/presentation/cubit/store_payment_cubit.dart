@@ -43,7 +43,11 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
 
   /// Entry point for hosts: the user's saved methods plus the order
   /// total this screen pays.
-  Future<void> loadFor(String userId, {required double total}) async {
+  Future<void> loadFor(
+    String userId, {
+    required double total,
+    String? orderNumber,
+  }) async {
     _userId = userId;
     _retryLoad = () => loadFor(userId, total: total);
     // Every open starts clean: a previous attempt's outcome must not greet
@@ -52,6 +56,7 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
       state.copyWith(
         status: StorePaymentStatus.loading,
         total: total,
+        orderNumber: orderNumber,
         intent: () => null,
         phase: PaymentIntentPhase.none,
         intentError: () => null,
@@ -100,7 +105,19 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
       _confirm();
       return;
     }
-    await startCheckout(amountMinor: (state.total * 100).round());
+    final orderNumber = state.orderNumber;
+    if (orderNumber == null || orderNumber.isEmpty) {
+      emit(
+        state.copyWith(
+          intentError: () => 'الأوردر مش متسجل، مش قادرين نبدأ الدفع',
+        ),
+      );
+      return;
+    }
+    await startCheckout(
+      orderNumber: orderNumber,
+      amountMinor: (state.total * 100).round(),
+    );
   }
 
   /// Emits StorePaymentCompleted for the chosen method and closes the
@@ -127,7 +144,8 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
   /// reading its state. The gateway's webhook never reaches the app, so
   /// this GET is the only source of truth for the outcome.
   Future<void> startCheckout({
-    required int amountMinor,
+    required String orderNumber,
+    int? amountMinor,
     String? description,
   }) async {
     final userId = _userId;
@@ -147,6 +165,7 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
     try {
       final intent = await _repository.createIntent(
         userId,
+        orderNumber: orderNumber,
         amountMinor: amountMinor,
         description: description,
       );

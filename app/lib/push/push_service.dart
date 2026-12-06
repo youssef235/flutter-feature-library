@@ -57,16 +57,18 @@ final class PushService {
 
   Future<PushOutcome> start(String userId) async {
     final repository = _repository;
+    if (repository == null) return outcome = PushOutcome.notConfigured;
+    // Values from --dart-define win; with none, the build's own
+    // google-services.json is the config.
     final config = PushConfig.fromEnvironment();
-    if (repository == null || !config.isConfigured) {
-      return outcome = PushOutcome.notConfigured;
-    }
     // Web push needs its own service worker and VAPID key; until that ships,
     // the browser build reports itself unsupported rather than failing.
     if (kIsWeb) return outcome = PushOutcome.unsupported;
     try {
       if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp(options: config.options);
+        await Firebase.initializeApp(
+          options: config.isConfigured ? config.options : null,
+        );
       }
       FirebaseMessaging.onBackgroundMessage(pushBackgroundHandler);
       final messaging = FirebaseMessaging.instance;

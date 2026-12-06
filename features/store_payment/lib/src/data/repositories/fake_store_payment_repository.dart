@@ -31,21 +31,32 @@ final class FakeStorePaymentRepository implements StorePaymentRepository {
     if (intent != null) _intents[intentId] = intent.withStatus(status);
   }
 
+  /// The fake has no order store: a provided amount keeps the seeded look,
+  /// otherwise a fixed demo amount stands in.
+  int _amount(String orderNumber, {int? provided}) => provided ?? 1200000;
+
   @override
   Future<PaymentIntent> createIntent(
     String userId, {
-    required int amountMinor,
-    String? currency,
+    required String orderNumber,
+    int? amountMinor,
     String? description,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    if (amountMinor <= 0 || amountMinor > 100000000) {
+    if (orderNumber.trim().isEmpty) {
+      throw const StorePaymentException(
+        'order_not_found',
+        'الأوردر مش موجود، مش قادرين نبدأ الدفع',
+      );
+    }
+    final amount = _amount(orderNumber, provided: amountMinor);
+    if (amount <= 0 || amount > 100000000) {
       throw const StorePaymentException(
         'amount_invalid',
         'المبلغ لازم يكون أكبر من صفر وأقل من الحد المسموح',
       );
     }
-    final code = (currency ?? 'EGP').toUpperCase();
+    const code = 'EGP';
     if (code.length != 3) {
       throw const StorePaymentException(
         'currency_invalid',
@@ -62,7 +73,7 @@ final class FakeStorePaymentRepository implements StorePaymentRepository {
     _nextIntent++;
     final intent = PaymentIntent(
       id: id,
-      amountMinor: amountMinor,
+      amountMinor: amount,
       currency: code,
       status: PaymentIntentStatus.pending,
       checkoutUrl: 'http://localhost:8080/pay/$id',

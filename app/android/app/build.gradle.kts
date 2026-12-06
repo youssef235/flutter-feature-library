@@ -1,11 +1,17 @@
 plugins {
+    id("com.google.gms.google-services")
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The one place the app's package name lives. It must match the Android app
+// registered in Firebase character for character, or no push token issues.
+val bannaApplicationId =
+    (project.findProperty("bannaApplicationId") as String?) ?: "com.banna.store"
+
 android {
-    namespace = "com.example.demo_app"
+    namespace = "com.banna.store"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +22,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.demo_app"
+        applicationId = bannaApplicationId
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
