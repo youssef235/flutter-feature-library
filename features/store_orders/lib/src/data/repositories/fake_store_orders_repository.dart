@@ -96,7 +96,7 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
       ),
       StoreOrderStep(
         title: 'في الطريق إليك',
-        subtitle: 'وصل مركز توزيع الجيزة',
+        subtitle: 'وصل مركز توزيع القاهرة',
         atLabel: '٦:٤٥ م',
         state: StoreOrderStepState.current,
       ),

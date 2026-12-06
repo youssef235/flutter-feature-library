@@ -68,7 +68,7 @@ void main() {
     'confirmOrder places the order, emits the bus event and clears',
     () async {
       await cubit.loadFor('u1');
-      cubit.selectAddress('١٢ شارع التحرير، الجيزة');
+      cubit.selectAddress('١٢ شارع التحرير، القاهرة');
       final placed = expectLater(
         bus.on<StoreOrderPlaced>(),
         emits(isA<StoreOrderPlaced>()),
@@ -101,7 +101,7 @@ void main() {
 
   test('confirmOrder on an empty cart surfaces a friendly error', () async {
     await cubit.loadFor('u1');
-    cubit.selectAddress('١٢ شارع التحرير، الجيزة');
+    cubit.selectAddress('١٢ شارع التحرير، القاهرة');
     await cubit.clear();
     await cubit.confirmOrder();
     expect(cubit.state.lastOrder, isNull);

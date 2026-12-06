@@ -16,7 +16,7 @@ final class SavedAddress {
   /// "المنزل" / "الشغل" / "بيت العيلة" — freeform per the design.
   final String label;
 
-  /// "١٢ شارع التحرير، الدور ٣، شقة ٧ — الدقي، الجيزة".
+  /// "١٢ شارع التحرير، الدور ٣، شقة ٧ — المعادي، القاهرة".
   final String details;
 
   /// Contact line (design s8: "موبايل: ٠١١٢٢١١٨٧٧٩"); optional.

@@ -22,7 +22,7 @@ final class FakeStoreSupportRepository implements StoreSupportRepository {
           ).at(base.add(const Duration(minutes: 1))),
           const StoreSupportMessageSeed.agent(
             'لحظة واحدة أشيك ليك... '
-            'شحنتك وصلت مركز توزيع الجيزة ومتوقع تطلع للتوصيل بكرة '
+            'شحنتك وصلت مركز توزيع القاهرة ومتوقع تطلع للتوصيل بكرة '
             'الصبح إن شاء الله.',
           ).at(base.add(const Duration(minutes: 2))),
           const StoreSupportMessageSeed.user(

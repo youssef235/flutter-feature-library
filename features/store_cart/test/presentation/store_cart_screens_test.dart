@@ -25,7 +25,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
-    cubit.selectAddress('١٢ شارع التحرير، الجيزة');
+    cubit.selectAddress('١٢ شارع التحرير، القاهرة');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(value: cubit, child: const StoreCartScreen()),
@@ -75,7 +75,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
-    cubit.selectAddress('١٢ شارع التحرير، الجيزة');
+    cubit.selectAddress('١٢ شارع التحرير، القاهرة');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -121,7 +121,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
-    cubit.selectAddress('١٢ شارع التحرير، الجيزة');
+    cubit.selectAddress('١٢ شارع التحرير، القاهرة');
     await tester.runAsync(() => cubit.confirmOrder());
     final before = ShellHome.requests.value;
     await tester.pumpWidget(
@@ -166,7 +166,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
-    cubit.selectAddress('١٢ شارع التحرير، الجيزة');
+    cubit.selectAddress('١٢ شارع التحرير، القاهرة');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -182,12 +182,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('checkout.address-field')),
-      'شارع التحرير ٥، الجيزة',
+      'شارع التحرير ٥، القاهرة',
     );
     await tester.tap(find.byKey(const Key('checkout.address-save')));
     await tester.pumpAndSettle();
 
-    expect(cubit.state.addressLabel, 'شارع التحرير ٥، الجيزة');
-    expect(find.text('شارع التحرير ٥، الجيزة'), findsOneWidget);
+    expect(cubit.state.addressLabel, 'شارع التحرير ٥، القاهرة');
+    expect(find.text('شارع التحرير ٥، القاهرة'), findsOneWidget);
   });
 }

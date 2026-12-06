@@ -43,7 +43,7 @@ void main() {
     expect(find.text('النهاردة'), findsOneWidget);
     expect(find.textContaining('ريهام من دعم ستايل هب'), findsOneWidget);
     expect(find.textContaining('SH-2841'), findsOneWidget);
-    expect(find.textContaining('مركز توزيع الجيزة'), findsOneWidget);
+    expect(find.textContaining('مركز توزيع القاهرة'), findsOneWidget);
     for (final chip in storeQuickReplies) {
       expect(find.text(chip), findsOneWidget);
     }

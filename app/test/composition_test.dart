@@ -600,7 +600,7 @@ void main() {
         emits(isA<StoreOrderPlaced>()),
       );
       await storeCart.cubit.selectShipping(ShippingMethod.pickup);
-      storeCart.cubit.selectAddress('١٢ شارع التحرير، الجيزة');
+      storeCart.cubit.selectAddress('١٢ شارع التحرير، القاهرة');
       await storeCart.cubit.confirmOrder();
       await placed;
       expect(storeCart.cubit.state.lastOrder!.orderNumber, startsWith('SO-'));
@@ -636,7 +636,7 @@ void main() {
         colorLabel: 'بنفسجي ليلي',
       );
       await storeCart.cubit.selectShipping(ShippingMethod.pickup);
-      storeCart.cubit.selectAddress('١٢ شارع التحرير، الجيزة');
+      storeCart.cubit.selectAddress('١٢ شارع التحرير، القاهرة');
       await storeCart.cubit.confirmOrder();
       await Future<void>.delayed(const Duration(milliseconds: 100));
       expect(repo.calls, greaterThan(before));

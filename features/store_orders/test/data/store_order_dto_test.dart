@@ -60,7 +60,7 @@ void main() {
         },
         {
           'title': 'في الطريق إليك',
-          'subtitle': 'وصل مركز توزيع الجيزة',
+          'subtitle': 'وصل مركز توزيع القاهرة',
           'atLabel': '٦:٤٥ م',
           'state': 'CURRENT',
         },

@@ -81,7 +81,7 @@ void main() {
     expect(find.textContaining('٤٤٧٨٢١٩٣٠'), findsOneWidget);
     expect(find.text('اتأكد الطلب'), findsOneWidget);
     expect(find.text('في الطريق إليك'), findsOneWidget);
-    expect(find.text('وصل مركز توزيع الجيزة'), findsOneWidget);
+    expect(find.text('وصل مركز توزيع القاهرة'), findsOneWidget);
     // The totals block sits below the fold: scroll the list to build it.
     await tester.drag(find.byType(ListView), const Offset(0, -800));
     await tester.pumpAndSettle();
