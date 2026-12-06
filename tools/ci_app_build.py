@@ -72,6 +72,22 @@ def main():
         subprocess.run([sys.executable,
                         os.path.join(ROOT, "tools", "apply_signing.py")],
                        cwd=app, check=True)
+    # Launcher icons and the iOS display name. The platform serves one zip
+    # with every density and the AppIcon set; the name patch is what makes an
+    # iPhone show the app's name instead of "Demo App". Best effort: a missing
+    # or unreachable bundle warns and the build continues with what the
+    # generator produced, because branding must never cost the customer the
+    # build. The printed lines are the record of what it did.
+    branding = subprocess.run([sys.executable,
+                               os.path.join(ROOT, "tools", "apply_icon.py")],
+                              cwd=app, check=False, capture_output=True, text=True)
+    for line in (branding.stdout or "").splitlines():
+        print("[branding] " + line)
+    for line in (branding.stderr or "").splitlines():
+        print("[branding] " + line)
+    if branding.returncode != 0:
+        print("[branding] WARNING: the icon/name step did not finish cleanly "
+              "(exit %d); continuing with the generated branding." % branding.returncode)
     artifact = (env.get("BANNA_ARTIFACT", "apk") or "apk").strip().lower()
     if artifact not in ("apk", "aab"):
         sys.exit("bad BANNA_ARTIFACT")
