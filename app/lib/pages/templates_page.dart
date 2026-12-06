@@ -97,16 +97,18 @@ class _TemplateCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    template.kind,
-                    style: TextStyle(
-                      color: white.withValues(alpha: .95),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: .6,
+                  if (template.kind != template.title) ...[
+                    Text(
+                      template.kind,
+                      style: TextStyle(
+                        color: white.withValues(alpha: .95),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: .6,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 3),
+                    const SizedBox(height: 3),
+                  ],
                   Text(
                     template.title,
                     style: TextStyle(
@@ -309,7 +311,8 @@ class TypeCard extends StatelessWidget {
                         excludeFromSemantics: true,
                       ),
                     ),
-                    PositionedDirectional(
+                    if (template.kind != template.title)
+                      PositionedDirectional(
                       top: 0,
                       start: 12,
                       child: Container(
