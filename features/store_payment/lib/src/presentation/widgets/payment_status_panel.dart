@@ -76,12 +76,16 @@ class PaymentStatusPanel extends StatelessWidget {
     final busy =
         phase == PaymentIntentPhase.creating ||
         phase == PaymentIntentPhase.waiting;
-    // Fixed card colours: the tint's ink flips to white on a dark accent,
-    // which is unreadable on this light card (seen live on the store screen).
-    const cardBg = Color(0xFFF6F3FF);
-    const cardBorder = Color(0xFFE2DBFA);
-    const titleInk = Color(0xFF2B1B57);
-    const noteInk = Color(0xFF5B5175);
+    // The card follows the app's mode. In light it keeps the lavender panel
+    // the designs show; in dark it becomes a tinted glass surface, because a
+    // fixed light card was the one block that stayed light in dark mode.
+    final light = MidnightThemeConfig.light;
+    final cardBg = light
+        ? const Color(0xFFF6F3FF)
+        : MidnightTint.violet.acc.withValues(alpha: 0.12);
+    final cardBorder = light ? const Color(0xFFE2DBFA) : Midnight.line;
+    final titleInk = Midnight.ink;
+    final noteInk = Midnight.muted;
     return Container(
       key: const Key('payment-status'),
       padding: const EdgeInsets.all(14),
@@ -122,14 +126,15 @@ class PaymentStatusPanel extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             note,
-            style: const TextStyle(fontSize: 12, color: noteInk),
+            style: TextStyle(fontSize: 12, color: noteInk),
           ),
           if (error != null) ...[
             const SizedBox(height: 6),
             Text(
               error!,
               key: const Key('payment-status-error'),
-              style: const TextStyle(fontSize: 12, color: Color(0xFFB42318)),
+              // The danger token reads on both the light and dark card.
+              style: TextStyle(fontSize: 12, color: SemanticColors.danger),
             ),
           ],
           if (phase == PaymentIntentPhase.failed ||
