@@ -151,7 +151,9 @@ class StoreCheckoutScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  state.addressLabel,
+                                  state.addressLabel.isEmpty
+                                      ? 'مفيش عنوان لسه — دوس تغيير'
+                                      : state.addressLabel,
                                   style: TextStyle(
                                     fontSize: 10,
                                     color: Midnight.muted,

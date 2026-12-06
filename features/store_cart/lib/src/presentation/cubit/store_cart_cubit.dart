@@ -159,6 +159,14 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   /// [confirmOrder] once the host says so.
   void startCheckout() {
     if (state.checkingOut) return;
+    if (state.addressLabel.trim().isEmpty) {
+      emit(
+        state.copyWith(
+          errorMessage: () => 'اكتب عنوان الشحن الأول، عشان الأوردر يوصل صح.',
+        ),
+      );
+      return;
+    }
     final total = state.cart?.total ?? 0;
     if (total <= 0) {
       // A tap always answers: an empty cart says so instead of a dead button.
@@ -177,6 +185,14 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   /// Places the order and emits StoreOrderPlaced.
   Future<void> confirmOrder() async {
     if (state.checkingOut) return;
+    if (state.addressLabel.trim().isEmpty) {
+      emit(
+        state.copyWith(
+          errorMessage: () => 'اكتب عنوان الشحن الأول، عشان الأوردر يوصل صح.',
+        ),
+      );
+      return;
+    }
     final userId = state.userId;
     if (userId == null) {
       // A tap that cannot place the order still has to answer: a button that

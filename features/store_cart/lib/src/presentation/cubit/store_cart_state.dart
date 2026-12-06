@@ -8,8 +8,9 @@ final class StoreCartState {
     this.status = StoreCartStatus.loading,
     this.cart,
     this.userId,
-    this.addressLabel =
-        'المنزل — ١٢ شارع التحرير، الدور ٣، شقة ٧، الدقي، الجيزة',
+    // Empty until the user writes it: an invented address would ship a real
+    // order to a place nobody chose.
+    this.addressLabel = '',
     this.paymentLabel = 'الدفع عند الاستلام',
     this.paymentMethods = const [],
     this.checkingOut = false,

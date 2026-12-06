@@ -25,6 +25,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
+    cubit.selectAddress('١٢ شارع التحرير، الجيزة');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(value: cubit, child: const StoreCartScreen()),
@@ -74,6 +75,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
+    cubit.selectAddress('١٢ شارع التحرير، الجيزة');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -118,6 +120,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
+    cubit.selectAddress('١٢ شارع التحرير، الجيزة');
     await tester.runAsync(() => cubit.confirmOrder());
     final before = ShellHome.requests.value;
     await tester.pumpWidget(
@@ -162,6 +165,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
+    cubit.selectAddress('١٢ شارع التحرير، الجيزة');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
