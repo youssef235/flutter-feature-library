@@ -31,11 +31,10 @@ abstract final class Pui {
   static const String font = 'Alexandria';
 
   static const List<Color> tiles = [
-    pink,
-    primary,
-    blue,
-    Color(0xFFBFE9D6),
-    coral,
+    Color(0xFFF1EBE0),
+    Color(0xFFFBF7F0),
+    Color(0xFFEFE8DB),
+    Color(0xFFF3EDE3),
   ];
   static Color tile(int i) => tiles[i % tiles.length];
 
@@ -156,7 +155,7 @@ class PuiButton extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: roomy ? 14 : 11),
       decoration: BoxDecoration(
         color: ghost ? Pui.surface : Pui.primary,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(2),
         border: ghost ? Border.all(color: Pui.line, width: 1.5) : null,
       ),
       child: Row(

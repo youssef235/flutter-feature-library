@@ -225,7 +225,7 @@ class _NavBar extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Pui.blue,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(2),
               ),
               child: Text(
                 initial,
@@ -290,7 +290,7 @@ class _QuickLinks extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: Pui.surface2,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(2),
             border: Border.all(color: Pui.line),
           ),
           child: Text(
@@ -360,7 +360,7 @@ class _PageHead extends StatelessWidget {
     );
     return PuiCard(
       color: Pui.pink,
-      radius: 22,
+      radius: 2,
       padding: EdgeInsets.all(wide ? 30 : 20),
       child: wide
           ? Row(
@@ -397,7 +397,7 @@ class _Stats extends StatelessWidget {
     ];
     Widget tile((String, String, bool) s) => PuiCard(
       color: Pui.tile(items.indexOf(s)),
-      radius: 16,
+      radius: 2,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,8 +479,8 @@ class _AppsGrid extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 150),
         decoration: BoxDecoration(
           color: Pui.surface2,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Pui.line, width: 1.5),
+          borderRadius: BorderRadius.circular(2),
+          border: Border.all(color: Pui.line),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -491,8 +491,8 @@ class _AppsGrid extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Pui.primary,
-                borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: Pui.line, width: 1.5),
+                borderRadius: BorderRadius.circular(2),
+                border: Border.all(color: Pui.line),
               ),
               child: Text(
                 '+',
@@ -570,7 +570,6 @@ class _AppCard extends StatelessWidget {
     final running = app.building;
     final failed =
         status == BuildStatus.failure || status == BuildStatus.timedOut;
-    final iconColor = Color(t.colorValue);
     final badge = status == null ? '● مسودة' : '● ${status.label}';
     final badgeColor = ready
         ? Pui.accent
@@ -586,7 +585,7 @@ class _AppCard extends StatelessWidget {
           ]
         : [(running ? 'متابعة البناء' : 'تفاصيل وبناء', false, onDetails)];
     return PuiCard(
-      radius: 20,
+      radius: 2,
       padding: const EdgeInsets.all(18),
       onTap: onDetails,
       child: Column(
@@ -598,16 +597,9 @@ class _AppCard extends StatelessWidget {
                 width: 50,
                 height: 50,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  gradient: LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: [
-                      Color.lerp(iconColor, Colors.white, .55)!,
-                      Color.lerp(iconColor, Colors.white, .55)!,
-                    ],
-                  ),
-                  border: Border.all(color: Pui.line, width: 1.5),
+                  borderRadius: BorderRadius.circular(2),
+                  color: Pui.surface2,
+                  border: Border.all(color: Pui.line),
                 ),
                 child: Icon(templateIcon(t.id), size: 22, color: Pui.ink),
               ),
@@ -639,8 +631,8 @@ class _AppCard extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: Pui.surface,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: Pui.line, width: 1.5),
+                  borderRadius: BorderRadius.circular(2),
+                  border: Border.all(color: Pui.line),
                 ),
                 child: Text(
                   badge,
@@ -667,7 +659,7 @@ class _AppCard extends StatelessWidget {
           const SizedBox(height: 14),
           if (running) ...[
             const ClipRRect(
-              borderRadius: BorderRadius.all(Radius.circular(999)),
+              borderRadius: BorderRadius.all(Radius.circular(2)),
               child: SizedBox(
                 height: 7,
                 child: LinearProgressIndicator(
@@ -714,7 +706,7 @@ class _MiniButton extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: primary ? Pui.primary : Pui.surface2,
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(2),
         border: primary ? null : Border.all(color: Pui.line),
       ),
       child: Text(
@@ -743,7 +735,7 @@ class _Activity extends StatelessWidget {
       _ => const Color(0xFF8B5CF6),
     };
     return PuiCard(
-      radius: 20,
+      radius: 2,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -812,7 +804,7 @@ class _LoadError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PuiCard(
-      radius: 16,
+      radius: 2,
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
