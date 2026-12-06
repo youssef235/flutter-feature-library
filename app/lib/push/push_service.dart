@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:feature_notifications/feature_notifications.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,7 +40,7 @@ final class PushService {
   final GlobalKey<ScaffoldMessengerState> messengerKey =
       GlobalKey<ScaffoldMessengerState>();
 
-  NotificationsRepository? _repository;
+  PushDeviceRegistrar? _registrar;
   String? _userId;
   String? _token;
   StreamSubscription<String>? _refresh;
@@ -49,15 +49,16 @@ final class PushService {
   /// The last outcome, for a settings row or a log to read.
   PushOutcome? outcome;
 
-  /// The backend client that stores device tokens, from the host.
-  void attach(NotificationsRepository repository) => _repository = repository;
+  /// The backend client that stores device tokens, from the host. An app
+  /// composed without notifications never calls this.
+  void attach(PushDeviceRegistrar registrar) => _registrar = registrar;
 
   String get _platform =>
       defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
 
   Future<PushOutcome> start(String userId) async {
-    final repository = _repository;
-    if (repository == null) return outcome = PushOutcome.notConfigured;
+    final registrar = _registrar;
+    if (registrar == null) return outcome = PushOutcome.notConfigured;
     // Values from --dart-define win; with none, the build's own
     // google-services.json is the config.
     final config = PushConfig.fromEnvironment();
@@ -87,7 +88,7 @@ final class PushService {
       if (token == null || token.isEmpty) return outcome = PushOutcome.noToken;
       _userId = userId;
       _token = token;
-      await repository.registerDevice(userId, token: token, platform: _platform);
+      await registrar.registerDevice(userId, token: token, platform: _platform);
       // ignore: deprecated_member_use
       _refresh ??= messaging.onTokenRefresh.listen(_onTokenRefresh);
       _messages ??= FirebaseMessaging.onMessage.listen(_showForeground);
@@ -101,14 +102,14 @@ final class PushService {
   /// it can no longer deliver to.
   Future<void> _onTokenRefresh(String token) async {
     final userId = _userId;
-    final repository = _repository;
-    if (userId == null || repository == null) return;
+    final registrar = _registrar;
+    if (userId == null || registrar == null) return;
     final previous = _token;
     _token = token;
     try {
-      await repository.registerDevice(userId, token: token, platform: _platform);
+      await registrar.registerDevice(userId, token: token, platform: _platform);
       if (previous != null && previous != token) {
-        await repository.removeDevice(
+        await registrar.removeDevice(
           userId,
           token: previous,
           platform: _platform,
@@ -136,16 +137,16 @@ final class PushService {
   Future<void> stop() async {
     final userId = _userId;
     final token = _token;
-    final repository = _repository;
+    final registrar = _registrar;
     await _refresh?.cancel();
     await _messages?.cancel();
     _refresh = null;
     _messages = null;
     _userId = null;
     _token = null;
-    if (userId == null || token == null || repository == null) return;
+    if (userId == null || token == null || registrar == null) return;
     try {
-      await repository.removeDevice(userId, token: token, platform: _platform);
+      await registrar.removeDevice(userId, token: token, platform: _platform);
     } catch (_) {
       // A device left registered is cleaned up on the next sign-in.
     }

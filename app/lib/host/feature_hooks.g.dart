@@ -18,6 +18,12 @@ void announceThemeMode(List<FeatureModule> features) {
   features.whereType<ThemeModeFeature>().firstOrNull?.announce();
 }
 
+/// The push device registrar the notifications feature provides.
+/// Null when the app is composed without it, so the push service
+/// reports notConfigured instead of a feature type the build lacks.
+PushDeviceRegistrar? pushRegistrarFor(HttpApiClient api) =>
+    SpringBootNotificationsRepository(apiClient: api);
+
 /// Loads the per-user data of settings and notifications.
 void loadSessionFeatures(List<FeatureModule> features, String uid) {
   features.whereType<SettingsFeature>().firstOrNull?.loadFor(uid);

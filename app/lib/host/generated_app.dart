@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
-import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
@@ -180,11 +179,8 @@ class _GeneratedAppState extends State<GeneratedApp> {
     final uid = session.userId;
     _sessionUserId = uid;
     final pushApi = widget.apiClient;
-    if (pushApi != null) {
-      PushService.instance.attach(
-        SpringBootNotificationsRepository(apiClient: pushApi),
-      );
-    }
+    final registrar = pushApi == null ? null : pushRegistrarFor(pushApi);
+    if (registrar != null) PushService.instance.attach(registrar);
     unawaited(PushService.instance.start(uid));
     loadSessionFeatures(widget.features, uid);
     // Each mounted connector loads its data and its entry route (nothing

@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+
 import '../entities/app_notification.dart';
 import '../entities/push_device.dart';
 
@@ -17,7 +19,8 @@ final class NotificationsException implements Exception {
 /// `POST /api/v1/notifications/{userId}/read-all`), so
 /// [SpringBootNotificationsRepository] is the production implementation
 /// and [FakeNotificationsRepository] keeps previews and tests backend-free.
-abstract interface class NotificationsRepository {
+abstract interface class NotificationsRepository
+    implements PushDeviceRegistrar {
   /// The user's inbox, newest first.
   Future<List<AppNotification>> fetchNotifications(String userId);
 

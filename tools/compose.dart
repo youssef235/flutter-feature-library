@@ -463,6 +463,14 @@ String renderHostHooks(List<String> ids) {
         : '')
     ..writeln('}')
     ..writeln()
+    ..writeln()
+    ..writeln('/// The push device registrar the notifications feature provides.')
+    ..writeln('/// Null when the app is composed without it, so the push service')
+    ..writeln('/// reports notConfigured instead of a feature type the build lacks.')
+    ..writeln('PushDeviceRegistrar? pushRegistrarFor(HttpApiClient api) =>')
+    ..writeln(notes
+        ? '    SpringBootNotificationsRepository(apiClient: api);'
+        : '    null;')
     ..writeln('/// Loads the per-user data of settings and notifications.')
     ..writeln('void loadSessionFeatures(List<FeatureModule> features, String uid) {')
     ..writeln(settings
