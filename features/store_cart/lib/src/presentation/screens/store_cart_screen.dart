@@ -47,9 +47,10 @@ class StoreCartScreen extends StatelessWidget {
                 : ((cart.subtotal - cart.seasonDiscount) /
                           cart.freeShippingThreshold)
                       .clamp(0.0, 1.0);
-            final inset = AppFrameInsets.of(context);
+            // The screen already centers its content in a 560px column, so
+            // the list keeps the phone's own padding.
             body = ListView(
-              padding: EdgeInsets.fromLTRB(inset, 4, inset, 16),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
               children: [
                 if (cart.remainingForFreeShipping > 0) ...[
                   GlassCard(
