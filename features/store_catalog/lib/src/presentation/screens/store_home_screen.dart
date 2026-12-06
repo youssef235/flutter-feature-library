@@ -110,7 +110,6 @@ class StoreHomeScreen extends StatelessWidget {
                   storeName: storeName,
                   onTap: () => _push(context, const StoreCategoriesScreen()),
                 ),
-              const _ServiceStrip(),
               if (home.categories.isNotEmpty)
                 _CategoryRow(
                   categories: home.categories,
@@ -419,46 +418,6 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// Three service facts between two hairlines, 36 tall.
-class _ServiceStrip extends StatelessWidget {
-  const _ServiceStrip();
-
-  @override
-  Widget build(BuildContext context) {
-    const facts = ['توصيل في ٤٨ ساعة', 'استبدال ١٤ يوم', 'دفع عند الاستلام'];
-    return Container(
-      height: MidnightSize.serviceStrip,
-      padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.gutter),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Midnight.line),
-        ),
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < facts.length; i++) ...[
-            if (i > 0)
-              Container(
-                width: 1,
-                height: 14,
-                margin: const EdgeInsets.symmetric(horizontal: MidnightSpace.x3),
-                color: Midnight.line,
-              ),
-            Expanded(
-              child: Text(
-                facts[i],
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: MidnightType.label.copyWith(color: Midnight.muted),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
 
 /// The category row: text only, 40 tall, the active one in the accent with a
 /// 2px rule under it.
