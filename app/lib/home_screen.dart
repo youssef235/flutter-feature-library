@@ -390,7 +390,7 @@ class _Stats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      (_d(store.apps.length), 'تطبيقات', true),
+      (_d(store.apps.length), appsLabel(store.apps.length), true),
       (_d(store.readyCount), 'تطبيقات جاهزة للتحميل', false),
       (_d(store.buildsCount), 'تطبيقات بدأ بناؤها', false),
       (_d(store.componentsUsed), 'مكوّنات مستخدمة', false),

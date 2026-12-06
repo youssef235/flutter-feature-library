@@ -30,6 +30,15 @@ String screensLabel(int n) {
   return '${latinDigits(n)} شاشة';
 }
 
+/// How many apps, with the noun agreeing with the number: 1 تطبيق واحد،
+/// 2 تطبيقين، 3-10 تطبيقات، 11+ تطبيق.
+String appsLabel(int n) {
+  if (n == 1) return 'تطبيق واحد';
+  if (n == 2) return 'تطبيقين';
+  if (n >= 3 && n <= 10) return 'تطبيقات';
+  return 'تطبيق';
+}
+
 String timeLabel(int ms) {
   final diff = DateTime.now().difference(
     DateTime.fromMillisecondsSinceEpoch(ms),
