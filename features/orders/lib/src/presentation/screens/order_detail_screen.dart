@@ -25,45 +25,59 @@ class OrderDetailScreen extends StatelessWidget {
   final ValueChanged<Order>? onReorder;
   final ValueChanged<Order>? onHelp;
 
-  Widget _place(IconData icon, String title, String? sub) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: GlassCard(
-      radius: 16,
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: [
-          Icon(icon, color: ordersAmber),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    color: Midnight.ink,
-                  ),
-                ),
-                if (sub != null) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    sub,
-                    style: TextStyle(fontSize: 12.5, color: Midnight.muted),
-                  ),
-                ],
-              ],
-            ),
+  Widget _fact(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Row(
+      children: [
+        Text(
+          label,
+          style: MidnightType.body.copyWith(
+            fontSize: 11,
+            color: Midnight.muted,
           ),
-        ],
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _bar({
+    required String label,
+    required VoidCallback onTap,
+    Key? key,
+    bool filled = false,
+  }) => Material(
+    key: key,
+    color: filled ? Midnight.accent : null,
+    borderRadius: BorderRadius.circular(2),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(2),
+      onTap: onTap,
+      child: Container(
+        height: 46,
+        alignment: Alignment.center,
+        decoration: filled
+            ? null
+            : BoxDecoration(border: Border.all(color: Midnight.line)),
+        child: Text(
+          label,
+          style: MidnightType.bodyStrong.copyWith(
+            color: filled ? Midnight.bg : Midnight.ink,
+          ),
+        ),
       ),
     ),
   );
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
     return BlocBuilder<OrdersCubit, OrdersState>(
       builder: (context, state) {
         final order = state.selected;
@@ -79,72 +93,63 @@ class OrderDetailScreen extends StatelessWidget {
           body = ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             children: [
-              GlassCard(
-                radius: 18,
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'طلب ${order.orderNumber}',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
-                              color: Midnight.ink,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            '${order.restaurantName} — ${order.placedLabel}',
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              color: Midnight.muted,
-                            ),
-                          ),
-                        ],
-                      ),
+              Row(
+                children: [
+                  Text(
+                    'طلب',
+                    style: MidnightType.label.copyWith(color: Midnight.muted),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    order.orderNumber,
+                    textDirection: TextDirection.ltr,
+                    style: MidnightType.label.copyWith(
+                      color: Midnight.accent,
+                      fontFeatures: MidnightType.tabular,
                     ),
-                    StatusPill(status: order.status),
-                  ],
-                ),
+                  ),
+                  const Spacer(),
+                  StatusPill(status: order.status),
+                ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 8),
+              Text(
+                order.restaurantName,
+                style: MidnightType.displayXl.copyWith(color: Midnight.ink),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                order.placedLabel,
+                style: MidnightType.body.copyWith(color: Midnight.muted),
+              ),
+              const SizedBox(height: 18),
               OrdersHeading('الأصناف (${ordersDigits('${order.itemCount}')})'),
-              GlassCard(
-                radius: 18,
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  children: [
-                    for (final line in order.lines)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Row(
-                          children: [
-                            OrderGlyph(
-                              icon: orderLineIcon(line.itemName),
-                              size: 42,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
+              Column(
+                children: [
+                  for (final line in order.lines)
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: Midnight.line),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     line.label,
-                                    style: TextStyle(
-                                      fontSize: 14.5,
-                                      fontWeight: FontWeight.w800,
+                                    style: MidnightType.bodyStrong.copyWith(
                                       color: Midnight.ink,
                                     ),
                                   ),
                                   if (line.customization != null)
                                     Text(
                                       line.customization!,
-                                      style: TextStyle(
-                                        fontSize: 12.5,
+                                      style: MidnightType.label.copyWith(
                                         color: Midnight.muted,
                                       ),
                                     ),
@@ -153,36 +158,31 @@ class OrderDetailScreen extends StatelessWidget {
                             ),
                             Text(
                               ordersPrice(line.lineTotal),
-                              style: TextStyle(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w900,
+                              style: MidnightType.bodyStrong.copyWith(
                                 color: Midnight.ink,
+                                fontFeatures: MidnightType.tabular,
                               ),
                             ),
                           ],
                         ),
                       ),
-                  ],
-                ),
+                ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               OrderTotalsCard(order: order),
-              const SizedBox(height: 12),
-              _place(Icons.location_on, order.addressLabel, null),
-              _place(
-                Icons.credit_card,
-                order.paymentLabel,
-                order.status == OrderStatus.delivered ? 'تم الدفع بنجاح' : null,
-              ),
-              if (order.notes != null)
-                _place(Icons.notes, 'ملاحظات: ${order.notes}', null),
-              const SizedBox(height: 6),
+              const SizedBox(height: 14),
+              _fact('العنوان', order.addressLabel),
+              _fact('الدفع', order.paymentLabel),
+              if (order.status == OrderStatus.delivered)
+                _fact('حالة الدفع', 'تم الدفع بنجاح'),
+              if (order.notes != null) _fact('ملاحظات', order.notes!),
+              const SizedBox(height: 16),
               if (order.status.isOngoing) ...[
-                GradientButton(
+                _bar(
                   key: const Key('orders.track'),
-                  tint: tint,
                   label: 'تتبع الطلب',
-                  onPressed: onTrack,
+                  filled: true,
+                  onTap: onTrack,
                 ),
                 const SizedBox(height: 10),
               ],
@@ -192,36 +192,19 @@ class OrderDetailScreen extends StatelessWidget {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsetsDirectional.only(end: 10),
-                        child: GradientButton(
+                        child: _bar(
                           key: const Key('orders.reorder'),
-                          tint: tint,
                           label: 'إعادة الطلب',
-                          onPressed: () => onReorder!(order),
+                          onTap: () => onReorder!(order),
                         ),
                       ),
                     ),
                   if (onHelp != null)
                     Expanded(
-                      child: GestureDetector(
+                      child: _bar(
                         key: const Key('orders.help'),
+                        label: 'مساعدة',
                         onTap: () => onHelp!(order),
-                        child: Container(
-                          alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          decoration: BoxDecoration(
-                            color: Midnight.glass2,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Midnight.line),
-                          ),
-                          child: Text(
-                            'مساعدة',
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w800,
-                              color: Midnight.ink,
-                            ),
-                          ),
-                        ),
                       ),
                     ),
                 ],
@@ -230,7 +213,7 @@ class OrderDetailScreen extends StatelessWidget {
           );
         }
         return MidnightScaffold(
-          tint: tint,
+          tint: MidnightTint.amber,
           child: Column(
             children: [
               const MidnightAppBar(title: 'تفاصيل الطلب'),

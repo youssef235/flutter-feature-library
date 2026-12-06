@@ -48,9 +48,26 @@ class _OrdersScreenState extends State<OrdersScreen> {
             final orders = _tab == 0 ? state.ongoing : state.past;
             body = orders.isEmpty
                 ? Center(
-                    child: Text(
-                      'مفيش طلبات هنا لسه',
-                      style: TextStyle(color: Midnight.muted),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'مفيش طلبات هنا لسه',
+                          style: MidnightType.bodyStrong.copyWith(
+                            color: Midnight.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _tab == 0
+                              ? 'لما تطلب من أي مطعم، الطلب هيظهر هنا.'
+                              : 'مفيش طلبات خلصت لحد دلوقتي.',
+                          textAlign: TextAlign.center,
+                          style: MidnightType.body.copyWith(
+                            color: Midnight.muted,
+                          ),
+                        ),
+                      ],
                     ),
                   )
                 : ListView(

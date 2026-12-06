@@ -8,8 +8,99 @@ import '../../domain/repositories/orders_repository.dart';
 final class FakeOrdersRepository implements OrdersRepository {
   FakeOrdersRepository();
 
+  /// A fake seeded with the preview's demo history: three ongoing orders and
+  /// two past ones, each a different restaurant, number and total. Tests use
+  /// the plain constructor and keep their own empty history.
+  FakeOrdersRepository.demo() : _demo = true;
+
+  bool _demo = false;
+
   final Map<String, List<Order>> _orders = {};
   int _nextId = 1043;
+
+  List<Order> _demoOrders() {
+    OrderLine line(String name, int qty, double price) =>
+        OrderLine(itemName: name, quantity: qty, unitPrice: price);
+    Order build({
+      required int id,
+      required String restaurant,
+      required String placedLabel,
+      required OrderStatus status,
+      required List<OrderLine> lines,
+      required double deliveryFee,
+      required double serviceFee,
+      required String address,
+    }) {
+      final subtotal = lines.fold(0.0, (sum, l) => sum + l.lineTotal);
+      return Order(
+        id: id,
+        restaurantName: restaurant,
+        lines: List.unmodifiable(lines),
+        status: status,
+        subtotal: subtotal,
+        deliveryFee: deliveryFee,
+        serviceFee: serviceFee,
+        total: subtotal + deliveryFee + serviceFee,
+        paymentLabel: 'الدفع عند الاستلام',
+        addressLabel: address,
+        placedAt: DateTime.now().toUtc(),
+        placedLabel: placedLabel,
+      );
+    }
+
+    return [
+      build(
+        id: 1048,
+        restaurant: 'كشري التحرير',
+        placedLabel: 'النهاردة، ٩:١٢ م',
+        status: OrderStatus.onTheWay,
+        lines: [line('كشري وسط', 2, 45), line('سلطة', 1, 15)],
+        deliveryFee: 15,
+        serviceFee: 5,
+        address: 'المنزل — ١٢ شارع ٩، المعادي، القاهرة',
+      ),
+      build(
+        id: 1047,
+        restaurant: 'مطعم الشرق',
+        placedLabel: 'النهاردة، ٨:٤٠ م',
+        status: OrderStatus.confirmed,
+        lines: [line('برجر كلاسيك', 2, 125), line('بطاطس بالجبنة', 1, 80)],
+        deliveryFee: 15,
+        serviceFee: 5,
+        address: 'المنزل — ١٢ شارع ٩، المعادي، القاهرة',
+      ),
+      build(
+        id: 1046,
+        restaurant: 'بيتزا المعادي',
+        placedLabel: 'امبارح، ١٠:٠٥ م',
+        status: OrderStatus.confirmed,
+        lines: [line('بيتزا مارجريتا', 1, 180), line('بيبسي', 1, 25)],
+        deliveryFee: 20,
+        serviceFee: 5,
+        address: 'المنزل — ١٢ شارع ٩، المعادي، القاهرة',
+      ),
+      build(
+        id: 1045,
+        restaurant: 'فول وطعمية الجيزة',
+        placedLabel: 'الجمعة ٢٨ نوفمبر، ٨:١٥ ص',
+        status: OrderStatus.delivered,
+        lines: [line('فول بزيت', 2, 25), line('طعمية', 4, 6)],
+        deliveryFee: 12,
+        serviceFee: 5,
+        address: 'المنزل — ١٢ شارع ٩، المعادي، القاهرة',
+      ),
+      build(
+        id: 1044,
+        restaurant: 'مطعم الشرق',
+        placedLabel: 'الثلاثاء ٢٤ نوفمبر، ١٠:٢٧ م',
+        status: OrderStatus.cancelled,
+        lines: [line('شاورما فراخ', 1, 95)],
+        deliveryFee: 15,
+        serviceFee: 5,
+        address: 'المنزل — ١٢ شارع ٩، المعادي، القاهرة',
+      ),
+    ];
+  }
 
   @override
   Future<Order> place({
@@ -52,6 +143,12 @@ final class FakeOrdersRepository implements OrdersRepository {
   }
 
   @override
-  Future<List<Order>> myOrders(String userId) =>
-      Future.value(List.unmodifiable(_orders[userId] ?? const <Order>[]));
+  Future<List<Order>> myOrders(String userId) {
+    if (_demo && (_orders[userId] ?? const <Order>[]).isEmpty) {
+      _orders[userId] = _demoOrders();
+    }
+    return Future.value(
+      List.unmodifiable(_orders[userId] ?? const <Order>[]),
+    );
+  }
 }

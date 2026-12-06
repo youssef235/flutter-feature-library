@@ -242,10 +242,12 @@ void registerDetailTrackingTests() {
         ),
       );
 
-      expect(find.text('طلب #١٠٤٣'), findsOneWidget);
+      expect(find.text('طلب'), findsOneWidget);
+      expect(find.text('#١٠٤٣'), findsOneWidget);
       expect(find.text('اتسلّم'), findsOneWidget);
+      expect(find.text('مطعم الشرق'), findsOneWidget);
       expect(
-        find.text('مطعم الشرق — الثلاثاء ٢٤ نوفمبر، ١٠:٢٧ م'),
+        find.text('الثلاثاء ٢٤ نوفمبر، ١٠:٢٧ م'),
         findsOneWidget,
       );
       expect(find.text('الأصناف (٤)'), findsOneWidget);

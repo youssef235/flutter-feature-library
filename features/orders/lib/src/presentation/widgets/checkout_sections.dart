@@ -175,23 +175,21 @@ class OrderTotalsCard extends StatelessWidget {
   final Order order;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
-    radius: 18,
-    padding: const EdgeInsets.all(16),
-    child: Column(
-      children: [
-        _TotalsRow('المجموع الفرعي', ordersPrice(order.subtotal)),
-        if (order.couponCode != null)
-          _TotalsRow(
-            'الخصم (${order.couponCode})',
-            '-${ordersPrice(order.discount)}',
-            color: ordersGreen,
-          ),
-        _TotalsRow('التوصيل + الخدمة', ordersPrice(order.deliveryAndService)),
-        Divider(color: Midnight.line, height: 16),
-        _TotalsRow('الإجمالي المدفوع', ordersPrice(order.total), bold: true),
-      ],
-    ),
+  Widget build(BuildContext context) => Column(
+    children: [
+      _TotalsRow('المجموع الفرعي', ordersPrice(order.subtotal)),
+      if (order.couponCode != null)
+        _TotalsRow(
+          'الخصم (${order.couponCode})',
+          ordersPrice(order.discount),
+          color: Midnight.accent,
+        ),
+      _TotalsRow('التوصيل + الخدمة', ordersPrice(order.deliveryAndService)),
+      const SizedBox(height: 6),
+      Container(height: 1, color: Midnight.line),
+      const SizedBox(height: 6),
+      _TotalsRow('الإجمالي المدفوع', ordersPrice(order.total), bold: true),
+    ],
   );
 }
 

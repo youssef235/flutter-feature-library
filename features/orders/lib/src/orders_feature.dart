@@ -60,7 +60,7 @@ final class OrdersFeature extends FeatureModule {
 
   @override
   void init(FeatureContext context) {
-    _repository = _repositoryOverride ?? FakeOrdersRepository();
+    _repository = _repositoryOverride ?? FakeOrdersRepository.demo();
     _cubit = OrdersCubit(repository: _repository, eventBus: context.eventBus);
   }
 
