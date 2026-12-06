@@ -26,7 +26,15 @@ else
 fi
 GRADLE=app/android/app/build.gradle.kts
 MANIFEST=app/android/app/src/main/AndroidManifest.xml
-sed -i.bak "s/applicationId = \".*\"/applicationId = \"${PKG}\"/" "$GRADLE" && rm -f "$GRADLE.bak"
+# The app's gradle may pin the id as a literal or read it from
+# gradle.properties (bannaApplicationId); both forms become this app's own id.
+# A shape this does not match stops the build instead of shipping every app
+# with the shared default package.
+sed -i.bak -E "s/^([[:space:]]*applicationId[[:space:]]*=[[:space:]]*).*/\1\"${PKG}\"/" "$GRADLE" && rm -f "$GRADLE.bak"
+if ! grep -q "applicationId = \"${PKG}\"" "$GRADLE"; then
+  echo "applicationId was not rewritten in $GRADLE" >&2
+  exit 1
+fi
 "$PYTHON" - "$MANIFEST" "$APP_NAME" <<'PY'
 import re,sys
 p,name=sys.argv[1],sys.argv[2]

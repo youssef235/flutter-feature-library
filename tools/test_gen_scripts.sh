@@ -11,6 +11,23 @@ echo 'applicationId = "x"' > "$tmp/app/android/app/build.gradle.kts"
 echo '<application android:label="x"/>' > "$tmp/app/android/app/src/main/AndroidManifest.xml"
 cd "$tmp"; bad=0
 ck() { if [ "$2" != "$3" ]; then echo "FAIL $1: got '$2' want '$3'"; bad=1; fi; }
+# the real tree reads the id from gradle.properties (bannaApplicationId) instead
+# of a literal: the generator must still give each app its own package, and two
+# apps must never share one.
+printf 'val bannaApplicationId = (project.findProperty("bannaApplicationId") as String?) ?: "com.banna.store"\nandroid {\n    applicationId = bannaApplicationId\n}\n' > "$tmp/app/android/app/build.gradle.kts"
+vpkg1="app.banna.gen.a$(printf '%s' proof-var-1 | sha256sum | cut -c1-12)"
+vpkg2="app.banna.gen.a$(printf '%s' proof-var-2 | sha256sum | cut -c1-12)"
+ck variable-form "$(tools/gen_app.sh proof-var-1 V store)" "package=$vpkg1"
+ck variable-form-applied "$(grep -o 'applicationId = "[^"]*"' app/android/app/build.gradle.kts)" "applicationId = \"$vpkg1\""
+tools/gen_app.sh proof-var-2 V store >/dev/null
+ck variable-form-distinct "$(grep -o 'applicationId = "[^"]*"' app/android/app/build.gradle.kts)" "applicationId = \"$vpkg2\""
+if [ "$vpkg1" = "$vpkg2" ]; then echo "FAIL two apps share one applicationId"; bad=1; fi
+# a gradle that does not have the anchor at all stops the build instead of
+# shipping the shared default package
+echo 'android { }' > "$tmp/app/android/app/build.gradle.kts"
+tools/gen_app.sh proof-var-3 V store >/dev/null 2>&1; ck variable-form-missing-anchor $? 1
+# put the literal fixture back: the preset cases below build on it
+echo 'applicationId = "x"' > "$tmp/app/android/app/build.gradle.kts"
 # a preset id still works, and keeps the legacy / composed package id schemes
 ck legacy "$(tools/gen_app.sh proof-rest-1 R restaurant)" "package=app.banna.gen.aproof_rest_1"
 ck composed "$(tools/gen_app.sh proof-store-1 S store)" "package=app.banna.gen.a$(printf '%s' proof-store-1 | sha256sum | cut -c1-12)"
