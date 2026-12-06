@@ -6,6 +6,7 @@ import '../../booking_flow_config.dart';
 import '../../domain/entities/booking_availability.dart';
 import '../cubit/booking_flow_cubit.dart';
 import '../widgets/flow_format.dart';
+import '../widgets/week_strip.dart';
 import 'booking_slots_screen.dart';
 
 /// The calendar step in the Atelier language: a hairline date strip, the
@@ -130,7 +131,12 @@ class BookingCalendarScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      _DateStrip(availability: availability, state: state),
+                      WeekStrip(
+                        availability: availability,
+                        selectedDateId: state.selectedDateId,
+                        onSelect: (dateId) =>
+                            context.read<BookingFlowCubit>().selectDay(dateId),
+                      ),
                       const SizedBox(height: 20),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -173,79 +179,6 @@ String _closedNote(BookingAvailability availability) {
   if (closed.isEmpty) return '';
   final first = closed.first;
   return 'يوم ${first.weekdayLabel} ${first.dayNum} الصالون مقفول — إجازة أسبوعية';
-}
-
-/// The date strip: seven hairline cells, the chosen one filled with ink.
-class _DateStrip extends StatelessWidget {
-  const _DateStrip({required this.availability, required this.state});
-
-  final BookingAvailability availability;
-  final BookingFlowState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final cubit = context.read<BookingFlowCubit>();
-    final cells = <Widget>[];
-    for (final day in availability.days.take(7)) {
-      if (cells.isNotEmpty) cells.add(const SizedBox(width: 6));
-      final selected = day.dateId == state.selectedDateId;
-      final open = !day.closed && day.availableCount > 0;
-      cells.add(
-        Expanded(
-          child: GestureDetector(
-            key: Key('booking_flow.day.${day.dateId}'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () => cubit.selectDay(day.dateId),
-            child: Container(
-              height: 52,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: selected ? Midnight.ink : null,
-                border: Border.all(
-                  color: selected ? Midnight.ink : Midnight.line,
-                ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    day.weekdayLabel,
-                    style: MidnightType.label.copyWith(
-                      height: 1.2,
-                      color: selected
-                          ? Midnight.bg
-                          : open
-                          ? Midnight.muted
-                          : Midnight.label,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    day.dayNum,
-                    style: MidnightType.bodyStrong.copyWith(
-                      height: 1.2,
-                      color: selected
-                          ? Midnight.bg
-                          : open
-                          ? Midnight.ink
-                          : Midnight.label,
-                      decoration: day.closed
-                          ? TextDecoration.lineThrough
-                          : null,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Row(children: cells),
-    );
-  }
 }
 
 class _SelectedDayFacts extends StatelessWidget {

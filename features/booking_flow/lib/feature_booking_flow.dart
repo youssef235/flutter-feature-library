@@ -14,3 +14,4 @@ export 'src/presentation/cubit/booking_flow_cubit.dart';
 export 'src/presentation/screens/booking_calendar_screen.dart';
 export 'src/presentation/screens/booking_slots_screen.dart';
 export 'src/presentation/screens/booking_confirm_screen.dart';
+export 'src/presentation/widgets/week_strip.dart';
