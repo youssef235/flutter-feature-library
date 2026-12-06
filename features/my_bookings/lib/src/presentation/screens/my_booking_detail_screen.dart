@@ -138,7 +138,7 @@ class MyBookingDetailScreen extends StatelessWidget {
                       ),
                       Column(
                         children: [
-                          _Line('رقم الحجز', '${b.number}#'),
+                          _Line('رقم الحجز', b.number),
                           _Line('العربون المطلوب', myBookingsPrice(b.payNowEgp)),
                           _Line(
                             'الباقي في الصالون',
