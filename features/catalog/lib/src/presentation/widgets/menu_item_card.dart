@@ -72,21 +72,25 @@ class MenuItemCard extends StatelessWidget {
                       fontFeatures: MidnightType.tabular,
                     ),
                   ),
-                  if (item.imageUrl != null) ...[
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 64,
-                      height: 64,
-                      child: ColoredBox(
-                        color: Midnight.placeholder,
-                        child: ContentImage(
-                          imageUrl: item.imageUrl,
-                          iconKey: item.iconKey,
-                          color: Midnight.muted,
-                        ),
-                      ),
-                    ),
-                  ],
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 64,
+                    height: 64,
+                    child: item.imageUrl == null
+                        ? DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Midnight.line),
+                            ),
+                          )
+                        : ColoredBox(
+                            color: Midnight.placeholder,
+                            child: ContentImage(
+                              imageUrl: item.imageUrl,
+                              iconKey: item.iconKey,
+                              color: Midnight.muted,
+                            ),
+                          ),
+                  ),
                   const SizedBox(width: 12),
                   Container(
                     width: 30,

@@ -32,7 +32,6 @@ final class FakeCatalogRepository implements CatalogRepository {
     items: [
       MenuItem(
         id: 'item-classic-burger',
-        imageUrl: 'asset:assets/placeholders/menu-classic-burger.png',
         categoryId: 'cat-burger',
         name: 'برجر كلاسيك',
         description:
@@ -56,7 +55,6 @@ final class FakeCatalogRepository implements CatalogRepository {
       ),
       MenuItem(
         id: 'item-double-cheese',
-        imageUrl: 'asset:assets/placeholders/menu-double-cheese.png',
         categoryId: 'cat-burger',
         name: 'دبل تشيز برجر',
         description: 'قطعتا لحم، جبنة مضاعفة، بصل مكرمل',
@@ -64,7 +62,6 @@ final class FakeCatalogRepository implements CatalogRepository {
       ),
       MenuItem(
         id: 'item-shawarma-arabi',
-        imageUrl: 'asset:assets/placeholders/menu-shawarma.png',
         categoryId: 'cat-shawarma',
         name: 'شاورما عربي',
         description: 'لحم مشوي على السيخ، ثومية، مخلل',
@@ -72,7 +69,6 @@ final class FakeCatalogRepository implements CatalogRepository {
       ),
       MenuItem(
         id: 'item-cheese-fries',
-        imageUrl: 'asset:assets/placeholders/menu-cheese-fries.png',
         categoryId: 'cat-snacks',
         name: 'بطاطس تشيز صوص',
         description: 'بطاطس مقرمشة بصوص الجبنة والهالبينو',
@@ -80,7 +76,6 @@ final class FakeCatalogRepository implements CatalogRepository {
       ),
       MenuItem(
         id: 'item-lotus-shake',
-        imageUrl: 'asset:assets/placeholders/menu-lotus-shake.png',
         categoryId: 'cat-drinks',
         name: 'ميلك شيك لوتس',
         description: 'آيس كريم فانيليا، بسكويت لوتس، كريمة',
