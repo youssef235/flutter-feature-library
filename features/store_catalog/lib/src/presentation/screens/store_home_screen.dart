@@ -224,7 +224,9 @@ class StoreHomeScreen extends StatelessWidget {
                         height: 76,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: MidnightTint.violet.acc.withValues(alpha: 0.16),
+                          color: MidnightTint.violet.acc.withValues(
+                            alpha: 0.16,
+                          ),
                           border: Border.all(
                             color: MidnightTint.violet.acc.withValues(
                               alpha: 0.38,
@@ -274,7 +276,7 @@ class StoreHomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _grid(context, home.flashProducts, maxColumns: wide ? 4 : 2),
+                _flashRow(context, home.flashProducts, wide: wide),
                 const SizedBox(height: 18),
               ],
               Row(
@@ -316,40 +318,64 @@ class StoreHomeScreen extends StatelessWidget {
     );
   }
 
+  /// The flash offers: as many cards as the offers, never two cards stranded
+  /// in a wide row with empty cells beside them.
+  Widget _flashRow(
+    BuildContext context,
+    List<StoreProduct> products, {
+    required bool wide,
+  }) {
+    final columns = products.length.clamp(2, wide ? 4 : 2);
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: columns * 272.0),
+        child: GridView.count(
+          crossAxisCount: columns,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 0.78,
+          children: _cards(context, products),
+        ),
+      ),
+    );
+  }
+
   Widget _grid(
     BuildContext context,
     List<StoreProduct> products, {
     int maxColumns = 5,
   }) => LayoutBuilder(
-        builder: (context, box) {
-          // Wide screens get more columns instead of two stretched cards.
-          final width = box.maxWidth;
-          final columns =
-              (width >= 1200
-                      ? 5
-                      : width >= 900
-                      ? 4
-                      : width >= 620
-                      ? 3
-                      : 2)
-                  .clamp(2, maxColumns);
-          final ratio = switch (columns) {
-            2 => 0.78,
-            3 => 0.86,
-            4 => 0.92,
-            _ => 1.0,
-          };
-          return GridView.count(
-            crossAxisCount: columns,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: ratio,
-            children: _cards(context, products),
-          );
-        },
+    builder: (context, box) {
+      // Wide screens get more columns instead of two stretched cards.
+      final width = box.maxWidth;
+      final columns =
+          (width >= 1200
+                  ? 5
+                  : width >= 900
+                  ? 4
+                  : width >= 620
+                  ? 3
+                  : 2)
+              .clamp(2, maxColumns);
+      final ratio = switch (columns) {
+        2 => 0.78,
+        3 => 0.86,
+        4 => 0.92,
+        _ => 1.0,
+      };
+      return GridView.count(
+        crossAxisCount: columns,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: ratio,
+        children: _cards(context, products),
       );
+    },
+  );
 
   /// The category tiles: a scroll strip on a phone, a wrapped set of tiles
   /// when the page is wide enough to show them all.
