@@ -125,24 +125,19 @@ class _SortChip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 14),
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: on
-          ? MidnightTint.violet.acc.withValues(alpha: 0.180)
-          : Midnight.glass2,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: on ? MidnightTint.violet.acc : Midnight.line),
+      border: Border.all(color: on ? Midnight.accent : Midnight.line),
     ),
     child: Row(
       children: [
         if (icon != null) ...[
-          Icon(icon, size: 13, color: Midnight.label),
+          Icon(icon, size: 13, color: Midnight.muted),
           const SizedBox(width: 5),
         ],
         Text(
           label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            color: on ? const Color(0xFFC4B5FD) : Midnight.label,
+          style: MidnightType.label.copyWith(
+            color: on ? Midnight.accent : Midnight.muted,
+            fontWeight: on ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
       ],
