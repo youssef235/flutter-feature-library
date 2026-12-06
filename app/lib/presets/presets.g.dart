@@ -45,11 +45,10 @@ const List<Preset> builtInPresets = [
     icon: 'layers_outlined',
     components: ['auth', 'store_catalog', 'store_cart', 'store_payment', 'store_orders', 'store_favorites', 'store_coupons', 'store_support', 'notifications', 'profile', 'settings'],
     tabs: [
-      PresetTab('الرئيسية', 'storefront_rounded', '/store'),
-      PresetTab('السلة', 'shopping_cart_rounded', '/store-cart'),
-      PresetTab('طلباتي', 'receipt_long_rounded', '/store-orders'),
-      PresetTab('حسابي', 'person_rounded', '/profile'),
-      PresetTab('المزيد', 'grid_view_rounded', '/__more'),
+      PresetTab('الرئيسية', 'home_outlined', '/store'),
+      PresetTab('الأقسام', 'grid_view_outlined', '/store-categories'),
+      PresetTab('المفضلة', 'favorite_border', '/store-favorites'),
+      PresetTab('حسابي', 'person_outline', '/profile'),
     ],
   ),
 ];

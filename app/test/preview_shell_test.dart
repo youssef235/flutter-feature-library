@@ -67,8 +67,10 @@ void main() {
       ),
     );
     expect(find.text('الرئيسية'), findsOneWidget);
-    expect(find.text('السلة'), findsOneWidget);
-    expect(find.text('طلباتي'), findsNothing);
+    // The store nav is the approved four tabs, and only the ones whose route
+    // is registered are drawn.
+    expect(find.text('الأقسام'), findsNothing);
+    expect(find.text('المفضلة'), findsNothing);
     expect(find.text('حسابي'), findsNothing);
   });
 }

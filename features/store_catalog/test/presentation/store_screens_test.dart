@@ -344,29 +344,6 @@ void main() {
   });
 }
 
-/// The store whose flash sale ended two hours ago.
-class _EndedFlashRepository implements StoreCatalogRepository {
-  final _fake = FakeStoreCatalogRepository();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => Function.apply(
-    // ignore: avoid_dynamic_calls
-    (_fake as dynamic).noSuchMethod,
-    [invocation],
-  );
-
-  @override
-  Future<StoreHome> home() async {
-    final h = await _fake.home();
-    return StoreHome(
-      storeName: h.storeName,
-      categories: h.categories,
-      flashProducts: h.flashProducts,
-      flashEndsAt: DateTime.now().subtract(const Duration(hours: 2)),
-      newProducts: h.newProducts,
-    );
-  }
-}
 
 class _EmptyHomeRepository implements StoreCatalogRepository {
   final _fake = FakeStoreCatalogRepository();

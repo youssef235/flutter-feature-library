@@ -94,6 +94,11 @@ class Presets {
     'layers_outlined': Icons.layers_outlined,
     'event_available': Icons.event_available,
     'add_box_outlined': Icons.add_box_outlined,
+    // The store nav is drawn in outline: the approved home render.
+    'home_outlined': Icons.home_outlined,
+    'grid_view_outlined': Icons.grid_view_outlined,
+    'favorite_border': Icons.favorite_border,
+    'person_outline': Icons.person_outline,
   };
 
   static IconData iconFor(String name) => icons[name] ?? Icons.circle;

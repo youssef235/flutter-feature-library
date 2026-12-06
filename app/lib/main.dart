@@ -508,26 +508,24 @@ class _BannaAppState extends State<BannaApp> {
           cart.cubit.confirmOrder();
           return;
         }
-      payment.orderCreator = () async {
-        // The order exists before the intent: the server reads the amount
-        // from it. Cash on delivery carries its own label, a card pays now.
-        cart.cubit.selectPayment(
-          payment.cubit.state.choice == StorePaymentChoice.cashOnDelivery
-              ? 'الدفع عند الاستلام'
-              : 'card',
-        );
-        await cart.cubit.confirmOrder();
-        return cart.cubit.state.lastOrder?.orderNumber;
-      };
+        payment.orderCreator = () async {
+          // The order exists before the intent: the server reads the amount
+          // from it. Cash on delivery carries its own label, a card pays now.
+          cart.cubit.selectPayment(
+            payment.cubit.state.choice == StorePaymentChoice.cashOnDelivery
+                ? 'الدفع عند الاستلام'
+                : 'card',
+          );
+          await cart.cubit.confirmOrder();
+          return cart.cubit.state.lastOrder?.orderNumber;
+        };
         payment.loadFor(uid, total: event.total);
         _navigatorKey.currentState?.pushNamed(StorePaymentFeature.homeRoute);
       }),
     );
     _storeFlow.add(
       widget.eventBus.on<StorePaymentCompleted>().listen((event) {
-        final cart = widget.features
-            .whereType<StoreCartFeature>()
-            .firstOrNull;
+        final cart = widget.features.whereType<StoreCartFeature>().firstOrNull;
         // The method the user actually chose is the one the order carries.
         cart?.cubit.selectPayment(event.methodLabel);
         cart?.cubit.confirmOrder();
@@ -822,7 +820,10 @@ class _BannaAppState extends State<BannaApp> {
                       throw StateError('preview session did not arrive');
                     }
                     if (client != null) {
-                      PreviewSession.applySession(api: client, session: session);
+                      PreviewSession.applySession(
+                        api: client,
+                        session: session,
+                      );
                     }
                     return;
                   }
@@ -839,15 +840,38 @@ class _BannaAppState extends State<BannaApp> {
                 if (appId == null || client == null) return;
                 await PreviewSession.start(api: client, appId: appId);
               },
-              builder: (_) => PreviewShell(
-                tabs: tabs,
-                builders: routeMap,
-                // A preview of the owner's own app shows that app's real
-                // data, so the sample-data line would be a lie.
-                notice: widget.embed?.ownerAppId == null
-                    ? previewDataNotice
-                    : null,
-              ),
+              builder: (_) {
+                // Same rule as the generated app: a template with no "المزيد"
+                // tab carries those rows under the account tab, and a build
+                // with no profile screen keeps the tab instead of losing them.
+                final presetHasMoreTab = tabs.any((t) => t.route == moreRoute);
+                final hasAccountTab = tabs.any(
+                  (t) => t.route == ProfileFeature.profileRoute,
+                );
+                ProfileFeature.footerBuilder =
+                    presetHasMoreTab || !hasAccountTab
+                    ? null
+                    : (context) =>
+                          MoreRows(entries: moreEntriesFor(routeMap.keys));
+                if (!presetHasMoreTab && !hasAccountTab) {
+                  tabs.add(
+                    const PreviewTab(
+                      'المزيد',
+                      Icons.grid_view_rounded,
+                      moreRoute,
+                    ),
+                  );
+                }
+                return PreviewShell(
+                  tabs: tabs,
+                  builders: routeMap,
+                  // A preview of the owner's own app shows that app's real
+                  // data, so the sample-data line would be a lie.
+                  notice: widget.embed?.ownerAppId == null
+                      ? previewDataNotice
+                      : null,
+                );
+              },
             ),
           );
         }

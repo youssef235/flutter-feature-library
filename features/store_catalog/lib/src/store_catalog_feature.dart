@@ -8,6 +8,7 @@ import 'domain/repositories/store_catalog_repository.dart';
 import 'data/repositories/fake_store_catalog_repository.dart';
 import 'presentation/cubit/store_catalog_cubit.dart';
 import 'presentation/cubit/store_reviews_cubit.dart';
+import 'presentation/screens/store_categories_screen.dart';
 import 'presentation/screens/store_home_screen.dart';
 import 'presentation/screens/store_reviews_screen.dart';
 
@@ -36,6 +37,9 @@ final class StoreCatalogFeature extends FeatureModule {
   static String? storeNameOverride;
 
   static const String homeRoute = '/store';
+
+  /// The categories index: the target of the store's "الأقسام" tab.
+  static const String categoriesRoute = '/store-categories';
   static const String reviewsRoute = '/store-reviews';
 
   /// The mounted configuration; defaults match module.yaml.
@@ -90,6 +94,8 @@ final class StoreCatalogFeature extends FeatureModule {
       value: _cubit,
       child: StoreHomeScreen(config: config, cartCount: cartCount),
     ),
+    categoriesRoute: (context) =>
+        BlocProvider.value(value: _cubit, child: const StoreCategoriesScreen()),
     if (config.reviewsEnabled)
       reviewsRoute: (context) => BlocProvider.value(
         value: _reviewsCubit,

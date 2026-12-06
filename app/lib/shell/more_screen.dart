@@ -18,6 +18,10 @@ class MoreEntry {
 /// screen it does not contain. Routes are plain strings: the shell knows
 /// route names, never feature code (rule 11).
 const List<MoreEntry> storeMoreEntries = [
+  // The store's own tabs (cart, orders) become rows: the store nav has four
+  // tabs and these two have no tab of their own there.
+  MoreEntry('طلباتي', Icons.receipt_long_rounded, '/store-orders'),
+  MoreEntry('السلة', Icons.shopping_cart_rounded, '/store-cart'),
   MoreEntry('الإشعارات', Icons.notifications_rounded, '/notifications'),
   MoreEntry('المفضلة', Icons.favorite_rounded, '/store-favorites'),
   MoreEntry('الكوبونات', Icons.local_offer_rounded, '/store-coupons'),
@@ -97,54 +101,74 @@ class MoreScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              // One card, so the rows read as a list on a wide page instead
-              // of three lines pinned to the two ends of the window.
-              Material(
-                color: Theme.of(context).cardColor,
-                elevation: 2,
-                shadowColor: const Color(0x22000000),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(
-                    color: Theme.of(context).dividerColor
-                        .withValues(alpha: .45),
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    for (final e in entries)
-                      ListTile(
-                        key: Key('more_${e.route}'),
-                        leading: Icon(e.icon, color: Midnight.muted),
-                        title: Text(
-                          e.label,
-                          style: TextStyle(color: Midnight.ink),
-                        ),
-                        trailing: Icon(
-                          Icons.chevron_left_rounded,
-                          color: Midnight.muted,
-                        ),
-                        onTap: () => Navigator.of(context).pushNamed(e.route),
-                      ),
-                    if (onSignOut != null)
-                      ListTile(
-                        key: const Key('more_sign_out'),
-                        leading: Icon(
-                          Icons.logout_rounded,
-                          color: Midnight.muted,
-                        ),
-                        title: Text(
-                          'تسجيل الخروج',
-                          style: TextStyle(color: Midnight.ink),
-                        ),
-                        onTap: onSignOut,
-                      ),
-                  ],
-                ),
-              ),
+              MoreRows(entries: entries, onSignOut: onSignOut),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The rows themselves, in the approved language: hairlines instead of a card,
+/// no shadow, one line per destination. Used by the "المزيد" list and by the
+/// account tab of a template that has no "المزيد" tab.
+class MoreRows extends StatelessWidget {
+  const MoreRows({super.key, required this.entries, this.onSignOut});
+
+  final List<MoreEntry> entries;
+  final VoidCallback? onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (final e in entries) ...[
+          _Row(
+            key: Key('more_${e.route}'),
+            icon: e.icon,
+            label: e.label,
+            onTap: () => Navigator.of(context).pushNamed(e.route),
+          ),
+          Divider(height: 1, thickness: 1, color: Midnight.line),
+        ],
+        if (onSignOut != null)
+          _Row(
+            key: const Key('more_sign_out'),
+            icon: Icons.logout_rounded,
+            label: 'تسجيل الخروج',
+            onTap: onSignOut!,
+          ),
+      ],
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({super.key, required this.icon, required this.label, this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 15),
+        child: Row(
+          children: [
+            Icon(icon, size: 19, color: Midnight.muted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: MidnightType.body.copyWith(color: Midnight.ink),
+              ),
+            ),
+            Icon(Icons.chevron_left_rounded, size: 18, color: Midnight.muted),
+          ],
         ),
       ),
     );

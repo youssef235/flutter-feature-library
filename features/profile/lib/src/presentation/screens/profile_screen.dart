@@ -10,7 +10,12 @@ import '../widgets/profile_header.dart';
 /// Read-only profile view in the platform's design language. Pure UI
 /// (standing rule 12): renders [ProfileState] and forwards taps.
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.footer});
+
+  /// Rendered after the profile's own actions. The host uses it to keep the
+  /// destinations that have no tab (orders, settings, notifications...) one tap
+  /// away from the account tab. Null in a host that gives them their own tab.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +57,13 @@ class ProfileScreen extends StatelessWidget {
                           onRetry: () => context.read<ProfileCubit>().retry(),
                         );
                       }
-                      return _Body(state: state, tint: tint);
+                      return _Body(
+                        state: state,
+                        tint: tint,
+                        footer:
+                            footer ??
+                            ProfileFeature.footerBuilder?.call(context),
+                      );
                     case ProfileStatus.ready:
                     case ProfileStatus.saving:
                       if (state.profile == null) {
@@ -71,10 +82,11 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.state, required this.tint});
+  const _Body({required this.state, required this.tint, this.footer});
 
   final ProfileState state;
   final MidnightTint tint;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +154,7 @@ class _Body extends StatelessWidget {
           label: 'تسجيل الخروج',
           onPressed: () => context.read<ProfileCubit>().requestSignOut(),
         ),
+        if (footer != null) ...[const SizedBox(height: 18), footer!],
       ],
     );
   }

@@ -51,7 +51,9 @@ void main() {
   });
 
   test('restaurant and bookings previews carry the المزيد tab', () {
-    for (final id in ['restaurant', 'bookings', 'store']) {
+    // The store's nav is the approved four tabs: its rows live in the account
+    // tab instead, and this test is about the templates that keep the tab.
+    for (final id in ['restaurant', 'bookings']) {
       expect(
         previewTabs[id]!.map((t) => t.route),
         contains(moreRoute),

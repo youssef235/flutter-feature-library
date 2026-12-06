@@ -54,12 +54,13 @@ void main() {
           ['حسابي', Icons.person_rounded, '/profile'],
           ['المزيد', Icons.grid_view_rounded, moreRoute],
         ],
+        // The store nav is the approved render's four tabs; cart and orders
+        // are rows inside the account tab instead.
         'store': [
-          ['الرئيسية', Icons.storefront_rounded, '/store'],
-          ['السلة', Icons.shopping_cart_rounded, '/store-cart'],
-          ['طلباتي', Icons.receipt_long_rounded, '/store-orders'],
-          ['حسابي', Icons.person_rounded, '/profile'],
-          ['المزيد', Icons.grid_view_rounded, moreRoute],
+          ['الرئيسية', Icons.home_outlined, '/store'],
+          ['الأقسام', Icons.grid_view_outlined, '/store-categories'],
+          ['المفضلة', Icons.favorite_border, '/store-favorites'],
+          ['حسابي', Icons.person_outline, '/profile'],
         ],
         'restaurant': [
           ['المنيو', Icons.restaurant_menu_rounded, '/catalog/menu'],

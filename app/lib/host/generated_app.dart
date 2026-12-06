@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:feature_notifications/feature_notifications.dart';
+import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
@@ -214,6 +215,21 @@ class _GeneratedAppState extends State<GeneratedApp> {
       GeneratedConfig.tabsFor(widget.template),
       routeMap.keys,
     );
+    // A template with no "المزيد" tab (the store) carries those destinations
+    // under the account tab, so orders, settings and notifications never become
+    // unreachable just because the nav lost a tab. With no profile screen there
+    // is nothing to carry them, so the tab comes back instead.
+    final presetHasMoreTab = GeneratedConfig.tabsFor(widget.template)
+        .any((t) => t.route == moreRoute);
+    final hasAccountTab = tabs.any(
+      (t) => t.route == ProfileFeature.profileRoute,
+    );
+    ProfileFeature.footerBuilder = presetHasMoreTab || !hasAccountTab
+        ? null
+        : (context) => MoreRows(entries: moreEntriesFor(routeMap.keys));
+    if (!presetHasMoreTab && !hasAccountTab) {
+      tabs.add(const PreviewTab('المزيد', Icons.grid_view_rounded, moreRoute));
+    }
     return MaterialApp(
       title: GeneratedConfig.title,
       navigatorKey: _navigatorKey,

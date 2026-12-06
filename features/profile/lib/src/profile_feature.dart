@@ -19,6 +19,11 @@ final class ProfileFeature extends FeatureModule {
   ProfileFeature({ProfileRepository? repository})
     : _repositoryOverride = repository;
 
+  /// Rendered under the profile's own actions. A host whose template gives
+  /// orders, settings and notifications no tab of their own sets this, so the
+  /// account screen stays the way to reach them. Null when they have a tab.
+  static WidgetBuilder? footerBuilder;
+
   static const String profileRoute = '/profile';
   static const String editProfileRoute = '/profile/edit';
 

@@ -174,15 +174,18 @@ void main() {
 
     testWidgets('the whole template when nothing is selected', (t) async {
       await open(t, '/preview-embed/tpl-store');
-      expect(find.text('السلة'), findsOneWidget);
-      expect(find.text('طلباتي'), findsOneWidget);
+      // The store nav is the approved four tabs; cart and orders are rows in
+      // the account tab, not tabs of their own.
+      expect(find.text('الأقسام'), findsOneWidget);
+      expect(find.text('المفضلة'), findsOneWidget);
+      expect(find.text('حسابي'), findsOneWidget);
     });
 
     testWidgets('two features: the other tabs are gone', (t) async {
       await open(t, '/preview-embed/tpl-store?f=store_catalog,store_favorites');
       expect(find.text('الرئيسية'), findsOneWidget);
-      expect(find.text('السلة'), findsNothing);
-      expect(find.text('طلباتي'), findsNothing);
+      expect(find.text('الأقسام'), findsOneWidget);
+      expect(find.text('حسابي'), findsNothing);
     });
 
     testWidgets('without the profile the profile tab is gone', (t) async {
@@ -198,8 +201,8 @@ void main() {
 
     testWidgets('a different selection gives different tabs', (t) async {
       await open(t, '/preview-embed/tpl-store?f=store_catalog,store_cart');
-      expect(find.text('السلة'), findsOneWidget);
-      expect(find.text('طلباتي'), findsNothing);
+      expect(find.text('الأقسام'), findsOneWidget);
+      expect(find.text('المفضلة'), findsNothing);
     });
   });
 
