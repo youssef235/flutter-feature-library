@@ -148,6 +148,7 @@ class OrderConfirmScreen extends StatelessWidget {
                 children: [
                   Text(
                     order.orderNumber,
+                    textDirection: TextDirection.ltr,
                     style: MidnightType.label.copyWith(
                       color: Midnight.accent,
                       fontFeatures: MidnightType.tabular,
