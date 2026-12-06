@@ -183,7 +183,7 @@ const List<PlatformFeature> platformFeatures = [
     subtitle: 'إصدار آيفون وآيباد',
     icon: Icons.phone_iphone,
     status: 'قريبًا',
-    about: 'نسخة iOS من نفس التطبيق للنشر على App Store. الصفحة دي شكل الميزة النهائي ببيانات مثال.',
+    about: 'بناء iOS متاح من المنصة: unsigned build وتصدير السورس. التوقيع والتثبيت بيتموا على ماك بـXcode وحساب Apple. الصفحة دي شكل الميزة النهائي ببيانات مثال.',
     stats: [
       ('الحد الأدنى', 'iOS 14'),
       ('Bundle ID', 'com.example.alnada'),
@@ -191,7 +191,7 @@ const List<PlatformFeature> platformFeatures = [
     ],
     rowsTitle: 'المتطلبات',
     rows: [
-      ('حساب Apple Developer', 'مطلوب (اشتراك سنوي)', 'خارجي'),
+      ('حساب Apple Developer', 'مطلوب للتوقيع على ماك', 'خارجي'),
       ('شهادات التوقيع', 'تُنشأ من حسابك', 'مطلوب'),
       ('TestFlight', 'لتجربة التطبيق قبل النشر', 'اختياري'),
     ],
