@@ -145,6 +145,7 @@ flutter:
     - assets/home/
     - assets/templates/
     - assets/dashboard/
+    - assets/placeholders/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

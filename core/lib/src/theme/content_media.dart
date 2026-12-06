@@ -62,6 +62,17 @@ class ContentImage extends StatelessWidget {
     );
     final url = imageUrl;
     if (url == null || url.isEmpty) return icon;
+    // A placeholder that ships with the app (demo/preview data): `asset:...`.
+    // Everything else stays a backend URL, unchanged.
+    if (url.startsWith('asset:')) {
+      return Image.asset(
+        url.substring('asset:'.length),
+        fit: fit,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (_, _, _) => icon,
+      );
+    }
     return Image.network(
       url,
       fit: fit,
