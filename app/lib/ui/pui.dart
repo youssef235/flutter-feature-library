@@ -258,7 +258,9 @@ class PuiIconTile extends StatelessWidget {
 class PuiChevron extends StatelessWidget {
   const PuiChevron({super.key, this.back = true, this.color, this.size = 14});
 
-  /// Points left, the RTL "back" direction. False points right.
+  /// Points right, the RTL "back" direction (back goes to the start of the
+  /// line, which is the right edge in Arabic). False points left, the
+  /// "next" direction.
   final bool back;
   final Color? color;
   final double size;
@@ -293,9 +295,9 @@ class _ChevronPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final path = Path()
-      ..moveTo(back ? w * .62 : w * .38, h * .16)
-      ..lineTo(back ? w * .34 : w * .66, h * .5)
-      ..lineTo(back ? w * .62 : w * .38, h * .84);
+      ..moveTo(back ? w * .38 : w * .62, h * .16)
+      ..lineTo(back ? w * .66 : w * .34, h * .5)
+      ..lineTo(back ? w * .38 : w * .62, h * .84);
     canvas.drawPath(path, paint);
   }
 

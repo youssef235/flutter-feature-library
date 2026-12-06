@@ -59,7 +59,8 @@ void main() {
 
     await tester.tap(find.text('رجوع'));
     await tester.pumpAndSettle();
-    expect(find.text('١'), findsWidgets);
+    // The dashboard counts in Latin digits (1), never Arabic-Indic (١).
+    expect(find.text('1'), findsWidgets);
 
     await tester.tap(find.text('المساعدة').first);
     await tester.pumpAndSettle();

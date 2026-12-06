@@ -429,7 +429,7 @@ class PlatformFeaturePage extends StatelessWidget {
           Row(
             children: [
               const PuiBrand(),
-              const Spacer(),
+              const SizedBox(width: 14),
               GestureDetector(
                 key: const Key('platform.back'),
                 behavior: HitTestBehavior.opaque,

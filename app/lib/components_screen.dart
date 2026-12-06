@@ -65,7 +65,7 @@ class ComponentsScreen extends StatelessWidget {
               Row(
                 children: [
                   const PuiBrand(),
-                  const Spacer(),
+                  const SizedBox(width: 14),
                   GestureDetector(
                     key: const Key('components.back'),
                     onTap: () => Navigator.of(context).maybePop(),
