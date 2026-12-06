@@ -1,8 +1,10 @@
 plugins {
-    id("com.google.gms.google-services")
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Google services runs last: it reads the Android plugin's variants and the
+    // app's google-services.json, so it cannot be declared before them.
+    id("com.google.gms.google-services")
 }
 
 // The one place the app's package name lives. It must match the Android app
