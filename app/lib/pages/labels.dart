@@ -14,13 +14,12 @@ const List<String> wizardSteps = [
   'المراجعة',
 ];
 
-String arabicDigits(Object n) {
-  const d = '٠١٢٣٤٥٦٧٨٩';
-  return n.toString().split('').map((c) {
-    final i = int.tryParse(c);
-    return i == null ? c : d[i];
-  }).join();
-}
+/// A number as it is shown to people: Latin digits (29, 24), never Arabic-Indic
+/// (٢٩), so counts read the same in every screen and in the address bar.
+String latinDigits(Object n) => n.toString();
+
+/// Kept as an alias for the callers that still spell it this way.
+String arabicDigits(Object n) => latinDigits(n);
 
 String timeLabel(int ms) {
   final diff = DateTime.now().difference(

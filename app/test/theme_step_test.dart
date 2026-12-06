@@ -66,7 +66,7 @@ void main() {
     tester,
   ) async {
     final (store, _) = await _toColors(tester);
-    expect(find.text('الخطوة ٣ من ٥ · الألوان'), findsOneWidget);
+    expect(find.text('الخطوة 3 من 5 · الألوان'), findsOneWidget);
     expect(find.text('شكل التطبيق'), findsOneWidget);
     expect(find.byKey(const Key('theme_preview')), findsOneWidget);
     expect(find.byKey(const Key('theme_mode_light')), findsOneWidget);

@@ -91,7 +91,7 @@ void main() {
     await pump(tester, const Size(1440, 900));
     await tester.tap(find.byKey(PlatformHomePage.newAppKey));
     await tester.pumpAndSettle();
-    expect(find.text('الخطوة ١ من ٥ · القالب'), findsOneWidget);
+    expect(find.text('الخطوة 1 من 5 · القالب'), findsOneWidget);
     store.dispose();
   });
 

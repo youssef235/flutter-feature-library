@@ -56,8 +56,8 @@ void main() {
   testWidgets('shows step, count, elapsed and the estimate label', (t) async {
     await pump(t, BuildProgress.fromJson(_json()));
     expect(find.byKey(const Key('build_step')), findsOneWidget);
-    expect(find.text('الخطوة ٦ من ١١'), findsOneWidget);
-    expect(find.text('الوقت: ٠٥:١٢'), findsOneWidget);
+    expect(find.text('الخطوة 6 من 11'), findsOneWidget);
+    expect(find.text('الوقت: 05:12'), findsOneWidget);
     expect(find.textContaining('تقدير تقريبي'), findsOneWidget);
     final bar = t.widget<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),
