@@ -52,51 +52,96 @@ class _TemplateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Color(template.colorValue);
-    return PuiCard(
-      radius: 18,
-      padding: const EdgeInsets.all(16),
+    final white = Colors.white;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: Color.lerp(color, Colors.white, .55),
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: Pui.line, width: 1.5),
-            ),
-            child: Icon(templateIcon(template.id), color: Pui.ink),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [color, Color.lerp(color, Colors.white, .34)!],
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  template.title,
-                  style: TextStyle(
-                    color: Pui.ink,
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: .3),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                width: 64,
+                height: 64,
+                child: Image.asset(
+                  'assets/templates/${template.id}.webp',
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.high,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, _, _) => ColoredBox(
+                    color: white.withValues(alpha: .18),
+                    child: Icon(templateIcon(template.id), color: white),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  template.blurb,
-                  style: TextStyle(color: Pui.muted, fontSize: 12),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${arabicDigits(template.screens)} شاشة · '
-                  '${arabicDigits(template.components.length)} مكوّنات',
-                  style: TextStyle(color: color, fontSize: 11.5),
-                ),
-              ],
+              ),
             ),
-          ),
-          const Icon(Icons.chevron_left, color: Pui.muted),
-        ],
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    template.kind,
+                    style: TextStyle(
+                      color: white.withValues(alpha: .95),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: .6,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    template.title,
+                    style: TextStyle(
+                      color: white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    template.blurb,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: white.withValues(alpha: .93),
+                      fontSize: 11.5,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${arabicDigits(template.screens)} شاشة · '
+                    '${arabicDigits(template.components.length)} مكوّنات',
+                    style: TextStyle(
+                      color: white.withValues(alpha: .95),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_left, color: white.withValues(alpha: .9)),
+          ],
+        ),
       ),
     );
   }
@@ -248,17 +293,63 @@ class TypeCard extends StatelessWidget {
                     center: const Alignment(0, 0.3),
                     radius: 0.9,
                     colors: [
-                      Pui.primary.withValues(alpha: 0.16),
-                      Pui.primary.withValues(alpha: 0.0),
+                      Color(template.colorValue).withValues(alpha: 0.18),
+                      Color(template.colorValue).withValues(alpha: 0.0),
                     ],
                   ),
                 ),
-                child: Image.asset(
-                  'assets/templates/${template.id}.webp',
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
-                  isAntiAlias: true,
-                  excludeFromSemantics: true,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Image.asset(
+                        'assets/templates/${template.id}.webp',
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                        isAntiAlias: true,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
+                    PositionedDirectional(
+                      top: 0,
+                      start: 12,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Color(template.colorValue),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          template.kind,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: .4,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (selected)
+                      PositionedDirectional(
+                        top: 0,
+                        end: 12,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Color(template.colorValue),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.check_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               )
             else
