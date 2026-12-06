@@ -197,7 +197,7 @@ class _OrderCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'طلب #${order.number}',
+                  'طلب رقم ${order.number}',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,

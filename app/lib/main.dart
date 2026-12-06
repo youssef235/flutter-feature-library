@@ -747,15 +747,26 @@ class _BannaAppState extends State<BannaApp> {
                 PreviewSession.onPreviewOpened?.call();
                 final ownerAppId = widget.embed?.ownerAppId;
                 if (ownerAppId != null) {
-                  // The page fetched this app's session with the owner's
-                  // token; this side only ever holds the customer token.
-                  final session = await awaitEmbedSession();
-                  if (session == null) {
-                    throw StateError('preview session did not arrive');
+                  if (EmbedRoute.waitsForParent(
+                    framed: embedIsFramed(),
+                    hasOwnerApp: true,
+                  )) {
+                    // The page fetched this app's session with the owner's
+                    // token; this side only ever holds the customer token.
+                    final session = await awaitEmbedSession();
+                    if (session == null) {
+                      throw StateError('preview session did not arrive');
+                    }
+                    if (client != null) {
+                      PreviewSession.applySession(api: client, session: session);
+                    }
+                    return;
                   }
-                  if (client != null) {
-                    PreviewSession.applySession(api: client, session: session);
-                  }
+                  // Opened on its own, with no page around it: sign in from
+                  // this origin's own session, the same call the preview
+                  // panel makes. No owner token crosses into a frame here.
+                  if (client == null) return;
+                  await PreviewSession.start(api: client, appId: ownerAppId);
                   return;
                 }
                 final appId = PreviewSession.appIds[id];

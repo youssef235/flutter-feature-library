@@ -5,3 +5,6 @@ typedef EmbedSession = ({String token, String? userId, String? appId});
 Future<EmbedSession?> awaitEmbedSession({
   Duration timeout = const Duration(seconds: 20),
 }) async => null;
+
+/// Not a browser: there is no page around this preview.
+bool embedIsFramed() => false;

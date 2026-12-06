@@ -42,3 +42,11 @@ Future<EmbedSession?> awaitEmbedSession({
     },
   );
 }
+
+/// Whether this preview runs inside a page that frames it. A preview opened
+/// on its own (`window.parent == window`) has no page to hand it a session.
+bool embedIsFramed() {
+  final parent = web.window.parent;
+  if (parent == null) return false;
+  return parent != web.window;
+}

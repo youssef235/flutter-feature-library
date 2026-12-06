@@ -79,7 +79,12 @@ class MoreScreen extends StatelessWidget {
         body: SafeArea(
           child: ListView(
             key: const Key('more_list'),
-            padding: const EdgeInsets.all(16),
+            padding: AppFrameInsets.list(
+              context,
+              maxWidth: 720,
+              top: 16,
+              bottom: 24,
+            ),
             children: [
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -92,27 +97,44 @@ class MoreScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              for (final e in entries)
-                ListTile(
-                  key: Key('more_${e.route}'),
-                  leading: Icon(e.icon, color: Midnight.muted),
-                  title: Text(e.label, style: TextStyle(color: Midnight.ink)),
-                  trailing: Icon(
-                    Icons.chevron_left_rounded,
-                    color: Midnight.muted,
-                  ),
-                  onTap: () => Navigator.of(context).pushNamed(e.route),
+              // One card, so the rows read as a list on a wide page instead
+              // of three lines pinned to the two ends of the window.
+              Material(
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(16),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    for (final e in entries)
+                      ListTile(
+                        key: Key('more_${e.route}'),
+                        leading: Icon(e.icon, color: Midnight.muted),
+                        title: Text(
+                          e.label,
+                          style: TextStyle(color: Midnight.ink),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_left_rounded,
+                          color: Midnight.muted,
+                        ),
+                        onTap: () => Navigator.of(context).pushNamed(e.route),
+                      ),
+                    if (onSignOut != null)
+                      ListTile(
+                        key: const Key('more_sign_out'),
+                        leading: Icon(
+                          Icons.logout_rounded,
+                          color: Midnight.muted,
+                        ),
+                        title: Text(
+                          'تسجيل الخروج',
+                          style: TextStyle(color: Midnight.ink),
+                        ),
+                        onTap: onSignOut,
+                      ),
+                  ],
                 ),
-              if (onSignOut != null)
-                ListTile(
-                  key: const Key('more_sign_out'),
-                  leading: Icon(Icons.logout_rounded, color: Midnight.muted),
-                  title: Text(
-                    'تسجيل الخروج',
-                    style: TextStyle(color: Midnight.ink),
-                  ),
-                  onTap: onSignOut,
-                ),
+              ),
             ],
           ),
         ),

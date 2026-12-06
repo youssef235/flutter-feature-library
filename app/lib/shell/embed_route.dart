@@ -42,6 +42,16 @@ class EmbedRoute {
 
   bool get isValid => templateId != null;
 
+  /// Whether the preview must wait for the page that frames it before it can
+  /// start. An embedded preview of an owner app gets its session from that
+  /// page; the same preview opened on its own (no page around it) has no one
+  /// to ask, so it signs in from this origin's own session instead of
+  /// failing with "no connection".
+  static bool waitsForParent({
+    required bool framed,
+    required bool hasOwnerApp,
+  }) => framed && hasOwnerApp;
+
   static final RegExp _featureId = RegExp(r'^[a-z][a-z0-9_]{0,39}$');
 
   /// An owner app id: the backend's ids are uuids, and this also accepts a

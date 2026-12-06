@@ -18,7 +18,7 @@ class StoreTrackingScreen extends StatelessWidget {
     return BlocBuilder<StoreOrdersCubit, StoreOrdersState>(
       builder: (context, state) {
         final order = state.detail;
-        final title = order == null ? 'تتبع الطلب' : 'طلب #${order.number}';
+        final title = order == null ? 'تتبع الطلب' : 'طلب رقم ${order.number}';
         Widget body;
         if (state.detailStatus == StoreOrdersStatus.loading ||
             state.detailStatus == StoreOrdersStatus.idle) {
