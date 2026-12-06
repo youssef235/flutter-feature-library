@@ -42,8 +42,8 @@ final class StoreCartEntry {
 
 /// Delivery options (design s7: أرامكس / Bosta / استلام من الفرع).
 enum ShippingMethod {
-  aramex('ARAMEX', 'أرامكس', '٢-٣ أيام', 45),
-  bosta('BOSTA', 'Bosta', '١-٢ يوم', 65),
+  aramex('ARAMEX', 'أرامكس', 'من ٢ لـ ٣ أيام', 45),
+  bosta('BOSTA', 'Bosta', 'من ١ لـ ٢ يوم', 65),
   pickup('PICKUP', 'استلام من الفرع', 'نفس اليوم', 0);
 
   const ShippingMethod(this.wire, this.label, this.eta, this.cost);

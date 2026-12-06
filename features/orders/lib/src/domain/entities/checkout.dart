@@ -2,8 +2,8 @@ import 'order.dart';
 
 /// Delivery speed options from the design (r6), each with its fee.
 enum DeliverySpeed {
-  fast('سريع', '٢٥-٣٥ دقيقة', 15),
-  normal('عادي', '٤٥-٦٠ دقيقة', 8),
+  fast('سريع', 'من ٢٥ لـ ٣٥ دقيقة', 15),
+  normal('عادي', 'من ٤٥ لـ ٦٠ دقيقة', 8),
   pickup('استلام من الفرع', '١٥ دقيقة', 0);
 
   const DeliverySpeed(this.label, this.timeLabel, this.fee);

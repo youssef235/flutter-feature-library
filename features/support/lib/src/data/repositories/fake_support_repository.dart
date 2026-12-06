@@ -64,7 +64,7 @@ final class FakeSupportRepository implements SupportRepository {
           'وهنرد عليك خلال دقيقة.';
     }
     if (body.contains('دفع') || body.contains('فلوس') || body.contains('خصم')) {
-      return 'حقك علينا. لو الخصم اتم بالغلط هيرجع خلال ٣-٥ أيام عمل، '
+      return 'حقك علينا. لو الخصم اتم بالغلط هيرجع خلال من ٣ لـ ٥ أيام عمل، '
           'وجاري مراجعة العملية دلوقتي.';
     }
     return 'شكرًا لتواصلك معانا يا فندم. فريق الدعم هيرد عليك خلال دقيقة.';

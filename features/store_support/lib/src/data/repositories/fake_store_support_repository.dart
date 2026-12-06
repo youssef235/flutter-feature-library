@@ -71,7 +71,7 @@ final class FakeStoreSupportRepository implements StoreSupportRepository {
           'وأنا أقدر أساعدك تبدأ الطلب من هنا.';
     }
     if (body.contains('دفع') || body.contains('فلوس') || body.contains('خصم')) {
-      return 'حقك علينا. لو الخصم اتم بالغلط هيرجع خلال ٣-٥ أيام عمل، '
+      return 'حقك علينا. لو الخصم اتم بالغلط هيرجع خلال من ٣ لـ ٥ أيام عمل، '
           'وجاري مراجعة العملية دلوقتي.';
     }
     if (body.contains('عنوان')) {

@@ -18,7 +18,7 @@ final class FakeCatalogRepository implements CatalogRepository {
       cuisines: 'برجر وشاورما',
       rating: 4.7,
       ratingCount: 2300,
-      deliveryTime: '٢٥-٣٥ دقيقة',
+      deliveryTime: 'من ٢٥ لـ ٣٥ دقيقة',
       deliveryFee: 15,
     ),
     categories: [

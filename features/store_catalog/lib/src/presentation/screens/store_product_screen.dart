@@ -533,7 +533,7 @@ List<Widget> _sideColumn(
     _SideSection(
       title: 'الشحن والاسترجاع',
       rows: const [
-        (Icons.schedule, 'توصيل ٢–٤ أيام عمل لكل المحافظات'),
+        (Icons.schedule, 'توصيل من ٢ لـ ٤ أيام عمل لكل المحافظات'),
         (Icons.payments_outlined, 'الدفع عند الاستلام متاح'),
         (Icons.assignment_return_outlined, 'إرجاع مجاني خلال ١٤ يوم'),
         (Icons.verified_outlined, 'ضمان سنة على عيوب الصناعة'),
