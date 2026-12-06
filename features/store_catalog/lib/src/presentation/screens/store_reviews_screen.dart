@@ -268,7 +268,7 @@ class _ReviewCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF0B0F1C),
+                      color: Color(0xFF17150F),
                     ),
                   ),
                 ),

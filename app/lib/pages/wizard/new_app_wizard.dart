@@ -776,8 +776,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
                     height: 22,
                     decoration: BoxDecoration(
                       color: dark
-                          ? const Color(0xFF0B0F1C)
-                          : const Color(0xFFF6F7FB),
+                          ? const Color(0xFF121110)
+                          : const Color(0xFFF6F2EA),
                       borderRadius: BorderRadius.circular(7),
                       border: Border.all(color: Pui.line),
                     ),

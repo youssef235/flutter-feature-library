@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:material_ui/material_ui.dart';
 
 /// Per-template tint of the midnight-glass design system (design/README,
@@ -11,7 +9,7 @@ final class MidnightTint {
     required this.ink,
     required this.glow,
     this.glow2 = const Color(0xFF3A2273),
-    this.bg = const Color(0xFF0B0F1C),
+    this.bg = const Color(0xFF121110),
     this.large = false,
   });
 
@@ -90,7 +88,7 @@ final class MidnightTint {
           : const Color(0xFFFFFFFF),
       glow: deep(a),
       glow2: deep(b),
-      bg: bgOverride ?? (light ? const Color(0xFFF6F7FB) : bg),
+      bg: bgOverride ?? (light ? const Color(0xFFF6F2EA) : bg),
       large: large,
     );
   }
@@ -144,28 +142,68 @@ abstract final class MidnightThemeConfig {
 }
 
 /// Midnight-glass color tokens.
+/// The Atelier colour roles: warm editorial retail, one accent, hairlines
+/// instead of cards. Values are the approved store-home token spec
+/// (direction A, "أتيليه"), light and dark.
 abstract final class Midnight {
   /// Text on always-dark media (maps, photo headers): same in both modes.
-  static const Color onDark = Color(0xFFEEF2FB);
-  static const Color onDarkMuted = Color(0xFFB4BDD6);
+  static const Color onDark = Color(0xFFF4EFE4);
+  static const Color onDarkMuted = Color(0xFFB4AB9C);
 
   static bool get _l => MidnightThemeConfig.light;
+
+  /// Page canvas.
   static Color get bg =>
       MidnightThemeConfig.background ??
-      (_l ? const Color(0xFFF6F7FB) : const Color(0xFF0B0F1C));
+      (_l ? const Color(0xFFF6F2EA) : const Color(0xFF121110));
+
+  /// Primary text.
   static Color get ink =>
-      _l ? const Color(0xFF111827) : const Color(0xFFEEF2FB);
+      _l ? const Color(0xFF17150F) : const Color(0xFFF4EFE4);
+
+  /// Secondary text.
   static Color get muted =>
-      _l ? const Color(0xFF6B7280) : const Color(0xFF8D97B4);
+      _l ? const Color(0xFF7C7365) : const Color(0xFF9C9385);
+
+  /// One step stronger than [muted], still below [ink].
   static Color get label =>
-      _l ? const Color(0xFF374151) : const Color(0xFFC7CDE0);
+      _l ? const Color(0xFF4A4437) : const Color(0xFFCFC7B8);
+
+  /// 1px rules at 13% ink.
   static Color get line =>
-      _l ? const Color(0x1A111827) : const Color(0x17FFFFFF);
+      _l ? const Color(0x2117150F) : const Color(0x26F4EFE4);
+
+  /// The single accent: active state, badge, primary action.
+  static Color get accent =>
+      _l ? const Color(0xFF8C3B23) : const Color(0xFFD3775A);
+
+  /// Behind a photo that has not loaded yet.
+  static Color get placeholder =>
+      _l ? const Color(0xFFE7E0D4) : const Color(0xFF1D1B18);
+
+  /// Bottom navigation: a 95% fill over the canvas, plus a 1px top rule.
+  static Color get navSurface =>
+      _l ? const Color(0xF2F6F2EA) : const Color(0xF2121110);
+
+  /// A surface that has to sit above the page (sheets, dialogs, fields): the
+  /// canvas one step off it. There are no cards in this language.
   static Color get glass =>
       MidnightThemeConfig.card ??
-      (_l ? const Color(0xFFFFFFFF) : const Color(0x0BFFFFFF));
+      (_l ? const Color(0xFFFDFBF6) : const Color(0xFF1A1917));
+
   static Color get glass2 =>
-      _l ? const Color(0xFFF0F2F8) : const Color(0x12FFFFFF);
+      _l ? const Color(0xFFEFE9DE) : const Color(0xFF232120);
+
+  /// The hero scrim: 96% to 4% black in five stops, so type stays readable
+  /// over any photo.
+  static List<Color> get heroScrim => const [
+    Color(0xF5000000),
+    Color(0xB8000000),
+    Color(0x7A000000),
+    Color(0x3D000000),
+    Color(0x0A000000),
+  ];
+
   static const String font = 'NotoSansArabic';
 
   static ThemeData theme(MidnightTint tint) {
@@ -192,7 +230,150 @@ abstract final class Midnight {
   }
 }
 
-/// Full-screen midnight backdrop: dark gradient plus two soft glows.
+/// The Atelier type scale (mobile). Sizes, line heights, weights and tracking
+/// are the approved spec values; the families it names (Alexandria for
+/// display, IBM Plex Sans Arabic for text) are not bundled yet, so both point
+/// at the bundled Arabic face until they are.
+abstract final class MidnightType {
+  static const String displayFamily = 'NotoSansArabic';
+  static const String textFamily = 'NotoSansArabic';
+
+  /// Hero headline: 27 / 34, 700, -0.02em.
+  static const TextStyle displayXl = TextStyle(
+    fontFamily: displayFamily,
+    fontSize: 27,
+    height: 34 / 27,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.54,
+  );
+
+  /// The store's own name in the app bar: 24, 700, -0.02em.
+  static const TextStyle brand = TextStyle(
+    fontFamily: displayFamily,
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.48,
+  );
+
+  /// Section heading: 14.5 / 22, 600, -0.01em.
+  static const TextStyle section = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 14.5,
+    height: 22 / 14.5,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.145,
+  );
+
+  /// A product name or row title: 12.5 / 18, 600.
+  static const TextStyle bodyStrong = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 12.5,
+    height: 18 / 12.5,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// Running text: 12 / 17, 500.
+  static const TextStyle body = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 12,
+    height: 17 / 12,
+    fontWeight: FontWeight.w500,
+  );
+
+  /// Inline links ("عرض الكل"): 11.5, 500.
+  static const TextStyle link = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+  );
+
+  /// Field and nav labels: 10 / 14, 400.
+  static const TextStyle label = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 10,
+    height: 14 / 10,
+    fontWeight: FontWeight.w400,
+  );
+
+  /// Kickers above a headline: 9.5 / 13, 500, wide tracking.
+  static const TextStyle micro = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 9.5,
+    height: 13 / 9.5,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 2.28,
+  );
+
+  /// Prices and counters that must not jitter: tabular figures.
+  static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
+}
+
+/// The 4pt spacing scale, the screen gutter and the section gap.
+abstract final class MidnightSpace {
+  static const double x1 = 4;
+  static const double x2 = 8;
+  static const double x3 = 12;
+  static const double x4 = 16;
+  static const double x5 = 20;
+  static const double x6 = 24;
+  static const double x8 = 32;
+
+  /// Screen gutter.
+  static const double gutter = 20;
+
+  /// Between two sections.
+  static const double section = 20;
+}
+
+/// Radii. Images and badges are square; only swatches and the cart count are
+/// circles.
+abstract final class MidnightRadius {
+  static const double image = 0;
+  static const double badge = 0;
+  static const double circle = 999;
+
+  /// The hero scrim and the nav bar need no radius either.
+  static const double none = 0;
+}
+
+/// There is no elevation in this language: depth comes from photography, the
+/// hero scrim and 1px hairlines.
+abstract final class MidnightElevation {
+  static const double flat = 0;
+  static const List<BoxShadow> none = <BoxShadow>[];
+}
+
+/// Motion: quick and quiet, never bouncy.
+abstract final class MidnightMotion {
+  /// Tap feedback: opacity .6 + scale .985.
+  static const Duration press = Duration(milliseconds: 180);
+  static const Curve pressCurve = Curves.easeOut;
+
+  /// Nav and sheet transitions.
+  static const Duration sheet = Duration(milliseconds: 260);
+  static const Curve sheetCurve = Cubic(.2, .7, .2, 1);
+
+  /// Hero slide: cross-fade plus a small parallax.
+  static const Duration hero = Duration(milliseconds: 320);
+
+  /// The cart badge ticks, nothing else moves.
+  static const Duration addToCart = Duration(milliseconds: 240);
+}
+
+/// Component sizes from the same spec, so a screen and its test agree.
+abstract final class MidnightSize {
+  static const double appBar = 52;
+  static const double hero = 252;
+  static const double serviceStrip = 36;
+  static const double categoryRow = 40;
+  static const double railCard = 172;
+  static const double railImage = 180;
+  static const double navBar = 74;
+  static const double safeArea = 34;
+}
+
+/// Full-screen canvas. The old gradient and glows are gone: the page is one
+/// flat colour and the content carries it.
 class MidnightScaffold extends StatelessWidget {
   const MidnightScaffold({
     super.key,
@@ -215,48 +396,16 @@ class MidnightScaffold extends StatelessWidget {
       child: Theme(
         data: Midnight.theme(tint),
         child: Scaffold(
-          backgroundColor: tint.bg,
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: tint.large
-                        ? null
-                        : LinearGradient(
-                            begin: const Alignment(-.3, -1),
-                            end: const Alignment(.3, 1),
-                            stops: const [0, .42],
-                            colors: [
-                              MidnightThemeConfig.light
-                                  ? tint.bg
-                                  : const Color(0xFF16121F),
-                              tint.bg,
-                            ],
-                          ),
-                    color: tint.large ? tint.bg : null,
-                  ),
-                ),
-              ),
-              Positioned(
-                top: tint.large ? -180 : -120,
-                left: tint.large ? -140 : -90,
-                child: _Glow(tint.large ? 560 : 300, tint.glow, tint.large),
-              ),
-              Positioned(
-                bottom: tint.large ? -260 : -160,
-                right: tint.large ? -180 : -110,
-                child: _Glow(tint.large ? 640 : 320, tint.glow2, tint.large),
-              ),
-              SafeArea(
-                child: Column(
-                  children: [
-                    Expanded(child: child),
-                    if (bottom != null) bottom!,
-                  ],
-                ),
-              ),
-            ],
+          // Flat canvas: this language has no gradient, no glow and no
+          // shadow. Depth comes from photography and hairlines.
+          backgroundColor: Midnight.bg,
+          body: SafeArea(
+            child: Column(
+              children: [
+                Expanded(child: child),
+                if (bottom != null) bottom!,
+              ],
+            ),
           ),
         ),
       ),
@@ -264,31 +413,6 @@ class MidnightScaffold extends StatelessWidget {
   }
 }
 
-class _Glow extends StatelessWidget {
-  const _Glow(this.size, this.color, this.large);
-
-  final double size;
-  final Color color;
-  final bool large;
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: ImageFiltered(
-      imageFilter: ImageFilter.blur(
-        sigmaX: large ? 90 : 70,
-        sigmaY: large ? 90 : 70,
-      ),
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color.withValues(alpha: MidnightThemeConfig.light ? .12 : .32),
-        ),
-      ),
-    ),
-  );
-}
 
 /// Frosted card (.m-card).
 class GlassCard extends StatelessWidget {

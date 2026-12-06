@@ -88,7 +88,7 @@ void main() {
     expect(find.byKey(const Key('preview.inline')), findsOneWidget);
     expect(MidnightThemeConfig.light, isFalse, reason: 'platform stays dark');
     expect(MidnightThemeConfig.primary, isNull);
-    expect(Midnight.bg, const Color(0xFF0B0F1C));
+    expect(Midnight.bg, const Color(0xFF121110));
     store.dispose();
   });
 
