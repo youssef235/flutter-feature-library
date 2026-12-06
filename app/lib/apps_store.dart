@@ -799,6 +799,20 @@ class AppsStore extends ChangeNotifier {
     return downloadApk(id);
   }
 
+  /// The app's signing key as the server reports it. A server without the
+  /// signing endpoint, or a key that is not set up yet, is not an error: the
+  /// screen says the fingerprint is not available.
+  Future<SigningInfo> signingInfo(String id) async {
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null) return const SigningInfo.notConfigured();
+    try {
+      return await api.signing(uid, id);
+    } catch (_) {
+      return const SigningInfo.notConfigured();
+    }
+  }
+
   /// Same as [downloadApk] for the source zip of the successful build.
   /// BUILD_NOT_READY here also means an older build that has no source zip.
   Future<bool> downloadSource(String id) async {

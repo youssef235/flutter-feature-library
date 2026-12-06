@@ -394,6 +394,10 @@ abstract interface class AppsApi {
     String appId,
     String buildId,
   );
+
+  /// The app's signing key, as the server reports it: never the key itself,
+  /// only the alias and the certificate fingerprint.
+  Future<SigningInfo> signing(String userId, String appId);
 }
 
 /// [AppsApi] against the platform backend, using the host's shared client
@@ -575,9 +579,40 @@ class HttpAppsApi implements AppsApi {
       fileName: (body['fileName'] as String?) ?? 'source.zip',
     );
   }
+
+  @override
+  Future<SigningInfo> signing(String userId, String appId) async =>
+      SigningInfo.fromJson(
+        await _client.getJson('${_app(userId, appId)}/signing'),
+      );
 }
 
 /// Where the browser fetches the file from, and the name it is saved under.
+/// What the server says about an app's signing key. [configured] false means
+/// the app has no key yet, so a fingerprint cannot be shown.
+class SigningInfo {
+  const SigningInfo({
+    required this.configured,
+    this.keyAlias,
+    this.createdAt,
+    this.certificateSha256,
+  });
+
+  const SigningInfo.notConfigured() : this(configured: false);
+
+  final bool configured;
+  final String? keyAlias;
+  final String? createdAt;
+  final String? certificateSha256;
+
+  factory SigningInfo.fromJson(Map<String, dynamic> j) => SigningInfo(
+    configured: j['configured'] == true,
+    keyAlias: j['keyAlias'] as String?,
+    createdAt: j['createdAt'] as String?,
+    certificateSha256: j['certificateSha256'] as String?,
+  );
+}
+
 class ApkLink {
   const ApkLink({required this.url, required this.fileName});
 

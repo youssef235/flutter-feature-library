@@ -10,6 +10,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../app_deep_link.dart';
 import '../apps_api.dart';
 import '../apps_store.dart';
+import 'build_outputs.dart';
 import '../broadcast_dialog.dart';
 import '../components_screen.dart';
 import '../component_requires.dart';
@@ -20,7 +21,6 @@ import '../sent_notifications_dialog.dart';
 import '../shell/embed_route.dart';
 import '../shell/inline_preview.dart';
 import '../shell/preview_shell.dart';
-import '../ui/platform_features.dart';
 
 import 'labels.dart';
 import 'page_frame.dart';
@@ -302,37 +302,12 @@ class _AppDetailsBody extends StatelessWidget {
                 appId: app.id,
                 lazy: true,
               ),
-            if (ready) ...[
-              const SizedBox(height: 22),
-              DeliverySection(
-                appName: app.name,
-                wide: MediaQuery.sizeOf(context).width >= 900,
-                onOpen: (f) => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => PlatformFeaturePage(
-                      feature: f,
-                      appName: app.name,
-                      live: f.id == 'source'
-                          ? {
-                              f.actions.first: () async {
-                                try {
-                                  final saved = await store.downloadSource(
-                                    app.id,
-                                  );
-                                  return saved
-                                      ? 'بدأ تنزيل كود المصدر. المتصفح هيعرض شريط التقدّم.'
-                                      : 'التنزيل متاح من المتصفح فقط.';
-                                } on AppsFailure catch (e) {
-                                  return e.message;
-                                }
-                              },
-                            }
-                          : const {},
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            const SizedBox(height: 22),
+            BuildOutputsSection(
+              app: app,
+              store: store,
+              wide: MediaQuery.sizeOf(context).width >= 900,
+            ),
             const SizedBox(height: 22),
             Text(
               'المكوّنات المركّبة',

@@ -170,6 +170,15 @@ class MemoryAppsApi implements AppsApi {
     return next;
   }
 
+  /// What [signing] answers. Defaults to no key configured.
+  SigningInfo signingInfo = const SigningInfo.notConfigured();
+
+  @override
+  Future<SigningInfo> signing(String userId, String appId) async {
+    _maybeFail('signing');
+    return signingInfo;
+  }
+
   /// Build ids this fake was asked to cancel, in order.
   final List<String> cancelled = [];
 
