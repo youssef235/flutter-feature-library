@@ -1,5 +1,8 @@
 import 'package:app_core/app_core.dart';
 
+import 'dart:ui' as ui;
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'dart:async';
@@ -10,6 +13,7 @@ import '../../component_requires.dart';
 import '../../shell/embed_route.dart';
 import '../../ui/pui.dart';
 import '../details_page.dart';
+import '../../ui/app_icon.dart';
 import '../labels.dart';
 import '../page_frame.dart';
 import '../preview_widgets.dart';
@@ -143,6 +147,54 @@ class _NewAppWizardState extends State<NewAppWizard> {
   );
   late final Set<String> _components = {...?widget.initial?.components};
   String? _error;
+  String? _iconUrl;
+  bool _uploadingIcon = false;
+
+  /// Picks a square image of at least 512px, uploads it, and keeps the URL to
+  /// save on the app once it exists.
+  Future<void> _pickIcon() async {
+    if (_uploadingIcon) return;
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (picked == null) return;
+    final bytes = await picked.readAsBytes();
+    if (bytes.length > 5 * 1024 * 1024) {
+      setState(() => _error = 'الأيقونة أكبر من 5 ميجا. اختار صورة أصغر.');
+      return;
+    }
+    int width;
+    int height;
+    try {
+      final codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      width = frame.image.width;
+      height = frame.image.height;
+    } catch (_) {
+      setState(() => _error = 'الملف ده مش صورة نقدر نقراها.');
+      return;
+    }
+    if (width != height) {
+      setState(() => _error = 'الأيقونة لازم تكون مربعة (العرض = الطول).');
+      return;
+    }
+    if (width < 512) {
+      setState(() => _error = 'الأيقونة لازم تكون 512 بكسل أو أكبر.');
+      return;
+    }
+    setState(() {
+      _uploadingIcon = true;
+      _error = null;
+    });
+    try {
+      final url = await widget.store.uploadIcon(bytes, filename: picked.name);
+      if (!mounted) return;
+      setState(() => _iconUrl = url);
+    } on AppsFailure catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _uploadingIcon = false);
+    }
+  }
   List<String> _autoAdded = const [];
 
   /// The app's look: light by default, with the template's own color until
@@ -228,6 +280,15 @@ class _NewAppWizardState extends State<NewAppWizard> {
             'backgroundColor': ?_backgroundHex,
           },
         );
+        if (_iconUrl != null) {
+          // The icon is uploaded before the app exists; it is saved on the new
+          // app right after creation.
+          try {
+            await widget.store.setIcon(app.id, _iconUrl);
+          } catch (_) {
+            // The app exists either way; the icon can be added later.
+          }
+        }
       } on AppsFailure catch (e) {
         if (!mounted) return;
         setState(() {
@@ -460,6 +521,62 @@ class _NewAppWizardState extends State<NewAppWizard> {
                       Text(
                         'الاسم اللي هيظهر تحت الأيقونة على الموبايل',
                         style: TextStyle(color: Pui.muted, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppIcon(name: _name.text, iconUrl: _iconUrl, size: 64),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'أيقونة التطبيق',
+                        style: TextStyle(
+                          color: Pui.ink,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        _iconUrl == null
+                            ? 'من غير صورة بنعمل أيقونة بأول حرف من اسم تطبيقك. '
+                                  'ولو عندك صورة: مربعة 512×512 على الأقل، ولحد 5 ميجا.'
+                            : 'الأيقونة اترفعت. تقدر تغيّرها أو تحذفها وترجع للأيقونة المولّدة.',
+                        style: TextStyle(color: Pui.muted, fontSize: 12),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          OutlinedButton.icon(
+                            key: const Key('wizard.icon.pick'),
+                            onPressed: _uploadingIcon ? null : _pickIcon,
+                            icon: const Icon(Icons.image_outlined, size: 18),
+                            label: Text(
+                              _uploadingIcon
+                                  ? 'بنرفع…'
+                                  : _iconUrl == null
+                                  ? 'ارفع أيقونة'
+                                  : 'غيّر الأيقونة',
+                            ),
+                          ),
+                          if (_iconUrl != null)
+                            TextButton(
+                              key: const Key('wizard.icon.clear'),
+                              onPressed: () => setState(() => _iconUrl = null),
+                              child: const Text('احذف الأيقونة'),
+                            ),
+                        ],
                       ),
                     ],
                   ),
