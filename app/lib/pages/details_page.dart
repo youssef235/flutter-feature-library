@@ -805,6 +805,25 @@ class _BuildButtonState extends State<_BuildButton> {
     }
   }
 
+  /// The generated app's own source, from the same successful build. It sits
+  /// here as well as on the outputs page: the owner who lands on the app's
+  /// page should not have to know another page has it.
+  Widget _sourceButton(AppProject app) {
+    return TextButton.icon(
+      key: const Key('download_source'),
+      onPressed: _busy
+          ? null
+          : () => _run(
+                () async {
+                  await widget.store.downloadSource(app.id);
+                },
+                done: 'بدأ تنزيل كود المصدر.',
+              ),
+      icon: const Icon(Icons.folder_zip_outlined, size: 18),
+      label: const Text('تحميل كود المصدر'),
+    );
+  }
+
   Widget _downloadButton(AppProject app) {
     final ios = app.buildTarget == BuildTarget.ios;
     return PuiButton(
@@ -877,6 +896,7 @@ class _BuildButtonState extends State<_BuildButton> {
         children: [
           if (ios) _iosNote(),
           _downloadButton(app),
+          _sourceButton(app),
           TextButton(
             key: const Key('build_another_apk'),
             onPressed: () => setState(() => _another = true),

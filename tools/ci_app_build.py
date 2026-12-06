@@ -37,7 +37,8 @@ def main():
     work = tempfile.mkdtemp()
     zp = os.path.join(work, "src.zip")
     cmd = [sys.executable, os.path.join(ROOT, "tools", "export_source.py"), "--template", req["template"],
-           "--app-id", req["appId"], "--app-name", req["appName"], "--out", zp, "--theme-mode", req["themeMode"]]
+           "--app-id", req["appId"], "--app-name", req["appName"], "--out", zp, "--theme-mode", req["themeMode"],
+           "--api-base", api]
     if req["features"]:
         cmd += ["--features", ",".join(req["features"])]
     for flag, key in (("--primary", "primaryColor"), ("--secondary", "secondaryColor"),
