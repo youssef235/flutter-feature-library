@@ -109,6 +109,15 @@ class StoreAdminScreen extends StatelessWidget {
             surfaceTintColor: Colors.white,
             elevation: 0,
             titleSpacing: 20,
+            // Material's own back button reads "Back" in English: the owner
+            // sees an Arabic label instead.
+            leading: Navigator.of(context).canPop()
+                ? IconButton(
+                    tooltip: 'رجوع',
+                    icon: const Icon(Icons.arrow_forward_rounded),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  )
+                : null,
             title: BlocBuilder<StoreAdminCubit, StoreAdminState>(
               builder: (context, s) => StoreAdminHeader(
                 storeName: storeName,
