@@ -106,6 +106,13 @@ class AppProject {
 
   AppTemplate get template => AppTemplate.byId(templateId);
 
+  /// The icon the owner uploaded for this app, if any. The server keeps it in
+  /// the app's settings; a missing icon is not an error.
+  String? get iconUrl {
+    final v = settings['iconUrl'];
+    return v is String && v.isNotEmpty ? v : null;
+  }
+
   BuildStatus? get buildStatus => build?.status;
   bool get hasSuccessfulBuild => build?.status == BuildStatus.success;
   bool get building => build != null && !build!.status.terminal;

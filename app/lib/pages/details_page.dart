@@ -10,6 +10,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../app_deep_link.dart';
 import '../apps_api.dart';
 import '../apps_store.dart';
+import '../ui/app_icon.dart';
 import 'build_outputs.dart';
 import '../broadcast_dialog.dart';
 import '../components_screen.dart';
@@ -164,19 +165,11 @@ class _AppDetailsBody extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 54,
-                        height: 54,
-                        decoration: BoxDecoration(
-                          color: Color.lerp(color, Colors.white, .55),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Pui.line, width: 1.5),
-                        ),
-                        child: Icon(
-                          templateIcon(t.id),
-                          color: Pui.ink,
-                          size: 24,
-                        ),
+                      AppIcon(
+                        name: app.name,
+                        iconUrl: app.iconUrl,
+                        size: 54,
+                        color: color,
                       ),
                       const SizedBox(width: 14),
                       Expanded(
