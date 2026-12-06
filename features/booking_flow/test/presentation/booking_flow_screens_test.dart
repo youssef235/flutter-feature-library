@@ -89,7 +89,7 @@ void main() {
     expect(find.text('٦ فترات'), findsOneWidget);
     expect(find.textContaining('اختار الفترة'), findsOneWidget);
     expect(
-      find.text('يوم السبت ٣٠ الصالون مقفول — إجازة أسبوعية'),
+      find.text('يوم اثنين ٣٠ الصالون مقفول — إجازة أسبوعية'),
       findsOneWidget,
     );
   });

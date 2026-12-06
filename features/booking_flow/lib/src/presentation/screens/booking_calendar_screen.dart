@@ -140,15 +140,17 @@ class BookingCalendarScreen extends StatelessWidget {
                               availability: availability,
                               state: state,
                             ),
-                            const SizedBox(height: 14),
-                            Text(
-                              availability.closedNote,
-                              style: MidnightType.body.copyWith(
-                                fontSize: 10.5,
-                                color: Midnight.muted,
-                                height: 1.6,
+                            if (_closedNote(availability).isNotEmpty) ...[
+                              const SizedBox(height: 14),
+                              Text(
+                                _closedNote(availability),
+                                style: MidnightType.body.copyWith(
+                                  fontSize: 10.5,
+                                  color: Midnight.muted,
+                                  height: 1.6,
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
@@ -164,8 +166,16 @@ class BookingCalendarScreen extends StatelessWidget {
   }
 }
 
-/// The horizontal date strip: one hairline cell per day, the chosen one
-/// filled with ink.
+/// The weekly closed-day note, derived from the same days the strip draws so
+/// the two can never disagree.
+String _closedNote(BookingAvailability availability) {
+  final closed = availability.days.where((d) => d.closed).toList();
+  if (closed.isEmpty) return '';
+  final first = closed.first;
+  return 'يوم ${first.weekdayLabel} ${first.dayNum} الصالون مقفول — إجازة أسبوعية';
+}
+
+/// The date strip: seven hairline cells, the chosen one filled with ink.
 class _DateStrip extends StatelessWidget {
   const _DateStrip({required this.availability, required this.state});
 
@@ -176,60 +186,62 @@ class _DateStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<BookingFlowCubit>();
     final cells = <Widget>[];
-    for (final day in availability.days) {
+    for (final day in availability.days.take(7)) {
       if (cells.isNotEmpty) cells.add(const SizedBox(width: 6));
       final selected = day.dateId == state.selectedDateId;
       final open = !day.closed && day.availableCount > 0;
       cells.add(
-        GestureDetector(
-          key: Key('booking_flow.day.${day.dateId}'),
-          behavior: HitTestBehavior.opaque,
-          onTap: () => cubit.selectDay(day.dateId),
-          child: Container(
-            width: 44,
-            height: 52,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? Midnight.ink : null,
-              border: Border.all(
-                color: selected ? Midnight.ink : Midnight.line,
+        Expanded(
+          child: GestureDetector(
+            key: Key('booking_flow.day.${day.dateId}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => cubit.selectDay(day.dateId),
+            child: Container(
+              height: 52,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? Midnight.ink : null,
+                border: Border.all(
+                  color: selected ? Midnight.ink : Midnight.line,
+                ),
               ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  day.weekdayLabel,
-                  style: MidnightType.label.copyWith(
-                    height: 1.2,
-                    color: selected
-                        ? Midnight.bg
-                        : open
-                        ? Midnight.muted
-                        : Midnight.label,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    day.weekdayLabel,
+                    style: MidnightType.label.copyWith(
+                      height: 1.2,
+                      color: selected
+                          ? Midnight.bg
+                          : open
+                          ? Midnight.muted
+                          : Midnight.label,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  day.dayNum,
-                  style: MidnightType.bodyStrong.copyWith(
-                    height: 1.2,
-                    color: selected
-                        ? Midnight.bg
-                        : open
-                        ? Midnight.ink
-                        : Midnight.label,
-                    decoration: day.closed ? TextDecoration.lineThrough : null,
+                  const SizedBox(height: 3),
+                  Text(
+                    day.dayNum,
+                    style: MidnightType.bodyStrong.copyWith(
+                      height: 1.2,
+                      color: selected
+                          ? Midnight.bg
+                          : open
+                          ? Midnight.ink
+                          : Midnight.label,
+                      decoration: day.closed
+                          ? TextDecoration.lineThrough
+                          : null,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       );
     }
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(children: cells),
     );
