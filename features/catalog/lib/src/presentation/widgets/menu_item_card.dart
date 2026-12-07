@@ -56,7 +56,7 @@ class MenuItemCard extends StatelessWidget {
                         Text(
                           catalogPrice(item.price),
                           style: MidnightType.price.copyWith(
-                            color: Midnight.brandText,
+                            color: Midnight.action,
                           ),
                         ),
                       ],
@@ -72,14 +72,16 @@ class MenuItemCard extends StatelessWidget {
                       height: 30,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: Midnight.tint,
+                        color: Midnight.action.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
-                        border: Border.all(color: Midnight.line),
+                        border: Border.all(
+                          color: Midnight.action.withValues(alpha: 0.35),
+                        ),
                       ),
                       child: AppIcon(
                         'ui_plus',
                         size: 15,
-                        color: Midnight.brandText,
+                        color: Midnight.action,
                       ),
                     ),
                   ),

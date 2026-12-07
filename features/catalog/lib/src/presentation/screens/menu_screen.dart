@@ -517,7 +517,7 @@ class _DishCard extends StatelessWidget {
                     catalogPrice(item.price),
                     maxLines: 1,
                     style: MidnightType.price.copyWith(
-                      color: Midnight.brandText,
+                      color: Midnight.action,
                     ),
                   ),
                 ],
@@ -630,7 +630,7 @@ class _WideDishCard extends StatelessWidget {
                       Text(
                         catalogPrice(item.price),
                         style: MidnightType.price.copyWith(
-                          color: Midnight.brandText,
+                          color: Midnight.action,
                         ),
                       ),
                       const Spacer(),
