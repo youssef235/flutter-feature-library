@@ -101,11 +101,29 @@ class StoreHomeScreen extends StatelessWidget {
                   for (final p in items)
                     if (p.id != heroProductId) p,
                 ];
+          // Every product the home bundle carries, once each. A store with
+          // one or two products has no hero (see _HeroData.of), so this is
+          // what fills the page instead of a single big photo.
+          final homeProducts = <String, StoreProduct>{
+            for (final p in [
+              ...home.newProducts,
+              ...home.featuredProducts,
+              ...home.flashProducts,
+            ])
+              p.id: p,
+          };
           final newest = withoutHero(
             home.newProducts.isNotEmpty
                 ? home.newProducts
+                : homeProducts.isNotEmpty
+                ? homeProducts.values.toList()
                 : state.latestProducts,
           );
+          final shownIds = {for (final p in newest) p.id};
+          final flash = [
+            for (final p in withoutHero(home.flashProducts))
+              if (!shownIds.contains(p.id)) p,
+          ];
           final heading = home.newProducts.isNotEmpty
               ? 'وصل حديثًا'
               : 'المنتجات';
@@ -172,13 +190,12 @@ class StoreHomeScreen extends StatelessWidget {
                     hint: 'ارجع تاني قريب، أو اتفرج على الأقسام فوق.',
                   ),
                 ),
-              if (config.flashSaleEnabled &&
-                  withoutHero(home.flashProducts).isNotEmpty) ...[
+              if (config.flashSaleEnabled && flash.isNotEmpty) ...[
                 const SizedBox(height: MidnightSpace.section),
                 const _SectionHeader(title: 'عروض الفلاش'),
                 const SizedBox(height: MidnightSpace.x3),
                 _Rail(
-                  products: withoutHero(home.flashProducts),
+                  products: flash,
                   favoriteIds: state.favoriteIds,
                   onProduct: (p) => _openProduct(context, p.id),
                   onFavorite: (p) =>
@@ -232,18 +249,26 @@ final class _HeroData {
         productId: null,
       );
     }
-    final first = [
-      ...home.newProducts,
-      ...home.flashProducts,
-      ...home.featuredProducts,
-    ].firstOrNull;
-    if (first == null) return null;
+    final products = <String, StoreProduct>{
+      for (final p in [
+        ...home.newProducts,
+        ...home.flashProducts,
+        ...home.featuredProducts,
+      ])
+        p.id: p,
+    };
+    // A store that has only one or two products gets no hero: the hero would
+    // eat the only product and leave the page looking empty. Three products
+    // and up keep it.
+    if (products.length < 3) return null;
+    final first = products.values.first;
     return _HeroData(
       imageUrl: first.imageUrl,
       iconKey: first.iconKey,
       kicker: first.brand,
       title: first.name,
-      cta: 'اكتشف المجموعة',
+      // The hero is this product, so the link says so.
+      cta: 'شوف المنتج',
       productId: first.id,
     );
   }
@@ -607,6 +632,20 @@ class _Grid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // One product is one wide card: a lone half-width card on a new store's
+    // home reads as an empty page.
+    if (products.length == 1) {
+      final only = products.first;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.gutter),
+        child: _WideProductCard(
+          product: only,
+          isFavorite: favoriteIds.contains(only.id),
+          onTap: () => onProduct(only),
+          onFavorite: () => onFavorite(only),
+        ),
+      );
+    }
     return LayoutBuilder(
       builder: (context, box) {
         // Wide screens get more columns instead of two stretched cards.
@@ -739,6 +778,125 @@ class _ProductCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A single product on a new store's home: the photo, then the name and the
+/// price beside it, at the page width.
+class _WideProductCard extends StatelessWidget {
+  const _WideProductCard({
+    required this.product,
+    required this.isFavorite,
+    required this.onTap,
+    required this.onFavorite,
+  });
+
+  final StoreProduct product;
+  final bool isFavorite;
+  final VoidCallback onTap;
+  final VoidCallback onFavorite;
+
+  @override
+  Widget build(BuildContext context) {
+    final discount = product.discountPercent;
+    return GestureDetector(
+      key: Key('store_card.${product.id}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 132,
+            height: 132,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Container(
+                  color: Midnight.placeholder,
+                  child: ContentImage(
+                    imageUrl: product.imageUrl,
+                    iconKey: product.iconKey,
+                    color: Midnight.muted,
+                  ),
+                ),
+                if (product.isNew || (discount ?? 0) > 0)
+                  PositionedDirectional(
+                    top: MidnightSpace.x2,
+                    start: MidnightSpace.x2,
+                    child: StoreBadge(
+                      isNew: product.isNew,
+                      discountPercent: discount,
+                    ),
+                  ),
+                PositionedDirectional(
+                  top: 0,
+                  end: 0,
+                  child: GestureDetector(
+                    key: Key('store_card.heart.${product.id}'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onFavorite,
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        size: 17,
+                        color: isFavorite ? Midnight.accent : Midnight.ink,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: MidnightSpace.x3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (product.brand.isNotEmpty) ...[
+                  Text(
+                    product.brand,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: MidnightType.micro.copyWith(color: Midnight.muted),
+                  ),
+                  const SizedBox(height: MidnightSpace.x1),
+                ],
+                Text(
+                  product.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+                ),
+                const SizedBox(height: MidnightSpace.x2),
+                Row(
+                  children: [
+                    Text(
+                      formatAmount(product.price),
+                      style: MidnightType.bodyStrong.copyWith(
+                        color: Midnight.ink,
+                        fontFeatures: MidnightType.tabular,
+                      ),
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      'ج.م',
+                      style: MidnightType.micro.copyWith(
+                        color: Midnight.muted,
+                        letterSpacing: 0,
+                        fontSize: 9.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),

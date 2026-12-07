@@ -16,7 +16,31 @@ const _product = StoreProduct(
   soldCount: 40,
 );
 
-/// A store with one new product, so the home has a hero and a row.
+const _second = StoreProduct(
+  id: 'sp-2',
+  categoryId: 'scat-bags',
+  name: 'حقيبة جلد',
+  brand: 'ستايل',
+  description: 'حقيبة سوداء',
+  price: 899,
+  rating: 4.4,
+  ratingCount: 60,
+  soldCount: 20,
+);
+
+const _third = StoreProduct(
+  id: 'sp-3',
+  categoryId: 'scat-eyewear',
+  name: 'نظارة شمس',
+  brand: 'ستايل',
+  description: 'نظارة سوداء',
+  price: 499,
+  rating: 4.2,
+  ratingCount: 30,
+  soldCount: 10,
+);
+
+/// A store with three new products, so the home has a hero and a row.
 final class _OneProduct implements StoreCatalogRepository {
   @override
   Future<StoreHome> home() async => StoreHome(
@@ -24,7 +48,7 @@ final class _OneProduct implements StoreCatalogRepository {
     categories: const [],
     flashProducts: const [],
     flashEndsAt: DateTime(2027),
-    newProducts: const [_product],
+    newProducts: const [_product, _second, _third],
     featuredProducts: const [],
   );
 

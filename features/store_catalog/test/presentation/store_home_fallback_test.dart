@@ -68,6 +68,30 @@ const _product = StoreProduct(
   soldCount: 40,
 );
 
+const _second = StoreProduct(
+  id: 'sp-2',
+  categoryId: 'scat-bags',
+  name: 'حقيبة جلد',
+  brand: 'ستايل',
+  description: 'حقيبة سوداء',
+  price: 899,
+  rating: 4.4,
+  ratingCount: 60,
+  soldCount: 20,
+);
+
+const _third = StoreProduct(
+  id: 'sp-3',
+  categoryId: 'scat-eyewear',
+  name: 'نظارة شمس',
+  brand: 'ستايل',
+  description: 'نظارة سوداء',
+  price: 499,
+  rating: 4.2,
+  ratingCount: 30,
+  soldCount: 10,
+);
+
 void main() {
   late EventBus bus;
 
@@ -107,8 +131,9 @@ void main() {
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
   });
 
-  testWidgets('a store with one featured pick opens on it as the hero, '
-      'and the listing is not called for it', (tester) async {
+  testWidgets('a store with one product shows it as a card, not as a hero', (
+    tester,
+  ) async {
     // allProducts throws: if the home reached for the listing, the screen
     // would fail instead of showing the pick the server sent.
     final cubit = StoreCatalogCubit(
@@ -118,12 +143,32 @@ void main() {
     addTearDown(cubit.close);
     await pumpHome(tester, cubit);
 
-    // The pick is the full-bleed hero, so it is not repeated in a grid and no
-    // heading is drawn for a section that has nothing left in it.
-    expect(find.byKey(const Key('store_home.hero')), findsOneWidget);
+    // A hero would eat the only product and leave the page looking empty, so
+    // a store with fewer than three products gets the card instead.
+    expect(find.byKey(const Key('store_home.hero')), findsNothing);
+    expect(find.text('المنتجات'), findsOneWidget);
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
-    expect(find.text('المنتجات'), findsNothing);
     expect(find.text('لسه مفيش منتجات'), findsNothing);
+  });
+
+  testWidgets('a store with three products keeps the hero, and its product '
+      'leaves the grid', (tester) async {
+    final cubit = StoreCatalogCubit(
+      repository: _ThrowingListing(
+        featured: const [_product, _second, _third],
+      ),
+      eventBus: bus,
+    );
+    addTearDown(cubit.close);
+    await pumpHome(tester, cubit);
+
+    expect(find.byKey(const Key('store_home.hero')), findsOneWidget);
+    // The link says what it does: the hero is a product.
+    expect(find.text('شوف المنتج'), findsOneWidget);
+    // The hero's product is not repeated below it.
+    expect(find.text('سنيكرز إير رانر'), findsOneWidget);
+    expect(find.text('حقيبة جلد'), findsOneWidget);
+    expect(find.text('نظارة شمس'), findsOneWidget);
   });
 
   testWidgets('more than eight featured picks are capped at eight', (
