@@ -102,7 +102,9 @@ class StoreListingScreen extends StatelessWidget {
                     ? null
                     : Text(
                         '${formatCount(c.productCount)} منتج',
-                        style: TextStyle(fontSize: 10.5, color: Midnight.muted),
+                        style: MidnightType.micro.copyWith(
+                          color: Midnight.muted,
+                        ),
                       ),
               ),
               Expanded(child: body),
