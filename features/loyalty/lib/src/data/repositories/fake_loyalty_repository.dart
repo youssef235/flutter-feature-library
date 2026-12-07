@@ -40,7 +40,7 @@ final class FakeLoyaltyRepository implements LoyaltyRepository {
         label: 'طلب #١٠٤٣ — مطعم الشرق',
         pointsDelta: 30,
       ),
-      const LoyaltyHistoryEntry(label: 'استبدال: خصم ٢٥ ج', pointsDelta: -500),
+      const LoyaltyHistoryEntry(label: 'استبدال: خصم ٢٥ ج.م', pointsDelta: -500),
       const LoyaltyHistoryEntry(label: 'تقييم طلب #١٠٣٩', pointsDelta: 10),
     ],
   );

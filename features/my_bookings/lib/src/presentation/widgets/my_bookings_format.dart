@@ -8,4 +8,4 @@ String myBookingsDigits(String value) {
 }
 
 /// ٣٠ ج style price.
-String myBookingsPrice(int egp) => '${myBookingsDigits('$egp')} ج';
+String myBookingsPrice(int egp) => '${myBookingsDigits('$egp')} ج.م';

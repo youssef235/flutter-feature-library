@@ -20,7 +20,7 @@ String _price(num price) {
     RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
     (m) => '${m[1]}٬',
   );
-  return '${_digits(grouped)} ج';
+  return '${_digits(grouped)} ج.م';
 }
 
 /// "٦ منتجات" / "منتج واحد" / "منتجين".

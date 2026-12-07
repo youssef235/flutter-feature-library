@@ -7,15 +7,18 @@ String arabicDigits(String value) {
   }).join();
 }
 
-/// 1499 -> "١٬٤٩٩ ج" — the designs' price format.
-String formatPrice(num price) {
+/// 1499 -> "١٬٤٩٩" — the amount alone, for a styled currency unit next to it.
+String formatAmount(num price) {
   final whole = price.round().toString();
   final grouped = whole.replaceAllMapped(
     RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
     (m) => '${m[1]}٬',
   );
-  return '${arabicDigits(grouped)} ج';
+  return arabicDigits(grouped);
 }
+
+/// 1499 -> "١٬٤٩٩ ج.م" — one currency format on every screen.
+String formatPrice(num price) => '${formatAmount(price)} ج.م';
 
 /// 1240 -> "١٬٢٤٠" (rating counts, sold counts).
 String formatCount(num value) {

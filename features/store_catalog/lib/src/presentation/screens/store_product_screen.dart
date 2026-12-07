@@ -392,6 +392,16 @@ class _Bar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 6, 8, 6),
       child: Row(
         children: [
+          GestureDetector(
+            key: const Key('store_product.back'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.of(context).maybePop(),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(Icons.arrow_back, size: 20, color: Midnight.ink),
+            ),
+          ),
           Expanded(
             child: Text(
               'تفاصيل المنتج',

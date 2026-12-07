@@ -15,5 +15,5 @@ String cartFormatPrice(num price) {
     RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
     (m) => '${m[1]}٬',
   );
-  return '${cartArabicDigits(grouped)} ج';
+  return '${cartArabicDigits(grouped)} ج.م';
 }

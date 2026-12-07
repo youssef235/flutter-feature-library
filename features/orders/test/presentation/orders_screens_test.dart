@@ -35,12 +35,12 @@ void main() {
 
       expect(find.text('إتمام الطلب'), findsOneWidget);
       expect(find.text('سرعة التوصيل'), findsOneWidget);
-      expect(find.text('تأكيد الطلب — ٢٧٠ ج'), findsOneWidget);
+      expect(find.text('تأكيد الطلب — ٢٧٠ ج.م'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('orders.speed.pickup')));
       await tester.pump();
 
-      expect(find.text('تأكيد الطلب — ٢٥٥ ج'), findsOneWidget);
+      expect(find.text('تأكيد الطلب — ٢٥٥ ج.م'), findsOneWidget);
     });
 
     testWidgets('confirm screen shows the placed order', (tester) async {
@@ -256,7 +256,7 @@ void registerDetailTrackingTests() {
       expect(find.text('الخصم (SHARQ25)'), findsOneWidget);
       expect(find.text('التوصيل + الخدمة'), findsOneWidget);
       expect(find.text('الإجمالي المدفوع'), findsOneWidget);
-      expect(find.text('٣٠٥ ج'), findsOneWidget);
+      expect(find.text('٣٠٥ ج.م'), findsOneWidget);
       expect(
         find.text('المنزل — ١٢ شارع التحرير، الدقي الدور ٣، شقة ٧'),
         findsOneWidget,

@@ -125,7 +125,7 @@ void main() {
     expect(find.text('حلاقة عادية'), findsOneWidget);
     expect(find.text('حلاقة + ذقن'), findsOneWidget);
     expect(find.text('الباقة الكاملة'), findsOneWidget);
-    expect(find.text('١٢٠ ج'), findsWidgets);
+    expect(find.text('١٢٠ ج.م'), findsWidgets);
     expect(find.text('يبدأ من'), findsOneWidget);
     expect(find.text('اختار الموعد'), findsOneWidget);
   });

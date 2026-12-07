@@ -46,8 +46,8 @@ void main() {
       expect(find.text('برجر كلاسيك'), findsOneWidget);
       expect(find.text('وسط + جبنة زيادة'), findsOneWidget);
       expect(find.text('المجموع الفرعي'), findsOneWidget);
-      expect(find.text('٣١٠ ج'), findsWidgets);
-      expect(find.text('إتمام الطلب — ٣٣٠ ج'), findsOneWidget);
+      expect(find.text('٣١٠ ج.م'), findsWidgets);
+      expect(find.text('إتمام الطلب — ٣٣٠ ج.م'), findsOneWidget);
 
       await tester.enterText(
         find.byKey(const Key('cart.coupon.field')),
@@ -64,7 +64,7 @@ void main() {
       await tester.tap(find.byKey(const Key('cart.coupon.apply')));
       await tester.pump();
       expect(find.text('الخصم (SHARQ25)'), findsOneWidget);
-      expect(find.text('إتمام الطلب — ٢٥٢ ج'), findsOneWidget);
+      expect(find.text('إتمام الطلب — ٢٥٢ ج.م'), findsOneWidget);
     });
 
     testWidgets('empty cart shows the empty state', (tester) async {

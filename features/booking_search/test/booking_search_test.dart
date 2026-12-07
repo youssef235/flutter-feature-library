@@ -109,7 +109,7 @@ void main() {
     expect(find.text('٥ نتايج قريبة منك'), findsOneWidget);
     expect(find.text('الأعلى تقييم'), findsOneWidget);
     expect(find.text('سبا سيرين'), findsOneWidget);
-    expect(find.text('من ٤٥٠ ج'), findsOneWidget);
+    expect(find.text('من ٤٥٠ ج.م'), findsOneWidget);
   });
 
   test('typing waits for a pause and then searches once', () async {

@@ -119,9 +119,9 @@ void main() {
     );
     await tester.pump();
     expect(find.text('تفاصيل الحجز'), findsOneWidget);
-    expect(find.text('عربون ٣٠ ج'), findsOneWidget);
-    expect(find.text('أكّد الحجز — العربون المطلوب ٣٠ ج'), findsOneWidget);
-    await tester.tap(find.text('أكّد الحجز — العربون المطلوب ٣٠ ج'));
+    expect(find.text('عربون ٣٠ ج.م'), findsOneWidget);
+    expect(find.text('أكّد الحجز — العربون المطلوب ٣٠ ج.م'), findsOneWidget);
+    await tester.tap(find.text('أكّد الحجز — العربون المطلوب ٣٠ ج.م'));
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('تم تأكيد الحجز!'), findsOneWidget);

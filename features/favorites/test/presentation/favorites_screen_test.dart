@@ -30,7 +30,7 @@ void main() {
       expect(find.text('المفضلة'), findsOneWidget);
       expect(find.text('٦ أصناف'), findsOneWidget);
       expect(find.text('برجر كلاسيك'), findsOneWidget);
-      expect(find.text('٨٥ ج'), findsOneWidget);
+      expect(find.text('٨٥ ج.م'), findsOneWidget);
       expect(find.text('★ ٤.٨'), findsWidgets);
       expect(find.text('أضف للسلة'), findsWidgets);
     });

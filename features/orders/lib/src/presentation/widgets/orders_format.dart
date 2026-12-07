@@ -14,7 +14,7 @@ String ordersDigits(String value) {
 
 /// 305 -> "٣٠٥ ج".
 String ordersPrice(num amount) =>
-    '${ordersDigits(amount.round().toString())} ج';
+    '${ordersDigits(amount.round().toString())} ج.م';
 
 const Color ordersAmber = SemanticColors.warning;
 const Color ordersGreen = SemanticColors.success;

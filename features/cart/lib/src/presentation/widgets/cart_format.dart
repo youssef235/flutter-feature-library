@@ -10,7 +10,7 @@ String cartDigits(String value) {
 }
 
 /// 250 -> "٢٥٠ ج".
-String cartPrice(num amount) => '${cartDigits(amount.round().toString())} ج';
+String cartPrice(num amount) => '${cartDigits(amount.round().toString())} ج.م';
 
 /// Dish glyph from the item id (Material stand-in for the design art).
 IconData cartItemIcon(String itemId) {

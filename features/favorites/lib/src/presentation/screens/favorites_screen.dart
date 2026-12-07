@@ -160,7 +160,7 @@ class _FavoriteCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                '${_ar(item.price.round().toString())} ج',
+                '${_ar(item.price.round().toString())} ج.م',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w900,

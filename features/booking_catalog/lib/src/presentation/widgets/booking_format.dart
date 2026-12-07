@@ -15,7 +15,7 @@ String bookingArabicRating(double rating) =>
 
 /// ٨٠ ج style price.
 String bookingArabicPrice(int priceEgp) =>
-    '${bookingArabicDigits('$priceEgp')} ج';
+    '${bookingArabicDigits('$priceEgp')} ج.م';
 
 /// ٤٥ دقيقة style duration.
 String bookingArabicDuration(int durationMin) =>

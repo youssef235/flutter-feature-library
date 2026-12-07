@@ -15,13 +15,13 @@ String arabicDigits(String value) {
   }).join();
 }
 
-/// 4292 -> "٤٬٢٩٢ ج" — the designs' price format.
+/// 4292 -> "٤٬٢٩٢ ج.م" — one currency format on every screen.
 String formatPrice(num price) {
   final grouped = price.round().toString().replaceAllMapped(
     RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
     (m) => '${m[1]}٬',
   );
-  return '${arabicDigits(grouped)} ج';
+  return '${arabicDigits(grouped)} ج.م';
 }
 
 /// Product thumbnail icon from the catalog id (local, rule 11).

@@ -35,7 +35,7 @@ void main() {
       expect(find.text('تفاصيل الطبق'), findsOneWidget);
       expect(find.text('إجباري'), findsOneWidget);
       expect(find.text('اختياري'), findsOneWidget);
-      expect(find.text('إضافة للسلة — ٨٥ ج'), findsOneWidget);
+      expect(find.text('إضافة للسلة — ٨٥ ج.م'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('catalog.size.size-l')));
       await tester.pump();
@@ -44,7 +44,7 @@ void main() {
       await tester.tap(find.byKey(const Key('catalog.quantity.plus')));
       await tester.pump();
 
-      expect(find.text('إضافة للسلة — ٢٥٦ ج'), findsOneWidget);
+      expect(find.text('إضافة للسلة — ٢٥٦ ج.م'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('catalog.addToCart')));
       await tester.pump();

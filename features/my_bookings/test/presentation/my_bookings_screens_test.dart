@@ -61,7 +61,7 @@ void main() {
     await tester.pump();
     expect(find.text('فاضل على ميعادك'), findsOneWidget);
     expect(find.text('BK-1024'), findsOneWidget);
-    expect(find.text('٣٠ ج'), findsOneWidget);
+    expect(find.text('٣٠ ج.م'), findsOneWidget);
     expect(find.text('١٢ ش التحرير، الدقي'), findsOneWidget);
     await tester.drag(find.byType(ListView), const Offset(0, -400));
     await tester.pumpAndSettle();

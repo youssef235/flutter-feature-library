@@ -99,7 +99,7 @@ class StoreProductCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                formatPrice(product.price).replaceAll(' ج', ''),
+                formatAmount(product.price),
                 style: MidnightType.bodyStrong.copyWith(
                   color: Midnight.ink,
                   fontFeatures: MidnightType.tabular,

@@ -14,7 +14,7 @@ String catalogDigits(String value) {
 
 /// 85 -> "٨٥ ج".
 String catalogPrice(num price) =>
-    '${catalogDigits(price.round().toString())} ج';
+    '${catalogDigits(price.round().toString())} ج.م';
 
 /// The dish glyph tile used on cards and heroes.
 class DishGlyph extends StatelessWidget {

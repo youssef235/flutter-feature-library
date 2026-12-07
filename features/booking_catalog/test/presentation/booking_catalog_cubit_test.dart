@@ -37,7 +37,7 @@ void main() {
     expect(
       cubit.state.selectedPackageIndex,
       1,
-      reason: 'the design preselects حلاقة + ذقن at ١٢٠ ج',
+      reason: 'the design preselects حلاقة + ذقن at ١٢٠ ج.م',
     );
   });
 

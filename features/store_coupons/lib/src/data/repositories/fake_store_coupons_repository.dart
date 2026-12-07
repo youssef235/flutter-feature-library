@@ -10,7 +10,7 @@ final class FakeStoreCouponsRepository implements StoreCouponsRepository {
       code: 'SEASON30',
       title: '٣٠٪ خصم',
       headline: 'تخفيضات نهاية الموسم',
-      terms: 'على كل الأحذية — حد أقصى ٥٠٠ ج',
+      terms: 'على كل الأحذية — حد أقصى ٥٠٠ ج.م',
       validityLabel: 'ينتهي نهاية الموسم',
       state: StoreCouponState.active,
     ),

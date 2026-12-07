@@ -20,7 +20,7 @@ class BookingRatingScreen extends StatelessWidget {
   static String _tipLabel(int egp) {
     if (egp == 0) return 'لأ';
     const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    return '${'$egp'.split('').map((c) => d[int.parse(c)]).join()} ج';
+    return '${'$egp'.split('').map((c) => d[int.parse(c)]).join()} ج.م';
   }
 
   @override
