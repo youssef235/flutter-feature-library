@@ -57,7 +57,9 @@ class StoreProductCard extends StatelessWidget {
                         ),
                         color: Midnight.bg,
                         child: Text(
-                          product.isNew ? 'جديد' : '٪${arabicDigits('$discount')}',
+                          product.isNew
+                              ? 'جديد'
+                              : '\u200F-${arabicDigits('$discount')}٪',
                           style: MidnightType.label.copyWith(
                             color: Midnight.ink,
                             fontWeight: FontWeight.w600,

@@ -20,7 +20,7 @@ void main() {
     await cubit.loadFor('u1');
     expect(cubit.state.status, StoreOrdersStatus.ready);
     expect(cubit.state.orders, hasLength(4));
-    expect(cubit.state.orders.first.number, 'SH-2841');
+    expect(cubit.state.orders.first.number, 'SO-2841');
   });
 
   test('the tabs filter the list', () async {
@@ -40,7 +40,7 @@ void main() {
       eventBus.on<StoreOrderTrackingViewed>(),
       emits(isA<StoreOrderTrackingViewed>()),
     );
-    await cubit.openTracking('u1', 'SH-2841');
+    await cubit.openTracking('u1', 'SO-2841');
     await viewed;
     expect(cubit.state.detailStatus, StoreOrdersStatus.ready);
     final detail = cubit.state.detail!;
@@ -50,7 +50,7 @@ void main() {
   });
 
   test('an unknown order surfaces a failure, never a silent state', () async {
-    await cubit.openTracking('u1', 'SH-0000');
+    await cubit.openTracking('u1', 'SO-0000');
     expect(cubit.state.detailStatus, StoreOrdersStatus.failure);
     expect(cubit.state.errorMessage, isNotEmpty);
   });

@@ -21,7 +21,7 @@ void main() {
     expect(cubit.state.status, StoreSupportStatus.ready);
     expect(cubit.state.messages, hasLength(4));
     expect(cubit.state.messages.first.sender, StoreSupportSender.agent);
-    expect(cubit.state.messages[1].body, contains('SH-2841'));
+    expect(cubit.state.messages[1].body, contains('SO-2841'));
   });
 
   test('sending appends the message and reply and emits the event', () async {

@@ -40,7 +40,7 @@ void main() {
     expect(find.text('قيد التوصيل'), findsOneWidget);
     expect(find.text('اتسلمت'), findsOneWidget);
     expect(find.text('ملغية'), findsOneWidget);
-    expect(find.textContaining('SH-2841'), findsOneWidget);
+    expect(find.textContaining('SO-2841'), findsOneWidget);
     expect(find.text('في الطريق'), findsOneWidget);
     expect(find.textContaining('٢٨ نوفمبر'), findsOneWidget);
     expect(find.textContaining('٤٬٢٩٢'), findsOneWidget);
@@ -58,14 +58,14 @@ void main() {
     await pumpOrders(tester);
     await tester.pump();
 
-    expect(find.textContaining('SH-2841'), findsNothing);
-    expect(find.textContaining('SH-2650'), findsOneWidget);
+    expect(find.textContaining('SO-2841'), findsNothing);
+    expect(find.textContaining('SO-2650'), findsOneWidget);
   });
 
   testWidgets('the tracking screen renders the timeline and totals', (
     tester,
   ) async {
-    await tester.runAsync(() => cubit.openTracking('u1', 'SH-2841'));
+    await tester.runAsync(() => cubit.openTracking('u1', 'SO-2841'));
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -76,7 +76,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.textContaining('SH-2841'), findsOneWidget);
+    expect(find.textContaining('SO-2841'), findsOneWidget);
     // The courier company is not a step the customer chose: the tracking
     // screen shows the tracking number, not the company.
     expect(find.textContaining('أرامكس'), findsNothing);
@@ -104,7 +104,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pump();
-    expect(find.textContaining('SH-2841'), findsOneWidget);
+    expect(find.textContaining('SO-2841'), findsOneWidget);
   });
 
   testWidgets('an empty tab shows the empty state with a way back', (

@@ -2,7 +2,7 @@ import '../../domain/entities/store_support_message.dart';
 import '../../domain/repositories/store_support_repository.dart';
 
 /// Offline store support conversation seeded with the design's exact
-/// chat (so3: ريهام من دعم ستايل هب عن شحنة الطلب SH-2841). Sends append
+/// chat (so3: ريهام من دعم ستايل هب عن شحنة الطلب SO-2841). Sends append
 /// the user message and a canned agent reply; the keyword replies are
 /// store-flavored (شحنة/إرجاع/دفع/عنوان) for the offline preview.
 final class FakeStoreSupportRepository implements StoreSupportRepository {
@@ -18,7 +18,7 @@ final class FakeStoreSupportRepository implements StoreSupportRepository {
             'من دعم ستايل هب. أقدر أساعدك في إيه النهاردة؟',
           ).at(base),
           const StoreSupportMessageSeed.user(
-            'عايز أعرف شحنة طلب SH-2841# وصلت فين',
+            'عايز أعرف شحنة طلب SO-2841# وصلت فين',
           ).at(base.add(const Duration(minutes: 1))),
           const StoreSupportMessageSeed.agent(
             'لحظة واحدة أشيك ليك... '

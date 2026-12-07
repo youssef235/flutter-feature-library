@@ -13,7 +13,7 @@ final class StoreOrder {
     this.productImageUrls = const [],
   });
 
-  /// e.g. "SH-2841".
+  /// e.g. "SO-2841".
   final String number;
   final StoreOrderStatus status;
 

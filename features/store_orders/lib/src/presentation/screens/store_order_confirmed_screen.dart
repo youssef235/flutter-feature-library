@@ -130,10 +130,9 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
           const SizedBox(height: 26),
           Divider(height: 1, thickness: 1, color: Midnight.line),
           row('رقم الطلب', orderNumber, accent: true),
-          row(
-            'عدد المنتجات',
-            '${arabicDigits('$itemCount')} ${itemCount == 1 ? 'منتج' : 'منتجات'}',
-          ),
+          // The host passes pieces, not lines: say pieces so the count never
+          // contradicts the product rows above it.
+          row('عدد القطع', arabicDigits('$itemCount')),
           row('الإجمالي المدفوع', formatPrice(total)),
           row('التوصيل المتوقع', etaLabel, last: true),
           Divider(height: 1, thickness: 1, color: Midnight.line),

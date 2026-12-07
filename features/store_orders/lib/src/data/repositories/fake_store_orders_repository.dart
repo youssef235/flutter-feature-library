@@ -6,7 +6,7 @@ import '../../domain/repositories/store_orders_repository.dart';
 final class FakeStoreOrdersRepository implements StoreOrdersRepository {
   final List<StoreOrder> _orders = const [
     StoreOrder(
-      number: 'SH-2841',
+      number: 'SO-2841',
       status: StoreOrderStatus.onTheWay,
       statusLabel: 'في الطريق',
       badgeStyle: 'way',
@@ -17,7 +17,7 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
       productIds: ['sp-air-runner', 'sp-oversize-tee', 'sp-luna-watch'],
     ),
     StoreOrder(
-      number: 'SH-2793',
+      number: 'SO-2793',
       status: StoreOrderStatus.preparing,
       statusLabel: 'قيد التحضير',
       badgeStyle: 'prep',
@@ -28,7 +28,7 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
       productIds: ['sp-flex-runner', 'sp-oversize-tee'],
     ),
     StoreOrder(
-      number: 'SH-2650',
+      number: 'SO-2650',
       status: StoreOrderStatus.delivered,
       statusLabel: 'اتسلم',
       badgeStyle: 'done',
@@ -39,7 +39,7 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
       productIds: ['sp-cloud-walk', 'sp-pro-light-buds', 'sp-oversize-tee'],
     ),
     StoreOrder(
-      number: 'SH-2412',
+      number: 'SO-2412',
       status: StoreOrderStatus.delivered,
       statusLabel: 'اتسلم',
       badgeStyle: 'done',
@@ -52,7 +52,7 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
   ];
 
   static const StoreOrderDetail _tracked = StoreOrderDetail(
-    number: 'SH-2841',
+    number: 'SO-2841',
     status: StoreOrderStatus.onTheWay,
     statusLabel: 'في الطريق',
     etaLabel: 'التوصيل ٢٨ نوفمبر',

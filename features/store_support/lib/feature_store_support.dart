@@ -1,5 +1,5 @@
 /// Store support feature module (design store/so3): the الدعم الفني chat
-/// with ريهام من دعم ستايل هب — the SH-2841 thread, quick-reply chips
+/// with ريهام من دعم ستايل هب — the SO-2841 thread, quick-reply chips
 /// and a composer. Compose by mounting `StoreSupportFeature`; a sent
 /// message leaves as `StoreSupportMessageSent` on the event bus — never
 /// by import (rule 11).

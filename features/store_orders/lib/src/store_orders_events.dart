@@ -6,6 +6,6 @@ import 'package:app_core/app_core.dart';
 final class StoreOrderTrackingViewed extends AppEvent {
   const StoreOrderTrackingViewed({required this.orderNumber});
 
-  /// e.g. "SH-2841".
+  /// e.g. "SO-2841".
   final String orderNumber;
 }

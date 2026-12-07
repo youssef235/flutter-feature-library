@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('a list card parses from the wire payload', () {
     final dto = StoreOrderDto.fromJson(const {
-      'number': 'SH-2841',
+      'number': 'SO-2841',
       'status': 'ON_THE_WAY',
       'statusLabel': 'في الطريق',
       'badgeStyle': 'way',
@@ -14,7 +14,7 @@ void main() {
       'total': 4292,
       'productIds': ['sp-air-runner', 'sp-oversize-tee'],
     });
-    expect(dto.order.number, 'SH-2841');
+    expect(dto.order.number, 'SO-2841');
     expect(dto.order.status, StoreOrderStatus.onTheWay);
     expect(dto.order.itemCount, 4);
     expect(dto.order.total, 4292);
@@ -23,7 +23,7 @@ void main() {
 
   test('productImageUrls parse with nulls and default to empty', () {
     const base = {
-      'number': 'SH-1',
+      'number': 'SO-1',
       'productIds': ['a', 'b'],
     };
     final withUrls = StoreOrderDto.fromJson({
@@ -36,7 +36,7 @@ void main() {
 
   test('the detail parses lines, steps and totals', () {
     final dto = StoreOrderDetailDto.fromJson(const {
-      'number': 'SH-2841',
+      'number': 'SO-2841',
       'status': 'ON_THE_WAY',
       'statusLabel': 'في الطريق',
       'etaLabel': 'التوصيل ٢٨ نوفمبر',

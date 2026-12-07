@@ -149,7 +149,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                       )
                     else if (state.searchQuery.isNotEmpty) ...[
                       Text(
-                        'نتائج مقترحة',
+                        'نتائج البحث',
                         style: MidnightType.section.copyWith(
                           color: Midnight.ink,
                         ),

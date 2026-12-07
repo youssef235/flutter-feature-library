@@ -57,7 +57,7 @@ void main() {
       apiClient: _Api(TimeoutException('slow')),
     );
     expect(
-      () => repo.order('u', 'SH-1'),
+      () => repo.order('u', 'SO-1'),
       throwsA(
         isA<StoreOrdersException>().having((e) => e.code, 'code', 'unreachable'),
       ),

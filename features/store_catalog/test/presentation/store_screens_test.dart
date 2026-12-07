@@ -220,7 +220,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('نتائج مقترحة'), findsOneWidget);
+    expect(find.text('نتائج البحث'), findsOneWidget);
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
     expect(find.text('سنيكرز تريل برو'), findsOneWidget);
   });
