@@ -15,6 +15,22 @@ on:
         description: "Optional git ref (branch, tag or sha) of this repo to build; empty = the ref the workflow was dispatched on"
         required: false
         default: ""
+      app_name:
+        description: "The app's own brand name. A customer app never carries the platform's."
+        required: true
+        type: string
+      theme_mode:
+        description: "light | dark"
+        required: false
+        default: "light"
+      primary:
+        description: "Brand primary colour (#RRGGBB); empty = the template default"
+        required: false
+        default: ""
+      secondary:
+        description: "Brand secondary colour (#RRGGBB)"
+        required: false
+        default: ""
       platforms:
         description: "Comma separated platforms to build (android, ios, windows, linux). iOS uses a macOS runner, the most expensive minutes; exclude it for cheap trials."
         required: false
@@ -43,6 +59,10 @@ jobs:
         id: gen
         env:
           COMPOSITION: ${{ inputs.composition }}
+          APP_NAME: ${{ inputs.app_name }}
+          THEME_MODE: ${{ inputs.theme_mode }}
+          PRIMARY: ${{ inputs.primary }}
+          SECONDARY: ${{ inputs.secondary }}
           APP_ID: "platforms-${{ inputs.composition }}"
         run: |
           # Inputs reach the shell only through env vars, never interpolated
@@ -52,7 +72,9 @@ jobs:
           echo "features=$FEATURES" >> "$GITHUB_OUTPUT"
           dart run tools/compose.dart --features "$FEATURES"
           bash tools/check_rules.sh
-          tools/gen_app.sh "$APP_ID" "Banna Platforms Check" "$COMPOSITION"
+          # No brand, no build: a generated app never wears the platform name.
+          [ -n "$APP_NAME" ] || { echo "no brand: this build needs the app's own name"; exit 1; }
+          tools/gen_app.sh "$APP_ID" "$APP_NAME" "$COMPOSITION"
       - name: Pack generated source
         run: |
           # Pack outside the tree: a tarball written inside the directory it
@@ -85,6 +107,10 @@ jobs:
           API_BASE_URL: "https://api.invalid.example"
           APP_ID: "platforms-${{ inputs.composition }}"
           COMPOSITION: ${{ inputs.composition }}
+          APP_NAME: ${{ inputs.app_name }}
+          THEME_MODE: ${{ inputs.theme_mode }}
+          PRIMARY: ${{ inputs.primary }}
+          SECONDARY: ${{ inputs.secondary }}
           FEATURES: ${{ needs.prepare.outputs.features }}
         run: |
           flutter pub get
@@ -92,10 +118,12 @@ jobs:
             --dart-define=BANNA_AUTH_MODE=app \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=BANNA_APP_ID="$APP_ID" \
-            --dart-define=BANNA_APP_NAME="Banna Platforms Check" \
+            --dart-define=BANNA_APP_NAME="$APP_NAME" \
             --dart-define=BANNA_TEMPLATE="$COMPOSITION" \
             --dart-define=BANNA_FEATURES="$FEATURES" \
-            --dart-define=BANNA_THEME_MODE="light"
+            --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
+            --dart-define=BANNA_PRIMARY="$PRIMARY" \
+            --dart-define=BANNA_SECONDARY="$SECONDARY"
       - uses: actions/upload-artifact@v4
         with:
           name: android-${{ inputs.composition }}
@@ -120,6 +148,10 @@ jobs:
           API_BASE_URL: "https://api.invalid.example"
           APP_ID: "platforms-${{ inputs.composition }}"
           COMPOSITION: ${{ inputs.composition }}
+          APP_NAME: ${{ inputs.app_name }}
+          THEME_MODE: ${{ inputs.theme_mode }}
+          PRIMARY: ${{ inputs.primary }}
+          SECONDARY: ${{ inputs.secondary }}
           FEATURES: ${{ needs.prepare.outputs.features }}
         run: |
           flutter pub get
@@ -127,10 +159,12 @@ jobs:
             --dart-define=BANNA_AUTH_MODE=app \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=BANNA_APP_ID="$APP_ID" \
-            --dart-define=BANNA_APP_NAME="Banna Platforms Check" \
+            --dart-define=BANNA_APP_NAME="$APP_NAME" \
             --dart-define=BANNA_TEMPLATE="$COMPOSITION" \
             --dart-define=BANNA_FEATURES="$FEATURES" \
-            --dart-define=BANNA_THEME_MODE="light"
+            --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
+            --dart-define=BANNA_PRIMARY="$PRIMARY" \
+            --dart-define=BANNA_SECONDARY="$SECONDARY"
       - name: Pack unsigned .app
         run: tar czf ios-app.tar.gz -C app/build/ios/iphoneos Runner.app
       - uses: actions/upload-artifact@v4
@@ -159,6 +193,10 @@ jobs:
           API_BASE_URL: "https://api.invalid.example"
           APP_ID: "platforms-${{ inputs.composition }}"
           COMPOSITION: ${{ inputs.composition }}
+          APP_NAME: ${{ inputs.app_name }}
+          THEME_MODE: ${{ inputs.theme_mode }}
+          PRIMARY: ${{ inputs.primary }}
+          SECONDARY: ${{ inputs.secondary }}
           FEATURES: ${{ needs.prepare.outputs.features }}
         run: |
           # The app template ships android/ios/web only; add the desktop
@@ -169,10 +207,12 @@ jobs:
             --dart-define=BANNA_AUTH_MODE=app \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=BANNA_APP_ID="$APP_ID" \
-            --dart-define=BANNA_APP_NAME="Banna Platforms Check" \
+            --dart-define=BANNA_APP_NAME="$APP_NAME" \
             --dart-define=BANNA_TEMPLATE="$COMPOSITION" \
             --dart-define=BANNA_FEATURES="$FEATURES" \
-            --dart-define=BANNA_THEME_MODE="light"
+            --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
+            --dart-define=BANNA_PRIMARY="$PRIMARY" \
+            --dart-define=BANNA_SECONDARY="$SECONDARY"
       - uses: actions/upload-artifact@v4
         with:
           name: windows-${{ inputs.composition }}
@@ -199,6 +239,10 @@ jobs:
           API_BASE_URL: "https://api.invalid.example"
           APP_ID: "platforms-${{ inputs.composition }}"
           COMPOSITION: ${{ inputs.composition }}
+          APP_NAME: ${{ inputs.app_name }}
+          THEME_MODE: ${{ inputs.theme_mode }}
+          PRIMARY: ${{ inputs.primary }}
+          SECONDARY: ${{ inputs.secondary }}
           FEATURES: ${{ needs.prepare.outputs.features }}
         run: |
           # The app template ships android/ios/web only; add the desktop
@@ -209,10 +253,12 @@ jobs:
             --dart-define=BANNA_AUTH_MODE=app \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=BANNA_APP_ID="$APP_ID" \
-            --dart-define=BANNA_APP_NAME="Banna Platforms Check" \
+            --dart-define=BANNA_APP_NAME="$APP_NAME" \
             --dart-define=BANNA_TEMPLATE="$COMPOSITION" \
             --dart-define=BANNA_FEATURES="$FEATURES" \
-            --dart-define=BANNA_THEME_MODE="light"
+            --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
+            --dart-define=BANNA_PRIMARY="$PRIMARY" \
+            --dart-define=BANNA_SECONDARY="$SECONDARY"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-${{ inputs.composition }}
@@ -232,6 +278,10 @@ jobs:
           R_WINDOWS: ${{ needs.windows.result }}
           R_LINUX: ${{ needs.linux.result }}
           COMPOSITION: ${{ inputs.composition }}
+          APP_NAME: ${{ inputs.app_name }}
+          THEME_MODE: ${{ inputs.theme_mode }}
+          PRIMARY: ${{ inputs.primary }}
+          SECONDARY: ${{ inputs.secondary }}
         run: |
           {
             echo "# Platform build report: $COMPOSITION"
