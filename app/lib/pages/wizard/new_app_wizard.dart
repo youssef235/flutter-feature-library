@@ -55,6 +55,7 @@ class NewAppWizard extends StatefulWidget {
 class _NewAppWizardState extends State<NewAppWizard> {
   late int _step = widget.initialStep ?? (widget.initial == null ? 0 : 1);
   late AppTemplate? _template = widget.initial;
+  late final TextEditingController _pkg = TextEditingController();
   late final TextEditingController _name = TextEditingController(
     text: widget.initial == null ? '' : '',
   );
@@ -134,6 +135,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
   @override
   void dispose() {
     _name.dispose();
+    _pkg.dispose();
     super.dispose();
   }
 
@@ -175,6 +177,11 @@ class _NewAppWizardState extends State<NewAppWizard> {
       _autoAdded = added;
     }
     if (_step == _steps.length - 1) {
+      final pkgError = _packageIdError;
+      if (pkgError != null) {
+        setState(() => _error = pkgError);
+        return;
+      }
       // A double tap or a repeated submit must create one app only.
       if (_created || _creating) return;
       setState(() {
@@ -185,6 +192,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
       try {
         app = await widget.store.create(
           name: _name.text,
+          packageId: _pkg.text.trim(),
           template: _template!,
           // A hidden feature never reaches a new app (platform_flags.dart).
           components: _components
@@ -570,6 +578,65 @@ class _NewAppWizardState extends State<NewAppWizard> {
               'حرفين على الأقل. تقدر تغيّره بعدين من صفحة التطبيق.',
               style: TextStyle(color: Pui.muted, fontSize: 11.5),
             ),
+            const SizedBox(height: 22),
+            Text(
+              'معرّف التطبيق (اختياري)',
+              style: TextStyle(
+                color: Pui.ink,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              'ده اللي بيتكتب في المتاجر وفي كود التطبيق. لو سيبته فاضي، بنكوّنه من اسم التطبيق.',
+              style: TextStyle(color: Pui.muted, fontSize: 12),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const Key('wizard.packageId.field'),
+              cursorColor: Pui.ink,
+              controller: _pkg,
+              textDirection: TextDirection.ltr,
+              style: TextStyle(
+                color: Pui.ink,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+              onChanged: (_) => setState(() => _error = null),
+              decoration: InputDecoration(
+                hintText: 'com.nourstore.app',
+                hintStyle: TextStyle(
+                  color: Pui.muted,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+                prefixIcon: Icon(Icons.tag, size: 18, color: Pui.muted),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 16,
+                ),
+                filled: true,
+                fillColor: Pui.surface2,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(2),
+                  borderSide: BorderSide(color: Pui.line),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(2),
+                  borderSide: BorderSide(color: Pui.line),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(2),
+                  borderSide: const BorderSide(color: Pui.accent, width: 1.6),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'حروف إنجليزي صغيرة وأرقام ونقط، جزأين على الأقل.',
+              style: TextStyle(color: Pui.muted, fontSize: 11.5),
+            ),
           ],
         ),
       ),
@@ -595,6 +662,25 @@ class _NewAppWizardState extends State<NewAppWizard> {
     ('دافئ', 'برتقالي وأحمر', false, '#F59E0B', '#E11D48'),
     ('أخضر', 'أخضر وسماء', false, '#16A34A', '#0EA5E9'),
   ];
+
+  /// The package id the owner typed, checked the way Android reads it: two or
+  /// more lowercase segments, each starting with a letter. Empty is fine - the
+  /// export derives one from the app's name then.
+  static final _packageIdPattern = RegExp(
+    r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$',
+  );
+
+  String? get _packageIdError {
+    final value = _pkg.text.trim();
+    if (value.isEmpty) return null;
+    if (!_packageIdPattern.hasMatch(value)) {
+      return 'معرّف التطبيق لازم يكون زي com.nourstore.app: حروف إنجليزي صغيرة وأرقام ونقط، جزأين على الأقل.';
+    }
+    if (value.contains('banna')) {
+      return 'المعرّف مايحتويش على اسم المنصة.';
+    }
+    return null;
+  }
 
   Color get _defaultPrimary => Color(_template!.colorValue);
 

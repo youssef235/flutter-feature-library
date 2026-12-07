@@ -436,6 +436,7 @@ class AppsStore extends ChangeNotifier {
     required AppTemplate template,
     required List<String> components,
     Map<String, String> theme = const {},
+    String? packageId,
   }) async {
     final uid = _userId;
     final api = this.api;
@@ -450,6 +451,10 @@ class AppsStore extends ChangeNotifier {
           'template': template.id,
           'features': components,
           ..._themeSettings(theme),
+          // The owner's own package id; the export derives one from the app's
+          // name when this is absent.
+          if ((packageId ?? '').trim().isNotEmpty)
+            'packageId': packageId!.trim(),
         },
       );
       final app = AppProject.fromServer(created);
