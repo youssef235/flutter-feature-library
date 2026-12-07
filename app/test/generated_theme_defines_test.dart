@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/host/generated_config.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// The generated app's colours arrive as `--dart-define` build values. This
 /// walks the same path a real build walks (`GeneratedConfig.applyTheme`) and

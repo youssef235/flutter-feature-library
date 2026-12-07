@@ -20,9 +20,6 @@ class DesignSection extends StatefulWidget {
 }
 
 class _DesignSectionState extends State<DesignSection> {
-  /// Below this the card disappears into the page, so the circle says so.
-  static const _tooClose = 1.05;
-
   String? _primary;
   String? _secondary;
   String? _card;
@@ -58,13 +55,6 @@ class _DesignSectionState extends State<DesignSection> {
 
   Color? _color(String? hex) =>
       hex == null ? null : Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));
-
-  /// The card and the page as they will look, defaults included.
-  bool get _cardFadesIntoPage {
-    final card = _color(_card) ?? (_dark ? const Color(0xFF1A1917) : const Color(0xFFFDFBF6));
-    final bg = _color(_background) ?? (_dark ? const Color(0xFF121110) : const Color(0xFFF6F2EA));
-    return contrastRatio(card, bg) < _tooClose;
-  }
 
   Future<void> _save() async {
     setState(() {
@@ -165,7 +155,6 @@ class _DesignSectionState extends State<DesignSection> {
                 _dark ? const Color(0xFF1A1917) : const Color(0xFFFDFBF6),
                 const Key('design.card'),
                 (v) => _card = v,
-                warn: _cardFadesIntoPage,
               ),
               _circle(
                 'الخلفية',
@@ -176,14 +165,6 @@ class _DesignSectionState extends State<DesignSection> {
               ),
             ],
           ),
-          if (_cardFadesIntoPage) ...[
-            const SizedBox(height: 10),
-            Text(
-              'لون الكارت قريب من الخلفية: الكروت مش هتفرق عن الصفحة.',
-              key: const Key('design.card.warning'),
-              style: TextStyle(color: Pui.danger, fontSize: 11.5),
-            ),
-          ],
           const SizedBox(height: 14),
           _preview(),
         ],
@@ -224,9 +205,8 @@ class _DesignSectionState extends State<DesignSection> {
     String? value,
     Color fallback,
     Key key,
-    void Function(String?) apply, {
-    bool warn = false,
-  }) {
+    void Function(String?) apply,
+  ) {
     final color = _color(value) ?? fallback;
     final unset = value == null;
     return InkWell(
@@ -245,34 +225,11 @@ class _DesignSectionState extends State<DesignSection> {
                 decoration: BoxDecoration(
                   color: color,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: unset ? Pui.line : Pui.ink,
-                    width: unset ? 1 : 2,
-                  ),
+                  // A hairline: a picked colour has to read as itself, not as
+                  // a disc inside a heavy ring.
+                  border: Border.all(color: Pui.line),
                 ),
               ),
-              // A pick that cannot be read where it is used says so here,
-              // rather than after the build.
-              if (warn)
-                PositionedDirectional(
-                  end: -2,
-                  top: -2,
-                  child: Container(
-                    key: const Key('design.card.warn-mark'),
-                    width: 16,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      color: Pui.danger,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Pui.surface, width: 1.5),
-                    ),
-                    child: const Icon(
-                      Icons.priority_high_rounded,
-                      size: 10,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
             ],
           ),
           const SizedBox(height: 6),
@@ -280,10 +237,21 @@ class _DesignSectionState extends State<DesignSection> {
             label,
             style: TextStyle(color: Pui.muted, fontSize: 11),
           ),
-          Text(
-            unset ? 'افتراضي' : value,
-            style: TextStyle(color: Pui.ink, fontSize: 10),
-          ),
+          if (unset)
+            Text(
+              'افتراضي',
+              style: TextStyle(color: Pui.ink, fontSize: 10),
+            )
+          else
+            // A hex is a value, not Arabic prose: an isolate keeps the # and
+            // the digits in order inside a right-to-left line.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                value,
+                style: TextStyle(color: Pui.ink, fontSize: 10),
+              ),
+            ),
         ],
       ),
     );
