@@ -17,12 +17,18 @@ PYTHON=""
 for c in python3 python py; do if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys" >/dev/null 2>&1; then PYTHON="$c"; break; fi; done
 [ -n "$PYTHON" ] || { echo "python not found" >&2; exit 1; }
 TEMPLATE="$("$PYTHON" "$INFO" template "$TEMPLATE")"
+# The package id is the app's own, never the platform's: derived from the app's
+# name (or its id when the name has no latin letters), with no default that
+# carries a platform name. An app that cannot be named stops the build.
+SLUG=$(printf '%s' "${APP_NAME:-}" | tr -c 'a-zA-Z0-9' '-' | sed 's/^-*//; s/-*$//' | tr 'A-Z' 'a-z' | cut -c1-24)
+[ -n "$SLUG" ] || SLUG=$(printf '%s' "${APP_ID:-}" | tr -c 'a-z0-9' '-' | sed 's/^-*//; s/-*$//' | cut -c1-24)
+[ -n "$SLUG" ] || { echo "no package id: an app needs a name or an id" >&2; exit 1; }
 if "$PYTHON" "$INFO" composed "$TEMPLATE" && ! "$PYTHON" "$INFO" legacy-package-id "$TEMPLATE"; then
   HASH=$(printf '%s' "$APP_ID" | sha256sum | cut -c1-12)
-  PKG="app.banna.gen.a${HASH}"
+  PKG="app.${SLUG}.a${HASH}"
 else
   SAFE=$(echo "$APP_ID" | tr -c 'a-z0-9' '_' | sed 's/^_*//; s/_*$//' | cut -c1-24)
-  PKG="app.banna.gen.a${SAFE}"
+  PKG="app.${SLUG}.a${SAFE}"
 fi
 GRADLE=app/android/app/build.gradle.kts
 MANIFEST=app/android/app/src/main/AndroidManifest.xml
