@@ -46,7 +46,7 @@ class FeatureIcon3D extends StatelessWidget {
         border: Border.all(color: Pui.line),
       ),
       child: path == null
-          ? BannaIcon(
+          ? AppIcon(
               iconKey,
               size: inner * 0.85,
               color: Pui.muted,

@@ -188,7 +188,7 @@ class _PreviewShellState extends State<PreviewShell> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    BannaIcon(
+                                    AppIcon(
                                       widget.tabs[i].iconKey,
                                       size: 22,
                                       fallbackIcon: widget.tabs[i].icon,

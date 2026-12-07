@@ -547,7 +547,7 @@ class _ComponentRow extends StatelessWidget {
     ),
     child: Row(
       children: [
-        BannaIcon(
+        AppIcon(
           id,
           size: 36,
           color: t.ink,

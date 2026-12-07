@@ -22,5 +22,5 @@ export 'src/theme/friendly_error.dart';
 export 'src/theme/empty_state.dart';
 export 'src/theme/semantic_colors.dart';
 export 'src/theme/content_media.dart';
-export 'src/theme/banna_icons.dart';
+export 'src/theme/app_icons.dart';
 export 'src/resolver/resolver.dart';

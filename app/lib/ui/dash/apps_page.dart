@@ -269,7 +269,7 @@ class _TabsBar extends StatelessWidget {
       decoration: BoxDecoration(border: Border.all(color: t.line)),
       child: Row(
         children: [
-          BannaIcon('catalog', size: 17, color: t.muted),
+          AppIcon('catalog', size: 17, color: t.muted),
           const SizedBox(width: 9),
           Expanded(
             child: TextField(

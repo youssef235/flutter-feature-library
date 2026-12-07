@@ -476,7 +476,7 @@ class _ComponentCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(2),
         border: Border.all(color: on ? Pui.ink : Pui.line),
       ),
-      child: BannaIcon(
+      child: AppIcon(
         id,
         size: 17,
         color: on ? Pui.ink : Pui.muted,

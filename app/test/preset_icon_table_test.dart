@@ -16,7 +16,7 @@ void main() {
     Presets.tabs.forEach((id, tabs) {
       for (final t in tabs) {
         expect(t.iconKey, isNotNull, reason: '$id tab "${t.label}" has no key');
-        expect(bannaIconKeys.contains(t.iconKey), isTrue,
+        expect(appIconKeys.contains(t.iconKey), isTrue,
             reason: '$id tab "${t.label}" asks for "${t.iconKey}"');
       }
     });

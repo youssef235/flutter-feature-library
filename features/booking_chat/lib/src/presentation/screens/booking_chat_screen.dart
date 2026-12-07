@@ -70,7 +70,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                             borderRadius: BorderRadius.circular(2),
                             border: Border.all(color: Midnight.line),
                           ),
-                          child: BannaIcon(
+                          child: AppIcon(
                             'booking_chat',
                             size: 19,
                             color: _accent,

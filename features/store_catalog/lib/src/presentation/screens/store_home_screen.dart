@@ -412,7 +412,7 @@ class _Bar extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  BannaIcon('ui_search', size: 20, color: Midnight.muted),
+                  AppIcon('ui_search', size: 20, color: Midnight.muted),
                   const SizedBox(width: MidnightSpace.x2),
                   Text(
                     'دور على قطعة أو ماركة',
@@ -466,7 +466,7 @@ class _BarIcon extends StatelessWidget {
                 borderRadius: BorderRadius.circular(MidnightRadius.x10),
               ),
               child: Center(
-                child: BannaIcon(iconKey, size: 20, color: Midnight.brandInk),
+                child: AppIcon(iconKey, size: 20, color: Midnight.brandInk),
               ),
             ),
             if (badge > 0)
@@ -524,7 +524,7 @@ class _Hero extends StatelessWidget {
         ),
         child: Row(
           children: [
-            BannaIcon('ui_ticket', size: 20, color: Midnight.brandText),
+            AppIcon('ui_ticket', size: 20, color: Midnight.brandText),
             const SizedBox(width: MidnightSpace.x2),
             Expanded(
               child: Row(
@@ -997,7 +997,7 @@ class _ProductCard extends StatelessWidget {
                             shape: BoxShape.circle,
                           ),
                           child: Center(
-                            child: BannaIcon(
+                            child: AppIcon(
                               'ui_plus',
                               size: 15,
                               color: Midnight.brandText,
@@ -1021,7 +1021,7 @@ class _ProductCard extends StatelessWidget {
                           shape: BoxShape.circle,
                         ),
                         child: Center(
-                          child: BannaIcon(
+                          child: AppIcon(
                             isFavorite ? 'ui_heart_filled' : 'ui_heart',
                             size: 16,
                             color: isFavorite
@@ -1055,7 +1055,7 @@ class _ProductCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        BannaIcon(
+                        AppIcon(
                           'ui_star',
                           size: 14,
                           color: Midnight.brandText,

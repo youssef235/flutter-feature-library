@@ -412,7 +412,7 @@ class _SideItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Row(
           children: [
-            BannaIcon(iconKey, size: 17, color: active ? t.ink : t.muted),
+            AppIcon(iconKey, size: 17, color: active ? t.ink : t.muted),
             const SizedBox(width: 11),
             Expanded(
               child: Text(

@@ -206,7 +206,7 @@ class _AgentHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
                 border: Border.all(color: Midnight.line),
               ),
-              child: BannaIcon('support', size: 18, color: Midnight.ink),
+              child: AppIcon('support', size: 18, color: Midnight.ink),
             ),
             const SizedBox(width: 12),
             Expanded(

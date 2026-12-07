@@ -135,7 +135,7 @@ class _HeroCard extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                BannaIcon('loyalty', size: 14, color: _accent),
+                AppIcon('loyalty', size: 14, color: _accent),
                 const SizedBox(width: 6),
                 Text(
                   account.tierLabel,
@@ -237,7 +237,7 @@ class _RewardRow extends StatelessWidget {
                         size: 18,
                         color: Midnight.muted,
                       )
-                    : BannaIcon('loyalty', size: 18, color: _accent),
+                    : AppIcon('loyalty', size: 18, color: _accent),
               ),
               const SizedBox(width: 12),
               Expanded(

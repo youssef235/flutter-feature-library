@@ -76,7 +76,7 @@ class MenuItemCard extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: Midnight.line),
                       ),
-                      child: BannaIcon(
+                      child: AppIcon(
                         'ui_plus',
                         size: 15,
                         color: Midnight.brandText,

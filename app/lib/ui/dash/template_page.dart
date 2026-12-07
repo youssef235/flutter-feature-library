@@ -330,7 +330,7 @@ class _Card extends StatelessWidget {
                     height: 68,
                     alignment: Alignment.center,
                     color: t.field,
-                    child: BannaIcon(template.iconKey, size: 48, color: t.ink),
+                    child: AppIcon(template.iconKey, size: 48, color: t.ink),
                   ),
                   const SizedBox(height: 12),
                   Text(template.title, style: t.a(16)),

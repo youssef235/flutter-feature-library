@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// The designer's linear icon set: one SVG per catalog key.
 ///
-/// A key is the file name in `assets/banna_icons`. Adding a batch means
-/// dropping the SVGs in that folder and adding the keys to [bannaIconKeys];
+/// A key is the file name in `assets/app_icons`. Adding a batch means
+/// dropping the SVGs in that folder and adding the keys to [appIconKeys];
 /// every screen asks for a key, never for a glyph, so nothing else changes.
-const Set<String> bannaIconKeys = <String>{
+const Set<String> appIconKeys = <String>{
   'addresses', 'auth', 'blank', 'book', 'booking_branches',
   'booking_catalog', 'booking_chat', 'booking_flow', 'booking_rating',
   'booking_reminders', 'booking_search', 'cart', 'catalog',
@@ -28,7 +28,7 @@ const Set<String> bannaIconKeys = <String>{
 ///
 /// Every screen asks this table for an icon; no screen picks a glyph on its
 /// own. The app's own chrome (tabs, headers, rows) uses the `ui_*` marks so it
-/// reads as one family; a feature id missing here draws [bannaIconFallback],
+/// reads as one family; a feature id missing here draws [appIconFallback],
 /// which is the obvious "no art for this" mark, never a wrong icon.
 const Map<String, String> featureUiIconKeys = <String, String>{
   'auth': 'ui_user',
@@ -65,28 +65,28 @@ const Map<String, String> featureUiIconKeys = <String, String>{
 };
 
 /// The icon key for [featureId], or null when the table has no entry: the
-/// caller then draws [bannaIconFallback].
+/// caller then draws [appIconFallback].
 String? uiIconKeyFor(String? featureId) =>
     featureId == null ? null : featureUiIconKeys[featureId];
 
-const String _root = 'assets/banna_icons';
+const String _root = 'assets/app_icons';
 
 /// The asset path for [key], or null when the set has no such icon.
-String? bannaIconPath(String? key) =>
-    key != null && bannaIconKeys.contains(key) ? '$_root/$key.svg' : null;
+String? appIconPath(String? key) =>
+    key != null && appIconKeys.contains(key) ? '$_root/$key.svg' : null;
 
 /// What a key with no art falls back to: a plain line mark, muted by the
 /// caller. Never an empty square and never a filled block.
-const IconData bannaIconFallback = Icons.category_outlined;
+const IconData appIconFallback = Icons.category_outlined;
 
 /// One icon from the linear set, drawn at [size] in [color].
 ///
 /// Resolution order: the designer's SVG for [iconKey], then [fallbackIcon]
 /// (the catalog's own glyph for that key, when it has one), then
-/// [bannaIconFallback].
+/// [appIconFallback].
 /// Nothing here knows a specific specialty or template name.
-class BannaIcon extends StatelessWidget {
-  const BannaIcon(
+class AppIcon extends StatelessWidget {
+  const AppIcon(
     this.iconKey, {
     super.key,
     this.size = 20,
@@ -100,16 +100,16 @@ class BannaIcon extends StatelessWidget {
   final Color? color;
 
   /// Drawn when the set has no art for [iconKey]; defaults to
-  /// [bannaIconFallback].
+  /// [appIconFallback].
   final IconData? fallbackIcon;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    final path = bannaIconPath(iconKey);
+    final path = appIconPath(iconKey);
     if (path == null) {
       return Icon(
-        fallbackIcon ?? bannaIconFallback,
+        fallbackIcon ?? appIconFallback,
         size: size,
         color: color,
         semanticLabel: semanticLabel,

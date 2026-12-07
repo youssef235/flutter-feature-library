@@ -345,7 +345,7 @@ class _SpecialistCard extends StatelessWidget {
                 children: [
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
-                    child: BannaIcon(
+                    child: AppIcon(
                       'ui_star',
                       size: 11,
                       color: Midnight.muted,
@@ -388,7 +388,7 @@ class _VenueRow extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: venue.imageUrl == null
               // A place, not a shop: the clinic was wearing a storefront.
-              ? BannaIcon('booking_branches', size: 22, color: Midnight.brandText)
+              ? AppIcon('booking_branches', size: 22, color: Midnight.brandText)
               : ContentImage(
                   imageUrl: venue.imageUrl,
                   iconKey: venue.iconKey,
@@ -494,7 +494,7 @@ class _GreetingHeader extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: name.isEmpty
-              ? BannaIcon('ui_user', size: 20, color: Midnight.brandText)
+              ? AppIcon('ui_user', size: 20, color: Midnight.brandText)
               : Text(
                   name.characters.first,
                   style: TextStyle(
@@ -557,7 +557,7 @@ class _PromoBanner extends StatelessWidget {
                     color: Midnight.tint,
                     borderRadius: BorderRadius.circular(MidnightRadius.image),
                   ),
-                  child: BannaIcon(
+                  child: AppIcon(
                     'ui_ticket',
                     size: 26,
                     color: Midnight.brandText,
@@ -641,7 +641,7 @@ class _HomeNavBar extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      BannaIcon(
+                      AppIcon(
                         _items[i].$1,
                         size: 20,
                         color: i == 0 ? _accent : Midnight.muted,

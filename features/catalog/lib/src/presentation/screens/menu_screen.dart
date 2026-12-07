@@ -216,7 +216,7 @@ class _Header extends StatelessWidget {
                   color: Midnight.brandInk.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(MidnightRadius.x10),
                 ),
-                child: BannaIcon('ui_search', size: 20, color: Midnight.brandInk),
+                child: AppIcon('ui_search', size: 20, color: Midnight.brandInk),
               ),
             ),
           ],
@@ -310,7 +310,7 @@ class _DefaultBanner extends StatelessWidget {
               color: Midnight.brand,
               borderRadius: BorderRadius.circular(MidnightRadius.x10),
             ),
-            child: BannaIcon('ui_bag', size: 20, color: Midnight.brandInk),
+            child: AppIcon('ui_bag', size: 20, color: Midnight.brandInk),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -474,7 +474,7 @@ class _DishCard extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: Midnight.line),
                       ),
-                      child: BannaIcon(
+                      child: AppIcon(
                         'ui_plus',
                         size: 15,
                         color: Midnight.brandText,
@@ -647,7 +647,7 @@ class _WideDishCard extends StatelessWidget {
                             shape: BoxShape.circle,
                             border: Border.all(color: Midnight.line),
                           ),
-                          child: BannaIcon(
+                          child: AppIcon(
                             'ui_plus',
                             size: 15,
                             color: Midnight.brandText,

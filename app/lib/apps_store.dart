@@ -30,7 +30,7 @@ class AppTemplate {
   final String blurb;
   final int screens;
 
-  /// The designer's line icon for this template (a `bannaIconKeys` key).
+  /// The designer's line icon for this template (a `appIconKeys` key).
   final String iconKey;
   final int colorValue;
 

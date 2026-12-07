@@ -442,7 +442,7 @@ class _Filters extends StatelessWidget {
       decoration: BoxDecoration(border: Border.all(color: t.line)),
       child: Row(
         children: [
-          BannaIcon('catalog', size: 14, color: t.muted),
+          AppIcon('catalog', size: 14, color: t.muted),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
@@ -712,7 +712,7 @@ class _Card extends StatelessWidget {
                           color: t.accent.withValues(alpha: .10),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: BannaIcon(
+                        child: AppIcon(
                           id,
                           size: 22,
                           color: t.accent,
@@ -898,7 +898,7 @@ class _Sheet extends StatelessWidget {
         color: t.accent.withValues(alpha: .08),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: BannaIcon(
+      child: AppIcon(
         id,
         size: narrow ? 30 : 52,
         color: t.accent,
