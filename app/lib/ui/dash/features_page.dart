@@ -261,23 +261,34 @@ class _Head extends StatelessWidget {
 class _Banner extends StatelessWidget {
   const _Banner();
 
+  static const String _art = 'assets/banner/features-banner.jpg';
+
+  /// The art's own shape. The band follows it, so the drawing is never cut.
+  static const double _ratio = 1600 / 533;
+
   @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final art = Image.asset(
-      'assets/banner/features-banner.jpg',
-      fit: BoxFit.cover,
-      alignment: AlignmentDirectional.centerStart,
-      filterQuality: FilterQuality.medium,
-    );
-    // A hero band: the full content width at a fixed height, cropped from the
-    // art's start side, so it spans the screen exactly as the cards under it.
-    return SizedBox(
-      height: width < 700 ? 132 : 200,
-      width: double.infinity,
-      child: ClipRect(child: art),
-    );
-  }
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final width = box.maxWidth;
+      final natural = width / _ratio;
+      // Up to 260 tall the band keeps the art's ratio and fills the width.
+      // Past that a full-width band would be taller than the screen deserves,
+      // so the height is capped and the art is fitted whole instead of cut.
+      final capped = natural > 260;
+      return SizedBox(
+        height: capped ? 260 : natural,
+        width: width,
+        child: ClipRect(
+          child: Image.asset(
+            _art,
+            fit: capped ? BoxFit.contain : BoxFit.cover,
+            alignment: AlignmentDirectional.centerStart,
+            filterQuality: FilterQuality.medium,
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// The step bar and the two actions, pinned under the top bar so «التالي»
