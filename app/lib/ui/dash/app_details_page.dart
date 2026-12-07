@@ -306,10 +306,43 @@ class _BuildState extends StatelessWidget {
             ],
           ),
         ),
+        // The stages only exist while the server reports them; a finished
+        // build read from the history list carries none, and then the state
+        // row above is the whole story.
+        if (build != null)
+          for (final stage in build.stages)
+            Container(
+              height: 40,
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: t.line)),
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    stage.title,
+                    style: t.p(12, FontWeight.w500, t.ink),
+                  ),
+                  const Spacer(),
+                  Text(
+                    _stageWord(stage.status),
+                    style: t.p(11, FontWeight.w400, t.muted),
+                  ),
+                ],
+              ),
+            ),
       ],
     );
   }
 }
+
+/// The stage's own state, in the four words the build actually reports.
+String _stageWord(StageStatus status) => switch (status) {
+  StageStatus.done => 'خلص',
+  StageStatus.running => 'شغال',
+  StageStatus.failed => 'فشل',
+  StageStatus.canceled => 'اتلغى',
+  StageStatus.pending => 'مستني',
+};
 
 class _Side extends StatelessWidget {
   const _Side({required this.t, required this.app});
@@ -534,7 +567,6 @@ class _Delivery extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 700;
-    final cardWidth = narrow ? null : 342.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -555,10 +587,11 @@ class _Delivery extends StatelessWidget {
               // instead. Six cards fill both rows and need none of this.
               for (final (i, card) in _cards(context).indexed)
                 SizedBox(
-                  width: _cards(context).length.isOdd &&
-                          i == _cards(context).length - 1
-                      ? (narrow ? null : 700.0)
-                      : cardWidth,
+                  width: deliveryCardWidth(
+                    count: _cards(context).length,
+                    index: i,
+                    narrow: narrow,
+                  ),
                   height: 92,
                   child: card,
                 ),
@@ -592,6 +625,14 @@ class _Delivery extends StatelessWidget {
       meta: 'ملف غير موقّع — مش بيتثبت على آيفون',
       action: 'تحميل',
       onTap: () => store.downloadIos(app.id),
+    ),
+    _Card(
+      t,
+      icon: Icons.vpn_key_outlined,
+      name: 'مفتاح التوقيع',
+      meta: 'بصمة الشهادة وحالتها — المفتاح نفسه مش بيتعرض',
+      action: 'اعرض',
+      onTap: () => _showSigning(context, store, app),
     ),
   ];
 }
@@ -798,4 +839,73 @@ String _when(DateTime at) {
   final half = local.hour < 12 ? 'ص' : 'م';
   return '${dashDigits('${local.day}')}/${dashDigits('${local.month}')} · '
       '${dashDigits('$hour')}:${dashDigits(minute)} $half';
+}
+
+/// The signing key's fingerprint, never the key. The server sends the alias
+/// and the certificate hash only, so that is all this can show.
+Future<void> _showSigning(
+  BuildContext context,
+  AppsStore store,
+  AppProject app,
+) async {
+  final info = await store.signingInfo(app.id);
+  if (!context.mounted) return;
+  final t = Dash.of(context);
+  await showDialog<void>(
+    context: context,
+    builder: (dialogContext) => Dialog(
+      backgroundColor: t.bg,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      child: Container(
+        width: 360,
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('مفتاح التوقيع', style: t.a(17)),
+            const SizedBox(height: 14),
+            if (!info.configured)
+              Text(
+                'مفيش مفتاح توقيع للتطبيق ده لسه.',
+                style: t.p(12, FontWeight.w400, t.muted),
+              )
+            else ...[
+              _Info(t, label: 'الاسم المستعار', value: info.keyAlias ?? '—'),
+              const SizedBox(height: 10),
+              Text('بصمة الشهادة', style: t.p(11, FontWeight.w400, t.muted)),
+              const SizedBox(height: 4),
+              Text(
+                info.certificateSha256 ?? '—',
+                style: t.p(11, FontWeight.w400, t.ink),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: DashGhostButton(
+                t,
+                label: 'قفل',
+                onTap: () => Navigator.of(dialogContext).pop(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// How wide one delivery card is. Two 342 cards plus the 16 gap fill the 700
+/// column, so an odd count leaves the last card alone on its row with an empty
+/// cell beside it; that card takes the whole width instead. Six cards fill both
+/// rows and need none of this.
+double? deliveryCardWidth({
+  required int count,
+  required int index,
+  required bool narrow,
+}) {
+  if (narrow) return null;
+  final last = index == count - 1;
+  return count.isOdd && last ? 700 : 342;
 }

@@ -83,11 +83,33 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 200));
 
+    // Four cards now (APK, المصدر, iOS, مفتاح التوقيع), so every card is one
+    // column wide; the odd-count rule is pinned by the unit test below.
     final widths = find
         .ancestor(of: find.text('iOS'), matching: find.byType(SizedBox))
         .evaluate()
         .map((e) => (e.renderObject! as RenderBox).size.width)
         .toList();
-    expect(widths, contains(700.0));
+    expect(widths, contains(342.0));
+    expect(widths, isNot(contains(700.0)));
+  });
+
+  test('an odd count gives the last card the full row', () {
+    // Three and five leave the last card alone on its row: it takes both
+    // columns. Four and six fill both rows, so every card is one column.
+    for (final count in [3, 5]) {
+      expect(
+        deliveryCardWidth(count: count, index: count - 1, narrow: false),
+        700,
+      );
+      expect(deliveryCardWidth(count: count, index: 0, narrow: false), 342);
+    }
+    for (final count in [4, 6]) {
+      for (var i = 0; i < count; i++) {
+        expect(deliveryCardWidth(count: count, index: i, narrow: false), 342);
+      }
+    }
+    // A phone stacks every card full width.
+    expect(deliveryCardWidth(count: 3, index: 2, narrow: true), isNull);
   });
 }
