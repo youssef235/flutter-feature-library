@@ -17,9 +17,6 @@ sys.path.insert(0, os.path.join(HERE, "local_runner"))
 from runner import validate  # noqa: E402
 
 
-SHARED_PACKAGE = "com.banna.store"
-
-
 def apply_google_services(app):
     """Put this app's own Firebase config where gradle expects it.
 
@@ -45,11 +42,26 @@ def apply_google_services(app):
     raw = (os.environ.get("BANNA_GOOGLE_SERVICES", "") or "").strip()
     target = os.path.join(app, "android", "app", "google-services.json")
     if not raw:
-        # No per-app config: only the shared package can still be built.
-        if package != SHARED_PACKAGE:
-            sys.exit("no BANNA_GOOGLE_SERVICES for package " + package)
-        print("[firebase] keeping the shared google-services.json for " + package)
-        return
+        # No per-app config: the shipped file can still serve this build when it
+        # already carries a client for the package (the platform's shared package
+        # and the demo packages do). Anything else needs its own config, and the
+        # plugin would fail the build anyway, so stop here with the list.
+        shipped = []
+        try:
+            with open(target, encoding="utf-8") as fh:
+                for client in (json.load(fh).get("client") or []):
+                    info = client.get("client_info") or {}
+                    android = info.get("android_client_info") or {}
+                    if android.get("package_name"):
+                        shipped.append(android["package_name"])
+        except Exception:
+            shipped = []
+        if package in shipped:
+            print("[firebase] the shipped google-services.json already has a "
+                  "client for " + package)
+            return
+        sys.exit("no BANNA_GOOGLE_SERVICES for package " + package
+                 + " (the shipped file has: " + (", ".join(shipped) or "none") + ")")
     try:
         config = json.loads(base64.b64decode(raw, validate=True))
     except Exception:
@@ -92,6 +104,15 @@ def main():
            "--app-id", req["appId"], "--app-name", req["appName"], "--out", zp, "--theme-mode", req["themeMode"]]
     if req["features"]:
         cmd += ["--features", ",".join(req["features"])]
+    # The app's own package id, when the caller knows it (the platform sends the
+    # one registered with Firebase; the self-check sends one that exists in the
+    # shipped google-services.json). Without it the export falls back to the
+    # generated app.<slug>.a<hash> package.
+    pkg = env.get("BANNA_PACKAGE_ID", "").strip()
+    if pkg:
+        if not re.match(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$", pkg) or "banna" in pkg:
+            sys.exit("bad BANNA_PACKAGE_ID")
+        cmd += ["--package-id", pkg]
     for flag, key in (("--primary", "primaryColor"), ("--secondary", "secondaryColor"),
                       ("--card", "cardColor"), ("--background", "backgroundColor")):
         if req[key]:

@@ -50,6 +50,31 @@ workflows:
       - android-app.apk
       - android-app.aab
       - app-source.zip
+  # Proves the whole android path still works without the platform: a demo app,
+  # a package id that exists in the shipped google-services.json, and the
+  # keystore held in Codemagic. Started by hand from the Codemagic UI.
+  android-apk-selfcheck:
+    name: Android APK (self-check, demo app)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      flutter: stable
+      java: 21
+      groups:
+        - banna_signing
+      vars:
+        BANNA_APP_ID: demo1
+        BANNA_APP_NAME: "متجر النور"
+        BANNA_TEMPLATE: store
+        BANNA_PACKAGE_ID: com.example.local_mart_app
+        API_BASE_URL: https://binaa-api-proxy.ynader2017.workers.dev
+    scripts:
+      - name: Build the demo app APK
+        script: python3 tools/ci_app_build.py android
+    artifacts:
+      - android-app.apk
+      - app-source.zip
+
   ios-app-unsigned:
     name: iOS unsigned (one app, from the platform)
     instance_type: mac_mini_m2
