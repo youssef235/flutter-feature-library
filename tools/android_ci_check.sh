@@ -12,7 +12,9 @@ WORK="$(mktemp -d)"
 python3 "$ROOT/tools/export_source.py" --template "$PRESET" --app-id "ci-check-$PRESET" \
   --app-name "CI Check" --out "$WORK/src.zip" >/dev/null
 mkdir "$WORK/src" && (cd "$WORK/src" && unzip -q ../src.zip)
-CMD="$(python3 - "$WORK/src/README-EXPORT.md" <<'PY'
+# The zip is one folder: the project root is inside it.
+PROJ="$(ls -d "$WORK"/src/*/)"
+CMD="$(python3 - "$PROJ/README-EXPORT.md" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding="utf-8").read()
 m = re.search(r"flutter build apk --release.*?(?=\n\n|\Z)", t, re.S)
@@ -24,7 +26,7 @@ PY
 )"
 echo "build command: $CMD"
 [ "$DRY" = "--dry-run" ] && { echo "dry run: stopping before the build"; exit 0; }
-cd "$WORK/src"
+cd "$PROJ"
 flutter pub get
 eval "$CMD"
 APK="build/app/outputs/flutter-apk/app-release.apk"

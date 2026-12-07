@@ -28,6 +28,15 @@ def sh(cmd, cwd, **kw):
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 
+def folder_name(app_name, app_id):
+    """The single folder every file of the export sits under: a valid Flutter
+    project folder name, so the zip opens as one project in an editor."""
+    slug = re.sub(r"[^a-z0-9-]+", "-", (app_name or "").strip().lower())
+    slug = re.sub(r"-+", "-", slug).strip("-")
+    if not slug:
+        slug = "banna-app-" + re.sub(r"[^a-zA-Z0-9]", "", app_id or "")[:8]
+    return slug
+
 IMPORT = re.compile(r"""^\s*(?:import|export)\s+['"]([^'"]+)['"]""", re.M)
 
 def prune(tmp):
@@ -144,7 +153,8 @@ def main():
                      "themeMode": a.theme_mode, "primaryColor": a.primary, "secondaryColor": a.secondary,
                      "cardColor": a.card, "backgroundColor": a.background}}
         bp = json.dumps(blueprint, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
-        readme = README % {"name": a.app_name, "preset": preset, "features": ",".join(ids), "pkg": pkg,
+        folder = folder_name(a.app_name, a.app_id)
+        readme = README % {"folder": folder, "name": a.app_name, "preset": preset, "features": ",".join(ids), "pkg": pkg,
                            "mode": a.theme_mode, "primary": a.primary, "secondary": a.secondary,
                            "card": a.card, "background": a.background,
                            "sha": head[:7], "selected": selected}
@@ -171,7 +181,9 @@ def main():
         files["build-metadata.json"] = (json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
         with zipfile.ZipFile(a.out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             for k in sorted(files):
-                zi = zipfile.ZipInfo(k, FIXED)
+                # Every entry, build-metadata.json included, sits under the one
+                # folder: nothing lands on the archive root.
+                zi = zipfile.ZipInfo(folder + "/" + k, FIXED)
                 zi.external_attr = (0o755 if k.endswith(".sh") else 0o644) << 16
                 zi.compress_type = zipfile.ZIP_DEFLATED
                 z.writestr(zi, files[k])
@@ -181,6 +193,8 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
 
 README = """# %(name)s: source export
+
+Folder: `%(folder)s/` holds the whole project: unzip it and open that folder.
 
 Preset: %(preset)s. Library commit: %(sha)s. Package id: %(pkg)s.
 Features (resolved, in order): %(features)s

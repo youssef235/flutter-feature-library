@@ -100,6 +100,10 @@ def main():
     src = os.path.join(work, "src")
     with zipfile.ZipFile(zp) as z:
         z.extractall(src)
+    # The export is one folder; everything below works from inside it.
+    only = os.listdir(src)
+    if len(only) == 1 and os.path.isdir(os.path.join(src, only[0])):
+        src = os.path.join(src, only[0])
     # The exported source ships with the build as an artifact, so the
     # platform's source card has a real download for every build.
     shutil.copyfile(zp, os.path.join(ROOT, "app-source.zip"))

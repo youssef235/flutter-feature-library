@@ -24,11 +24,14 @@ def export(features, out):
 
 def measure(path):
     z = zipfile.ZipFile(path)
-    names = sorted(z.namelist())
+    raw = z.namelist()
+    roots = {n.split("/", 1)[0] for n in raw}
+    pre = roots.pop() + "/" if len(roots) == 1 and all("/" in n for n in raw) else ""
+    names = sorted(n[len(pre):] for n in raw)
     size = sum(i.file_size for i in z.infolist())
-    pub = z.read("pubspec.yaml").decode()
+    pub = z.read(pre + "pubspec.yaml").decode()
     pkgs = sorted(set(re.findall(r"path: packages/features/([a-z0-9_]+)", pub)))
-    feats = json.loads(z.read("build-metadata.json"))["features"]
+    feats = json.loads(z.read(pre + "build-metadata.json"))["features"]
     return names, size, pkgs, feats
 
 def main():

@@ -25,7 +25,7 @@ if [ "${1:-}" = "--full" ]; then
   python3 tools/export_source.py --template store --app-id acc-1 --app-name Acc --out "$d/a.zip" || bad=1
   python3 tools/export_source.py --template store --app-id acc-1 --app-name Acc --out "$d/b.zip" || bad=1
   [ "$(sha256sum < "$d/a.zip")" = "$(sha256sum < "$d/b.zip")" ] && echo "store export: identical bytes" || { echo "store export: DIFFERENT"; bad=1; }
-  (cd "$d" && mkdir x && cd x && unzip -q ../a.zip && flutter pub get >/dev/null && flutter analyze && \
+  (cd "$d" && mkdir x && cd x && unzip -q ../a.zip && cd */ && flutter pub get >/dev/null && flutter analyze && \
     flutter build web --release -t lib/main_generated.dart --dart-define=BANNA_APP_ID=acc-1 --dart-define=API_BASE_URL=http://localhost:1 >/dev/null && echo "store export: analyze clean, web build OK") || bad=1
 fi
 [ $bad = 0 ] && echo "acceptance: OK" || echo "acceptance: FAILED"

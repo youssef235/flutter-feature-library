@@ -12,7 +12,7 @@ ex store Demo a.zip || bad=1
 (cd "$tmp" && sleep 1 && ex store Demo b.zip) || bad=1
 ck same-zip-bytes "$(sha256sum < a.zip)" "$(sha256sum < b.zip)"
 ex store Other c.zip; ne other-name-other-zip "$(sha256sum < a.zip)" "$(sha256sum < c.zip)"
-m() { unzip -p "$1" build-metadata.json | python3 -c "import json,sys;d=json.load(sys.stdin);print(d['$2'])"; }
+m() { unzip -p "$1" '*/build-metadata.json' | python3 -c "import json,sys;d=json.load(sys.stdin);print(d['$2'])"; }
 ck same-input-sha "$(m a.zip input_sha256)" "$(m b.zip input_sha256)"
 ck same-source-sha "$(m a.zip source_sha256)" "$(m b.zip source_sha256)"
 ne other-input-sha "$(m a.zip input_sha256)" "$(m c.zip input_sha256)"
@@ -21,13 +21,22 @@ ck catalog-sha "$(m a.zip catalog_sha)" "$(head -1 "$here/docs/contracts/real-ca
 # source_sha256 really is the hash of the files in the zip (not a claim)
 python3 - a.zip <<'PY' || bad=1
 import hashlib, json, sys, zipfile
-z = zipfile.ZipFile(sys.argv[1]); h = hashlib.sha256()
-for n in sorted(x for x in z.namelist() if x != "build-metadata.json"):
-    h.update(n.encode() + b"\0" + hashlib.sha256(z.read(n)).hexdigest().encode() + b"\n")
-want = json.loads(z.read("build-metadata.json"))["source_sha256"]
+z = zipfile.ZipFile(sys.argv[1])
+raw = z.namelist()
+roots = {n.split("/", 1)[0] for n in raw}
+# One folder at the top, and nothing loose beside it.
+if len(roots) != 1 or not all("/" in n for n in raw):
+    print("FAIL the zip is not one folder:", sorted(roots)[:5]); sys.exit(1)
+pre = roots.pop() + "/"
+if pre == "/": print("FAIL empty folder name"); sys.exit(1)
+names_all = [n[len(pre):] for n in raw]
+h = hashlib.sha256()
+for n in sorted(x for x in names_all if x != "build-metadata.json"):
+    h.update(n.encode() + b"\0" + hashlib.sha256(z.read(pre + n)).hexdigest().encode() + b"\n")
+want = json.loads(z.read(pre + "build-metadata.json"))["source_sha256"]
 if h.hexdigest() != want: print("FAIL source_sha256 does not match the zip files"); sys.exit(1)
-names = set(z.namelist())
-pub = z.read("pubspec.yaml").decode()
+names = set(names_all)
+pub = z.read(pre + "pubspec.yaml").decode()
 if "flutter_svg" in pub or "feature_art" in pub or any(n.startswith("assets/feature_art") for n in names):
     print("FAIL platform card art (flutter_svg / feature_art) leaked into the export"); sys.exit(1)
 for need in ("blueprint.json", "README-EXPORT.md", "lib/main_generated.dart", "lib/design/theme/design_theme.dart", "packages/core/pubspec.yaml", "packages/features/store_catalog/pubspec.yaml"):

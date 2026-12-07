@@ -51,10 +51,20 @@ def feature_imports(text):
     return set(re.findall(r"package:feature_([a-z0-9_]+)/", text))
 
 
+def strip_root(names):
+    """The export sits under one folder; drop it so the checks read the paths
+    the project itself uses."""
+    roots = {n.split("/", 1)[0] for n in names}
+    if len(roots) == 1 and all("/" in n for n in names):
+        p = roots.pop() + "/"
+        return [n[len(p):] for n in names]
+    return list(names)
+
+
 def check_zip(z, ids, feats, t, all_features, factories):
     """Every problem found in one exported source zip. [] means clean."""
     P = []
-    names = z.namelist()
+    names = strip_root(z.namelist())
     dirs = {n.split("/")[1] for n in names if n.startswith("features/") and n.count("/") >= 2}
     if dirs != set(ids):
         P.append("package folders %s != resolved %s" % (sorted(dirs), sorted(ids)))

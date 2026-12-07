@@ -100,6 +100,10 @@ def build_job(job, req):
         src = os.path.join(jd, "src")
         with zipfile.ZipFile(zip_path) as z:
             z.extractall(src)
+        # The export is one folder; everything below works from inside it.
+        only = os.listdir(src)
+        if len(only) == 1 and os.path.isdir(os.path.join(src, only[0])):
+            src = os.path.join(src, only[0])
         meta = json.load(open(os.path.join(src, "build-metadata.json"), encoding="utf-8"))
         bp = json.load(open(os.path.join(src, "blueprint.json"), encoding="utf-8"))["settings"]
         defines = {
