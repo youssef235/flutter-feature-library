@@ -32,7 +32,9 @@ void main() {
 
     await tester.tap(find.text('تطبيق جديد'));
     await tester.pumpAndSettle();
-    expect(find.text('الخطوة 1 من 5 · القالب'), findsOneWidget);
+    // The wizard opens on the template step; the bar names it in the
+    // dashboard's own digits («١ من ٥»), not the old frame's Latin ones.
+    expect(find.text('الخطوة ١ من ٥ · القالب'), findsOneWidget);
     await tester.tap(find.text('تطبيق فارغ'));
     await tester.pump();
     // Components, then colors, then the name, then the review.

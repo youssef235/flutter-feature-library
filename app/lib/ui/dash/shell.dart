@@ -152,6 +152,10 @@ class DashShell extends StatelessWidget {
     this.scroll = true,
   });
 
+  /// The sidebar's width. Screens and tests that need the content area
+  /// subtract this instead of writing the number twice.
+  static const double sidebarWidth = 244;
+
   /// The signed-in owner's display name, for the avatar and the footer.
   final String name;
 
@@ -260,7 +264,7 @@ class _Sidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final initial = name.isEmpty ? 'ب' : name.characters.first;
     return Container(
-      width: 244,
+      width: DashShell.sidebarWidth,
       padding: const EdgeInsets.fromLTRB(0, 28, 0, 22),
       decoration: BoxDecoration(
         border: Border(left: BorderSide(color: t.line)),

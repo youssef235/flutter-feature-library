@@ -2,6 +2,8 @@ import 'package:app_core/app_core.dart';
 
 import 'dart:ui' as ui;
 
+import 'package:feature_auth/feature_auth.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,114 +16,13 @@ import '../../shell/embed_route.dart';
 import '../../ui/pui.dart';
 import '../details_page.dart';
 import '../../ui/app_icon.dart';
+import '../../ui/dash/shell.dart';
 import '../labels.dart';
 import '../page_frame.dart';
 import '../preview_widgets.dart';
 import '../templates_page.dart';
 import 'component_picker.dart';
 import 'custom_color_dialog.dart';
-
-MidnightTint get _tint => MidnightTint.platform;
-
-/// Labeled step indicator of the wizard, in the style of the owner's
-/// approved mockup: numbered circles joined by a line, the current step in
-/// blue. Labels are the real four steps.
-class _WizardStepper extends StatelessWidget {
-  const _WizardStepper({required this.current, required this.labels});
-
-  final int current;
-  final List<String> labels;
-
-  static const _icons = [
-    Icons.grid_view_rounded,
-    Icons.edit_outlined,
-    Icons.extension_outlined,
-    Icons.check_rounded,
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final narrow = constraints.maxWidth < 460;
-        final size = narrow ? 36.0 : 44.0;
-        Widget step(int i) {
-          final active = i == current;
-          final done = i < current;
-          return SizedBox(
-            width: narrow ? 64 : 80,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: size,
-                  height: size,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: active ? Pui.primary : Pui.surface,
-                    border: Border.all(
-                      color: active || done ? Pui.primary : Pui.line,
-                      width: 1.5,
-                    ),
-                    boxShadow: active
-                        ? [
-                            BoxShadow(
-                              color: Pui.primary.withValues(alpha: 0.3),
-                              blurRadius: 14,
-                              offset: const Offset(0, 4),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Icon(
-                    _icons[i % _icons.length],
-                    size: narrow ? 18 : 22,
-                    color: active
-                        ? Colors.white
-                        : (done ? Pui.primary : Pui.muted),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    labels[i],
-                    maxLines: 1,
-                    softWrap: false,
-                    style: TextStyle(
-                      color: active ? Pui.primary : Pui.muted,
-                      fontSize: 12.5,
-                      fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < labels.length; i++) ...[
-              if (i > 0)
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: size / 2 - 1),
-                    child: Container(
-                      height: 2,
-                      color: i <= current ? Pui.primary : Pui.line,
-                    ),
-                  ),
-                ),
-              step(i),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
 
 class NewAppWizard extends StatefulWidget {
   const NewAppWizard({
@@ -341,92 +242,99 @@ class _NewAppWizardState extends State<NewAppWizard> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
-    return PageFrame(
-      title: 'تطبيق جديد',
-      subtitle:
-          'الخطوة ${arabicDigits(_step + 1)} من ${arabicDigits(_steps.length)} · ${_steps[_step]}',
-      bottom: _bottomBar(),
-      children: [
-        _WizardStepper(current: _step, labels: _steps),
-        const SizedBox(height: 20),
-        _body(),
-      ],
-    );
-  }
-
-  Widget _bottomBar() {
-    final n = _components.length;
-    return PuiBottomBar(
-      key: const Key('wizard-bottom-bar'),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    final t = Dash.of(context);
+    final auth = widget.features.whereType<AuthFeature>().firstOrNull;
+    // The dashboard's own shell from here on; below this width the sidebar is
+    // gone and the bar keeps one line, so the wizard still fits a phone.
+    final width = MediaQuery.sizeOf(context).width;
+    final phone = width < 900;
+    // The five labelled steps and both actions need about 1070 of content,
+    // which is 1314 on screen once the sidebar is there; below that the bar
+    // keeps one line and the actions go to the bottom.
+    final compact = width < 1320;
+    Widget shell(String name) {
+      // The platform's approved content width: on a wide screen the step's
+      // body stops at 1200 and centres, it does not stretch to the window.
+      Widget capped(Widget w) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1200),
+          child: w,
+        ),
+      );
+      final body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_error != null)
+          if (_step == 1 && !compact)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                _error!,
-                style: const TextStyle(color: Pui.danger, fontSize: 13),
+                'المختار: ${dashDigits('${_components.length}')}',
+                key: const Key('wizard-selected-count'),
+                style: t.p(11.5, FontWeight.w500, t.muted),
               ),
             ),
-          Row(
-            children: [
-              SizedBox(
-                width: 150,
-                child: PuiButton(ghost: true, label: 'رجوع', onPressed: _back),
-              ),
-              Expanded(
-                child: Center(
-                  child: _step == 1
-                      ? Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 9,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Pui.accentSoft,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.task_alt_rounded,
-                                color: Pui.primary,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'المختار: ${arabicDigits(n)}',
-                                key: const Key('wizard-selected-count'),
-                                style: TextStyle(
-                                  color: Pui.ink,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ),
-              SizedBox(
-                width: 200,
-                child: PuiButton(
-                  tint: _tint,
-                  label: _step == _steps.length - 1
-                      ? 'إنشاء التطبيق'
-                      : 'التالي',
-                  loading: _creating,
-                  onPressed: _creating ? null : _next,
-                ),
-              ),
-            ],
-          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Text(_error!, style: t.p(12, FontWeight.w500, t.accent)),
+            ),
+          _body(),
         ],
-      ),
+      );
+      return DashShell(
+        name: name,
+        crumbs: const ['تطبيقاتي', 'تطبيق جديد'],
+        active: 'apps',
+        store: widget.store,
+        pad: phone
+            ? const EdgeInsets.fromLTRB(20, 20, 20, 24)
+            : const EdgeInsets.fromLTRB(40, 34, 40, 40),
+        scroll: !compact,
+        header: _WizardHeader(
+          t,
+          step: _step,
+          total: _steps.length,
+          current: _steps[_step],
+          label: _step == _steps.length - 1
+              ? 'إنشاء التطبيق'
+              : 'التالي — ${_steps[_step + 1]}',
+          selected: _components.length,
+          narrow: compact,
+          onBack: _back,
+          onNext: _creating ? null : _next,
+        ),
+        child: compact
+            ? Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(child: capped(body)),
+                  ),
+                  _WizardActions(
+                    t,
+                    label: _step == _steps.length - 1
+                        ? 'إنشاء التطبيق'
+                        : 'التالي',
+                    onBack: _back,
+                    onNext: _creating ? null : _next,
+                  ),
+                ],
+              )
+            : capped(body),
+      );
+    }
+
+    if (auth == null) return shell('');
+    return BlocBuilder<AuthCubit, AuthState>(
+      bloc: auth.cubit,
+      builder: (context, state) {
+        final session = state is AuthSignedIn ? state.session : null;
+        final name = (session?.displayName.isNotEmpty ?? false)
+            ? session!.displayName
+            : (session?.email ?? '');
+        return shell(name);
+      },
     );
   }
 
@@ -1135,3 +1043,116 @@ class _NewAppWizardState extends State<NewAppWizard> {
   );
 }
 // ───────────────────────── help ─────────────────────────
+
+/// The wizard's own bar under the top bar: the five steps and the two
+/// actions on a wide screen, one line of where the person is on a phone
+/// (where the actions move to a pinned bar at the bottom instead).
+class _WizardHeader extends StatelessWidget {
+  const _WizardHeader(
+    this.t, {
+    required this.step,
+    required this.total,
+    required this.current,
+    required this.label,
+    required this.selected,
+    required this.narrow,
+    required this.onBack,
+    required this.onNext,
+  });
+
+  final Dash t;
+  final int step;
+  final int total;
+  final String current;
+  final String label;
+  final int selected;
+  final bool narrow;
+  final VoidCallback onBack;
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const Key('wizard-bottom-bar'),
+    height: narrow ? 52 : 64,
+    padding: EdgeInsets.symmetric(horizontal: narrow ? 20 : 40),
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: t.line)),
+    ),
+    child: narrow ? _compact() : _wide(),
+  );
+
+  Widget _compact() => Row(
+    children: [
+      Expanded(
+        child: Text(
+          'الخطوة ${dashDigits('${step + 1}')} من ${dashDigits('$total')} · $current',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: t.p(11.5, FontWeight.w500, t.muted),
+        ),
+      ),
+      if (step == 1)
+        Text(
+          'المختار: ${dashDigits('$selected')}',
+          key: const Key('wizard-selected-count'),
+          style: t.p(11.5, FontWeight.w500, t.muted),
+        ),
+    ],
+  );
+
+  Widget _wide() => Row(
+    children: [
+      DashStepBar(t, current: step),
+      const Spacer(),
+      DashGhostButton(t, label: 'رجوع', onTap: onBack),
+      const SizedBox(width: 12),
+      DashPrimaryButton(
+        t,
+        label: label,
+        onTap: onNext ?? () {},
+        enabled: onNext != null,
+      ),
+    ],
+  );
+
+}
+
+/// The phone's pinned action bar: it sits under the scrolling body, so
+/// «التالي» never scrolls away and never rides the keyboard.
+class _WizardActions extends StatelessWidget {
+  const _WizardActions(
+    this.t, {
+    required this.label,
+    required this.onBack,
+    required this.onNext,
+  });
+
+  final Dash t;
+  final String label;
+  final VoidCallback onBack;
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+    decoration: BoxDecoration(
+      color: t.bg,
+      border: Border(top: BorderSide(color: t.line)),
+    ),
+    child: Row(
+      children: [
+        Expanded(child: DashGhostButton(t, label: 'رجوع', onTap: onBack)),
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 2,
+          child: DashPrimaryButton(
+            t,
+            label: label,
+            onTap: onNext ?? () {},
+            enabled: onNext != null,
+          ),
+        ),
+      ],
+    ),
+  );
+}

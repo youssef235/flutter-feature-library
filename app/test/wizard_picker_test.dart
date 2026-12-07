@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/app_pages.dart';
 import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/ui/dash/shell.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -102,18 +103,33 @@ void main() {
     'on a desktop the scroll view spans the page, content is capped',
     (tester) async {
       await _openComponents(tester);
+      const sidebar = DashShell.sidebarWidth;
       tester.view.physicalSize = const Size(1440, 900);
       await tester.pump(const Duration(milliseconds: 100));
-      // The scrollable is as wide as the window (wheel works from anywhere)...
-      expect(tester.getSize(find.byType(ListView).first).width, 1440);
-      // ...while the content column is capped and centred.
+      // The scrollable is as wide as the page the shell gives it (wheel works
+      // from anywhere), not the whole window: the sidebar is not its page.
+      final page = 1440 - sidebar;
+      expect(
+        tester.getSize(find.byType(SingleChildScrollView).first).width,
+        page,
+      );
+      // ...while the content column is capped and centred in that page.
       // (the components step is the cards plus the live phone, one block)
       final card = tester.getRect(
         find.byKey(const Key('wizard.emulator.split')),
       );
+      expect(card.center.dx, closeTo(page / 2, 1));
+
+      // At 1440 the page is narrower than the cap, so the cap has to be
+      // measured where it binds: a 1920 window, page 1676.
+      tester.view.physicalSize = const Size(1920, 1000);
+      await tester.pump(const Duration(milliseconds: 100));
+      final wide = tester.getRect(
+        find.byKey(const Key('wizard.emulator.split')),
+      );
       // 1200 is the platform's approved content width (puiGutter maxWidth).
-      expect(card.width, lessThanOrEqualTo(1200));
-      expect(card.center.dx, closeTo(720, 1));
+      expect(wide.width, closeTo(1200, 1));
+      expect(wide.center.dx, closeTo((1920 - sidebar) / 2, 1));
     },
   );
 
