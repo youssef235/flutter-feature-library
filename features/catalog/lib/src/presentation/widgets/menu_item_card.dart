@@ -73,33 +73,37 @@ class MenuItemCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  SizedBox(
-                    width: 64,
-                    height: 64,
-                    child: item.imageUrl == null
-                        ? DecoratedBox(
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Midnight.line),
-                            ),
-                          )
-                        : ColoredBox(
-                            color: Midnight.placeholder,
-                            child: ContentImage(
-                              imageUrl: item.imageUrl,
-                              iconKey: item.iconKey,
-                              color: Midnight.muted,
-                            ),
-                          ),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(MidnightRadius.image),
+                    child: ContentImage(
+                      imageUrl: item.imageUrl,
+                      iconKey: item.iconKey ?? 'ui_grid',
+                      color: Midnight.imgBg,
+                      width: 76,
+                      height: 76,
+                      iconSize: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  Container(
-                    width: 30,
-                    height: 30,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Midnight.line),
+                  GestureDetector(
+                    key: Key('catalog.rowadd.${item.id}'),
+                    onTap: onTap,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Midnight.tint,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Midnight.line),
+                      ),
+                      child: BannaIcon(
+                        'ui_plus',
+                        size: 15,
+                        color: Midnight.brandText,
+                      ),
                     ),
-                    child: Icon(Icons.add, size: 16, color: Midnight.ink),
                   ),
                 ],
               ),
