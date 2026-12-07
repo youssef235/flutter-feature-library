@@ -659,25 +659,25 @@ class DashChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: active ? t.ink : Colors.transparent,
+    color: active ? t.accent : t.panel,
     child: InkWell(
       onTap: onTap,
       child: Container(
         height: 32,
         padding: const EdgeInsets.symmetric(horizontal: 15),
         decoration: BoxDecoration(
-          border: Border.all(color: active ? t.ink : t.line),
+          border: Border.all(color: active ? t.accent : t.line),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label, style: t.p(11, FontWeight.w400, active ? t.bg : t.ink)),
+            Text(label, style: t.p(11, FontWeight.w400, active ? Colors.white : t.ink)),
             if (count > 0) ...[
               const SizedBox(width: 8),
               Text(
                 dashDigits('$count'),
                 // Full strength, never a faded copy: a counter is text too.
-                style: t.p(11, FontWeight.w400, active ? t.bg : t.muted),
+                style: t.p(11, FontWeight.w400, active ? Colors.white : t.muted),
               ),
             ],
           ],
