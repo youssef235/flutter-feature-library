@@ -7,7 +7,6 @@ import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 
 Color get _sky => MidnightTint.sky.acc;
-Color get _skyInk => MidnightTint.sky.ink;
 
 /// The specialist profile (design b3): the avatar/name header, the
 /// stats row, خدماته, آخر التقييمات, and the احجز مع <name> CTA.
@@ -171,19 +170,13 @@ class _ProfileHeader extends StatelessWidget {
           height: 78,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: MidnightTint.sky.gradient,
-            boxShadow: [
-              BoxShadow(
-                color: MidnightTint.sky.acc.withValues(alpha: 0.349),
-                blurRadius: 30,
-              ),
-            ],
+            borderRadius: BorderRadius.circular(2),
+            border: Border.all(color: Midnight.line),
           ),
           child: Text(
             specialist.initial,
             style: TextStyle(
-              color: _skyInk,
+              color: Midnight.ink,
               fontSize: 30,
               fontWeight: FontWeight.w900,
             ),
@@ -272,15 +265,8 @@ class _ReviewCard extends StatelessWidget {
   final SpecialistReview review;
   final int index;
 
-  static List<List<Color>> get _tints => [
-    [MidnightTint.sky.acc, Color(0xFF0EA5E9)],
-    [Color(0xFF86EFAC), Color(0xFF16A34A)],
-    [Color(0xFFF0ABFC), Color(0xFFC026D3)],
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final colors = _tints[index % _tints.length];
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: GlassCard(
@@ -296,13 +282,13 @@ class _ReviewCard extends StatelessWidget {
                   height: 26,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(colors: colors),
+                    borderRadius: BorderRadius.circular(2),
+                    border: Border.all(color: Midnight.line),
                   ),
                   child: Text(
                     review.authorInitial,
                     style: TextStyle(
-                      color: _skyInk,
+                      color: Midnight.ink,
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
                     ),
@@ -361,8 +347,7 @@ class _SpecialistFooter extends StatelessWidget {
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
-            child: GradientButton(
-              tint: MidnightTint.sky,
+            child: PrimaryButton(
               label: 'احجز مع $firstName',
               onPressed: () => context
                   .read<BookingCatalogCubit>()

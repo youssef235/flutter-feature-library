@@ -181,8 +181,8 @@ class _Hero extends StatelessWidget {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: const Color(0x14FFFFFF),
-          borderRadius: BorderRadius.circular(13),
+          color: Midnight.glass,
+          borderRadius: BorderRadius.circular(2),
           border: Border.all(color: Midnight.line),
         ),
         child: Icon(icon, size: 18, color: Midnight.ink),
@@ -191,19 +191,16 @@ class _Hero extends StatelessWidget {
     return Container(
       height: 255,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF0C3B5C), Color(0xFF0A1A30)],
-        ),
+        color: Midnight.placeholder,
         border: Border(bottom: BorderSide(color: Midnight.line)),
       ),
       child: SafeArea(
         bottom: false,
         child: Stack(
           children: [
-            Center(child: Icon(Icons.content_cut, size: 92, color: _sky)),
+            Center(
+              child: Icon(Icons.content_cut, size: 92, color: Midnight.muted),
+            ),
             Positioned(
               top: 14,
               right: 20,
@@ -354,8 +351,7 @@ class _ServiceFooter extends StatelessWidget {
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: GradientButton(
-                    tint: MidnightTint.sky,
+                  child: PrimaryButton(
                     label: 'اختار الموعد',
                     onPressed: () => context
                         .read<BookingCatalogCubit>()

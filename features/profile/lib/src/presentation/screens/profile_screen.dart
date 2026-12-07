@@ -20,7 +20,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.platform;
+    final tint = MidnightTint.app;
     final embedded = EmbeddedInShell.of(context);
     return MidnightScaffold(
       tint: tint,

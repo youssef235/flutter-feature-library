@@ -374,8 +374,8 @@ class _SpecialistRow extends StatelessWidget {
                 height: 44,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: MidnightTint.sky.gradient,
+                  borderRadius: BorderRadius.circular(2),
+                  border: Border.all(color: Midnight.line),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: url == null

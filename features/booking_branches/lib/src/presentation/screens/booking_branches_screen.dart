@@ -36,7 +36,7 @@ class BookingBranchesScreen extends StatelessWidget {
                     return Center(
                       child: Text(
                         state.errorMessage ?? 'حصل خطأ',
-                        style: TextStyle(color: Midnight.onDarkMuted),
+                        style: TextStyle(color: Midnight.muted),
                       ),
                     );
                   }
@@ -48,12 +48,12 @@ class BookingBranchesScreen extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(2),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0E1A2B),
+                          color: Midnight.glass,
                           border: Border.all(color: Midnight.line),
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius: BorderRadius.circular(2),
                         ),
                         child: LayoutBuilder(
                           builder: (context, box) => Stack(
@@ -64,9 +64,9 @@ class BookingBranchesScreen extends StatelessWidget {
                               Positioned(
                                 left: box.maxWidth * .5 - 20,
                                 top: box.maxHeight * .44,
-                                child: const _Pin(
+                                child: _Pin(
                                   label: 'أنت',
-                                  color: SemanticColors.successSoft,
+                                  color: Midnight.positive,
                                   halo: true,
                                 ),
                               ),
@@ -87,8 +87,8 @@ class BookingBranchesScreen extends StatelessWidget {
                                       color:
                                           state.branches[i].id ==
                                               state.selectedId
-                                          ? _sky
-                                          : const Color(0xFF0EA5E9),
+                                          ? Midnight.accent
+                                          : Midnight.muted,
                                     ),
                                   ),
                                 ),
@@ -98,8 +98,8 @@ class BookingBranchesScreen extends StatelessWidget {
                                   right: 12,
                                   bottom: 12,
                                   child: GlassCard(
-                                    radius: 20,
-                                    color: const Color(0xEE111827),
+                                    radius: 2,
+                                    color: Midnight.glass,
                                     padding: const EdgeInsets.all(14),
                                     child: Column(
                                       crossAxisAlignment:
@@ -111,7 +111,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                               child: Text(
                                                 sel.name,
                                                 style: TextStyle(
-                                                  color: Midnight.onDark,
+                                                  color: Midnight.ink,
                                                   fontWeight: FontWeight.w800,
                                                   fontSize: 13.5,
                                                 ),
@@ -154,15 +154,14 @@ class BookingBranchesScreen extends StatelessWidget {
                                           '${sel.address} — يبعد ${_digits('${sel.distanceKm}')} كم — يقفل ${sel.closesAt}',
                                           style: TextStyle(
                                             fontSize: 10,
-                                            color: Midnight.onDarkMuted,
+                                            color: Midnight.muted,
                                           ),
                                         ),
                                         const SizedBox(height: 12),
                                         Row(
                                           children: [
                                             Expanded(
-                                              child: GradientButton(
-                                                tint: MidnightTint.sky,
+                                              child: PrimaryButton(
                                                 label: 'احجز في الفرع ده',
                                                 onPressed: cubit.requestBooking,
                                               ),
@@ -171,9 +170,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                               const SizedBox(width: 8),
                                               SizedBox(
                                                 width: 86,
-                                                child: GradientButton(
-                                                  tint: MidnightTint.sky,
-                                                  ghost: true,
+                                                child: GhostButton(
                                                   label: 'الاتجاهات',
                                                   onPressed:
                                                       cubit.requestDirections,
@@ -202,7 +199,6 @@ class BookingBranchesScreen extends StatelessWidget {
   }
 }
 
-Color get _sky => MidnightTint.sky.acc;
 
 class _Pin extends StatelessWidget {
   const _Pin({required this.label, required this.color, this.halo = false});
@@ -233,8 +229,8 @@ class _Pin extends StatelessWidget {
     alignment: Alignment.center,
     child: Text(
       label,
-      style: const TextStyle(
-        color: Color(0xFF06222F),
+      style: TextStyle(
+        color: Midnight.bg,
         fontSize: 11,
         fontWeight: FontWeight.w900,
       ),
@@ -245,7 +241,7 @@ class _Pin extends StatelessWidget {
 class _GridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = const Color(0x1AFFFFFF);
+    final p = Paint()..color = Midnight.line;
     for (final x in [.2, .43, .63, .9]) {
       canvas.drawRect(
         Rect.fromLTWH(size.width * x - 5, 0, x == .43 ? 24 : 10, size.height),

@@ -41,7 +41,7 @@ class ThemeModeScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                       side: BorderSide(
                         color: m == current
-                            ? MidnightTint.platform.acc
+                            ? Midnight.accent
                             : Midnight.line,
                       ),
                     ),
@@ -53,7 +53,7 @@ class ThemeModeScreen extends StatelessWidget {
                     trailing: m == current
                         ? Icon(
                             Icons.check_circle,
-                            color: MidnightTint.platform.acc,
+                            color: Midnight.accent,
                           )
                         : null,
                     onTap: () => onSelect(m),

@@ -177,13 +177,6 @@ class BookingHomeScreen extends StatelessWidget {
 }
 
 Color get _sky => MidnightTint.sky.acc;
-Color get _skyInk => MidnightTint.sky.ink;
-
-final List<List<Color>> _avatarPalette = [
-  [MidnightTint.sky.acc, Color(0xFF0EA5E9)],
-  [Color(0xFFF0ABFC), Color(0xFFC026D3)],
-  [Color(0xFF86EFAC), Color(0xFF16A34A)],
-];
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.title);
@@ -290,7 +283,6 @@ class _SpecialistCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = _avatarPalette[index % _avatarPalette.length];
     return SizedBox(
       width: 118,
       child: GlassCard(
@@ -304,12 +296,8 @@ class _SpecialistCard extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 7),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: colors,
-                ),
+                borderRadius: BorderRadius.circular(2),
+                border: Border.all(color: Midnight.line),
               ),
               clipBehavior: Clip.antiAlias,
               child: Builder(
@@ -317,7 +305,7 @@ class _SpecialistCard extends StatelessWidget {
                   final initial = Text(
                     specialist.initial,
                     style: TextStyle(
-                      color: _skyInk,
+                      color: Midnight.ink,
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
                     ),
@@ -487,13 +475,13 @@ class _GreetingHeader extends StatelessWidget {
           height: 42,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            gradient: MidnightTint.sky.gradient,
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(2),
+            border: Border.all(color: Midnight.line),
           ),
           child: Text(
             name.isEmpty ? '' : name.characters.first,
             style: TextStyle(
-              color: _skyInk,
+              color: Midnight.ink,
               fontSize: 16,
               fontWeight: FontWeight.w900,
             ),
@@ -517,18 +505,9 @@ class _PromoBanner extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.fromLTRB(15, 14, 15, 14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: LinearGradient(
-          begin: Alignment.centerRight,
-          end: Alignment.centerLeft,
-          colors: [
-            Color(0x520EA5E9),
-            MidnightTint.sky.acc.withValues(alpha: 0.122),
-          ],
-        ),
-        border: Border.all(
-          color: MidnightTint.sky.acc.withValues(alpha: 0.400),
-        ),
+        borderRadius: BorderRadius.circular(2),
+        color: Midnight.glass,
+        border: Border.all(color: Midnight.line),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -572,13 +551,13 @@ class _PromoBanner extends StatelessWidget {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    gradient: MidnightTint.sky.gradient,
-                    borderRadius: BorderRadius.circular(10),
+                    color: Midnight.accent,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                   child: Text(
                     promo.cta,
                     style: TextStyle(
-                      color: _skyInk,
+                      color: Midnight.bg,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
                     ),

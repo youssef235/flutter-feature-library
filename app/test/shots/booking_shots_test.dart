@@ -580,7 +580,7 @@ void main() {
         onSearch: () {},
         cartBar: Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
-          child: GradientButton(
+          child: PrimaryButton(
             label: 'عرض السلة — ٣ أصناف (٢٤٥ ج)',
             onPressed: () {},
           ),

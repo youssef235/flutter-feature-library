@@ -60,6 +60,15 @@ final class MidnightTint {
   static MidnightTint get sky => skyBase.themed();
   static MidnightTint get violet => violetBase.themed();
 
+  /// A tint built from the app's own accent ([Midnight.accent]), for a screen
+  /// that only needs a [ThemeData] and must not import a template's colour.
+  static MidnightTint get app => MidnightTint(
+    acc: Midnight.accent,
+    acc2: Midnight.accent,
+    ink: Midnight.bg,
+    glow: Midnight.accent,
+  );
+
   final Color acc;
   final Color acc2;
   final Color ink;
@@ -468,90 +477,6 @@ class GlassCard extends StatelessWidget {
   }
 }
 
-/// Primary gradient button (.m-btn.pri) or ghost button (.m-btn.ghost).
-class GradientButton extends StatelessWidget {
-  const GradientButton({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    MidnightTint tint = MidnightTint.amberBase,
-    this.ghost = false,
-    this.loading = false,
-    this.icon,
-    this.roomy = false,
-  }) : _tint = tint;
-
-  /// Taller variant used by the web platform screens (design/platform).
-  final bool roomy;
-
-  final String label;
-  final VoidCallback? onPressed;
-  final MidnightTint _tint;
-  MidnightTint get tint => _tint.themed();
-  final bool ghost;
-  final bool loading;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onPressed != null && !loading;
-    final fg = ghost ? Midnight.ink : tint.ink;
-    return Opacity(
-      opacity: enabled || loading ? 1 : .5,
-      child: GestureDetector(
-        onTap: enabled ? onPressed : null,
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(vertical: roomy ? 18 : 15),
-          decoration: BoxDecoration(
-            gradient: ghost ? null : tint.gradient,
-            color: ghost ? Midnight.glass2 : null,
-            borderRadius: BorderRadius.circular(15),
-            border: ghost ? Border.all(color: Midnight.line) : null,
-            boxShadow: ghost
-                ? null
-                : [
-                    BoxShadow(
-                      color: tint.acc2.withValues(alpha: .35),
-                      blurRadius: 26,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (loading)
-                SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: fg),
-                )
-              else ...[
-                if (icon != null) ...[
-                  Icon(icon, size: 18, color: fg),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: fg,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The Atelier primary action: a flat accent block, square, the label in the
 /// canvas colour - the same shape as the cart's checkout button. One per
 /// screen; [GhostButton] is the secondary action beside it.
@@ -874,92 +799,6 @@ class SectionHeader extends StatelessWidget {
   );
 }
 
-/// Gradient-filled text (the "مجانًا" word of the signup title).
-class GradientText extends StatelessWidget {
-  const GradientText(
-    this.text, {
-    super.key,
-    required this.tint,
-    required this.style,
-  });
-
-  final String text;
-  final MidnightTint tint;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) => ShaderMask(
-    shaderCallback: (r) => tint.gradient.createShader(r),
-    blendMode: BlendMode.srcIn,
-    child: Text(text, style: style.copyWith(color: Colors.white)),
-  );
-}
-
-/// بَنّاء brand block: gradient mark plus name and subtitle.
-class PlatformBrand extends StatelessWidget {
-  const PlatformBrand({
-    super.key,
-    MidnightTint tint = MidnightTint.platformBase,
-    this.name,
-  }) : _tint = tint;
-
-  /// A generated app shows its own name and no platform tagline. Null keeps
-  /// the platform name and tagline.
-  final String? name;
-
-  final MidnightTint _tint;
-  MidnightTint get tint => _tint.themed();
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          gradient: tint.gradient,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(color: tint.acc.withValues(alpha: .25), blurRadius: 18),
-          ],
-        ),
-        child: Icon(Icons.terminal, size: 20, color: tint.ink),
-      ),
-      const SizedBox(width: 12),
-      // The name can be a long store name: it takes the room that is left
-      // and shortens instead of pushing the row past the screen.
-      Flexible(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              name ?? 'بَنّاء',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: Midnight.ink,
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                height: 1.2,
-              ),
-            ),
-            if (name == null)
-              Text(
-                'منصة توليد التطبيقات',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Midnight.muted, fontSize: 10.5),
-              ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-/// Two-option segmented control (.seg).
 class GlassSegmented extends StatelessWidget {
   const GlassSegmented({
     super.key,
