@@ -103,7 +103,9 @@ class _DashAppsPageState extends State<DashAppsPage> {
                 Navigator.of(context)
                     .pushNamedAndRemoveUntil('/home', (_) => false),
             onApps: () {},
-            onAccount: () => _open(AccountPage(store: widget.store)),
+            onAccount: () => _open(
+              AccountPage(store: widget.store, features: widget.features),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -300,22 +302,24 @@ class _TabsBar extends StatelessWidget {
     ];
 
     // A phone has no room for one line: the search keeps its own, and the
-    // filters scroll sideways instead of squeezing.
+    // filters wrap under it.
     if (narrow) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           searchBox,
           const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                ...chips,
-                const SizedBox(width: 16),
-                _SortControl(t, value: sort, onChanged: onSort),
-              ],
-            ),
+          // A half-cut chip reads as a broken control, so on a phone the
+          // filters wrap onto a second line instead of scrolling.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              ...chips,
+              const SizedBox(width: 8),
+              _SortControl(t, value: sort, onChanged: onSort),
+            ],
           ),
         ],
       );
@@ -525,11 +529,7 @@ class _AppRow extends StatelessWidget {
                     typeName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.p(
-                      11.5,
-                      FontWeight.w400,
-                      typeName == '—' ? t.muted : t.ink,
-                    ),
+                    style: t.p(11.5, FontWeight.w400, t.ink),
                   ),
                 ),
               SizedBox(

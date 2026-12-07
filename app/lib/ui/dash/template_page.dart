@@ -56,7 +56,7 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
   }
 
   void _account() => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => AccountPage(store: widget.store)),
+    MaterialPageRoute<void>(builder: (_) => AccountPage(store: widget.store, features: widget.features)),
   );
 
   @override

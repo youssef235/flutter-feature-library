@@ -67,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
   );
   void _help() => _push(context, const HelpPage());
   void _components() => Navigator.of(context).pushNamed('/components');
-  void _account() => _push(context, AccountPage(store: widget.store));
+  void _account() => _push(context, AccountPage(store: widget.store, features: widget.features));
   void _details(AppProject a, {bool dashboard = false}) => _push(
     context,
     AppDetailsPage(
