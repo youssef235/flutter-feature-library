@@ -23,7 +23,7 @@ class CartSummary extends StatelessWidget {
           if (cart.coupon != null)
             _Row(
               'الخصم (${cart.coupon!.code})',
-              '-${cartPrice(cart.discount)}',
+              '${cartPrice(cart.discount)}',
               color: Midnight.accent,
             ),
           _Row('التوصيل', cartPrice(cart.deliveryFee)),

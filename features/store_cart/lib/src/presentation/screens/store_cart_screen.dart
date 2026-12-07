@@ -195,7 +195,6 @@ class StoreCartScreen extends StatelessWidget {
                                             entry.id,
                                             entry.quantity + 1,
                                           ),
-                                          filled: true,
                                         ),
                                       ],
                                     ),
@@ -220,7 +219,7 @@ class StoreCartScreen extends StatelessWidget {
                 if (cart.seasonDiscount > 0)
                   _SummaryRow(
                     label: 'خصم تخفيضات الموسم',
-                    value: '-${cartFormatPrice(cart.seasonDiscount)}',
+                    value: '${cartFormatPrice(cart.seasonDiscount)}',
                     accent: true,
                   ),
                 _SummaryRow(
@@ -295,21 +294,20 @@ class StoreCartScreen extends StatelessWidget {
   }
 }
 
+/// A stepper step: a hairline square with an ink glyph, never a filled block.
 class _Step extends StatelessWidget {
-  const _Step(this.icon, this.onTap, {this.filled = false});
+  const _Step(this.icon, this.onTap);
   final IconData icon;
   final VoidCallback onTap;
-  final bool filled;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
     behavior: HitTestBehavior.opaque,
-    child: Container(
+    child: SizedBox(
       width: 30,
       height: 30,
-      color: filled ? Midnight.ink : null,
-      child: Icon(icon, size: 15, color: filled ? Midnight.bg : Midnight.ink),
+      child: Icon(icon, size: 15, color: Midnight.ink),
     ),
   );
 }

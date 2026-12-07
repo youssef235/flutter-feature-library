@@ -652,11 +652,9 @@ class MidnightAppBar extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: Midnight.glass2,
-                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Midnight.line),
                 ),
-                child: Icon(Icons.chevron_right, size: 20, color: Midnight.ink),
+                child: Icon(Icons.chevron_right, size: 18, color: Midnight.ink),
               ),
             ),
             const SizedBox(width: 12),

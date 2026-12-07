@@ -284,7 +284,7 @@ class _Totals extends StatelessWidget {
       child: Column(
         children: [
           row('المجموع الفرعي', formatPrice(order.subtotal)),
-          row('خصم التخفيضات', '-${formatPrice(order.seasonDiscount)}'),
+          row('خصم التخفيضات', '${formatPrice(order.seasonDiscount)}'),
           row('الشحن', formatPrice(order.shippingCost)),
           const SizedBox(height: 4),
           Divider(height: 1, thickness: 1, color: Midnight.line),

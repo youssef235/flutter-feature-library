@@ -297,7 +297,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                         if (cart.seasonDiscount > 0)
                           _row(
                             'خصم تخفيضات الموسم',
-                            '-${cartFormatPrice(cart.seasonDiscount)}',
+                            '${cartFormatPrice(cart.seasonDiscount)}',
                             accent: true,
                           ),
                         _row(
