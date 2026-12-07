@@ -500,6 +500,10 @@ String renderHostHooks(List<String> ids) {
 Map<String, dynamic> _json(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
 
+/// Feature ids the platform hides from every build. Kept in step with
+/// app/lib/platform_flags.dart (darkModeEnabled = false hides theme_mode).
+const Set<String> hiddenFeatures = {'theme_mode'};
+
 void main(List<String> argv) {
   String? opt(String name, [String? fallback]) {
     final i = argv.indexOf('--$name');
@@ -521,13 +525,17 @@ void main(List<String> argv) {
         ? null
         : (_json('docs/platform-targets.json')['features']
               as Map<String, dynamic>);
-    final ids = resolveFeatures(
+    final resolved = resolveFeatures(
       features,
       deps,
       factories,
       target: target,
       platformTargets: platformTargets,
     );
+    // Hidden features (app/lib/platform_flags.dart): composed nowhere, so they
+    // reach neither the preview, the APK nor the exported source. The code and
+    // the factory entry stay; flipping the flag brings the feature back.
+    final ids = resolved.where((id) => !hiddenFeatures.contains(id)).toList();
     final template = opt('template');
     if (template != null) {
       final bad = templateMismatch(ids, template, deps);

@@ -57,15 +57,18 @@ void main() {
     expect(find.text('#FFF1E6'), findsOneWidget);
   });
 
-  testWidgets('the dark chip saves the mode with the rest of the look', (
+  // Dark mode is hidden (platform_flags.dart): no dark chip, and the saved
+  // mode stays light. Replaces 'the dark chip saves the mode...'.
+  testWidgets('there is no dark chip, and the mode stays light', (
     tester,
   ) async {
     final (store, app) = await setup(tester);
 
-    await tester.tap(find.byKey(const Key('design.mode.dark')));
+    expect(find.byKey(const Key('design.mode.dark')), findsNothing);
+    await tester.tap(find.byKey(const Key('design.mode.light')));
     await tester.pumpAndSettle();
 
-    expect(store.byId(app.id)!.settings['themeMode'], 'dark');
+    expect(store.byId(app.id)!.settings['themeMode'], 'light');
     expect(find.byKey(const Key('design.preview')), findsOneWidget);
   });
 }

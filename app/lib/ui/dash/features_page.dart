@@ -10,6 +10,7 @@ import '../../component_requires.dart';
 import '../../pages/account_page.dart';
 import '../../pages/wizard/component_picker.dart';
 import '../../pages/wizard/new_app_wizard.dart';
+import '../../platform_flags.dart';
 import 'shell.dart';
 
 /// الفيتشرز, the dashboard's third screen: the catalog of the chosen template
@@ -55,6 +56,8 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
     for (final id in componentInfo.keys) {
       if (!ids.contains(id)) ids.add(id);
     }
+    // Dark mode is hidden, not deleted: see platform_flags.dart.
+    if (!darkModeEnabled) ids.remove('theme_mode');
     return ids;
   }();
 

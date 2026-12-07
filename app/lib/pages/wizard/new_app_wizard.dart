@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import '../../platform_flags.dart';
 
 import 'dart:ui' as ui;
 
@@ -185,9 +186,12 @@ class _NewAppWizardState extends State<NewAppWizard> {
         app = await widget.store.create(
           name: _name.text,
           template: _template!,
-          components: _components.toList(),
+          // A hidden feature never reaches a new app (platform_flags.dart).
+          components: _components
+              .where((c) => darkModeEnabled || c != 'theme_mode')
+              .toList(),
           theme: {
-            'themeMode': _dark ? 'dark' : 'light',
+            'themeMode': (darkModeEnabled && _dark) ? 'dark' : 'light',
             'primaryColor': ?_primaryHex,
             'secondaryColor': ?_secondaryHex,
             'cardColor': ?_cardHex,
@@ -921,8 +925,11 @@ class _NewAppWizardState extends State<NewAppWizard> {
           Row(
             children: [
               modeChip('فاتح', false, const Key('theme_mode_light')),
-              const SizedBox(width: 8),
-              modeChip('غامق', true, const Key('theme_mode_dark')),
+              // Dark mode is hidden (platform_flags.dart): no dark chip.
+              if (darkModeEnabled) ...[
+                const SizedBox(width: 8),
+                modeChip('غامق', true, const Key('theme_mode_dark')),
+              ],
             ],
           ),
           const SizedBox(height: 16),

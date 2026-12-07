@@ -1,4 +1,5 @@
 import 'restaurant_config.dart';
+import 'platform_flags.dart';
 
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
@@ -81,7 +82,9 @@ class BuildConfig {
       if (look['b'] != null) 'backgroundColor': '#${look['b']}',
     };
     MidnightThemeConfig.apply(colors);
-    final mode = look['m'];
+    // Dark mode is hidden (platform_flags.dart): a preview always renders the
+    // light look, whatever an older app's saved theme says.
+    final mode = darkModeEnabled ? look['m'] : 'light';
     if (mode == 'dark') {
       MidnightThemeConfig.light = false;
     } else if (mode == 'light') {

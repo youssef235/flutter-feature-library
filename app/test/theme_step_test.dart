@@ -76,7 +76,8 @@ void main() {
     expect(find.text('شكل التطبيق'), findsOneWidget);
     expect(find.byKey(const Key('theme_preview')), findsOneWidget);
     expect(find.byKey(const Key('theme_mode_light')), findsOneWidget);
-    expect(find.byKey(const Key('theme_mode_dark')), findsOneWidget);
+    // Dark mode is hidden (platform_flags.dart).
+    expect(find.byKey(const Key('theme_mode_dark')), findsNothing);
     expect(find.byKey(const Key('primary_default')), findsOneWidget);
     expect(find.byKey(const Key('primary_#7C3AED')), findsOneWidget);
     store.dispose();
@@ -100,12 +101,12 @@ void main() {
     store.dispose();
   });
 
-  testWidgets('picking a color and dark mode saves them on the app', (
+  // Dark mode is hidden (platform_flags.dart): the mode is always light and
+  // the colour picks still save. Renamed from '...and dark mode...'.
+  testWidgets('picking a color saves it on the app, which stays light', (
     tester,
   ) async {
     final (store, _) = await _toColors(tester);
-    await tester.tap(find.byKey(const Key('theme_mode_dark')));
-    await tester.pump();
     await tester.tap(find.byKey(const Key('primary_#7C3AED')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('secondary_#0D9488')));
@@ -113,11 +114,11 @@ void main() {
     // The preview follows the picks before anything is saved.
     expect(find.byKey(const Key('theme_preview')), findsOneWidget);
     await _toReview(tester);
-    expect(find.textContaining('غامق'), findsOneWidget);
+    expect(find.textContaining('غامق'), findsNothing);
     await tester.tap(find.text('إنشاء التطبيق'));
     await tester.pumpAndSettle();
     final app = store.apps.single;
-    expect(app.settings['themeMode'], 'dark');
+    expect(app.settings['themeMode'], 'light');
     expect(app.settings['primaryColor'], '#7C3AED');
     expect(app.settings['secondaryColor'], '#0D9488');
     expect(app.settings['template'], 'blank');
@@ -134,14 +135,12 @@ void main() {
     final app = store.apps.single;
     expect(app.settings['primaryColor'], '#2457E6');
     expect(app.settings['secondaryColor'], '#7C3AED');
-    expect(app.settings['themeMode'], 'dark');
+    expect(app.settings['themeMode'], 'light');
     store.dispose();
   });
 
   testWidgets('reset brings the app back to the default look', (tester) async {
     final (store, _) = await _toColors(tester);
-    await tester.tap(find.byKey(const Key('theme_mode_dark')));
-    await tester.pump();
     await tester.tap(find.byKey(const Key('primary_#E11D48')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('look_reset')));

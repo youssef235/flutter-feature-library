@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:app_core/app_core.dart';
 
+import '../platform_flags.dart';
+
 import '../apps_store.dart';
 import '../ui/pui.dart';
 import 'wizard/custom_color_dialog.dart';
@@ -127,8 +129,11 @@ class _DesignSectionState extends State<DesignSection> {
           Row(
             children: [
               _modeChip('فاتح', false, const Key('design.mode.light')),
-              const SizedBox(width: 8),
-              _modeChip('غامق', true, const Key('design.mode.dark')),
+              // Dark mode is hidden (platform_flags.dart), so no second chip.
+              if (darkModeEnabled) ...[
+                const SizedBox(width: 8),
+                _modeChip('غامق', true, const Key('design.mode.dark')),
+              ],
             ],
           ),
           const SizedBox(height: 16),
@@ -268,8 +273,8 @@ class _DesignSectionState extends State<DesignSection> {
     final card =
         _color(_card) ??
         (Midnight.glass);
-    final accent = _color(_primary) ?? const Color(0xFF8C3B23);
-    final ink = _dark ? const Color(0xFFF4EFE4) : const Color(0xFF17150F);
+    final accent = _color(_primary) ?? Midnight.accent;
+    final ink = Midnight.ink;
     return Container(
       key: const Key('design.preview'),
       height: 96,
