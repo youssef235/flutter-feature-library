@@ -34,11 +34,7 @@ class StoreCouponsScreen extends StatelessWidget {
           );
         } else {
           final cubit = context.read<StoreCouponsCubit>();
-          final heading = TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            color: Midnight.ink,
-          );
+          final heading = MidnightType.section.copyWith(color: Midnight.ink);
           body = ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
             children: [
@@ -50,7 +46,9 @@ class StoreCouponsScreen extends StatelessWidget {
                   child: Center(
                     child: Text(
                       'مفيش كوبونات متاحة دلوقتي',
-                      style: TextStyle(color: Midnight.muted),
+                      style: MidnightType.body.copyWith(
+                        color: Midnight.muted,
+                      ),
                     ),
                   ),
                 )
@@ -95,8 +93,9 @@ class StoreCouponsScreen extends StatelessWidget {
   }
 }
 
-Color get _violet => MidnightTint.violet.acc;
-
+/// One coupon: the value block on the start side, the terms and the code
+/// chip beside it, and a square action closed by a hairline. No radius, no
+/// gradient, no violet fill — the Atelier language.
 class _CouponCard extends StatelessWidget {
   const _CouponCard({required this.coupon, this.using = false, this.onUse});
 
@@ -105,37 +104,53 @@ class _CouponCard extends StatelessWidget {
   final VoidCallback? onUse;
 
   /// "٣٠٪ خصم" -> ("٣٠٪", "خصم"); "شحن مجاني" -> ("شحن", "مجاني").
-  (String, String) get _value {
+  (String, String) get _split {
     final parts = coupon.title.split(' ');
     if (parts.length < 2) return (coupon.title, '');
     if (parts.first == 'شحن') return ('شحن', parts.sublist(1).join(' '));
     return (parts.sublist(0, parts.length - 1).join(' '), parts.last);
   }
 
+  /// «٣٠٪» inside an Arabic row reads mirrored, so the value keeps its own
+  /// left-to-right order: the percent stays on the right of the number.
+  Widget _valueText(String value) {
+    final text = Text(
+      value,
+      style: MidnightType.bodyStrong.copyWith(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: Midnight.accent,
+      ),
+    );
+    return value.contains('٪')
+        ? Directionality(textDirection: TextDirection.ltr, child: text)
+        : text;
+  }
+
   @override
   Widget build(BuildContext context) {
     final active = coupon.state == StoreCouponState.active;
-    final (big, small) = _value;
+    final (big, small) = _split;
     final headline = coupon.headline.isNotEmpty
         ? coupon.headline
         : coupon.validityLabel;
     return Opacity(
-      opacity: active ? 1 : .5,
+      opacity: active ? 1 : .55,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
+        margin: const EdgeInsets.only(bottom: MidnightSpace.x3),
         decoration: BoxDecoration(
-          color: Midnight.glass,
-          borderRadius: BorderRadius.circular(18),
+          color: Midnight.bg,
           border: Border.all(color: Midnight.line),
         ),
-        clipBehavior: Clip.antiAlias,
         child: IntrinsicHeight(
           child: Row(
             children: [
               Container(
                 width: 92,
+                padding: const EdgeInsets.symmetric(
+                  vertical: MidnightSpace.x3,
+                ),
                 decoration: BoxDecoration(
-                  color: MidnightTint.violet.acc.withValues(alpha: 0.078),
                   border: BorderDirectional(
                     end: BorderSide(color: Midnight.line),
                   ),
@@ -143,99 +158,82 @@ class _CouponCard extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      big,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        color: _violet,
-                      ),
-                    ),
-                    if (small.isNotEmpty)
+                    _valueText(big),
+                    if (small.isNotEmpty) ...[
+                      const SizedBox(height: MidnightSpace.x1),
                       Text(
                         small,
-                        style: TextStyle(fontSize: 10, color: Midnight.muted),
+                        style: MidnightType.micro.copyWith(
+                          color: Midnight.muted,
+                        ),
                       ),
+                    ],
                   ],
                 ),
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(MidnightSpace.x3),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         headline,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                        style: MidnightType.bodyStrong.copyWith(
                           color: Midnight.ink,
                         ),
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: MidnightSpace.x1 + 2),
                       Text(
                         coupon.terms,
-                        style: TextStyle(fontSize: 10, color: Midnight.muted),
+                        style: MidnightType.micro.copyWith(
+                          color: Midnight.muted,
+                          height: 1.7,
+                        ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: MidnightSpace.x3),
                       Row(
                         children: [
-                          Expanded(
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: MidnightTint.violet.acc.withValues(
-                                      alpha: 0.400,
-                                    ),
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  coupon.code,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    color: _violet,
-                                    letterSpacing: .3,
-                                  ),
-                                ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: MidnightSpace.x2,
+                              vertical: MidnightSpace.x1,
+                            ),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Midnight.line),
+                            ),
+                            child: Text(
+                              coupon.code,
+                              style: MidnightType.micro.copyWith(
+                                color: Midnight.ink,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const Spacer(),
                           if (active)
                             using
                                 ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
+                                    width: 18,
+                                    height: 18,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
                                     ),
                                   )
                                 : GestureDetector(
                                     onTap: onUse,
+                                    behavior: HitTestBehavior.opaque,
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 9,
+                                        horizontal: 14,
+                                        vertical: 7,
                                       ),
-                                      decoration: BoxDecoration(
-                                        gradient: MidnightTint.violet.gradient,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
+                                      color: Midnight.accent,
                                       child: Text(
                                         'استخدام',
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: MidnightTint.violet.ink,
+                                        style: MidnightType.label.copyWith(
+                                          color: Midnight.bg,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                       ),
                                     ),
@@ -243,19 +241,17 @@ class _CouponCard extends StatelessWidget {
                           else
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 9,
+                                horizontal: 12,
+                                vertical: 7,
                               ),
                               decoration: BoxDecoration(
-                                color: Midnight.glass2,
-                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: Midnight.line),
                               ),
                               child: Text(
                                 coupon.state.arabicLabel,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
+                                style: MidnightType.label.copyWith(
                                   color: Midnight.muted,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),

@@ -16,9 +16,9 @@ final class FakeStoreCouponsRepository implements StoreCouponsRepository {
     ),
     'WELCOME100': const StoreCoupon(
       code: 'WELCOME100',
-      title: '١٠٠ ج خصم',
+      title: '١٠٠ ج.م خصم',
       headline: 'هدية أول طلب',
-      terms: 'على طلبات فوق ٨٠٠ ج — ينتهي ٣٠ نوفمبر',
+      terms: 'على طلبات فوق ٨٠٠ ج.م — ينتهي ٣٠ نوفمبر',
       validityLabel: 'ينتهي ٣٠ نوفمبر',
       state: StoreCouponState.active,
     ),
@@ -40,7 +40,7 @@ final class FakeStoreCouponsRepository implements StoreCouponsRepository {
     ),
     'REF50': const StoreCoupon(
       code: 'REF50',
-      title: '٥٠ ج خصم',
+      title: '٥٠ ج.م خصم',
       headline: 'مكافأة الإحالة',
       terms: 'استخدمت ٨ نوفمبر',
       validityLabel: 'اتستخدمت ٨ نوفمبر',
