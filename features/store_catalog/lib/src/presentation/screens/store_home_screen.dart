@@ -618,7 +618,12 @@ class _Grid extends StatelessWidget {
             : width >= 620
             ? 3
             : 2;
+        // The cards line up with the section heading above them: the page
+        // gutter, not the screen edge.
         return GridView.count(
+          padding: const EdgeInsets.symmetric(
+            horizontal: MidnightSpace.gutter,
+          ),
           crossAxisCount: columns,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
