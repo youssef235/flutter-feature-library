@@ -626,13 +626,35 @@ class _AppCard extends StatelessWidget {
                   ],
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          // The status sits with the facts, so the name and its subline keep
+          // the whole width above it.
+          Row(
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 14,
+                  children: [
+                    for (final m in [
+                      timeLabel(app.createdAt),
+                      '${latinDigits(app.components.length)} مكوّنات',
+                    ])
+                      Text(
+                        m,
+                        style: TextStyle(color: Pui.muted, fontSize: 11),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 4,
+                  horizontal: 8,
+                  vertical: 3,
                 ),
                 decoration: BoxDecoration(
-                  color: Pui.surface,
                   borderRadius: BorderRadius.circular(2),
                   border: Border.all(color: Pui.line),
                 ),
@@ -652,17 +674,6 @@ class _AppCard extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 14,
-            children: [
-              for (final m in [
-                timeLabel(app.createdAt),
-                '${latinDigits(app.components.length)} مكوّنات',
-              ])
-                Text(m, style: TextStyle(color: Pui.muted, fontSize: 11)),
             ],
           ),
           const SizedBox(height: 14),
