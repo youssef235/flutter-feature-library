@@ -4,6 +4,7 @@ import 'dart:ui' show ImageByteFormat;
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/home_screen.dart';
+import 'package:banna_app/components_screen.dart';
 import 'package:banna_app/pages/templates_page.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter/rendering.dart';
@@ -14,13 +15,17 @@ import 'package:material_ui/material_ui.dart';
 import '../support/memory_apps_api.dart';
 
 class _Stub extends FeatureModule {
-  _Stub(this.id, this.title);
+  _Stub(this.id, this.title, {this.screens = 1});
   @override
   final String id;
   @override
   final String title;
+  final int screens;
   @override
-  Map<String, WidgetBuilder> get routes => const {};
+  Map<String, WidgetBuilder> get routes => {
+    for (var i = 0; i < screens; i++)
+      '/r$i': (_) => const SizedBox.shrink(),
+  };
   @override
   String get initialRoute => '/x';
   @override
@@ -158,6 +163,35 @@ void main() {
     await settle(tester);
     await capture(tester, 'dash_apps_phone');
     store.dispose();
+  });
+
+  testWidgets('components', (tester) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final features = <FeatureModule>[
+      _Stub('auth', 'auth', screens: 3),
+      _Stub('profile', 'profile', screens: 2),
+      _Stub('settings', 'settings', screens: 2),
+      _Stub('notifications', 'notifications', screens: 2),
+      _Stub('store_catalog', 'store_catalog', screens: 4),
+      _Stub('store_cart', 'store_cart', screens: 2),
+      _Stub('store_orders', 'store_orders', screens: 3),
+      _Stub('catalog', 'catalog', screens: 2),
+      _Stub('orders', 'orders', screens: 2),
+      _Stub('booking_flow', 'booking_flow', screens: 3),
+    ];
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: const Key('shot'),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: ComponentsScreen(features: features),
+        ),
+      ),
+    );
+    await settle(tester);
+    await capture(tester, 'dash_components');
   });
 
   testWidgets('templates', (tester) async {
