@@ -164,12 +164,12 @@ class _AddressCard extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: tint.acc.withValues(alpha: .14),
                 borderRadius: BorderRadius.circular(2),
                 border: Border.all(color: Midnight.line),
               ),
-              child: Icon(_icon, size: 19, color: tint.acc),
+              child: Icon(_icon, size: 19, color: Midnight.accent),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -240,7 +240,7 @@ class _AddressCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
-                            color: tint.acc,
+                            color: Midnight.accent,
                           ),
                         ),
                       ),

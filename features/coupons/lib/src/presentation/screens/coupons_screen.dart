@@ -210,14 +210,14 @@ class _ProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const green = SemanticColors.success;
+    // Progress toward a coupon is emphasis, not a status: it wears the accent.
     return Container(
       margin: const EdgeInsets.only(top: 4),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: green.withValues(alpha: .07),
+        color: Midnight.accent.withValues(alpha: .05),
         borderRadius: BorderRadius.circular(2),
-        border: Border.all(color: green.withValues(alpha: .45)),
+        border: Border.all(color: Midnight.accent.withValues(alpha: .30)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,7 +243,7 @@ class _ProgressCard extends StatelessWidget {
               value: progress.fraction,
               minHeight: 6,
               backgroundColor: Midnight.glass2,
-              valueColor: const AlwaysStoppedAnimation(green),
+              valueColor: AlwaysStoppedAnimation(Midnight.accent),
             ),
           ),
         ],
