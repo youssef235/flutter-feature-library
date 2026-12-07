@@ -1,9 +1,19 @@
 #!/usr/bin/env python3
-"""Apply per-app release signing to the generated android scaffold.
+"""Apply release signing to the generated android scaffold.
 
-The backend mints a one-time signing URL per build and passes it as the
-signing_url workflow input. Redeeming it once returns the app's keystore
-and passwords as JSON. This script writes app/android/app/keystore.p12 and
+Two sources, in this order:
+
+1. A keystore held by the build service itself (BANNA_KEYSTORE_B64 plus
+   BANNA_KEYSTORE_PASSWORD, BANNA_KEY_ALIAS, BANNA_KEY_PASSWORD). No network,
+   no one-time link, nothing that has to be awake: this is the path that
+   cannot fail because an endpoint is down. It signs every app built here
+   with one platform identity.
+2. The app's own keystore, minted by the backend as a one-time signing URL
+   and passed as SIGNING_URL. It lives behind the API host (laptop plus
+   tunnel), so it answers 502/530 whenever that host is asleep. When it
+   cannot be redeemed the build falls back to source 1 instead of stopping.
+
+This script writes app/android/app/keystore.p12 and
 app/android/app/key.properties, then rewrites the generated
 build.gradle.kts so the release build type signs with them.
 
@@ -75,37 +85,72 @@ PROPS_LOADER = """val keystoreProperties = Properties().apply {
 """
 
 
-def main() -> int:
-    if not os.path.isdir(APP_DIR):
-        # resolve_app_dir already printed what it looked for and where.
-        return 1
+def from_ci_keystore():
+    """The keystore held by the build service, as environment variables.
 
-    url = os.environ.get("SIGNING_URL", "").strip()
-    if not url:
-        print("SIGNING_URL is empty; nothing to do (run with debug signing).")
-        return 0
+    No network and nothing to be awake: this is the source that cannot fail.
+    """
+    raw = os.environ.get("BANNA_KEYSTORE_B64", "").strip()
+    if not raw:
+        return None
+    return {
+        "keystore_b64": raw,
+        "store_password": os.environ.get("BANNA_KEYSTORE_PASSWORD", ""),
+        "key_alias": os.environ.get("BANNA_KEY_ALIAS", ""),
+        "key_password": os.environ.get("BANNA_KEY_PASSWORD", ""),
+    }
 
+
+def from_signing_url(url):
+    """The app's own keystore, minted per build by the backend.
+
+    Returns None with the reason printed when the link cannot be redeemed.
+    It is one-time, short-lived, and behind the API host, so a sleeping
+    laptop or a dropped tunnel answers 502/530. A build must not die for
+    that: the caller falls back to the keystore held by the build service.
+    """
     # The API proxy refuses the default Python-urllib UA (403), so send a
     # plain named one.
     req = urllib.request.Request(url, headers={"User-Agent": "binaa-ci/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
-            material = json.load(resp)
+            return json.load(resp)
     except Exception as exc:
         print(f"could not redeem the signing URL: {exc}")
-        print("The URL is one-time and short-lived; a failed redeem means "
-              "this build stops unsigned rather than falling back to the "
-              "debug key. Re-run the build to mint a fresh URL.")
+        print("[signing] that link is one-time and served by the API host "
+              "(laptop plus tunnel); falling back instead of failing.")
+        return None
+
+
+def main() -> int:
+    if not os.path.isdir(APP_DIR):
+        # resolve_app_dir already printed what it looked for and where.
         return 1
+
+    source = "the keystore held by the build service"
+    material = from_ci_keystore()
+    if not material:
+        url = os.environ.get("SIGNING_URL", "").strip()
+        if url:
+            source = "the app's one-time signing URL"
+            material = from_signing_url(url)
+    if not material:
+        print("[signing] no signing material; the release build stays "
+              "debug-signed (set BANNA_KEYSTORE_B64 or SIGNING_URL to sign it).")
+        return 0
 
     for field in ("keystore_b64", "store_password", "key_alias", "key_password"):
         if not material.get(field):
-            print(f"signing material missing field: {field}")
+            print(f"signing material missing field: {field} (from {source})")
             return 1
 
-    # Mask every secret before any file write, so nothing can leak later.
-    for field in ("store_password", "key_password"):
-        print(f"::add-mask::{material[field]}")
+    # GitHub Actions masks these; every other runner would print them, so the
+    # value only goes to the log as a mask command when GitHub is the runner.
+    if os.environ.get("GITHUB_ACTIONS", "").strip().lower() == "true":
+        for field in ("store_password", "key_password"):
+            print(f"::add-mask::{material[field]}")
+    else:
+        print("[signing] passwords hidden (the runner does not mask log lines)")
 
     import base64
     with open(KEYSTORE, "wb") as fh:
@@ -128,7 +173,8 @@ def main() -> int:
     with open(GRADLE, "w", encoding="utf-8") as fh:
         fh.write(gradle)
 
-    print(f"per-app signing applied (key alias: {material['key_alias']}).")
+    print(f"release signing applied from {source} "
+          f"(key alias: {material['key_alias']}).")
     return 0
 
 

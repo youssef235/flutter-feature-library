@@ -125,14 +125,16 @@ def main():
         app = src
     if os.path.isdir(os.path.join(app, "android")):
         apply_google_services(app)
-    if os.environ.get("SIGNING_URL", "").strip():
-        # Per-app release signing. The platform mints a one-time URL per build;
-        # the same script the GitHub workflow uses redeems it, writes the
-        # keystore and patches the gradle anchor. It stops the build on drift
-        # instead of shipping a debug-signed release.
-        subprocess.run([sys.executable,
-                        os.path.join(ROOT, "tools", "apply_signing.py")],
-                       cwd=app, check=True)
+        # Release signing, android only (there is no android dir on the iOS
+        # export, and asking for signing there used to fail the build).
+        if (os.environ.get("BANNA_KEYSTORE_B64", "").strip()
+                or os.environ.get("SIGNING_URL", "").strip()):
+            # apply_signing.py prefers the keystore held by the build service
+            # and treats the backend's one-time URL as a fallback, so an
+            # unreachable API host can no longer stop a build.
+            subprocess.run([sys.executable,
+                            os.path.join(ROOT, "tools", "apply_signing.py")],
+                           cwd=app, check=True)
     # Launcher icons and the iOS display name. The platform serves one zip
     # with every density and the AppIcon set; the name patch is what makes an
     # iPhone show the app's name instead of "Demo App". Best effort: a missing

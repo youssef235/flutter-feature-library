@@ -38,6 +38,11 @@ workflows:
     environment:
       flutter: stable
       java: 21
+      # The release keystore and its passwords live in Codemagic itself, so
+      # signing never depends on the API host being awake. The backend's
+      # one-time signing URL stays as the fallback for per-app identity.
+      groups:
+        - banna_signing
     scripts:
       - name: Build the app APK
         script: python3 tools/ci_app_build.py android
