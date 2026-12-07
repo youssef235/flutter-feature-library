@@ -753,13 +753,30 @@ class AppsStore extends ChangeNotifier {
   }
 
   void _syncPoller() {
-    final any = _apps.any((a) => a.building);
+    // Nothing is polled while the tab is in the background.
+    final any = _visible && _apps.any((a) => a.building);
     if (!any) {
       _poller?.cancel();
       _poller = null;
       return;
     }
     _poller ??= Timer.periodic(pollEvery, (_) => _poll());
+  }
+
+  /// False while the tab is hidden: the poller stops and resumes on return.
+  bool _visible = true;
+
+  /// The app tells the store when the tab goes away or comes back.
+  void setVisible(bool visible) {
+    if (_visible == visible) return;
+    _visible = visible;
+    if (!visible) {
+      _poller?.cancel();
+      _poller = null;
+      return;
+    }
+    _syncPoller();
+    if (_apps.any((a) => a.building)) unawaited(_poll());
   }
 
   bool _polling = false;

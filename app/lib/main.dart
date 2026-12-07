@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'app_visibility.dart';
 import 'apps_api.dart';
 import 'composition_closure.dart';
 import 'presets/presets.dart';
@@ -1059,8 +1060,9 @@ class _BannaAppState extends State<BannaApp> {
           : Pui.theme(),
       themeMode: _themeMode == ThemeMode.light ? ThemeMode.dark : _themeMode,
       locale: _locale,
-      builder: (context, child) =>
-          VersionGuard(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => AppVisibility(
+        child: VersionGuard(child: child ?? const SizedBox.shrink()),
+      ),
       // The platform's front door is the landing page; a saved session still
       // jumps to the home (restoreSavedSession). Generated apps start at login.
       initialRoute: BuildConfig.isGenerated
