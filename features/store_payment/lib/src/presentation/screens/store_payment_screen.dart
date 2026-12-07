@@ -69,7 +69,9 @@ class StorePaymentScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'تم الدفع بنجاح',
+                          state.choice == StorePaymentChoice.cashOnDelivery
+                              ? 'تم تأكيد الطلب'
+                              : 'تم الدفع بنجاح',
                           style: TextStyle(
                             color: Midnight.ink,
                             fontSize: 16,
@@ -81,6 +83,11 @@ class StorePaymentScreen extends StatelessWidget {
                           state.selectedLabel,
                           style: TextStyle(color: Midnight.label),
                         ),
+                        if (state.choice == StorePaymentChoice.cashOnDelivery)
+                          Text(
+                            'الدفع عند الاستلام',
+                            style: TextStyle(color: Midnight.label),
+                          ),
                         if (state.selectedMonths != null)
                           Text(
                             'تقسيط على ${_monthsLabel(state.selectedMonths!)}',
@@ -169,20 +176,13 @@ class StorePaymentScreen extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 14),
-                    for (final method in state.methods.where(
-                      (m) => m.kind == StorePaymentKind.card,
-                    ))
-                      _MethodTile(
-                        title: _digits(method.title),
-                        subtitle: _digits(method.subtitle),
-                        icon: method.kind == StorePaymentKind.card
-                            ? Icons.credit_card
-                            : Icons.account_balance_wallet_outlined,
-                        selected:
-                            state.choice == StorePaymentChoice.savedCard &&
-                            method == state.methods.first,
-                        onTap: () => cubit.select(StorePaymentChoice.savedCard),
-                      ),
+                    _MethodTile(
+                      title: 'بطاقة',
+                      subtitle: 'الدفع أونلاين على Paymob',
+                      icon: Icons.credit_card,
+                      selected: state.choice == StorePaymentChoice.savedCard,
+                      onTap: () => cubit.select(StorePaymentChoice.savedCard),
+                    ),
                     _MethodTile(
                       title: 'الدفع عند الاستلام',
                       subtitle: 'كاش أو بطاقة للمندوب',
@@ -197,84 +197,20 @@ class StorePaymentScreen extends StatelessWidget {
                     ))
                       _MethodTile(
                         title: _digits(method.title),
-                        subtitle: _digits(method.subtitle),
-                        icon: method.kind == StorePaymentKind.card
-                            ? Icons.credit_card
-                            : Icons.account_balance_wallet_outlined,
-                        selected:
-                            state.choice == StorePaymentChoice.savedCard &&
-                            method == state.methods.first,
-                        onTap: () => cubit.select(StorePaymentChoice.savedCard),
+                        subtitle: 'لسه مش متاح',
+                        icon: Icons.account_balance_wallet_outlined,
+                        selected: false,
+                        enabled: false,
+                        onTap: () {},
                       ),
-                    if (installmentsEnabled) ...[
-                      _MethodTile(
-                        title: 'تقسيط',
-                        subtitle: 'خطط تقسيط',
-                        icon: Icons.schedule,
-                        selected:
-                            state.choice == StorePaymentChoice.installments,
-                        onTap: () =>
-                            cubit.select(StorePaymentChoice.installments),
-                      ),
-                      if (state.choice == StorePaymentChoice.installments &&
-                          state.plans.isNotEmpty)
-                        Row(
-                          children: [
-                            for (final plan in state.plans)
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    end: 8,
-                                  ),
-                                  child: GestureDetector(
-                                    onTap: () =>
-                                        cubit.selectInstallment(plan.months),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 14,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color:
-                                            state.selectedMonths == plan.months
-                                            ? MidnightTint.violet.acc
-                                                  .withValues(alpha: 0.122)
-                                            : Midnight.glass,
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color:
-                                              state.selectedMonths ==
-                                                  plan.months
-                                              ? _violet
-                                              : Midnight.line,
-                                        ),
-                                      ),
-                                      child: Column(
-                                        children: [
-                                          Text(
-                                            _monthsLabel(plan.months),
-                                            style: TextStyle(
-                                              fontSize: 9.5,
-                                              color: Midnight.label,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          Text(
-                                            _price(plan.monthlyAmount),
-                                            style: TextStyle(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w900,
-                                              color: _violet,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                    ],
+                    _MethodTile(
+                      title: 'تقسيط',
+                      subtitle: 'لسه مش متاح',
+                      icon: Icons.schedule,
+                      selected: false,
+                      enabled: false,
+                      onTap: () {},
+                    ),
                   ],
                 ),
               ),
@@ -293,6 +229,7 @@ class _MethodTile extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.onTap,
+    this.enabled = true,
   });
 
   final String title;
@@ -301,13 +238,17 @@ class _MethodTile extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  /// False for an option that is shown but not built yet: the tile says so and
+  /// cannot be picked, so nothing on the screen looks payable when it is not.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: GlassCard(
         radius: 18,
-        onTap: onTap,
+        onTap: enabled ? onTap : null,
         color: selected
             ? MidnightTint.violet.acc.withValues(alpha: 0.122)
             : null,

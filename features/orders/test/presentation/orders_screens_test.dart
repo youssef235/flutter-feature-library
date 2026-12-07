@@ -262,7 +262,8 @@ void registerDetailTrackingTests() {
         findsOneWidget,
       );
       expect(find.text('فيزا تنتهي بـ ٤٢١٠'), findsOneWidget);
-      expect(find.text('تم الدفع بنجاح'), findsOneWidget);
+      // A delivered order with no gateway-paid step claims no payment.
+      expect(find.text('تم الدفع بنجاح'), findsNothing);
       // A delivered order has no tracking call-to-action.
       expect(find.byKey(const Key('orders.track')), findsNothing);
     });

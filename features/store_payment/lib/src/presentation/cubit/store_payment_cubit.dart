@@ -106,6 +106,12 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
   /// confirms when the gateway's state reads PAID — never before.
   Future<void> pay() async {
     if (state.paying || state.total <= 0) return;
+    if (state.choice == StorePaymentChoice.wallet ||
+        state.choice == StorePaymentChoice.installments) {
+      // Neither is wired to a gateway yet, so nothing may claim a payment
+      // happened. The screen shows both as unavailable.
+      return;
+    }
     if (state.choice == StorePaymentChoice.cashOnDelivery) {
       emit(state.copyWith(paying: true));
       _confirm();

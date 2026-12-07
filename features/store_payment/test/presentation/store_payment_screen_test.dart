@@ -44,13 +44,15 @@ void main() {
     expect(find.text('الدفع عند الاستلام'), findsOneWidget);
     expect(find.text('محفظة إلكترونية'), findsWidgets);
     expect(find.text('تقسيط'), findsOneWidget);
-    expect(find.text('خطط تقسيط'), findsOneWidget);
+    // Options that are not built yet say so and cannot be picked.
+    expect(find.text('لسه مش متاح'), findsWidgets);
+    expect(find.text('خطط تقسيط'), findsNothing);
     expect(find.textContaining('مشفر'), findsNothing);
     expect(find.textContaining('valU'), findsNothing);
     expect(find.textContaining('سهولة'), findsNothing);
     expect(find.byIcon(Icons.lock_outline), findsNothing);
 
-    await tester.runAsync(() => cubit.select(StorePaymentChoice.installments));
+    await tester.runAsync(() => cubit.select(StorePaymentChoice.savedCard));
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -60,8 +62,8 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('٣ شهور'), findsOneWidget);
-    expect(find.textContaining('١٬٤٦٣'), findsOneWidget);
+    expect(find.text('بطاقة'), findsOneWidget);
+    expect(find.text('الدفع أونلاين على Paymob'), findsOneWidget);
 
     await tester.runAsync(() => cubit.pay());
     await tester.pumpWidget(
