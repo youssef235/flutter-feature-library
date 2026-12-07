@@ -1,8 +1,5 @@
 import 'package:app_core/app_core.dart';
 
-import '../presets/presets.dart';
-import '../ui/feature_icon3d.dart';
-import '../ui/feature_icons3d.dart';
 import '../ui/pui.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +8,7 @@ import '../apps_store.dart';
 import 'labels.dart';
 import 'page_frame.dart';
 
-class TemplatesPage extends StatelessWidget {
+class TemplatesPage extends StatefulWidget {
   const TemplatesPage({
     super.key,
     required this.features,
@@ -27,20 +24,98 @@ class TemplatesPage extends StatelessWidget {
   final void Function(BuildContext context, AppTemplate template) onPick;
 
   @override
+  State<TemplatesPage> createState() => _TemplatesPageState();
+}
+
+class _TemplatesPageState extends State<TemplatesPage> {
+  /// Null means every template. Otherwise the template's own kind, the tab
+  /// that narrows the grid.
+  String? _kind;
+
+  @override
   Widget build(BuildContext context) {
+    final all = AppTemplate.all;
+    final kinds = <String>[
+      for (final t in all)
+        if (!all.any((o) => o.kind == t.kind && all.indexOf(o) < all.indexOf(t)))
+          t.kind,
+    ];
+    final shown = _kind == null
+        ? all
+        : [for (final t in all) if (t.kind == _kind) t];
     return PageFrame(
       title: 'القوالب',
       subtitle: 'اختار قالب جاهز وابدأ تطبيقك في أقل من دقيقة',
       children: [
+        // Tabs, then a grid of plain tiles: an icon, a name, one line about
+        // what it holds. No screenshots.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _KindTab(
+                label: 'الكل',
+                active: _kind == null,
+                onTap: () => setState(() => _kind = null),
+              ),
+              for (final k in kinds) ...[
+                const SizedBox(width: 8),
+                _KindTab(
+                  label: k,
+                  active: _kind == k,
+                  onTap: () => setState(() => _kind = k),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
         ResponsiveGrid(
           children: [
-            for (final t in AppTemplate.all)
-              _TemplateCard(template: t, onTap: () => onPick(context, t)),
+            for (final t in shown)
+              _TemplateCard(
+                template: t,
+                onTap: () => widget.onPick(context, t),
+              ),
           ],
         ),
       ],
     );
   }
+}
+
+class _KindTab extends StatelessWidget {
+  const _KindTab({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(2),
+        color: active ? Pui.accentSoft : Colors.transparent,
+        border: Border.all(color: active ? Pui.accent : Pui.line),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: active ? Pui.accent : Pui.muted,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+  );
 }
 
 class _TemplateCard extends StatelessWidget {
@@ -64,21 +139,27 @@ class _TemplateCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              height: 96,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: Pui.surface2,
-                border: Border(bottom: BorderSide(color: Pui.line)),
-              ),
-              child: FeatureIcon3D(
-                id: template.id,
-                assetPath:
-                    templateArtByIconName[Presets.byId(template.id)?.icon ??
-                        ''],
-                size: 68,
-                iconRatio: 0.7,
-                fallbackIcon: templateIcon(template.id),
+            // One monochrome mark per template in a hairline square: the
+            // grid stays about what each template holds, not its artwork.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 16, 14, 0),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(2),
+                    color: Pui.surface2,
+                    border: Border.all(color: Pui.line),
+                  ),
+                  child: Icon(
+                    templateIcon(template.id),
+                    size: 22,
+                    color: Pui.ink,
+                  ),
+                ),
               ),
             ),
             Padding(
