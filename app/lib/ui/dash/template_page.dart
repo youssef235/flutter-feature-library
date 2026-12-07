@@ -3,12 +3,11 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app_pages.dart';
 import '../../apps_store.dart';
 import '../../component_info.dart';
 import '../../templates.g.dart';
 import '../../pages/account_page.dart';
-import '../../pages/wizard/new_app_wizard.dart';
+import 'features_page.dart';
 import 'shell.dart';
 
 /// اختيار القالب, the dashboard's second screen: the step bar, the tabs, the
@@ -46,10 +45,10 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
     if (t == null) return;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => NewAppWizard(
+        builder: (_) => DashFeaturesPage(
           features: widget.features,
           store: widget.store,
-          initial: t,
+          template: t,
           initialComponents: _copyFrom?.components,
         ),
       ),
@@ -95,7 +94,7 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
                   onNext: _next,
                 ),
                 const SizedBox(height: 26),
-                _StepBar(t),
+                DashStepBar(t, current: 0),
                 const SizedBox(height: 22),
                 _TabsBar(
                   t,
@@ -175,76 +174,6 @@ class _Head extends StatelessWidget {
               enabled: picked != null,
             ),
           ],
-        ),
-      ),
-    ],
-  );
-}
-
-/// The five steps the wizard takes, the template one lit.
-class _StepBar extends StatelessWidget {
-  const _StepBar(this.t);
-
-  final Dash t;
-
-  static const _steps = ['القالب', 'الفيتشرز', 'الهوية', 'الاسم', 'المراجعة'];
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.start,
-    children: [
-      for (var i = 0; i < _steps.length; i++) ...[
-        if (i > 0)
-          Container(
-            width: 38,
-            height: 1,
-            margin: const EdgeInsets.symmetric(horizontal: 13),
-            color: t.line,
-          ),
-        _Step(t, number: i + 1, label: _steps[i], done: i == 0),
-      ],
-    ],
-  );
-}
-
-class _Step extends StatelessWidget {
-  const _Step(
-    this.t, {
-    required this.number,
-    required this.label,
-    required this.done,
-  });
-
-  final Dash t;
-  final int number;
-  final String label;
-  final bool done;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Container(
-        width: 21,
-        height: 21,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: done ? t.ink : Colors.transparent,
-          border: Border.all(color: done ? t.ink : t.line),
-        ),
-        child: Text(
-          dashDigits('$number'),
-          style: t
-              .p(11, FontWeight.w600, done ? t.bg : t.muted)
-              .copyWith(height: 1),
-        ),
-      ),
-      const SizedBox(width: 8),
-      Text(
-        label,
-        style: t.p(
-          11,
-          done ? FontWeight.w600 : FontWeight.w400,
-          done ? t.ink : t.muted,
         ),
       ),
     ],

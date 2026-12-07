@@ -53,7 +53,7 @@ void main() {
     store.dispose();
   });
 
-  testWidgets('picking a card carries the template into the wizard', (
+  testWidgets('picking a card carries the template into الفيتشرز', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1440, 900);
@@ -79,8 +79,10 @@ void main() {
 
     await tester.tap(find.text('التالي — الفيتشرز'));
     await tester.pumpAndSettle();
-    // The wizard opens on الفيتشرز, with the picked template's own features.
-    expect(find.text('الخطوة 2 من 5 · المكوّنات'), findsOneWidget);
+    // The next screen is الفيتشرز, and its own next step is الهوية.
+    expect(find.text('التالي — الهوية'), findsOneWidget);
+    // Its rows come from the catalog: the template's own features are picked.
+    expect(find.text('مضاف'), findsWidgets);
     store.dispose();
   });
 }

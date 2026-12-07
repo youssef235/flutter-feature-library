@@ -1,0 +1,585 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_auth/feature_auth.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app_pages.dart';
+import '../../apps_store.dart';
+import '../../component_info.dart';
+import '../../component_requires.dart';
+import '../../pages/account_page.dart';
+import '../../pages/wizard/component_picker.dart';
+import '../../pages/wizard/new_app_wizard.dart';
+import 'shell.dart';
+
+/// الفيتشرز, the dashboard's third screen: the catalog of the chosen template
+/// with its own groups, its real requirement rules, and the search. Every
+/// count here is computed from the features and the dependency data, never
+/// written by hand.
+class DashFeaturesPage extends StatefulWidget {
+  const DashFeaturesPage({
+    super.key,
+    required this.features,
+    required this.store,
+    required this.template,
+    this.initialComponents,
+  });
+
+  final List<FeatureModule> features;
+  final AppsStore store;
+  final AppTemplate template;
+
+  /// Features to start with, when the pick came from an existing app.
+  final List<String>? initialComponents;
+
+  @override
+  State<DashFeaturesPage> createState() => _DashFeaturesPageState();
+}
+
+class _DashFeaturesPageState extends State<DashFeaturesPage> {
+  late final Set<String> _picked = {
+    ...(widget.initialComponents ?? widget.template.components),
+  };
+  final _search = TextEditingController();
+  String _group = 'الكل';
+
+  /// Every feature the catalog knows, in the catalog's own group order: the
+  /// screen reads the catalog, never the composed registry of one build.
+  static final List<String> _catalog = () {
+    final ids = <String>[];
+    for (final (_, _, group) in componentGroups) {
+      for (final id in group) {
+        if (!ids.contains(id)) ids.add(id);
+      }
+    }
+    for (final id in componentInfo.keys) {
+      if (!ids.contains(id)) ids.add(id);
+    }
+    return ids;
+  }();
+
+  List<String> get _allowed =>
+      _catalog.where((id) => widget.template.allows(id)).toList();
+
+  String _name(String id) =>
+      componentInfo[id]?.adds.firstOrNull ?? componentInfo[id]?.what ?? id;
+
+  /// A feature whose own `requires` are not all picked yet.
+  bool _locked(String id) =>
+      (componentRequires[id] ?? const []).any((r) => !_picked.contains(r));
+
+  /// A picked feature that another picked feature needs: it cannot be dropped.
+  bool _required(String id) => _allowed.any(
+    (g) =>
+        g != id &&
+        _picked.contains(g) &&
+        (componentRequires[g] ?? const []).contains(id),
+  );
+
+  String? _needs(String id) {
+    final missing = [
+      for (final r in componentRequires[id] ?? const <String>[])
+        if (!_picked.contains(r)) r,
+    ];
+    if (missing.isEmpty) return null;
+    return missing.map(_name).join('، ');
+  }
+
+  int get _lockedCount => _allowed.where(_locked).length;
+
+  void _toggle(String id) {
+    if (_locked(id) || _required(id)) return;
+    setState(() {
+      if (!_picked.remove(id)) {
+        _picked.add(id);
+        // The platform adds a feature's requirements with it, so the screen
+        // shows the same set the app will actually get.
+        _picked.addAll(componentRequires[id] ?? const []);
+      }
+    });
+  }
+
+  void _next() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NewAppWizard(
+          features: widget.features,
+          store: widget.store,
+          initial: widget.template,
+          initialComponents: _picked.toList(),
+          initialStep: 2,
+        ),
+      ),
+    );
+  }
+
+  void _account() => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => AccountPage(store: widget.store)),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Dash.of(context);
+    final auth = widget.features.whereType<AuthFeature>().firstOrNull;
+    return BlocBuilder<AuthCubit, AuthState>(
+      bloc: auth?.cubit,
+      builder: (context, state) {
+        final session = state is AuthSignedIn ? state.session : null;
+        final name = (session?.displayName.isNotEmpty ?? false)
+            ? session!.displayName
+            : (session?.email ?? '');
+        widget.store.bindUser(session?.userId);
+        return ListenableBuilder(
+          listenable: widget.store,
+          builder: (context, _) => DashShell(
+            name: name,
+            crumbs: const ['تطبيقاتي', 'تطبيق جديد', 'الفيتشرز'],
+            active: 'apps',
+            appsCount: widget.store.apps.length,
+            onHome: () =>
+                Navigator.of(context)
+                    .pushNamedAndRemoveUntil('/home', (_) => false),
+            onApps: () => Navigator.of(context).popUntil((r) => r.isFirst),
+            onAccount: _account,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Head(
+                  t,
+                  template: widget.template,
+                  picked: _picked.length,
+                  onBack: () => Navigator.of(context).maybePop(),
+                  onNext: _next,
+                ),
+                const SizedBox(height: 26),
+                DashStepBar(t, current: 1),
+                const SizedBox(height: 22),
+                _Filters(
+                  t,
+                  group: _group,
+                  onGroup: (g) => setState(() => _group = g),
+                  search: _search,
+                  onSearch: () => setState(() {}),
+                  counts: _counts(),
+                ),
+                const SizedBox(height: 10),
+                _Count(t, locked: _lockedCount, total: _allowed.length),
+                const SizedBox(height: 6),
+                _List(
+                  t,
+                  rows: _rows(),
+                  nameOf: _name,
+                  picked: _picked,
+                  locked: _locked,
+                  required: _required,
+                  needs: _needs,
+                  onToggle: _toggle,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Map<String, int> _counts() {
+    final allowed = _allowed;
+    return {
+      'الكل': allowed.length,
+      for (final (title, _, ids) in componentGroups)
+        title: allowed.where(ids.contains).length,
+    };
+  }
+
+  /// The rows to draw: filtered by the chip and the search, grouped, with a
+  /// feature outside every group landing in «أخرى» instead of disappearing.
+  List<(String, List<String>)> _rows() {
+    final q = _search.text.trim();
+    final allowed = _allowed.where((id) {
+      if (q.isNotEmpty && !_name(id).contains(q)) return false;
+      if (_group != 'الكل') {
+        final ids = componentGroups
+            .where((g) => g.$1 == _group)
+            .expand((g) => g.$3)
+            .toList();
+        if (!ids.contains(id)) return false;
+      }
+      return true;
+    }).toList();
+    final out = <(String, List<String>)>[];
+    final seen = <String>{};
+    for (final (title, _, ids) in componentGroups) {
+      final inGroup = allowed.where(ids.contains).toList();
+      if (inGroup.isEmpty) continue;
+      seen.addAll(inGroup);
+      out.add((title, inGroup));
+    }
+    final rest = allowed.where((id) => !seen.contains(id)).toList();
+    if (rest.isNotEmpty) out.add(('أخرى', rest));
+    return out;
+  }
+}
+
+class _Head extends StatelessWidget {
+  const _Head(
+    this.t, {
+    required this.template,
+    required this.picked,
+    required this.onBack,
+    required this.onNext,
+  });
+
+  final Dash t;
+  final AppTemplate template;
+  final int picked;
+  final VoidCallback onBack;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('الفيتشرز', style: t.a(26)),
+            const SizedBox(height: 6),
+            Text(
+              'قالب «${template.title}». اختار اللي تطبيقك يحتاجه، وكل فيتشر بيعتمد على '
+              'تاني بيتضاف معاه.',
+              style: t.p(12, FontWeight.w400, t.muted),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(width: 24),
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Row(
+          children: [
+            DashGhostButton(t, label: 'رجوع', onTap: onBack),
+            const SizedBox(width: 12),
+            DashPrimaryButton(
+              t,
+              label: 'التالي — الهوية',
+              onTap: onNext,
+              enabled: picked > 0,
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _Filters extends StatelessWidget {
+  const _Filters(
+    this.t, {
+    required this.group,
+    required this.onGroup,
+    required this.search,
+    required this.onSearch,
+    required this.counts,
+  });
+
+  final Dash t;
+  final String group;
+  final ValueChanged<String> onGroup;
+  final TextEditingController search;
+  final VoidCallback onSearch;
+  final Map<String, int> counts;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Wrap(
+          spacing: 7,
+          runSpacing: 7,
+          children: [
+            for (final e in counts.entries)
+              _Chip(
+                t,
+                label: e.key,
+                count: e.value,
+                active: group == e.key,
+                onTap: () => onGroup(e.key),
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(width: 16),
+      Container(
+        width: 260,
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(border: Border.all(color: t.line)),
+        child: Row(
+          children: [
+            BannaIcon('catalog', size: 15, color: t.muted),
+            const SizedBox(width: 9),
+            Expanded(
+              child: TextField(
+                controller: search,
+                onChanged: (_) => onSearch(),
+                style: t.p(12).copyWith(height: 1.2),
+                cursorColor: t.ink,
+                decoration: InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  hintText: 'دوّر على فيتشر',
+                  hintStyle: t.p(12, FontWeight.w400, t.muted),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip(
+    this.t, {
+    required this.label,
+    required this.count,
+    required this.active,
+    required this.onTap,
+  });
+
+  final Dash t;
+  final String label;
+  final int count;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: active ? t.ink : Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 15),
+        decoration: BoxDecoration(
+          border: Border.all(color: active ? t.ink : t.line),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label, style: t.p(11, FontWeight.w400, active ? t.bg : t.ink)),
+            const SizedBox(width: 6),
+            Text(
+              dashDigits('$count'),
+              style: t
+                  .p(10, FontWeight.w400, active ? t.bg : t.muted)
+                  .copyWith(
+                    color: active
+                        ? t.bg.withValues(alpha: .6)
+                        : t.muted.withValues(alpha: .6),
+                  ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _Count extends StatelessWidget {
+  const _Count(this.t, {required this.locked, required this.total});
+
+  final Dash t;
+  final int locked;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerEnd,
+    child: Text(
+      '${dashDigits('$locked')} من ${dashDigits('$total')} مقفول',
+      style: t.p(11, FontWeight.w400, t.muted),
+    ),
+  );
+}
+
+class _List extends StatelessWidget {
+  const _List(
+    this.t, {
+    required this.rows,
+    required this.nameOf,
+    required this.picked,
+    required this.locked,
+    required this.required,
+    required this.needs,
+    required this.onToggle,
+  });
+
+  final Dash t;
+  final List<(String, List<String>)> rows;
+  final String Function(String) nameOf;
+  final Set<String> picked;
+  final bool Function(String) locked;
+  final bool Function(String) required;
+  final String? Function(String) needs;
+  final ValueChanged<String> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 40),
+        child: Column(
+          children: [
+            Text('مفيش فيتشر بالاسم ده', style: t.a(17)),
+            const SizedBox(height: 8),
+            Text(
+              'جرّب اسم تاني، أو شيل الفلتر وشوف الكل.',
+              style: t.p(12, FontWeight.w400, t.muted),
+            ),
+          ],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (title, items) in rows) ...[
+          Container(
+            height: 34,
+            alignment: AlignmentDirectional.centerStart,
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: t.line)),
+            ),
+            child: Text(
+              title,
+              style: t
+                  .p(9.5, FontWeight.w600, t.muted)
+                  .copyWith(letterSpacing: 1.33, height: 1.2),
+            ),
+          ),
+          for (final id in items)
+            _Row(
+              t,
+              id: id,
+              name: nameOf(id),
+              picked: picked.contains(id),
+              locked: locked(id),
+              required: required(id),
+              needs: needs(id),
+              onTap: () => onToggle(id),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row(
+    this.t, {
+    required this.id,
+    required this.name,
+    required this.picked,
+    required this.locked,
+    required this.required,
+    required this.needs,
+    required this.onTap,
+  });
+
+  final Dash t;
+  final String id;
+  final String name;
+  final bool picked;
+  final bool locked;
+  final bool required;
+  final String? needs;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dim = locked && !picked;
+    return Container(
+      height: 58,
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: t.line)),
+      ),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: onTap,
+            child: Container(
+              width: 17,
+              height: 17,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: picked ? t.ink : Colors.transparent,
+                border: Border.all(color: picked ? t.ink : t.line),
+              ),
+              child: picked ? Icon(Icons.check, size: 11, color: t.bg) : null,
+            ),
+          ),
+          const SizedBox(width: 14),
+          BannaIcon(
+            id,
+            size: 36,
+            color: dim ? t.muted : t.ink,
+            fallbackIcon: componentInfo[id]?.icon,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  name,
+                  style: t.p(13, FontWeight.w600, dim ? t.muted : t.ink),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  componentInfo[id]?.what ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.p(11, FontWeight.w400, t.muted),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: 150,
+            child: Text(
+              required
+                  ? 'إلزامي'
+                  : (locked && needs != null ? 'يتطلب $needs' : ''),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.p(11, FontWeight.w400, t.muted),
+            ),
+          ),
+          SizedBox(
+            width: 70,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: GestureDetector(
+                onTap: locked && !picked ? null : onTap,
+                child: Text(
+                  picked ? 'مضاف' : (locked ? 'مقفول' : 'إضافة'),
+                  style: t
+                      .p(11.5, FontWeight.w600, dim ? t.muted : t.ink)
+                      .copyWith(
+                        decoration: TextDecoration.underline,
+                        decorationColor: dim ? t.muted : t.ink,
+                      ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

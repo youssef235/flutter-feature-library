@@ -55,6 +55,79 @@ String dashDigits(String s) {
   }).join();
 }
 
+/// The five steps the wizard takes, the template one lit.
+class DashStepBar extends StatelessWidget {
+  const DashStepBar(this.t, {super.key, required this.current});
+
+  final Dash t;
+
+  /// Zero-based index of the step the person is on.
+  final int current;
+
+  static const _steps = ['القالب', 'الفيتشرز', 'الهوية', 'الاسم', 'المراجعة'];
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.start,
+    children: [
+      for (var i = 0; i < _steps.length; i++) ...[
+        if (i > 0)
+          Container(
+            width: 38,
+            height: 1,
+            margin: const EdgeInsets.symmetric(horizontal: 13),
+            color: t.line,
+          ),
+        _Step(t, number: i + 1, label: _steps[i], done: i == 0),
+      ],
+    ],
+  );
+}
+
+class _Step extends StatelessWidget {
+  const _Step(
+    this.t, {
+    required this.number,
+    required this.label,
+    required this.done,
+  });
+
+  final Dash t;
+  final int number;
+  final String label;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Container(
+        width: 21,
+        height: 21,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: done ? t.ink : Colors.transparent,
+          border: Border.all(color: done ? t.ink : t.line),
+        ),
+        child: Text(
+          dashDigits('$number'),
+          style: t
+              .p(11, FontWeight.w600, done ? t.bg : t.muted)
+              .copyWith(height: 1),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Text(
+        label,
+        style: t.p(
+          11,
+          done ? FontWeight.w600 : FontWeight.w400,
+          done ? t.ink : t.muted,
+        ),
+      ),
+    ],
+  );
+}
+
 /// The shell every dashboard screen sits in: the 244 sidebar and the 64 top
 /// bar once, and the screen's own content under them. Nothing here knows about
 /// apps, templates or features.

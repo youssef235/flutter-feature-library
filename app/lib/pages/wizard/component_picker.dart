@@ -191,7 +191,7 @@ class ComponentPickerState extends State<ComponentPicker> {
               builder: (context, c) {
                 final used = <String>{};
                 final groups = <(String, IconData, List<FeatureModule>)>[];
-                for (final (title, icon, ids) in _componentGroups) {
+                for (final (title, icon, ids) in componentGroups) {
                   final fs = [
                     for (final f in list)
                       if (ids.contains(f.id)) f,
@@ -262,7 +262,7 @@ class ComponentPickerState extends State<ComponentPicker> {
 /// Functional groups of the wizard's picker, in display order. A component
 /// outside every group lands in the last, "أخرى", so a new feature never
 /// disappears from the list.
-const List<(String, IconData, List<String>)> _componentGroups = [
+const List<(String, IconData, List<String>)> componentGroups = [
   (
     'الحسابات والأساسيات',
     Icons.person_rounded,

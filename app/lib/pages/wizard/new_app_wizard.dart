@@ -130,6 +130,7 @@ class NewAppWizard extends StatefulWidget {
     required this.store,
     this.initial,
     this.initialComponents,
+    this.initialStep,
   });
 
   final List<FeatureModule> features;
@@ -140,12 +141,16 @@ class NewAppWizard extends StatefulWidget {
   /// means the template's own list.
   final List<String>? initialComponents;
 
+  /// The step to open on; null starts at the template step, or at the features
+  /// step when a template was already chosen.
+  final int? initialStep;
+
   @override
   State<NewAppWizard> createState() => _NewAppWizardState();
 }
 
 class _NewAppWizardState extends State<NewAppWizard> {
-  late int _step = widget.initial == null ? 0 : 1;
+  late int _step = widget.initialStep ?? (widget.initial == null ? 0 : 1);
   late AppTemplate? _template = widget.initial;
   late final TextEditingController _name = TextEditingController(
     text: widget.initial == null ? '' : '',
