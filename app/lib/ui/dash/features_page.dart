@@ -159,7 +159,9 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Head(t, template: widget.template),
-                const SizedBox(height: 22),
+                const SizedBox(height: 16),
+                const _Banner(),
+                const SizedBox(height: 16),
                 _Filters(
                   t,
                   group: _group,
@@ -251,6 +253,30 @@ class _Head extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// The catalog's banner: the owner's art, cropped from its start side so the
+/// phone in it stays in frame at any width, and capped in height so it never
+/// pushes the features below the fold.
+class _Banner extends StatelessWidget {
+  const _Banner();
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return SizedBox(
+      height: width < 700 ? 132 : 184,
+      width: double.infinity,
+      child: ClipRect(
+        child: Image.asset(
+          'assets/banner/features-banner.jpg',
+          fit: BoxFit.cover,
+          alignment: AlignmentDirectional.centerStart,
+          filterQuality: FilterQuality.medium,
+        ),
+      ),
+    );
+  }
 }
 
 /// The step bar and the two actions, pinned under the top bar so «التالي»
