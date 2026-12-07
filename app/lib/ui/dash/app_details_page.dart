@@ -146,6 +146,8 @@ class _Main extends StatelessWidget {
       const SizedBox(height: 24),
       _BuildState(t: t, app: app),
       const SizedBox(height: 24),
+      _Delivery(t: t, store: store, app: app),
+      const SizedBox(height: 24),
       _Components(t: t, store: store, features: features, app: app),
     ],
   );
@@ -510,4 +512,124 @@ String _groupOf(String id) {
     if (ids.contains(id)) return title;
   }
   return 'أخرى';
+}
+
+/// What a successful build handed over. Before the first success there is
+/// nothing to hand over, and the section says so in one line instead of
+/// drawing three empty cards.
+class _Delivery extends StatelessWidget {
+  const _Delivery({required this.t, required this.store, required this.app});
+
+  final Dash t;
+  final AppsStore store;
+  final AppProject app;
+
+  @override
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 700;
+    final cardWidth = narrow ? null : 342.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Label(t, 'تسليم التطبيق'),
+        const SizedBox(height: 12),
+        if (!app.hasSuccessfulBuild)
+          Text(
+            'بيظهر بعد أول بيلد ناجح.',
+            style: t.p(11, FontWeight.w400, t.muted),
+          )
+        else
+          Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: [
+              for (final card in _cards(context))
+                SizedBox(width: cardWidth, height: 92, child: card),
+            ],
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _cards(BuildContext context) => [
+    _Card(
+      t,
+      icon: Icons.android,
+      name: 'APK',
+      meta: 'ملف التثبيت لأندرويد',
+      action: 'تحميل',
+      onTap: () => store.downloadApk(app.id),
+    ),
+    _Card(
+      t,
+      icon: Icons.folder_zip_outlined,
+      name: 'كود المصدر',
+      meta: 'zip المشروع الكامل',
+      action: 'تحميل',
+      onTap: () => store.downloadSource(app.id),
+    ),
+    _Card(
+      t,
+      icon: Icons.phone_iphone,
+      name: 'iOS',
+      meta: 'ملف غير موقّع — مش بيتثبت على آيفون',
+      action: 'تحميل',
+      onTap: () => store.downloadIos(app.id),
+    ),
+  ];
+}
+
+class _Card extends StatelessWidget {
+  const _Card(
+    this.t, {
+    required this.icon,
+    required this.name,
+    required this.meta,
+    required this.action,
+    required this.onTap,
+  });
+
+  final Dash t;
+  final IconData icon;
+  final String name;
+  final String meta;
+  final String action;
+  final Future<void> Function() onTap;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(border: Border.all(color: t.line)),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 36, color: t.ink),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: t.p(12, FontWeight.w600, t.ink)),
+              const SizedBox(height: 4),
+              Text(
+                meta,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: t.p(11, FontWeight.w400, t.muted),
+              ),
+            ],
+          ),
+        ),
+        InkWell(
+          onTap: () => onTap(),
+          child: Text(
+            action,
+            style: t
+                .p(11.5, FontWeight.w600, t.ink)
+                .copyWith(decoration: TextDecoration.underline),
+          ),
+        ),
+      ],
+    ),
+  );
 }
