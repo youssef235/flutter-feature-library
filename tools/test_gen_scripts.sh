@@ -9,14 +9,17 @@ cp "$here/tools/gen_app.sh" "$here/tools/preset_info.py" "$tmp/tools/"
 cp -r "$here/docs/presets" "$here/docs/composition-supported.json" "$here/docs/legacy-package-id.json" "$tmp/docs/"
 echo 'applicationId = "x"' > "$tmp/app/android/app/build.gradle.kts"
 echo '<application android:label="x"/>' > "$tmp/app/android/app/src/main/AndroidManifest.xml"
+mkdir -p "$tmp/app/web"
+printf '<title>x</title>\n<meta name="apple-mobile-web-app-title" content="x">\n<meta name="description" content="x">\n' > "$tmp/app/web/index.html"
+printf '{"name":"x","short_name":"x"}\n' > "$tmp/app/web/manifest.json"
 cd "$tmp"; bad=0
 ck() { if [ "$2" != "$3" ]; then echo "FAIL $1: got '$2' want '$3'"; bad=1; fi; }
 # the real tree reads the id from gradle.properties (bannaApplicationId) instead
 # of a literal: the generator must still give each app its own package, and two
 # apps must never share one.
 printf 'val bannaApplicationId = (project.findProperty("bannaApplicationId") as String?) ?: "com.banna.store"\nandroid {\n    applicationId = bannaApplicationId\n}\n' > "$tmp/app/android/app/build.gradle.kts"
-vpkg1="app.banna.gen.a$(printf '%s' proof-var-1 | sha256sum | cut -c1-12)"
-vpkg2="app.banna.gen.a$(printf '%s' proof-var-2 | sha256sum | cut -c1-12)"
+vpkg1="app.v.a$(printf '%s' proof-var-1 | sha256sum | cut -c1-12)"
+vpkg2="app.v.a$(printf '%s' proof-var-2 | sha256sum | cut -c1-12)"
 ck variable-form "$(tools/gen_app.sh proof-var-1 V store)" "package=$vpkg1"
 ck variable-form-applied "$(grep -o 'applicationId = "[^"]*"' app/android/app/build.gradle.kts)" "applicationId = \"$vpkg1\""
 tools/gen_app.sh proof-var-2 V store >/dev/null
@@ -29,14 +32,14 @@ tools/gen_app.sh proof-var-3 V store >/dev/null 2>&1; ck variable-form-missing-a
 # put the literal fixture back: the preset cases below build on it
 echo 'applicationId = "x"' > "$tmp/app/android/app/build.gradle.kts"
 # a preset id still works, and keeps the legacy / composed package id schemes
-ck legacy "$(tools/gen_app.sh proof-rest-1 R restaurant)" "package=app.banna.gen.aproof_rest_1"
-ck composed "$(tools/gen_app.sh proof-store-1 S store)" "package=app.banna.gen.a$(printf '%s' proof-store-1 | sha256sum | cut -c1-12)"
+ck legacy "$(tools/gen_app.sh proof-rest-1 R restaurant)" "package=app.r.aproof_rest_1"
+ck composed "$(tools/gen_app.sh proof-store-1 S store)" "package=app.s.a$(printf '%s' proof-store-1 | sha256sum | cut -c1-12)"
 echo '{"template":"restaurant"}' > flat.json
 # restaurant is composed but keeps the legacy id (installed apps must update, not duplicate)
 python3 tools/preset_info.py composed restaurant; ck restaurant-composed $? 0
 python3 tools/preset_info.py legacy-package-id restaurant; ck restaurant-legacy-scheme $? 0
 python3 tools/preset_info.py legacy-package-id store; ck store-not-legacy-scheme $? 1
-ck restaurant-id-unchanged "$(tools/gen_app.sh proof-rest-2 R @flat.json 2>/dev/null)" "package=app.banna.gen.aproof_rest_2"
+ck restaurant-id-unchanged "$(tools/gen_app.sh proof-rest-2 R @flat.json 2>/dev/null)" "package=app.r.aproof_rest_2"
 # an unknown preset stops the build
 tools/gen_app.sh x X nope >/dev/null 2>&1; ck unknown $? 2
 # blueprints: the shape the app sends today, and a flat one
@@ -44,7 +47,7 @@ echo '{"name":"A","settings":{"template":"store","features":["auth","store_catal
 ck bp-template "$(python3 tools/preset_info.py template @bp.json)" store
 ck bp-features "$(python3 tools/preset_info.py features @bp.json)" auth,store_catalog
 ck flat-features "$(python3 tools/preset_info.py features @flat.json)" "$(python3 -c "import json;print(','.join(json.load(open('docs/presets/restaurant.json'))['components']))")"
-ck bp-gen "$(tools/gen_app.sh a1 A @bp.json)" "package=app.banna.gen.a$(printf '%s' a1 | sha256sum | cut -c1-12)"
+ck bp-gen "$(tools/gen_app.sh a1 A @bp.json)" "package=app.a.a$(printf '%s' a1 | sha256sum | cut -c1-12)"
 # a preset added as data only is accepted, not composed
 sed 's/"id": "blank"/"id": "cafe"/' docs/presets/blank.json > docs/presets/cafe.json
 ck new-preset "$(python3 tools/preset_info.py template cafe)" cafe

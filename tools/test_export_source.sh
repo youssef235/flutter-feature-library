@@ -48,7 +48,7 @@ python3 "$here/tools/export_source.py" --template blank --app-id d --app-name D 
 # restaurant is composed: it exports, and keeps the legacy package id
 ex restaurant Rest rr.zip; ck restaurant-exports $? 0
 ex restaurant Rest rr2.zip; ck restaurant-same-bytes "$(sha256sum < rr.zip)" "$(sha256sum < rr2.zip)"
-ck restaurant-legacy-pkg "$(m rr.zip package_id)" app.banna.gen.ademo_1
+ck restaurant-legacy-pkg "$(m rr.zip package_id)" app.rest.ademo_1
 # a template with the features of another template is refused, nothing written
 python3 "$here/tools/export_source.py" --template restaurant --features store_catalog --app-id d --app-name D --out mm.zip >/dev/null 2>&1; ck mismatch-refused $? 1
 [ ! -e mm.zip ]; ck mismatch-writes-nothing $? 0
