@@ -115,8 +115,16 @@ class ResponsiveGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
+      // One card per row on a phone: two 160px cards put every line of the
+      // Arabic title on its own row.
       var cols = compact
-          ? (c.maxWidth >= 680 ? 4 : (c.maxWidth >= 520 ? 3 : 2))
+          ? (c.maxWidth >= 680
+                ? 4
+                : c.maxWidth >= 520
+                ? 3
+                : c.maxWidth >= 380
+                ? 2
+                : 1)
           : (c.maxWidth >= 1000
                 ? 4
                 : c.maxWidth >= 620
