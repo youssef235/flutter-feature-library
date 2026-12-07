@@ -722,61 +722,75 @@ class _Activity extends StatelessWidget {
       'building' => Pui.warn,
       _ => const Color(0xFF8B5CF6),
     };
-    return PuiCard(
-      radius: 2,
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+    // The same panel as the apps list: a header, a hairline, then one row per
+    // event with its time at the end of the line.
+    return Container(
+      decoration: BoxDecoration(
+        color: Pui.surface,
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(color: Pui.line),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'آخر النشاطات',
-            style: TextStyle(
-              color: Pui.ink,
-              fontSize: 14.5,
-              fontWeight: FontWeight.w800,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 13, 18, 13),
+            child: Row(
+              children: [
+                Text(
+                  'آخر النشاطات',
+                  style: TextStyle(
+                    color: Pui.ink,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const Spacer(),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
+          Container(height: 1, color: Pui.line),
           if (rows.isEmpty)
             Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                'لسه مفيش نشاط. ابدأ بتطبيق جديد.',
-                style: TextStyle(color: Pui.muted, fontSize: 12.5),
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  'لسه مفيش نشاط. ابدأ بتطبيق جديد.',
+                  style: TextStyle(color: Pui.muted, fontSize: 12.5),
+                ),
               ),
-            ),
-          for (var i = 0; i < rows.length; i++)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(
-                border: i == rows.length - 1
-                    ? null
-                    : Border(bottom: BorderSide(color: Pui.soft)),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: dot(rows[i].kind),
+            )
+          else
+            for (var i = 0; i < rows.length; i++) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+                child: Row(
+                  children: [
+                    PuiStatusDot(color: dot(rows[i].kind)),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Text(
+                        rows[i].text,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Pui.ink, fontSize: 12.5),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Text(
-                      rows[i].text,
-                      style: TextStyle(color: Pui.ink, fontSize: 12.5),
+                    const SizedBox(width: 12),
+                    Text(
+                      timeLabel(rows[i].at),
+                      style: TextStyle(color: Pui.muted, fontSize: 11),
                     ),
-                  ),
-                  Text(
-                    timeLabel(rows[i].at),
-                    style: TextStyle(color: Pui.muted, fontSize: 10.5),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+              if (i < rows.length - 1)
+                Container(
+                  height: 1,
+                  margin: const EdgeInsets.symmetric(horizontal: 18),
+                  color: Pui.line,
+                ),
+            ],
         ],
       ),
     );
