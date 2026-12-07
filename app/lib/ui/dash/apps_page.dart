@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_pages.dart';
 import '../../apps_api.dart';
 import '../../apps_store.dart';
+import '../../templates.g.dart';
+import '../app_icon.dart';
 import '../../pages/account_page.dart';
 import 'count.dart';
 import 'app_details_page.dart';
@@ -479,7 +481,13 @@ class DashAppRow extends StatelessWidget {
     // Both come from the server, never from a table in the app: the template's
     // Arabic name and the build's version. Missing means the cell stays empty.
     final rawType = app.settings['templateTitle'];
-    final typeName = rawType is String && rawType.isNotEmpty ? rawType : '—';
+    // A saved app can carry no template name; the catalog still knows which
+    // template it was built from, so the cell shows a real name, not a dash.
+    var catalogType = '';
+    for (final tpl in builtInTemplates) {
+      if (tpl.id == app.templateId) catalogType = tpl.title;
+    }
+    final typeName = rawType is String && rawType.isNotEmpty ? rawType : catalogType;
     final rawVersion = app.settings['version'];
     final version = rawVersion is String && rawVersion.isNotEmpty
         ? 'v$rawVersion'
@@ -501,6 +509,8 @@ class DashAppRow extends StatelessWidget {
           ),
           child: Row(
             children: [
+              _AppAvatar(t, name: app.name),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -841,4 +851,25 @@ class _Dot extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The app's first letter in a square: the tile the shell header uses for the
+/// owner, so a row never shows a bare dash where an icon belongs.
+class _AppAvatar extends StatelessWidget {
+  const _AppAvatar(this.t, {required this.name});
+
+  final Dash t;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 34,
+    height: 34,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(2),
+      border: Border.all(color: t.line),
+    ),
+    child: Text(AppIcon.letterOf(name), style: t.p(14, FontWeight.w700, t.ink)),
+  );
 }
