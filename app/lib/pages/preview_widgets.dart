@@ -393,11 +393,11 @@ class LookPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg =
         background ??
-        (dark ? const Color(0xFF121110) : const Color(0xFFF6F2EA));
+        Midnight.bg;
     final ink = dark ? const Color(0xFFF4EFE4) : const Color(0xFF17150F);
     final muted = dark ? const Color(0xFF9C9385) : const Color(0xFF7C7365);
     final surface =
-        card ?? (dark ? const Color(0xFF1A1917) : const Color(0xFFFDFBF6));
+        card ?? Midnight.glass;
     final line = dark ? const Color(0x26F4EFE4) : const Color(0x2117150F);
     final onAccent = primary.computeLuminance() > .45
         ? const Color(0xFF111827)

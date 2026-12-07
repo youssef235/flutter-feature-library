@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import '../ui/pui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../presets/presets.dart';
@@ -91,7 +92,7 @@ class _PreviewShellState extends State<PreviewShell> {
           children: [
             if (widget.notice != null)
               Material(
-                color: const Color(0xFF3B2F0B),
+                color: Pui.surface2,
                 child: SafeArea(
                   bottom: false,
                   child: Container(
@@ -107,7 +108,7 @@ class _PreviewShellState extends State<PreviewShell> {
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFFFBBF24),
+                        color: Pui.muted,
                       ),
                     ),
                   ),

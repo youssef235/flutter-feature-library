@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:app_core/app_core.dart';
 
 import '../apps_store.dart';
 import '../ui/pui.dart';
@@ -152,14 +153,14 @@ class _DesignSectionState extends State<DesignSection> {
               _circle(
                 'الكارت',
                 _card,
-                _dark ? const Color(0xFF1A1917) : const Color(0xFFFDFBF6),
+                Midnight.glass,
                 const Key('design.card'),
                 (v) => _card = v,
               ),
               _circle(
                 'الخلفية',
                 _background,
-                _dark ? const Color(0xFF121110) : const Color(0xFFF6F2EA),
+                Midnight.bg,
                 const Key('design.background'),
                 (v) => _background = v,
               ),
@@ -263,10 +264,10 @@ class _DesignSectionState extends State<DesignSection> {
   Widget _preview() {
     final bg =
         _color(_background) ??
-        (_dark ? const Color(0xFF121110) : const Color(0xFFF6F2EA));
+        (Midnight.bg);
     final card =
         _color(_card) ??
-        (_dark ? const Color(0xFF1A1917) : const Color(0xFFFDFBF6));
+        (Midnight.glass);
     final accent = _color(_primary) ?? const Color(0xFF8C3B23);
     final ink = _dark ? const Color(0xFFF4EFE4) : const Color(0xFF17150F);
     return Container(
