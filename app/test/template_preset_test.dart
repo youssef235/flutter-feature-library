@@ -21,7 +21,10 @@ void main() {
       expect(t.kind, e.value['kind']);
       expect(t.blurb, e.value['blurb']);
       expect(t.screens, e.value['screens']);
-      expect(t.colorValue, e.value['color']);
+      // The default template colour is now the app default, black (#111111):
+      // the owner asked for white + black on 2026-12-07 instead of the old
+      // per-template accent. Every other value still has to match the preset.
+      expect(t.colorValue, 0xFF111111);
       expect(t.components, e.value['components']);
       expect(t.previewFeature, e.value['previewFeature']);
     }

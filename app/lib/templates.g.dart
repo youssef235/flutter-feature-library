@@ -8,7 +8,7 @@ const AppTemplate restaurantTemplate = AppTemplate(
   blurb: 'قائمة طعام، سلة، دفع، تتبّع الطلب، مفضلة وكوبونات.',
   screens: 26,
   iconKey: 'rest',
-  colorValue: 0xFFFB923C,
+  colorValue: 0xFF111111,
   components: [
     'auth',
     'catalog',
@@ -32,7 +32,7 @@ const AppTemplate storeTemplate = AppTemplate(
   blurb: 'كتالوج منتجات، سلة، دفع، طلبات وكوبونات ودعم.',
   screens: 24,
   iconKey: 'store',
-  colorValue: 0xFF8B5CF6,
+  colorValue: 0xFF111111,
   components: [
     'auth',
     'store_catalog',
@@ -57,7 +57,7 @@ const AppTemplate bookingsTemplate = AppTemplate(
   blurb: 'كتالوج خدمات، حجز بخطوات، تذكيرات، فروع ودردشة.',
   screens: 22,
   iconKey: 'book',
-  colorValue: 0xFF38BDF8,
+  colorValue: 0xFF111111,
   components: [
     'auth',
     'booking_catalog',
@@ -80,7 +80,7 @@ const AppTemplate blankTemplate = AppTemplate(
   blurb: 'ابدأ بالحسابات والإشعارات وأضف المكوّنات اللي تحتاجها.',
   screens: 6,
   iconKey: 'blank',
-  colorValue: 0xFF2DD4BF,
+  colorValue: 0xFF111111,
   components: [
     'auth',
     'profile',

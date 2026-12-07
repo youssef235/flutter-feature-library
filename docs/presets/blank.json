@@ -5,7 +5,7 @@
   "kind": "تطبيق مخصص",
   "blurb": "ابدأ بالحسابات والإشعارات وأضف المكوّنات اللي تحتاجها.",
   "screens": 6,
-  "color": "2DD4BF",
+  "color": "111111",
   "components": ["auth", "profile", "settings", "notifications"],
   "previewFeature": "auth",
   "openComponents": true,

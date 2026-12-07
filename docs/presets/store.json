@@ -5,7 +5,7 @@
   "kind": "متجر إلكتروني",
   "blurb": "كتالوج منتجات، سلة، دفع، طلبات وكوبونات ودعم.",
   "screens": 24,
-  "color": "8B5CF6",
+  "color": "111111",
   "components": ["auth", "store_catalog", "store_cart", "store_payment", "store_orders", "store_favorites", "store_coupons", "store_support", "notifications", "profile", "settings"],
   "previewFeature": "store_catalog",
   "openComponents": false,
