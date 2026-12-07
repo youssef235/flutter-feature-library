@@ -86,6 +86,12 @@ def main():
         sys.exit("usage: ci_app_build.py android|ios [--dry-run]")
     platform, dry = sys.argv[1], "--dry-run" in sys.argv
     env = os.environ
+    # Names and lengths only, never values: this is what tells a build apart
+    # from the ones where the signing group silently did not arrive.
+    print("[signing] env present: " + ", ".join(
+        k + "=" + str(len(env.get(k, "") or "")) for k in
+        ("BANNA_KEYSTORE_B64", "BANNA_KEYSTORE_PASSWORD", "BANNA_KEY_ALIAS",
+         "BANNA_KEY_PASSWORD", "SIGNING_URL")), flush=True)
     api = env.get("API_BASE_URL", "")
     if not api.startswith("https://") or "/api/v1" in api or any(c in api for c in " \"'`$;"):
         sys.exit("bad API_BASE_URL")

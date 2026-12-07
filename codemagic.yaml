@@ -70,7 +70,7 @@ workflows:
         API_BASE_URL: https://binaa-api-proxy.ynader2017.workers.dev
     scripts:
       - name: Build the demo app APK
-        script: python3 tools/ci_app_build.py android
+        script: python3 -u tools/ci_app_build.py android
     artifacts:
       - android-app.apk
       - app-source.zip
