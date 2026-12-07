@@ -85,10 +85,28 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
     return missing.map(_name).join('، ');
   }
 
+  /// The features the owner ticked by hand, as opposed to the ones a
+  /// requirement pulled in with them.
+  final Set<String> _manual = {};
+
+  /// How many of the picked ones came along with another feature. Zero when
+  /// that is none of them or all of them, where the line would only add noise.
+  int get _autoCount {
+    final on = _picked.where(_allowed.contains).length;
+    final auto = _picked
+        .where(_allowed.contains)
+        .where((id) => !_manual.contains(id))
+        .length;
+    return auto == 0 || auto == on ? 0 : auto;
+  }
+
   void _toggle(String id) {
     if (_locked(id) || _required(id)) return;
     setState(() {
-      if (!_picked.remove(id)) {
+      if (_picked.remove(id)) {
+        _manual.remove(id);
+      } else {
+        _manual.add(id);
         _picked.add(id);
         // The platform adds a feature's requirements with it, so the screen
         // shows the same set the app will actually get.
@@ -163,6 +181,7 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
                   t,
                   picked: _picked.where(_allowed.contains).length,
                   total: _allowed.length,
+                  auto: _autoCount,
                 ),
                 const SizedBox(height: 6),
                 _List(
@@ -352,17 +371,29 @@ class _Filters extends StatelessWidget {
 /// It counts the same set the rows draw, so it can never disagree with the
 /// ticks under it.
 class _Count extends StatelessWidget {
-  const _Count(this.t, {required this.picked, required this.total});
+  const _Count(
+    this.t, {
+    required this.picked,
+    required this.total,
+    this.auto = 0,
+  });
 
   final Dash t;
   final int picked;
   final int total;
 
+  /// The ones that came along because another feature needs them, so nobody
+  /// thinks they picked ten by hand.
+  final int auto;
+
   @override
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerEnd,
     child: Text(
-      '${dashDigits('$picked')} من ${dashDigits('$total')} مختار',
+      auto > 0
+          ? '${dashDigits('$picked')} من ${dashDigits('$total')} مختار · '
+                '${dashDigits('$auto')} منهم بييجوا مع القالب'
+          : '${dashDigits('$picked')} من ${dashDigits('$total')} مختار',
       style: t.p(11, FontWeight.w400, t.muted),
     ),
   );
@@ -409,6 +440,34 @@ class _List extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The two right-hand columns say where a feature stands; without a
+        // header they read as stray words.
+        Container(
+          height: 30,
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: t.line)),
+          ),
+          child: Row(
+            children: [
+              const SizedBox(width: 81),
+              const Spacer(),
+              SizedBox(
+                width: 150,
+                child: Text(
+                  'الإلزام',
+                  style: t.p(11, FontWeight.w400, t.muted),
+                ),
+              ),
+              SizedBox(
+                width: 70,
+                child: Text(
+                  'الحالة',
+                  style: t.p(11, FontWeight.w400, t.muted),
+                ),
+              ),
+            ],
+          ),
+        ),
         for (final (title, items) in rows) ...[
           Container(
             height: 34,
@@ -498,11 +557,20 @@ class _Row extends StatelessWidget {
                 child: picked ? DashTick(color: t.bg, size: 11) : null,
               ),
               const SizedBox(width: 14),
-              BannaIcon(
-                id,
-                size: 36,
-                color: dim ? t.muted : t.ink,
-                fallbackIcon: componentInfo[id]?.icon,
+              Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(2),
+                  border: Border.all(color: t.line),
+                ),
+                child: BannaIcon(
+                  id,
+                  size: 17,
+                  color: dim ? t.muted : t.ink,
+                  fallbackIcon: componentInfo[id]?.icon,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
