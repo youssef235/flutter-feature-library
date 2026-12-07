@@ -4,7 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../apps_api.dart';
+import '../../broadcast_dialog.dart';
 import '../../component_info.dart';
+import '../../shell/embed_route.dart';
+import '../../shell/inline_preview.dart';
 import '../../pages/wizard/component_picker.dart';
 import '../../apps_store.dart';
 import 'features_page.dart';
@@ -148,7 +151,11 @@ class _Main extends StatelessWidget {
       const SizedBox(height: 24),
       _Delivery(t: t, store: store, app: app),
       const SizedBox(height: 24),
+      _Preview(t: t, app: app),
+      const SizedBox(height: 24),
       _Components(t: t, store: store, features: features, app: app),
+      const SizedBox(height: 24),
+      _Notifications(t: t, store: store, app: app),
     ],
   );
 }
@@ -646,4 +653,145 @@ class _Card extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// The app itself, in a 293-wide frame: the same live preview the old details
+/// page carries, sized for this column instead of sitting beside it.
+class _Preview extends StatelessWidget {
+  const _Preview({required this.t, required this.app});
+
+  final Dash t;
+  final AppProject app;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Label(t, 'المعاينة'),
+      const SizedBox(height: 12),
+      Center(
+        child: SizedBox(
+          width: 293,
+          child: EmbeddedPreviewPanel(
+            templateId: app.template.id,
+            features: app.components,
+            look: EmbedRoute.lookOf(app.settings, name: app.name),
+            appId: app.id,
+            lazy: true,
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Text(
+        'معاينة حيّة للتطبيق',
+        style: t.p(11, FontWeight.w400, t.muted),
+      ),
+    ],
+  );
+}
+
+/// Whether this app can notify its customers, and the last thing it sent. The
+/// state is the app's own components, not a flag the platform does not have.
+class _Notifications extends StatefulWidget {
+  const _Notifications({
+    required this.t,
+    required this.store,
+    required this.app,
+  });
+
+  final Dash t;
+  final AppsStore store;
+  final AppProject app;
+
+  @override
+  State<_Notifications> createState() => _NotificationsState();
+}
+
+class _NotificationsState extends State<_Notifications> {
+  SentNotification? _last;
+  bool _read = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final page = await widget.store.sentNotifications(widget.app.id, size: 1);
+      if (!mounted) return;
+      setState(() {
+        _last = page.items.firstOrNull;
+        _read = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _read = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    final on = widget.app.components.contains('notifications');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Label(t, 'الإشعارات'),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Text(
+              on ? 'الإشعارات مفعّلة' : 'الإشعارات مقفولة',
+              style: t.p(12, FontWeight.w600, t.ink),
+            ),
+            const Spacer(),
+            if (on)
+              SizedBox(
+                height: 40,
+                child: DashGhostButton(
+                  t,
+                  label: 'إرسال إشعار',
+                  onTap: () async {
+                    await showDialog<void>(
+                      context: context,
+                      builder: (_) => BroadcastDialog(
+                        store: widget.store,
+                        appId: widget.app.id,
+                      ),
+                    );
+                    await _load();
+                  },
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Container(height: 1, color: t.line),
+        const SizedBox(height: 12),
+        Text(
+          _last?.title ??
+              (_read ? 'مفيش إشعار اتبعت لسه.' : 'بنقرأ آخر إشعار…'),
+          style: t.p(12, FontWeight.w600, t.ink),
+        ),
+        if (_last?.createdAt != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            _when(_last!.createdAt!),
+            style: t.p(11, FontWeight.w400, t.muted),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+String _when(DateTime at) {
+  final local = at.toLocal();
+  final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
+  final minute = local.minute.toString().padLeft(2, '0');
+  final half = local.hour < 12 ? 'ص' : 'م';
+  return '${dashDigits('${local.day}')}/${dashDigits('${local.month}')} · '
+      '${dashDigits('$hour')}:${dashDigits(minute)} $half';
 }
