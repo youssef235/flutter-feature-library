@@ -1,657 +1,667 @@
 {
- "schema": 1,
- "note": "Data only. Read by tools/compose.dart to write app/lib/generated/registry.g.dart. `args` and `repository_args` map a constructor parameter to a RegistryEnv field (a string) or to a literal that is passed only when `only_if` is also selected. `repository` null means the feature has no remote repository. `group` follows docs/feature-dependencies.json. `connectors` lists the host wiring: a connector is mounted when all its `requires` are composed, and its `packages` must compile, so they are added to the pubspec block even when the feature is not selected (the registry still builds only the selected features). A connector with `host: true` is built by the host itself (its constructor takes host callbacks). Any other connector has a `class`, a `file` under app/lib/connectors/ and `args` (ConnectorEnv field names); tools/gen_connectors.py turns them into app/lib/connectors/connectors.g.dart.",
- "features": {
-  "auth": {
-   "package": "feature_auth",
-   "path": "../features/auth",
-   "class": "AuthFeature",
-   "repository": "SpringBootAuthRepository",
-   "group": "shared",
-   "args": {
-    "config": "authConfig"
-   },
-   "repository_args": {
-    "basePath": "authBasePath"
-   }
-  },
-  "profile": {
-   "package": "feature_profile",
-   "path": "../features/profile",
-   "class": "ProfileFeature",
-   "repository": "SpringBootProfileRepository",
-   "group": "shared",
-   "args": {},
-   "repository_args": {}
-  },
-  "settings": {
-   "package": "feature_settings",
-   "path": "../features/settings",
-   "class": "SettingsFeature",
-   "repository": "SpringBootSettingsRepository",
-   "group": "shared",
-   "args": {},
-   "repository_args": {}
-  },
-  "notifications": {
-   "package": "feature_notifications",
-   "path": "../features/notifications",
-   "class": "NotificationsFeature",
-   "repository": "SpringBootNotificationsRepository",
-   "group": "shared",
-   "args": {},
-   "repository_args": {}
-  },
-  "theme_mode": {
-   "package": "feature_theme_mode",
-   "path": "../features/theme_mode",
-   "class": "ThemeModeFeature",
-   "repository": null,
-   "group": "shared",
-   "args": {
-    "config": {
-     "env": "themeModeConfig",
-     "cast": "ThemeModeConfig"
+  "schema": 1,
+  "note": "Data only. Read by tools/compose.dart to write app/lib/generated/registry.g.dart. `args` and `repository_args` map a constructor parameter to a RegistryEnv field (a string) or to a literal that is passed only when `only_if` is also selected. `repository` null means the feature has no remote repository. `group` follows docs/feature-dependencies.json. `connectors` lists the host wiring: a connector is mounted when all its `requires` are composed, and its `packages` must compile, so they are added to the pubspec block even when the feature is not selected (the registry still builds only the selected features). A connector with `host: true` is built by the host itself (its constructor takes host callbacks). Any other connector has a `class`, a `file` under app/lib/connectors/ and `args` (ConnectorEnv field names); tools/gen_connectors.py turns them into app/lib/connectors/connectors.g.dart.",
+  "features": {
+    "auth": {
+      "package": "feature_auth",
+      "path": "../features/auth",
+      "class": "AuthFeature",
+      "repository": "SpringBootAuthRepository",
+      "group": "shared",
+      "args": {
+        "config": "authConfig"
+      },
+      "repository_args": {
+        "basePath": "authBasePath"
+      }
+    },
+    "profile": {
+      "package": "feature_profile",
+      "path": "../features/profile",
+      "class": "ProfileFeature",
+      "repository": "SpringBootProfileRepository",
+      "group": "shared",
+      "args": {},
+      "repository_args": {}
+    },
+    "settings": {
+      "package": "feature_settings",
+      "path": "../features/settings",
+      "class": "SettingsFeature",
+      "repository": "SpringBootSettingsRepository",
+      "group": "shared",
+      "args": {},
+      "repository_args": {}
+    },
+    "notifications": {
+      "package": "feature_notifications",
+      "path": "../features/notifications",
+      "class": "NotificationsFeature",
+      "repository": "SpringBootNotificationsRepository",
+      "group": "shared",
+      "args": {},
+      "repository_args": {}
+    },
+    "theme_mode": {
+      "package": "feature_theme_mode",
+      "path": "../features/theme_mode",
+      "class": "ThemeModeFeature",
+      "repository": null,
+      "group": "shared",
+      "args": {
+        "config": {
+          "env": "themeModeConfig",
+          "cast": "ThemeModeConfig"
+        }
+      },
+      "repository_args": {}
+    },
+    "store_catalog": {
+      "package": "feature_store_catalog",
+      "path": "../features/store_catalog",
+      "class": "StoreCatalogFeature",
+      "repository": "SpringBootStoreCatalogRepository",
+      "group": "store",
+      "args": {
+        "cartRoute": {
+          "literal": "/store-cart",
+          "only_if": "store_cart"
+        }
+      },
+      "repository_args": {}
+    },
+    "store_cart": {
+      "package": "feature_store_cart",
+      "path": "../features/store_cart",
+      "class": "StoreCartFeature",
+      "repository": "SpringBootStoreCartRepository",
+      "group": "store",
+      "args": {},
+      "repository_args": {}
+    },
+    "store_payment": {
+      "package": "feature_store_payment",
+      "path": "../features/store_payment",
+      "class": "StorePaymentFeature",
+      "repository": "SpringBootStorePaymentRepository",
+      "group": "store",
+      "args": {},
+      "repository_args": {}
+    },
+    "store_orders": {
+      "package": "feature_store_orders",
+      "path": "../features/store_orders",
+      "class": "StoreOrdersFeature",
+      "repository": "SpringBootStoreOrdersRepository",
+      "group": "store",
+      "args": {},
+      "repository_args": {}
+    },
+    "store_favorites": {
+      "package": "feature_store_favorites",
+      "path": "../features/store_favorites",
+      "class": "StoreFavoritesFeature",
+      "repository": "SpringBootStoreFavoritesRepository",
+      "group": "store",
+      "args": {},
+      "repository_args": {}
+    },
+    "store_coupons": {
+      "package": "feature_store_coupons",
+      "path": "../features/store_coupons",
+      "class": "StoreCouponsFeature",
+      "repository": "SpringBootStoreCouponsRepository",
+      "group": "store",
+      "args": {},
+      "repository_args": {}
+    },
+    "store_support": {
+      "package": "feature_store_support",
+      "path": "../features/store_support",
+      "class": "StoreSupportFeature",
+      "repository": "SpringBootStoreSupportRepository",
+      "group": "store",
+      "args": {},
+      "repository_args": {}
+    },
+    "catalog": {
+      "package": "feature_catalog",
+      "path": "../features/catalog",
+      "class": "CatalogFeature",
+      "repository": "SpringBootCatalogRepository",
+      "group": "restaurant",
+      "args": {},
+      "repository_args": {}
+    },
+    "cart": {
+      "package": "feature_cart",
+      "path": "../features/cart",
+      "class": "CartFeature",
+      "repository": "SpringBootCartRepository",
+      "group": "restaurant",
+      "args": {},
+      "repository_args": {}
+    },
+    "orders": {
+      "package": "feature_orders",
+      "path": "../features/orders",
+      "class": "OrdersFeature",
+      "repository": "SpringBootOrdersRepository",
+      "group": "restaurant",
+      "args": {
+        "changeAddressRoute": {
+          "literal": "/addresses",
+          "only_if": "addresses"
+        }
+      },
+      "repository_args": {}
+    },
+    "favorites": {
+      "package": "feature_favorites",
+      "path": "../features/favorites",
+      "class": "FavoritesFeature",
+      "repository": "SpringBootFavoritesRepository",
+      "group": "restaurant",
+      "args": {},
+      "repository_args": {}
+    },
+    "rating": {
+      "package": "feature_rating",
+      "path": "../features/rating",
+      "class": "RatingFeature",
+      "repository": "SpringBootRatingsRepository",
+      "group": "restaurant",
+      "args": {},
+      "repository_args": {}
+    },
+    "addresses": {
+      "package": "feature_addresses",
+      "path": "../features/addresses",
+      "class": "AddressesFeature",
+      "repository": "SpringBootAddressesRepository",
+      "group": "restaurant",
+      "args": {},
+      "repository_args": {}
+    },
+    "coupons": {
+      "package": "feature_coupons",
+      "path": "../features/coupons",
+      "class": "CouponsFeature",
+      "repository": "SpringBootCouponsRepository",
+      "group": "restaurant",
+      "args": {},
+      "repository_args": {}
+    },
+    "loyalty": {
+      "package": "feature_loyalty",
+      "path": "../features/loyalty",
+      "class": "LoyaltyFeature",
+      "repository": "SpringBootLoyaltyRepository",
+      "group": "restaurant",
+      "args": {},
+      "repository_args": {}
+    },
+    "support": {
+      "package": "feature_support",
+      "path": "../features/support",
+      "class": "SupportFeature",
+      "repository": "SpringBootSupportRepository",
+      "group": "restaurant",
+      "args": {},
+      "repository_args": {}
+    },
+    "booking_catalog": {
+      "package": "feature_booking_catalog",
+      "path": "../features/booking_catalog",
+      "class": "BookingCatalogFeature",
+      "repository": "SpringBootBookingCatalogRepository",
+      "group": "bookings",
+      "args": {},
+      "repository_args": {}
+    },
+    "booking_flow": {
+      "package": "feature_booking_flow",
+      "path": "../features/booking_flow",
+      "class": "BookingFlowFeature",
+      "repository": "SpringBootBookingFlowRepository",
+      "group": "bookings",
+      "args": {},
+      "repository_args": {}
+    },
+    "my_bookings": {
+      "package": "feature_my_bookings",
+      "path": "../features/my_bookings",
+      "class": "MyBookingsFeature",
+      "repository": "SpringBootMyBookingsRepository",
+      "group": "bookings",
+      "args": {},
+      "repository_args": {}
+    },
+    "booking_reminders": {
+      "package": "feature_booking_reminders",
+      "path": "../features/booking_reminders",
+      "class": "BookingRemindersFeature",
+      "repository": "SpringBootBookingRemindersRepository",
+      "group": "bookings",
+      "args": {},
+      "repository_args": {}
+    },
+    "booking_rating": {
+      "package": "feature_booking_rating",
+      "path": "../features/booking_rating",
+      "class": "BookingRatingFeature",
+      "repository": "SpringBootBookingRatingRepository",
+      "group": "bookings",
+      "args": {},
+      "repository_args": {}
+    },
+    "booking_search": {
+      "package": "feature_booking_search",
+      "path": "../features/booking_search",
+      "class": "BookingSearchFeature",
+      "repository": "SpringBootBookingSearchRepository",
+      "group": "bookings",
+      "args": {},
+      "repository_args": {}
+    },
+    "booking_branches": {
+      "package": "feature_booking_branches",
+      "path": "../features/booking_branches",
+      "class": "BookingBranchesFeature",
+      "repository": "SpringBootBookingBranchesRepository",
+      "group": "bookings",
+      "args": {},
+      "repository_args": {}
+    },
+    "booking_chat": {
+      "package": "feature_booking_chat",
+      "path": "../features/booking_chat",
+      "class": "BookingChatFeature",
+      "repository": "SpringBootBookingChatRepository",
+      "group": "bookings",
+      "args": {},
+      "repository_args": {}
     }
-   },
-   "repository_args": {}
   },
-  "store_catalog": {
-   "package": "feature_store_catalog",
-   "path": "../features/store_catalog",
-   "class": "StoreCatalogFeature",
-   "repository": "SpringBootStoreCatalogRepository",
-   "group": "store",
-   "args": {
-    "cartRoute": {
-     "literal": "/store-cart",
-     "only_if": "store_cart"
+  "connectors": {
+    "core": {
+      "requires": [],
+      "packages": [
+        "auth"
+      ],
+      "class": "CoreConnector",
+      "host": true,
+      "packages_if_composed": [
+        "profile",
+        "settings",
+        "notifications",
+        "theme_mode"
+      ]
+    },
+    "bookings": {
+      "requires": [
+        "booking_catalog"
+      ],
+      "packages": [
+        "booking_catalog",
+        "booking_flow",
+        "my_bookings",
+        "booking_reminders",
+        "booking_rating",
+        "booking_search",
+        "booking_branches",
+        "booking_chat"
+      ],
+      "class": "BookingsConnector",
+      "file": "bookings_connector.dart",
+      "args": [
+        "eventBus",
+        "features",
+        "sessionUserId",
+        "navigator"
+      ],
+      "parts": [
+        {
+          "class": "BookingsCatalogPart",
+          "file": "bookings/bookings_catalog_part.dart",
+          "requires": [
+            "booking_catalog"
+          ]
+        },
+        {
+          "class": "BookingsBranchesPart",
+          "file": "bookings/bookings_branches_part.dart",
+          "requires": [
+            "booking_branches"
+          ]
+        },
+        {
+          "class": "BookingsChatPart",
+          "file": "bookings/bookings_chat_part.dart",
+          "requires": [
+            "booking_chat"
+          ]
+        },
+        {
+          "class": "BookingsRemindersPart",
+          "file": "bookings/bookings_reminders_part.dart",
+          "requires": [
+            "booking_reminders"
+          ]
+        },
+        {
+          "class": "BookingsMyBookingsPart",
+          "file": "bookings/bookings_my_bookings_part.dart",
+          "requires": [
+            "my_bookings"
+          ]
+        },
+        {
+          "class": "BookingsFlowPart",
+          "file": "bookings/bookings_flow_part.dart",
+          "requires": [
+            "booking_flow"
+          ]
+        },
+        {
+          "class": "BookingsRatingPart",
+          "file": "bookings/bookings_rating_part.dart",
+          "requires": [
+            "booking_rating"
+          ]
+        },
+        {
+          "class": "BookingsRemindersLink",
+          "file": "bookings/bookings_reminders_link.dart",
+          "requires": [
+            "booking_reminders",
+            "my_bookings"
+          ]
+        },
+        {
+          "class": "BookingsFlowMyBookingsLink",
+          "file": "bookings/bookings_flow_my_bookings_link.dart",
+          "requires": [
+            "booking_flow",
+            "my_bookings"
+          ]
+        },
+        {
+          "class": "BookingsSlotSelectionLink",
+          "file": "bookings/bookings_slot_selection_link.dart",
+          "requires": [
+            "booking_catalog",
+            "booking_flow"
+          ]
+        },
+        {
+          "class": "BookingsRateLink",
+          "file": "bookings/bookings_rate_link.dart",
+          "requires": [
+            "booking_rating",
+            "my_bookings"
+          ]
+        },
+        {
+          "class": "BookingsNavMyBookingsLink",
+          "file": "bookings/bookings_nav_my_bookings_link.dart",
+          "requires": [
+            "booking_catalog",
+            "my_bookings"
+          ]
+        },
+        {
+          "class": "BookingsNavSearchLink",
+          "file": "bookings/bookings_nav_search_link.dart",
+          "requires": [
+            "booking_catalog",
+            "booking_search"
+          ]
+        }
+      ],
+      "composed_class": "ComposedBookingsConnector",
+      "composed_file": "bookings_part.dart"
+    },
+    "restaurant": {
+      "requires": [
+        "catalog"
+      ],
+      "packages": [
+        "catalog",
+        "cart",
+        "orders",
+        "favorites",
+        "rating",
+        "addresses",
+        "coupons",
+        "loyalty",
+        "support"
+      ],
+      "class": "RestaurantConnector",
+      "file": "restaurant_connector.dart",
+      "args": [
+        "eventBus",
+        "features",
+        "sessionUserId",
+        "navigator",
+        "restaurantId",
+        "restaurantName"
+      ],
+      "parts": [
+        {
+          "class": "RestaurantCatalogPart",
+          "file": "restaurant/restaurant_catalog_part.dart",
+          "requires": [
+            "catalog"
+          ]
+        },
+        {
+          "class": "RestaurantCartPart",
+          "file": "restaurant/restaurant_cart_part.dart",
+          "requires": [
+            "cart"
+          ]
+        },
+        {
+          "class": "RestaurantOrdersPart",
+          "file": "restaurant/restaurant_orders_part.dart",
+          "requires": [
+            "orders"
+          ]
+        },
+        {
+          "class": "RestaurantFavoritesPart",
+          "file": "restaurant/restaurant_favorites_part.dart",
+          "requires": [
+            "favorites"
+          ]
+        },
+        {
+          "class": "RestaurantRatingPart",
+          "file": "restaurant/restaurant_rating_part.dart",
+          "requires": [
+            "rating"
+          ]
+        },
+        {
+          "class": "RestaurantAddressesPart",
+          "file": "restaurant/restaurant_addresses_part.dart",
+          "requires": [
+            "addresses"
+          ]
+        },
+        {
+          "class": "RestaurantCouponsPart",
+          "file": "restaurant/restaurant_coupons_part.dart",
+          "requires": [
+            "coupons"
+          ]
+        },
+        {
+          "class": "RestaurantLoyaltyPart",
+          "file": "restaurant/restaurant_loyalty_part.dart",
+          "requires": [
+            "loyalty"
+          ]
+        },
+        {
+          "class": "RestaurantSupportPart",
+          "file": "restaurant/restaurant_support_part.dart",
+          "requires": [
+            "support"
+          ]
+        },
+        {
+          "class": "RestaurantDishAddedLink",
+          "file": "restaurant/restaurant_dish_added_link.dart",
+          "requires": [
+            "catalog",
+            "cart"
+          ]
+        },
+        {
+          "class": "RestaurantCheckoutLink",
+          "file": "restaurant/restaurant_checkout_link.dart",
+          "requires": [
+            "cart",
+            "orders"
+          ]
+        },
+        {
+          "class": "RestaurantFavoriteToCartLink",
+          "file": "restaurant/restaurant_favorite_to_cart_link.dart",
+          "requires": [
+            "favorites",
+            "cart"
+          ]
+        },
+        {
+          "class": "RestaurantOrderPlacedLink",
+          "file": "restaurant/restaurant_order_placed_link.dart",
+          "requires": [
+            "orders",
+            "cart"
+          ]
+        },
+        {
+          "class": "RestaurantAddressToOrdersLink",
+          "file": "restaurant/restaurant_address_to_orders_link.dart",
+          "requires": [
+            "addresses",
+            "orders"
+          ]
+        }
+      ],
+      "composed_class": "ComposedRestaurantConnector",
+      "composed_file": "restaurant_part.dart"
+    },
+    "store": {
+      "requires": [
+        "store_catalog"
+      ],
+      "packages": [
+        "store_catalog",
+        "store_cart",
+        "store_payment",
+        "store_orders",
+        "store_favorites",
+        "store_coupons",
+        "store_support"
+      ],
+      "class": "StoreConnector",
+      "file": "store_connector.dart",
+      "args": [
+        "eventBus",
+        "features",
+        "sessionUserId",
+        "navigator",
+        "apiClient"
+      ],
+      "parts": [
+        {
+          "class": "StoreCatalogPart",
+          "file": "store/store_catalog_part.dart",
+          "requires": [
+            "store_catalog"
+          ]
+        },
+        {
+          "class": "StoreCartPart",
+          "file": "store/store_cart_part.dart",
+          "requires": [
+            "store_cart"
+          ]
+        },
+        {
+          "class": "StoreCouponsPart",
+          "file": "store/store_coupons_part.dart",
+          "requires": [
+            "store_coupons"
+          ]
+        },
+        {
+          "class": "StoreFavoritesPart",
+          "file": "store/store_favorites_part.dart",
+          "requires": [
+            "store_favorites"
+          ]
+        },
+        {
+          "class": "StorePaymentPart",
+          "file": "store/store_payment_part.dart",
+          "requires": [
+            "store_payment"
+          ]
+        },
+        {
+          "class": "StoreOrdersPart",
+          "file": "store/store_orders_part.dart",
+          "requires": [
+            "store_orders"
+          ]
+        },
+        {
+          "class": "StoreSupportPart",
+          "file": "store/store_support_part.dart",
+          "requires": [
+            "store_support"
+          ]
+        },
+        {
+          "class": "StoreHeartsLink",
+          "file": "store/store_hearts_link.dart",
+          "requires": [
+            "store_catalog",
+            "store_favorites"
+          ]
+        },
+        {
+          "class": "StoreAddToCartLink",
+          "file": "store/store_add_to_cart_link.dart",
+          "requires": [
+            "store_catalog",
+            "store_cart"
+          ]
+        },
+        {
+          "class": "StoreOrderPlacedLink",
+          "file": "store/store_order_placed_link.dart",
+          "requires": [
+            "store_cart",
+            "store_orders"
+          ]
+        },
+        {
+          "class": "StoreCheckoutLink",
+          "file": "store/store_checkout_link.dart",
+          "requires": [
+            "store_cart",
+            "store_payment"
+          ]
+        }
+      ],
+      "composed_class": "ComposedStoreConnector",
+      "composed_file": "store_part.dart"
     }
-   },
-   "repository_args": {}
-  },
-  "store_cart": {
-   "package": "feature_store_cart",
-   "path": "../features/store_cart",
-   "class": "StoreCartFeature",
-   "repository": "SpringBootStoreCartRepository",
-   "group": "store",
-   "args": {},
-   "repository_args": {}
-  },
-  "store_payment": {
-   "package": "feature_store_payment",
-   "path": "../features/store_payment",
-   "class": "StorePaymentFeature",
-   "repository": "SpringBootStorePaymentRepository",
-   "group": "store",
-   "args": {},
-   "repository_args": {}
-  },
-  "store_orders": {
-   "package": "feature_store_orders",
-   "path": "../features/store_orders",
-   "class": "StoreOrdersFeature",
-   "repository": "SpringBootStoreOrdersRepository",
-   "group": "store",
-   "args": {},
-   "repository_args": {}
-  },
-  "store_favorites": {
-   "package": "feature_store_favorites",
-   "path": "../features/store_favorites",
-   "class": "StoreFavoritesFeature",
-   "repository": "SpringBootStoreFavoritesRepository",
-   "group": "store",
-   "args": {},
-   "repository_args": {}
-  },
-  "store_coupons": {
-   "package": "feature_store_coupons",
-   "path": "../features/store_coupons",
-   "class": "StoreCouponsFeature",
-   "repository": "SpringBootStoreCouponsRepository",
-   "group": "store",
-   "args": {},
-   "repository_args": {}
-  },
-  "store_support": {
-   "package": "feature_store_support",
-   "path": "../features/store_support",
-   "class": "StoreSupportFeature",
-   "repository": "SpringBootStoreSupportRepository",
-   "group": "store",
-   "args": {},
-   "repository_args": {}
-  },
-  "catalog": {
-   "package": "feature_catalog",
-   "path": "../features/catalog",
-   "class": "CatalogFeature",
-   "repository": "SpringBootCatalogRepository",
-   "group": "restaurant",
-   "args": {},
-   "repository_args": {}
-  },
-  "cart": {
-   "package": "feature_cart",
-   "path": "../features/cart",
-   "class": "CartFeature",
-   "repository": "SpringBootCartRepository",
-   "group": "restaurant",
-   "args": {},
-   "repository_args": {}
-  },
-  "orders": {
-   "package": "feature_orders",
-   "path": "../features/orders",
-   "class": "OrdersFeature",
-   "repository": "SpringBootOrdersRepository",
-   "group": "restaurant",
-   "args": {
-    "changeAddressRoute": {
-     "literal": "/addresses",
-     "only_if": "addresses"
-    }
-   },
-   "repository_args": {}
-  },
-  "favorites": {
-   "package": "feature_favorites",
-   "path": "../features/favorites",
-   "class": "FavoritesFeature",
-   "repository": "SpringBootFavoritesRepository",
-   "group": "restaurant",
-   "args": {},
-   "repository_args": {}
-  },
-  "rating": {
-   "package": "feature_rating",
-   "path": "../features/rating",
-   "class": "RatingFeature",
-   "repository": "SpringBootRatingsRepository",
-   "group": "restaurant",
-   "args": {},
-   "repository_args": {}
-  },
-  "addresses": {
-   "package": "feature_addresses",
-   "path": "../features/addresses",
-   "class": "AddressesFeature",
-   "repository": "SpringBootAddressesRepository",
-   "group": "restaurant",
-   "args": {},
-   "repository_args": {}
-  },
-  "coupons": {
-   "package": "feature_coupons",
-   "path": "../features/coupons",
-   "class": "CouponsFeature",
-   "repository": "SpringBootCouponsRepository",
-   "group": "restaurant",
-   "args": {},
-   "repository_args": {}
-  },
-  "loyalty": {
-   "package": "feature_loyalty",
-   "path": "../features/loyalty",
-   "class": "LoyaltyFeature",
-   "repository": "SpringBootLoyaltyRepository",
-   "group": "restaurant",
-   "args": {},
-   "repository_args": {}
-  },
-  "support": {
-   "package": "feature_support",
-   "path": "../features/support",
-   "class": "SupportFeature",
-   "repository": "SpringBootSupportRepository",
-   "group": "restaurant",
-   "args": {},
-   "repository_args": {}
-  },
-  "booking_catalog": {
-   "package": "feature_booking_catalog",
-   "path": "../features/booking_catalog",
-   "class": "BookingCatalogFeature",
-   "repository": "SpringBootBookingCatalogRepository",
-   "group": "bookings",
-   "args": {},
-   "repository_args": {}
-  },
-  "booking_flow": {
-   "package": "feature_booking_flow",
-   "path": "../features/booking_flow",
-   "class": "BookingFlowFeature",
-   "repository": "SpringBootBookingFlowRepository",
-   "group": "bookings",
-   "args": {},
-   "repository_args": {}
-  },
-  "my_bookings": {
-   "package": "feature_my_bookings",
-   "path": "../features/my_bookings",
-   "class": "MyBookingsFeature",
-   "repository": "SpringBootMyBookingsRepository",
-   "group": "bookings",
-   "args": {},
-   "repository_args": {}
-  },
-  "booking_reminders": {
-   "package": "feature_booking_reminders",
-   "path": "../features/booking_reminders",
-   "class": "BookingRemindersFeature",
-   "repository": "SpringBootBookingRemindersRepository",
-   "group": "bookings",
-   "args": {},
-   "repository_args": {}
-  },
-  "booking_rating": {
-   "package": "feature_booking_rating",
-   "path": "../features/booking_rating",
-   "class": "BookingRatingFeature",
-   "repository": "SpringBootBookingRatingRepository",
-   "group": "bookings",
-   "args": {},
-   "repository_args": {}
-  },
-  "booking_search": {
-   "package": "feature_booking_search",
-   "path": "../features/booking_search",
-   "class": "BookingSearchFeature",
-   "repository": "SpringBootBookingSearchRepository",
-   "group": "bookings",
-   "args": {},
-   "repository_args": {}
-  },
-  "booking_branches": {
-   "package": "feature_booking_branches",
-   "path": "../features/booking_branches",
-   "class": "BookingBranchesFeature",
-   "repository": "SpringBootBookingBranchesRepository",
-   "group": "bookings",
-   "args": {},
-   "repository_args": {}
-  },
-  "booking_chat": {
-   "package": "feature_booking_chat",
-   "path": "../features/booking_chat",
-   "class": "BookingChatFeature",
-   "repository": "SpringBootBookingChatRepository",
-   "group": "bookings",
-   "args": {},
-   "repository_args": {}
   }
- },
- "connectors": {
-  "core": {
-   "requires": [],
-   "packages": [
-    "auth"
-   ],
-   "class": "CoreConnector",
-   "host": true,
-   "packages_if_composed": [
-    "profile",
-    "settings",
-    "notifications",
-    "theme_mode"
-   ]
-  },
-  "bookings": {
-   "requires": [
-    "booking_catalog"
-   ],
-   "packages": [
-    "booking_catalog",
-    "booking_flow",
-    "my_bookings",
-    "booking_reminders",
-    "booking_rating",
-    "booking_search",
-    "booking_branches",
-    "booking_chat"
-   ],
-   "class": "BookingsConnector",
-   "file": "bookings_connector.dart",
-   "args": [
-    "eventBus",
-    "features",
-    "sessionUserId",
-    "navigator"
-   ],
-   "parts": [
-    {
-     "class": "BookingsCatalogPart",
-     "file": "bookings/bookings_catalog_part.dart",
-     "requires": [
-      "booking_catalog"
-     ]
-    },
-    {
-     "class": "BookingsBranchesPart",
-     "file": "bookings/bookings_branches_part.dart",
-     "requires": [
-      "booking_branches"
-     ]
-    },
-    {
-     "class": "BookingsChatPart",
-     "file": "bookings/bookings_chat_part.dart",
-     "requires": [
-      "booking_chat"
-     ]
-    },
-    {
-     "class": "BookingsRemindersPart",
-     "file": "bookings/bookings_reminders_part.dart",
-     "requires": [
-      "booking_reminders"
-     ]
-    },
-    {
-     "class": "BookingsMyBookingsPart",
-     "file": "bookings/bookings_my_bookings_part.dart",
-     "requires": [
-      "my_bookings"
-     ]
-    },
-    {
-     "class": "BookingsFlowPart",
-     "file": "bookings/bookings_flow_part.dart",
-     "requires": [
-      "booking_flow"
-     ]
-    },
-    {
-     "class": "BookingsRatingPart",
-     "file": "bookings/bookings_rating_part.dart",
-     "requires": [
-      "booking_rating"
-     ]
-    },
-    {
-     "class": "BookingsRemindersLink",
-     "file": "bookings/bookings_reminders_link.dart",
-     "requires": [
-      "booking_reminders",
-      "my_bookings"
-     ]
-    },
-    {
-     "class": "BookingsFlowMyBookingsLink",
-     "file": "bookings/bookings_flow_my_bookings_link.dart",
-     "requires": [
-      "booking_flow",
-      "my_bookings"
-     ]
-    },
-    {
-     "class": "BookingsSlotSelectionLink",
-     "file": "bookings/bookings_slot_selection_link.dart",
-     "requires": [
-      "booking_catalog",
-      "booking_flow"
-     ]
-    },
-    {
-     "class": "BookingsRateLink",
-     "file": "bookings/bookings_rate_link.dart",
-     "requires": [
-      "booking_rating",
-      "my_bookings"
-     ]
-    },
-    {
-     "class": "BookingsNavMyBookingsLink",
-     "file": "bookings/bookings_nav_my_bookings_link.dart",
-     "requires": [
-      "booking_catalog",
-      "my_bookings"
-     ]
-    },
-    {
-     "class": "BookingsNavSearchLink",
-     "file": "bookings/bookings_nav_search_link.dart",
-     "requires": [
-      "booking_catalog",
-      "booking_search"
-     ]
-    }
-   ],
-   "composed_class": "ComposedBookingsConnector",
-   "composed_file": "bookings_part.dart"
-  },
-  "restaurant": {
-   "requires": [
-    "catalog"
-   ],
-   "packages": [
-    "catalog",
-    "cart",
-    "orders",
-    "favorites",
-    "rating",
-    "addresses",
-    "coupons",
-    "loyalty",
-    "support"
-   ],
-   "class": "RestaurantConnector",
-   "file": "restaurant_connector.dart",
-   "args": [
-    "eventBus",
-    "features",
-    "sessionUserId",
-    "navigator",
-    "restaurantId",
-    "restaurantName"
-   ],
-   "parts": [
-    {
-     "class": "RestaurantCatalogPart",
-     "file": "restaurant/restaurant_catalog_part.dart",
-     "requires": [
-      "catalog"
-     ]
-    },
-    {
-     "class": "RestaurantCartPart",
-     "file": "restaurant/restaurant_cart_part.dart",
-     "requires": [
-      "cart"
-     ]
-    },
-    {
-     "class": "RestaurantOrdersPart",
-     "file": "restaurant/restaurant_orders_part.dart",
-     "requires": [
-      "orders"
-     ]
-    },
-    {
-     "class": "RestaurantFavoritesPart",
-     "file": "restaurant/restaurant_favorites_part.dart",
-     "requires": [
-      "favorites"
-     ]
-    },
-    {
-     "class": "RestaurantRatingPart",
-     "file": "restaurant/restaurant_rating_part.dart",
-     "requires": [
-      "rating"
-     ]
-    },
-    {
-     "class": "RestaurantAddressesPart",
-     "file": "restaurant/restaurant_addresses_part.dart",
-     "requires": [
-      "addresses"
-     ]
-    },
-    {
-     "class": "RestaurantCouponsPart",
-     "file": "restaurant/restaurant_coupons_part.dart",
-     "requires": [
-      "coupons"
-     ]
-    },
-    {
-     "class": "RestaurantLoyaltyPart",
-     "file": "restaurant/restaurant_loyalty_part.dart",
-     "requires": [
-      "loyalty"
-     ]
-    },
-    {
-     "class": "RestaurantSupportPart",
-     "file": "restaurant/restaurant_support_part.dart",
-     "requires": [
-      "support"
-     ]
-    },
-    {
-     "class": "RestaurantDishAddedLink",
-     "file": "restaurant/restaurant_dish_added_link.dart",
-     "requires": [
-      "catalog",
-      "cart"
-     ]
-    },
-    {
-     "class": "RestaurantCheckoutLink",
-     "file": "restaurant/restaurant_checkout_link.dart",
-     "requires": [
-      "cart",
-      "orders"
-     ]
-    },
-    {
-     "class": "RestaurantFavoriteToCartLink",
-     "file": "restaurant/restaurant_favorite_to_cart_link.dart",
-     "requires": [
-      "favorites",
-      "cart"
-     ]
-    },
-    {
-     "class": "RestaurantOrderPlacedLink",
-     "file": "restaurant/restaurant_order_placed_link.dart",
-     "requires": [
-      "orders",
-      "cart"
-     ]
-    },
-    {
-     "class": "RestaurantAddressToOrdersLink",
-     "file": "restaurant/restaurant_address_to_orders_link.dart",
-     "requires": [
-      "addresses",
-      "orders"
-     ]
-    }
-   ],
-   "composed_class": "ComposedRestaurantConnector",
-   "composed_file": "restaurant_part.dart"
-  },
-  "store": {
-   "requires": [
-    "store_catalog"
-   ],
-   "packages": [
-    "store_catalog",
-    "store_cart",
-    "store_payment",
-    "store_orders",
-    "store_favorites",
-    "store_coupons",
-    "store_support"
-   ],
-   "class": "StoreConnector",
-   "file": "store_connector.dart",
-   "args": [
-    "eventBus",
-    "features",
-    "sessionUserId"
-   ],
-   "parts": [
-    {
-     "class": "StoreCatalogPart",
-     "file": "store/store_catalog_part.dart",
-     "requires": [
-      "store_catalog"
-     ]
-    },
-    {
-     "class": "StoreCartPart",
-     "file": "store/store_cart_part.dart",
-     "requires": [
-      "store_cart"
-     ]
-    },
-    {
-     "class": "StoreCouponsPart",
-     "file": "store/store_coupons_part.dart",
-     "requires": [
-      "store_coupons"
-     ]
-    },
-    {
-     "class": "StoreFavoritesPart",
-     "file": "store/store_favorites_part.dart",
-     "requires": [
-      "store_favorites"
-     ]
-    },
-    {
-     "class": "StorePaymentPart",
-     "file": "store/store_payment_part.dart",
-     "requires": [
-      "store_payment"
-     ]
-    },
-    {
-     "class": "StoreOrdersPart",
-     "file": "store/store_orders_part.dart",
-     "requires": [
-      "store_orders"
-     ]
-    },
-    {
-     "class": "StoreSupportPart",
-     "file": "store/store_support_part.dart",
-     "requires": [
-      "store_support"
-     ]
-    },
-    {
-     "class": "StoreHeartsLink",
-     "file": "store/store_hearts_link.dart",
-     "requires": [
-      "store_catalog",
-      "store_favorites"
-     ]
-    },
-    {
-     "class": "StoreAddToCartLink",
-     "file": "store/store_add_to_cart_link.dart",
-     "requires": [
-      "store_catalog",
-      "store_cart"
-     ]
-    },
-    {
-     "class": "StoreOrderPlacedLink",
-     "file": "store/store_order_placed_link.dart",
-     "requires": [
-      "store_cart",
-      "store_orders"
-     ]
-    }
-   ],
-   "composed_class": "ComposedStoreConnector",
-   "composed_file": "store_part.dart"
-  }
- }
 }

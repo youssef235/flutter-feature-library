@@ -24,5 +24,7 @@ List<Connector> buildDataConnectors(ConnectorEnv env) => [
     eventBus: env.eventBus,
     features: env.features,
     sessionUserId: env.sessionUserId,
+    navigator: env.navigator,
+    apiClient: env.apiClient,
   ),
 ];

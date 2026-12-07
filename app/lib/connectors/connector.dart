@@ -42,9 +42,13 @@ final class ConnectorEnv {
     required this.features,
     required this.sessionUserId,
     this.navigator = _noNavigator,
+    this.apiClient,
     this.restaurantId = '',
     this.restaurantName = '',
   });
+
+  /// The build's API client, null in a host with no backend.
+  final HttpApiClient? apiClient;
 
   final EventBus eventBus;
   final List<FeatureModule> features;

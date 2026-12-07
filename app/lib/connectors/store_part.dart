@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
 
+import 'package:material_ui/material_ui.dart' show NavigatorState;
+
 import 'connector.dart';
 
 /// What a store part gets from the host: the bus, the mounted features and
@@ -9,7 +11,15 @@ final class StoreWiring {
     required this.eventBus,
     required this.features,
     required this.sessionUserId,
+    this.navigator = _noNavigator,
+    this.apiClient,
   });
+
+  /// The host navigator, or null before it exists.
+  final NavigatorState? Function() navigator;
+
+  /// The build's API client, null in a host with no backend.
+  final HttpApiClient? apiClient;
 
   final EventBus eventBus;
   final List<FeatureModule> features;
@@ -20,6 +30,8 @@ final class StoreWiring {
   /// The mounted feature of type [T], or null when it is not composed.
   T? feature<T extends FeatureModule>() => features.whereType<T>().firstOrNull;
 }
+
+NavigatorState? _noNavigator() => null;
 
 /// One piece of the store wiring that imports only the feature packages it
 /// touches (one package, or the two a link joins). A build composes only the
@@ -53,11 +65,15 @@ class ComposedStoreConnector extends Connector {
     required EventBus eventBus,
     required List<FeatureModule> features,
     required String? Function() sessionUserId,
+    NavigatorState? Function() navigator = _noNavigator,
+    HttpApiClient? apiClient,
     required this.parts,
   }) : _wiring = StoreWiring(
          eventBus: eventBus,
          features: features,
          sessionUserId: sessionUserId,
+         navigator: navigator,
+         apiClient: apiClient,
        );
 
   final List<StorePart> parts;
