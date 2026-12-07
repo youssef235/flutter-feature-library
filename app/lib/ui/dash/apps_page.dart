@@ -188,11 +188,7 @@ class _DashAppsPageState extends State<DashAppsPage> {
 }
 
 class _Head extends StatelessWidget {
-  const _Head(
-    this.t, {
-    required this.store,
-    required this.onNew,
-  });
+  const _Head(this.t, {required this.store, required this.onNew});
 
   final Dash t;
   final AppsStore store;
@@ -261,46 +257,74 @@ class _TabsBar extends StatelessWidget {
       apps.where((a) => stageOf(a) == AppStage.building).length,
       apps.where((a) => stageOf(a) == AppStage.failed).length,
     ];
-    return Row(
-      children: [
-        Container(
-          width: 300,
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(border: Border.all(color: t.line)),
-          child: Row(
-            children: [
-              BannaIcon('catalog', size: 17, color: t.muted),
-              const SizedBox(width: 9),
-              Expanded(
-                child: TextField(
-                  controller: search,
-                  onChanged: (_) => onSearch(),
-                  textDirection: TextDirection.rtl,
-                  cursorColor: t.ink,
-                  style: t.p(11.5).copyWith(height: 1.2),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    border: InputBorder.none,
-                    hintText: 'دوّر على تطبيق',
-                    hintStyle: t.p(11.5, FontWeight.w400, t.muted),
-                  ),
-                ),
+    final narrow = MediaQuery.sizeOf(context).width < 900;
+    final searchBox = Container(
+      width: narrow ? null : 300,
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(border: Border.all(color: t.line)),
+      child: Row(
+        children: [
+          BannaIcon('catalog', size: 17, color: t.muted),
+          const SizedBox(width: 9),
+          Expanded(
+            child: TextField(
+              controller: search,
+              onChanged: (_) => onSearch(),
+              textDirection: TextDirection.rtl,
+              cursorColor: t.ink,
+              style: t.p(11.5).copyWith(height: 1.2),
+              decoration: InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                hintText: 'دوّر على تطبيق',
+                hintStyle: t.p(11.5, FontWeight.w400, t.muted),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 16),
-        for (var i = 0; i < labels.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          DashChip(
-            t,
-            label: labels[i],
-            count: counts[i],
-            active: i == tab,
-            onTap: () => onTab(i),
+            ),
           ),
         ],
+      ),
+    );
+
+    final chips = <Widget>[
+      for (var i = 0; i < labels.length; i++) ...[
+        if (i > 0) const SizedBox(width: 8),
+        DashChip(
+          t,
+          label: labels[i],
+          count: counts[i],
+          active: i == tab,
+          onTap: () => onTab(i),
+        ),
+      ],
+    ];
+
+    // A phone has no room for one line: the search keeps its own, and the
+    // filters scroll sideways instead of squeezing.
+    if (narrow) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          searchBox,
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ...chips,
+                const SizedBox(width: 16),
+                _SortControl(t, value: sort, onChanged: onSort),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        searchBox,
+        const SizedBox(width: 16),
+        ...chips,
         const Spacer(),
         _SortControl(t, value: sort, onChanged: onSort),
       ],
@@ -387,26 +411,29 @@ class _Table extends StatelessWidget {
   final ValueChanged<AppProject> onOpen;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Container(
-        height: 38,
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: t.line)),
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 900;
+    return Column(
+      children: [
+        Container(
+          height: 38,
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: t.line)),
+          ),
+          child: Row(
+            children: [
+              Expanded(child: _colHead('التطبيق')),
+              if (!narrow) _fixed(156, _colHead('النوع')),
+              _fixed(narrow ? 92 : 140, _colHead('الحالة')),
+              if (!narrow) _fixed(168, _colHead('آخر تحديث')),
+              _fixed(96, const SizedBox()),
+            ],
+          ),
         ),
-        child: Row(
-          children: [
-            Expanded(child: _colHead('التطبيق')),
-            _fixed(156, _colHead('النوع')),
-            _fixed(140, _colHead('الحالة')),
-            _fixed(168, _colHead('آخر تحديث')),
-            _fixed(96, const SizedBox()),
-          ],
-        ),
-      ),
-      for (final a in apps) _AppRow(t, app: a, onTap: () => onOpen(a)),
-    ],
-  );
+        for (final a in apps) _AppRow(t, app: a, onTap: () => onOpen(a)),
+      ],
+    );
+  }
 
   Widget _colHead(String s) => Align(
     alignment: AlignmentDirectional.centerStart,
@@ -430,6 +457,7 @@ class _AppRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 900;
     final stage = stageOf(app);
     // Both come from the server, never from a table in the app: the template's
     // Arabic name and the build's version. Missing means the cell stays empty.
@@ -490,21 +518,22 @@ class _AppRow extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(
-                width: 156,
-                child: Text(
-                  typeName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.p(
-                    11.5,
-                    FontWeight.w400,
-                    typeName == '—' ? t.muted : t.ink,
+              if (!narrow)
+                SizedBox(
+                  width: 156,
+                  child: Text(
+                    typeName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.p(
+                      11.5,
+                      FontWeight.w400,
+                      typeName == '—' ? t.muted : t.ink,
+                    ),
                   ),
                 ),
-              ),
               SizedBox(
-                width: 140,
+                width: narrow ? 92 : 140,
                 child: Text(
                   stageLabel(stage),
                   style: t.p(
@@ -516,13 +545,14 @@ class _AppRow extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(
-                width: 168,
-                child: Text(
-                  timeLabel(app.createdAt),
-                  style: t.p(11.5, FontWeight.w400, t.muted),
+              if (!narrow)
+                SizedBox(
+                  width: 168,
+                  child: Text(
+                    timeLabel(app.createdAt),
+                    style: t.p(11.5, FontWeight.w400, t.muted),
+                  ),
                 ),
-              ),
               SizedBox(
                 width: 96,
                 child: Align(
