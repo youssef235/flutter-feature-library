@@ -336,6 +336,23 @@ Future<void> main() async {
     bookingChat,
   ];
 
+  // The card's add button and the header's count are the host's wiring: the
+  // catalog never imports the cart (rule 11). Both stay off when there is no
+  // cart feature, so no button is ever drawn that cannot do anything.
+  final storeCatalog = features.whereType<StoreCatalogFeature>().firstOrNull;
+  final storeCart = features.whereType<StoreCartFeature>().firstOrNull;
+  if (storeCatalog != null && storeCart != null) {
+    final count = ValueNotifier<int>(
+      storeCart.cubit.state.cart?.itemCount ?? 0,
+    );
+    storeCart.cubit.stream.listen(
+      (state) => count.value = state.cart?.itemCount ?? 0,
+    );
+    storeCatalog.cartCount = count;
+    storeCatalog.onAddToCart = (product) =>
+        storeCart.cubit.addProduct(productId: product.id, quantity: 1);
+  }
+
   runApp(
     BannaApp(
       eventBus: eventBus,

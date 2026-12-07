@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'store_catalog_config.dart';
+import 'domain/entities/store_product.dart';
 import 'domain/repositories/store_catalog_repository.dart';
 import 'data/repositories/fake_store_catalog_repository.dart';
 import 'presentation/cubit/store_catalog_cubit.dart';
@@ -31,6 +32,10 @@ final class StoreCatalogFeature extends FeatureModule {
   /// The host's cart count, passed down the way it passes the cart bar: the
   /// catalog never imports the cart feature (rule 11). Null hides the badge.
   ValueListenable<int>? cartCount;
+
+  /// The host's add-to-cart. Null means the card shows no button at all: a
+  /// button that does nothing is worse than no button.
+  void Function(StoreProduct product)? onAddToCart;
 
   /// Set by a host that previews the template under another name (the
   /// platform preview shows the owner's app name). Null shows the store's own.
@@ -92,7 +97,11 @@ final class StoreCatalogFeature extends FeatureModule {
   Map<String, WidgetBuilder> get routes => {
     homeRoute: (context) => BlocProvider.value(
       value: _cubit,
-      child: StoreHomeScreen(config: config, cartCount: cartCount),
+      child: StoreHomeScreen(
+        config: config,
+        cartCount: cartCount,
+        onAddToCart: onAddToCart,
+      ),
     ),
     categoriesRoute: (context) =>
         BlocProvider.value(value: _cubit, child: const StoreCategoriesScreen()),

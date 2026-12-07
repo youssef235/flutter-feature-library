@@ -20,12 +20,20 @@ import 'store_product_screen.dart';
 /// rounded images and no shadows. Pure UI (rule 12): the template's bottom nav
 /// belongs to the host shell, not this feature.
 class StoreHomeScreen extends StatefulWidget {
-  const StoreHomeScreen({super.key, required this.config, this.cartCount});
+  const StoreHomeScreen({
+    super.key,
+    required this.config,
+    this.cartCount,
+    this.onAddToCart,
+  });
 
   final StoreCatalogConfig config;
 
   /// The host's cart count; null keeps the icon bare.
   final ValueListenable<int>? cartCount;
+
+  /// The host's add-to-cart. Null draws no button on the card.
+  final void Function(StoreProduct product)? onAddToCart;
 
   @override
   State<StoreHomeScreen> createState() => _StoreHomeScreenState();
@@ -40,6 +48,7 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
 
   StoreCatalogConfig get config => widget.config;
   ValueListenable<int>? get cartCount => widget.cartCount;
+  void Function(StoreProduct)? get onAddToCart => widget.onAddToCart;
 
   List<StoreProduct> _sorted(List<StoreProduct> items) => switch (_sort) {
     _Sort.featured => items,
@@ -202,6 +211,7 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                 ),
                 const SizedBox(height: MidnightSpace.x3),
                 _Grid(
+                  onAdd: onAddToCart,
                   products: _sorted(newest),
                   favoriteIds: state.favoriteIds,
                   onProduct: (p) => _openProduct(context, p.id),
@@ -226,6 +236,7 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                 const _SectionHeader(title: 'عروض الفلاش'),
                 const SizedBox(height: MidnightSpace.x3),
                 _Rail(
+                  onAdd: onAddToCart,
                   products: flash,
                   favoriteIds: state.favoriteIds,
                   onProduct: (p) => _openProduct(context, p.id),
@@ -775,12 +786,14 @@ class _SectionHeader extends StatelessWidget {
 class _Rail extends StatelessWidget {
   const _Rail({
     required this.products,
+    required this.onAdd,
     required this.favoriteIds,
     required this.onProduct,
     required this.onFavorite,
   });
 
   final List<StoreProduct> products;
+  final void Function(StoreProduct)? onAdd;
   final Set<String> favoriteIds;
   final void Function(StoreProduct) onProduct;
   final void Function(StoreProduct) onFavorite;
@@ -798,6 +811,7 @@ class _Rail extends StatelessWidget {
           width: MidnightSize.railCard,
           child: _ProductCard(
             product: products[i],
+            onAdd: onAdd == null ? null : () => onAdd!(products[i]),
             isFavorite: favoriteIds.contains(products[i].id),
             onTap: () => onProduct(products[i]),
             onFavorite: () => onFavorite(products[i]),
@@ -812,12 +826,14 @@ class _Rail extends StatelessWidget {
 class _Grid extends StatelessWidget {
   const _Grid({
     required this.products,
+    required this.onAdd,
     required this.favoriteIds,
     required this.onProduct,
     required this.onFavorite,
   });
 
   final List<StoreProduct> products;
+  final void Function(StoreProduct)? onAdd;
   final Set<String> favoriteIds;
   final void Function(StoreProduct) onProduct;
   final void Function(StoreProduct) onFavorite;
@@ -876,6 +892,7 @@ class _Grid extends StatelessWidget {
             for (final p in products)
               _ProductCard(
                 product: p,
+                onAdd: onAdd == null ? null : () => onAdd!(p),
                 isFavorite: favoriteIds.contains(p.id),
                 onTap: () => onProduct(p),
                 onFavorite: () => onFavorite(p),
@@ -896,12 +913,16 @@ class _ProductCard extends StatelessWidget {
   const _ProductCard({
     required this.product,
     required this.isFavorite,
+    this.onAdd,
     required this.onTap,
     required this.onFavorite,
   });
 
   final StoreProduct product;
   final bool isFavorite;
+
+  /// The host's add-to-cart; null draws no button.
+  final VoidCallback? onAdd;
   final VoidCallback onTap;
   final VoidCallback onFavorite;
 
@@ -956,6 +977,31 @@ class _ProductCard extends StatelessWidget {
                           'خصم ${arabicDigits('${discount ?? 0}')}٪',
                           style: MidnightType.badge.copyWith(
                             color: Midnight.brandInk,
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (onAdd != null)
+                    PositionedDirectional(
+                      bottom: 8,
+                      start: 8,
+                      child: GestureDetector(
+                        key: Key('store_card.add.${product.id}'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onAdd,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: Midnight.surface.withValues(alpha: 0.94),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: BannaIcon(
+                              'ui_plus',
+                              size: 15,
+                              color: Midnight.brandText,
+                            ),
                           ),
                         ),
                       ),
@@ -1016,7 +1062,11 @@ class _ProductCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 3),
                         Text(
-                          formatAmount(product.rating),
+                          // One decimal, Arabic separator: a rating under 1
+                          // must never print as a bare zero.
+                          arabicDigits(
+                            product.rating.toStringAsFixed(1),
+                          ).replaceAll('.', '٫'),
                           style: MidnightType.meta.copyWith(
                             color: Midnight.ink,
                             fontFeatures: MidnightType.tabular,
