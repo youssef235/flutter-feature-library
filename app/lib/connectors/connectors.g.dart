@@ -2,6 +2,7 @@
 import 'connector.dart';
 import 'bookings_connector.dart';
 import 'restaurant_connector.dart';
+import 'store_checkout_connector.dart';
 import 'store_connector.dart';
 
 /// The connectors of the data table that the host does not build itself.
@@ -21,6 +22,13 @@ List<Connector> buildDataConnectors(ConnectorEnv env) => [
     restaurantName: env.restaurantName,
   ),
   StoreConnector(
+    eventBus: env.eventBus,
+    features: env.features,
+    sessionUserId: env.sessionUserId,
+    navigator: env.navigator,
+    apiClient: env.apiClient,
+  ),
+  StoreCheckoutConnector(
     eventBus: env.eventBus,
     features: env.features,
     sessionUserId: env.sessionUserId,

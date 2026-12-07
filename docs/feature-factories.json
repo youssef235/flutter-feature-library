@@ -650,18 +650,29 @@
             "store_cart",
             "store_orders"
           ]
-        },
-        {
-          "class": "StoreCheckoutLink",
-          "file": "store/store_checkout_link.dart",
-          "requires": [
-            "store_cart",
-            "store_payment"
-          ]
         }
       ],
       "composed_class": "ComposedStoreConnector",
       "composed_file": "store_part.dart"
+    },
+    "store_checkout": {
+      "requires": [
+        "store_cart",
+        "store_payment"
+      ],
+      "packages": [
+        "store_cart",
+        "store_payment"
+      ],
+      "class": "StoreCheckoutConnector",
+      "file": "store_checkout_connector.dart",
+      "args": [
+        "eventBus",
+        "features",
+        "sessionUserId",
+        "navigator",
+        "apiClient"
+      ]
     }
   }
 }
