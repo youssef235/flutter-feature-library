@@ -122,7 +122,10 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
   }
 
   void _account() => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => AccountPage(store: widget.store, features: widget.features)),
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          AccountPage(store: widget.store, features: widget.features),
+    ),
   );
 
   @override
@@ -180,8 +183,9 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
                 const SizedBox(height: 6),
                 _Grid(
                   t,
-                  rows: _rows(),
+                  ids: _visible(),
                   nameOf: _name,
+                  groupOf: _groupOf,
                   picked: _picked,
                   locked: _locked,
                   required: _required,
@@ -213,6 +217,7 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
           ids: ids,
           index: index,
           nameOf: _name,
+          groupOf: _groupOf,
           picked: (i) => _picked.contains(i),
           locked: _locked,
           required: _required,
@@ -234,6 +239,17 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
       for (final (title, _, ids) in componentGroups)
         title: allowed.where(ids.contains).length,
     };
+  }
+
+  /// The flat list the grid draws, in the catalog's own group order.
+  List<String> _visible() => [for (final (_, items) in _rows()) ...items];
+
+  /// The feature's own group, shown as the small badge on its card.
+  String _groupOf(String id) {
+    for (final (title, _, ids) in componentGroups) {
+      if (ids.contains(id)) return title;
+    }
+    return 'أخرى';
   }
 
   /// The rows to draw: filtered by the chip and the search, grouped, with a
@@ -292,30 +308,22 @@ class _Head extends StatelessWidget {
 class _Banner extends StatelessWidget {
   const _Banner();
 
-  static const String _art = 'assets/banner/features-banner.jpg';
-
-  /// The art's own shape. The band follows it, so the drawing is never cut.
-  static const double _ratio = 1600 / 533;
-
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final width = box.maxWidth;
-      final natural = width / _ratio;
-      // Up to 260 tall the band keeps the art's ratio and fills the width.
-      // Past that a full-width band would be taller than the screen deserves,
-      // so the height is capped and the art is fitted whole instead of cut.
-      final capped = natural > 260;
+      // The band takes the art's own 3:1 shape: the width decides the height,
+      // so the drawing is never cropped and never letterboxed.
+      final width = box.maxWidth.isFinite
+          ? box.maxWidth
+          : MediaQuery.sizeOf(context).width;
       return SizedBox(
-        height: capped ? 260 : natural,
-        width: width,
-        child: ClipRect(
-          child: Image.asset(
-            _art,
-            fit: capped ? BoxFit.contain : BoxFit.cover,
-            alignment: AlignmentDirectional.centerStart,
-            filterQuality: FilterQuality.medium,
-          ),
+        width: double.infinity,
+        height: width / (1600 / 533),
+        child: Image.asset(
+          'assets/banner/features-banner.jpg',
+          fit: BoxFit.cover,
+          alignment: AlignmentDirectional.centerStart,
+          filterQuality: FilterQuality.medium,
         ),
       );
     },
@@ -411,28 +419,31 @@ class _Filters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 700;
-    final chips = [
-      for (final e in counts.entries)
-        Padding(
-          padding: const EdgeInsetsDirectional.only(end: 7),
-          child: DashChip(
-            t,
-            label: e.key,
-            count: e.value,
-            active: group == e.key,
-            onTap: () => onGroup(e.key),
+    final chips = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final e in counts.entries)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 6),
+            child: DashChip(
+              t,
+              label: e.key,
+              count: e.value,
+              active: group == e.key,
+              onTap: () => onGroup(e.key),
+            ),
           ),
-        ),
-    ];
+      ],
+    );
+    final label = Text('الفلاتر', style: t.p(11, FontWeight.w400, t.muted));
     final field = Container(
-      width: narrow ? double.infinity : 260,
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      height: 38,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(border: Border.all(color: t.line)),
       child: Row(
         children: [
-          BannaIcon('catalog', size: 15, color: t.muted),
-          const SizedBox(width: 9),
+          BannaIcon('catalog', size: 14, color: t.muted),
+          const SizedBox(width: 8),
           Expanded(
             child: TextField(
               controller: search,
@@ -450,47 +461,67 @@ class _Filters extends StatelessWidget {
         ],
       ),
     );
+    // The reference's search button. It applies the query that is already
+    // filtering as you type, and drops the keyboard.
+    final button = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          FocusScope.of(context).unfocus();
+          onSearch();
+        },
+        child: Container(
+          height: 38,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          alignment: Alignment.center,
+          color: t.accent,
+          child: Text('بحث', style: t.p(12, FontWeight.w600, t.panel)),
+        ),
+      ),
+    );
     if (narrow) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          field,
-          const SizedBox(height: 10),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: Row(children: chips),
+            child: Row(children: [label, const SizedBox(width: 10), chips]),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: field),
+              const SizedBox(width: 8),
+              button,
+            ],
           ),
         ],
       );
     }
-    // One group at the start of the row: the chips, then the field beside
-    // them. Splitting them to the two edges left a dead gap in the middle.
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: Wrap(spacing: 7, runSpacing: 7, children: chips),
+    return Row(
+      children: [
+        label,
+        const SizedBox(width: 12),
+        Flexible(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: chips,
           ),
-          const SizedBox(width: 16),
-          field,
-        ],
-      ),
+        ),
+        const SizedBox(width: 16),
+        SizedBox(width: 210, child: field),
+        const SizedBox(width: 8),
+        button,
+      ],
     );
   }
 }
 
 /// How many of the template's features are on, out of how many it allows.
-/// It counts the same set the rows draw, so it can never disagree with the
-/// ticks under it.
+/// It counts the same set the cards draw, so it can never disagree with the
+/// cards under it.
 class _Count extends StatelessWidget {
-  const _Count(
-    this.t, {
-    required this.picked,
-    required this.total,
-    this.mine = 0,
-  });
+  const _Count(this.t, {required this.picked, required this.total, this.mine = 0});
 
   final Dash t;
   final int picked;
@@ -513,11 +544,14 @@ class _Count extends StatelessWidget {
   );
 }
 
+/// One continuous grid, the way the reference does it: no group headers and
+/// no counters between the cards. The groups live in the filter row only.
 class _Grid extends StatelessWidget {
   const _Grid(
     this.t, {
-    required this.rows,
+    required this.ids,
     required this.nameOf,
+    required this.groupOf,
     required this.picked,
     required this.locked,
     required this.required,
@@ -526,8 +560,9 @@ class _Grid extends StatelessWidget {
   });
 
   final Dash t;
-  final List<(String, List<String>)> rows;
+  final List<String> ids;
   final String Function(String) nameOf;
+  final String Function(String) groupOf;
   final Set<String> picked;
   final bool Function(String) locked;
   final bool Function(String) required;
@@ -536,7 +571,7 @@ class _Grid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (rows.isEmpty) {
+    if (ids.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 40),
         child: Column(
@@ -556,50 +591,25 @@ class _Grid extends StatelessWidget {
         final columns = box.maxWidth >= 1100 ? 3 : (box.maxWidth >= 700 ? 2 : 1);
         const gap = 14.0;
         final cardWidth = (box.maxWidth - gap * (columns - 1)) / columns;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
           children: [
-            for (final (title, items) in rows) ...[
-              Padding(
-                padding: const EdgeInsetsDirectional.only(top: 18, bottom: 10),
-                child: Row(
-                  children: [
-                    Text(
-                      title,
-                      style: t
-                          .p(11, FontWeight.w600, t.muted)
-                          .copyWith(letterSpacing: 0.8, height: 1.2),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      dashDigits('${items.length}'),
-                      style: t.p(11, FontWeight.w400, t.muted),
-                    ),
-                  ],
+            for (final id in ids)
+              SizedBox(
+                width: cardWidth,
+                height: 172,
+                child: _Card(
+                  t,
+                  id: id,
+                  name: nameOf(id),
+                  group: groupOf(id),
+                  picked: picked.contains(id),
+                  locked: locked(id),
+                  required: required(id),
+                  onTap: () => onOpen(id),
                 ),
               ),
-              Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (final id in items)
-                    SizedBox(
-                      width: cardWidth,
-                      height: 162,
-                      child: _Card(
-                        t,
-                        id: id,
-                        name: nameOf(id),
-                        picked: picked.contains(id),
-                        locked: locked(id),
-                        required: required(id),
-                        needs: needs(id),
-                        onTap: () => onOpen(id),
-                      ),
-                    ),
-                ],
-              ),
-            ],
           ],
         );
       },
@@ -607,89 +617,77 @@ class _Grid extends StatelessWidget {
   }
 }
 
-/// One feature as a card: the icon, the name with its constraint badge, one
-/// line about it, and a way into the detail sheet. The card itself carries
-/// the selected look; the change happens in the sheet, so a tap never
-/// half-selects something the person did not read.
+/// One feature, built on the reference card: the name with a small badge on
+/// the same line, a grey description, and at the bottom a tinted icon square
+/// at the start with «عرض المزيد ←» at the end. No rule, no footer row.
 class _Card extends StatelessWidget {
   const _Card(
     this.t, {
     required this.id,
     required this.name,
+    required this.group,
     required this.picked,
     required this.locked,
     required this.required,
-    required this.needs,
     required this.onTap,
   });
 
   final Dash t;
   final String id;
   final String name;
+  final String group;
   final bool picked;
   final bool locked;
   final bool required;
-  final String? needs;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final dim = locked && !picked;
-    final badge = required
-        ? 'إلزامي'
-        : (locked ? (needs == null ? 'مقفول' : 'يتطلب $needs') : null);
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: picked ? t.field : t.panel,
-            border: Border.all(color: picked ? t.ink : t.line),
+            color: picked ? t.accent.withValues(alpha: .05) : t.panel,
+            border: Border.all(color: picked ? t.accent : t.line),
+            borderRadius: BorderRadius.circular(6),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: picked ? t.ink : t.field,
-                      borderRadius: BorderRadius.circular(2),
+                  if (picked) ...[
+                    Container(
+                      width: 16,
+                      height: 16,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: t.accent,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: DashTick(color: t.panel, size: 9),
                     ),
-                    child: BannaIcon(
-                      id,
-                      size: 17,
-                      color: picked ? t.bg : (dim ? t.muted : t.ink),
-                      fallbackIcon: componentInfo[id]?.icon,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
+                    const SizedBox(width: 6),
+                  ],
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: t.p(13, FontWeight.w600, dim ? t.muted : t.ink),
-                        ),
-                        if (badge != null) ...[
-                          const SizedBox(height: 4),
-                          _Badge(t, text: badge, on: required),
-                        ],
-                      ],
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.p(13.5, FontWeight.w700, dim ? t.muted : t.ink),
                     ),
                   ),
+                  if (group.isNotEmpty) ...[
+                    const SizedBox(width: 6),
+                    _Badge(t, text: group),
+                  ],
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 6),
               Text(
                 componentInfo[id]?.what ?? '',
                 maxLines: 2,
@@ -697,30 +695,30 @@ class _Card extends StatelessWidget {
                 style: t.p(11.5, FontWeight.w400, t.muted).copyWith(height: 1.5),
               ),
               const Spacer(),
-              Container(
-                padding: const EdgeInsets.only(top: 10),
-                decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: t.line)),
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      'التفاصيل',
-                      style: t.p(11, FontWeight.w600, t.ink),
+              Container(height: 1, color: t.line),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: t.accent.withValues(alpha: .10),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    const SizedBox(width: 6),
-                    Text('‹', style: t.p(13, FontWeight.w600, t.ink)),
-                    const Spacer(),
-                    Text(
-                      picked ? 'مضاف' : (locked ? 'مقفول' : 'متاح'),
-                      style: t.p(
-                        11,
-                        picked ? FontWeight.w600 : FontWeight.w400,
-                        picked ? t.ink : t.muted,
-                      ),
+                    child: BannaIcon(
+                      id,
+                      size: 22,
+                      color: t.accent,
+                      fallbackIcon: componentInfo[id]?.icon,
                     ),
-                  ],
-                ),
+                  ),
+                  const Spacer(),
+                  Text('عرض المزيد', style: t.p(11.5, FontWeight.w600, t.accent)),
+                  const SizedBox(width: 5),
+                  Text('←', style: t.p(12, FontWeight.w600, t.accent)),
+                ],
               ),
             ],
           ),
@@ -730,7 +728,8 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// The small pill beside a name: the constraint state, not a decoration.
+/// The small pill beside a name: the feature's own group, as in the
+/// reference's NEW badge.
 class _Badge extends StatelessWidget {
   const _Badge(this.t, {required this.text, this.on = false});
 
@@ -742,26 +741,27 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
     decoration: BoxDecoration(
-      color: on ? t.accent.withValues(alpha: .12) : t.field,
-      borderRadius: BorderRadius.circular(2),
+      color: on ? t.accent.withValues(alpha: .18) : t.field,
+      borderRadius: BorderRadius.circular(4),
     ),
     child: Text(
       text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: t.p(11, FontWeight.w600, on ? t.accent : t.muted),
+      style: t.p(10.5, FontWeight.w600, on ? t.ink : t.muted),
     ),
   );
 }
 
-/// The detail sheet: what the feature is, where it stands, one action, and
-/// arrows to walk the list without closing it.
+/// The detail sheet: the name, a row of small badges, the description, one
+/// action, arrows to walk the list, and the feature's mark beside it.
 class _Sheet extends StatelessWidget {
   const _Sheet(
     this.t, {
     required this.ids,
     required this.index,
     required this.nameOf,
+    required this.groupOf,
     required this.picked,
     required this.locked,
     required this.required,
@@ -774,6 +774,7 @@ class _Sheet extends StatelessWidget {
   final List<String> ids;
   final int index;
   final String Function(String) nameOf;
+  final String Function(String) groupOf;
   final bool Function(String) picked;
   final bool Function(String) locked;
   final bool Function(String) required;
@@ -788,94 +789,128 @@ class _Sheet extends StatelessWidget {
     final isLocked = locked(id);
     final isRequired = required(id);
     final blocked = isLocked || isRequired;
+    final narrow = MediaQuery.sizeOf(context).width < 700;
+    final badges = Row(
+      children: [
+        _Badge(t, text: groupOf(id)),
+        if (isRequired) ...[
+          const SizedBox(width: 6),
+          _Badge(t, text: 'إلزامي', on: true),
+        ] else if (isLocked) ...[
+          const SizedBox(width: 6),
+          _Badge(t, text: 'يتطلب ${needs(id) ?? 'فيتشر تاني'}', on: true),
+        ],
+        const Spacer(),
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => Navigator.of(context).maybePop(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Text('إغلاق', style: t.p(12, FontWeight.w600, t.muted)),
+            ),
+          ),
+        ),
+      ],
+    );
+    final text = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(nameOf(id), style: t.a(19)),
+        const SizedBox(height: 8),
+        badges,
+        const SizedBox(height: 12),
+        Text(
+          componentInfo[id]?.what ?? '',
+          style: t.p(12.5, FontWeight.w400, t.muted).copyWith(height: 1.7),
+        ),
+        const SizedBox(height: 16),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: DashPrimaryButton(
+            t,
+            label: isPicked ? 'شيل من التطبيق' : 'أضف للتطبيق',
+            onTap: () {
+              if (!blocked) onToggle(id);
+            },
+            enabled: !blocked,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _Arrow(
+              t,
+              glyph: '›',
+              onTap: index > 0 ? () => onMove(index - 1) : null,
+            ),
+            const SizedBox(width: 10),
+            _Arrow(
+              t,
+              glyph: '‹',
+              onTap: index < ids.length - 1 ? () => onMove(index + 1) : null,
+            ),
+          ],
+        ),
+        if (blocked) ...[
+          const SizedBox(height: 8),
+          Text(
+            isRequired
+                ? 'إلزامي: بيدخل مع الفيتشرز اللي بتطلبه.'
+                : 'محتاج ${needs(id) ?? 'فيتشر تاني'} الأول.',
+            style: t.p(11, FontWeight.w400, t.muted),
+          ),
+        ],
+      ],
+    );
+    final mark = Container(
+      width: narrow ? 64 : 140,
+      height: narrow ? 64 : 140,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: t.accent.withValues(alpha: .08),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: BannaIcon(
+        id,
+        size: narrow ? 30 : 52,
+        color: t.accent,
+        fallbackIcon: componentInfo[id]?.icon,
+      ),
+    );
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
+        constraints: const BoxConstraints(maxWidth: 620),
         child: Container(
           margin: const EdgeInsets.all(16),
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: t.panel,
             border: Border.all(color: t.line),
+            borderRadius: BorderRadius.circular(8),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(child: Text(nameOf(id), style: t.a(19))),
-                  Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () => Navigator.of(context).maybePop(),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 6,
-                        ),
-                        child: Text(
-                          'إغلاق',
-                          style: t.p(12, FontWeight.w600, t.muted),
-                        ),
-                      ),
-                    ),
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(decoration: TextDecoration.none),
+            child: narrow
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Align(alignment: AlignmentDirectional.centerStart, child: mark),
+                      const SizedBox(height: 14),
+                      text,
+                    ],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: text),
+                      const SizedBox(width: 18),
+                      mark,
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              _Badge(
-                t,
-                text: isRequired
-                    ? 'إلزامي'
-                    : (isLocked
-                          ? (needs(id) == null ? 'مقفول' : 'يتطلب ${needs(id)}')
-                          : (isPicked ? 'مضاف للتطبيق' : 'متاح')),
-                on: isRequired,
-              ),
-              const SizedBox(height: 14),
-              Text(
-                componentInfo[id]?.what ?? '',
-                style: t.p(12.5, FontWeight.w400, t.muted).copyWith(height: 1.7),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: DashPrimaryButton(
-                      t,
-                      // A disabled button that still says «شيل» reads as a
-                      // dead control; the label says why it cannot move.
-                      label: isRequired
-                          ? 'إلزامي — بيدخل مع غيره'
-                          : (isLocked
-                                ? 'محتاج ${needs(id) ?? 'فيتشر تاني'}'
-                                : (isPicked
-                                      ? 'شيل من التطبيق'
-                                      : 'أضف للتطبيق')),
-                      onTap: () {
-                        if (!blocked) onToggle(id);
-                      },
-                      enabled: !blocked,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  _Arrow(
-                    t,
-                    glyph: '›',
-                    onTap: index > 0 ? () => onMove(index - 1) : null,
-                  ),
-                  const SizedBox(width: 6),
-                  _Arrow(
-                    t,
-                    glyph: '‹',
-                    onTap: index < ids.length - 1
-                        ? () => onMove(index + 1)
-                        : null,
-                  ),
-                ],
-              ),
-            ],
           ),
         ),
       ),
@@ -896,10 +931,13 @@ class _Arrow extends StatelessWidget {
     child: InkWell(
       onTap: onTap,
       child: Container(
-        width: 38,
-        height: 38,
+        width: 34,
+        height: 34,
         alignment: Alignment.center,
-        decoration: BoxDecoration(border: Border.all(color: t.line)),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: t.line),
+        ),
         child: Text(
           glyph,
           style: t.p(16, FontWeight.w600, onTap == null ? t.muted : t.ink),
