@@ -92,7 +92,12 @@ void main() {
     expect(find.text('شركة الشحن'), findsNothing);
     // The courier is the app's one method, shown in the summary with the
     // cost the server returned.
-    expect(find.text('الشحن (أرامكس)'), findsOneWidget);
+    expect(find.text('الشحن'), findsOneWidget);
+    // The count is lines, not pieces: four pieces in three lines.
+    expect(find.text('المنتجات (٣)'), findsOneWidget);
+    // With no server payment methods the card row still shows, and says
+    // what it needs instead of vanishing.
+    expect(find.byKey(const Key('checkout.card.unavailable')), findsOneWidget);
     expect(find.text('طريقة الدفع'), findsOneWidget);
 
     await tester.runAsync(() => cubit.confirmOrder());
