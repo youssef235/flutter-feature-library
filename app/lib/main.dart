@@ -477,6 +477,7 @@ class _BannaAppState extends State<BannaApp> {
         // (au_...) of the preview login, never the owner's platform id (403).
         sessionUserId: () => PreviewSession.userId ?? _sessionUserId,
         navigator: () => _navigatorKey.currentState,
+        customerName: () => _customerName,
         restaurantId: BuildConfig.restaurantId,
         restaurantName: BuildConfig.restaurantName,
       ),
@@ -575,6 +576,7 @@ class _BannaAppState extends State<BannaApp> {
         // the user actually opens, which keeps shared-IP rate limits safe.
         final uid = session.userId;
         _sessionUserId = uid;
+        _customerName = session.displayName;
         unawaited(PushService.instance.start(uid));
         _loadedGroups.clear();
         _ensureGroup('core');
@@ -685,6 +687,7 @@ class _BannaAppState extends State<BannaApp> {
   }
 
   String? _sessionUserId;
+  String _customerName = '';
 
   /// The app link a signed-out visitor opened, kept until sign-in.
   String? _pendingLink;

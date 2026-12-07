@@ -120,7 +120,9 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'شكرًا يا $customerName، هنجهز طلبك ونشحنه في أقرب وقت، وهيوصلك إشعار أول ما يتحرك.',
+            customerName.trim().isEmpty
+                ? 'شكرًا! هنجهز طلبك ونشحنه في أقرب وقت، وهيوصلك إشعار أول ما يتحرك.'
+                : 'شكرًا يا $customerName، هنجهز طلبك ونشحنه في أقرب وقت، وهيوصلك إشعار أول ما يتحرك.',
             textAlign: TextAlign.center,
             style: MidnightType.body.copyWith(
               color: Midnight.muted,

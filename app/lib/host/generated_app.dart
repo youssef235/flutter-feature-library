@@ -52,6 +52,7 @@ class _GeneratedAppState extends State<GeneratedApp> {
   ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale;
   String? _sessionUserId;
+  String _customerName = '';
 
   late final ConnectorHost _connectorHost = ConnectorHost(
     buildDataConnectors(
@@ -60,6 +61,7 @@ class _GeneratedAppState extends State<GeneratedApp> {
         features: widget.features,
         sessionUserId: () => _sessionUserId,
         navigator: () => _navigatorKey.currentState,
+        customerName: () => _customerName,
         apiClient: widget.apiClient,
         restaurantId: widget.restaurantId,
         restaurantName: widget.restaurantName,
@@ -85,6 +87,7 @@ class _GeneratedAppState extends State<GeneratedApp> {
       onSessionStarted: _onSessionStarted,
       onSessionEnding: () {
         _sessionUserId = null;
+        _customerName = '';
         unawaited(PushService.instance.stop());
       },
       onSessionEnded: () => _navigatorKey.currentState?.pushNamedAndRemoveUntil(
@@ -123,6 +126,7 @@ class _GeneratedAppState extends State<GeneratedApp> {
   void _onSessionStarted(AuthSession session) {
     final uid = session.userId;
     _sessionUserId = uid;
+    _customerName = session.displayName;
     final pushApi = widget.apiClient;
     final registrar = pushApi == null ? null : pushRegistrarFor(pushApi);
     if (registrar != null) PushService.instance.attach(registrar);

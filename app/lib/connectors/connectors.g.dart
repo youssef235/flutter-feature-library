@@ -27,6 +27,7 @@ List<Connector> buildDataConnectors(ConnectorEnv env) => [
     sessionUserId: env.sessionUserId,
     navigator: env.navigator,
     apiClient: env.apiClient,
+    customerName: env.customerName,
   ),
   StoreCheckoutConnector(
     eventBus: env.eventBus,
@@ -34,5 +35,6 @@ List<Connector> buildDataConnectors(ConnectorEnv env) => [
     sessionUserId: env.sessionUserId,
     navigator: env.navigator,
     apiClient: env.apiClient,
+    customerName: env.customerName,
   ),
 ];

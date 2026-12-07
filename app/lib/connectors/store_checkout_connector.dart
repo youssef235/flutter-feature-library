@@ -18,12 +18,14 @@ final class StoreCheckoutConnector extends Connector {
     required String? Function() sessionUserId,
     NavigatorState? Function() navigator = _noNavigator,
     HttpApiClient? apiClient,
+    String? Function()? customerName,
   }) : _wiring = StoreWiring(
          eventBus: eventBus,
          features: features,
          sessionUserId: sessionUserId,
          navigator: navigator,
          apiClient: apiClient,
+         customerName: customerName,
        );
 
   final StoreWiring _wiring;

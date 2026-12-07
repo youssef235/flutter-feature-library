@@ -575,7 +575,8 @@
         "features",
         "sessionUserId",
         "navigator",
-        "apiClient"
+        "apiClient",
+        "customerName"
       ],
       "parts": [
         {
@@ -679,7 +680,8 @@
         "features",
         "sessionUserId",
         "navigator",
-        "apiClient"
+        "apiClient",
+        "customerName"
       ]
     }
   }

@@ -45,6 +45,7 @@ final class ConnectorEnv {
     this.apiClient,
     this.restaurantId = '',
     this.restaurantName = '',
+    this.customerName = _noName,
   });
 
   /// The build's API client, null in a host with no backend.
@@ -63,6 +64,13 @@ final class ConnectorEnv {
   /// template. Read by the restaurant connector only.
   final String restaurantId;
   final String restaurantName;
+
+  /// The signed-in customer's name, or null/empty before a session exists.
+  /// Screens that greet the customer by name read it here, so a real build
+  /// says the same words the preview does.
+  final String? Function() customerName;
 }
+
+String? _noName() => null;
 
 NavigatorState? _noNavigator() => null;

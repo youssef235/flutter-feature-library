@@ -28,6 +28,7 @@ final class StoreConnector extends ComposedStoreConnector {
     required super.sessionUserId,
     super.navigator,
     super.apiClient,
+    super.customerName,
   }) : super(
          parts: const [
            StoreCatalogPart(),

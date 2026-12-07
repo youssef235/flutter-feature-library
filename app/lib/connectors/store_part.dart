@@ -13,6 +13,7 @@ final class StoreWiring {
     required this.sessionUserId,
     this.navigator = _noNavigator,
     this.apiClient,
+    this.customerName,
   });
 
   /// The host navigator, or null before it exists.
@@ -26,6 +27,11 @@ final class StoreWiring {
 
   /// The signed-in user's id, or null while signed out.
   final String? Function() sessionUserId;
+
+  /// The signed-in customer's name, or null when the host has none. Read by
+  /// the screens that greet the customer, so a real build says what the
+  /// preview says instead of a placeholder.
+  final String? Function()? customerName;
 
   /// The mounted feature of type [T], or null when it is not composed.
   T? feature<T extends FeatureModule>() => features.whereType<T>().firstOrNull;
@@ -67,6 +73,7 @@ class ComposedStoreConnector extends Connector {
     required String? Function() sessionUserId,
     NavigatorState? Function() navigator = _noNavigator,
     HttpApiClient? apiClient,
+    String? Function()? customerName,
     required this.parts,
   }) : _wiring = StoreWiring(
          eventBus: eventBus,
@@ -74,6 +81,7 @@ class ComposedStoreConnector extends Connector {
          sessionUserId: sessionUserId,
          navigator: navigator,
          apiClient: apiClient,
+         customerName: customerName,
        );
 
   final List<StorePart> parts;

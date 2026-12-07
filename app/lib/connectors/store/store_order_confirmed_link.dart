@@ -27,9 +27,9 @@ final class StoreOrderConfirmedLink extends StorePart {
         MaterialPageRoute<void>(
           settings: const RouteSettings(name: routeName),
           builder: (_) => StoreOrderConfirmedScreen(
-            // The wiring carries the user's id, not their name: greet them
-            // the same way the copy does, without inventing a name.
-            customerName: 'فندم',
+            // The signed-in customer's own name; the screen drops the name
+            // from the greeting when the host has none.
+            customerName: (w.customerName?.call() ?? '').trim(),
             orderNumber: event.orderNumber,
             itemCount: event.itemCount,
             total: event.total,
