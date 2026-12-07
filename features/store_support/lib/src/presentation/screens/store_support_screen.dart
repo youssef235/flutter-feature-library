@@ -225,7 +225,7 @@ class _AgentHeader extends StatelessWidget {
                   Text(
                     'متاحة الآن — بترد في دقايق',
                     style: MidnightType.micro.copyWith(
-                      color: SemanticColors.success,
+                      color: Midnight.positive,
                     ),
                   ),
                 ],

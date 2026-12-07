@@ -177,6 +177,11 @@ abstract final class Midnight {
   static Color get accent =>
       _l ? const Color(0xFF8C3B23) : const Color(0xFFD3775A);
 
+  /// Presence and confirmation ("متاحة الآن"): a muted olive from the same
+  /// warm family as the accent, not a system green from outside the palette.
+  static Color get positive =>
+      _l ? const Color(0xFF4A6B3F) : const Color(0xFF9DBE8A);
+
   /// Behind a photo that has not loaded yet.
   static Color get placeholder =>
       _l ? const Color(0xFFE7E0D4) : const Color(0xFF1D1B18);

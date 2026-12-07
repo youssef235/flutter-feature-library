@@ -116,13 +116,13 @@ class StoreCheckoutScreen extends StatelessWidget {
                       height: 48,
                       child: Center(
                         child: state.checkingOut
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
                                   valueColor: AlwaysStoppedAnimation<Color>(
-                                    Color(0xFFFFFFFF),
+                                    Midnight.bg,
                                   ),
                                 ),
                               )
