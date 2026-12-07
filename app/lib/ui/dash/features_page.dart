@@ -85,8 +85,6 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
     return missing.map(_name).join('، ');
   }
 
-  int get _lockedCount => _allowed.where(_locked).length;
-
   void _toggle(String id) {
     if (_locked(id) || _required(id)) return;
     setState(() {
@@ -161,7 +159,11 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
                   counts: _counts(),
                 ),
                 const SizedBox(height: 10),
-                _Count(t, locked: _lockedCount, total: _allowed.length),
+                _Count(
+                  t,
+                  picked: _picked.where(_allowed.contains).length,
+                  total: _allowed.length,
+                ),
                 const SizedBox(height: 6),
                 _List(
                   t,
@@ -346,18 +348,21 @@ class _Filters extends StatelessWidget {
   );
 }
 
+/// How many of the template's features are on, out of how many it allows.
+/// It counts the same set the rows draw, so it can never disagree with the
+/// ticks under it.
 class _Count extends StatelessWidget {
-  const _Count(this.t, {required this.locked, required this.total});
+  const _Count(this.t, {required this.picked, required this.total});
 
   final Dash t;
-  final int locked;
+  final int picked;
   final int total;
 
   @override
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerEnd,
     child: Text(
-      '${dashDigits('$locked')} من ${dashDigits('$total')} مقفول',
+      '${dashDigits('$picked')} من ${dashDigits('$total')} مختار',
       style: t.p(11, FontWeight.w400, t.muted),
     ),
   );
