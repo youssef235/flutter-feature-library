@@ -24,6 +24,86 @@ String catalogRating(double rating, int count) {
   return count > 0 ? '$text (${catalogDigits('$count')})' : text;
 }
 
+/// The designed stand-in for a dish photo: a brand-tint block carrying the
+/// dish's first letter. Never the platform's broken-image glyph, and never
+/// white on white.
+class DishBlock extends StatelessWidget {
+  const DishBlock({
+    super.key,
+    required this.name,
+    required this.width,
+    required this.height,
+    this.radius = MidnightRadius.image,
+  });
+
+  final String name;
+  final double width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = name.trim();
+    final letter = trimmed.isEmpty ? '؟' : trimmed.substring(0, 1);
+    return Container(
+      width: width,
+      height: height,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Midnight.tint,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: Text(
+        letter,
+        style: TextStyle(
+          fontSize: height * 0.4,
+          fontWeight: FontWeight.w700,
+          color: Midnight.brandText,
+          height: 1,
+        ),
+      ),
+    );
+  }
+}
+
+/// A dish's photo, or [DishBlock] when it has none.
+class DishMedia extends StatelessWidget {
+  const DishMedia({
+    super.key,
+    required this.item,
+    required this.width,
+    required this.height,
+    this.radius = MidnightRadius.image,
+  });
+
+  final MenuItem item;
+  final double width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    if (item.imageUrl == null) {
+      return DishBlock(
+        name: item.name,
+        width: width,
+        height: height,
+        radius: radius,
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: ContentImage(
+        imageUrl: item.imageUrl,
+        iconKey: item.iconKey,
+        color: Midnight.imgBg,
+        width: width,
+        height: height,
+      ),
+    );
+  }
+}
+
 /// The dish glyph tile used on cards and heroes.
 class DishGlyph extends StatelessWidget {
   const DishGlyph({super.key, this.iconKey, this.imageUrl, this.size = 54});

@@ -27,25 +27,17 @@ class MenuItemCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  DishMedia(item: item, width: 76, height: 76),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (item.badge != null) ...[
-                          Text(
-                            item.badge!,
-                            style: MidnightType.label.copyWith(
-                              color: Midnight.accent,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                        ],
                         Text(
                           item.name,
-                          style: MidnightType.bodyStrong.copyWith(
-                            fontSize: 13,
+                          style: MidnightType.cardName.copyWith(
                             color: Midnight.ink,
                           ),
                         ),
@@ -53,35 +45,21 @@ class MenuItemCard extends StatelessWidget {
                           const SizedBox(height: 3),
                           Text(
                             description,
-                            style: MidnightType.body.copyWith(
-                              fontSize: 10.5,
+                            style: MidnightType.meta.copyWith(
                               color: Midnight.muted,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],
+                        const SizedBox(height: 5),
+                        Text(
+                          catalogPrice(item.price),
+                          style: MidnightType.price.copyWith(
+                            color: Midnight.brandText,
+                          ),
+                        ),
                       ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    catalogPrice(item.price),
-                    style: MidnightType.bodyStrong.copyWith(
-                      color: Midnight.ink,
-                      fontFeatures: MidnightType.tabular,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(MidnightRadius.image),
-                    child: ContentImage(
-                      imageUrl: item.imageUrl,
-                      iconKey: item.iconKey ?? 'ui_grid',
-                      color: Midnight.imgBg,
-                      width: 76,
-                      height: 76,
-                      iconSize: 22,
                     ),
                   ),
                   const SizedBox(width: 12),

@@ -115,17 +115,33 @@ class _Ready extends StatelessWidget {
               : ListView(
                   padding: EdgeInsets.fromLTRB(inset, 4, inset, 16),
                   children: [
-                    _SectionTitle('الأكثر طلبًا'),
-                    _DishGrid(
-                      items: items.take(2).toList(),
-                      showRating: showRating,
-                      onTap: onItemTap,
-                      keyPrefix: 'catalog.card.',
-                    ),
-                    const SizedBox(height: 18),
-                    _SectionTitle('كل الأصناف'),
-                    for (final item in items)
-                      MenuItemCard(item: item, onTap: () => onItemTap(item.id)),
+                    if (items.length > 3) ...[
+                      _SectionTitle('الأكثر طلبًا'),
+                      _DishGrid(
+                        items: items.take(2).toList(),
+                        showRating: showRating,
+                        onTap: onItemTap,
+                        keyPrefix: 'catalog.card.',
+                      ),
+                      const SizedBox(height: 18),
+                      _SectionTitle('كل الأصناف'),
+                      for (final item in items)
+                        MenuItemCard(
+                          item: item,
+                          onTap: () => onItemTap(item.id),
+                        ),
+                    ] else ...[
+                      _SectionTitle('الأصناف'),
+                      for (final item in items)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _WideDishCard(
+                            item: item,
+                            showRating: showRating,
+                            onTap: () => onItemTap(item.id),
+                          ),
+                        ),
+                    ],
                   ],
                 ),
         ),
@@ -416,14 +432,7 @@ class _DishCard extends StatelessWidget {
           children: [
             Stack(
               children: [
-                ContentImage(
-                  imageUrl: item.imageUrl,
-                  iconKey: item.iconKey,
-                  color: Midnight.imgBg,
-                  width: width,
-                  height: width,
-                  iconSize: 34,
-                ),
+                DishMedia(item: item, width: width, height: width, radius: 0),
                 if (item.badge != null)
                   PositionedDirectional(
                     top: 8,
@@ -515,6 +524,148 @@ class _DishCard extends StatelessWidget {
     );
   }
 }
+
+/// One dish across the full width: a wide designed media block, then the
+/// name, the description, the price and the add button. The regime for a
+/// menu with three dishes or fewer.
+class _WideDishCard extends StatelessWidget {
+  const _WideDishCard({
+    required this.item,
+    required this.showRating,
+    required this.onTap,
+  });
+
+  final MenuItem item;
+  final bool showRating;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final rating = item.rating ?? 0;
+    final showStars = showRating && rating >= 0.5;
+    final description = item.description.trim();
+    return GestureDetector(
+      key: Key('catalog.item.${item.id}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Midnight.surface,
+          borderRadius: BorderRadius.circular(MidnightRadius.card),
+          border: Border.all(color: Midnight.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            LayoutBuilder(
+              builder: (context, box) => DishMedia(
+                item: item,
+                width: box.maxWidth,
+                height: 150,
+                radius: 0,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: MidnightType.cardName.copyWith(
+                            color: Midnight.ink,
+                          ),
+                        ),
+                      ),
+                      if (item.badge != null) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          height: 22,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Midnight.brand,
+                            borderRadius: BorderRadius.circular(
+                              MidnightRadius.badge,
+                            ),
+                          ),
+                          child: Text(
+                            item.badge!,
+                            style: MidnightType.badge.copyWith(
+                              color: Midnight.brandInk,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (description.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: MidnightType.meta.copyWith(color: Midnight.muted),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Text(
+                        catalogPrice(item.price),
+                        style: MidnightType.price.copyWith(
+                          color: Midnight.brandText,
+                        ),
+                      ),
+                      if (showStars) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          catalogRating(rating, item.ratingCount ?? 0),
+                          style: MidnightType.meta.copyWith(
+                            color: Midnight.muted,
+                          ),
+                        ),
+                      ],
+                      const Spacer(),
+                      GestureDetector(
+                        key: Key('catalog.add.${item.id}'),
+                        onTap: onTap,
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Midnight.tint,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Midnight.line),
+                          ),
+                          child: BannaIcon(
+                            'ui_plus',
+                            size: 15,
+                            color: Midnight.brandText,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The empty category block
 
 /// The empty category block: two lines, no illustration, no card.
 class _MenuEmpty extends StatelessWidget {
