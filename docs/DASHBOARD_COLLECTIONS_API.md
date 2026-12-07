@@ -88,3 +88,65 @@ write in app A, read in app B, expect 0 items.
 3. Image upload: reuse the store-admin upload endpoint?
 4. Which feature declares which fields: the feature manifest (`admin` block) is
    the source today. Backend can read the same file or we publish it at build.
+
+## Appendix: what each feature actually has today (audit, 2026-12-07)
+
+Nothing below is declared. `admin.status` is `not_declared` in every feature
+except `store_catalog` and `store_orders`, so none of these collections is
+served or editable yet. The fields are read from each feature's own entities,
+so the backend has a spec to build against and the gaps are named instead of
+guessed.
+
+**`catalog`** (source: `features/catalog/lib/src/domain/entities/menu.dart`)
+- `categories`: name text
+- `items`: categoryId reference -> categories, name text, description
+  multiline, price money, imageUrl image, iconKey icon, badge text, calories
+  number, sizes list, extras list, rating number (read-only), ratingCount
+  number (read-only)
+- Gap: the app only reads (`catalog/menu`). No owner write path exists.
+
+**`orders`** (source: `features/orders/lib/src/domain/entities/order.dart`)
+- `orders`: number text (from `id`), status enum, total money, couponCode
+  text, subtotal / discount / deliveryFee / serviceFee money (read-only)
+- Gap: the entity has no customer and no placed-on date. An owner page needs
+  `customer` text and `placedOn` datetime from the server.
+- Gap: the app only places orders (`postJson`). Nothing reads an owner list.
+
+**`booking_catalog`** (source: `booking_venue.dart`, `booking_venue_detail.dart`,
+`booking_specialty.dart`)
+- `specialties`: name text, iconKey icon, imageUrl image
+- `venues`: name text, tags text, priceFrom number, iconKey icon, imageUrl image
+- `services`: title text, durationMin number, priceFrom money
+- Gap: read-only in the app (four `getJson` calls).
+
+**`booking_branches`** (source: `features/booking_branches/lib/src/domain/entities/branch.dart`)
+- `branches`: name text, address text, closesAt text, open toggle, mapX
+  number, mapY number
+- Gap: read-only in the app.
+
+**`coupons`** (source: `features/coupons/lib/src/domain/entities/coupon.dart`)
+- `coupons`: code text, title text, terms multiline, validityLabel text
+- Gap: the entity carries no discount value or type, only a state
+  (active / used / expired) and order counters. An owner page would have
+  every field except the one the owner manages coupons for. Deferred until
+  the model carries the discount.
+
+**`store_coupons`** (source: `features/store_coupons/lib/src/domain/entities/store_coupon.dart`)
+- same shape as `coupons`, plus `headline` text
+- Same gap: no discount value. Deferred.
+
+**`loyalty`** (source: `features/loyalty/lib/src/domain/entities/loyalty_account.dart`)
+- `rewards`: title text, subtitle text, cost number, locked toggle
+- `LoyaltyAccount` (points, tier) is customer state, not owner data, so it is
+  not a collection.
+
+## What has to exist before any of these can be declared
+
+1. The endpoints in this document, built and live.
+2. `orders`: `customer` and `placedOn` in what the backend returns.
+3. `coupons` and `store_coupons`: the discount value and type in the model.
+4. An owner write path per feature. The app has none for these today; its
+   writes are customer actions (place an order, apply a coupon, redeem
+   points).
+5. `store_catalog` and `store_orders` stay on `/api/v1/store-admin/{appId}/...`
+   until item 1 ships.
