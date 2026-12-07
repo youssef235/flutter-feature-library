@@ -4,7 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../apps_api.dart';
+import '../../component_info.dart';
+import '../../pages/wizard/component_picker.dart';
 import '../../apps_store.dart';
+import 'features_page.dart';
 import 'shell.dart';
 
 /// One app, seen from the platform side: where its build stands, what came out
@@ -73,7 +76,12 @@ class DashAppDetailsPage extends StatelessWidget {
                 context,
               ).pushNamedAndRemoveUntil('/home', (_) => false),
               onApps: () => Navigator.of(context).popUntil((r) => r.isFirst),
-              child: _Body(t: Dash.of(context), store: store, app: app),
+              child: _Body(
+                t: Dash.of(context),
+                store: store,
+                features: features,
+                app: app,
+              ),
             );
           },
         );
@@ -83,17 +91,28 @@ class DashAppDetailsPage extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.t, required this.store, required this.app});
+  const _Body({
+    required this.t,
+    required this.store,
+    required this.features,
+    required this.app,
+  });
 
   final Dash t;
   final AppsStore store;
+  final List<FeatureModule> features;
   final AppProject app;
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final twoColumns = width >= 1000;
-    final main = _Main(t: t, store: store, app: app);
+    final main = _Main(
+      t: t,
+      store: store,
+      features: features,
+      app: app,
+    );
     if (!twoColumns) return main;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,10 +126,16 @@ class _Body extends StatelessWidget {
 }
 
 class _Main extends StatelessWidget {
-  const _Main({required this.t, required this.store, required this.app});
+  const _Main({
+    required this.t,
+    required this.store,
+    required this.features,
+    required this.app,
+  });
 
   final Dash t;
   final AppsStore store;
+  final List<FeatureModule> features;
   final AppProject app;
 
   @override
@@ -120,6 +145,8 @@ class _Main extends StatelessWidget {
       _Header(t: t, store: store, app: app),
       const SizedBox(height: 24),
       _BuildState(t: t, app: app),
+      const SizedBox(height: 24),
+      _Components(t: t, store: store, features: features, app: app),
     ],
   );
 }
@@ -366,4 +393,121 @@ String _stateWord(AppProject app) {
 String _date(int millis) {
   final d = DateTime.fromMillisecondsSinceEpoch(millis);
   return '${dashDigits('${d.day}')}/${dashDigits('${d.month}')}/${dashDigits('${d.year}')}';
+}
+
+/// What this app is made of. The count is the app's own features, not the
+/// catalog's: the line next to it says how many the template allows.
+class _Components extends StatelessWidget {
+  const _Components({
+    required this.t,
+    required this.store,
+    required this.features,
+    required this.app,
+  });
+
+  final Dash t;
+  final AppsStore store;
+  final List<FeatureModule> features;
+  final AppProject app;
+
+  static const _shown = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final allowed = app.template.components.length;
+    final shown = app.components.take(_shown).toList();
+    final rest = app.components.length - shown.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Label(t, 'المكونات'),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Text(
+              '${dashDigits('${app.components.length}')} فيتشر',
+              style: t.p(12, FontWeight.w600, t.ink),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'من ${dashDigits('$allowed')} متاحة للقالب ده',
+                style: t.p(11, FontWeight.w400, t.muted),
+              ),
+            ),
+            InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => DashFeaturesPage(
+                    features: features,
+                    store: store,
+                    template: app.template,
+                    initialComponents: app.components,
+                  ),
+                ),
+              ),
+              child: Text(
+                'تعديل',
+                style: t
+                    .p(11.5, FontWeight.w600, t.ink)
+                    .copyWith(decoration: TextDecoration.underline),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        for (final id in shown) _ComponentRow(t, id: id),
+        if (rest > 0)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 8),
+            child: Text(
+              'و${dashDigits('$rest')} كمان',
+              style: t.p(11, FontWeight.w400, t.muted),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ComponentRow extends StatelessWidget {
+  const _ComponentRow(this.t, {required this.id});
+
+  final Dash t;
+  final String id;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 58,
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: t.line)),
+    ),
+    child: Row(
+      children: [
+        BannaIcon(
+          id,
+          size: 36,
+          color: t.ink,
+          fallbackIcon: componentInfo[id]?.icon,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            componentInfo[id]?.adds.firstOrNull ?? id,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.p(13, FontWeight.w600, t.ink),
+          ),
+        ),
+        Text(_groupOf(id), style: t.p(11, FontWeight.w400, t.muted)),
+      ],
+    ),
+  );
+}
+
+String _groupOf(String id) {
+  for (final (title, _, ids) in componentGroups) {
+    if (ids.contains(id)) return title;
+  }
+  return 'أخرى';
 }
