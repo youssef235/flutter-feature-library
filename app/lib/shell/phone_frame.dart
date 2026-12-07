@@ -1,4 +1,3 @@
-import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shows a platform preview inside a modern phone frame when the page is
@@ -26,6 +25,11 @@ class PhoneFrame extends StatelessWidget {
   // The strip the home indicator lives in, so the app's own bottom bar is
   // never drawn under it or under the frame's rounded corner.
   static const double _bottomBar = 24;
+
+  /// The screen's own paper, explicit and light: the frame reads as a preview
+  /// in every state, including before the app has drawn anything, and never
+  /// depends on the preview painting its own background.
+  static const Color _screen = Color(0xFFF7F6F2);
 
   final Widget Function() narrow;
   final Widget Function() wide;
@@ -92,6 +96,7 @@ class PhoneDevice extends StatelessWidget {
   final Size screen;
   final Widget child;
 
+  static const Color _screen = PhoneFrame._screen;
   static const double _bezel = PhoneFrame._bezel;
   static const double _topBar = PhoneFrame._topBar;
   static const double _bottomBar = PhoneFrame._bottomBar;
@@ -136,14 +141,14 @@ class PhoneDevice extends StatelessWidget {
               borderRadius: BorderRadius.circular(56),
               border: Border.all(color: const Color(0xFF5B606E), width: 1.5),
             ),
-            // The black glass edge between the metal and the screen.
-            padding: const EdgeInsets.all(3),
+            // A light margin between the metal and the screen, so the edge is
+            // visible and the frame never reads as one dark slab.
+            padding: const EdgeInsets.all(_bezel),
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF000000),
-                borderRadius: BorderRadius.circular(53),
+                color: _screen,
+                borderRadius: BorderRadius.circular(46),
               ),
-              padding: const EdgeInsets.all(_bezel - 3),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(44),
                 child: SizedBox(
@@ -162,7 +167,7 @@ class PhoneDevice extends StatelessWidget {
                       children: [
                         Positioned.fill(
                           child: Container(
-                            color: Midnight.bg,
+                            color: _screen,
                             padding: const EdgeInsets.only(
                               top: _topBar,
                               bottom: _bottomBar,
