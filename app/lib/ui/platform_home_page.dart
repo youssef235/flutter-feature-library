@@ -14,13 +14,13 @@ import 'platform_features.dart';
 /// client's apps: those live on their own page, opened from the "تطبيقاتي"
 /// tab ('/apps').
 class HomePalette {
-  static const Color blue = Color(0xFF2F6BFF);
-  static const Color blueDark = Color(0xFF2457E6);
-  static const Color ink = Color(0xFF0E1220);
-  static const Color body = Color(0xFF434D66);
-  static const Color muted = Color(0xFF5A647C);
-  static const Color line = Color(0xFFDFE7F6);
-  static const Color card = Color(0xFFFFFFFF);
+  static const Color blue = Color(0xFF8C3B23);
+  static const Color blueDark = Color(0xFF6E2E1B);
+  static const Color ink = Color(0xFF17150F);
+  static const Color body = Color(0xFF544D42);
+  static const Color muted = Color(0xFF544D42);
+  static const Color line = Color(0xFFDED8CE);
+  static const Color card = Color(0xFFFBF8F2);
   static const String font = 'Cairo';
 }
 
@@ -93,7 +93,7 @@ class _PlatformHomePageState extends State<PlatformHomePage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3F7FF),
+        backgroundColor: const Color(0xFFF6F2EA),
         body: BlocBuilder<AuthCubit, AuthState>(
           bloc: auth?.cubit,
           builder: (context, state) {
@@ -185,7 +185,7 @@ class _Page extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFE9F0FF), Color(0xFFF5F8FF), Color(0xFFF1F6FF)],
+          colors: [Color(0xFFF1ECE2), Color(0xFFF6F2EA), Color(0xFFF3EEE5)],
           stops: [0, .3, 1],
         ),
       ),
@@ -278,7 +278,7 @@ class _Nav extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                color: active ? HomePalette.blueDark : const Color(0xFF46506A),
+                color: active ? HomePalette.blueDark : const Color(0xFF544D42),
               ),
             ),
           ),
@@ -293,7 +293,7 @@ class _Nav extends StatelessWidget {
           height: 40,
           alignment: Alignment.center,
           decoration: const BoxDecoration(
-            color: Color(0xFFDFE9FF),
+            color: Color(0xFFDED8CE),
             shape: BoxShape.circle,
           ),
           child: Text(
@@ -363,7 +363,7 @@ class _Logo extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(9),
           gradient: const LinearGradient(
-            colors: [Color(0xFF5B8FFF), Color(0xFF2457E6)],
+            colors: [Color(0xFFB06A4E), Color(0xFF6E2E1B)],
           ),
         ),
         child: Center(
@@ -416,7 +416,7 @@ class _Btn extends StatelessWidget {
         decoration: BoxDecoration(
           color: outline ? const Color(0xB3FFFFFF) : HomePalette.blue,
           borderRadius: BorderRadius.circular(11),
-          border: outline ? Border.all(color: const Color(0xFFD6DFF0)) : null,
+          border: outline ? Border.all(color: const Color(0xFFDED8CE)) : null,
           boxShadow: outline
               ? null
               : const [
@@ -431,7 +431,7 @@ class _Btn extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: outline ? const Color(0xFF1C2540) : Colors.white,
+            color: outline ? const Color(0xFF17150F) : Colors.white,
             fontWeight: FontWeight.w700,
             fontSize: large ? 15 : 14,
           ),
@@ -468,7 +468,7 @@ class _Hero extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF7B869E),
+            color: Color(0xFF544D42),
           ),
         ),
         const SizedBox(height: 16),
@@ -571,7 +571,7 @@ class _TechStrip extends StatelessWidget {
           style: TextStyle(
             fontSize: wide ? 26 : 20,
             fontWeight: FontWeight.w800,
-            color: const Color(0xFF8590A8),
+            color: const Color(0xFF544D42),
           ),
         ),
     ];
@@ -796,7 +796,7 @@ class _FeatureCard extends StatelessWidget {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: const Color(0xFFE6EFFF),
+            color: const Color(0xFFEFE8DB),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Icon(icon, color: HomePalette.blue, size: 24),
@@ -825,7 +825,7 @@ class _FeatureCard extends StatelessWidget {
 BoxDecoration _cardDecoration() => BoxDecoration(
   color: Colors.white,
   borderRadius: BorderRadius.circular(20),
-  border: Border.all(color: const Color(0xFFE6ECF8)),
+  border: Border.all(color: const Color(0xFFDED8CE)),
   boxShadow: const [
     BoxShadow(
       color: Color(0x59243CE6),
@@ -888,7 +888,7 @@ class _Stats extends StatelessWidget {
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF46506A),
+              color: Color(0xFF544D42),
             ),
           ),
         ],
@@ -942,7 +942,7 @@ class _PhoneSection extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF7B869E),
+            color: Color(0xFF544D42),
           ),
         ),
         const SizedBox(height: 14),
@@ -1106,7 +1106,7 @@ class _GlassChip extends StatelessWidget {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: const Color(0xFFE1EBFF),
+            color: const Color(0xFFEFE8DB),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, color: HomePalette.blue, size: 20),
@@ -1122,7 +1122,7 @@ class _GlassChip extends StatelessWidget {
             ),
             Text(
               sub,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF6A7590)),
+              style: const TextStyle(fontSize: 12, color: Color(0xFF544D42)),
             ),
           ],
         ),
@@ -1186,7 +1186,7 @@ class _Soon extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDBE7FF),
+                  color: const Color(0xFFEFE8DB),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(f.icon, color: HomePalette.blue, size: 22),
@@ -1220,7 +1220,7 @@ class _Soon extends StatelessWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFF3CC),
+                        color: const Color(0xFFF1ECE2),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Text(
@@ -1228,7 +1228,7 @@ class _Soon extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF8A6200),
+                          color: Color(0xFF544D42),
                         ),
                       ),
                     ),
@@ -1297,7 +1297,7 @@ class _CtaBand extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF7B869E),
+            color: Color(0xFF544D42),
           ),
         ),
         const SizedBox(height: 12),
@@ -1405,11 +1405,11 @@ class _Footer extends StatelessWidget {
       children: [
         Text(
           '© منصة بَنّاء',
-          style: TextStyle(fontSize: 12, color: Color(0xFF8A94AA)),
+          style: TextStyle(fontSize: 12, color: Color(0xFF544D42)),
         ),
         Text(
           'صُنع لأصحاب الأفكار',
-          style: TextStyle(fontSize: 12, color: Color(0xFF8A94AA)),
+          style: TextStyle(fontSize: 12, color: Color(0xFF544D42)),
         ),
       ],
     ),
