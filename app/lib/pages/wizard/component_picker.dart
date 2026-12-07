@@ -111,11 +111,11 @@ class ComponentPickerState extends State<ComponentPicker> {
     final chipsRow = Row(
       children: [
         for (final (f, label) in [
-          (_PickFilter.all, 'الكل (${arabicDigits(all.length)})'),
-          (_PickFilter.chosen, 'المحدد (${arabicDigits(chosenCount)})'),
+          (_PickFilter.all, 'الكل (${latinDigits(all.length)})'),
+          (_PickFilter.chosen, 'المحدد (${latinDigits(chosenCount)})'),
           (
             _PickFilter.notChosen,
-            'غير المحدد (${arabicDigits(all.length - chosenCount)})',
+            'غير المحدد (${latinDigits(all.length - chosenCount)})',
           ),
         ])
           Expanded(
@@ -347,7 +347,7 @@ class _GroupHeader extends StatelessWidget {
               ),
             ),
             Text(
-              '${arabicDigits(chosen)} من ${arabicDigits(total)}',
+              '${latinDigits(chosen)} من ${latinDigits(total)}',
               style: TextStyle(color: Pui.muted, fontSize: 12),
             ),
             const SizedBox(width: 6),
@@ -473,7 +473,7 @@ class _ComponentCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'بيضيف: ${arabicDigits(screens)} '
+                          'بيضيف: ${latinDigits(screens)} '
                           '${screens == 1 ? 'شاشة' : 'شاشات'}',
                           style: TextStyle(
                             color: Pui.muted,
