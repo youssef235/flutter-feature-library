@@ -30,8 +30,6 @@ String countLabel(int n) {
   return '${_digits('$n')} منتجات';
 }
 
-Color get _violet => MidnightTint.violet.acc;
-
 /// The so1 favorites screen: the المفضلة header with the product count
 /// and the 2-column product grid; the heart removes a card.
 /// Pure UI (rule 12).
@@ -59,7 +57,7 @@ class StoreFavoritesScreen extends StatelessWidget {
           body = Center(
             child: Text(
               'سجّل دخولك عشان تشوف مفضلتك',
-              style: TextStyle(color: Midnight.muted, fontSize: 14),
+              style: MidnightType.body.copyWith(color: Midnight.muted),
             ),
           );
         } else if (state.status == StoreFavoritesStatus.loading) {
@@ -73,7 +71,7 @@ class StoreFavoritesScreen extends StatelessWidget {
           body = Center(
             child: Text(
               'لسه مضفتش حاجة للمفضلة',
-              style: TextStyle(color: Midnight.muted),
+              style: MidnightType.body.copyWith(color: Midnight.muted),
             ),
           );
         } else {
@@ -83,7 +81,7 @@ class StoreFavoritesScreen extends StatelessWidget {
               crossAxisCount: gridColumns,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: 0.84,
+              childAspectRatio: 0.78,
             ),
             itemCount: state.favorites.length,
             itemBuilder: (context, i) => _FavoriteCard(
@@ -104,7 +102,9 @@ class StoreFavoritesScreen extends StatelessWidget {
                     ? null
                     : Text(
                         countLabel(state.count),
-                        style: TextStyle(fontSize: 11, color: Midnight.muted),
+                        style: MidnightType.micro.copyWith(
+                          color: Midnight.muted,
+                        ),
                       ),
               ),
               Expanded(child: body),
@@ -132,120 +132,94 @@ class _FavoriteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Midnight.glass,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Midnight.line),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: [Color(0xFF241A45), Color(0xFF15102B)],
-                  ),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    ContentImage(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Container(
+                    color: Midnight.placeholder,
+                    child: ContentImage(
                       imageUrl: product.imageUrl,
                       iconKey: product.iconKey,
-                      iconSize: 46,
-                      color: _violet,
+                      color: Midnight.muted,
                     ),
-                    PositionedDirectional(
-                      top: 8,
-                      start: 8,
-                      child: GestureDetector(
-                        onTap: removing ? null : onHeart,
-                        child: Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: const Color(0x99000000),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: removing
-                              ? const Padding(
-                                  padding: EdgeInsets.all(7),
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(
-                                  Icons.favorite,
-                                  color: SemanticColors.danger,
-                                  size: 15,
+                  ),
+                  PositionedDirectional(
+                    top: 0,
+                    start: 0,
+                    child: GestureDetector(
+                      onTap: removing ? null : onHeart,
+                      behavior: HitTestBehavior.opaque,
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: removing
+                            ? const Padding(
+                                padding: EdgeInsets.all(14),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
                                 ),
-                        ),
+                              )
+                            : Icon(
+                                Icons.favorite,
+                                color: Midnight.accent,
+                                size: 17,
+                              ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: Midnight.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    product.brand,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 9.5, color: Midnight.muted),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF8B5CF6),
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: const Icon(
-                          Icons.shopping_cart_outlined,
-                          size: 14,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        _price(product.price),
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w900,
-                          color: _violet,
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: MidnightSpace.x2 + 2),
+          Text(
+            product.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            product.brand,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: MidnightType.micro.copyWith(color: Midnight.muted),
+          ),
+          const SizedBox(height: MidnightSpace.x2),
+          Row(
+            children: [
+              Text(
+                _price(product.price),
+                style: MidnightType.bodyStrong.copyWith(
+                  color: Midnight.ink,
+                  fontFeatures: MidnightType.tabular,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Midnight.line),
+                ),
+                child: Icon(
+                  Icons.shopping_cart_outlined,
+                  size: 14,
+                  color: Midnight.ink,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
