@@ -92,6 +92,31 @@ const _third = StoreProduct(
   soldCount: 10,
 );
 
+/// A store whose dashboard carries a banner: it must win over the built-in one.
+final class _BannerHome implements StoreCatalogRepository {
+  @override
+  Future<StoreHome> home() async => StoreHome(
+    storeName: 'متجر يوسف',
+    categories: const [],
+    flashProducts: const [],
+    flashEndsAt: DateTime(2027),
+    newProducts: const [],
+    featuredProducts: const [_product],
+    banner: const StoreBanner(
+      imageUrl: 'https://example.invalid/banner.jpg',
+      title: 'معاطف المدينة',
+      subtitle: 'مجموعة الشتاء ٢٦',
+      ctaLabel: '',
+    ),
+  );
+
+  @override
+  Future<List<StoreProduct>> allProducts(StoreSort sort) async => const [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   late EventBus bus;
 
@@ -131,9 +156,8 @@ void main() {
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
   });
 
-  testWidgets('a store with one product shows it as a card, not as a hero', (
-    tester,
-  ) async {
+  testWidgets('a store with one product keeps the card and gets the built-in '
+      'banner', (tester) async {
     // allProducts throws: if the home reached for the listing, the screen
     // would fail instead of showing the pick the server sent.
     final cubit = StoreCatalogCubit(
@@ -143,9 +167,12 @@ void main() {
     addTearDown(cubit.close);
     await pumpHome(tester, cubit);
 
-    // A hero would eat the only product and leave the page looking empty, so
-    // a store with fewer than three products gets the card instead.
-    expect(find.byKey(const Key('store_home.hero')), findsNothing);
+    // The banner is built in now: a store with fewer than three products has
+    // no product to fill the hero, and the owner asked for a default banner
+    // instead of a page that opens on nothing. The product stays a card.
+    expect(find.byKey(const Key('store_home.hero')), findsOneWidget);
+    expect(find.text('متجر يوسف'), findsWidgets);
+    expect(find.text('تصفّح الأقسام'), findsOneWidget);
     expect(find.text('المنتجات'), findsOneWidget);
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
     expect(find.text('لسه مفيش منتجات'), findsNothing);
@@ -211,5 +238,19 @@ void main() {
 
     expect(find.text('لسه مفيش منتجات'), findsOneWidget);
     expect(find.text('المنتجات'), findsNothing);
+  });
+
+  testWidgets('a dashboard banner wins over the built-in one', (tester) async {
+    final cubit = StoreCatalogCubit(
+      repository: _BannerHome(),
+      eventBus: bus,
+    );
+    addTearDown(cubit.close);
+    await pumpHome(tester, cubit);
+
+    // The owner's own banner: its words, and not the built-in call to action.
+    expect(find.text('معاطف المدينة'), findsOneWidget);
+    expect(find.text('مجموعة الشتاء ٢٦'), findsOneWidget);
+    expect(find.text('تصفّح الأقسام'), findsNothing);
   });
 }

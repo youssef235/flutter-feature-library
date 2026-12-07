@@ -257,10 +257,24 @@ final class _HeroData {
       ])
         p.id: p,
     };
-    // A store that has only one or two products gets no hero: the hero would
-    // eat the only product and leave the page looking empty. Three products
-    // and up keep it.
-    if (products.length < 3) return null;
+    // A store that has only one or two products used to get no hero at all,
+    // so the page opened with nothing above the grid. The built-in banner
+    // takes that place: the store's own name on the placeholder surface,
+    // pointing at the categories. A dashboard banner still wins above, and a
+    // real product hero still wins below.
+    if (products.length < 3) {
+      // An empty store keeps its empty state: a banner over nothing is a
+      // promise the page cannot keep.
+      if (products.isEmpty) return null;
+      return _HeroData(
+        imageUrl: null,
+        iconKey: null,
+        kicker: '',
+        title: home.storeName.isEmpty ? 'المتجر' : home.storeName,
+        cta: 'تصفّح الأقسام',
+        productId: null,
+      );
+    }
     final first = products.values.first;
     return _HeroData(
       imageUrl: first.imageUrl,
