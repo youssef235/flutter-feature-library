@@ -12,6 +12,7 @@ import '../apps_api.dart';
 import '../apps_store.dart';
 import '../ui/app_icon.dart';
 import 'build_outputs.dart';
+import 'design_section.dart';
 import '../broadcast_dialog.dart';
 import '../components_screen.dart';
 import '../component_requires.dart';
@@ -307,6 +308,8 @@ class _AppDetailsBody extends StatelessWidget {
                 appId: app.id,
                 lazy: true,
               ),
+            const SizedBox(height: 22),
+            DesignSection(store: store, app: app),
             const SizedBox(height: 22),
             BuildOutputsSection(
               app: app,
