@@ -526,7 +526,7 @@ class _Avatar extends StatelessWidget {
   );
 }
 
-/// The one filled action of a screen, ink on bg.
+/// The one filled action of a screen: the accent, white label.
 class DashPrimaryButton extends StatelessWidget {
   const DashPrimaryButton(
     this.t, {
@@ -543,7 +543,7 @@ class DashPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: enabled ? t.ink : t.field,
+    color: enabled ? t.accent : t.field,
     child: InkWell(
       onTap: enabled ? onTap : null,
       child: Container(
@@ -553,7 +553,7 @@ class DashPrimaryButton extends StatelessWidget {
         child: Text(
           label,
           style: t
-              .p(12, FontWeight.w600, enabled ? t.bg : t.muted)
+              .p(12, FontWeight.w600, enabled ? Colors.white : t.muted)
               .copyWith(height: 1.2),
         ),
       ),
