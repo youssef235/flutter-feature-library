@@ -104,20 +104,23 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Row(
                           children: [
                             Container(
-                              width: 17,
-                              height: 17,
+                              width: 18,
+                              height: 18,
+                              alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                gradient: _remember ? authTint.gradient : null,
-                                borderRadius: BorderRadius.circular(5),
-                                border: _remember
-                                    ? null
-                                    : Border.all(color: Midnight.line),
+                                color: _remember ? Midnight.accent : null,
+                                borderRadius: BorderRadius.circular(2),
+                                border: Border.all(
+                                  color: _remember
+                                      ? Midnight.accent
+                                      : Midnight.line,
+                                ),
                               ),
                               child: _remember
                                   ? Icon(
                                       Icons.check,
-                                      size: 12,
-                                      color: authTint.ink,
+                                      size: 13,
+                                      color: Midnight.bg,
                                     )
                                   : null,
                             ),
@@ -136,9 +139,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         'نسيت كلمة المرور؟',
                         style: TextStyle(
-                          color: authTint.acc,
+                          color: Midnight.accent,
                           fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -154,33 +157,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 if (widget.config.socialLogin || socialOnly)
                   SocialSignInSection(onPressed: _socialNotAvailable),
-                const SizedBox(height: 18),
-                GestureDetector(
-                  onTap: () => Navigator.of(
-                    context,
-                  ).pushNamed(AuthFeature.registerRoute),
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: 'جديد على ${app ?? 'بَنّاء'}؟ ',
-                          style: TextStyle(color: Midnight.muted),
-                        ),
-                        TextSpan(
-                          text: app == null
-                              ? 'أنشئ حسابك مجانًا'
-                              : 'أنشئ حسابك',
-                          style: TextStyle(
-                            color: authTint.acc,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                ),
               ],
             ),
           );

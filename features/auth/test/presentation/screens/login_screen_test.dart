@@ -80,7 +80,7 @@ void main() {
     expect((cubit.state as AuthSignedIn).session.email, 'user@banna.app');
   });
 
-  testWidgets('the sign-up prompt carries the app name from the config', (
+  testWidgets('the header carries the app name from the config', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1200, 1800);
@@ -95,21 +95,22 @@ void main() {
         ),
       ),
     );
-    expect(find.textContaining('جديد على متجري؟'), findsOneWidget);
     expect(find.text('متجري'), findsOneWidget);
+    // One way to the register screen, in the header.
+    expect(find.textContaining('أنشئ حسابًا'), findsOneWidget);
     expect(find.textContaining('بَنّاء'), findsNothing);
     expect(find.textContaining('منصة توليد'), findsNothing);
     expect(find.textContaining('وبناءاتك'), findsNothing);
   });
 
-  testWidgets('without an app name the prompt keeps the platform name', (
+  testWidgets('without an app name the header keeps the platform name', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(harness());
-    expect(find.textContaining('جديد على بَنّاء؟'), findsOneWidget);
+    expect(find.text('بَنّاء'), findsOneWidget);
     expect(find.text('منصة توليد التطبيقات'), findsOneWidget);
   });
 

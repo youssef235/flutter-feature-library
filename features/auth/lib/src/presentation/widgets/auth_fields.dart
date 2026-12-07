@@ -3,12 +3,33 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../auth_config.dart';
 
-/// Platform tint shared by the auth screens (design/platform 06/07).
-MidnightTint get authTint => MidnightTint.platform;
+/// The auth screens belong to the app, not to the platform: they read the
+/// Atelier tokens in [Midnight] the way every other app screen does - the
+/// owner's accent, hairlines, square corners - and they follow the app's own
+/// light/dark setting. No gradient, no glow, no shadow, no card.
 
-/// Page frame of design/platform 06-signup and 07-login: brand on the
-/// right, the switch link on the left, one centered glass card, and the
-/// trust notes at the bottom on wide screens.
+/// The app's glyph in a hairline square: the mark every app screen uses.
+class AuthMark extends StatelessWidget {
+  const AuthMark({super.key, this.size = 40});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(2),
+      border: Border.all(color: Midnight.line),
+    ),
+    child: Icon(Icons.terminal, size: size * .5, color: Midnight.ink),
+  );
+}
+
+/// Page frame: the app's glyph and name on the right, the switch link on the
+/// left, one hairline under the header, and the form straight on the canvas.
+/// Trust notes sit at the bottom on wide screens.
 class AuthShell extends StatelessWidget {
   const AuthShell({
     super.key,
@@ -34,72 +55,68 @@ class AuthShell extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final hPad = wide ? 56.0 : 20.0;
     return MidnightScaffold(
-      tint: authTint,
-      child: Stack(
+      tint: MidnightTint.violet,
+      child: Column(
         children: [
-          Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(hPad, 22, hPad, 0),
-                child: Row(
-                  children: [
-                    // Both ends shrink: a long app name or a long prompt
-                    // shortens instead of overflowing the header row.
-                    Flexible(child: PlatformBrand(name: appName)),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      child: GestureDetector(
-                        key: switchKey,
-                        onTap: onSwitch,
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '$switchPrompt ',
-                                style: TextStyle(color: Midnight.muted),
-                              ),
-                              TextSpan(
-                                text: switchAction,
-                                style: TextStyle(
-                                  color: authTint.acc,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(16, 16, 16, wide ? 60 : 24),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 432),
-                      child: GlassCard(
-                        radius: 26,
-                        padding: const EdgeInsets.fromLTRB(38, 34, 38, 30),
-                        color: const Color(0x0DFFFFFF),
-                        child: child,
-                      ),
-                    ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(hPad, 18, hPad, 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      const AuthMark(),
+                      const SizedBox(width: 10),
+                      Flexible(child: _AuthBrandName(name: appName)),
+                    ],
                   ),
                 ),
+                const SizedBox(width: 12),
+                // The single call to the other screen lives here, once.
+                GestureDetector(
+                  key: switchKey,
+                  onTap: onSwitch,
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '$switchPrompt ',
+                          style: TextStyle(color: Midnight.muted),
+                        ),
+                        TextSpan(
+                          text: switchAction,
+                          style: TextStyle(
+                            color: Midnight.accent,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(height: 1, thickness: 1, color: Midnight.line),
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(20, 28, 20, wide ? 60 : 32),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: child,
+                ),
               ),
-            ],
+            ),
           ),
           if (wide && notes.isNotEmpty)
-            Positioned(
-              bottom: 26,
-              right: 56,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(56, 0, 56, 26),
               child: Row(
                 children: [
                   for (final n in notes) ...[
-                    Icon(n.$1, size: 14, color: authTint.acc),
+                    Icon(n.$1, size: 14, color: Midnight.accent),
                     const SizedBox(width: 6),
                     Text(
                       n.$2,
@@ -116,60 +133,63 @@ class AuthShell extends StatelessWidget {
   }
 }
 
-/// Card title: bold line with one gradient word, then the subtitle.
+/// A generated app shows its own name and no platform tagline. Null keeps
+/// the platform name and tagline, for the platform's own auth screens.
+class _AuthBrandName extends StatelessWidget {
+  const _AuthBrandName({this.name});
+
+  final String? name;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        name ?? 'بَنّاء',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: MidnightType.brand.copyWith(fontSize: 20, color: Midnight.ink),
+      ),
+      if (name == null) ...[
+        const SizedBox(height: 2),
+        Text(
+          'منصة توليد التطبيقات',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: MidnightType.link.copyWith(color: Midnight.muted),
+        ),
+      ],
+    ],
+  );
+}
+
+/// Card title: the mark, one headline in the app's display face, then the
+/// subtitle.
 class AuthHeading extends StatelessWidget {
-  const AuthHeading({
-    super.key,
-    required this.title,
-    this.gradientWord,
-    required this.subtitle,
-  });
+  const AuthHeading({super.key, required this.title, required this.subtitle});
 
   final String title;
-  final String? gradientWord;
   final String subtitle;
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
-      color: Midnight.ink,
-      fontSize: 27,
-      fontWeight: FontWeight.w800,
-    );
     return Column(
       children: [
-        Container(
-          width: 54,
-          height: 54,
-          margin: const EdgeInsets.only(bottom: 14),
-          decoration: BoxDecoration(
-            gradient: authTint.gradient,
-            borderRadius: BorderRadius.circular(17),
-            boxShadow: [
-              BoxShadow(
-                color: authTint.acc.withValues(alpha: .3),
-                blurRadius: 24,
-              ),
-            ],
-          ),
-          child: Icon(Icons.terminal, size: 26, color: authTint.ink),
+        const AuthMark(size: 54),
+        const SizedBox(height: 18),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: MidnightType.displayXl.copyWith(color: Midnight.ink),
         ),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          children: [
-            Text(title, style: style),
-            if (gradientWord != null)
-              GradientText(gradientWord!, tint: authTint, style: style),
-          ],
-        ),
-        const SizedBox(height: 7),
+        const SizedBox(height: 8),
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Midnight.muted, fontSize: 13.5),
+          style: TextStyle(color: Midnight.muted, fontSize: 12.5, height: 1.7),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 26),
       ],
     );
   }
@@ -301,8 +321,8 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
   }
 }
 
-/// Full-width gradient submit button that shows a spinner while
-/// [submitting].
+/// The screen's one primary action: a flat accent block, square, the same
+/// shape as the cart's checkout button. Shows a spinner while [submitting].
 class AuthSubmitButton extends StatelessWidget {
   const AuthSubmitButton({
     super.key,
@@ -321,12 +341,41 @@ class AuthSubmitButton extends StatelessWidget {
       padding: const EdgeInsets.only(top: 6),
       child: KeyedSubtree(
         key: const Key('auth.submit'),
-        child: GradientButton(
-          roomy: true,
-          tint: authTint,
-          label: label,
-          loading: submitting,
-          onPressed: submitting ? null : onPressed,
+        child: Material(
+          color: submitting
+              ? Midnight.accent.withValues(alpha: .55)
+              : Midnight.accent,
+          child: InkWell(
+            onTap: submitting ? null : onPressed,
+            child: SizedBox(
+              height: 50,
+              child: Center(
+                child: submitting
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Midnight.bg,
+                        ),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            style: MidnightType.section.copyWith(
+                              color: Midnight.bg,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -398,7 +447,7 @@ class AuthErrorBanner extends StatelessWidget {
         message,
         key: const Key('auth.error'),
         textAlign: TextAlign.start,
-        style: const TextStyle(color: SemanticColors.danger, fontSize: 12.5),
+        style: TextStyle(color: Midnight.danger, fontSize: 12.5),
       ),
     );
   }

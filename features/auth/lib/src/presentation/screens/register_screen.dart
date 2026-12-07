@@ -81,8 +81,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AuthHeading(
-                  title: 'أنشئ حسابك',
-                  gradientWord: app == null ? 'مجانًا' : 'الآن',
+                  title: app == null ? 'أنشئ حسابك مجانًا' : 'أنشئ حسابك الآن',
                   subtitle: app == null
                       ? 'دقيقة واحدة وتبدأ تبني أول تطبيق — بدون بطاقة ائتمان'
                       : 'دقيقة واحدة وتبدأ تستخدم $app',

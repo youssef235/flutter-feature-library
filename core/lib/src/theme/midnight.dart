@@ -596,8 +596,8 @@ class GlassField extends StatelessWidget {
               label,
               style: TextStyle(
                 color: Midnight.label,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -612,7 +612,7 @@ class GlassField extends StatelessWidget {
               hintText: hint,
               hintStyle: TextStyle(color: Midnight.muted, fontSize: 13.5),
               filled: true,
-              fillColor: const Color(0x0DFFFFFF),
+              fillColor: Midnight.glass,
               prefixText: prefixText,
               prefixIcon: icon == null
                   ? null
@@ -622,11 +622,12 @@ class GlassField extends StatelessWidget {
                 horizontal: 14,
                 vertical: roomy ? 20.5 : 15,
               ),
+              errorStyle: TextStyle(color: Midnight.danger, fontSize: 11.5),
               border: _border(Midnight.line),
               enabledBorder: _border(Midnight.line),
-              focusedBorder: _border(Theme.of(context).colorScheme.primary),
-              errorBorder: _border(const Color(0xFFF87171)),
-              focusedErrorBorder: _border(const Color(0xFFF87171)),
+              focusedBorder: _border(Midnight.accent),
+              errorBorder: _border(Midnight.danger),
+              focusedErrorBorder: _border(Midnight.danger),
             ),
           ),
         ],
@@ -635,7 +636,7 @@ class GlassField extends StatelessWidget {
   }
 
   static OutlineInputBorder _border(Color c) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(13),
+    borderRadius: BorderRadius.circular(2),
     borderSide: BorderSide(color: c),
   );
 }
@@ -841,42 +842,26 @@ class GlassSegmented extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: const Color(0x0DFFFFFF),
-      borderRadius: BorderRadius.circular(13),
-      border: Border.all(color: Midnight.line),
-    ),
+    // Atelier: a hairline frame, square, and the chosen tab in the accent.
+    decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
     child: Row(
       children: [
         for (var i = 0; i < labels.length; i++)
           Expanded(
             child: GestureDetector(
               key: Key('seg.$i'),
+              behavior: HitTestBehavior.opaque,
               onTap: () => onChanged(i),
               child: Container(
                 padding: EdgeInsets.symmetric(vertical: roomy ? 13 : 10),
                 alignment: Alignment.center,
-                decoration: i == index
-                    ? BoxDecoration(
-                        color: Midnight.glass2,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Midnight.line),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x40000000),
-                            blurRadius: 10,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
-                      )
-                    : null,
+                color: i == index ? Midnight.accent : null,
                 child: Text(
                   labels[i],
                   style: TextStyle(
-                    color: i == index ? Midnight.ink : Midnight.muted,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
+                    color: i == index ? Midnight.bg : Midnight.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -931,8 +916,7 @@ class SocialButton extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 13),
       decoration: BoxDecoration(
-        color: Midnight.glass2,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(2),
         border: Border.all(color: Midnight.line),
       ),
       child: Row(
