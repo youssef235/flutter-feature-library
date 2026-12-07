@@ -55,6 +55,7 @@ import 'shell/embed_route.dart';
 import 'shell/app_config.dart';
 import 'shell/embed_session.dart';
 import 'build_config.dart';
+import 'platform_flags.dart';
 import 'connectors/core_connector.dart';
 import 'connectors/connector.dart';
 import 'connectors/connector_host.dart';
@@ -677,8 +678,21 @@ class _BannaAppState extends State<BannaApp> {
     if (client == null || BuildConfig.appId.isEmpty) return;
     try {
       final config = await loadServerAppConfig(client);
-      final features = config?.features;
-      if (features == null || !mounted) return;
+      if (config == null || !mounted) return;
+      // The server's look wins over the build's defaults: an app the owner
+      // re-coloured from the dashboard has to look that way in the app too.
+      // A missing theme leaves the build's own colours alone.
+      final theme = config.theme;
+      if (theme != null && theme.isNotEmpty) {
+        MidnightThemeConfig.apply(theme);
+        // Dark mode is hidden (platform_flags.dart): a server that asks for
+        // it still gets the light look.
+        MidnightThemeConfig.light =
+            !(darkModeEnabled && theme['mode'] == 'dark');
+        setState(() {});
+      }
+      final features = config.features;
+      if (features == null) return;
       final shown = shownFeatures(BuildConfig.enabledFeatures, features);
       if (shown.length == BuildConfig.enabledFeatures.length) return;
       setState(() => _serverFeatures = shown);
