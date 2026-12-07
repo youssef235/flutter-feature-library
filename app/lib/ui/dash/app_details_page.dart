@@ -1,0 +1,369 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_auth/feature_auth.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../apps_api.dart';
+import '../../apps_store.dart';
+import 'shell.dart';
+
+/// One app, seen from the platform side: where its build stands, what came out
+/// of it, and the few facts that belong to the app rather than to the person.
+///
+/// Two columns on a desktop (700 main + 36 gap + 340 side) and one column on a
+/// phone, with the side blocks stacked under the main ones.
+class DashAppDetailsPage extends StatelessWidget {
+  const DashAppDetailsPage({
+    super.key,
+    required this.store,
+    required this.features,
+    required this.appId,
+  });
+
+  final AppsStore store;
+  final List<FeatureModule> features;
+  final String appId;
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = features.whereType<AuthFeature>().firstOrNull;
+    return BlocBuilder<AuthCubit, AuthState>(
+      bloc: auth?.cubit,
+      builder: (context, state) {
+        final session = state is AuthSignedIn ? state.session : null;
+        final owner = (session?.displayName.isNotEmpty ?? false)
+            ? session!.displayName
+            : (session?.email ?? '');
+        store.bindUser(session?.userId);
+        return ListenableBuilder(
+          listenable: store,
+          builder: (context, _) {
+            final app = store.byId(appId);
+            if (app == null) {
+              return DashShell(
+                name: owner,
+                crumbs: const ['تطبيقاتي', 'تفاصيل التطبيق'],
+                active: 'apps',
+                store: store,
+                onHome: () => Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil('/home', (_) => false),
+                onApps: () => Navigator.of(context).popUntil((r) => r.isFirst),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('التطبيق مش موجود', style: Dash.of(context).a(17)),
+                    const SizedBox(height: 8),
+                    Text(
+                      'يمكن اتحذف، أو الرابط قديم.',
+                      style: Dash.of(
+                        context,
+                      ).p(12, FontWeight.w400, Dash.of(context).muted),
+                    ),
+                  ],
+                ),
+              );
+            }
+            return DashShell(
+              name: owner,
+              crumbs: ['تطبيقاتي', app.name],
+              active: 'apps',
+              store: store,
+              onHome: () => Navigator.of(
+                context,
+              ).pushNamedAndRemoveUntil('/home', (_) => false),
+              onApps: () => Navigator.of(context).popUntil((r) => r.isFirst),
+              child: _Body(t: Dash.of(context), store: store, app: app),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body({required this.t, required this.store, required this.app});
+
+  final Dash t;
+  final AppsStore store;
+  final AppProject app;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final twoColumns = width >= 1000;
+    final main = _Main(t: t, store: store, app: app);
+    if (!twoColumns) return main;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: main),
+        const SizedBox(width: 36),
+        SizedBox(width: 340, child: _Side(t: t, app: app)),
+      ],
+    );
+  }
+}
+
+class _Main extends StatelessWidget {
+  const _Main({required this.t, required this.store, required this.app});
+
+  final Dash t;
+  final AppsStore store;
+  final AppProject app;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Header(t: t, store: store, app: app),
+      const SizedBox(height: 24),
+      _BuildState(t: t, app: app),
+    ],
+  );
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.t, required this.store, required this.app});
+
+  final Dash t;
+  final AppsStore store;
+  final AppProject app;
+
+  @override
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 700;
+    final meta = [
+      app.template.title,
+      _stateWord(app),
+    ].join(' · ');
+    final title = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(app.name, style: t.a(30)),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: app.hasSuccessfulBuild ? t.ink : t.muted,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                meta,
+                style: t.p(12, FontWeight.w400, t.muted),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    final action = _action(context);
+    if (narrow) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          title,
+          const SizedBox(height: 16),
+          SizedBox(height: 44, child: action),
+        ],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: title),
+        const SizedBox(width: 16),
+        SizedBox(height: 40, child: action),
+      ],
+    );
+  }
+
+  /// One button, and it is the one this state calls for. A disabled button is
+  /// drawn in full ink with a border, never faded: the words stay readable.
+  Widget _action(BuildContext context) {
+    if (app.building) {
+      return DashGhostButton(t, label: 'استنى', enabled: false, onTap: () {});
+    }
+    if (app.hasSuccessfulBuild) {
+      return DashPrimaryButton(
+        t,
+        label: 'تحميل APK',
+        onTap: () => store.downloadApk(app.id),
+      );
+    }
+    return DashPrimaryButton(
+      t,
+      label: app.build == null ? 'ابدأ البناء' : 'جرّب تاني',
+      onTap: () => store.startBuild(app.id),
+    );
+  }
+}
+
+/// Where the build stands, as one row. The words come from the build itself:
+/// no state is invented and a finished app never says «قيد البناء».
+class _BuildState extends StatelessWidget {
+  const _BuildState({required this.t, required this.app});
+
+  final Dash t;
+  final AppProject app;
+
+  @override
+  Widget build(BuildContext context) {
+    final build = app.build;
+    final failed =
+        build != null &&
+        (build.status == BuildStatus.failure ||
+            build.status == BuildStatus.timedOut ||
+            build.status == BuildStatus.canceled);
+    final ready = app.hasSuccessfulBuild;
+    final word = app.building
+        ? 'قيد البناء'
+        : (ready ? 'جاهز' : (failed ? 'فشل البناء' : 'مفيش بيلد لسه'));
+    final note = app.building
+        ? 'بنبلّغك أول ما يخلص'
+        : (ready
+              ? 'آخر بيلد ناجح'
+              : (failed
+                    ? (build.failureMessage ?? 'البيلد وقف قبل ما يخلص')
+                    : 'أول بيلد بياخد حوالي ٤ دقايق'));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Label(t, 'حالة البيلد'),
+        const SizedBox(height: 12),
+        Container(
+          height: 56,
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: t.line),
+              bottom: BorderSide(color: t.line),
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: failed ? t.accent : t.ink,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(word, style: t.p(13, FontWeight.w600, t.ink)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  note,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.p(11, FontWeight.w400, t.muted),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Side extends StatelessWidget {
+  const _Side({required this.t, required this.app});
+
+  final Dash t;
+  final AppProject app;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Label(t, 'معلومات'),
+      const SizedBox(height: 12),
+      _Info(t, label: 'النوع', value: app.template.title),
+      _Info(t, label: 'الحالة', value: _stateWord(app)),
+      _Info(
+        t,
+        label: 'اتخلق',
+        value: _date(app.createdAt),
+      ),
+      _Info(
+        t,
+        label: 'المكونات',
+        value: '${dashDigits('${app.components.length}')} فيتشر',
+      ),
+    ],
+  );
+}
+
+class _Info extends StatelessWidget {
+  const _Info(this.t, {required this.label, required this.value});
+
+  final Dash t;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 40,
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: t.line)),
+    ),
+    child: Row(
+      children: [
+        Text(label, style: t.p(11, FontWeight.w400, t.muted)),
+        const Spacer(),
+        Flexible(
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.end,
+            style: t.p(11.5, FontWeight.w400, t.ink),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Label extends StatelessWidget {
+  const _Label(this.t, this.text);
+
+  final Dash t;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: t
+        .p(11, FontWeight.w400, t.muted)
+        .copyWith(letterSpacing: 1.1),
+  );
+}
+
+/// The state as the platform reports it. «منشور» و«متوقف» are not states the
+/// server has, so they can never appear here.
+String _stateWord(AppProject app) {
+  if (app.building) return 'قيد البناء';
+  if (app.hasSuccessfulBuild) return 'جاهز';
+  final status = app.build?.status;
+  if (status == BuildStatus.failure ||
+      status == BuildStatus.timedOut ||
+      status == BuildStatus.canceled) {
+    return 'فشل البناء';
+  }
+  return 'مسودة';
+}
+
+String _date(int millis) {
+  final d = DateTime.fromMillisecondsSinceEpoch(millis);
+  return '${dashDigits('${d.day}')}/${dashDigits('${d.month}')}/${dashDigits('${d.year}')}';
+}
