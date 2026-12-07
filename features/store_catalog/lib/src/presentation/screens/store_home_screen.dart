@@ -293,7 +293,7 @@ class _BarIcon extends StatelessWidget {
   final VoidCallback onTap;
   final String keyName;
 
-  /// The host's live count: a circle in the accent, nothing at zero.
+  /// The host's live count: a square in the accent, nothing at zero.
   final int badge;
 
   @override
@@ -319,17 +319,14 @@ class _BarIcon extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 3),
                   height: 15,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Midnight.accent,
-                    shape: BoxShape.circle,
-                  ),
+                  decoration: BoxDecoration(color: Midnight.accent),
                   child: Text(
                     arabicDigits('$badge'),
-                    style: const TextStyle(
+                    style: MidnightType.micro.copyWith(
                       fontSize: 9,
                       height: 1,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: Midnight.bg,
                     ),
                   ),
                 ),
