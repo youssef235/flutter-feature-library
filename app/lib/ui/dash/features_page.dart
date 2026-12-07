@@ -305,7 +305,7 @@ class _Filters extends StatelessWidget {
           runSpacing: 7,
           children: [
             for (final e in counts.entries)
-              _Chip(
+              DashChip(
                 t,
                 label: e.key,
                 count: e.value,
@@ -343,49 +343,6 @@ class _Filters extends StatelessWidget {
         ),
       ),
     ],
-  );
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip(
-    this.t, {
-    required this.label,
-    required this.count,
-    required this.active,
-    required this.onTap,
-  });
-
-  final Dash t;
-  final String label;
-  final int count;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: active ? t.ink : Colors.transparent,
-    child: InkWell(
-      onTap: onTap,
-      child: Container(
-        height: 32,
-        padding: const EdgeInsets.symmetric(horizontal: 15),
-        decoration: BoxDecoration(
-          border: Border.all(color: active ? t.ink : t.line),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(label, style: t.p(11, FontWeight.w400, active ? t.bg : t.ink)),
-            const SizedBox(width: 6),
-            Text(
-              dashDigits('$count'),
-              // Full strength, never a faded copy: a counter is text too.
-              style: t.p(10, FontWeight.w400, active ? t.bg : t.muted),
-            ),
-          ],
-        ),
-      ),
-    ),
   );
 }
 
