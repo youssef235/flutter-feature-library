@@ -172,21 +172,38 @@ class _AppDetailsBody extends StatelessWidget {
                       ),
                       const SizedBox(width: 14),
                       Expanded(
-                        child: Text(
-                          build == null
-                              ? '● مسودة — لم يبدأ البناء'
-                              : '● ${status!.label}',
-                          style: TextStyle(
-                            color: ready
-                                ? Pui.accent
-                                : failed
-                                ? Pui.danger
-                                : build == null
-                                ? Pui.muted
-                                : Pui.warn,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                          ),
+                        child: Row(
+                          children: [
+                            PuiStatusDot(
+                              size: 8,
+                              color: ready
+                                  ? Pui.accent
+                                  : failed
+                                  ? Pui.danger
+                                  : build == null
+                                  ? Pui.muted
+                                  : Pui.warn,
+                            ),
+                            const SizedBox(width: 7),
+                            Flexible(
+                              child: Text(
+                                build == null
+                                    ? 'مسودة — لم يبدأ البناء'
+                                    : status!.label,
+                                style: TextStyle(
+                                  color: ready
+                                      ? Pui.accent
+                                      : failed
+                                      ? Pui.danger
+                                      : build == null
+                                      ? Pui.muted
+                                      : Pui.warn,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],

@@ -563,7 +563,7 @@ class _AppCard extends StatelessWidget {
     final running = app.building;
     final failed =
         status == BuildStatus.failure || status == BuildStatus.timedOut;
-    final badge = status == null ? '● مسودة' : '● ${status.label}';
+    final badge = status == null ? 'مسودة' : status.label;
     final badgeColor = ready
         ? Pui.accent
         : failed
@@ -627,13 +627,20 @@ class _AppCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(2),
                   border: Border.all(color: Pui.line),
                 ),
-                child: Text(
-                  badge,
-                  style: TextStyle(
-                    color: badgeColor,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PuiStatusDot(color: badgeColor),
+                    const SizedBox(width: 6),
+                    Text(
+                      badge,
+                      style: TextStyle(
+                        color: badgeColor,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

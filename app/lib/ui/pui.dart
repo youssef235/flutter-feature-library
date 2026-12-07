@@ -277,6 +277,22 @@ class PuiIconTile extends StatelessWidget {
   );
 }
 
+/// The status dot: a fixed 7px circle in the status colour. It is drawn, not
+/// typed, so it never drifts with the font baseline like a "●" character.
+class PuiStatusDot extends StatelessWidget {
+  const PuiStatusDot({super.key, required this.color, this.size = 7});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+  );
+}
+
 /// A painted chevron. The dashboard used to write an arrow character (→ / ←)
 /// next to its labels; the Arabic font has no glyph for it and drew a box.
 /// This draws the shape itself, so it never depends on the font.

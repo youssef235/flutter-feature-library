@@ -25,21 +25,27 @@ String? normalizeHex(String raw) {
 }
 
 /// The twelve hues of the grid at one lightness, in the order they are drawn.
-const List<int> _hues = [
-  0,
-  30,
-  60,
-  90,
-  120,
-  150,
-  180,
-  210,
-  240,
-  270,
-  300,
-  330,
+/// Sixteen colours picked to live next to the Atelier palette: clay, ink,
+/// olive, dusty blue, terracotta and warm grey. The platform accent is first,
+/// so the owner can always get back to it. No default Material sweep.
+const List<int> _atelierSwatches = [
+  0xFF8C3B23, // the platform accent
+  0xFFA6563C, // rust
+  0xFFD3775A, // clay
+  0xFF9C6B4A, // burnt sienna
+  0xFFB08A5A, // sand
+  0xFFC9A227, // ochre
+  0xFF6B6B3A, // olive
+  0xFF55694B, // olive green
+  0xFF3E5C50, // deep green
+  0xFF3F5B7A, // dusty blue
+  0xFF5B5B7A, // dusty indigo
+  0xFF7C8CA1, // soft blue grey
+  0xFF8E5A6B, // muted plum
+  0xFF7A6A5A, // warm grey
+  0xFF4A4437, // label ink
+  0xFF17150F, // ink
 ];
-const List<double> _lightnesses = [0.62, 0.48, 0.34];
 
 /// WCAG contrast ratio between [a] and [b], from 1 to 21.
 double contrastRatio(Color a, Color b) {
@@ -107,23 +113,12 @@ class _CustomColorDialogState extends State<_CustomColorDialog> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final lightness in _lightnesses)
-                  for (final hue in _hues)
-                    _Swatch(
-                      color: HSLColor.fromAHSL(1, hue.toDouble(), 0.62, lightness)
-                          .toColor(),
-                      chosen: false,
-                      onTap: () => _pick(
-                        _toHex(
-                          HSLColor.fromAHSL(
-                            1,
-                            hue.toDouble(),
-                            0.62,
-                            lightness,
-                          ).toColor(),
-                        ),
-                      ),
-                    ),
+                for (final v in _atelierSwatches)
+                  _Swatch(
+                    color: Color(v),
+                    chosen: false,
+                    onTap: () => _pick(_toHex(Color(v))),
+                  ),
               ],
             ),
             const SizedBox(height: 14),

@@ -53,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.apps.length, 1);
     expect(find.text('تطبيقي الجديد'), findsWidgets);
-    expect(find.text('● مسودة — لم يبدأ البناء'), findsOneWidget);
+    expect(find.text('مسودة — لم يبدأ البناء'), findsOneWidget);
     expect(find.byKey(const Key('start_build')), findsOneWidget);
     expect(find.byKey(const Key('download_apk')), findsNothing);
 
