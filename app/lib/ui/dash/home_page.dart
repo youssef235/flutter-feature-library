@@ -165,7 +165,7 @@ class _Hero extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: Text(
-            'اختار القالب والفيتشرز، شوف المعاينة، ونزّل التطبيق. كل ده من هنا.',
+            'اختار القالب والفيتشرز، شوف المعاينة، ونزّل التطبيق.',
             style: t.p(12, FontWeight.w400, t.muted).copyWith(height: 1.6),
           ),
         ),
