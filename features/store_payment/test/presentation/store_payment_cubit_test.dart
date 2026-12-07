@@ -45,8 +45,7 @@ void main() {
     addTearDown(online.close);
     await online.loadFor('u1', total: 4292, orderNumber: 'SO-1');
     final completed = bus.on<StorePaymentCompleted>().first;
-    await online.select(StorePaymentChoice.installments);
-    online.selectInstallment(6);
+    await online.select(StorePaymentChoice.savedCard);
 
     await online.pay();
     expect(online.state.completed, isFalse, reason: 'nothing paid yet');
@@ -56,7 +55,8 @@ void main() {
     repository.settle(intentId, PaymentIntentStatus.paid);
     final event = await completed;
 
-    expect(event.installmentMonths, 6);
+    expect(event.installmentMonths, isNull);
+    expect(event.methodLabel, 'البطاقة');
     expect(event.total, 4292);
     expect(online.state.completed, isTrue);
   });
@@ -71,6 +71,19 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(event!.methodLabel, 'الدفع عند الاستلام');
     expect(event!.installmentMonths, isNull);
+  });
+
+  test('an option that is not built yet pays nothing', () async {
+    await cubit.loadFor('u1', total: 4292, orderNumber: 'SO-1');
+    var completed = 0;
+    final sub = bus.on<StorePaymentCompleted>().listen((_) => completed++);
+    addTearDown(sub.cancel);
+    await cubit.select(StorePaymentChoice.installments);
+    await cubit.pay();
+    await Future<void>.delayed(Duration.zero);
+    expect(completed, 0);
+    expect(cubit.state.completed, isFalse);
+    expect(cubit.state.intent, isNull);
   });
 
   test('a bad card is rejected with a friendly error', () async {

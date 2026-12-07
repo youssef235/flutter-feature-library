@@ -60,8 +60,9 @@ final class StorePaymentState {
 
   /// The selected option's display label for the completion event.
   String get selectedLabel => switch (choice) {
-    StorePaymentChoice.savedCard =>
-      methods.isNotEmpty ? methods.first.title : 'البطاقة',
+    // The card is typed on Paymob's own checkout page, so the label names the
+    // card payment, not a saved card the app would have charged.
+    StorePaymentChoice.savedCard => 'البطاقة',
     StorePaymentChoice.cashOnDelivery => 'الدفع عند الاستلام',
     StorePaymentChoice.wallet => 'محفظة إلكترونية',
     StorePaymentChoice.installments => 'تقسيط',

@@ -12,6 +12,10 @@ import '../widgets/orders_format.dart';
 /// paid totals, address and payment, actions. Arabic-first RTL, pure UI
 /// (rule 12). The host wires [onTrack], [onReorder] and [onHelp]
 /// (rule 11); an action without a callback is not drawn.
+/// The order step the payments side adds once Paymob settles an order. The
+/// detail screen trusts it, and only it, for the paid status.
+const String paidOnlineStep = 'اتدفع أونلاين';
+
 class OrderDetailScreen extends StatelessWidget {
   const OrderDetailScreen({
     super.key,
@@ -173,7 +177,13 @@ class OrderDetailScreen extends StatelessWidget {
               const SizedBox(height: 14),
               _fact('العنوان', order.addressLabel),
               _fact('الدفع', order.paymentLabel),
-              if (order.status == OrderStatus.delivered)
+              // Only the gateway's own paid step makes an order paid; a
+              // delivered order on cash on delivery says nothing here.
+              if (order.steps.any(
+                (s) =>
+                    s.label == paidOnlineStep &&
+                    s.state == TrackingStepState.done,
+              ))
                 _fact('حالة الدفع', 'تم الدفع بنجاح'),
               if (order.notes != null) _fact('ملاحظات', order.notes!),
               const SizedBox(height: 16),
