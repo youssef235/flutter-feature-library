@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/app_pages.dart';
 import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/pages/wizard/component_picker.dart';
 import 'package:banna_app/ui/dash/shell.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,16 +68,20 @@ void main() {
     await tester.pump();
     final cards = find.textContaining('بيضيف:').evaluate().length;
     expect(cards, greaterThan(0));
-    expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(cards));
-    expect(find.byIcon(Icons.add_circle_outline_rounded), findsNothing);
+    // The mark on a card is the dashboard's 1.4 tick now, not a filled
+    // Material circle: one tick per card, and none when nothing is chosen.
+    final ticks = find.descendant(
+      of: find.byType(ComponentPicker),
+      matching: find.byType(DashTick),
+    );
+    expect(ticks, findsNWidgets(cards));
 
     await tester.ensureVisible(
       find.byKey(const Key('component-filter-notChosen')),
     );
     await tester.tap(find.byKey(const Key('component-filter-notChosen')));
     await tester.pump();
-    expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
-    expect(find.byIcon(Icons.add_circle_outline_rounded), findsWidgets);
+    expect(ticks, findsNothing);
   });
 
   testWidgets('components are grouped, counted, and pinned above a bar', (

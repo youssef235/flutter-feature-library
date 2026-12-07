@@ -521,6 +521,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
             const SizedBox(height: 18),
             TextField(
               key: const Key('wizard.name.field'),
+              // The theme leaves the caret its default teal; the
+              // dashboard's caret is ink.
+              cursorColor: Pui.ink,
               controller: _name,
               autofocus: true,
               style: TextStyle(

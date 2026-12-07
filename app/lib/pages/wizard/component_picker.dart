@@ -1,6 +1,6 @@
 import 'package:app_core/app_core.dart';
 
-import '../../ui/feature_icon3d.dart';
+import '../../ui/dash/shell.dart';
 import '../../ui/pui.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -411,11 +411,10 @@ class _ComponentCard extends StatelessWidget {
             ),
           ),
         ),
-        Icon(
-          on ? Icons.check_circle_rounded : Icons.add_circle_outline_rounded,
-          color: on ? Pui.accent : Pui.muted,
-          size: 20,
-        ),
+        if (on)
+          DashTick(color: Pui.ink, size: 14)
+        else
+          const SizedBox(width: 14, height: 14),
       ],
     );
     final titleText = Text(
@@ -467,11 +466,22 @@ class _ComponentCard extends StatelessWidget {
         ],
       ],
     );
-    final art = FeatureIcon3D(
-      id: id,
-      size: 48,
-      iconKey: id,
-      fallbackIcon: info?.icon ?? Icons.extension_rounded,
+    // A square box with the same line icon the rest of the dashboard
+    // draws, not the 3D art: the picker sits inside the wizard's shell now.
+    final art = Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(color: on ? Pui.ink : Pui.line),
+      ),
+      child: BannaIcon(
+        id,
+        size: 17,
+        color: on ? Pui.ink : Pui.muted,
+        fallbackIcon: info?.icon ?? Icons.extension_rounded,
+      ),
     );
     final hintText = hint == null
         ? null
