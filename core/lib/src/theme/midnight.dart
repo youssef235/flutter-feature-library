@@ -350,11 +350,22 @@ abstract final class MidnightSpace {
 /// Radii. Images and badges are square; only swatches and the cart count are
 /// circles.
 abstract final class MidnightRadius {
-  static const double image = 0;
-  static const double badge = 0;
+  /// Product and category photos: 12 on every app type, the reference's own
+  /// corner. Photos are the one thing in this language that is rounded.
+  static const double image = 12;
+
+  /// A badge that sits on a photo: a pill, so it never fights the corner.
+  static const double badge = 999;
+
+  /// Avatars and category circles.
   static const double circle = 999;
 
-  /// The hero scrim and the nav bar need no radius either.
+  /// Search field, filter chips and the floating bottom bar.
+  static const double pill = 999;
+
+  /// The brand header where it meets the page.
+  static const double header = 20;
+
   static const double none = 0;
 }
 

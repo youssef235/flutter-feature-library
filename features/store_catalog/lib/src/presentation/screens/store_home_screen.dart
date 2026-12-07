@@ -19,13 +19,33 @@ import 'store_product_screen.dart';
 /// the sections. Photography and type carry the page; there are no cards, no
 /// rounded images and no shadows. Pure UI (rule 12): the template's bottom nav
 /// belongs to the host shell, not this feature.
-class StoreHomeScreen extends StatelessWidget {
+class StoreHomeScreen extends StatefulWidget {
   const StoreHomeScreen({super.key, required this.config, this.cartCount});
 
   final StoreCatalogConfig config;
 
   /// The host's cart count; null keeps the icon bare.
   final ValueListenable<int>? cartCount;
+
+  @override
+  State<StoreHomeScreen> createState() => _StoreHomeScreenState();
+}
+
+/// The three orders the reference's chip row offers. Local only: it sorts what
+/// the page already holds, it never asks the server for a second list.
+enum _Sort { featured, cheapest, dearest }
+
+class _StoreHomeScreenState extends State<StoreHomeScreen> {
+  _Sort _sort = _Sort.featured;
+
+  StoreCatalogConfig get config => widget.config;
+  ValueListenable<int>? get cartCount => widget.cartCount;
+
+  List<StoreProduct> _sorted(List<StoreProduct> items) => switch (_sort) {
+    _Sort.featured => items,
+    _Sort.cheapest => [...items]..sort((a, b) => a.price.compareTo(b.price)),
+    _Sort.dearest => [...items]..sort((a, b) => b.price.compareTo(a.price)),
+  };
 
   void _openListing(BuildContext context, StoreCategory category) {
     final cubit = context.read<StoreCatalogCubit>();
@@ -157,12 +177,23 @@ class StoreHomeScreen extends StatelessWidget {
                     }
                   },
                 ),
-              if (home.categories.isNotEmpty)
+              if (home.categories.isNotEmpty) ...[
+                const SizedBox(height: MidnightSpace.x4),
                 _CategoryRow(
                   categories: home.categories,
+                  // A category circle shows the owner's own category photo,
+                  // else the first real product photo inside it. Never a
+                  // picture nothing in the store backs.
+                  products: homeProducts.values.toList(),
                   onAll: () => _openAll(context),
                   onPick: (c) => _openListing(context, c),
                 ),
+                const SizedBox(height: MidnightSpace.x3),
+                _SortChips(
+                  value: _sort,
+                  onChanged: (v) => setState(() => _sort = v),
+                ),
+              ],
               if (newest.isNotEmpty) ...[
                 const SizedBox(height: MidnightSpace.section),
                 _SectionHeader(
@@ -171,7 +202,7 @@ class StoreHomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: MidnightSpace.x3),
                 _Grid(
-                  products: newest,
+                  products: _sorted(newest),
                   favoriteIds: state.favoriteIds,
                   onProduct: (p) => _openProduct(context, p.id),
                   onFavorite: (p) =>
@@ -290,6 +321,9 @@ final class _HeroData {
 
 /// The app bar: the store's name at the leading edge, search and cart at the
 /// trailing one, 52 tall, a hairline underneath.
+/// The brand header: the owner's own colour, a shallow wave along its bottom
+/// edge, the store's name and the bag, and the search field inside it. This is
+/// the block that stops the home opening on a bare white page.
 class _Bar extends StatelessWidget {
   const _Bar({
     required this.storeName,
@@ -305,35 +339,105 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: MidnightSize.appBar,
-      padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.gutter),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Midnight.line)),
-      ),
-      child: Row(
-        children: [
-          Text(
-            storeName,
-            key: const Key('store_home.brand'),
-            style: MidnightType.brand.copyWith(color: Midnight.ink),
-          ),
-          const Spacer(),
-          _BarIcon(icon: Icons.search, onTap: onSearch, keyName: 'home.search'),
-          const SizedBox(width: MidnightSpace.x2),
-          ValueListenableBuilder<int>(
-            valueListenable: cartCount ?? ValueNotifier<int>(0),
-            builder: (context, count, _) => _BarIcon(
-              icon: Icons.shopping_bag_outlined,
-              onTap: onCart,
-              keyName: 'home.cart',
-              badge: count,
+    final top = MediaQuery.paddingOf(context).top;
+    return ClipPath(
+      clipper: const _HeaderWave(),
+      child: Container(
+        color: Midnight.accent,
+        padding: EdgeInsets.fromLTRB(
+          MidnightSpace.gutter,
+          top + MidnightSpace.x3,
+          MidnightSpace.gutter,
+          MidnightSpace.x6,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    storeName,
+                    key: const Key('store_home.brand'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: MidnightType.brand.copyWith(
+                      color: Midnight.bg,
+                      fontSize: 21,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: MidnightSpace.x2),
+                ValueListenableBuilder<int>(
+                  valueListenable: cartCount ?? ValueNotifier<int>(0),
+                  builder: (context, count, _) => _BarIcon(
+                    icon: Icons.shopping_bag_outlined,
+                    onTap: onCart,
+                    keyName: 'home.cart',
+                    badge: count,
+                    onBrand: true,
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: MidnightSpace.x3),
+            GestureDetector(
+              key: const Key('home.search'),
+              behavior: HitTestBehavior.opaque,
+              onTap: onSearch,
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: Midnight.bg,
+                  borderRadius: BorderRadius.circular(MidnightRadius.pill),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.search, size: 18, color: Midnight.muted),
+                    const SizedBox(width: MidnightSpace.x2),
+                    Text(
+                      'ابحث عن منتجات',
+                      style: MidnightType.body.copyWith(color: Midnight.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// The header's bottom edge: one shallow wave, the same on every app type.
+class _HeaderWave extends CustomClipper<Path> {
+  const _HeaderWave();
+
+  @override
+  Path getClip(Size size) {
+    final p = Path()..lineTo(0, size.height - 16);
+    p.quadraticBezierTo(
+      size.width * .28,
+      size.height + 8,
+      size.width * .55,
+      size.height - 6,
+    );
+    p.quadraticBezierTo(
+      size.width * .8,
+      size.height - 18,
+      size.width,
+      size.height + 4,
+    );
+    p
+      ..lineTo(size.width, 0)
+      ..close();
+    return p;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
 class _BarIcon extends StatelessWidget {
@@ -342,14 +446,18 @@ class _BarIcon extends StatelessWidget {
     required this.onTap,
     required this.keyName,
     this.badge = 0,
+    this.onBrand = false,
   });
 
   final IconData icon;
   final VoidCallback onTap;
   final String keyName;
 
-  /// The host's live count: a square in the accent, nothing at zero.
+  /// The host's live count: a pill in the accent, nothing at zero.
   final int badge;
+
+  /// Drawn on the brand header: white glyph, white count pill.
+  final bool onBrand;
 
   @override
   Widget build(BuildContext context) {
@@ -363,7 +471,7 @@ class _BarIcon extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Icon(icon, size: 20, color: Midnight.ink),
+            Icon(icon, size: 20, color: onBrand ? Midnight.bg : Midnight.ink),
             if (badge > 0)
               PositionedDirectional(
                 top: 6,
@@ -374,14 +482,17 @@ class _BarIcon extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 3),
                   height: 15,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: Midnight.accent),
+                  decoration: BoxDecoration(
+                    color: onBrand ? Midnight.bg : Midnight.accent,
+                    borderRadius: BorderRadius.circular(MidnightRadius.pill),
+                  ),
                   child: Text(
                     arabicDigits('$badge'),
                     style: MidnightType.micro.copyWith(
-                      fontSize: 9,
+                      fontSize: 10,
                       height: 1,
-                      fontWeight: FontWeight.w600,
-                      color: Midnight.bg,
+                      fontWeight: FontWeight.w700,
+                      color: onBrand ? Midnight.accent : Midnight.bg,
                     ),
                   ),
                 ),
@@ -502,28 +613,58 @@ class _Hero extends StatelessWidget {
 
 /// The category row: text only, 40 tall, the active one in the accent with a
 /// 2px rule under it.
+/// The category strip: a photo in a circle with its name under it. The photo
+/// is the owner's own category image when there is one, else the first real
+/// product photo inside that category, else the designed line mark. Nothing is
+/// borrowed from outside the store. The strip scrolls; it is never cut in two
+/// rows and never drops a category to fit.
 class _CategoryRow extends StatelessWidget {
   const _CategoryRow({
     required this.categories,
+    required this.products,
     required this.onAll,
     required this.onPick,
   });
 
   final List<StoreCategory> categories;
+  final List<StoreProduct> products;
   final VoidCallback onAll;
   final void Function(StoreCategory) onPick;
 
+  /// The first real photo this category can show, or null.
+  String? _photo(StoreCategory c) {
+    final own = c.imageUrl;
+    if (own != null && own.isNotEmpty) return own;
+    for (final p in products) {
+      if (p.categoryId == c.id && (p.imageUrl ?? '').isNotEmpty) {
+        return p.imageUrl;
+      }
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final first = products.isEmpty ? null : products.first.imageUrl;
     return SizedBox(
-      height: MidnightSize.categoryRow,
+      height: 96,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.gutter),
         children: [
-          _CategoryItem(label: 'الكل', active: true, onTap: onAll),
+          _CategoryItem(
+            label: 'الكل',
+            imageUrl: first,
+            iconKey: 'catalog',
+            onTap: onAll,
+          ),
           for (final c in categories)
-            _CategoryItem(label: c.name, active: false, onTap: () => onPick(c)),
+            _CategoryItem(
+              label: c.name,
+              imageUrl: _photo(c),
+              iconKey: c.iconKey,
+              onTap: () => onPick(c),
+            ),
         ],
       ),
     );
@@ -533,12 +674,14 @@ class _CategoryRow extends StatelessWidget {
 class _CategoryItem extends StatelessWidget {
   const _CategoryItem({
     required this.label,
-    required this.active,
+    required this.imageUrl,
+    required this.iconKey,
     required this.onTap,
   });
 
   final String label;
-  final bool active;
+  final String? imageUrl;
+  final String? iconKey;
   final VoidCallback onTap;
 
   @override
@@ -548,24 +691,102 @@ class _CategoryItem extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsetsDirectional.only(end: MidnightSpace.x5),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              label,
-              style: MidnightType.bodyStrong.copyWith(
-                color: active ? Midnight.accent : Midnight.muted,
+        padding: const EdgeInsetsDirectional.only(end: MidnightSpace.x4),
+        child: SizedBox(
+          width: 68,
+          child: Column(
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Midnight.placeholder,
+                  border: Border.all(color: Midnight.line),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: ContentImage(
+                  imageUrl: imageUrl,
+                  iconKey: iconKey,
+                  color: Midnight.muted,
+                  iconSize: 24,
+                  width: 64,
+                  height: 64,
+                ),
+              ),
+              const SizedBox(height: MidnightSpace.x2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: MidnightType.label.copyWith(
+                  fontSize: 11,
+                  height: 1.3,
+                  color: Midnight.ink,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The filter row under the circles: three real orders over the products this
+/// page already holds, the active one in the brand colour.
+class _SortChips extends StatelessWidget {
+  const _SortChips({required this.value, required this.onChanged});
+
+  final _Sort value;
+  final ValueChanged<_Sort> onChanged;
+
+  static const Map<_Sort, String> _labels = {
+    _Sort.featured: 'الأكثر طلباً',
+    _Sort.cheapest: 'الأقل سعراً',
+    _Sort.dearest: 'الأعلى سعراً',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 34,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.gutter),
+        children: [
+          for (final e in _labels.entries)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: MidnightSpace.x2),
+              child: GestureDetector(
+                key: Key('home.sort.${e.key.name}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onChanged(e.key),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: e.key == value
+                        ? Midnight.accent.withValues(alpha: 0.10)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(MidnightRadius.pill),
+                    border: Border.all(
+                      color: e.key == value ? Midnight.accent : Midnight.line,
+                    ),
+                  ),
+                  child: Text(
+                    e.value,
+                    style: MidnightType.link.copyWith(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: e.key == value ? Midnight.accent : Midnight.ink,
+                    ),
+                  ),
+                ),
               ),
             ),
-            const SizedBox(height: MidnightSpace.x1 + 2),
-            Container(
-              height: 2,
-              width: 26,
-              color: active ? Midnight.accent : Colors.transparent,
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -700,7 +921,7 @@ class _Grid extends StatelessWidget {
                 MidnightSpace.gutter * 2 -
                 (columns - 1) * MidnightSpace.x3) /
             columns;
-        final textHeight = MediaQuery.textScalerOf(context).scale(84);
+        final textHeight = MediaQuery.textScalerOf(context).scale(96);
         return GridView(
           padding: const EdgeInsets.symmetric(
             horizontal: MidnightSpace.gutter,
@@ -728,7 +949,9 @@ class _Grid extends StatelessWidget {
   }
 }
 
-/// One product: square image, square badge, name, price. No card, no shadow.
+/// One product, the reference's card: a rounded photo, the discount pill on
+/// it when a real old price backs it, the heart in a white circle, the name,
+/// the old price struck through, the price, and the store's own name under it.
 class _ProductCard extends StatelessWidget {
   const _ProductCard({
     required this.product,
@@ -745,21 +968,19 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final discount = product.discountPercent;
+    final oldPrice = product.oldPrice;
+    final hasDiscount =
+        (discount ?? 0) > 0 && oldPrice != null && oldPrice > product.price;
     return GestureDetector(
       key: Key('store_card.${product.id}'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      // The owner's card colour, always with a hairline so a card the colour
-      // of the page still reads as a card.
-      child: Container(
-        decoration: BoxDecoration(
-          color: Midnight.glass,
-          border: Border.all(color: Midnight.line),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(MidnightRadius.image),
+            child: AspectRatio(
               aspectRatio: 1,
               child: Stack(
                 fit: StackFit.expand,
@@ -772,25 +993,47 @@ class _ProductCard extends StatelessWidget {
                       color: Midnight.muted,
                     ),
                   ),
-                  if (product.isNew || (discount ?? 0) > 0)
+                  if (hasDiscount)
                     PositionedDirectional(
                       top: MidnightSpace.x2,
-                      start: MidnightSpace.x2,
-                      child: StoreBadge(
-                        isNew: product.isNew,
-                        discountPercent: discount,
+                      end: MidnightSpace.x2,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Midnight.accent,
+                          borderRadius: BorderRadius.circular(
+                            MidnightRadius.badge,
+                          ),
+                        ),
+                        child: Text(
+                          'خصم ${arabicDigits('${discount ?? 0}')}٪',
+                          style: MidnightType.micro.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: Midnight.bg,
+                          ),
+                        ),
                       ),
                     ),
                   PositionedDirectional(
-                    top: 0,
-                    end: 0,
+                    top: MidnightSpace.x1,
+                    start: MidnightSpace.x1,
                     child: GestureDetector(
                       key: Key('store_card.heart.${product.id}'),
                       behavior: HitTestBehavior.opaque,
                       onTap: onFavorite,
-                      child: SizedBox(
-                        width: 44,
-                        height: 44,
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        margin: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Midnight.bg,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Midnight.line),
+                        ),
                         child: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_border,
                           size: 17,
@@ -802,45 +1045,81 @@ class _ProductCard extends StatelessWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(MidnightSpace.x2 + 2),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name,
-                    maxLines: 2,
+          ),
+          const SizedBox(height: MidnightSpace.x2),
+          Text(
+            product.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+          ),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              if (hasDiscount) ...[
+                Text(
+                  formatAmount(oldPrice!),
+                  style: MidnightType.micro.copyWith(
+                    fontSize: 10.5,
+                    color: Midnight.muted,
+                    decoration: TextDecoration.lineThrough,
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                formatAmount(product.price),
+                style: MidnightType.bodyStrong.copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Midnight.ink,
+                  fontFeatures: MidnightType.tabular,
+                ),
+              ),
+              const SizedBox(width: 3),
+              Text(
+                'ج.م',
+                style: MidnightType.micro.copyWith(
+                  color: Midnight.muted,
+                  fontSize: 10,
+                ),
+              ),
+            ],
+          ),
+          // The line the reference puts under the price: the product's real
+          // rating. No rating, no line; the card is never given a number the
+          // owner's own data does not back.
+          if (product.rating > 0 && product.ratingCount > 0) ...[
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                Icon(Icons.star_rounded, size: 13, color: Midnight.accent),
+                const SizedBox(width: 3),
+                Text(
+                  formatAmount(product.rating),
+                  style: MidnightType.micro.copyWith(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: Midnight.ink,
+                    fontFeatures: MidnightType.tabular,
+                  ),
+                ),
+                const SizedBox(width: 3),
+                Expanded(
+                  child: Text(
+                    '(${arabicDigits('${product.ratingCount}')})',
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: MidnightType.bodyStrong.copyWith(
-                      color: Midnight.ink,
+                    style: MidnightType.micro.copyWith(
+                      fontSize: 10.5,
+                      color: Midnight.muted,
                     ),
                   ),
-                  const SizedBox(height: MidnightSpace.x1),
-                  Row(
-                    children: [
-                      Text(
-                        formatAmount(product.price),
-                        style: MidnightType.bodyStrong.copyWith(
-                          color: Midnight.ink,
-                          fontFeatures: MidnightType.tabular,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        'ج.م',
-                        style: MidnightType.micro.copyWith(
-                          color: Midnight.muted,
-                          letterSpacing: 0,
-                          fontSize: 9.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
-        ),
+        ],
       ),
     );
   }
