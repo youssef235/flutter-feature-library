@@ -106,7 +106,6 @@ class _CouponCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.app;
     final off = !coupon.isActive;
     return Opacity(
       opacity: off ? .5 : 1,
@@ -149,44 +148,50 @@ class _CouponCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
-                width: 96,
-                decoration: BoxDecoration(
-                  color: off ? Midnight.glass2 : Midnight.accent,
-                  border: Border.all(color: Midnight.line),
-                ),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      coupon.code,
-                      textDirection: TextDirection.ltr,
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w900,
-                        color: off ? Midnight.muted : Midnight.bg,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: off ? Midnight.glass2 : Midnight.accent,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                      child: Text(
+                        coupon.code,
+                        textDirection: TextDirection.ltr,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          color: off ? Midnight.muted : Midnight.bg,
+                        ),
                       ),
                     ),
                     if (!off && onUse != null) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 7),
                       GestureDetector(
                         key: Key('coupons.use.${coupon.code}'),
                         onTap: onUse,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
+                            horizontal: 11,
+                            vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: tint.ink.withValues(alpha: .35),
                             borderRadius: BorderRadius.circular(2),
+                            border: Border.all(color: Midnight.line),
                           ),
                           child: Text(
                             'استخدام',
                             style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                              color: tint.ink,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: Midnight.accent,
                             ),
                           ),
                         ),

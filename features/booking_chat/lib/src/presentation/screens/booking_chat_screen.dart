@@ -58,7 +58,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                   child: GlassCard(
-                    radius: 18,
+                    radius: 2,
                     padding: const EdgeInsets.all(14),
                     child: Row(
                       children: [
@@ -90,12 +90,29 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
-                                t.status,
-                                style: const TextStyle(
-                                  color: SemanticColors.successSoft,
-                                  fontSize: 10,
-                                ),
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Midnight.positive,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      t.status,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: Midnight.muted,
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -160,10 +177,13 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                                 Text(
                                   m.timeLabel,
                                   style: TextStyle(
-                                    fontSize: 9,
+                                    // Arabic-Indic digits need the extra size:
+                                    // the zero is a dot and vanishes at 9px.
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
                                     color: m.fromUser
                                         ? Midnight.bg.withValues(
-                                            alpha: 0.600,
+                                            alpha: 0.750,
                                           )
                                         : Midnight.muted,
                                   ),
@@ -196,20 +216,16 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                                 vertical: 11,
                               ),
                               decoration: BoxDecoration(
-                                color: Midnight.accent.withValues(
-                                  alpha: 0.141,
-                                ),
+                                color: Midnight.glass,
                                 borderRadius: BorderRadius.circular(2),
-                                border: Border.all(
-                                  color: _accent.withValues(alpha: .5),
-                                ),
+                                border: Border.all(color: Midnight.line),
                               ),
                               child: Text(
                                 q,
                                 style: TextStyle(
-                                  color: _accent,
+                                  color: Midnight.ink,
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),

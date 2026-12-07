@@ -8,14 +8,14 @@ final class FakeBookingChatRepository implements BookingChatRepository {
       id: 'm-1',
       fromUser: true,
       text: 'عندكم مكان لركن العربية؟',
-      timeLabel: '٥:٤٠ م',
+      timeLabel: '٠٦:٤٠ م',
     ),
     const ChatMessage(
       id: 'm-2',
       fromUser: false,
       text:
           'أهلاً! آه عندنا جراج خاص في الشارع اللي ورا الصالون، مجاني لعملائنا.',
-      timeLabel: '٥:٤٠ م',
+      timeLabel: '٠٦:٤٠ م',
     ),
   ];
 
@@ -44,7 +44,7 @@ final class FakeBookingChatRepository implements BookingChatRepository {
           id: 'm-${n + 1}',
           fromUser: true,
           text: t,
-          timeLabel: '٥:٤٤ م',
+          timeLabel: '٠٦:٤٤ م',
         ),
       )
       ..add(
@@ -52,7 +52,7 @@ final class FakeBookingChatRepository implements BookingChatRepository {
           id: 'm-${n + 2}',
           fromUser: false,
           text: 'استلمنا استفسارك وهنرد عليك في دقايق.',
-          timeLabel: '٥:٤٤ م',
+          timeLabel: '٠٦:٤٤ م',
         ),
       );
     return _thread();

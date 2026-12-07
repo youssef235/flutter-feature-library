@@ -209,16 +209,15 @@ class _Pin extends StatelessWidget {
     height: 30,
     decoration: BoxDecoration(
       // The chosen branch is the accent block; the visitor's own position is
-      // a hairline square, so no second colour carries a meaning of its own.
-      color: halo ? null : color,
+      // the darkest ink block, so it is the first thing the eye lands on.
+      color: halo ? Midnight.ink : color,
       borderRadius: BorderRadius.circular(2),
-      border: halo ? Border.all(color: Midnight.line) : null,
     ),
     alignment: Alignment.center,
     child: Text(
       label,
       style: TextStyle(
-        color: halo ? Midnight.muted : Midnight.bg,
+        color: Midnight.bg,
         fontSize: 11,
         fontWeight: FontWeight.w600,
       ),

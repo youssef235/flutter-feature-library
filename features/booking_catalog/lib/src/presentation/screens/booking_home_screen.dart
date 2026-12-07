@@ -478,7 +478,7 @@ class _GreetingHeader extends StatelessWidget {
             border: Border.all(color: Midnight.line),
           ),
           child: name.isEmpty
-              ? Icon(Icons.person_outline, size: 20, color: Midnight.muted)
+              ? BannaIcon('profile', size: 20, color: Midnight.muted)
               : Text(
                   name.characters.first,
                   style: TextStyle(
@@ -523,6 +523,21 @@ class _PromoBanner extends StatelessWidget {
                   imageUrl: promo.imageUrl,
                   iconSize: 24,
                   color: _accent,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+          ] else ...[
+            // No banner art from the backend: a large muted mark instead of a
+            // blank half-card.
+            SizedBox(
+              width: 54,
+              height: 54,
+              child: Center(
+                child: BannaIcon(
+                  'coupons',
+                  size: 44,
+                  color: Midnight.muted.withValues(alpha: .40),
                 ),
               ),
             ),
@@ -579,10 +594,10 @@ class _HomeNavBar extends StatelessWidget {
 
   final void Function(int index) onTap;
 
-  static const _items = [
-    (Icons.home_rounded, 'الرئيسية'),
-    (Icons.calendar_month_outlined, 'حجوزاتي'),
-    (Icons.person_outline, 'حسابي'),
+  static const _items = <(String, IconData, String)>[
+    ('home', Icons.home_rounded, 'الرئيسية'),
+    ('my_bookings', Icons.calendar_month_outlined, 'حجوزاتي'),
+    ('profile', Icons.person_outline, 'حسابي'),
   ];
 
   @override
@@ -602,14 +617,15 @@ class _HomeNavBar extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
+                      BannaIcon(
                         _items[i].$1,
                         size: 20,
                         color: i == 0 ? _accent : Midnight.muted,
+                        fallbackIcon: _items[i].$2,
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        _items[i].$2,
+                        _items[i].$3,
                         style: TextStyle(
                           color: i == 0 ? _accent : Midnight.muted,
                           fontSize: 8.5,

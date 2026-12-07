@@ -10,7 +10,7 @@ const Set<String> bannaIconKeys = <String>{
   'addresses', 'auth', 'book', 'booking_branches',
   'booking_catalog', 'booking_chat', 'booking_flow', 'booking_rating',
   'booking_reminders', 'booking_search', 'cart', 'catalog',
-  'clinic', 'coupons', 'favorites', 'loyalty',
+  'clinic', 'coupons', 'favorites', 'home', 'loyalty',
   'my_bookings', 'notifications', 'orders', 'pharm',
   'profile', 'rating', 'rest', 'serv',
   'settings', 'store', 'store_cart', 'store_catalog',
