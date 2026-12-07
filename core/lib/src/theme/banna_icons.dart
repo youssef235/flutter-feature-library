@@ -16,6 +16,10 @@ const Set<String> bannaIconKeys = <String>{
   'settings', 'store', 'store_cart', 'store_catalog',
   'store_coupons', 'store_favorites', 'store_orders', 'store_payment',
   'store_support', 'support', 'theme_mode',
+  // The app's own affordances. One family: line 1.5, 24-ish grid, currentColor.
+  'ui_arrow_left', 'ui_bag', 'ui_bell', 'ui_calendar', 'ui_check', 'ui_chevron',
+  'ui_clock', 'ui_grid', 'ui_heart', 'ui_heart_filled', 'ui_minus', 'ui_plus',
+  'ui_search', 'ui_sliders', 'ui_star', 'ui_ticket', 'ui_user',
 };
 
 const String _root = 'assets/banna_icons';

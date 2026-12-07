@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// Per-template tint of the midnight-glass design system (design/README,
@@ -189,6 +191,43 @@ abstract final class Midnight {
       MidnightThemeConfig.primary ??
       (_l ? const Color(0xFF111418) : const Color(0xFFD3775A));
 
+  /// The app's one brand colour: the owner's own colour from the dashboard,
+  /// darkened only while white type on it would fall under 4.5:1. That is the
+  /// reference's rule, and it is the only colour a generated app may use.
+  static Color get brand {
+    var c = accent;
+    for (var i = 0; i < 24 && _contrastOnWhite(c) < 4.5; i++) {
+      c = _darken(c, .06);
+    }
+    return c;
+  }
+
+  /// Type and glyphs in the brand on a neutral surface: the brand itself in
+  /// light mode, the brand lifted towards white in dark mode.
+  static Color get brandText =>
+      _l ? brand : _mix(brand, const Color(0xFFFFFFFF), .62);
+
+  /// Anything printed on top of [brand].
+  static Color get brandInk => const Color(0xFFFFFFFF);
+
+  /// The brand at 10%: the active chip, the coupon strip, an add button disc.
+  static Color get tint => brand.withValues(alpha: 0.10);
+
+  /// The app's canvas.
+  static Color get pageBg =>
+      _l ? const Color(0xFFFBF7F6) : const Color(0xFF121110);
+
+  /// Cards, the search field and the bottom bar.
+  static Color get surface =>
+      _l ? const Color(0xFFFFFFFF) : const Color(0xFF1B1917);
+
+  /// A circle or disc that holds an icon instead of a photo.
+  static Color get field =>
+      _l ? const Color(0xFFF2EDEC) : const Color(0xFF232120);
+
+  /// Behind a photo that has not arrived.
+  static Color get imgBg => field;
+
   /// Errors and destructive actions: a warm brick from the same family as the
   /// accent, not a system red from outside the palette.
   static Color get danger =>
@@ -225,6 +264,25 @@ abstract final class Midnight {
     Color(0xB8000000),
     Color(0xF5000000),
   ];
+
+  static double _channel(double v) =>
+      v <= .03928 ? v / 12.92 : math.pow((v + .055) / 1.055, 2.4).toDouble();
+
+  static double _luminance(Color c) =>
+      .2126 * _channel(c.r) + .7152 * _channel(c.g) + .0722 * _channel(c.b);
+
+  /// White on [c], the ratio the reference measures its brand against.
+  static double _contrastOnWhite(Color c) => 1.05 / (_luminance(c) + .05);
+
+  static Color _mix(Color a, Color b, double t) => Color.from(
+    alpha: a.a + (b.a - a.a) * t,
+    red: a.r + (b.r - a.r) * t,
+    green: a.g + (b.g - a.g) * t,
+    blue: a.b + (b.b - a.b) * t,
+  );
+
+  static Color _darken(Color c, double amount) =>
+      _mix(c, const Color(0xFF000000), amount);
 
   static const String font = 'IBMPlexSansArabic';
 
@@ -326,6 +384,78 @@ abstract final class MidnightType {
     fontWeight: FontWeight.w500,
   );
 
+  /// The app header's own name: 17 Alexandria 600, white on the brand.
+  static const TextStyle appBrand = TextStyle(
+    fontFamily: displayFamily,
+    fontSize: 17,
+    height: 22 / 17,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// A section heading in the app: 15 Alexandria 600, with a count beside it.
+  static const TextStyle sectionTitle = TextStyle(
+    fontFamily: displayFamily,
+    fontSize: 15,
+    height: 20 / 15,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// A product, dish or service name inside a card: 13/600, two lines.
+  static const TextStyle cardName = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 13,
+    height: 18 / 13,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// Rating, time, colour count: 11/400, muted.
+  static const TextStyle meta = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 11,
+    height: 15 / 11,
+    fontWeight: FontWeight.w400,
+  );
+
+  /// The price: 15/700 in the brand, tabular.
+  static const TextStyle price = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 15,
+    height: 20 / 15,
+    fontWeight: FontWeight.w700,
+  );
+
+  /// A filter chip: 12, 600 when it is the active one.
+  static const TextStyle chip = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 12,
+    height: 16 / 12,
+    fontWeight: FontWeight.w500,
+  );
+
+  /// The search field's hint: 12.5.
+  static const TextStyle searchHint = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 12.5,
+    height: 18 / 12.5,
+    fontWeight: FontWeight.w400,
+  );
+
+  /// A bottom-bar label. The one place under 11, per the reference.
+  static const TextStyle navLabel = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 10,
+    height: 14 / 10,
+    fontWeight: FontWeight.w400,
+  );
+
+  /// A badge printed on a photo: 10/700.
+  static const TextStyle badge = TextStyle(
+    fontFamily: textFamily,
+    fontSize: 10,
+    height: 14 / 10,
+    fontWeight: FontWeight.w700,
+  );
+
   /// Prices and counters that must not jitter: tabular figures.
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 }
@@ -350,21 +480,24 @@ abstract final class MidnightSpace {
 /// Radii. Images and badges are square; only swatches and the cart count are
 /// circles.
 abstract final class MidnightRadius {
-  /// Product and category photos: 12 on every app type, the reference's own
-  /// corner. Photos are the one thing in this language that is rounded.
+  /// The reference allows three radii and nothing else.
+  ///
+  /// Small: the header's square buttons, chips, the search field.
+  static const double x10 = 10;
+
+  /// Medium: every photo, the section strip, the coupon line.
   static const double image = 12;
 
-  /// A badge that sits on a photo: a pill, so it never fights the corner.
-  static const double badge = 999;
+  /// Cards and the brand header.
+  static const double card = 14;
+  static const double header = 16;
 
-  /// Avatars and category circles.
+  /// The badge pill on a photo, per the card anatomy.
+  static const double badge = 6;
+
+  /// Avatars, category circles and counts.
   static const double circle = 999;
-
-  /// Search field, filter chips and the floating bottom bar.
   static const double pill = 999;
-
-  /// The brand header where it meets the page.
-  static const double header = 20;
 
   static const double none = 0;
 }
