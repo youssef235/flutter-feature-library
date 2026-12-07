@@ -189,9 +189,12 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
               end: 12,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                color: Midnight.accent,
+                decoration: BoxDecoration(
+                  color: Midnight.bg,
+                  border: Border.all(color: Midnight.line),
+                ),
                 child: Text(
-                  'خصم ${arabicDigits('${p.discountPercent}')}٪',
+                  '-${arabicDigits('${p.discountPercent}')}٪',
                   style: MidnightType.micro.copyWith(
                     color: Midnight.bg,
                     letterSpacing: 0,
@@ -464,7 +467,7 @@ class _BuyBar extends StatelessWidget {
                         ),
                       ),
                     ),
-                    _Step(Icons.add, onPlus, filled: true),
+                    _Step(Icons.add, onPlus),
                   ],
                 ),
               ),
@@ -661,11 +664,10 @@ class _SideSection extends StatelessWidget {
 }
 
 class _Step extends StatelessWidget {
-  const _Step(this.icon, this.onTap, {this.filled = false});
+  const _Step(this.icon, this.onTap);
 
   final IconData icon;
   final VoidCallback? onTap;
-  final bool filled;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -674,13 +676,10 @@ class _Step extends StatelessWidget {
     child: Container(
       width: 36,
       height: 36,
-      color: filled ? Midnight.ink : null,
       child: Icon(
         icon,
         size: 16,
-        color: filled
-            ? Midnight.bg
-            : (onTap == null ? Midnight.line : Midnight.ink),
+        color: onTap == null ? Midnight.line : Midnight.ink,
       ),
     ),
   );
