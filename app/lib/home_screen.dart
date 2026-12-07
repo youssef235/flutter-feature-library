@@ -136,10 +136,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Center(child: CircularProgressIndicator()),
                     ),
                   ],
-                  _AppsGrid(
+                  _AppsList(
                     wide: wide,
                     store: widget.store,
-                    onNew: _newApp,
                     onDetails: _details,
                   ),
                   const SizedBox(height: 26),
@@ -445,118 +444,105 @@ class _Stats extends StatelessWidget {
   }
 }
 
-class _AppsGrid extends StatelessWidget {
-  const _AppsGrid({
+class _AppsList extends StatelessWidget {
+  const _AppsList({
     required this.wide,
     required this.store,
-    required this.onNew,
     required this.onDetails,
   });
 
   final bool wide;
   final AppsStore store;
-  final VoidCallback onNew;
   final void Function(AppProject, {bool dashboard}) onDetails;
 
   @override
   Widget build(BuildContext context) {
-    final cards = [
-      for (final a in store.apps)
-        _AppCard(
-          app: a,
-          onDetails: () => onDetails(a),
-          onDashboard: () => onDetails(a, dashboard: true),
-        ),
-    ];
-    final newCard = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onNew,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 150),
-        decoration: BoxDecoration(
-          color: Pui.surface2,
-          borderRadius: BorderRadius.circular(2),
-          border: Border.all(color: Pui.line),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 46,
-              height: 46,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Pui.primary,
-                borderRadius: BorderRadius.circular(2),
-                border: Border.all(color: Pui.line),
-              ),
-              child: Icon(Icons.add, color: Colors.white, size: 22),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'ابنِ تطبيقًا جديدًا',
-              style: TextStyle(
-                color: Pui.muted,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'من قالب جاهز في ٤ خطوات',
-              style: TextStyle(color: Pui.muted, fontSize: 11),
-            ),
-          ],
-        ),
+    final apps = store.apps;
+    return Container(
+      decoration: BoxDecoration(
+        color: Pui.surface,
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(color: Pui.line),
       ),
-    );
-    final all = [...cards, newCard];
-    if (!wide) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Column(
         children: [
-          for (var i = 0; i < all.length; i++) ...[
-            if (i > 0) const SizedBox(height: 16),
-            all[i],
-          ],
-        ],
-      );
-    }
-    // Four across on a desktop width, so a normal account fills one row
-    // instead of leaving a lone card on a second row. RTL puts the first
-    // child on the right.
-    return Column(
-      children: [
-        for (var i = 0; i < all.length; i += 4) ...[
-          if (i > 0) const SizedBox(height: 18),
-          // Equal heights across the row: the cards stretch to the tallest.
-          IntrinsicHeight(
+          // One row per app, like a deployments list: what the list holds and
+          // how many, then the rows themselves.
+          Padding(
+            padding: EdgeInsets.fromLTRB(18, 12, 18, 12),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var j = 0; j < 4; j++) ...[
-                  if (j > 0) const SizedBox(width: 18),
-                  Expanded(
-                    child: i + j < all.length ? all[i + j] : const SizedBox(),
+                Text(
+                  'تطبيقاتك',
+                  style: TextStyle(
+                    color: Pui.ink,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
                   ),
-                ],
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  latinDigits(apps.length),
+                  style: TextStyle(color: Pui.muted, fontSize: 11.5),
+                ),
+                const Spacer(),
+                // The welcome banner right above carries the only "new app"
+                // button, so the list does not repeat it.
+                Text(
+                  apps.isEmpty ? 'مفيش تطبيقات' : 'مرتّبة بالأحدث',
+                  style: TextStyle(color: Pui.muted, fontSize: 11),
+                ),
               ],
             ),
           ),
+          Container(height: 1, color: Pui.line),
+          if (apps.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 20, 18, 22),
+              child: Row(
+                children: [
+                  PuiStatusDot(color: Pui.muted),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'لسه مفيش تطبيقات. ابدأ من «تطبيق جديد».',
+                      style: TextStyle(color: Pui.muted, fontSize: 12.5),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            for (var i = 0; i < apps.length; i++) ...[
+              _AppRow(
+                app: apps[i],
+                wide: wide,
+                onDetails: () => onDetails(apps[i]),
+                onDashboard: () => onDetails(apps[i], dashboard: true),
+              ),
+              if (i < apps.length - 1)
+                Container(
+                  height: 1,
+                  margin: const EdgeInsets.symmetric(horizontal: 18),
+                  color: Pui.line,
+                ),
+            ],
         ],
-      ],
+      ),
     );
   }
 }
 
-class _AppCard extends StatelessWidget {
-  const _AppCard({
+class _AppRow extends StatelessWidget {
+  const _AppRow({
     required this.app,
+    required this.wide,
     required this.onDetails,
     required this.onDashboard,
   });
 
   final AppProject app;
+  final bool wide;
   final VoidCallback onDetails;
   final VoidCallback onDashboard;
 
@@ -569,142 +555,111 @@ class _AppCard extends StatelessWidget {
     final failed =
         status == BuildStatus.failure || status == BuildStatus.timedOut;
     final badge = status == null ? 'مسودة' : status.label;
-    final badgeColor = ready
+    final dotColor = ready
         ? Pui.accent
         : failed
         ? Pui.danger
         : running
         ? Pui.warn
         : Pui.muted;
-    final actions = ready
-        ? [
-            ('تفاصيل وتحميل', true, onDetails),
-            ('لوحة التحكم', false, onDashboard),
-          ]
-        : [(running ? 'متابعة البناء' : 'تفاصيل وبناء', false, onDetails)];
-    return PuiCard(
-      radius: 2,
-      padding: const EdgeInsets.all(18),
+    final meta =
+        '${t.kind} · ${latinDigits(app.components.length)} مكوّنات · '
+        '${timeLabel(app.createdAt)}';
+    return InkWell(
+      key: Key('app.row.${app.id}'),
       onTap: onDetails,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2),
-                  color: Pui.surface2,
-                  border: Border.all(color: Pui.line),
-                ),
-                child: Icon(templateIcon(t.id), size: 22, color: Pui.ink),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      app.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Pui.ink,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 13, 18, 13),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                PuiStatusDot(color: dotColor),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              app.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Pui.ink,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          if (wide) ...[
+                            const SizedBox(width: 8),
+                            Text(
+                              badge,
+                              style: TextStyle(
+                                color: dotColor,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${t.kind} · أندرويد',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Pui.muted, fontSize: 11),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          // The status sits with the facts, so the name and its subline keep
-          // the whole width above it.
-          Row(
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: 14,
-                  children: [
-                    for (final m in [
-                      timeLabel(app.createdAt),
-                      '${latinDigits(app.components.length)} مكوّنات',
-                    ])
+                      const SizedBox(height: 4),
                       Text(
-                        m,
+                        meta,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Pui.muted, fontSize: 11),
                       ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2),
-                  border: Border.all(color: Pui.line),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    PuiStatusDot(color: badgeColor),
-                    const SizedBox(width: 6),
-                    Text(
-                      badge,
-                      style: TextStyle(
-                        color: badgeColor,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          if (running) ...[
-            const ClipRRect(
-              borderRadius: BorderRadius.all(Radius.circular(2)),
-              child: SizedBox(
-                height: 7,
-                child: LinearProgressIndicator(
-                  color: Pui.warn,
-                  backgroundColor: Pui.soft,
-                ),
-              ),
-            ),
-            const SizedBox(height: 13),
-          ],
-          Row(
-            children: [
-              for (var i = 0; i < actions.length; i++) ...[
-                if (i > 0) const SizedBox(width: 9),
-                Expanded(
-                  child: _MiniButton(
-                    actions[i].$1,
-                    primary: actions[i].$2,
-                    onTap: actions[i].$3,
+                    ],
                   ),
                 ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: wide ? 126 : 84,
+                  child: _MiniButton(
+                    !wide
+                        ? 'تفاصيل'
+                        : running
+                        ? 'متابعة البناء'
+                        : ready
+                        ? 'تفاصيل وتحميل'
+                        : 'تفاصيل وبناء',
+                    primary: false,
+                    onTap: onDetails,
+                  ),
+                ),
+                if (ready && wide) ...[
+                  const SizedBox(width: 9),
+                  SizedBox(
+                    width: 118,
+                    child: _MiniButton(
+                      'لوحة التحكم',
+                      primary: false,
+                      onTap: onDashboard,
+                    ),
+                  ),
+                ],
               ],
+            ),
+            if (running) ...[
+              const SizedBox(height: 11),
+              const ClipRRect(
+                borderRadius: BorderRadius.all(Radius.circular(2)),
+                child: SizedBox(
+                  height: 3,
+                  child: LinearProgressIndicator(
+                    color: Pui.warn,
+                    backgroundColor: Pui.soft,
+                  ),
+                ),
+              ),
             ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
