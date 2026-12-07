@@ -245,14 +245,28 @@ class StoreCheckoutScreen extends StatelessWidget {
                                   ),
                                   child: Row(
                                     children: [
-                                      Icon(
-                                        state.paymentLabel == method
-                                            ? Icons.radio_button_checked
-                                            : Icons.radio_button_unchecked,
-                                        size: 18,
-                                        color: state.paymentLabel == method
-                                            ? Midnight.accent
-                                            : Midnight.muted,
+                                      // A square selector: the atelier
+                                      // language has no circles but the
+                                      // colour swatches.
+                                      Container(
+                                        width: 18,
+                                        height: 18,
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: state.paymentLabel == method
+                                                ? Midnight.accent
+                                                : Midnight.line,
+                                          ),
+                                        ),
+                                        child: state.paymentLabel == method
+                                            ? Center(
+                                                child: Container(
+                                                  width: 8,
+                                                  height: 8,
+                                                  color: Midnight.accent,
+                                                ),
+                                              )
+                                            : null,
                                       ),
                                       const SizedBox(width: 10),
                                       Expanded(
@@ -283,12 +297,29 @@ class StoreCheckoutScreen extends StatelessWidget {
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: Text(
-                                    '${entry.name} ×${cartArabicDigits('${entry.quantity}')}',
-                                    style: MidnightType.body.copyWith(
-                                      color: Midnight.muted,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        entry.name,
+                                        style: MidnightType.body.copyWith(
+                                          color: Midnight.muted,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      // The line price is the line total, so
+                                      // the unit price is spelled out: a
+                                      // reader adding the rows up is never
+                                      // off by a quantity.
+                                      if (entry.quantity > 1)
+                                        Text(
+                                          '${cartArabicDigits('${entry.quantity}')} قطع · ${cartFormatPrice(entry.unitPrice)} للقطعة',
+                                          style: MidnightType.micro.copyWith(
+                                            color: Midnight.muted,
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
                                 Text(
