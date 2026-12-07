@@ -11,11 +11,19 @@ import 'package:banna_app/shell/preview_shell.dart';
 import 'package:banna_app/ui/pui.dart';
 import 'package:feature_addresses/feature_addresses.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_booking_branches/feature_booking_branches.dart';
+import 'package:feature_booking_catalog/feature_booking_catalog.dart';
+import 'package:feature_booking_chat/feature_booking_chat.dart';
+import 'package:feature_booking_flow/feature_booking_flow.dart';
+import 'package:feature_booking_rating/feature_booking_rating.dart';
+import 'package:feature_booking_reminders/feature_booking_reminders.dart';
+import 'package:feature_booking_search/feature_booking_search.dart';
 import 'package:feature_cart/feature_cart.dart';
 import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_coupons/feature_coupons.dart';
 import 'package:feature_favorites/feature_favorites.dart';
 import 'package:feature_loyalty/feature_loyalty.dart';
+import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:feature_orders/feature_orders.dart';
 import 'package:feature_rating/feature_rating.dart';
 import 'package:feature_settings/feature_settings.dart';
@@ -27,19 +35,18 @@ import 'package:material_ui/material_ui.dart';
 import 'generated/feature_routes.dart';
 
 /// The parity report the owner asked for: for every feature of a template,
-/// prove the screen a user reaches really builds (not a placeholder), and
-/// that no action button on it sits disabled. A feature that works in the
-/// preview and is dead in the app is what this is meant to catch before he
-/// finds it.
+/// open every screen it owns in the real preview and prove it builds (not a
+/// placeholder) and that nothing on it is a dead control. A feature that
+/// works in the preview and is dead in the app is what this is meant to
+/// catch before he finds it.
 ///
-/// Per screen it checks: the route is one the shell really offers, pushing it
-/// raises no exception, it is not a placeholder ("قريبًا" and friends), it has
-/// something to touch at all, and no button on it is disabled.
+/// Per screen it checks: the route is one the app really registers, pushing
+/// it raises no exception, it is not a placeholder ("قريبًا" and friends), no
+/// button on it is disabled, and the screens a user always reaches (the
+/// shell's tabs and "المزيد" rows) have something to touch at all.
 ///
 /// What it does NOT check: that an action does the right thing against a live
-/// backend, and the screens that only open with data (a product detail, a
-/// checkout). Those are counted as uncovered in the report, and the E2E owns
-/// them.
+/// backend. That is the E2E's job and it needs the server.
 void main() {
   testWidgets('store: every feature screen builds and its actions are wired', (
     t,
@@ -50,6 +57,11 @@ void main() {
   testWidgets('restaurant: every feature screen builds and its actions are '
       'wired', (t) async {
     await _report(t, template: 'restaurant', build: _restaurantFeatures);
+  });
+
+  testWidgets('bookings: every feature screen builds and its actions are '
+      'wired', (t) async {
+    await _report(t, template: 'bookings', build: _bookingsFeatures);
   });
 }
 
@@ -78,7 +90,21 @@ List<FeatureModule> _restaurantFeatures(FeatureContext ctx) => <FeatureModule>[
   ThemeModeFeature()..init(ctx),
 ];
 
-/// Mounts [template]'s preview, opens every screen the shell offers, and
+List<FeatureModule> _bookingsFeatures(FeatureContext ctx) => <FeatureModule>[
+  AuthFeature()..init(ctx),
+  BookingCatalogFeature()..init(ctx),
+  BookingFlowFeature()..init(ctx),
+  MyBookingsFeature()..init(ctx),
+  BookingRemindersFeature()..init(ctx),
+  BookingRatingFeature()..init(ctx),
+  BookingSearchFeature()..init(ctx),
+  BookingBranchesFeature()..init(ctx),
+  BookingChatFeature()..init(ctx),
+  SettingsFeature()..init(ctx),
+  ThemeModeFeature()..init(ctx),
+];
+
+/// Mounts [template]'s preview, opens every screen the composition owns, and
 /// fails with the report when one of them is broken.
 Future<void> _report(
   WidgetTester t, {
@@ -121,24 +147,37 @@ Future<void> _report(
   final built = <String>{for (final f in features) f.id};
   final composed = <String>{...compositionClosure(preset.components)}
       .intersection(built);
+  // The platform's own sign-in is not a screen of the built app: in the
+  // platform it is PlatformLoginPage, and the auth feature's own screen is
+  // reached only inside a generated app. Named here so the report never
+  // reads as if it covered it.
+  final excluded = <String>{'auth'};
+  composed.removeAll(excluded);
   final featureRoutes = <String>{
     for (final id in composed) ...?routesByFeature[id],
   };
 
-  // The screens a user can actually open: the shell's tabs and its
-  // "المزيد" rows. A dead feature shows up here and nowhere else.
-  final openable = <String>{
+  // The screens a user always reaches: the shell's tabs and "المزيد" rows.
+  final entries = <String>{
     for (final tab in tabsWithRoutes(previewTabs[template]!, featureRoutes))
       tab.route,
     for (final entry in moreEntriesFor(featureRoutes)) entry.route,
   };
+  // And every other route of the composition: the screens behind a row (a
+  // product, a checkout, a tracking page) are exactly where a dead feature
+  // hides, so they are opened too instead of being listed as uncovered.
+  final openable = <String>{...entries, ...featureRoutes};
 
   final rows = <String>[];
   final broken = <String>[];
   var buttons = 0;
   var taps = 0;
   for (final route in openable) {
-    final got = await _visit(t, route);
+    final got = await _visit(
+      t,
+      route,
+      mustHaveControl: entries.contains(route),
+    );
     buttons += got.buttons;
     taps += got.taps;
     final problem = got.problem;
@@ -147,26 +186,16 @@ Future<void> _report(
     }
     rows.add(
       '${_featureOf(route)} | $route | أزرار ${got.buttons} | '
-      'لمسات ${got.taps} | ${problem ?? 'ok'}',
+      'لمسات ${got.taps} | ${problem ?? got.note ?? 'ok'}',
     );
   }
-
-  // Routes of the composed features that only open with data: named so the
-  // report never reads as "everything is covered".
-  final uncovered = <String>[
-    for (final e in routesByFeature.entries)
-      if (composed.contains(e.key))
-        for (final r in e.value)
-          if (!openable.contains(r)) r,
-  ];
 
   // ignore: avoid_print
   print(
     'PARITY $template: ${openable.length} screens opened, '
-    '$buttons buttons, $taps tap targets, ${broken.length} broken, '
-    '${uncovered.length} need data (not covered)\n'
-    '${rows.join('\n')}\n'
-    'needs data: ${uncovered.join(', ')}',
+    '$buttons buttons, $taps tap targets, ${broken.length} broken\n'
+    'excluded: ${excluded.join(', ')} (منصة، مش شاشة تطبيق)\n'
+    '${rows.join('\n')}',
   );
   expect(
     broken,
@@ -186,9 +215,14 @@ String _featureOf(String route) {
 }
 
 class _Visit {
-  const _Visit(this.problem, this.buttons, this.taps);
+  const _Visit(this.problem, this.buttons, this.taps, {this.note});
 
+  /// A failure the report fails on. Null when the screen is fine.
   final String? problem;
+
+  /// Something worth reading that is not a failure, like a read-only screen
+  /// that has nothing to tap because it has no data yet.
+  final String? note;
 
   /// Buttons: the controls where a disabled state would be a dead action.
   final int buttons;
@@ -199,7 +233,11 @@ class _Visit {
 }
 
 /// Pushes [route] and reports what is wrong with it, or null when it is fine.
-Future<_Visit> _visit(WidgetTester t, String route) async {
+Future<_Visit> _visit(
+  WidgetTester t,
+  String route, {
+  required bool mustHaveControl,
+}) async {
   final nav = t.state<NavigatorState>(find.byType(Navigator).first);
   nav.pushNamed(route);
   for (var i = 0; i < 6; i++) {
@@ -209,7 +247,7 @@ Future<_Visit> _visit(WidgetTester t, String route) async {
   if (error != null) {
     nav.pop();
     await t.pump();
-    return _Visit('مش بتفتح (${error.runtimeType})', 0, 0);
+    return _Visit('مش بتفتح (${_short(error)})', 0, 0);
   }
   if (find.textContaining('قريبًا').evaluate().isNotEmpty) {
     nav.pop();
@@ -250,12 +288,27 @@ Future<_Visit> _visit(WidgetTester t, String route) async {
 
   nav.pop();
   await t.pump();
-  final dead = off.isEmpty ? null : 'أزرار متعطّلة: ${off.join('، ')}';
-  return _Visit(
-    dead ?? (buttons + taps == 0 ? 'مفيش أي عنصر تفاعلي' : null),
-    buttons,
-    taps,
-  );
+  if (off.isNotEmpty) {
+    return _Visit('أزرار متعطّلة: ${off.join('، ')}', buttons, taps);
+  }
+  if (buttons + taps == 0) {
+    return mustHaveControl
+        ? const _Visit('مفيش أي عنصر تفاعلي', 0, 0)
+        : const _Visit(null, 0, 0, note: 'شاشة للقراءة بس (مفيش بيانات)');
+  }
+  return _Visit(null, buttons, taps);
+}
+
+/// The first line of an error, short enough for the report.
+String _short(Object error) {
+  final lines = error
+      .toString()
+      .split('\n')
+      .map((l) => l.trim())
+      .where((l) => l.isNotEmpty)
+      .take(4)
+      .join(' / ');
+  return lines.length > 260 ? '${lines.substring(0, 260)}…' : lines;
 }
 
 /// The visible text inside [e], for naming a button in the report.
