@@ -1,4 +1,4 @@
-import 'package:app_core/app_core.dart';
+import 'package:app_core/app_core.dart' hide AppIcon;
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';

@@ -1,4 +1,4 @@
-import 'package:app_core/app_core.dart';
+import 'package:app_core/app_core.dart' hide AppIcon;
 import '../../platform_flags.dart';
 
 import 'dart:ui' as ui;

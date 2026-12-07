@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:app_core/app_core.dart';
+import 'package:app_core/app_core.dart' hide AppIcon;
 
 import '../ui/pui.dart';
 
