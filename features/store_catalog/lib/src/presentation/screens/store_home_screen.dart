@@ -403,36 +403,35 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Atelier: the light look has no dark scrim. A cream hero with ink text
-    // reads as part of the page; the dark scrim is only for dark mode, where
-    // the text has to stay readable over the image.
+    // A hero with no photo is a cream panel, and ink text on it reads as part
+    // of the page. A hero that carries a photo (the dashboard banner, or a
+    // product's own shot) always gets the scrim and white type: ink on a
+    // photograph is unreadable, and the banner is a photograph.
     final light = MidnightThemeConfig.light;
-    final onHero = light ? Midnight.ink : Midnight.onDark;
-    final onHeroMuted = light ? Midnight.muted : Midnight.onDarkMuted;
-    return SizedBox(
-      height: MidnightSize.hero,
-      width: double.infinity,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Container(
-            color: Midnight.placeholder,
-            child: ContentImage(
-              imageUrl: data.imageUrl,
-              iconKey: data.iconKey,
-              color: Midnight.muted,
-            ),
+    final photo = data.imageUrl != null;
+    final onHero = photo || !light ? Midnight.onDark : Midnight.ink;
+    final onHeroMuted = photo || !light ? Midnight.onDarkMuted : Midnight.muted;
+    final hero = Stack(
+      fit: StackFit.expand,
+      children: [
+        Container(
+          color: Midnight.placeholder,
+          child: ContentImage(
+            imageUrl: data.imageUrl,
+            iconKey: data.iconKey,
+            color: Midnight.muted,
           ),
-          if (!light)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: Midnight.heroScrim,
-                ),
+        ),
+        if (photo || !light)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: Midnight.heroScrim,
               ),
             ),
+          ),
           PositionedDirectional(
             start: MidnightSpace.gutter,
             end: MidnightSpace.gutter,
@@ -482,7 +481,21 @@ class _Hero extends StatelessWidget {
             ),
           ),
         ],
-      ),
+    );
+
+    // A banner or a product photo is a 3:1 panel inside the page gutter, so it
+    // reads as a banner and not as half the screen; the photo-less hero keeps
+    // its full-bleed 252.
+    if (!photo) {
+      return SizedBox(
+        height: MidnightSize.hero,
+        width: double.infinity,
+        child: hero,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.gutter),
+      child: AspectRatio(aspectRatio: 3, child: hero),
     );
   }
 }
