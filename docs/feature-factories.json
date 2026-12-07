@@ -650,6 +650,14 @@
             "store_cart",
             "store_orders"
           ]
+        },
+        {
+          "class": "StoreOrderConfirmedLink",
+          "file": "store/store_order_confirmed_link.dart",
+          "requires": [
+            "store_cart",
+            "store_orders"
+          ]
         }
       ],
       "composed_class": "ComposedStoreConnector",

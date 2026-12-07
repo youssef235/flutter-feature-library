@@ -9,6 +9,7 @@ final class StoreOrderPlaced extends AppEvent {
     required this.total,
     required this.shippingLabel,
     required this.addressLabel,
+    this.etaLabel = '',
   });
 
   final String orderNumber;
@@ -16,6 +17,10 @@ final class StoreOrderPlaced extends AppEvent {
   final double total;
   final String shippingLabel;
   final String addressLabel;
+
+  /// The shipping method's own delivery estimate, e.g. «٢ لـ ٤ أيام عمل».
+  /// Empty when the cart has no estimate to show.
+  final String etaLabel;
 }
 
 /// Emitted when the user taps تأكيد الطلب (s7). The host decides what

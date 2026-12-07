@@ -226,6 +226,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
           total: result.total,
           shippingLabel: result.shippingMethod.label,
           addressLabel: result.addressLabel,
+          etaLabel: result.shippingMethod.eta,
         ),
       );
     } on StoreCartException catch (e) {

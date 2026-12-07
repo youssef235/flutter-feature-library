@@ -4,6 +4,7 @@ import 'store/store_catalog_part.dart';
 import 'store/store_coupons_part.dart';
 import 'store/store_favorites_part.dart';
 import 'store/store_hearts_link.dart';
+import 'store/store_order_confirmed_link.dart';
 import 'store/store_order_placed_link.dart';
 import 'store/store_orders_part.dart';
 import 'store/store_payment_part.dart';
@@ -39,6 +40,7 @@ final class StoreConnector extends ComposedStoreConnector {
            StoreHeartsLink(),
            StoreAddToCartLink(),
            StoreOrderPlacedLink(),
+           StoreOrderConfirmedLink(),
          ],
        );
 
