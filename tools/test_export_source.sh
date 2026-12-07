@@ -59,6 +59,9 @@ need = ["lib/main_generated.dart", "lib/api_base.dart", "lib/host/generated_app.
 missing = [n for n in need if pre + n not in names]
 if missing:
     print("FAIL the entry point files are missing from the export:", missing); sys.exit(1)
+props = z.read(pre + "android/gradle.properties").decode()
+if "kotlin.compiler.execution.strategy=in-process" not in props:
+    print("FAIL the exported android/gradle.properties lost the in-process Kotlin strategy"); sys.exit(1)
 PY
 # The prune has to hold when the root string is not the canonical form of the
 # directory: on Windows it builds ".../app/lib", the walk yields ".../app/lib/host/x.dart"
