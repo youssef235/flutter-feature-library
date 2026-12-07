@@ -8,62 +8,7 @@ import '../../apps_api.dart';
 import '../../apps_store.dart';
 import '../../pages/account_page.dart';
 import '../../pages/templates_page.dart';
-
-/// The dashboard's design tokens, exactly as `spec-dashboard.md` §2 states
-/// them. Nothing else in this folder may use a colour that is not here.
-class Dash {
-  const Dash._(this.light);
-
-  factory Dash.of(BuildContext context) =>
-      Dash._(MidnightThemeConfig.light);
-
-  final bool light;
-
-  Color get bg => light ? const Color(0xFFF6F2EA) : const Color(0xFF121110);
-  Color get ink => light ? const Color(0xFF17150F) : const Color(0xFFF4EFE4);
-  Color get muted => light ? const Color(0xFF7C7365) : const Color(0xFF9C9385);
-  Color get accent =>
-      light ? const Color(0xFF8C3B23) : const Color(0xFFD3775A);
-  Color get panel => light ? const Color(0xFFFBF8F2) : const Color(0xFF181614);
-  Color get line => light
-      ? const Color(0xFF17150F).withValues(alpha: .13)
-      : const Color(0xFFF4EFE4).withValues(alpha: .15);
-  Color get field => light
-      ? const Color(0xFF17150F).withValues(alpha: .045)
-      : const Color(0xFFF4EFE4).withValues(alpha: .055);
-  Color get shade => light
-      ? const Color(0xFF17150F).withValues(alpha: .06)
-      : const Color(0xFFF4EFE4).withValues(alpha: .07);
-
-  /// Alexandria for headings and numbers, IBM Plex Sans Arabic for text.
-  TextStyle a(double size, [FontWeight w = FontWeight.w600]) => TextStyle(
-    fontFamily: 'Alexandria',
-    fontSize: size,
-    fontWeight: w,
-    color: ink,
-    height: 1.15,
-    letterSpacing: -0.01,
-  );
-
-  TextStyle p(double size, [FontWeight w = FontWeight.w400, Color? c]) =>
-      TextStyle(
-        fontFamily: 'IBMPlexSansArabic',
-        fontSize: size,
-        fontWeight: w,
-        color: c ?? ink,
-        height: 1.6,
-      );
-}
-
-/// Arabic-Indic digits, tabular in the design.
-String dashDigits(String s) {
-  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return s.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : d[i];
-  }).join();
-}
-
+import 'shell.dart';
 
 /// Where one app stands, from its own data only: the last build the server
 /// reported. There is no publish state in the platform, so there is none here.
@@ -74,8 +19,9 @@ AppStage stageOf(AppProject app) {
   if (b == null) return AppStage.draft;
   return switch (b.status) {
     BuildStatus.success => AppStage.ready,
-    BuildStatus.failure || BuildStatus.timedOut || BuildStatus.canceled =>
-      AppStage.failed,
+    BuildStatus.failure ||
+    BuildStatus.timedOut ||
+    BuildStatus.canceled => AppStage.failed,
     _ => AppStage.building,
   };
 }
@@ -151,78 +97,53 @@ class _DashAppsPageState extends State<DashAppsPage> {
     final t = Dash.of(context);
     final features = widget.features;
     final auth = features.whereType<AuthFeature>().firstOrNull;
-    // Material, not a bare ColoredBox: it installs the inherited text style.
-    // Without it every Text here inherits the framework's fallback style, whose
-    // yellow double underline showed under all the copy.
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Material(
-        color: t.bg,
-        child: BlocBuilder<AuthCubit, AuthState>(
-          bloc: auth?.cubit,
-          builder: (context, state) {
-            final session = state is AuthSignedIn ? state.session : null;
-            final name = (session?.displayName.isNotEmpty ?? false)
-                ? session!.displayName
-                : (session?.email ?? '');
-            widget.store.bindUser(session?.userId);
-            return ListenableBuilder(
-              listenable: widget.store,
-              builder: (context, _) => Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Sidebar(
-                    name: name,
-                    count: widget.store.apps.length,
-                    onApps: () {},
-                    onHome: () => Navigator.of(
-                      context,
-                    ).pushNamedAndRemoveUntil('/home', (_) => false),
-                    onAccount: () =>
-                        _open(AccountPage(store: widget.store)),
-                    onNew: _newApp,
-                  ),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _TopBar(t, name: name),
-                        Expanded(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(40, 34, 40, 40),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _Head(
-                                  t,
-                                  store: widget.store,
-                                  onNew: _newApp,
-                                  onImport: _templates,
-                                ),
-                                const SizedBox(height: 26),
-                                _TabsBar(
-                                  t,
-                                  tab: _tab,
-                                  onTab: (i) => setState(() => _tab = i),
-                                  search: _search,
-                                  onSearch: () => setState(() {}),
-                                ),
-                                const SizedBox(height: 4),
-                                _body(t),
-                                const SizedBox(height: 26),
-                                _BuildsBlock(t, store: widget.store),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-      ),
+    return BlocBuilder<AuthCubit, AuthState>(
+      bloc: auth?.cubit,
+      builder: (context, state) {
+        final session = state is AuthSignedIn ? state.session : null;
+        final name = (session?.displayName.isNotEmpty ?? false)
+            ? session!.displayName
+            : (session?.email ?? '');
+        widget.store.bindUser(session?.userId);
+        return ListenableBuilder(
+          listenable: widget.store,
+          builder: (context, _) => DashShell(
+            name: name,
+            crumbs: const ['لوحة التحكم', 'تطبيقاتي'],
+            active: 'apps',
+            appsCount: widget.store.apps.length,
+            onNewApp: _newApp,
+            onHome: () =>
+                Navigator.of(context)
+                    .pushNamedAndRemoveUntil('/home', (_) => false),
+            onApps: () {},
+            onAccount: () => _open(AccountPage(store: widget.store)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Head(
+                  t,
+                  store: widget.store,
+                  onNew: _newApp,
+                  onImport: _templates,
+                ),
+                const SizedBox(height: 26),
+                _TabsBar(
+                  t,
+                  tab: _tab,
+                  onTab: (i) => setState(() => _tab = i),
+                  search: _search,
+                  onSearch: () => setState(() {}),
+                ),
+                const SizedBox(height: 4),
+                _body(t),
+                const SizedBox(height: 26),
+                _BuildsBlock(t, store: widget.store),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -255,9 +176,11 @@ class _DashAppsPageState extends State<DashAppsPage> {
       return q.isEmpty || a.name.contains(q);
     }).toList();
     apps = apps.toList()
-      ..sort((a, b) => (b.build == null ? b.createdAt : b.createdAt).compareTo(
-        a.createdAt,
-      ));
+      ..sort(
+        (a, b) => (b.build == null ? b.createdAt : b.createdAt).compareTo(
+          a.createdAt,
+        ),
+      );
     if (apps.isEmpty) {
       final searching = q.isNotEmpty || _tab != 0;
       return _EmptyState(
@@ -279,215 +202,6 @@ class _DashAppsPageState extends State<DashAppsPage> {
     }
     return _Table(t, apps: apps, onOpen: _details);
   }
-}
-
-class _Sidebar extends StatelessWidget {
-  const _Sidebar({
-    required this.name,
-    required this.count,
-    required this.onApps,
-    required this.onHome,
-    required this.onAccount,
-    required this.onNew,
-  });
-
-  final String name;
-  final int count;
-  final VoidCallback onApps;
-  final VoidCallback onHome;
-  final VoidCallback onAccount;
-  final VoidCallback onNew;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Dash.of(context);
-    final initial = name.isEmpty ? 'ب' : name.characters.first;
-    return Container(
-      width: 244,
-      padding: const EdgeInsets.fromLTRB(0, 28, 0, 22),
-      decoration: BoxDecoration(
-        border: Border(left: BorderSide(color: t.line)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('بَنّاء', style: t.a(21)),
-                const SizedBox(height: 2),
-                Text(
-                  'منصة التطبيقات',
-                  style: t
-                      .p(10, FontWeight.w400, t.muted)
-                      .copyWith(letterSpacing: 1.6),
-                ),
-                const SizedBox(height: 22),
-                _PrimaryButton(t, label: '+ تطبيق جديد', onTap: onNew),
-              ],
-            ),
-          ),
-          const SizedBox(height: 26),
-          _SideItem(
-            t,
-            label: 'الرئيسية',
-            iconKey: 'home',
-            onTap: onHome,
-          ),
-          _SideItem(
-            t,
-            label: 'تطبيقاتي',
-            iconKey: 'catalog',
-            active: true,
-            counter: count,
-            onTap: onApps,
-          ),
-          _SideItem(
-            t,
-            label: 'حسابي',
-            iconKey: 'profile',
-            onTap: onAccount,
-          ),
-          const Spacer(),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Container(height: 1, color: t.line),
-          ),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(border: Border.all(color: t.line)),
-                  child: Text(
-                    initial,
-                    style: t
-                        .p(12.5, FontWeight.w600)
-                        .copyWith(height: 1),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name.isEmpty ? 'حسابي' : name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.p(12, FontWeight.w600),
-                      ),
-                      Text(
-                        'حساب شخصي',
-                        style: t.p(10, FontWeight.w400, t.muted),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SideItem extends StatelessWidget {
-  const _SideItem(
-    this.t, {
-    required this.label,
-    required this.iconKey,
-    this.active = false,
-    this.counter,
-    required this.onTap,
-  });
-
-  final Dash t;
-  final String label;
-  final String iconKey;
-  final bool active;
-  final int? counter;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: active ? t.shade : Colors.transparent,
-    child: InkWell(
-      onTap: onTap,
-      child: Container(
-        height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Row(
-          children: [
-            BannaIcon(
-              iconKey,
-              size: 17,
-              color: active ? t.ink : t.muted,
-            ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Text(
-                label,
-                style: t.p(
-                  active ? 12.5 : 12.5,
-                  active ? FontWeight.w600 : FontWeight.w400,
-                  active ? t.ink : t.muted,
-                ),
-              ),
-            ),
-            if (counter != null)
-              Text(
-                dashDigits('$counter'),
-                style: t.p(10, FontWeight.w400, t.muted),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar(this.t, {required this.name});
-
-  final Dash t;
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 64,
-    padding: const EdgeInsets.symmetric(horizontal: 40),
-    decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: t.line)),
-    ),
-    child: Row(
-      children: [
-        Text('لوحة التحكم', style: t.p(11.5, FontWeight.w400, t.muted)),
-        const SizedBox(width: 8),
-        Text('‹', style: t.p(11.5, FontWeight.w400, t.muted)),
-        const SizedBox(width: 8),
-        Text('تطبيقاتي', style: t.p(11.5, FontWeight.w600)),
-        const Spacer(),
-        Container(
-          width: 32,
-          height: 32,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(border: Border.all(color: t.line)),
-          child: Text(
-            name.isEmpty ? 'ب' : name.characters.first,
-            style: t.p(12.5, FontWeight.w600).copyWith(height: 1),
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 class _Head extends StatelessWidget {
@@ -528,65 +242,14 @@ class _Head extends StatelessWidget {
         ),
         Row(
           children: [
-            _PrimaryButton(t, label: '+ تطبيق جديد', onTap: onNew),
+            DashPrimaryButton(t, label: '+ تطبيق جديد', onTap: onNew),
             const SizedBox(width: 10),
-            _GhostButton(t, label: 'استيراد مشروع', onTap: onImport),
+            DashGhostButton(t, label: 'استيراد مشروع', onTap: onImport),
           ],
         ),
       ],
     );
   }
-}
-
-class _PrimaryButton extends StatelessWidget {
-  const _PrimaryButton(this.t, {required this.label, required this.onTap});
-
-  final Dash t;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: t.ink,
-    child: InkWell(
-      onTap: onTap,
-      child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: t.p(12, FontWeight.w600, t.bg).copyWith(height: 1.2),
-        ),
-      ),
-    ),
-  );
-}
-
-class _GhostButton extends StatelessWidget {
-  const _GhostButton(this.t, {required this.label, required this.onTap});
-
-  final Dash t;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.transparent,
-    child: InkWell(
-      onTap: onTap,
-      child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(border: Border.all(color: t.line)),
-        child: Text(
-          label,
-          style: t.p(12, FontWeight.w600).copyWith(height: 1.2),
-        ),
-      ),
-    ),
-  );
 }
 
 class _TabsBar extends StatelessWidget {
@@ -692,8 +355,7 @@ class _Table extends StatelessWidget {
           ],
         ),
       ),
-      for (final a in apps)
-        _AppRow(t, app: a, onTap: () => onOpen(a)),
+      for (final a in apps) _AppRow(t, app: a, onTap: () => onOpen(a)),
     ],
   );
 
@@ -707,8 +369,7 @@ class _Table extends StatelessWidget {
     ),
   );
 
-  Widget _fixed(double w, Widget child) =>
-      SizedBox(width: w, child: child);
+  Widget _fixed(double w, Widget child) => SizedBox(width: w, child: child);
 }
 
 class _AppRow extends StatelessWidget {
@@ -747,9 +408,7 @@ class _AppRow extends StatelessWidget {
                     Text(app.name, style: t.p(13.5, FontWeight.w600)),
                     const SizedBox(height: 4),
                     Text(
-                      stage == AppStage.draft
-                          ? 'مسودة · مفيش build'
-                          : platform,
+                      stage == AppStage.draft ? 'مسودة · مفيش build' : platform,
                       style: t.p(11, FontWeight.w400, t.muted),
                     ),
                   ],
@@ -801,10 +460,12 @@ class _AppRow extends StatelessWidget {
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     action,
-                    style: t.p(11.5, FontWeight.w600).copyWith(
-                      decoration: TextDecoration.underline,
-                      decorationColor: t.ink,
-                    ),
+                    style: t
+                        .p(11.5, FontWeight.w600)
+                        .copyWith(
+                          decoration: TextDecoration.underline,
+                          decorationColor: t.ink,
+                        ),
                   ),
                 ),
               ),
@@ -889,10 +550,12 @@ class _BuildsBlock extends StatelessWidget {
                   const Spacer(),
                   Text(
                     'سجل',
-                    style: t.p(10.5, FontWeight.w600).copyWith(
-                      decoration: TextDecoration.underline,
-                      decorationColor: t.ink,
-                    ),
+                    style: t
+                        .p(10.5, FontWeight.w600)
+                        .copyWith(
+                          decoration: TextDecoration.underline,
+                          decorationColor: t.ink,
+                        ),
                   ),
                 ],
               ),
@@ -922,11 +585,7 @@ class _SkeletonRows extends StatelessWidget {
             children: [
               Expanded(
                 child: Row(
-                  children: [
-                    _bar(17),
-                    const SizedBox(width: 10),
-                    _bar(170),
-                  ],
+                  children: [_bar(17), const SizedBox(width: 10), _bar(170)],
                 ),
               ),
               SizedBox(width: 156, child: _bar(110)),
@@ -979,9 +638,9 @@ class _EmptyState extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _PrimaryButton(t, label: '+ تطبيق جديد', onTap: onNew),
+              DashPrimaryButton(t, label: '+ تطبيق جديد', onTap: onNew),
               const SizedBox(width: 10),
-              _GhostButton(t, label: secondary, onTap: onSecondary),
+              DashGhostButton(t, label: secondary, onTap: onSecondary),
             ],
           ),
         ],
@@ -1024,10 +683,12 @@ class _ErrorState extends StatelessWidget {
             onTap: onRetry,
             child: Text(
               'إعادة المحاولة',
-              style: t.p(11.5, FontWeight.w600).copyWith(
-                decoration: TextDecoration.underline,
-                decorationColor: t.ink,
-              ),
+              style: t
+                  .p(11.5, FontWeight.w600)
+                  .copyWith(
+                    decoration: TextDecoration.underline,
+                    decorationColor: t.ink,
+                  ),
             ),
           ),
         ],

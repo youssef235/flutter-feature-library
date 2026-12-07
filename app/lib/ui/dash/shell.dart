@@ -1,0 +1,450 @@
+import 'package:app_core/app_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The dashboard's design tokens, exactly as `spec-dashboard.md` §2 states
+/// them. Nothing else in this folder may use a colour that is not here.
+class Dash {
+  const Dash._(this.light);
+
+  factory Dash.of(BuildContext context) => Dash._(MidnightThemeConfig.light);
+
+  final bool light;
+
+  Color get bg => light ? const Color(0xFFF6F2EA) : const Color(0xFF121110);
+  Color get ink => light ? const Color(0xFF17150F) : const Color(0xFFF4EFE4);
+  Color get muted => light ? const Color(0xFF7C7365) : const Color(0xFF9C9385);
+  Color get accent => light ? const Color(0xFF8C3B23) : const Color(0xFFD3775A);
+  Color get panel => light ? const Color(0xFFFBF8F2) : const Color(0xFF181614);
+  Color get line => light
+      ? const Color(0xFF17150F).withValues(alpha: .13)
+      : const Color(0xFFF4EFE4).withValues(alpha: .15);
+  Color get field => light
+      ? const Color(0xFF17150F).withValues(alpha: .045)
+      : const Color(0xFFF4EFE4).withValues(alpha: .055);
+  Color get shade => light
+      ? const Color(0xFF17150F).withValues(alpha: .06)
+      : const Color(0xFFF4EFE4).withValues(alpha: .07);
+
+  /// Alexandria for headings and numbers, IBM Plex Sans Arabic for text.
+  TextStyle a(double size, [FontWeight w = FontWeight.w600]) => TextStyle(
+    fontFamily: 'Alexandria',
+    fontSize: size,
+    fontWeight: w,
+    color: ink,
+    height: 1.15,
+    letterSpacing: -0.01,
+  );
+
+  TextStyle p(double size, [FontWeight w = FontWeight.w400, Color? c]) =>
+      TextStyle(
+        fontFamily: 'IBMPlexSansArabic',
+        fontSize: size,
+        fontWeight: w,
+        color: c ?? ink,
+        height: 1.6,
+      );
+}
+
+/// Arabic-Indic digits, tabular in the design. Latin digits stay for version
+/// strings, which are technical ids, not counters.
+String dashDigits(String s) {
+  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return s.split('').map((c) {
+    final i = '0123456789'.indexOf(c);
+    return i < 0 ? c : d[i];
+  }).join();
+}
+
+/// The shell every dashboard screen sits in: the 244 sidebar and the 64 top
+/// bar once, and the screen's own content under them. Nothing here knows about
+/// apps, templates or features.
+class DashShell extends StatelessWidget {
+  const DashShell({
+    super.key,
+    required this.name,
+    required this.crumbs,
+    required this.active,
+    required this.child,
+    this.appsCount,
+    this.onNewApp,
+    this.onHome,
+    this.onApps,
+    this.onAccount,
+    this.pad = const EdgeInsets.fromLTRB(40, 34, 40, 40),
+    this.scroll = true,
+  });
+
+  /// The signed-in owner's display name, for the avatar and the footer.
+  final String name;
+
+  /// Breadcrumb labels, the last one being the current screen.
+  final List<String> crumbs;
+
+  /// Which sidebar item is lit: `home`, `apps` or `account`.
+  final String active;
+
+  final Widget child;
+  final int? appsCount;
+  final VoidCallback? onNewApp;
+  final VoidCallback? onHome;
+  final VoidCallback? onApps;
+  final VoidCallback? onAccount;
+  final EdgeInsets pad;
+
+  /// False when the screen scrolls its own body (a list that must keep its
+  /// header fixed, for example).
+  final bool scroll;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Dash.of(context);
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      // Material, not a bare ColoredBox: it installs the inherited text style.
+      // Without it every Text inherits the framework's fallback style, whose
+      // yellow double underline showed under all the copy.
+      child: Material(
+        color: t.bg,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Sidebar(
+              t,
+              name: name,
+              count: appsCount,
+              active: active,
+              onNew: onNewApp,
+              onHome: onHome,
+              onApps: onApps,
+              onAccount: onAccount,
+            ),
+            Expanded(
+              child: Column(
+                children: [
+                  _TopBar(t, crumbs: crumbs, name: name, onAccount: onAccount),
+                  Expanded(
+                    child: scroll
+                        ? SingleChildScrollView(padding: pad, child: child)
+                        : Padding(padding: pad, child: child),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Sidebar extends StatelessWidget {
+  const _Sidebar(
+    this.t, {
+    required this.name,
+    required this.active,
+    this.count,
+    this.onNew,
+    this.onHome,
+    this.onApps,
+    this.onAccount,
+  });
+
+  final Dash t;
+  final String name;
+  final String active;
+  final int? count;
+  final VoidCallback? onNew;
+  final VoidCallback? onHome;
+  final VoidCallback? onApps;
+  final VoidCallback? onAccount;
+
+  @override
+  Widget build(BuildContext context) {
+    final initial = name.isEmpty ? 'ب' : name.characters.first;
+    return Container(
+      width: 244,
+      padding: const EdgeInsets.fromLTRB(0, 28, 0, 22),
+      decoration: BoxDecoration(
+        border: Border(left: BorderSide(color: t.line)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('بَنّاء', style: t.a(21)),
+                const SizedBox(height: 2),
+                Text(
+                  'منصة التطبيقات',
+                  style: t
+                      .p(10, FontWeight.w400, t.muted)
+                      .copyWith(letterSpacing: 1.6),
+                ),
+                const SizedBox(height: 22),
+                DashPrimaryButton(
+                  t,
+                  label: '+ تطبيق جديد',
+                  onTap: onNew ?? () {},
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 26),
+          _SideItem(
+            t,
+            label: 'الرئيسية',
+            iconKey: 'home',
+            active: active == 'home',
+            onTap: onHome ?? () {},
+          ),
+          _SideItem(
+            t,
+            label: 'تطبيقاتي',
+            iconKey: 'catalog',
+            active: active == 'apps',
+            counter: count,
+            onTap: onApps ?? () {},
+          ),
+          _SideItem(
+            t,
+            label: 'حسابي',
+            iconKey: 'profile',
+            active: active == 'account',
+            onTap: onAccount ?? () {},
+          ),
+          const Spacer(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Container(height: 1, color: t.line),
+          ),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              children: [
+                _Avatar(t, initial: initial, onTap: onAccount),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name.isEmpty ? 'حسابي' : name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.p(12, FontWeight.w600),
+                      ),
+                      Text(
+                        'حساب شخصي',
+                        style: t.p(10, FontWeight.w400, t.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SideItem extends StatelessWidget {
+  const _SideItem(
+    this.t, {
+    required this.label,
+    required this.iconKey,
+    this.active = false,
+    this.counter,
+    required this.onTap,
+  });
+
+  final Dash t;
+  final String label;
+  final String iconKey;
+  final bool active;
+  final int? counter;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: active ? t.shade : Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Row(
+          children: [
+            BannaIcon(iconKey, size: 17, color: active ? t.ink : t.muted),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Text(
+                label,
+                style: t.p(
+                  12.5,
+                  active ? FontWeight.w600 : FontWeight.w400,
+                  active ? t.ink : t.muted,
+                ),
+              ),
+            ),
+            if (counter != null)
+              Text(
+                dashDigits('$counter'),
+                style: t.p(10, FontWeight.w400, t.muted),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar(
+    this.t, {
+    required this.crumbs,
+    required this.name,
+    this.onAccount,
+  });
+
+  final Dash t;
+  final List<String> crumbs;
+  final String name;
+  final VoidCallback? onAccount;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 64,
+    padding: const EdgeInsets.symmetric(horizontal: 40),
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: t.line)),
+    ),
+    child: Row(
+      children: [
+        for (var i = 0; i < crumbs.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Text(
+            crumbs[i],
+            style: t.p(
+              11.5,
+              i == crumbs.length - 1 ? FontWeight.w600 : FontWeight.w400,
+              i == crumbs.length - 1 ? t.ink : t.muted,
+            ),
+          ),
+          if (i > 0 || i < crumbs.length - 1) const SizedBox(width: 0),
+          if (i < crumbs.length - 1)
+            Text('‹', style: t.p(11.5, FontWeight.w400, t.muted)),
+        ],
+        const Spacer(),
+        _Avatar(
+          t,
+          initial: name.isEmpty ? 'ب' : name.characters.first,
+          onTap: onAccount,
+        ),
+      ],
+    ),
+  );
+}
+
+/// The account square: the first letter of the owner's name, opening حسابي.
+class _Avatar extends StatelessWidget {
+  const _Avatar(this.t, {required this.initial, this.onTap});
+
+  final Dash t;
+  final String initial;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      child: Container(
+        width: 32,
+        height: 32,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(border: Border.all(color: t.line)),
+        child: Text(
+          initial,
+          style: t.p(12.5, FontWeight.w600).copyWith(height: 1),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The one filled action of a screen, ink on bg.
+class DashPrimaryButton extends StatelessWidget {
+  const DashPrimaryButton(
+    this.t, {
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.enabled = true,
+  });
+
+  final Dash t;
+  final String label;
+  final VoidCallback onTap;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: enabled ? t.ink : t.field,
+    child: InkWell(
+      onTap: enabled ? onTap : null,
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: t
+              .p(12, FontWeight.w600, enabled ? t.bg : t.muted)
+              .copyWith(height: 1.2),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The second action: a hairline box on the screen's own background.
+class DashGhostButton extends StatelessWidget {
+  const DashGhostButton(
+    this.t, {
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.enabled = true,
+  });
+
+  final Dash t;
+  final String label;
+  final VoidCallback onTap;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: enabled ? onTap : null,
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(border: Border.all(color: t.line)),
+        child: Text(
+          label,
+          style: t
+              .p(12, FontWeight.w600, enabled ? t.ink : t.muted)
+              .copyWith(height: 1.2),
+        ),
+      ),
+    ),
+  );
+}
