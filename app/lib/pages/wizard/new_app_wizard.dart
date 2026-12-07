@@ -16,6 +16,7 @@ import '../../shell/embed_route.dart';
 import '../../ui/pui.dart';
 import '../details_page.dart';
 import '../../ui/app_icon.dart';
+import '../../ui/dash/count.dart';
 import '../../ui/dash/shell.dart';
 import '../labels.dart';
 import '../page_frame.dart';
@@ -344,7 +345,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
         return TemplateStep(selected: _template, onPick: _pick);
       case 1:
         final picker = PuiCard(
-          radius: 18,
+          radius: 2,
           padding: const EdgeInsets.all(18),
           child: ComponentPicker(
             features: widget.features,
@@ -372,15 +373,15 @@ class _NewAppWizardState extends State<NewAppWizard> {
         final t = _template!;
         return Narrow(
           child: PuiCard(
-            radius: 18,
+            radius: 2,
             padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _kv('الاسم', _name.text.trim()),
                 _kv('القالب', t.title),
-                _kv('المكوّنات', componentsLabel(_components.length)),
-                _kv('الشاشات', '${arabicDigits(t.screens)} شاشة تقريبًا'),
+                _kv('الفيتشرز', dashCount(_components.length, dashFeatures)),
+                _kv('الشاشات', '${dashDigits('${t.screens}')} شاشة تقريبًا'),
                 _kv('المظهر', _lookLabel),
                 if (_autoAdded.isNotEmpty)
                   Padding(
@@ -404,7 +405,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
   Widget _nameStep() {
     return Narrow(
       child: PuiCard(
-        radius: 18,
+        radius: 2,
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -838,7 +839,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
     }
 
     final card = PuiCard(
-      radius: 18,
+      radius: 2,
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -959,7 +960,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
     );
     final previewCard = PuiCard(
       key: const Key('look_preview_card'),
-      radius: 18,
+      radius: 2,
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
