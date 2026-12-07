@@ -173,9 +173,12 @@ abstract final class Midnight {
   static Color get line =>
       _l ? const Color(0x2117150F) : const Color(0x26F4EFE4);
 
-  /// The single accent: active state, badge, primary action.
+  /// The single accent: active state, badge, primary action. The app's own
+  /// colour when its owner picked one (see [MidnightThemeConfig]); the
+  /// Atelier rust otherwise.
   static Color get accent =>
-      _l ? const Color(0xFF8C3B23) : const Color(0xFFD3775A);
+      MidnightThemeConfig.primary ??
+      (_l ? const Color(0xFF8C3B23) : const Color(0xFFD3775A));
 
   /// Errors and destructive actions: a warm brick from the same family as the
   /// accent, not a system red from outside the palette.
