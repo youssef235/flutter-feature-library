@@ -408,7 +408,7 @@ class TypeCard extends StatelessWidget {
                           child: const Icon(
                             Icons.check_rounded,
                             size: 16,
-                            color: Color(0xFFF6F2EA),
+                            color: Color(0xFFFFFFFF),
                           ),
                         ),
                       ),
@@ -472,7 +472,7 @@ class TypeCard extends StatelessWidget {
                     child: Text(
                       selected ? 'القالب مختار' : 'اختر القالب',
                       style: TextStyle(
-                        color: selected ? const Color(0xFFF6F2EA) : Pui.accent,
+                        color: selected ? const Color(0xFFFFFFFF) : Pui.accent,
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                       ),
