@@ -18,6 +18,22 @@ sys.path.insert(0, os.path.join(HERE, "local_runner"))
 from runner import validate  # noqa: E402
 
 
+def flutter_exe():
+    """The flutter launcher on this machine.
+
+    On Windows the launcher is flutter.bat, and CreateProcess does not try PATHEXT,
+    so running "flutter" raises FileNotFoundError even when PATH is right (dart
+    itself is dart.exe, which is why the earlier steps ran). Callers resolve it
+    only when they are about to run it, so --dry-run works without a Flutter SDK.
+    """
+    for name in ("flutter", "flutter.bat"):
+        found = shutil.which(name)
+        if found:
+            return found
+    sys.exit("flutter not found: looked for 'flutter' and 'flutter.bat' on PATH (%s)"
+             % (os.environ.get("PATH") or "(PATH is empty)"))
+
+
 def apply_google_services(app):
     """Put this app's own Firebase config where gradle expects it.
 
@@ -204,7 +220,12 @@ def main():
     if dry:
         print("dry run: stopping before the build; defines:", json.dumps(defines, ensure_ascii=False))
         return
-    subprocess.run(["flutter", "pub", "get"], cwd=app, check=True)
+    # Every flutter call in this file goes through the resolved launcher: the bare
+    # name does not start on Windows, where the launcher is flutter.bat.
+    flutter = flutter_exe()
+    print("flutter:", flutter)
+    build[0] = flutter
+    subprocess.run([flutter, "pub", "get"], cwd=app, check=True)
     subprocess.run(build, cwd=app, check=True)
     if platform == "android":
         if artifact == "aab":
