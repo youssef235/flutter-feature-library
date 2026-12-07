@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apps_store.dart';
+import 'pages/labels.dart';
 import 'dashboard_pages.dart';
 
 /// One entry of an app's dashboard menu: a page the app's features declare,
@@ -106,7 +107,6 @@ class _DashboardShellState extends State<DashboardShell> {
   @override
   Widget build(BuildContext context) {
     final entries = _entries;
-    final tint = MidnightTint.violet;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -130,39 +130,38 @@ class _DashboardShellState extends State<DashboardShell> {
                     ),
                   ),
                 )
-              : _body(context, entries, tint),
+              : _body(context, entries),
         ),
       ),
     );
   }
 
-  /// The app name and how many pages its dashboard has: the header of every
-  /// dashboard, wide or narrow.
-  Widget _header(MidnightTint tint) => Container(
+  /// The app name and how many pages its dashboard has. A hairline panel,
+  /// like the rest of the dashboard: no gradient, no rounded block.
+  Widget _header() => Container(
     key: const Key('shell.header'),
     padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
     decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topRight,
-        end: Alignment.bottomLeft,
-        colors: [
-          tint.acc.withValues(alpha: 0.22),
-          tint.acc.withValues(alpha: 0.06),
-        ],
-      ),
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: tint.acc.withValues(alpha: 0.22)),
+      color: Midnight.glass,
+      borderRadius: BorderRadius.circular(2),
+      border: Border.all(color: Midnight.line),
     ),
     child: Row(
       children: [
         Container(
-          width: 38,
-          height: 38,
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            gradient: tint.gradient,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(2),
+            color: Midnight.bg,
+            border: Border.all(color: Midnight.line),
           ),
-          child: Icon(Icons.space_dashboard_outlined, size: 20, color: tint.ink),
+          child: Icon(
+            Icons.space_dashboard_outlined,
+            size: 18,
+            color: Midnight.ink,
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -176,16 +175,17 @@ class _DashboardShellState extends State<DashboardShell> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: Midnight.ink,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
-                '${_entries?.length ?? 0} صفحة إدارة · بتتحكم فيها من هنا',
+                '${ArabicCount.of(_entries?.length ?? 0, one: "صفحة واحدة", two: "صفحتان", few: "صفحات", many: "صفحة")}'
+                ' · بتتحكم فيها من هنا',
                 style: TextStyle(
                   color: Midnight.label,
-                  fontSize: 10.5,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -196,61 +196,56 @@ class _DashboardShellState extends State<DashboardShell> {
     ),
   );
 
-  /// One menu row (wide) or pill (narrow).
+  /// One menu row (wide) or chip (narrow). The open page carries the accent
+  /// as a hairline outline, not a filled block.
   Widget _menuItem(
     DashboardEntry entry,
     int k,
-    int current,
-    MidnightTint tint, {
+    int current, {
     required bool wide,
   }) {
     final on = k == current;
-    return Padding(
-      padding: EdgeInsets.only(bottom: wide ? 6 : 0),
-      child: Material(
-        color: on ? tint.acc.withValues(alpha: 0.16) : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          key: Key('shell.item.${entry.page.shortId}'),
-          borderRadius: BorderRadius.circular(12),
-          onTap: () => setState(() => _index = k),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: wide ? 12 : 12,
-              vertical: wide ? 11 : 9,
+    return GestureDetector(
+      key: Key('shell.item.${entry.page.shortId}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => setState(() => _index = k),
+      child: Container(
+        margin: EdgeInsets.only(bottom: wide ? 6 : 0),
+        padding: EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: wide ? 11 : 9,
+        ),
+        decoration: BoxDecoration(
+          color: on ? Midnight.accent.withValues(alpha: 0.08) : Midnight.glass,
+          borderRadius: BorderRadius.circular(2),
+          border: Border.all(color: on ? Midnight.accent : Midnight.line),
+        ),
+        child: Row(
+          mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
+          children: [
+            Icon(
+              dashboardIcon(entry.page),
+              size: 17,
+              color: on ? Midnight.accent : Midnight.muted,
             ),
-            child: Row(
-              mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
-              children: [
-                Icon(
-                  dashboardIcon(entry.page),
-                  size: 17,
-                  color: on ? tint.acc : Midnight.label,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  entry.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: on ? FontWeight.w900 : FontWeight.w700,
-                    color: on ? Midnight.ink : Midnight.label,
-                  ),
-                ),
-              ],
+            const SizedBox(width: 9),
+            Text(
+              entry.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: on ? FontWeight.w800 : FontWeight.w600,
+                color: on ? Midnight.ink : Midnight.label,
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _body(
-    BuildContext context,
-    List<DashboardEntry> entries,
-    MidnightTint tint,
-  ) {
+  Widget _body(BuildContext context, List<DashboardEntry> entries) {
     final i = _index.clamp(0, entries.length - 1);
     final entry = entries[i];
     final wide = MediaQuery.sizeOf(context).width >= 700;
@@ -271,14 +266,14 @@ class _DashboardShellState extends State<DashboardShell> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _header(tint),
+                  _header(),
                   const SizedBox(height: 12),
                   Expanded(
                     child: ListView(
                       padding: EdgeInsets.zero,
                       children: [
                         for (var k = 0; k < entries.length; k++)
-                          _menuItem(entries[k], k, i, tint, wide: true),
+                          _menuItem(entries[k], k, i, wide: true),
                       ],
                     ),
                   ),
@@ -290,7 +285,7 @@ class _DashboardShellState extends State<DashboardShell> {
               child: Container(
                 decoration: BoxDecoration(
                   color: Midnight.glass2,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(2),
                   border: Border.all(color: Midnight.line),
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -306,17 +301,17 @@ class _DashboardShellState extends State<DashboardShell> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _header(tint),
+          _header(),
           const SizedBox(height: 10),
           SizedBox(
-            height: 42,
+            height: 40,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
                 for (var k = 0; k < entries.length; k++)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 6),
-                    child: _menuItem(entries[k], k, i, tint, wide: false),
+                    child: _menuItem(entries[k], k, i, wide: false),
                   ),
               ],
             ),
@@ -327,7 +322,7 @@ class _DashboardShellState extends State<DashboardShell> {
               decoration: BoxDecoration(
                 color: Midnight.glass2,
                 borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(18),
+                  top: Radius.circular(2),
                 ),
                 border: Border.all(color: Midnight.line),
               ),
@@ -355,16 +350,18 @@ class _NotConnected extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 52,
-              height: 52,
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: MidnightTint.violet.acc.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
+                color: Midnight.bg,
+                borderRadius: BorderRadius.circular(2),
+                border: Border.all(color: Midnight.line),
               ),
               child: Icon(
                 dashboardIcon(entry.page),
-                size: 24,
-                color: MidnightTint.violet.acc,
+                size: 19,
+                color: Midnight.muted,
               ),
             ),
             const SizedBox(height: 12),
@@ -373,8 +370,8 @@ class _NotConnected extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Midnight.ink,
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 6),

@@ -5,6 +5,8 @@ import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/home_screen.dart';
 import 'package:banna_app/components_screen.dart';
+import 'package:banna_app/dashboard_pages.dart';
+import 'package:banna_app/dashboard_shell.dart';
 import 'package:banna_app/pages/templates_page.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter/rendering.dart';
@@ -193,6 +195,60 @@ void main() {
     await settle(tester);
     await capture(tester, 'dash_components');
   });
+
+  for (final size in const [Size(1440, 900), Size(390, 844)]) {
+    testWidgets('app dashboard ${size.width}', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      DashboardPages.loader = (features) async => const [
+        DashboardPage(id: 'store.orders', collection: 'orders', label: 'الطلبات'),
+        DashboardPage(
+          id: 'store.products',
+          collection: 'products',
+          label: 'المنتجات',
+        ),
+        DashboardPage(
+          id: 'store.categories',
+          collection: 'categories',
+          label: 'الأقسام',
+        ),
+        DashboardPage(
+          id: 'store.coupons',
+          collection: 'coupons',
+          label: 'الكوبونات',
+        ),
+      ];
+      addTearDown(() => DashboardPages.loader = null);
+      MidnightThemeConfig.light = true;
+      addTearDown(MidnightThemeConfig.reset);
+      final store = AppsStore.memory(api: MemoryAppsApi());
+      store.bindUser('u1');
+      final app = await tester.runAsync(
+        () => store.create(
+          name: 'متجر ورد',
+          template: AppTemplate.store,
+          components: const ['auth', 'store_catalog', 'store_orders'],
+        ),
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: const Key('shot'),
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: Midnight.theme(MidnightTint.violet),
+            home: DashboardShell(app: store.byId(app!.id)!),
+          ),
+        ),
+      );
+      await settle(tester);
+      await capture(
+        tester,
+        'dash_inapp_${size.width.toInt()}',
+      );
+      store.dispose();
+    });
+  }
 
   testWidgets('templates', (tester) async {
     tester.view.physicalSize = const Size(1440, 1000);
