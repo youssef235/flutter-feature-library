@@ -33,16 +33,26 @@ if [ -n "$APP_PKG" ]; then
   esac
   PKG="$APP_PKG"
 fi
-SLUG=$(printf '%s' "${APP_NAME:-}" | tr -c 'a-zA-Z0-9' '-' | sed 's/^-*//; s/-*$//' | tr 'A-Z' 'a-z' | cut -c1-24)
-[ -n "$SLUG" ] || SLUG=$(printf '%s' "${APP_ID:-}" | tr -c 'a-z0-9' '-' | sed 's/^-*//; s/-*$//' | cut -c1-24)
+SLUG=$(printf '%s' "${APP_NAME:-}" | tr -c 'a-zA-Z0-9' '_' | sed 's/__*/_/g; s/^_*//; s/_*$//' | tr 'A-Z' 'a-z' | cut -c1-24)
+[ -n "$SLUG" ] || SLUG=$(printf '%s' "${APP_ID:-}" | tr -c 'a-zA-Z0-9' '_' | sed 's/__*/_/g; s/^_*//; s/_*$//' | tr 'A-Z' 'a-z' | cut -c1-24)
 [ -n "$SLUG" ] || { echo "no package id: an app needs a name or an id" >&2; exit 1; }
+# A package segment is [a-z][a-z0-9_]*: it may not start with a digit. A hyphen here used
+# to reach build.gradle.kts ("app.my-shop.a1b2") and stop the export where the build reads
+# the applicationId, so every non-alphanumeric becomes an underscore and repeats collapse.
+case "$SLUG" in [a-z]*) : ;; *) SLUG="a$SLUG" ;; esac
 if [ -z "$PKG" ] && "$PYTHON" "$INFO" composed "$TEMPLATE" && ! "$PYTHON" "$INFO" legacy-package-id "$TEMPLATE"; then
   HASH=$(printf '%s' "$APP_ID" | sha256sum | cut -c1-12)
   PKG="app.${SLUG}.a${HASH}"
 elif [ -z "$PKG" ]; then
-  SAFE=$(echo "$APP_ID" | tr -c 'a-z0-9' '_' | sed 's/^_*//; s/_*$//' | cut -c1-24)
+  SAFE=$(echo "$APP_ID" | tr -c 'a-z0-9' '_' | sed 's/__*/_/g; s/^_*//; s/_*$//' | cut -c1-24)
+  [ -n "$SAFE" ] || SAFE="app"
+  case "$SAFE" in [a-z]*) : ;; *) SAFE="a$SAFE" ;; esac
   PKG="app.${SLUG}.a${SAFE}"
 fi
+# Whatever path produced it, an invalid id stops the build here instead of reaching
+# gradle and failing there with a message about a different file.
+printf '%s' "$PKG" | grep -Eq '^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$' \
+  || { echo "package id ${PKG} is not valid: segments start with a letter and hold only letters, digits and underscores" >&2; exit 1; }
 GRADLE=app/android/app/build.gradle.kts
 MANIFEST=app/android/app/src/main/AndroidManifest.xml
 # The app's gradle may pin the id as a literal or read it from

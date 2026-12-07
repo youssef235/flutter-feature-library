@@ -34,6 +34,14 @@ echo 'applicationId = "x"' > "$tmp/app/android/app/build.gradle.kts"
 # a preset id still works, and keeps the legacy / composed package id schemes
 ck legacy "$(tools/gen_app.sh proof-rest-1 R restaurant)" "package=app.r.aproof_rest_1"
 ck composed "$(tools/gen_app.sh proof-store-1 S store)" "package=app.s.a$(printf '%s' proof-store-1 | sha256sum | cut -c1-12)"
+# A two-word app name used to derive "app.my-shop.a…". A hyphen is not a package segment,
+# so the id reached build.gradle.kts and the export stopped where it reads the literal.
+ck two-word-applied "$(tools/gen_app.sh proof-two-1 "My Shop" store)" \
+  "package=app.my_shop.a$(printf '%s' proof-two-1 | sha256sum | cut -c1-12)"
+ck two-word-valid "$(grep -o 'applicationId = "[^"]*"' app/android/app/build.gradle.kts | grep -cE '^applicationId = "[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+"$')" 1
+# A name that starts with a digit still yields a package segment that starts with a letter.
+ck digit-name-applied "$(tools/gen_app.sh proof-two-2 "24 Hours" store)" \
+  "package=app.a24_hours.a$(printf '%s' proof-two-2 | sha256sum | cut -c1-12)"
 echo '{"template":"restaurant"}' > flat.json
 # restaurant is composed but keeps the legacy id (installed apps must update, not duplicate)
 python3 tools/preset_info.py composed restaurant; ck restaurant-composed $? 0
