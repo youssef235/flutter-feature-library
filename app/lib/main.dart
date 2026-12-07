@@ -46,6 +46,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'components_screen.dart';
+import 'preview_samples/preview_sample_data.dart';
 import 'preview_session.dart';
 import 'shell/more_screen.dart';
 import 'shell/preview_shell.dart';
@@ -101,6 +102,9 @@ Future<void> main() async {
     runApp(const EmbedRejectedApp());
     return;
   }
+  // A template preview shows the app's own data, and the template's sample
+  // data only where the app has none yet (owner decision, 7 Dec).
+  final previewMode = embed != null;
   BuildConfig.applyTheme();
   if (embed != null) {
     BuildConfig.applyEmbedTheme(
@@ -170,9 +174,13 @@ Future<void> main() async {
         : SpringBootBookingSearchRepository(apiClient: apiClient),
   )..init(context);
   final bookingBranches = BookingBranchesFeature(
-    repository: apiClient == null
-        ? null
-        : SpringBootBookingBranchesRepository(apiClient: apiClient),
+    repository: previewRepository(
+      preview: previewMode,
+      live: apiClient == null
+          ? null
+          : SpringBootBookingBranchesRepository(apiClient: apiClient),
+      sample: (live) => PreviewBookingBranchesRepository(live: live),
+    ),
   )..init(context);
   final bookingChat = BookingChatFeature(
     repository: apiClient == null
@@ -221,9 +229,13 @@ Future<void> main() async {
       ),
     )..init(context),
     CatalogFeature(
-      repository: apiClient == null
-          ? null
-          : SpringBootCatalogRepository(apiClient: apiClient),
+      repository: previewRepository(
+        preview: previewMode,
+        live: apiClient == null
+            ? null
+            : SpringBootCatalogRepository(apiClient: apiClient),
+        sample: (live) => PreviewCatalogRepository(live: live),
+      ),
     )..init(context),
     CartFeature(
       repository: apiClient == null
@@ -268,9 +280,13 @@ Future<void> main() async {
     )..init(context),
     StoreCatalogFeature(
       cartRoute: StoreCartFeature.homeRoute,
-      repository: apiClient == null
-          ? null
-          : SpringBootStoreCatalogRepository(apiClient: apiClient),
+      repository: previewRepository(
+        preview: previewMode,
+        live: apiClient == null
+            ? null
+            : SpringBootStoreCatalogRepository(apiClient: apiClient),
+        sample: (live) => PreviewStoreCatalogRepository(live: live),
+      ),
     )..init(context),
     StoreCartFeature(
       repository: apiClient == null
@@ -303,9 +319,13 @@ Future<void> main() async {
           : SpringBootStoreSupportRepository(apiClient: apiClient),
     )..init(context),
     BookingCatalogFeature(
-      repository: apiClient == null
-          ? null
-          : SpringBootBookingCatalogRepository(apiClient: apiClient),
+      repository: previewRepository(
+        preview: previewMode,
+        live: apiClient == null
+            ? null
+            : SpringBootBookingCatalogRepository(apiClient: apiClient),
+        sample: (live) => PreviewBookingCatalogRepository(live: live),
+      ),
     )..init(context),
     bookingFlow,
     myBookings,
@@ -819,6 +839,7 @@ class _BannaAppState extends State<BannaApp> {
             settings: settings,
             builder: (_) => EmbedGate(
               start: () async {
+                previewSampleShown.value = false;
                 PreviewSession.onPreviewOpened?.call();
                 final ownerAppId = widget.embed?.ownerAppId;
                 if (ownerAppId != null) {
@@ -886,14 +907,19 @@ class _BannaAppState extends State<BannaApp> {
                     ),
                   );
                 }
-                return PreviewShell(
-                  tabs: tabs,
-                  builders: routeMap,
-                  // A preview of the owner's own app shows that app's real
-                  // data, so the sample-data line would be a lie.
-                  notice: widget.embed?.ownerAppId == null
-                      ? previewDataNotice
-                      : null,
+                final templatePreview = widget.embed?.ownerAppId == null;
+                return ValueListenableBuilder<bool>(
+                  valueListenable: previewSampleShown,
+                  builder: (context, sampleShown, _) => PreviewShell(
+                    tabs: tabs,
+                    builders: routeMap,
+                    // A preview of the owner's own app shows that app's real
+                    // data, so the sample-data line would be a lie; it comes
+                    // back the moment any sample card is on screen.
+                    notice: templatePreview || sampleShown
+                        ? previewDataNotice
+                        : null,
+                  ),
                 );
               },
             ),
