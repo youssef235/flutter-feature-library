@@ -8,6 +8,7 @@ import '../../broadcast_dialog.dart';
 import '../../component_info.dart';
 import '../../shell/embed_route.dart';
 import '../../shell/inline_preview.dart';
+import '../../shell/phone_frame.dart';
 import '../../pages/wizard/component_picker.dart';
 import '../../apps_store.dart';
 import 'features_page.dart';
@@ -696,6 +697,10 @@ class _Card extends StatelessWidget {
   );
 }
 
+const double _previewWidth = 293;
+const double _phoneAspect =
+    (PhoneFrame.screenHeight + 20) / (PhoneFrame.screenWidth + 20);
+
 /// The app itself, in a 293-wide frame: the same live preview the old details
 /// page carries, sized for this column instead of sitting beside it.
 class _Preview extends StatelessWidget {
@@ -709,10 +714,16 @@ class _Preview extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _Label(t, 'المعاينة'),
-      const SizedBox(height: 12),
+      // No gap of my own: the panel keeps 12 of padding above and below the
+      // phone, which is exactly the gap the section wants.
       Center(
         child: SizedBox(
-          width: 293,
+          // The panel sizes the phone from the height it is given and keeps 40
+          // of that for its own vertical padding, so the box is the phone's
+          // own height at 293 wide plus those 40. Without the height it
+          // letterboxes the frame and the section grows a 150px hole.
+          width: _previewWidth,
+          height: _previewWidth * _phoneAspect + 40,
           child: EmbeddedPreviewPanel(
             templateId: app.template.id,
             features: app.components,
@@ -722,7 +733,6 @@ class _Preview extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(height: 12),
       Text(
         'معاينة حيّة للتطبيق',
         style: t.p(11, FontWeight.w400, t.muted),

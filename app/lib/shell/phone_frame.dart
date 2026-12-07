@@ -131,15 +131,8 @@ class PhoneDevice extends StatelessWidget {
             width: w,
             height: h,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF4A4E5A),
-                  Color(0xFF22252D),
-                  Color(0xFF3B3F4A),
-                ],
-              ),
+              // One flat colour: the platform has no gradients and no shadows.
+              color: const Color(0xFF22252D),
               borderRadius: BorderRadius.circular(56),
               border: Border.all(color: const Color(0xFF5B606E), width: 1.5),
             ),
