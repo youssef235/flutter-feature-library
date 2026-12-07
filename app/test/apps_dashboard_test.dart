@@ -30,7 +30,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(store.apps, isEmpty, reason: 'a new account starts empty');
 
-    await tester.tap(find.text('+ تطبيق جديد'));
+    await tester.tap(find.text('تطبيق جديد'));
     await tester.pumpAndSettle();
     expect(find.text('الخطوة 1 من 5 · القالب'), findsOneWidget);
     await tester.tap(find.text('تطبيق فارغ'));

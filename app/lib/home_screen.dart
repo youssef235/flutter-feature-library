@@ -348,8 +348,8 @@ class _PageHead extends StatelessWidget {
       width: 190,
       child: PuiButton(
         tint: _tint,
-        label: '+ تطبيق جديد',
-        ghost: true,
+        label: 'تطبيق جديد',
+        icon: Icons.add,
         roomy: true,
         onPressed: onNew,
       ),

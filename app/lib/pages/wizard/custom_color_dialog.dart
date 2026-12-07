@@ -174,7 +174,7 @@ class _CustomColorDialogState extends State<_CustomColorDialog> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'نص على اللون ده',
+                    'معاينة',
                     style: TextStyle(
                       color: useWhite ? Colors.white : const Color(0xFF111827),
                       fontSize: 14,

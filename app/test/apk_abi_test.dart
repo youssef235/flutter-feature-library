@@ -31,7 +31,7 @@ Future<(AppsStore, MemoryAppsApi, AppProject)> _openApp(
     await auth.cubit.signIn('user@banna.app', 'password123');
   });
   await tester.pump(const Duration(milliseconds: 100));
-  await tester.tap(find.text('+ تطبيق جديد'));
+  await tester.tap(find.text('تطبيق جديد'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('تطبيق فارغ'));
   await tester.pump();
