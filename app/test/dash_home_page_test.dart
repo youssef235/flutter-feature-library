@@ -68,7 +68,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    expect(find.text('إنت فين وإيه الخطوة الجاية'), findsOneWidget);
+    expect(find.text('ابنِ تطبيقك'), findsOneWidget);
     expect(find.text('لسه مفيش تطبيق — ابدأ من قالب'), findsOneWidget);
     expect(find.text('تطبيق جديد'), findsOneWidget);
     // The sidebar carries the same label, so the hero's own button is checked
@@ -113,8 +113,11 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('عندك تطبيق واحد · واحد قيد البناء'), findsOneWidget);
-    // The app's name is not on this page: it lives on its own tab.
-    expect(find.text('مطعم النيل'), findsNothing);
+    // The status line stays one line with no names; the newest apps block under
+    // the steps is where a name appears, in the same row «تطبيقاتي» draws.
+    expect(find.text('آخر التطبيقات'), findsOneWidget);
+    expect(find.text('كل التطبيقات'), findsOneWidget);
+    expect(find.text('مطعم النيل'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

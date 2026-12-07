@@ -264,7 +264,7 @@ class DashShell extends StatelessWidget {
     if (store == null) return shell(null);
     return ListenableBuilder(
       listenable: store,
-      builder: (context, _) => shell(store.apps.length),
+      builder: (context, _) => shell(store.apps.isEmpty ? null : store.apps.length),
     );
   }
 }

@@ -7,6 +7,7 @@ import '../../apps_store.dart';
 import '../../component_info.dart';
 import '../../pages/account_page.dart';
 import '../../templates.g.dart';
+import 'app_details_page.dart';
 import 'apps_page.dart';
 import 'count.dart';
 import 'shell.dart';
@@ -86,6 +87,21 @@ class _DashHomePageState extends State<DashHomePage> {
                 _Numbers(t, store: widget.store, narrow: narrow),
                 SizedBox(height: narrow ? 28 : 34),
                 _Steps(t, narrow: narrow),
+                if (widget.store.apps.isNotEmpty) ...[
+                  SizedBox(height: narrow ? 28 : 34),
+                  _RecentApps(
+                    t,
+                    store: widget.store,
+                    onAll: _apps,
+                    onOpen: (a) => _open(
+                      DashAppDetailsPage(
+                        features: widget.features,
+                        store: widget.store,
+                        appId: a.id,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -156,7 +172,7 @@ class _Hero extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),
           child: Text(
-            'إنت فين وإيه الخطوة الجاية',
+            'ابنِ تطبيقك',
             maxLines: narrow ? 3 : 1,
             style: t.a(30).copyWith(height: 1.35),
           ),
@@ -216,7 +232,7 @@ class _StatusLine extends StatelessWidget {
         if (loading)
           Container(width: 220, height: 12, color: t.field)
         else
-          Flexible(
+          Expanded(
             child: Text(
               text,
               maxLines: 1,
@@ -224,7 +240,6 @@ class _StatusLine extends StatelessWidget {
               style: t.p(12, FontWeight.w400, t.muted),
             ),
           ),
-        const Spacer(),
         if (error)
           _Link(t, label: 'حاول تاني', onTap: store.reload)
         else
@@ -391,9 +406,15 @@ class _Link extends StatelessWidget {
     onTap: onTap,
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-      child: Text(
-        label,
-        style: t.p(12, FontWeight.w600, t.accent).copyWith(height: 1.2),
+      // A drawn rule, not TextDecoration.underline: with the Arabic face the
+      // engine puts the underline inside the descenders, so it reads as a
+      // strike-through.
+      child: Container(
+        padding: const EdgeInsets.only(bottom: 2),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: t.ink, width: 1)),
+        ),
+        child: Text(label, style: t.p(12, FontWeight.w600, t.ink).copyWith(height: 1.2)),
       ),
     ),
   );
@@ -433,4 +454,41 @@ class _HomeButton extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The owner's newest apps, drawn with the same row «تطبيقاتي» uses, so the
+/// two screens can never drift. Hidden when there is no app at all.
+class _RecentApps extends StatelessWidget {
+  const _RecentApps(
+    this.t, {
+    required this.store,
+    required this.onAll,
+    required this.onOpen,
+  });
+
+  final Dash t;
+  final AppsStore store;
+  final VoidCallback onAll;
+  final void Function(AppProject) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final apps = [...store.apps]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Text('آخر التطبيقات', style: t.p(12, FontWeight.w600, t.ink)),
+            const Spacer(),
+            _Link(t, label: 'كل التطبيقات', onTap: onAll),
+          ],
+        ),
+        const SizedBox(height: 4),
+        for (final a in apps.take(3))
+          DashAppRow(t, app: a, onTap: () => onOpen(a)),
+      ],
+    );
+  }
 }

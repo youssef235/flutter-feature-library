@@ -442,7 +442,7 @@ class _Table extends StatelessWidget {
             ],
           ),
         ),
-        for (final a in apps) _AppRow(t, app: a, onTap: () => onOpen(a)),
+        for (final a in apps) DashAppRow(t, app: a, onTap: () => onOpen(a)),
       ],
     );
   }
@@ -460,8 +460,13 @@ class _Table extends StatelessWidget {
   Widget _fixed(double w, Widget child) => SizedBox(width: w, child: child);
 }
 
-class _AppRow extends StatelessWidget {
-  const _AppRow(this.t, {required this.app, required this.onTap});
+class DashAppRow extends StatelessWidget {
+  const DashAppRow(
+    this.t, {
+    super.key,
+    required this.app,
+    required this.onTap,
+  });
 
   final Dash t;
   final AppProject app;
