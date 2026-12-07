@@ -44,6 +44,10 @@ class StorePaymentScreen extends StatelessWidget {
     return BlocBuilder<StorePaymentCubit, StorePaymentState>(
       builder: (context, state) {
         final cubit = context.read<StorePaymentCubit>();
+        // The card is only payable when the server offers a card method.
+        final cardAvailable = state.methods.any(
+          (m) => m.kind == StorePaymentKind.card,
+        );
         if (state.status == StorePaymentStatus.loading ||
             state.status == StorePaymentStatus.failure ||
             state.completed) {
@@ -208,9 +212,14 @@ class StorePaymentScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     _MethodTile(
                       title: 'بطاقة',
-                      subtitle: 'الدفع أونلاين على Paymob',
+                      subtitle: cardAvailable
+                          ? 'الدفع أونلاين على Paymob'
+                          : 'محتاج مفاتيح Paymob من لوحة التحكم',
                       icon: Icons.credit_card,
-                      selected: state.choice == StorePaymentChoice.savedCard,
+                      selected:
+                          cardAvailable &&
+                          state.choice == StorePaymentChoice.savedCard,
+                      enabled: cardAvailable,
                       onTap: () => cubit.select(StorePaymentChoice.savedCard),
                     ),
                     _MethodTile(

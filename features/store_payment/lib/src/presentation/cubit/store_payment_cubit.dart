@@ -70,7 +70,17 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
     );
     try {
       final methods = await _repository.methods(userId);
-      emit(state.copyWith(status: StorePaymentStatus.ready, methods: methods));
+      final hasCard = methods.any((m) => m.kind == StorePaymentKind.card);
+      emit(
+        state.copyWith(
+          status: StorePaymentStatus.ready,
+          methods: methods,
+          // No card method from the server means the store has no payment
+          // keys yet: the screen shows the card as unavailable, and cash is
+          // the method that can actually be paid.
+          choice: hasCard ? state.choice : StorePaymentChoice.cashOnDelivery,
+        ),
+      );
     } on StorePaymentException catch (e) {
       emit(
         state.copyWith(
@@ -115,6 +125,15 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
     if (state.choice == StorePaymentChoice.cashOnDelivery) {
       emit(state.copyWith(paying: true));
       _confirm();
+      return;
+    }
+    if (!state.methods.any((m) => m.kind == StorePaymentKind.card)) {
+      emit(
+        state.copyWith(
+          intentError: () =>
+              'الدفع بالبطاقة مش مفعّل — المتجر محتاج مفاتيح Paymob',
+        ),
+      );
       return;
     }
     var orderNumber = state.orderNumber;

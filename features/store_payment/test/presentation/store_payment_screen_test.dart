@@ -116,4 +116,41 @@ void main() {
     expect(find.text('—'), findsOneWidget);
     expect(find.text('ادفع'), findsOneWidget);
   });
+
+  testWidgets('without a card method the card says what it needs and the '
+      'cash option is the one selected', (tester) async {
+    await tester.runAsync(() async {
+      await fake.remove('u1', 1);
+      await cubit.loadFor('u1', total: 4292, orderNumber: 'SO-1');
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StorePaymentScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('محتاج مفاتيح Paymob من لوحة التحكم'), findsOneWidget);
+    expect(cubit.state.choice, StorePaymentChoice.cashOnDelivery);
+
+    // Asking for the card anyway says why, instead of spinning or paying.
+    await tester.runAsync(() async {
+      await cubit.select(StorePaymentChoice.savedCard);
+      await cubit.pay();
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StorePaymentScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(cubit.state.paying, isFalse);
+    expect(cubit.state.intent, isNull);
+  });
 }
