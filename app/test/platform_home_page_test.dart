@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/home_screen.dart';
+import 'package:banna_app/ui/dash/template_page.dart';
 import 'package:banna_app/ui/platform_home_page.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,7 +93,11 @@ void main() {
     await pump(tester, const Size(1440, 900));
     await tester.tap(find.byKey(PlatformHomePage.newAppKey));
     await tester.pumpAndSettle();
-    expect(find.text('الخطوة 1 من 5 · القالب'), findsOneWidget);
+    // One entry, one screen: the home button opens the same card picker the
+    // apps page opens. The old wizard step 0 («الخطوة 1 من 5 · القالب») is not
+    // reachable from here any more.
+    expect(find.byType(DashTemplatePage), findsOneWidget);
+    expect(find.text('الخطوة 1 من 5 · القالب'), findsNothing);
     store.dispose();
   });
 

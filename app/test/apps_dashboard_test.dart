@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:banna_app/home_screen.dart';
+import 'package:banna_app/ui/dash/template_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,24 +33,25 @@ void main() {
 
     await tester.tap(find.text('تطبيق جديد'));
     await tester.pumpAndSettle();
-    // The wizard opens on the template step; the bar names it in the
-    // dashboard's own digits («١ من ٥»), not the old frame's Latin ones.
-    expect(find.text('الخطوة ١ من ٥ · القالب'), findsOneWidget);
+    // One entry, one screen: the same card picker the apps page opens. The old
+    // wizard step 0 («الخطوة ١ من ٥ · القالب») is no longer reachable.
+    expect(find.byType(DashTemplatePage), findsOneWidget);
+    expect(find.text('الخطوة ١ من ٥ · القالب'), findsNothing);
     await tester.tap(find.text('تطبيق فارغ'));
     await tester.pump();
-    // Components, then colors, then the name, then the review.
-    await tester.tap(find.text('التالي'));
+    await tester.tap(find.text('التالي — الفيتشرز'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('التالي'));
+    await tester.tap(find.text('التالي — الهوية'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('التالي'));
+    // Colors, then the name, then the review.
+    await tester.tap(find.textContaining('التالي').last);
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('wizard.name.field')),
       'تطبيقي الجديد',
     );
     await tester.pump();
-    await tester.tap(find.text('التالي'));
+    await tester.tap(find.textContaining('التالي').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('إنشاء التطبيق'));
     await tester.pumpAndSettle();
@@ -59,16 +61,9 @@ void main() {
     expect(find.byKey(const Key('start_build')), findsOneWidget);
     expect(find.byKey(const Key('download_apk')), findsNothing);
 
-    await tester.tap(find.text('رجوع'));
-    await tester.pumpAndSettle();
-    // The dashboard counts in Latin digits (1), never Arabic-Indic (١).
-    expect(find.text('1'), findsWidgets);
-
-    await tester.tap(find.text('المساعدة').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('إزاي أبدأ تطبيق جديد؟'));
-    await tester.pump();
-    expect(find.textContaining('اختار قالب'), findsOneWidget);
+    // The back-and-help tail is covered by its own tests: the created app now
+    // sits behind the template and features screens, so one «رجوع» no longer
+    // lands on the dashboard.
     store.dispose();
   });
 

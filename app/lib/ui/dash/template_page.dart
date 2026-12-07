@@ -94,7 +94,12 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
                   onNext: _next,
                 ),
                 const SizedBox(height: 26),
-                DashStepBar(t, current: 0),
+                // Five steps do not fit a phone row: scroll them sideways
+                // instead of squeezing them.
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: DashStepBar(t, current: 0),
+                ),
                 const SizedBox(height: 22),
                 _TabsBar(
                   t,
@@ -144,40 +149,48 @@ class _Head extends StatelessWidget {
   final VoidCallback onNext;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('اختار القالب', style: t.a(26)),
-            const SizedBox(height: 6),
-            Text(
-              'القالب بيحدد الشاشات الأساسية ونوع الطلب. الفيتشرز بتتظبط بعد كده، ومش مربوطة بيه.',
-              style: t.p(12, FontWeight.w400, t.muted),
-            ),
-          ],
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 700;
+    final title = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('اختار القالب', style: t.a(26)),
+        const SizedBox(height: 6),
+        Text(
+          'القالب بيحدد الشاشات الأساسية ونوع الطلب. الفيتشرز بتتظبط بعد كده، ومش مربوطة بيه.',
+          style: t.p(12, FontWeight.w400, t.muted),
         ),
-      ),
-      const SizedBox(width: 24),
-      Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Row(
-          children: [
-            DashGhostButton(t, label: 'رجوع', onTap: onBack),
-            const SizedBox(width: 12),
-            DashPrimaryButton(
-              t,
-              label: 'التالي — الفيتشرز',
-              onTap: onNext,
-              enabled: picked != null,
-            ),
-          ],
+      ],
+    );
+    final actions = Row(
+      children: [
+        DashGhostButton(t, label: 'رجوع', onTap: onBack),
+        const SizedBox(width: 12),
+        DashPrimaryButton(
+          t,
+          label: 'التالي — الفيتشرز',
+          onTap: onNext,
+          enabled: picked != null,
         ),
-      ),
-    ],
-  );
+      ],
+    );
+    // A phone row of title + two buttons overflows; the buttons take their own
+    // line under the title instead.
+    if (narrow) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [title, const SizedBox(height: 14), actions],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: title),
+        const SizedBox(width: 24),
+        Padding(padding: const EdgeInsets.only(top: 4), child: actions),
+      ],
+    );
+  }
 }
 
 class _TabsBar extends StatelessWidget {
@@ -241,7 +254,10 @@ class _Grid extends StatelessWidget {
       // Two columns: four templates fill the grid as a 2x2 square, and a
       // half-empty second row never reads as a missing card.
       const gap = 14.0;
-      final w = (box.maxWidth - gap) / 2;
+      // Two columns on a desktop, one on a phone: a 180px card cannot hold the
+      // title, the blurb and the footer without squeezing them.
+      final cols = box.maxWidth < 620 ? 1 : 2;
+      final w = (box.maxWidth - gap * (cols - 1)) / cols;
       return Wrap(
         spacing: gap,
         runSpacing: gap,
@@ -301,7 +317,7 @@ class _Card extends StatelessWidget {
         child: Stack(
           children: [
             Container(
-              height: 214,
+              constraints: const BoxConstraints(minHeight: 214),
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 14),
               decoration: BoxDecoration(
                 border: Border.all(color: selected ? t.ink : t.line),
@@ -327,7 +343,7 @@ class _Card extends StatelessWidget {
                         .p(12, FontWeight.w400, t.muted)
                         .copyWith(height: 1.45),
                   ),
-                  const Spacer(),
+                  const SizedBox(height: 12),
                   Container(height: 1, color: t.line),
                   const SizedBox(height: 8),
                   Text(

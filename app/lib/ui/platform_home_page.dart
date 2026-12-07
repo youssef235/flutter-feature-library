@@ -2,7 +2,7 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../pages/templates_page.dart';
+import 'dash/template_page.dart';
 import 'package:app_core/app_core.dart';
 
 import '../app_pages.dart';
@@ -79,22 +79,14 @@ class _PlatformHomePageState extends State<PlatformHomePage> {
     }
   }
 
+  /// Every "تطبيق جديد" entry lands on the same picker: the card screen the
+  /// apps page opens. There is no second template screen any more.
   void _newApp() => _push(
     context,
-    NewAppWizard(features: widget.features, store: widget.store),
+    DashTemplatePage(features: widget.features, store: widget.store),
   );
   void _apps() => Navigator.of(context).pushNamed('/apps');
-  void _templates() => _push(
-    context,
-    TemplatesPage(
-      features: widget.features,
-      store: widget.store,
-      onPick: (ctx, t) => _push(
-        ctx,
-        NewAppWizard(features: widget.features, store: widget.store, initial: t),
-      ),
-    ),
-  );
+  void _templates() => _newApp();
   void _help() => _push(context, const HelpPage());
   void _components() => Navigator.of(context).pushNamed('/components');
 

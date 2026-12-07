@@ -8,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pages/account_page.dart';
-import 'pages/templates_page.dart';
+import 'ui/dash/template_page.dart';
 
 import 'app_pages.dart';
 import 'apps_api.dart';
@@ -47,24 +47,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _newApp() => _push(
     context,
-    NewAppWizard(features: widget.features, store: widget.store),
+    DashTemplatePage(features: widget.features, store: widget.store),
   );
-  void _templates() => _push(
-    context,
-    TemplatesPage(
-      features: widget.features,
-      store: widget.store,
-      onPick: (ctx, t) => Navigator.of(ctx).push(
-        MaterialPageRoute<void>(
-          builder: (_) => NewAppWizard(
-            features: widget.features,
-            store: widget.store,
-            initial: t,
-          ),
-        ),
-      ),
-    ),
-  );
+  void _templates() => _newApp();
   void _help() => _push(context, const HelpPage());
   void _components() => Navigator.of(context).pushNamed('/components');
   void _account() => _push(context, AccountPage(store: widget.store, features: widget.features));
