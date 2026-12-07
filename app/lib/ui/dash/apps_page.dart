@@ -9,6 +9,7 @@ import '../../apps_store.dart';
 import '../../pages/account_page.dart';
 import '../../pages/templates_page.dart';
 import 'shell.dart';
+import 'template_page.dart';
 
 /// Where one app stands, from its own data only: the last build the server
 /// reported. There is no publish state in the platform, so there is none here.
@@ -65,7 +66,7 @@ class _DashAppsPageState extends State<DashAppsPage> {
   );
 
   void _newApp() =>
-      _open(NewAppWizard(features: widget.features, store: widget.store));
+      _open(DashTemplatePage(features: widget.features, store: widget.store));
 
   void _templates() => _open(
     TemplatesPage(

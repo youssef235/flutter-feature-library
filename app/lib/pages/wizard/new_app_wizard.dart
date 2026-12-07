@@ -129,11 +129,16 @@ class NewAppWizard extends StatefulWidget {
     required this.features,
     required this.store,
     this.initial,
+    this.initialComponents,
   });
 
   final List<FeatureModule> features;
   final AppsStore store;
   final AppTemplate? initial;
+
+  /// Features to start with when the app is copied from another one; null
+  /// means the template's own list.
+  final List<String>? initialComponents;
 
   @override
   State<NewAppWizard> createState() => _NewAppWizardState();
@@ -145,7 +150,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
   late final TextEditingController _name = TextEditingController(
     text: widget.initial == null ? '' : '',
   );
-  late final Set<String> _components = {...?widget.initial?.components};
+  late final Set<String> _components = {
+    ...?(widget.initialComponents ?? widget.initial?.components),
+  };
   String? _error;
   String? _iconUrl;
   bool _uploadingIcon = false;

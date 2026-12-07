@@ -10,6 +10,7 @@
   "previewFeature": "auth",
   "openComponents": true,
   "icon": "add_box_outlined",
+  "iconKey": "blank",
   "previewAppId": null,
   "sampleRestaurant": false,
   "tabs": []

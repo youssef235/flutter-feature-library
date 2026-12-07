@@ -10,6 +10,7 @@
   "previewFeature": "catalog",
   "openComponents": false,
   "icon": "restaurant_menu",
+  "iconKey": "rest",
   "previewAppId": null,
   "sampleRestaurant": true,
   "tabs": [

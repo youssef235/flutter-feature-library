@@ -10,6 +10,7 @@
   "previewFeature": "store_catalog",
   "openComponents": false,
   "icon": "layers_outlined",
+  "iconKey": "store",
   "previewAppId": "tpl-store",
   "sampleRestaurant": false,
   "tabs": [

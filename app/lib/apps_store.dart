@@ -17,6 +17,7 @@ class AppTemplate {
     required this.kind,
     required this.blurb,
     required this.screens,
+    this.iconKey = 'catalog',
     required this.colorValue,
     required this.components,
     required this.previewFeature,
@@ -28,6 +29,9 @@ class AppTemplate {
   final String kind;
   final String blurb;
   final int screens;
+
+  /// The designer's line icon for this template (a `bannaIconKeys` key).
+  final String iconKey;
   final int colorValue;
 
   /// Feature ids preselected in the wizard.

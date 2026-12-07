@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// dropping the SVGs in that folder and adding the keys to [bannaIconKeys];
 /// every screen asks for a key, never for a glyph, so nothing else changes.
 const Set<String> bannaIconKeys = <String>{
-  'addresses', 'auth', 'book', 'booking_branches',
+  'addresses', 'auth', 'blank', 'book', 'booking_branches',
   'booking_catalog', 'booking_chat', 'booking_flow', 'booking_rating',
   'booking_reminders', 'booking_search', 'cart', 'catalog',
   'clinic', 'coupons', 'favorites', 'home', 'loyalty',

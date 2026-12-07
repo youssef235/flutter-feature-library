@@ -10,7 +10,7 @@ OUT_PRESETS = os.path.join(ROOT, "app/lib/presets/presets.g.dart")
 OUT_TEMPLATES = os.path.join(ROOT, "app/lib/templates.g.dart")
 NAME = re.compile(r"^[a-z0-9_]+$")
 KEYS = {"id", "order", "title", "kind", "blurb", "screens", "color", "components", "previewFeature",
-        "icon", "openComponents", "previewAppId", "sampleRestaurant", "tabs"}
+        "icon", "iconKey", "openComponents", "previewAppId", "sampleRestaurant", "tabs"}
 
 def q(s):
     return "'" + s.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$") + "'"
@@ -78,6 +78,7 @@ def render_templates(presets):
         out.append("  kind: %s," % q(d["kind"]))
         out.append("  blurb: %s," % q(d["blurb"]))
         out.append("  screens: %d," % d["screens"])
+        out.append("  iconKey: %s," % q(d["iconKey"]))
         out.append("  colorValue: 0xFF%s," % d["color"])
         out.append("  components: [")
         out += ["    %s," % q(c) for c in d["components"]]

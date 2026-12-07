@@ -10,6 +10,7 @@
   "previewFeature": "booking_catalog",
   "openComponents": false,
   "icon": "event_available",
+  "iconKey": "book",
   "previewAppId": null,
   "sampleRestaurant": false,
   "tabs": [
