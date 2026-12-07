@@ -521,7 +521,12 @@ class _Filters extends StatelessWidget {
 /// It counts the same set the cards draw, so it can never disagree with the
 /// cards under it.
 class _Count extends StatelessWidget {
-  const _Count(this.t, {required this.picked, required this.total, this.mine = 0});
+  const _Count(
+    this.t, {
+    required this.picked,
+    required this.total,
+    this.mine = 0,
+  });
 
   final Dash t;
   final int picked;
@@ -588,7 +593,9 @@ class _Grid extends StatelessWidget {
     }
     return LayoutBuilder(
       builder: (context, box) {
-        final columns = box.maxWidth >= 1100 ? 3 : (box.maxWidth >= 700 ? 2 : 1);
+        final columns = box.maxWidth >= 1100
+            ? 3
+            : (box.maxWidth >= 700 ? 2 : 1);
         const gap = 14.0;
         final cardWidth = (box.maxWidth - gap * (columns - 1)) / columns;
         return Wrap(
@@ -598,7 +605,7 @@ class _Grid extends StatelessWidget {
             for (final id in ids)
               SizedBox(
                 width: cardWidth,
-                height: 172,
+                height: 156,
                 child: _Card(
                   t,
                   id: id,
@@ -648,80 +655,98 @@ class _Card extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: picked ? t.accent.withValues(alpha: .05) : t.panel,
-            border: Border.all(color: picked ? t.accent : t.line),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        child: Stack(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: t.panel,
+                border: Border.all(color: t.line),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (picked) ...[
-                    Container(
-                      width: 16,
-                      height: 16,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: t.accent,
-                        borderRadius: BorderRadius.circular(8),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.p(
+                            13.5,
+                            FontWeight.w700,
+                            dim ? t.muted : t.ink,
+                          ),
+                        ),
                       ),
-                      child: DashTick(color: t.panel, size: 9),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  Expanded(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.p(13.5, FontWeight.w700, dim ? t.muted : t.ink),
-                    ),
+                      if (group.isNotEmpty) ...[
+                        const SizedBox(width: 6),
+                        Flexible(child: _Badge(t, text: group)),
+                      ],
+                    ],
                   ),
-                  if (group.isNotEmpty) ...[
-                    const SizedBox(width: 6),
-                    _Badge(t, text: group),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                componentInfo[id]?.what ?? '',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: t.p(11.5, FontWeight.w400, t.muted).copyWith(height: 1.5),
-              ),
-              const Spacer(),
-              Container(height: 1, color: t.line),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: t.accent.withValues(alpha: .10),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: BannaIcon(
-                      id,
-                      size: 22,
-                      color: t.accent,
-                      fallbackIcon: componentInfo[id]?.icon,
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    height: 34,
+                    child: Text(
+                      componentInfo[id]?.what ?? '',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t
+                          .p(11.5, FontWeight.w400, t.muted)
+                          .copyWith(height: 1.5),
                     ),
                   ),
                   const Spacer(),
-                  Text('عرض المزيد', style: t.p(11.5, FontWeight.w600, t.accent)),
-                  const SizedBox(width: 5),
-                  Text('←', style: t.p(12, FontWeight.w600, t.accent)),
+                  Container(height: 1, color: t.line),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: t.accent.withValues(alpha: .10),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: BannaIcon(
+                          id,
+                          size: 22,
+                          color: t.accent,
+                          fallbackIcon: componentInfo[id]?.icon,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        'عرض المزيد',
+                        style: t.p(11.5, FontWeight.w600, t.accent),
+                      ),
+                      const SizedBox(width: 5),
+                      Text('←', style: t.p(12, FontWeight.w600, t.accent)),
+                    ],
+                  ),
                 ],
               ),
-            ],
-          ),
+            ),
+            if (picked)
+              PositionedDirectional(
+                top: 10,
+                end: 12,
+                child: Container(
+                  width: 16,
+                  height: 16,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: t.accent,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: DashTick(color: t.panel, size: 9),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -898,7 +923,10 @@ class _Sheet extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Align(alignment: AlignmentDirectional.centerStart, child: mark),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: mark,
+                      ),
                       const SizedBox(height: 14),
                       text,
                     ],
