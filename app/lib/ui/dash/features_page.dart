@@ -135,24 +135,22 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
             name: name,
             crumbs: const ['تطبيقاتي', 'تطبيق جديد', 'الفيتشرز'],
             active: 'apps',
-            appsCount: widget.store.apps.length,
+            store: widget.store,
             onHome: () =>
                 Navigator.of(context)
                     .pushNamedAndRemoveUntil('/home', (_) => false),
             onApps: () => Navigator.of(context).popUntil((r) => r.isFirst),
             onAccount: _account,
+            header: _StickyBar(
+              t,
+              picked: _picked.length,
+              onBack: () => Navigator.of(context).maybePop(),
+              onNext: _next,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Head(
-                  t,
-                  template: widget.template,
-                  picked: _picked.length,
-                  onBack: () => Navigator.of(context).maybePop(),
-                  onNext: _next,
-                ),
-                const SizedBox(height: 26),
-                DashStepBar(t, current: 1),
+                _Head(t, template: widget.template),
                 const SizedBox(height: 22),
                 _Filters(
                   t,
@@ -222,55 +220,62 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
 }
 
 class _Head extends StatelessWidget {
-  const _Head(
+  const _Head(this.t, {required this.template});
+
+  final Dash t;
+  final AppTemplate template;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('الفيتشرز', style: t.a(26)),
+      const SizedBox(height: 6),
+      Text(
+        'قالب «${template.title}». اختار اللي تطبيقك يحتاجه، وكل فيتشر بيعتمد على '
+        'تاني بيتضاف معاه.',
+        style: t.p(12, FontWeight.w400, t.muted),
+      ),
+    ],
+  );
+}
+
+/// The step bar and the two actions, pinned under the top bar so «التالي»
+/// stays in reach while the list scrolls.
+class _StickyBar extends StatelessWidget {
+  const _StickyBar(
     this.t, {
-    required this.template,
     required this.picked,
     required this.onBack,
     required this.onNext,
   });
 
   final Dash t;
-  final AppTemplate template;
   final int picked;
   final VoidCallback onBack;
   final VoidCallback onNext;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('الفيتشرز', style: t.a(26)),
-            const SizedBox(height: 6),
-            Text(
-              'قالب «${template.title}». اختار اللي تطبيقك يحتاجه، وكل فيتشر بيعتمد على '
-              'تاني بيتضاف معاه.',
-              style: t.p(12, FontWeight.w400, t.muted),
-            ),
-          ],
+  Widget build(BuildContext context) => Container(
+    height: 64,
+    padding: const EdgeInsets.symmetric(horizontal: 40),
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: t.line)),
+    ),
+    child: Row(
+      children: [
+        DashStepBar(t, current: 1),
+        const Spacer(),
+        DashGhostButton(t, label: 'رجوع', onTap: onBack),
+        const SizedBox(width: 12),
+        DashPrimaryButton(
+          t,
+          label: 'التالي — الهوية',
+          onTap: onNext,
+          enabled: picked > 0,
         ),
-      ),
-      const SizedBox(width: 24),
-      Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Row(
-          children: [
-            DashGhostButton(t, label: 'رجوع', onTap: onBack),
-            const SizedBox(width: 12),
-            DashPrimaryButton(
-              t,
-              label: 'التالي — الهوية',
-              onTap: onNext,
-              enabled: picked > 0,
-            ),
-          ],
-        ),
-      ),
-    ],
+      ],
+    ),
   );
 }
 
@@ -501,84 +506,86 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A locked row reads as disabled and does not react to the pointer.
     final dim = locked && !picked;
-    return Container(
-      height: 58,
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: t.line)),
-      ),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: onTap,
-            child: Container(
-              width: 17,
-              height: 17,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: picked ? t.ink : Colors.transparent,
-                border: Border.all(color: picked ? t.ink : t.line),
-              ),
-              child: picked ? Icon(Icons.check, size: 11, color: t.bg) : null,
-            ),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: dim ? null : onTap,
+        child: Container(
+          height: 58,
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: t.line)),
           ),
-          const SizedBox(width: 14),
-          BannaIcon(
-            id,
-            size: 36,
-            color: dim ? t.muted : t.ink,
-            fallbackIcon: componentInfo[id]?.icon,
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  name,
-                  style: t.p(13, FontWeight.w600, dim ? t.muted : t.ink),
+          child: Row(
+            children: [
+              // The checkbox is the only control; the row around it is the
+              // hit target. The last column only says where the feature stands.
+              Container(
+                width: 17,
+                height: 17,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: picked ? t.ink : Colors.transparent,
+                  border: Border.all(color: picked ? t.ink : t.line),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  componentInfo[id]?.what ?? '',
+                child: picked ? Icon(Icons.check, size: 11, color: t.bg) : null,
+              ),
+              const SizedBox(width: 14),
+              BannaIcon(
+                id,
+                size: 36,
+                color: dim ? t.muted : t.ink,
+                fallbackIcon: componentInfo[id]?.icon,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      name,
+                      style: t.p(13, FontWeight.w600, dim ? t.muted : t.ink),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      componentInfo[id]?.what ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.p(11, FontWeight.w400, t.muted),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: 150,
+                child: Text(
+                  required
+                      ? 'إلزامي'
+                      : (locked && needs != null ? 'يتطلب $needs' : ''),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.p(11, FontWeight.w400, t.muted),
                 ),
-              ],
-            ),
-          ),
-          SizedBox(
-            width: 150,
-            child: Text(
-              required
-                  ? 'إلزامي'
-                  : (locked && needs != null ? 'يتطلب $needs' : ''),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: t.p(11, FontWeight.w400, t.muted),
-            ),
-          ),
-          SizedBox(
-            width: 70,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: GestureDetector(
-                onTap: locked && !picked ? null : onTap,
-                child: Text(
-                  picked ? 'مضاف' : (locked ? 'مقفول' : 'إضافة'),
-                  style: t
-                      .p(11.5, FontWeight.w600, dim ? t.muted : t.ink)
-                      .copyWith(
-                        decoration: TextDecoration.underline,
-                        decorationColor: dim ? t.muted : t.ink,
-                      ),
+              ),
+              SizedBox(
+                width: 70,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    picked ? 'مضاف' : (locked ? 'مقفول' : 'متاح'),
+                    style: t.p(
+                      11.5,
+                      picked ? FontWeight.w600 : FontWeight.w400,
+                      picked ? t.ink : t.muted,
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

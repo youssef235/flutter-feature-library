@@ -77,7 +77,7 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
             name: name,
             crumbs: const ['تطبيقاتي', 'تطبيق جديد', 'القالب'],
             active: 'apps',
-            appsCount: widget.store.apps.length,
+            store: widget.store,
             onNewApp: () => setState(() => _tab = 0),
             onHome: () =>
                 Navigator.of(context)

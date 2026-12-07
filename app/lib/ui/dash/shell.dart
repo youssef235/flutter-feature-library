@@ -1,6 +1,8 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../apps_store.dart';
+
 /// The dashboard's design tokens, exactly as `spec-dashboard.md` §2 states
 /// them. Nothing else in this folder may use a colour that is not here.
 class Dash {
@@ -138,7 +140,8 @@ class DashShell extends StatelessWidget {
     required this.crumbs,
     required this.active,
     required this.child,
-    this.appsCount,
+    this.store,
+    this.header,
     this.onNewApp,
     this.onHome,
     this.onApps,
@@ -157,7 +160,13 @@ class DashShell extends StatelessWidget {
   final String active;
 
   final Widget child;
-  final int? appsCount;
+
+  /// The store the sidebar counter reads, so no screen has to pass the count
+  /// and none can forget to.
+  final AppsStore? store;
+
+  /// A bar pinned under the top bar that does not scroll with the screen.
+  final Widget? header;
   final VoidCallback? onNewApp;
   final VoidCallback? onHome;
   final VoidCallback? onApps;
@@ -171,7 +180,8 @@ class DashShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Dash.of(context);
-    return Directionality(
+    final store = this.store;
+    Widget shell(int? count) => Directionality(
       textDirection: TextDirection.rtl,
       // Material, not a bare ColoredBox: it installs the inherited text style.
       // Without it every Text inherits the framework's fallback style, whose
@@ -184,7 +194,7 @@ class DashShell extends StatelessWidget {
             _Sidebar(
               t,
               name: name,
-              count: appsCount,
+              count: count,
               active: active,
               onNew: onNewApp,
               onHome: onHome,
@@ -195,6 +205,7 @@ class DashShell extends StatelessWidget {
               child: Column(
                 children: [
                   _TopBar(t, crumbs: crumbs, name: name, onAccount: onAccount),
+                  ?header,
                   Expanded(
                     child: scroll
                         ? SingleChildScrollView(padding: pad, child: child)
@@ -206,6 +217,11 @@ class DashShell extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (store == null) return shell(null);
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) => shell(store.apps.length),
     );
   }
 }

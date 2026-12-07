@@ -95,7 +95,7 @@ class _DashAppsPageState extends State<DashAppsPage> {
             name: name,
             crumbs: const ['لوحة التحكم', 'تطبيقاتي'],
             active: 'apps',
-            appsCount: widget.store.apps.length,
+            store: widget.store,
             onNewApp: _newApp,
             onHome: () =>
                 Navigator.of(context)
