@@ -384,39 +384,53 @@ class _CheckoutBar extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 560),
           child: Row(
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'الإجمالي',
-                    style: MidnightType.label.copyWith(color: Midnight.muted),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    cartFormatPrice(total),
-                    style: MidnightType.bodyStrong.copyWith(
-                      color: Midnight.ink,
-                      fontSize: 15,
+              // The total may grow to six figures; it shrinks instead of
+              // squeezing the action, and the action never clips its label.
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'الإجمالي',
+                      style: MidnightType.label.copyWith(color: Midnight.muted),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        cartFormatPrice(total),
+                        maxLines: 1,
+                        style: MidnightType.bodyStrong.copyWith(
+                          color: Midnight.ink,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Material(
                   color: Midnight.accent,
-                  borderRadius: BorderRadius.circular(2),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(2),
                     onTap: onPressed,
                     child: SizedBox(
                       height: 48,
                       child: Center(
-                        child: Text(
-                          'إتمام الشراء',
-                          style: MidnightType.bodyStrong.copyWith(
-                            color: Midnight.bg,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'إتمام الشراء',
+                              maxLines: 1,
+                              style: MidnightType.bodyStrong.copyWith(
+                                color: Midnight.bg,
+                              ),
+                            ),
                           ),
                         ),
                       ),

@@ -126,10 +126,19 @@ class StoreCheckoutScreen extends StatelessWidget {
                                   ),
                                 ),
                               )
-                            : Text(
-                                'تأكيد الطلب — ${cartFormatPrice(cart.total)}',
-                                style: MidnightType.bodyStrong.copyWith(
-                                  color: Midnight.bg,
+                            : Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    'تأكيد الطلب — ${cartFormatPrice(cart.total)}',
+                                    maxLines: 1,
+                                    style: MidnightType.bodyStrong.copyWith(
+                                      color: Midnight.bg,
+                                    ),
+                                  ),
                                 ),
                               ),
                       ),
