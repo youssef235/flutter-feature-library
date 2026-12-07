@@ -661,12 +661,19 @@ void main() {
         total: 4292,
         orderNumber: 'SO-1001',
       );
+      // Installments still price the total, but they are not payable yet:
+      // asking to pay with them opens no checkout and confirms nothing.
       await storePayment.cubit.select(StorePaymentChoice.installments);
       expect(storePayment.cubit.state.plans[0].monthlyAmount, 1463);
+      await storePayment.cubit.pay();
+      expect(storePayment.cubit.state.intent, isNull);
+      expect(storePayment.cubit.state.completed, isFalse);
 
-      // Online: an intent is created and the host is asked to open the
-      // gateway page; nothing is confirmed before it reads PAID.
+      // Online: the card is the one payable option. An intent is created and
+      // the host is asked to open the gateway page; nothing is confirmed
+      // before it reads PAID.
       final checkout = eventBus.on<PaymentCheckoutRequested>().first;
+      await storePayment.cubit.select(StorePaymentChoice.savedCard);
       await storePayment.cubit.pay();
       final request = await checkout;
       expect(request.checkoutUrl, startsWith('http'));
