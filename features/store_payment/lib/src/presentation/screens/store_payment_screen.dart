@@ -69,12 +69,12 @@ class StorePaymentScreen extends StatelessWidget {
                           height: 64,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            border: Border.all(color: Midnight.accent),
+                            border: Border.all(color: Midnight.action),
                           ),
                           child: Icon(
                             Icons.check,
                             size: 30,
-                            color: Midnight.accent,
+                            color: Midnight.action,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -121,7 +121,7 @@ class StorePaymentScreen extends StatelessWidget {
               child: Material(
                 color: state.paying || state.total <= 0
                     ? Midnight.line
-                    : Midnight.accent,
+                    : Midnight.action,
                 child: InkWell(
                   key: const Key('payment.pay'),
                   onTap: state.paying || state.total <= 0
@@ -300,7 +300,7 @@ class _MethodTile extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: selected ? Midnight.accent : Midnight.line,
+                  color: selected ? Midnight.action : Midnight.line,
                 ),
               ),
               child: Icon(
@@ -337,7 +337,7 @@ class _MethodTile extends StatelessWidget {
               height: 18,
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: selected ? Midnight.accent : Midnight.line,
+                  color: selected ? Midnight.action : Midnight.line,
                 ),
               ),
               child: selected
@@ -345,7 +345,7 @@ class _MethodTile extends StatelessWidget {
                       child: Container(
                         width: 8,
                         height: 8,
-                        color: Midnight.accent,
+                        color: Midnight.action,
                       ),
                     )
                   : null,

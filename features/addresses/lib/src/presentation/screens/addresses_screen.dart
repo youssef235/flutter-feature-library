@@ -85,7 +85,7 @@ class AddressesScreen extends StatelessWidget {
             child: KeyedSubtree(
               key: const Key('addresses.add'),
               child: Material(
-                color: Midnight.accent,
+                color: Midnight.action,
                 borderRadius: BorderRadius.circular(2),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(2),
@@ -169,7 +169,7 @@ class _AddressCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
                 border: Border.all(color: Midnight.line),
               ),
-              child: Icon(_icon, size: 19, color: Midnight.accent),
+              child: Icon(_icon, size: 19, color: Midnight.action),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -195,7 +195,7 @@ class _AddressCard extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: Midnight.accent,
+                            color: Midnight.action,
                             borderRadius: BorderRadius.circular(2),
                           ),
                           child: Text(
@@ -240,7 +240,7 @@ class _AddressCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
-                            color: Midnight.accent,
+                            color: Midnight.action,
                           ),
                         ),
                       ),

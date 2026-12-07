@@ -145,8 +145,8 @@ class _FilledAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: onTap == null
-        ? Midnight.accent.withValues(alpha: .4)
-        : Midnight.accent,
+        ? Midnight.action.withValues(alpha: .4)
+        : Midnight.action,
     borderRadius: BorderRadius.circular(2),
     child: InkWell(
       borderRadius: BorderRadius.circular(2),
@@ -242,7 +242,7 @@ class _DetailLine extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: MidnightType.bodyStrong.copyWith(
-                color: accent ? Midnight.accent : Midnight.ink,
+                color: accent ? Midnight.action : Midnight.ink,
               ),
             ),
           ),

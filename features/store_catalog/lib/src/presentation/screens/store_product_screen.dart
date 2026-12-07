@@ -179,7 +179,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                 child: Icon(
                   favourite ? Icons.favorite : Icons.favorite_border,
                   size: 18,
-                  color: favourite ? Midnight.accent : Midnight.ink,
+                  color: favourite ? Midnight.action : Midnight.ink,
                 ),
               ),
             ),
@@ -256,7 +256,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
             Text(
               'وفّر ${arabicDigits('${p.discountPercent ?? (100 - (p.price / p.oldPrice!) * 100).round()}')}٪',
               key: const Key('product.discount'),
-              style: MidnightType.label.copyWith(color: Midnight.accent),
+              style: MidnightType.label.copyWith(color: Midnight.action),
             ),
           ],
         ],
@@ -283,14 +283,14 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: _size == s ? Midnight.accent : Midnight.line,
+                      color: _size == s ? Midnight.action : Midnight.line,
                       width: _size == s ? 1.5 : 1,
                     ),
                   ),
                   child: Text(
                     s,
                     style: MidnightType.body.copyWith(
-                      color: _size == s ? Midnight.accent : Midnight.ink,
+                      color: _size == s ? Midnight.action : Midnight.ink,
                       fontWeight: _size == s
                           ? FontWeight.w600
                           : FontWeight.w500,
@@ -335,7 +335,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: _color == c ? Midnight.accent : Midnight.line,
+                      color: _color == c ? Midnight.action : Midnight.line,
                     ),
                   ),
                   child: Container(
@@ -483,7 +483,7 @@ class _BuyBar extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 520),
                     child: Material(
-                      color: Midnight.accent,
+                      color: Midnight.action,
                       borderRadius: BorderRadius.circular(2),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(2),

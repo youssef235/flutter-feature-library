@@ -7,7 +7,7 @@ import '../../favorites_config.dart';
 import '../cubit/favorites_cubit.dart';
 import '../cubit/favorites_state.dart';
 
-Color get _amber => Midnight.accent;
+Color get _amber => Midnight.action;
 
 String _ar(String v) {
   const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];

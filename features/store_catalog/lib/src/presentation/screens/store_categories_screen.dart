@@ -80,12 +80,12 @@ class StoreCategoriesScreen extends StatelessWidget {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              border: Border.all(color: Midnight.accent),
+                              border: Border.all(color: Midnight.action),
                             ),
                             child: Text(
                               'تسوّق',
                               style: MidnightType.label.copyWith(
-                                color: Midnight.accent,
+                                color: Midnight.action,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

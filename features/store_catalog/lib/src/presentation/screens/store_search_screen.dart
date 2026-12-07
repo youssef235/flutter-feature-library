@@ -223,12 +223,12 @@ class _Chip extends StatelessWidget {
       vertical: big ? 10 : 9,
     ),
     decoration: BoxDecoration(
-      border: Border.all(color: on ? Midnight.accent : Midnight.line),
+      border: Border.all(color: on ? Midnight.action : Midnight.line),
     ),
     child: Text(
       label,
       style: MidnightType.label.copyWith(
-        color: on ? Midnight.accent : Midnight.ink,
+        color: on ? Midnight.action : Midnight.ink,
         fontWeight: on ? FontWeight.w600 : FontWeight.w500,
       ),
     ),

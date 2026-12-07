@@ -162,7 +162,7 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.zero,
-                        borderSide: BorderSide(color: Midnight.accent),
+                        borderSide: BorderSide(color: Midnight.action),
                       ),
                     ),
                   ),
@@ -173,7 +173,7 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                   child: Container(
                     width: 48,
                     height: 48,
-                    color: Midnight.accent,
+                    color: Midnight.action,
                     child: Icon(Icons.send, size: 18, color: Midnight.bg),
                   ),
                 ),
@@ -208,7 +208,7 @@ class _AgentHeader extends StatelessWidget {
               child: Text(
                 'ر',
                 style: MidnightType.bodyStrong.copyWith(
-                  color: Midnight.accent,
+                  color: Midnight.action,
                 ),
               ),
             ),
@@ -256,7 +256,7 @@ class _MessageBubble extends StatelessWidget {
         maxWidth: MediaQuery.of(context).size.width * 0.78,
       ),
       decoration: BoxDecoration(
-        color: isUser ? Midnight.accent : Midnight.bg,
+        color: isUser ? Midnight.action : Midnight.bg,
         border: isUser ? null : Border.all(color: Midnight.line),
       ),
       child: Column(

@@ -222,9 +222,9 @@ class NotificationsTile extends StatelessWidget {
               height: 26,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: enabled ? Midnight.accent : Colors.transparent,
+                color: enabled ? Midnight.action : Colors.transparent,
                 border: Border.all(
-                  color: enabled ? Midnight.accent : Midnight.line,
+                  color: enabled ? Midnight.action : Midnight.line,
                 ),
               ),
               child: enabled
@@ -276,7 +276,7 @@ class _Segment extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = selected ? Midnight.bg : Midnight.ink;
     return Material(
-      color: selected ? Midnight.accent : Colors.transparent,
+      color: selected ? Midnight.action : Colors.transparent,
       borderRadius: BorderRadius.circular(2),
       child: InkWell(
         borderRadius: BorderRadius.circular(2),

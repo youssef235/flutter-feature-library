@@ -148,11 +148,11 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                             constraints: const BoxConstraints(maxWidth: 290),
                             decoration: BoxDecoration(
                               color: m.fromUser
-                                  ? Midnight.accent
+                                  ? Midnight.action
                                   : Midnight.glass2,
                               border: Border.all(
                                 color: m.fromUser
-                                    ? Midnight.accent
+                                    ? Midnight.action
                                     : Midnight.line,
                               ),
                               borderRadius: BorderRadius.circular(2),
@@ -279,7 +279,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: Midnight.accent,
+                            color: Midnight.action,
                             borderRadius: BorderRadius.circular(2),
                           ),
                           child: Icon(
@@ -301,4 +301,4 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
   }
 }
 
-Color get _accent => Midnight.accent;
+Color get _accent => Midnight.action;

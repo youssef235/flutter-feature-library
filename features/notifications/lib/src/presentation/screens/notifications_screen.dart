@@ -38,7 +38,7 @@ class NotificationsScreen extends StatelessWidget {
                   ? TextButton(
                       key: const Key('notifications.markAllRead'),
                       style: TextButton.styleFrom(
-                        foregroundColor: Midnight.accent,
+                        foregroundColor: Midnight.action,
                       ),
                       onPressed: () =>
                           context.read<NotificationsCubit>().markAllRead(),

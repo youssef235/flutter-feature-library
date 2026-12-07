@@ -87,7 +87,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                       color:
                                           state.branches[i].id ==
                                               state.selectedId
-                                          ? Midnight.accent
+                                          ? Midnight.action
                                           : Midnight.muted,
                                     ),
                                   ),

@@ -114,7 +114,7 @@ class _SupportScreenState extends State<SupportScreen> {
                       color: Midnight.glass2,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: Midnight.accent.withValues(alpha: 0.400),
+                        color: Midnight.action.withValues(alpha: 0.400),
                       ),
                     ),
                     child: Text(
@@ -122,7 +122,7 @@ class _SupportScreenState extends State<SupportScreen> {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
-                        color: Midnight.accent,
+                        color: Midnight.action,
                       ),
                     ),
                   ),
@@ -166,7 +166,7 @@ class _SupportScreenState extends State<SupportScreen> {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: Midnight.accent,
+                      color: Midnight.action,
                       borderRadius: BorderRadius.circular(2),
                     ),
                     child: Icon(
@@ -273,7 +273,7 @@ class _MessageBubble extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isUser
-            ? Midnight.accent.withValues(alpha: 0.220)
+            ? Midnight.action.withValues(alpha: 0.220)
             : Midnight.glass,
         borderRadius: BorderRadiusDirectional.only(
           topStart: const Radius.circular(16),
@@ -283,7 +283,7 @@ class _MessageBubble extends StatelessWidget {
         ),
         border: Border.all(
           color: isUser
-              ? Midnight.accent.withValues(alpha: 0.349)
+              ? Midnight.action.withValues(alpha: 0.349)
               : Midnight.line,
         ),
       ),

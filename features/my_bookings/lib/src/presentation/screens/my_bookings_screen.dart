@@ -162,7 +162,7 @@ class _BookingCard extends StatelessWidget {
   final VoidCallback onRate;
 
   Color _statusColor(String label) {
-    if (label == 'ملغي') return Midnight.accent;
+    if (label == 'ملغي') return Midnight.action;
     if (label == 'مكتمل') return Midnight.muted;
     return Midnight.ink;
   }
@@ -178,7 +178,7 @@ class _BookingCard extends StatelessWidget {
             child: Text(
               label,
               style: MidnightType.label.copyWith(
-                color: accent ? Midnight.accent : Midnight.muted,
+                color: accent ? Midnight.action : Midnight.muted,
               ),
             ),
           ),
@@ -218,7 +218,7 @@ class _BookingCard extends StatelessWidget {
                         Text(
                           booking.badge!,
                           style: MidnightType.label.copyWith(
-                            color: Midnight.accent,
+                            color: Midnight.action,
                           ),
                         ),
                       ],

@@ -126,7 +126,7 @@ class DishGlyph extends StatelessWidget {
         imageUrl: imageUrl,
         iconKey: iconKey,
         iconSize: size * .52,
-        color: Midnight.accent,
+        color: Midnight.action,
       ),
     );
   }

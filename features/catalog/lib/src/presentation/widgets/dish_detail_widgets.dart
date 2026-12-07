@@ -164,11 +164,11 @@ class ExtraSelector extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: selection.extraIds.contains(extra.id)
-                          ? Midnight.accent
+                          ? Midnight.action
                           : null,
                       border: Border.all(
                         color: selection.extraIds.contains(extra.id)
-                            ? Midnight.accent
+                            ? Midnight.action
                             : Midnight.line,
                       ),
                     ),
@@ -186,7 +186,7 @@ class ExtraSelector extends StatelessWidget {
                   Text(
                     '+${catalogPrice(extra.price)}',
                     style: MidnightType.label.copyWith(
-                      color: Midnight.accent,
+                      color: Midnight.action,
                       fontWeight: FontWeight.w600,
                       fontFeatures: MidnightType.tabular,
                     ),
@@ -264,8 +264,8 @@ class AddToCartBar extends StatelessWidget {
                 child: Material(
                   key: const Key('catalog.addToCart'),
                   color: selection.canAddToCart
-                      ? Midnight.accent
-                      : Midnight.accent.withValues(alpha: .4),
+                      ? Midnight.action
+                      : Midnight.action.withValues(alpha: .4),
                   borderRadius: BorderRadius.circular(2),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(2),

@@ -108,11 +108,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               height: 18,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: _remember ? Midnight.accent : null,
+                                color: _remember ? Midnight.action : null,
                                 borderRadius: BorderRadius.circular(2),
                                 border: Border.all(
                                   color: _remember
-                                      ? Midnight.accent
+                                      ? Midnight.action
                                       : Midnight.line,
                                 ),
                               ),
@@ -139,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         'نسيت كلمة المرور؟',
                         style: TextStyle(
-                          color: Midnight.accent,
+                          color: Midnight.action,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                         ),

@@ -159,7 +159,7 @@ class _CouponCard extends StatelessWidget {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: off ? Midnight.glass2 : Midnight.accent,
+                        color: off ? Midnight.glass2 : Midnight.action,
                         borderRadius: BorderRadius.circular(2),
                       ),
                       child: Text(
@@ -191,7 +191,7 @@ class _CouponCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
-                              color: Midnight.accent,
+                              color: Midnight.action,
                             ),
                           ),
                         ),
@@ -220,9 +220,9 @@ class _ProgressCard extends StatelessWidget {
       margin: const EdgeInsets.only(top: 4),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Midnight.accent.withValues(alpha: .05),
+        color: Midnight.action.withValues(alpha: .05),
         borderRadius: BorderRadius.circular(2),
-        border: Border.all(color: Midnight.accent.withValues(alpha: .30)),
+        border: Border.all(color: Midnight.action.withValues(alpha: .30)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,7 +248,7 @@ class _ProgressCard extends StatelessWidget {
               value: progress.fraction,
               minHeight: 6,
               backgroundColor: Midnight.glass2,
-              valueColor: AlwaysStoppedAnimation(Midnight.accent),
+              valueColor: AlwaysStoppedAnimation(Midnight.action),
             ),
           ),
         ],

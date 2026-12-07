@@ -222,9 +222,10 @@ class _SearchBar extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
       decoration: BoxDecoration(
-        color: Midnight.glass2,
+        color: Midnight.surface,
         borderRadius: BorderRadius.circular(2),
         border: Border.all(color: Midnight.line),
+        boxShadow: Midnight.cardShadow,
       ),
       child: Row(
         children: [

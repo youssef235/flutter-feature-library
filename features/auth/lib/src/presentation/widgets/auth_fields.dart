@@ -86,7 +86,7 @@ class AuthShell extends StatelessWidget {
                         TextSpan(
                           text: switchAction,
                           style: TextStyle(
-                            color: Midnight.accent,
+                            color: Midnight.action,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -116,7 +116,7 @@ class AuthShell extends StatelessWidget {
               child: Row(
                 children: [
                   for (final n in notes) ...[
-                    Icon(n.$1, size: 14, color: Midnight.accent),
+                    Icon(n.$1, size: 14, color: Midnight.action),
                     const SizedBox(width: 6),
                     Text(
                       n.$2,

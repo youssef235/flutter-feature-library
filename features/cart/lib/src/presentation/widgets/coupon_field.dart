@@ -39,7 +39,7 @@ class _CouponFieldState extends State<CouponField> {
                       bottom: BorderSide(
                         color: widget.errorText == null
                             ? Midnight.line
-                            : Midnight.accent,
+                            : Midnight.action,
                       ),
                     ),
                   ),
@@ -70,7 +70,7 @@ class _CouponFieldState extends State<CouponField> {
                 child: Text(
                   'تطبيق',
                   style: MidnightType.bodyStrong.copyWith(
-                    color: Midnight.accent,
+                    color: Midnight.action,
                   ),
                 ),
               ),
@@ -82,7 +82,7 @@ class _CouponFieldState extends State<CouponField> {
               child: Text(
                 widget.errorText!,
                 style: MidnightType.label.copyWith(
-                  color: Midnight.accent,
+                  color: Midnight.action,
                   fontSize: 10,
                 ),
               ),

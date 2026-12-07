@@ -41,7 +41,7 @@ class CategoryTabs extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: selected ? Midnight.accent : Colors.transparent,
+                      color: selected ? Midnight.action : Colors.transparent,
                       width: 1.5,
                     ),
                   ),

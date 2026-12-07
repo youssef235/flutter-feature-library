@@ -31,9 +31,9 @@ class StoreCheckoutScreen extends StatelessWidget {
                       height: 64,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        border: Border.all(color: Midnight.accent),
+                        border: Border.all(color: Midnight.action),
                       ),
-                      child: Icon(Icons.check, size: 30, color: Midnight.accent),
+                      child: Icon(Icons.check, size: 30, color: Midnight.action),
                     ),
                     const SizedBox(height: 18),
                     Text(
@@ -52,7 +52,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 22),
                     Material(
-                      color: Midnight.accent,
+                      color: Midnight.action,
                       borderRadius: BorderRadius.circular(2),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(2),
@@ -105,7 +105,7 @@ class StoreCheckoutScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Material(
-                  color: Midnight.accent,
+                  color: Midnight.action,
                   borderRadius: BorderRadius.circular(2),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(2),
@@ -221,7 +221,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                               child: Text(
                                 'تغيير',
                                 style: MidnightType.link.copyWith(
-                                  color: Midnight.accent,
+                                  color: Midnight.action,
                                 ),
                               ),
                             ),
@@ -254,7 +254,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           border: Border.all(
                                             color: state.paymentLabel == method
-                                                ? Midnight.accent
+                                                ? Midnight.action
                                                 : Midnight.line,
                                           ),
                                         ),
@@ -263,7 +263,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                                                 child: Container(
                                                   width: 8,
                                                   height: 8,
-                                                  color: Midnight.accent,
+                                                  color: Midnight.action,
                                                 ),
                                               )
                                             : null,
@@ -447,7 +447,7 @@ class StoreCheckoutScreen extends StatelessWidget {
             style: bold
                 ? MidnightType.bodyStrong.copyWith(color: Midnight.ink)
                 : MidnightType.body.copyWith(
-                    color: accent ? Midnight.accent : Midnight.ink,
+                    color: accent ? Midnight.action : Midnight.ink,
                   ),
           ),
         ],

@@ -69,7 +69,7 @@ class StoreCartScreen extends StatelessWidget {
                         'فاضل ${cartFormatPrice(cart.remainingForFreeShipping)}',
                         key: const Key('cart.shipping.remaining'),
                         style: MidnightType.label.copyWith(
-                          color: Midnight.accent,
+                          color: Midnight.action,
                         ),
                       ),
                     ],
@@ -78,7 +78,7 @@ class StoreCartScreen extends StatelessWidget {
                   LinearProgressIndicator(
                     value: progress,
                     minHeight: 3,
-                    color: Midnight.accent,
+                    color: Midnight.action,
                     backgroundColor: Midnight.line,
                   ),
                 ],
@@ -355,7 +355,7 @@ class _SummaryRow extends StatelessWidget {
             style: bold
                 ? MidnightType.bodyStrong.copyWith(color: Midnight.ink)
                 : MidnightType.body.copyWith(
-                    color: accent ? Midnight.accent : Midnight.ink,
+                    color: accent ? Midnight.action : Midnight.ink,
                   ),
           ),
         ],
@@ -414,7 +414,7 @@ class _CheckoutBar extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Material(
-                  color: Midnight.accent,
+                  color: Midnight.action,
                   child: InkWell(
                     onTap: onPressed,
                     child: SizedBox(

@@ -49,7 +49,7 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
                   Text(
                     v,
                     style: MidnightType.bodyStrong.copyWith(
-                      color: accent ? Midnight.accent : Midnight.ink,
+                      color: accent ? Midnight.action : Midnight.ink,
                     ),
                   ),
                 ],
@@ -70,7 +70,7 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Material(
-              color: Midnight.accent,
+              color: Midnight.action,
               child: InkWell(
                 onTap: onTrack,
                 child: SizedBox(
@@ -106,9 +106,9 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
               height: 64,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                border: Border.all(color: Midnight.accent),
+                border: Border.all(color: Midnight.action),
               ),
-              child: Icon(Icons.check, size: 30, color: Midnight.accent),
+              child: Icon(Icons.check, size: 30, color: Midnight.action),
             ),
           ),
           const SizedBox(height: 22),

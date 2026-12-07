@@ -109,7 +109,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
               const SizedBox(height: 26),
               Material(
-                color: Midnight.accent,
+                color: Midnight.action,
                 borderRadius: BorderRadius.circular(2),
                 child: InkWell(
                   key: const Key('profile_save'),
@@ -196,7 +196,7 @@ class _Field extends StatelessWidget {
           keyboardType: keyboardType,
           maxLines: maxLines,
           style: MidnightType.body.copyWith(color: Midnight.ink),
-          cursorColor: Midnight.accent,
+          cursorColor: Midnight.action,
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: MidnightType.body.copyWith(

@@ -72,7 +72,7 @@ class StoreTrackingScreen extends StatelessWidget {
                       Text(
                         order.etaLabel,
                         style: MidnightType.label.copyWith(
-                          color: Midnight.accent,
+                          color: Midnight.action,
                         ),
                       ),
                     ],
@@ -138,12 +138,12 @@ class _StepTile extends StatelessWidget {
                   height: 12,
                   margin: const EdgeInsets.only(top: 3),
                   decoration: BoxDecoration(
-                    color: done ? Midnight.accent : null,
+                    color: done ? Midnight.action : null,
                     border: Border.all(
                       color: done
-                          ? Midnight.accent
+                          ? Midnight.action
                           : current
-                          ? Midnight.accent
+                          ? Midnight.action
                           : Midnight.line,
                       width: current ? 1.5 : 1,
                     ),

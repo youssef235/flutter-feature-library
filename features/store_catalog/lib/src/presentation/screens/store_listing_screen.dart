@@ -127,7 +127,7 @@ class _SortChip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 14),
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      border: Border.all(color: on ? Midnight.accent : Midnight.line),
+      border: Border.all(color: on ? Midnight.action : Midnight.line),
     ),
     child: Row(
       children: [
@@ -138,7 +138,7 @@ class _SortChip extends StatelessWidget {
         Text(
           label,
           style: MidnightType.label.copyWith(
-            color: on ? Midnight.accent : Midnight.muted,
+            color: on ? Midnight.action : Midnight.muted,
             fontWeight: on ? FontWeight.w600 : FontWeight.w500,
           ),
         ),

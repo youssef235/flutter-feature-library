@@ -27,7 +27,7 @@ class OrderConfirmScreen extends StatelessWidget {
           height: 6,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: done ? Midnight.accent : Midnight.line,
+            color: done ? Midnight.action : Midnight.line,
           ),
         ),
         const SizedBox(height: 7),
@@ -107,7 +107,7 @@ class OrderConfirmScreen extends StatelessWidget {
               if (onTrack != null)
                 Material(
                   key: const Key('orders.trackLive'),
-                  color: Midnight.accent,
+                  color: Midnight.action,
                   borderRadius: BorderRadius.circular(2),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(2),
@@ -150,7 +150,7 @@ class OrderConfirmScreen extends StatelessWidget {
                     order.orderNumber,
                     textDirection: TextDirection.ltr,
                     style: MidnightType.label.copyWith(
-                      color: Midnight.accent,
+                      color: Midnight.action,
                       fontFeatures: MidnightType.tabular,
                     ),
                   ),

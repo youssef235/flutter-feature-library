@@ -106,7 +106,7 @@ class CartScreen extends StatelessWidget {
                     children: [
                       Material(
                         key: const Key('cart.checkout'),
-                        color: Midnight.accent,
+                        color: Midnight.action,
                         borderRadius: BorderRadius.circular(2),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(2),
@@ -158,7 +158,7 @@ class CartScreen extends StatelessWidget {
                         child: Text(
                           'تفريغ',
                           style: MidnightType.body.copyWith(
-                            color: Midnight.accent,
+                            color: Midnight.action,
                           ),
                         ),
                       ),

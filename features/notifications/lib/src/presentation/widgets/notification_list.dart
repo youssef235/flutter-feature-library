@@ -72,7 +72,7 @@ class NotificationTile extends StatelessWidget {
               size: 8,
               color: notification.isRead
                   ? Midnight.muted.withValues(alpha: 0.2)
-                  : Midnight.accent,
+                  : Midnight.action,
             ),
           ),
           const SizedBox(width: AppSpacing.sm),

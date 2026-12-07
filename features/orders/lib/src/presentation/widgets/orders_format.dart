@@ -63,7 +63,7 @@ class StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = switch (status) {
       OrderStatus.delivered => Midnight.muted,
-      OrderStatus.cancelled => Midnight.accent,
+      OrderStatus.cancelled => Midnight.action,
       _ => Midnight.ink,
     };
     return Container(

@@ -70,7 +70,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                       width: 38,
                                       height: 38,
                                       decoration: BoxDecoration(
-                                        color: Midnight.accent.withValues(
+                                        color: Midnight.action.withValues(
                                           alpha: 0.141,
                                         ),
                                         borderRadius: BorderRadius.circular(12),
@@ -163,7 +163,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                     width: 42,
                                     height: 42,
                                     decoration: BoxDecoration(
-                                      color: Midnight.accent.withValues(
+                                      color: Midnight.action.withValues(
                                         alpha: 0.141,
                                       ),
                                       borderRadius: BorderRadius.circular(13),
@@ -207,7 +207,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                       vertical: 9,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Midnight.accent.withValues(
+                                      color: Midnight.action.withValues(
                                         alpha: 0.141,
                                       ),
                                       borderRadius: BorderRadius.circular(11),
@@ -245,4 +245,4 @@ class BookingRemindersScreen extends StatelessWidget {
   }
 }
 
-Color get _accent => Midnight.accent;
+Color get _accent => Midnight.action;

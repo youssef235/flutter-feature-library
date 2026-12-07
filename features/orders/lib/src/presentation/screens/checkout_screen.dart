@@ -121,8 +121,8 @@ class CheckoutScreen extends StatelessWidget {
                     key: const Key('orders.confirm'),
                     color: state.status == OrdersStatus.placing ||
                             !draft.canConfirm
-                        ? Midnight.accent.withValues(alpha: .4)
-                        : Midnight.accent,
+                        ? Midnight.action.withValues(alpha: .4)
+                        : Midnight.action,
                     borderRadius: BorderRadius.circular(2),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(2),
@@ -206,7 +206,7 @@ class _InfoRow extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.only(start: 12),
                 child: Text(
                   'تغيير',
-                  style: MidnightType.body.copyWith(color: Midnight.accent),
+                  style: MidnightType.body.copyWith(color: Midnight.action),
                 ),
               ),
             ),

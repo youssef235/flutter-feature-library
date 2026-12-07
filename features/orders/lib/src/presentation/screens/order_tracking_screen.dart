@@ -57,7 +57,7 @@ class _Body extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Text(
           label,
-          style: MidnightType.bodyStrong.copyWith(color: Midnight.accent),
+          style: MidnightType.bodyStrong.copyWith(color: Midnight.action),
         ),
       ),
     ),
@@ -66,7 +66,7 @@ class _Body extends StatelessWidget {
   Widget _marker(TrackingStepState state) {
     final color = switch (state) {
       TrackingStepState.done => Midnight.muted,
-      TrackingStepState.current => Midnight.accent,
+      TrackingStepState.current => Midnight.action,
       TrackingStepState.upcoming => Midnight.line,
     };
     return Container(
@@ -185,7 +185,7 @@ class _Body extends StatelessWidget {
                       fontFeatures: MidnightType.tabular,
                       fontSize: 12,
                       color: step.state == TrackingStepState.current
-                          ? Midnight.accent
+                          ? Midnight.action
                           : Midnight.muted,
                     ),
                   ),

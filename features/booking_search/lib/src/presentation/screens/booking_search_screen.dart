@@ -79,7 +79,7 @@ class BookingSearchScreen extends StatelessWidget {
                                   ),
                                   decoration: BoxDecoration(
                                     color: state.sort == e.key
-                                        ? Midnight.accent.withValues(
+                                        ? Midnight.action.withValues(
                                             alpha: 0.141,
                                           )
                                         : Midnight.glass2,
@@ -128,7 +128,7 @@ class BookingSearchScreen extends StatelessWidget {
                                   width: 46,
                                   height: 46,
                                   decoration: BoxDecoration(
-                                    color: Midnight.accent.withValues(
+                                    color: Midnight.action.withValues(
                                       alpha: 0.141,
                                     ),
                                     borderRadius: BorderRadius.circular(14),
@@ -203,7 +203,7 @@ class BookingSearchScreen extends StatelessWidget {
   }
 }
 
-Color get _accent => Midnight.accent;
+Color get _accent => Midnight.action;
 
 /// The search box. Owns one controller for its whole life so typing is never
 /// reset by the list rebuilding around it.

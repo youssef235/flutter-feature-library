@@ -107,7 +107,7 @@ class _Cta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Midnight.accent,
+      color: Midnight.action,
       borderRadius: BorderRadius.circular(2),
       child: InkWell(
         borderRadius: BorderRadius.circular(2),
@@ -143,12 +143,12 @@ class _Chip extends StatelessWidget {
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            border: Border.all(color: on ? Midnight.accent : Midnight.line),
+            border: Border.all(color: on ? Midnight.action : Midnight.line),
           ),
           child: Text(
             label,
             style: MidnightType.label.copyWith(
-              color: on ? Midnight.accent : Midnight.muted,
+              color: on ? Midnight.action : Midnight.muted,
               fontWeight: on ? FontWeight.w600 : FontWeight.w500,
             ),
           ),
@@ -244,7 +244,7 @@ class _DistributionRow extends StatelessWidget {
                   Container(
                     height: 3,
                     width: constraints.maxWidth * value,
-                    color: Midnight.accent,
+                    color: Midnight.action,
                   ),
                 ],
               ),
@@ -288,7 +288,7 @@ class _ReviewRow extends StatelessWidget {
                           ? '؟'
                           : review.author.characters.first,
                       style: MidnightType.bodyStrong.copyWith(
-                        color: Midnight.accent,
+                        color: Midnight.action,
                       ),
                     ),
                   ),
@@ -353,7 +353,7 @@ class _ReviewRow extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 '${formatCount(review.helpfulCount)} مفيد',
-                style: MidnightType.label.copyWith(color: Midnight.accent),
+                style: MidnightType.label.copyWith(color: Midnight.action),
               ),
             ],
           ),
@@ -379,7 +379,7 @@ class _Stars extends StatelessWidget {
           Icon(
             i <= stars ? Icons.star : Icons.star_border,
             size: size,
-            color: i <= stars ? Midnight.accent : Midnight.muted,
+            color: i <= stars ? Midnight.action : Midnight.muted,
           ),
       ],
     );

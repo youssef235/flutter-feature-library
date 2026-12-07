@@ -279,7 +279,7 @@ class _StatusBadge extends StatelessWidget {
     return Text(
       label,
       style: MidnightType.label.copyWith(
-        color: moving ? Midnight.accent : Midnight.muted,
+        color: moving ? Midnight.action : Midnight.muted,
         fontWeight: moving ? FontWeight.w600 : FontWeight.w500,
       ),
     );
@@ -309,7 +309,7 @@ class _TabBox extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
-          border: Border.all(color: selected ? Midnight.accent : Midnight.line),
+          border: Border.all(color: selected ? Midnight.action : Midnight.line),
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -318,7 +318,7 @@ class _TabBox extends StatelessWidget {
             maxLines: 1,
             style: MidnightType.label.copyWith(
               fontSize: 12,
-              color: selected ? Midnight.accent : Midnight.muted,
+              color: selected ? Midnight.action : Midnight.muted,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             ),
           ),

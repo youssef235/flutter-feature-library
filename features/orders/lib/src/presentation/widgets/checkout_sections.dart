@@ -152,7 +152,7 @@ class CheckoutSummary extends StatelessWidget {
           _TotalsRow(
             'الخصم (${cart.couponCode})',
             ordersPrice(cart.discount),
-            color: Midnight.accent,
+            color: Midnight.action,
           ),
         _TotalsRow(
           'التوصيل (${draft.speed.label})',
@@ -182,7 +182,7 @@ class OrderTotalsCard extends StatelessWidget {
         _TotalsRow(
           'الخصم (${order.couponCode})',
           ordersPrice(order.discount),
-          color: Midnight.accent,
+          color: Midnight.action,
         ),
       _TotalsRow('التوصيل + الخدمة', ordersPrice(order.deliveryAndService)),
       const SizedBox(height: 6),
@@ -225,7 +225,7 @@ class OrderCard extends StatelessWidget {
             child: Text(
               label,
               style: MidnightType.label.copyWith(
-                color: accent ? Midnight.accent : Midnight.muted,
+                color: accent ? Midnight.action : Midnight.muted,
               ),
             ),
           ),
@@ -303,7 +303,7 @@ class OrderCard extends StatelessWidget {
                 value: order.status == OrderStatus.onTheWay ? .7 : .35,
                 minHeight: 2,
                 backgroundColor: Midnight.line,
-                valueColor: AlwaysStoppedAnimation(Midnight.accent),
+                valueColor: AlwaysStoppedAnimation(Midnight.action),
               ),
             ],
             const SizedBox(height: 12),
@@ -325,7 +325,7 @@ class OrderCard extends StatelessWidget {
                     child: Text(
                       'تتبع مباشر',
                       style: MidnightType.label.copyWith(
-                        color: Midnight.accent,
+                        color: Midnight.action,
                       ),
                     ),
                   ),
@@ -337,7 +337,7 @@ class OrderCard extends StatelessWidget {
                     child: Text(
                       'إعادة الطلب',
                       style: MidnightType.label.copyWith(
-                        color: Midnight.accent,
+                        color: Midnight.action,
                       ),
                     ),
                   ),

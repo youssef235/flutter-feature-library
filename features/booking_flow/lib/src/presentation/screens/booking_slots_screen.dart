@@ -246,7 +246,7 @@ class _FilledAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Midnight.accent,
+    color: Midnight.action,
     borderRadius: BorderRadius.circular(2),
     child: InkWell(
       borderRadius: BorderRadius.circular(2),

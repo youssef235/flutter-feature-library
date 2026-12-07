@@ -119,7 +119,7 @@ class _CouponCard extends StatelessWidget {
       style: MidnightType.bodyStrong.copyWith(
         fontSize: 18,
         fontWeight: FontWeight.w700,
-        color: Midnight.accent,
+        color: Midnight.action,
       ),
     );
     return value.contains('٪')
@@ -228,7 +228,7 @@ class _CouponCard extends StatelessWidget {
                                         horizontal: 14,
                                         vertical: 7,
                                       ),
-                                      color: Midnight.accent,
+                                      color: Midnight.action,
                                       child: Text(
                                         'استخدام',
                                         style: MidnightType.label.copyWith(

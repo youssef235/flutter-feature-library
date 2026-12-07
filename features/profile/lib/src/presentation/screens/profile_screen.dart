@@ -184,7 +184,7 @@ class _Action extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = primary ? Midnight.bg : Midnight.ink;
     return Material(
-      color: primary ? Midnight.accent : Colors.transparent,
+      color: primary ? Midnight.action : Colors.transparent,
       borderRadius: BorderRadius.circular(2),
       child: InkWell(
         onTap: onTap,
@@ -263,7 +263,7 @@ class _InfoRow extends StatelessWidget {
               onTap: onAdd,
               child: Text(
                 'أضف',
-                style: MidnightType.bodyStrong.copyWith(color: Midnight.accent),
+                style: MidnightType.bodyStrong.copyWith(color: Midnight.action),
               ),
             ),
         ],

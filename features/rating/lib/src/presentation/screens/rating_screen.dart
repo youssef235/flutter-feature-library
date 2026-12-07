@@ -40,10 +40,10 @@ class RatingScreen extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: h, vertical: 13),
         decoration: BoxDecoration(
-          color: selected ? Midnight.accent : null,
+          color: selected ? Midnight.action : null,
           borderRadius: BorderRadius.circular(2),
           border: Border.all(
-            color: selected ? Midnight.accent : Midnight.line,
+            color: selected ? Midnight.action : Midnight.line,
           ),
         ),
         child: Text(
@@ -204,7 +204,7 @@ class RatingScreen extends StatelessWidget {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(2),
-                    borderSide: BorderSide(color: Midnight.accent),
+                    borderSide: BorderSide(color: Midnight.action),
                   ),
                 ),
               ),
@@ -349,10 +349,10 @@ class RatingScreen extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: 15),
         decoration: BoxDecoration(
-          color: selected ? Midnight.accent : null,
+          color: selected ? Midnight.action : null,
           borderRadius: BorderRadius.circular(2),
           border: Border.all(
-            color: selected ? Midnight.accent : Midnight.line,
+            color: selected ? Midnight.action : Midnight.line,
           ),
         ),
         child: Text(
@@ -396,7 +396,7 @@ class _StarRow extends StatelessWidget {
               child: Icon(
                 star <= selected ? Icons.star : Icons.star_border,
                 size: size,
-                color: star <= selected ? Midnight.accent : Midnight.muted,
+                color: star <= selected ? Midnight.action : Midnight.muted,
               ),
             ),
           ),

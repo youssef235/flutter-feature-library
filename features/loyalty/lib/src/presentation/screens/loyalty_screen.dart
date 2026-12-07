@@ -18,7 +18,7 @@ String _arabicDigits(num value) {
 /// The loyalty screen (design restaurant/ro3: نقاط الولاء): hero balance
 /// with tier badge, next-tier progress, the rewards list (استبدل نقاطك)
 /// with locked rows, and آخر الحركات. Arabic-first RTL, pure UI (rule 12).
-Color get _accent => Midnight.accent;
+Color get _accent => Midnight.action;
 final TextStyle _heading = TextStyle(
   fontSize: 14,
   fontWeight: FontWeight.w800,

@@ -38,7 +38,7 @@ class BookingCalendarScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
               child: Material(
                 key: const Key('booking_flow.toSlots'),
-                color: Midnight.accent,
+                color: Midnight.action,
                 borderRadius: BorderRadius.circular(2),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(2),
@@ -98,7 +98,7 @@ class BookingCalendarScreen extends StatelessWidget {
                               child: Text(
                                 'حاول تاني',
                                 style: MidnightType.bodyStrong.copyWith(
-                                  color: Midnight.accent,
+                                  color: Midnight.action,
                                 ),
                               ),
                             ),

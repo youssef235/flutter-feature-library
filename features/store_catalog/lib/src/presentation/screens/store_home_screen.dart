@@ -1198,7 +1198,7 @@ class _WideProductCard extends StatelessWidget {
                         child: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_border,
                           size: 17,
-                          color: isFavorite ? Midnight.accent : Midnight.ink,
+                          color: isFavorite ? Midnight.action : Midnight.ink,
                         ),
                       ),
                     ),

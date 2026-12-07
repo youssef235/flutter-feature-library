@@ -117,7 +117,7 @@ class BookingRatingScreen extends StatelessWidget {
                                       : Icons.star_border,
                                   size: 42,
                                   color: i <= state.stars
-                                      ? Midnight.accent
+                                      ? Midnight.action
                                       : Midnight.muted,
                                 ),
                               ),
@@ -162,7 +162,7 @@ class BookingRatingScreen extends StatelessWidget {
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(2),
-                            borderSide: BorderSide(color: Midnight.accent),
+                            borderSide: BorderSide(color: Midnight.action),
                           ),
                         ),
                       ),
@@ -256,10 +256,10 @@ class _Chip extends StatelessWidget {
         vertical: compact ? 9 : 11,
       ),
       decoration: BoxDecoration(
-        color: selected ? Midnight.accent : null,
+        color: selected ? Midnight.action : null,
         borderRadius: BorderRadius.circular(2),
         border: Border.all(
-          color: selected ? Midnight.accent : Midnight.line,
+          color: selected ? Midnight.action : Midnight.line,
         ),
       ),
       child: Text(

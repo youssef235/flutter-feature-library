@@ -68,7 +68,7 @@ class DishDetailScreen extends StatelessWidget {
                       Text(
                         item.badge!,
                         style: MidnightType.label.copyWith(
-                          color: Midnight.accent,
+                          color: Midnight.action,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

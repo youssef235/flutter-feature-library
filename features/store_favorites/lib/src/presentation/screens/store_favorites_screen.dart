@@ -169,7 +169,7 @@ class _FavoriteCard extends StatelessWidget {
                               )
                             : Icon(
                                 Icons.favorite,
-                                color: Midnight.accent,
+                                color: Midnight.action,
                                 size: 17,
                               ),
                       ),

@@ -59,7 +59,7 @@ class OrderDetailScreen extends StatelessWidget {
     bool filled = false,
   }) => Material(
     key: key,
-    color: filled ? Midnight.accent : null,
+    color: filled ? Midnight.action : null,
     borderRadius: BorderRadius.circular(2),
     child: InkWell(
       borderRadius: BorderRadius.circular(2),
@@ -108,7 +108,7 @@ class OrderDetailScreen extends StatelessWidget {
                     order.orderNumber,
                     textDirection: TextDirection.ltr,
                     style: MidnightType.label.copyWith(
-                      color: Midnight.accent,
+                      color: Midnight.action,
                       fontFeatures: MidnightType.tabular,
                     ),
                   ),
