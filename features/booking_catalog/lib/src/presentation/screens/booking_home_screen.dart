@@ -166,7 +166,7 @@ class BookingHomeScreen extends StatelessWidget {
                 if (home.featuredSpecialists.isEmpty &&
                     home.nearbyVenues.isEmpty)
                   const EmptyState(
-                    icon: Icons.event_available_outlined,
+                    icon: Icons.event_available,
                     message: 'لسه مفيش خدمات متاحة هنا. ارجع تاني قريب.',
                   ),
                 for (final v in home.nearbyVenues)
@@ -490,7 +490,7 @@ class _GreetingHeader extends StatelessWidget {
           height: 42,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Midnight.tint,
+            color: Midnight.brand.withValues(alpha: 0.14),
             shape: BoxShape.circle,
           ),
           child: name.isEmpty
@@ -498,7 +498,7 @@ class _GreetingHeader extends StatelessWidget {
               : Text(
                   name.characters.first,
                   style: TextStyle(
-                    color: Midnight.brandText,
+                    color: Midnight.accent,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
@@ -620,8 +620,8 @@ class _HomeNavBar extends StatelessWidget {
 
   static const _items = <(String, IconData, String)>[
     ('home', Icons.home_rounded, 'الرئيسية'),
-    ('my_bookings', Icons.calendar_month_outlined, 'حجوزاتي'),
-    ('profile', Icons.person_outline, 'حسابي'),
+    ('my_bookings', Icons.calendar_month_rounded, 'حجوزاتي'),
+    ('profile', Icons.person_rounded, 'حسابي'),
   ];
 
   @override

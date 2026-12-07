@@ -189,7 +189,7 @@ abstract final class Midnight {
   /// Atelier rust otherwise.
   static Color get accent =>
       MidnightThemeConfig.primary ??
-      (_l ? const Color(0xFF111418) : const Color(0xFFD3775A));
+      (_l ? const Color(0xFFB24A21) : const Color(0xFFD3775A));
 
   /// The app's one brand colour: the owner's own colour from the dashboard,
   /// darkened only while white type on it would fall under 4.5:1. That is the
@@ -212,6 +212,16 @@ abstract final class Midnight {
 
   /// The brand at 10%: the active chip, the coupon strip, an add button disc.
   static Color get tint => brand.withValues(alpha: 0.10);
+
+  /// A card's lift: two soft shadows, the near one tight and the far one wide.
+  static List<BoxShadow> get cardShadow => _l
+      ? const [
+          BoxShadow(color: Color(0x0A111111), blurRadius: 2, offset: Offset(0, 1)),
+          BoxShadow(color: Color(0x0F111111), blurRadius: 18, offset: Offset(0, 6)),
+        ]
+      : const [
+          BoxShadow(color: Color(0x33000000), blurRadius: 18, offset: Offset(0, 6)),
+        ];
 
   /// The app's canvas.
   static Color get pageBg =>
@@ -609,6 +619,9 @@ class GlassCard extends StatelessWidget {
         gradient: gradient,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: borderColor ?? Midnight.line),
+        // Depth without weight: a wide, low-opacity shadow under the card, so
+        // the surface sits above the page instead of being drawn on it.
+        boxShadow: Midnight.cardShadow,
       ),
       child: child,
     );
