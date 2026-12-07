@@ -53,19 +53,38 @@ const dashScreens = DashPlural(
 );
 
 const dashBuilds = DashPlural(
-  zero: 'مفيش بيلدز',
+  zero: 'مفيش بيلدات',
   one: 'بيلد واحد',
   dual: 'بيلدان',
   few: 'بيلدات',
-  many: 'بيلدًا',
+  many: 'بيلد',
 );
 
-/// «مفيش تطبيقات» / «تطبيق واحد» / «تطبيقان» / «٥ تطبيقات» / «١٢ تطبيقًا».
-String dashCount(int n, DashPlural noun) {
-  if (n <= 0) return noun.zero;
-  if (n == 1) return noun.one;
-  if (n == 2) return noun.dual;
-  final d = dashDigits('$n');
-  if (n <= 10) return '$d ${noun.few}';
-  return '$d ${noun.many}';
+/// The one rule, in one place: the number picks the word. [digits] lets the
+/// older screens keep Latin digits while the dashboard draws Arabic-Indic.
+String countPhrase(
+  int n, {
+  required String zero,
+  required String one,
+  required String two,
+  required String few,
+  required String many,
+  String Function(int n)? digits,
+}) {
+  if (n <= 0) return zero;
+  if (n == 1) return one;
+  if (n == 2) return two;
+  final d = (digits ?? (v) => dashDigits('$v'))(n);
+  if (n <= 10) return '$d $few';
+  return '$d $many';
 }
+
+/// «مفيش تطبيقات» / «تطبيق واحد» / «تطبيقان» / «٥ تطبيقات» / «١٢ تطبيقًا».
+String dashCount(int n, DashPlural noun) => countPhrase(
+  n,
+  zero: noun.zero,
+  one: noun.one,
+  two: noun.dual,
+  few: noun.few,
+  many: noun.many,
+);

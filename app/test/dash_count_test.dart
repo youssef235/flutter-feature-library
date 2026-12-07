@@ -17,7 +17,8 @@ void main() {
     expect(dashCount(2, dashFeatures), 'فيتشران');
     expect(dashCount(14, dashFeatures), '١٤ فيتشرًا');
     expect(dashCount(1, dashScreens), 'شاشة واحدة');
-    expect(dashCount(0, dashBuilds), 'مفيش بيلدز');
+    expect(dashCount(0, dashBuilds), 'مفيش بيلدات');
+    expect(dashCount(12, dashBuilds), '١٢ بيلد');
   });
 
   test('the dual and the singular carry no digit', () {

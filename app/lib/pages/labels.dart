@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../presets/presets.dart';
+import '../ui/dash/count.dart';
 
 IconData templateIcon(String id) => Presets.templateIconFor(id);
 
@@ -8,8 +9,8 @@ IconData templateIcon(String id) => Presets.templateIconFor(id);
 /// build takes. The wizard draws them and the home page counts them.
 const List<String> wizardSteps = [
   'القالب',
-  'المكوّنات',
-  'الألوان',
+  'الفيتشرز',
+  'الهوية',
   'الاسم',
   'المراجعة',
 ];
@@ -44,19 +45,23 @@ class ArabicCount {
     return singular;
   }
 
+  /// Delegates to the one implementation in `ui/dash/count.dart`, so the
+  /// older screens and the dashboard can never disagree on a count.
   static String of(
     int n, {
     required String one,
     required String two,
     required String few,
     required String many,
-  }) {
-    if (n == 0) return '${latinDigits(n)} $many';
-    if (n == 1) return one;
-    if (n == 2) return two;
-    if (n >= 3 && n <= 10) return '${latinDigits(n)} $few';
-    return '${latinDigits(n)} $many';
-  }
+  }) => countPhrase(
+    n,
+    zero: '${latinDigits(n)} $many',
+    one: one,
+    two: two,
+    few: few,
+    many: many,
+    digits: (v) => latinDigits(v),
+  );
 }
 
 /// How many screens: 0 شاشة، شاشة واحدة، شاشتان، 3 شاشات، 15 شاشة.
