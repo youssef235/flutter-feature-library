@@ -235,6 +235,7 @@ def main():
     ap.add_argument("--template", required=True)
     ap.add_argument("--app-id", required=True)
     ap.add_argument("--app-name", default="")
+    ap.add_argument("--package-id", default="")
     ap.add_argument("--out", required=True)
     ap.add_argument("--blueprint", default="")
     ap.add_argument("--features", default="")
@@ -250,6 +251,7 @@ def main():
         bp_in = json.load(open(a.blueprint, encoding="utf-8"))
         a.app_name = a.app_name or bp_in.get("name", "")
         st = bp_in.get("settings", {})
+        a.package_id = a.package_id or st.get("packageId", "")
         a.theme_mode = a.theme_mode or st.get("themeMode", "light")
         a.primary = a.primary or st.get("primaryColor", "")
         a.secondary = a.secondary or st.get("secondaryColor", "")
@@ -283,12 +285,15 @@ def main():
             shutil.rmtree(p) if os.path.isdir(p) else (os.path.exists(p) and os.remove(p))
         sh([DART, "run", "tools/compose.dart", "--features", selected, "--template", preset], tmp)
         prune(tmp)
-        pkg = sh([BASH, "tools/gen_app.sh", a.app_id, a.app_name, preset], tmp).strip()
+        pkg = sh([BASH, "tools/gen_app.sh", a.app_id, a.app_name, preset, a.package_id], tmp).strip()
         pkg = pkg.split("package=")[-1].strip()
 
-        blueprint = {"name": a.app_name, "settings": {"template": preset, "features": [x for x in selected.split(",") if x],
-                     "themeMode": a.theme_mode, "primaryColor": a.primary, "secondaryColor": a.secondary,
-                     "cardColor": a.card, "backgroundColor": a.background}}
+        settings = {"template": preset, "features": [x for x in selected.split(",") if x],
+                    "themeMode": a.theme_mode, "primaryColor": a.primary, "secondaryColor": a.secondary,
+                    "cardColor": a.card, "backgroundColor": a.background}
+        if a.package_id:
+            settings["packageId"] = a.package_id
+        blueprint = {"name": a.app_name, "settings": settings}
         bp = json.dumps(blueprint, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
         folder = folder_name(a.app_name, a.app_id)
         readme = README % {"folder": folder, "name": a.app_name, "preset": preset, "features": ",".join(ids), "pkg": pkg,

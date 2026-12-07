@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Customizes the host app for one generated app (name, package id, template).
-# Usage: tools/gen_app.sh <app_id> <app_name> <preset id | @blueprint.json>
+# Usage: tools/gen_app.sh <app_id> <app_name> <preset id | @blueprint.json> [package id]
 # The preset must exist in docs/presets (tools/preset_info.py); an unknown one stops the build.
 # The package id depends on the app id only (short hash), so a rebuild of the
 # same app installs as an update. The library sha lives in the release notes
@@ -20,13 +20,26 @@ TEMPLATE="$("$PYTHON" "$INFO" template "$TEMPLATE")"
 # The package id is the app's own, never the platform's: derived from the app's
 # name (or its id when the name has no latin letters), with no default that
 # carries a platform name. An app that cannot be named stops the build.
+# The app owner names the package id in the blueprint (settings.packageId); it
+# is the id a customer sees in their store listing and in their source. Only
+# when the blueprint carries none is one derived here.
+APP_PKG="${4:-}"
+PKG=""
+if [ -n "$APP_PKG" ]; then
+  printf '%s' "$APP_PKG" | grep -Eq '^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$' \
+    || { echo "packageId ${APP_PKG} is not a valid package id (two or more lowercase segments, each starting with a letter)" >&2; exit 1; }
+  case "$APP_PKG" in
+    *banna*) echo "packageId ${APP_PKG} carries the platform name" >&2; exit 1 ;;
+  esac
+  PKG="$APP_PKG"
+fi
 SLUG=$(printf '%s' "${APP_NAME:-}" | tr -c 'a-zA-Z0-9' '-' | sed 's/^-*//; s/-*$//' | tr 'A-Z' 'a-z' | cut -c1-24)
 [ -n "$SLUG" ] || SLUG=$(printf '%s' "${APP_ID:-}" | tr -c 'a-z0-9' '-' | sed 's/^-*//; s/-*$//' | cut -c1-24)
 [ -n "$SLUG" ] || { echo "no package id: an app needs a name or an id" >&2; exit 1; }
-if "$PYTHON" "$INFO" composed "$TEMPLATE" && ! "$PYTHON" "$INFO" legacy-package-id "$TEMPLATE"; then
+if [ -z "$PKG" ] && "$PYTHON" "$INFO" composed "$TEMPLATE" && ! "$PYTHON" "$INFO" legacy-package-id "$TEMPLATE"; then
   HASH=$(printf '%s' "$APP_ID" | sha256sum | cut -c1-12)
   PKG="app.${SLUG}.a${HASH}"
-else
+elif [ -z "$PKG" ]; then
   SAFE=$(echo "$APP_ID" | tr -c 'a-z0-9' '_' | sed 's/^_*//; s/_*$//' | cut -c1-24)
   PKG="app.${SLUG}.a${SAFE}"
 fi
