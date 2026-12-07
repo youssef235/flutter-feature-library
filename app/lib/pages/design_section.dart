@@ -289,33 +289,39 @@ class _DesignSectionState extends State<DesignSection> {
     );
   }
 
-  /// A small live look: the page, a card on it and the accent bar, so a
-  /// choice shows before the build.
+  /// A small live look: the page in the chosen background, a card in the
+  /// chosen card colour on it, and the accent bar. The two surfaces meet at a
+  /// hairline, so the owner sees the gap between them before the build.
   Widget _preview() {
-    final bg = _color(_background) ?? (_dark ? const Color(0xFF121110) : const Color(0xFFF6F2EA));
-    final card = _color(_card) ?? (_dark ? const Color(0xFF1A1917) : const Color(0xFFFDFBF6));
+    final bg =
+        _color(_background) ??
+        (_dark ? const Color(0xFF121110) : const Color(0xFFF6F2EA));
+    final card =
+        _color(_card) ??
+        (_dark ? const Color(0xFF1A1917) : const Color(0xFFFDFBF6));
     final accent = _color(_primary) ?? const Color(0xFF8C3B23);
     final ink = _dark ? const Color(0xFFF4EFE4) : const Color(0xFF17150F);
     return Container(
       key: const Key('design.preview'),
-      height: 84,
-      padding: const EdgeInsets.all(12),
+      height: 96,
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
+        // The page, not a panel: this is the colour the owner picked for the
+        // background, so a card that fades into it shows right here.
         color: bg,
         border: Border.all(color: Pui.line),
-        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
               color: card,
-              border: Border.all(color: accent.withValues(alpha: 0.35)),
+              border: Border.all(color: Pui.line),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
