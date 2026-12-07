@@ -92,7 +92,7 @@ class StoreProductCard extends StatelessWidget {
               Text(
                 formatAmount(product.price),
                 style: MidnightType.bodyStrong.copyWith(
-                  color: Midnight.ink,
+                  color: Midnight.action,
                   fontFeatures: MidnightType.tabular,
                 ),
               ),
