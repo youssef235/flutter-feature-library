@@ -6,7 +6,7 @@ import '../../domain/entities/booking_service_detail.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 
-Color get _accent => Midnight.accent;
+Color get _accent => Midnight.action;
 
 /// The service detail (design b2): hero, title block, stats, the selectable
 /// package cards, the description, and the يبدأ من + اختار الموعد
@@ -72,7 +72,7 @@ class BookingServiceScreen extends StatelessWidget {
                                 child: Icon(
                                   Icons.star_rounded,
                                   size: 12,
-                                  color: Midnight.accent,
+                                  color: Midnight.action,
                                 ),
                               ),
                               TextSpan(
@@ -243,7 +243,7 @@ class _PackageCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           decoration: BoxDecoration(
             color: selected
-                ? Midnight.accent.withValues(alpha: 0.122)
+                ? Midnight.action.withValues(alpha: 0.122)
                 : Midnight.glass,
             borderRadius: BorderRadius.circular(17),
             border: Border.all(

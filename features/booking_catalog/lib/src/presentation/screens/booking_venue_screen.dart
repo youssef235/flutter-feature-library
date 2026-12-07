@@ -8,7 +8,7 @@ import '../widgets/booking_format.dart';
 import 'booking_service_screen.dart';
 import 'booking_specialist_screen.dart';
 
-Color get _accent => Midnight.accent;
+Color get _accent => Midnight.action;
 Color get _accentInk => Midnight.bg;
 
 /// Opens the detail of the venue the user tapped. The id comes from the
@@ -198,7 +198,7 @@ class _Header extends StatelessWidget {
                   Icon(
                     Icons.star_rounded,
                     size: 15,
-                    color: Midnight.accent,
+                    color: Midnight.action,
                   ),
                   const SizedBox(width: 3),
                   Text(
@@ -417,7 +417,7 @@ class _SpecialistRow extends StatelessWidget {
                 Icon(
                   Icons.star_rounded,
                   size: 14,
-                  color: Midnight.accent,
+                  color: Midnight.action,
                 ),
                 const SizedBox(width: 3),
                 Text(

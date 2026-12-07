@@ -6,7 +6,7 @@ import '../../domain/entities/booking_specialist.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 
-Color get _accent => Midnight.accent;
+Color get _accent => Midnight.action;
 
 /// The specialist profile (design b3): the avatar/name header, the
 /// stats row, خدماته, آخر التقييمات, and the احجز مع <name> CTA.
@@ -308,7 +308,7 @@ class _ReviewCard extends StatelessWidget {
                   Icon(
                     Icons.star_rounded,
                     size: 11,
-                    color: Midnight.accent,
+                    color: Midnight.action,
                   ),
               ],
             ),

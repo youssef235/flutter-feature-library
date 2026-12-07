@@ -186,7 +186,7 @@ class BookingHomeScreen extends StatelessWidget {
   }
 }
 
-Color get _accent => Midnight.accent;
+Color get _accent => Midnight.action;
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.title);
@@ -498,7 +498,7 @@ class _GreetingHeader extends StatelessWidget {
               : Text(
                   name.characters.first,
                   style: TextStyle(
-                    color: Midnight.accent,
+                    color: Midnight.action,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
@@ -591,7 +591,7 @@ class _PromoBanner extends StatelessWidget {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: Midnight.accent,
+                    color: Midnight.action,
                     borderRadius: BorderRadius.circular(2),
                   ),
                   child: Text(

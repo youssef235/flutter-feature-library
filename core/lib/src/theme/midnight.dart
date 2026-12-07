@@ -191,6 +191,18 @@ abstract final class Midnight {
       MidnightThemeConfig.primary ??
       (_l ? const Color(0xFFB24A21) : const Color(0xFFD3775A));
 
+  /// The colour you act with: the brand when the brand carries a colour of its
+  /// own, and the Atelier rust when it does not. A black or white brand is a
+  /// type colour - a button, a price and an active tab painted in it read as
+  /// plain black text, which is what the app was doing.
+  static Color get action {
+    final c = accent;
+    final hi = [c.r, c.g, c.b].reduce((a, b) => a > b ? a : b);
+    final lo = [c.r, c.g, c.b].reduce((a, b) => a < b ? a : b);
+    if (hi - lo >= 0.06) return c;
+    return _l ? const Color(0xFFB24A21) : const Color(0xFFD3775A);
+  }
+
   /// The app's one brand colour: the owner's own colour from the dashboard,
   /// darkened only while white type on it would fall under 4.5:1. That is the
   /// reference's rule, and it is the only colour a generated app may use.
@@ -717,7 +729,7 @@ class _AtelierButton extends StatelessWidget {
     return Opacity(
       opacity: enabled || loading ? 1 : .45,
       child: Material(
-        color: filled ? Midnight.accent : Colors.transparent,
+        color: filled ? Midnight.action : Colors.transparent,
         child: InkWell(
           onTap: enabled ? onPressed : null,
           child: Container(
