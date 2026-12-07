@@ -1,5 +1,48 @@
 {
   "features": {
+    "booking_branches": [
+      {
+        "collection": "venues",
+        "id": "booking_branches.venues",
+        "label": "الفروع"
+      },
+      {
+        "collection": "specialties",
+        "id": "booking_branches.specialties",
+        "label": "التخصصات"
+      }
+    ],
+    "booking_catalog": [
+      {
+        "collection": "services",
+        "id": "booking_catalog.services",
+        "label": "الخدمات"
+      },
+      {
+        "collection": "specialists",
+        "id": "booking_catalog.specialists",
+        "label": "الأخصائيين"
+      }
+    ],
+    "catalog": [
+      {
+        "collection": "categories",
+        "id": "catalog.categories",
+        "label": "أقسام المنيو"
+      },
+      {
+        "collection": "items",
+        "id": "catalog.items",
+        "label": "أصناف المنيو"
+      }
+    ],
+    "orders": [
+      {
+        "collection": "orders",
+        "id": "orders.orders",
+        "label": "الأوردرات"
+      }
+    ],
     "store_catalog": [
       {
         "collection": "categories",

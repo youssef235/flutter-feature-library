@@ -93,12 +93,190 @@
   "web"
  ],
  "admin": {
-  "status": "not_declared",
-  "reason": "No dashboard module declared yet (P2-F builds the generic admin)."
+  "status": "declared",
+  "collections": [
+   {
+    "id": "orders",
+    "label": {
+     "key": "orders.admin.orders.label"
+    },
+    "titleKey": "orderNumber",
+    "creatable": false,
+    "deletable": false,
+    "fields": [
+     {
+      "key": "orderNumber",
+      "type": "text",
+      "label": {
+       "key": "orders.admin.orders.field.orderNumber"
+      },
+      "required": true,
+      "editable": false
+     },
+     {
+      "key": "status",
+      "type": "enum",
+      "label": {
+       "key": "orders.admin.orders.field.status"
+      },
+      "required": true,
+      "editable": false,
+      "options": [
+       "CONFIRMED",
+       "ON_THE_WAY",
+       "DELIVERED",
+       "CANCELLED"
+      ]
+     },
+     {
+      "key": "customer",
+      "type": "text",
+      "label": {
+       "key": "orders.admin.orders.field.customer"
+      },
+      "required": false,
+      "editable": false
+     },
+     {
+      "key": "placedAt",
+      "type": "text",
+      "label": {
+       "key": "orders.admin.orders.field.placedAt"
+      },
+      "required": false,
+      "editable": false
+     },
+     {
+      "key": "lines",
+      "type": "number",
+      "label": {
+       "key": "orders.admin.orders.field.lines"
+      },
+      "required": false,
+      "editable": false
+     },
+     {
+      "key": "totalPounds",
+      "type": "money",
+      "label": {
+       "key": "orders.admin.orders.field.totalPounds"
+      },
+      "required": false,
+      "editable": false
+     }
+    ],
+    "subtitleKey": "customer"
+   }
+  ],
+  "listViews": [
+   {
+    "collection": "orders",
+    "columns": [
+     "orderNumber",
+     "status",
+     "totalPounds",
+     "placedAt"
+    ],
+    "search": [
+     "orderNumber"
+    ],
+    "filters": [
+     "status"
+    ],
+    "pageSize": 20
+   }
+  ],
+  "forms": [],
+  "actions": [
+   {
+    "id": "set_order_status",
+    "collection": "orders",
+    "label": {
+     "key": "orders.admin.action.set_order_status"
+    },
+    "permission": "orders.status.update",
+    "field": "status"
+   }
+  ],
+  "statistics": [
+   {
+    "id": "order_count",
+    "label": {
+     "key": "orders.admin.stat.order_count"
+    },
+    "collection": "orders",
+    "aggregate": "count"
+   },
+   {
+    "id": "revenue",
+    "label": {
+     "key": "orders.admin.stat.revenue"
+    },
+    "collection": "orders",
+    "aggregate": "sum",
+    "field": "totalPounds"
+   }
+  ],
+  "navigation": {
+   "label": {
+    "key": "orders.admin.nav"
+   },
+   "icon": "receipt",
+   "order": 40
+  },
+  "permissions": [
+   "orders.status.update"
+  ]
  },
  "strings": {
-  "status": "not_declared",
-  "reason": "The feature still has user-visible strings written in its code. They move to keys when the feature is brought up to the Definition of Done."
+  "status": "declared",
+  "coverage": "admin_only",
+  "catalog": {
+   "orders.admin.nav": {
+    "en": "Orders",
+    "ar": "الأوردرات"
+   },
+   "orders.admin.orders.field.orderNumber": {
+    "en": "Order number",
+    "ar": "رقم الأوردر"
+   },
+   "orders.admin.orders.field.status": {
+    "en": "Status",
+    "ar": "الحالة"
+   },
+   "orders.admin.orders.field.customer": {
+    "en": "Customer",
+    "ar": "العميل"
+   },
+   "orders.admin.orders.field.placedAt": {
+    "en": "Placed at",
+    "ar": "وقت الطلب"
+   },
+   "orders.admin.orders.field.lines": {
+    "en": "Lines",
+    "ar": "عدد الأصناف"
+   },
+   "orders.admin.orders.field.totalPounds": {
+    "en": "Total (EGP)",
+    "ar": "الإجمالي (ج.م)"
+   },
+   "orders.admin.orders.label": {
+    "en": "Orders",
+    "ar": "الأوردرات"
+   },
+   "orders.admin.action.set_order_status": {
+    "en": "Change status",
+    "ar": "تغيير الحالة"
+   },
+   "orders.admin.stat.order_count": {
+    "en": "Orders",
+    "ar": "عدد الأوردرات"
+   },
+   "orders.admin.stat.revenue": {
+    "en": "Revenue",
+    "ar": "الإيرادات"
+   }
+  }
  },
  "quality": {
   "status": "not_declared",

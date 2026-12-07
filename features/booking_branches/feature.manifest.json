@@ -86,12 +86,204 @@
   "web"
  ],
  "admin": {
-  "status": "not_declared",
-  "reason": "No dashboard module declared yet (P2-F builds the generic admin)."
+  "status": "declared",
+  "collections": [
+   {
+    "id": "venues",
+    "label": {
+     "key": "booking_branches.admin.venues.label"
+    },
+    "titleKey": "name",
+    "creatable": true,
+    "deletable": true,
+    "fields": [
+     {
+      "key": "name",
+      "type": "text",
+      "label": {
+       "key": "booking_branches.admin.venues.field.name"
+      },
+      "required": true,
+      "editable": true
+     },
+     {
+      "key": "tags",
+      "type": "text",
+      "label": {
+       "key": "booking_branches.admin.venues.field.tags"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "distanceKm",
+      "type": "number",
+      "label": {
+       "key": "booking_branches.admin.venues.field.distanceKm"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "priceFrom",
+      "type": "number",
+      "label": {
+       "key": "booking_branches.admin.venues.field.priceFrom"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "position",
+      "type": "number",
+      "label": {
+       "key": "booking_branches.admin.venues.field.position"
+      },
+      "required": false,
+      "editable": true
+     }
+    ],
+    "subtitleKey": "tags"
+   },
+   {
+    "id": "specialties",
+    "label": {
+     "key": "booking_branches.admin.specialties.label"
+    },
+    "titleKey": "name",
+    "creatable": true,
+    "deletable": true,
+    "fields": [
+     {
+      "key": "name",
+      "type": "text",
+      "label": {
+       "key": "booking_branches.admin.specialties.field.name"
+      },
+      "required": true,
+      "editable": true
+     },
+     {
+      "key": "position",
+      "type": "number",
+      "label": {
+       "key": "booking_branches.admin.specialties.field.position"
+      },
+      "required": false,
+      "editable": false
+     }
+    ]
+   }
+  ],
+  "listViews": [
+   {
+    "collection": "venues",
+    "columns": [
+     "name",
+     "tags",
+     "distanceKm"
+    ],
+    "search": [
+     "name"
+    ],
+    "filters": [],
+    "pageSize": 20
+   },
+   {
+    "collection": "specialties",
+    "columns": [
+     "name",
+     "position"
+    ],
+    "search": [
+     "name"
+    ],
+    "filters": [],
+    "pageSize": 20
+   }
+  ],
+  "forms": [
+   {
+    "collection": "venues",
+    "mode": "create",
+    "fields": [
+     "name",
+     "tags",
+     "distanceKm",
+     "priceFrom",
+     "position"
+    ]
+   },
+   {
+    "collection": "venues",
+    "mode": "edit",
+    "fields": [
+     "name",
+     "tags",
+     "distanceKm",
+     "priceFrom",
+     "position"
+    ]
+   }
+  ],
+  "actions": [],
+  "statistics": [],
+  "navigation": {
+   "label": {
+    "key": "booking_branches.admin.nav"
+   },
+   "icon": "storefront",
+   "order": 60
+  },
+  "permissions": [
+   "catalog.manage"
+  ]
  },
  "strings": {
-  "status": "not_declared",
-  "reason": "The feature still has user-visible strings written in its code. They move to keys when the feature is brought up to the Definition of Done."
+  "status": "declared",
+  "coverage": "admin_only",
+  "catalog": {
+   "booking_branches.admin.nav": {
+    "en": "Venues and specialties",
+    "ar": "الفروع والتخصصات"
+   },
+   "booking_branches.admin.venues.field.name": {
+    "en": "Name",
+    "ar": "الاسم"
+   },
+   "booking_branches.admin.venues.field.tags": {
+    "en": "Tags",
+    "ar": "الوسوم"
+   },
+   "booking_branches.admin.venues.field.distanceKm": {
+    "en": "Distance (km)",
+    "ar": "المسافة (كم)"
+   },
+   "booking_branches.admin.venues.field.priceFrom": {
+    "en": "Starts from",
+    "ar": "يبدأ من"
+   },
+   "booking_branches.admin.venues.field.position": {
+    "en": "Position",
+    "ar": "الترتيب"
+   },
+   "booking_branches.admin.venues.label": {
+    "en": "Venues",
+    "ar": "الفروع"
+   },
+   "booking_branches.admin.specialties.field.name": {
+    "en": "Name",
+    "ar": "الاسم"
+   },
+   "booking_branches.admin.specialties.field.position": {
+    "en": "Position",
+    "ar": "الترتيب"
+   },
+   "booking_branches.admin.specialties.label": {
+    "en": "Specialties",
+    "ar": "التخصصات"
+   }
+  }
  },
  "quality": {
   "status": "not_declared",

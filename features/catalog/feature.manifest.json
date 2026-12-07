@@ -65,12 +65,262 @@
   "web"
  ],
  "admin": {
-  "status": "not_declared",
-  "reason": "No dashboard module declared yet (P2-F builds the generic admin)."
+  "status": "declared",
+  "collections": [
+   {
+    "id": "categories",
+    "label": {
+     "key": "catalog.admin.categories.label"
+    },
+    "titleKey": "name",
+    "creatable": true,
+    "deletable": true,
+    "fields": [
+     {
+      "key": "name",
+      "type": "text",
+      "label": {
+       "key": "catalog.admin.categories.field.name"
+      },
+      "required": true,
+      "editable": true
+     },
+     {
+      "key": "position",
+      "type": "number",
+      "label": {
+       "key": "catalog.admin.categories.field.position"
+      },
+      "required": false,
+      "editable": false
+     }
+    ]
+   },
+   {
+    "id": "items",
+    "label": {
+     "key": "catalog.admin.items.label"
+    },
+    "titleKey": "name",
+    "creatable": true,
+    "deletable": true,
+    "fields": [
+     {
+      "key": "categoryId",
+      "type": "reference",
+      "label": {
+       "key": "catalog.admin.items.field.categoryId"
+      },
+      "required": true,
+      "editable": true,
+      "refCollection": "categories"
+     },
+     {
+      "key": "name",
+      "type": "text",
+      "label": {
+       "key": "catalog.admin.items.field.name"
+      },
+      "required": true,
+      "editable": true
+     },
+     {
+      "key": "description",
+      "type": "multiline",
+      "label": {
+       "key": "catalog.admin.items.field.description"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "pricePounds",
+      "type": "money",
+      "label": {
+       "key": "catalog.admin.items.field.pricePounds"
+      },
+      "required": true,
+      "editable": true
+     },
+     {
+      "key": "badge",
+      "type": "text",
+      "label": {
+       "key": "catalog.admin.items.field.badge"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "calories",
+      "type": "number",
+      "label": {
+       "key": "catalog.admin.items.field.calories"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "imageUrl",
+      "type": "image",
+      "label": {
+       "key": "catalog.admin.items.field.imageUrl"
+      },
+      "required": false,
+      "editable": true
+     }
+    ],
+    "subtitleKey": "pricePounds"
+   }
+  ],
+  "listViews": [
+   {
+    "collection": "categories",
+    "columns": [
+     "name",
+     "position"
+    ],
+    "search": [
+     "name"
+    ],
+    "filters": [],
+    "pageSize": 20
+   },
+   {
+    "collection": "items",
+    "columns": [
+     "name",
+     "pricePounds",
+     "categoryId"
+    ],
+    "search": [
+     "name"
+    ],
+    "filters": [
+     "categoryId"
+    ],
+    "pageSize": 20
+   }
+  ],
+  "forms": [
+   {
+    "collection": "items",
+    "mode": "create",
+    "fields": [
+     "categoryId",
+     "name",
+     "description",
+     "pricePounds",
+     "badge",
+     "calories",
+     "imageUrl"
+    ]
+   },
+   {
+    "collection": "items",
+    "mode": "edit",
+    "fields": [
+     "categoryId",
+     "name",
+     "description",
+     "pricePounds",
+     "badge",
+     "calories",
+     "imageUrl"
+    ]
+   }
+  ],
+  "actions": [],
+  "statistics": [
+   {
+    "id": "category_count",
+    "label": {
+     "key": "catalog.admin.stat.category_count"
+    },
+    "collection": "categories",
+    "aggregate": "count"
+   },
+   {
+    "id": "item_count",
+    "label": {
+     "key": "catalog.admin.stat.item_count"
+    },
+    "collection": "items",
+    "aggregate": "count"
+   }
+  ],
+  "navigation": {
+   "label": {
+    "key": "catalog.admin.nav"
+   },
+   "icon": "restaurant",
+   "order": 30
+  },
+  "permissions": [
+   "catalog.manage"
+  ]
  },
  "strings": {
-  "status": "not_declared",
-  "reason": "The feature still has user-visible strings written in its code. They move to keys when the feature is brought up to the Definition of Done."
+  "status": "declared",
+  "coverage": "admin_only",
+  "catalog": {
+   "catalog.admin.nav": {
+    "en": "Menu",
+    "ar": "المنيو"
+   },
+   "catalog.admin.categories.field.name": {
+    "en": "Name",
+    "ar": "الاسم"
+   },
+   "catalog.admin.categories.field.position": {
+    "en": "Position",
+    "ar": "الترتيب"
+   },
+   "catalog.admin.categories.label": {
+    "en": "Menu categories",
+    "ar": "أقسام المنيو"
+   },
+   "catalog.admin.items.field.categoryId": {
+    "en": "Category",
+    "ar": "القسم"
+   },
+   "catalog.admin.items.field.name": {
+    "en": "Name",
+    "ar": "الاسم"
+   },
+   "catalog.admin.items.field.description": {
+    "en": "Description",
+    "ar": "الوصف"
+   },
+   "catalog.admin.items.field.pricePounds": {
+    "en": "Price (EGP)",
+    "ar": "السعر (ج.م)"
+   },
+   "catalog.admin.items.field.badge": {
+    "en": "Badge",
+    "ar": "شارة"
+   },
+   "catalog.admin.items.field.calories": {
+    "en": "Calories",
+    "ar": "السعرات"
+   },
+   "catalog.admin.items.field.imageUrl": {
+    "en": "Image",
+    "ar": "الصورة"
+   },
+   "catalog.admin.items.label": {
+    "en": "Menu items",
+    "ar": "أصناف المنيو"
+   },
+   "catalog.admin.stat.category_count": {
+    "en": "Categories",
+    "ar": "عدد الأقسام"
+   },
+   "catalog.admin.stat.item_count": {
+    "en": "Items",
+    "ar": "عدد الأصناف"
+   }
+  }
  },
  "quality": {
   "status": "not_declared",

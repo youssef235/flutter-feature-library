@@ -75,12 +75,320 @@
   "web"
  ],
  "admin": {
-  "status": "not_declared",
-  "reason": "No dashboard module declared yet (P2-F builds the generic admin)."
+  "status": "declared",
+  "collections": [
+   {
+    "id": "services",
+    "label": {
+     "key": "booking_catalog.admin.services.label"
+    },
+    "titleKey": "title",
+    "creatable": true,
+    "deletable": true,
+    "fields": [
+     {
+      "key": "venueId",
+      "type": "text",
+      "label": {
+       "key": "booking_catalog.admin.services.field.venueId"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "title",
+      "type": "text",
+      "label": {
+       "key": "booking_catalog.admin.services.field.title"
+      },
+      "required": true,
+      "editable": true
+     },
+     {
+      "key": "priceFrom",
+      "type": "money",
+      "label": {
+       "key": "booking_catalog.admin.services.field.priceFrom"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "durationMin",
+      "type": "number",
+      "label": {
+       "key": "booking_catalog.admin.services.field.durationMin"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "description",
+      "type": "multiline",
+      "label": {
+       "key": "booking_catalog.admin.services.field.description"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "specialistId",
+      "type": "reference",
+      "label": {
+       "key": "booking_catalog.admin.services.field.specialistId"
+      },
+      "required": false,
+      "editable": true,
+      "refCollection": "specialists"
+     }
+    ]
+   },
+   {
+    "id": "specialists",
+    "label": {
+     "key": "booking_catalog.admin.specialists.label"
+    },
+    "titleKey": "name",
+    "creatable": true,
+    "deletable": true,
+    "fields": [
+     {
+      "key": "name",
+      "type": "text",
+      "label": {
+       "key": "booking_catalog.admin.specialists.field.name"
+      },
+      "required": true,
+      "editable": true
+     },
+     {
+      "key": "title",
+      "type": "text",
+      "label": {
+       "key": "booking_catalog.admin.specialists.field.title"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "venueId",
+      "type": "text",
+      "label": {
+       "key": "booking_catalog.admin.specialists.field.venueId"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "specialtyId",
+      "type": "text",
+      "label": {
+       "key": "booking_catalog.admin.specialists.field.specialtyId"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "yearsExperience",
+      "type": "number",
+      "label": {
+       "key": "booking_catalog.admin.specialists.field.yearsExperience"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "rating",
+      "type": "number",
+      "label": {
+       "key": "booking_catalog.admin.specialists.field.rating"
+      },
+      "required": false,
+      "editable": false
+     }
+    ],
+    "subtitleKey": "title"
+   }
+  ],
+  "listViews": [
+   {
+    "collection": "services",
+    "columns": [
+     "title",
+     "priceFrom",
+     "venueId"
+    ],
+    "search": [
+     "title"
+    ],
+    "filters": [],
+    "pageSize": 20
+   },
+   {
+    "collection": "specialists",
+    "columns": [
+     "name",
+     "title",
+     "rating"
+    ],
+    "search": [
+     "name"
+    ],
+    "filters": [],
+    "pageSize": 20
+   }
+  ],
+  "forms": [
+   {
+    "collection": "services",
+    "mode": "create",
+    "fields": [
+     "venueId",
+     "title",
+     "priceFrom",
+     "durationMin",
+     "description",
+     "specialistId"
+    ]
+   },
+   {
+    "collection": "services",
+    "mode": "edit",
+    "fields": [
+     "venueId",
+     "title",
+     "priceFrom",
+     "durationMin",
+     "description",
+     "specialistId"
+    ]
+   },
+   {
+    "collection": "specialists",
+    "mode": "create",
+    "fields": [
+     "name",
+     "title",
+     "venueId",
+     "specialtyId",
+     "yearsExperience"
+    ]
+   },
+   {
+    "collection": "specialists",
+    "mode": "edit",
+    "fields": [
+     "name",
+     "title",
+     "venueId",
+     "specialtyId",
+     "yearsExperience"
+    ]
+   }
+  ],
+  "actions": [],
+  "statistics": [
+   {
+    "id": "service_count",
+    "label": {
+     "key": "booking_catalog.admin.stat.service_count"
+    },
+    "collection": "services",
+    "aggregate": "count"
+   },
+   {
+    "id": "specialist_count",
+    "label": {
+     "key": "booking_catalog.admin.stat.specialist_count"
+    },
+    "collection": "specialists",
+    "aggregate": "count"
+   }
+  ],
+  "navigation": {
+   "label": {
+    "key": "booking_catalog.admin.nav"
+   },
+   "icon": "event_available",
+   "order": 50
+  },
+  "permissions": [
+   "catalog.manage"
+  ]
  },
  "strings": {
-  "status": "not_declared",
-  "reason": "The feature still has user-visible strings written in its code. They move to keys when the feature is brought up to the Definition of Done."
+  "status": "declared",
+  "coverage": "admin_only",
+  "catalog": {
+   "booking_catalog.admin.nav": {
+    "en": "Services and specialists",
+    "ar": "الخدمات والأخصائيين"
+   },
+   "booking_catalog.admin.services.field.venueId": {
+    "en": "Venue",
+    "ar": "الفرع"
+   },
+   "booking_catalog.admin.services.field.title": {
+    "en": "Title",
+    "ar": "اسم الخدمة"
+   },
+   "booking_catalog.admin.services.field.priceFrom": {
+    "en": "Starts from (EGP)",
+    "ar": "يبدأ من (ج.م)"
+   },
+   "booking_catalog.admin.services.field.durationMin": {
+    "en": "Duration (min)",
+    "ar": "المدة (دقيقة)"
+   },
+   "booking_catalog.admin.services.field.description": {
+    "en": "Description",
+    "ar": "الوصف"
+   },
+   "booking_catalog.admin.services.field.specialistId": {
+    "en": "Specialist",
+    "ar": "الأخصائي"
+   },
+   "booking_catalog.admin.services.label": {
+    "en": "Services",
+    "ar": "الخدمات"
+   },
+   "booking_catalog.admin.specialists.field.name": {
+    "en": "Name",
+    "ar": "الاسم"
+   },
+   "booking_catalog.admin.specialists.field.title": {
+    "en": "Title",
+    "ar": "المسمى"
+   },
+   "booking_catalog.admin.specialists.field.venueId": {
+    "en": "Venue",
+    "ar": "الفرع"
+   },
+   "booking_catalog.admin.specialists.field.specialtyId": {
+    "en": "Specialty",
+    "ar": "التخصص"
+   },
+   "booking_catalog.admin.specialists.field.yearsExperience": {
+    "en": "Years of experience",
+    "ar": "سنين الخبرة"
+   },
+   "booking_catalog.admin.specialists.field.rating": {
+    "en": "Rating",
+    "ar": "التقييم"
+   },
+   "booking_catalog.admin.specialists.label": {
+    "en": "Specialists",
+    "ar": "الأخصائيين"
+   },
+   "booking_catalog.admin.stat.service_count": {
+    "en": "Services",
+    "ar": "عدد الخدمات"
+   },
+   "booking_catalog.admin.stat.specialist_count": {
+    "en": "Specialists",
+    "ar": "عدد الأخصائيين"
+   }
+  }
  },
  "quality": {
   "status": "not_declared",

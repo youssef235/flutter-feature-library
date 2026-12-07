@@ -150,3 +150,34 @@ guessed.
    points).
 5. `store_catalog` and `store_orders` stay on `/api/v1/store-admin/{appId}/...`
    until item 1 ships.
+
+## Owner routes that exist today (recorded here, not in the manifests)
+
+The feature manifest schema is closed (`additionalProperties: false`) and has no
+field for a URL, so the owner routes a collection is served from are recorded
+here instead of in the manifests. These are backend facts as reported by the
+backend side; the dashboard reads them from this document.
+
+**`catalog`** (restaurant menu)
+- `GET/POST /api/v1/restaurant-admin/{appId}/categories`
+- `GET/POST/PATCH/DELETE /api/v1/restaurant-admin/{appId}/items`
+
+**`orders`** (restaurant orders)
+- `GET /api/v1/restaurant-admin/{appId}/orders`
+- `PATCH /api/v1/restaurant-admin/{appId}/orders/{orderId}/status` — accepts
+  CONFIRMED, ON_THE_WAY, DELIVERED, CANCELLED with no transition map, so the
+  manifest action `set_order_status` carries no `transitions`.
+
+**`booking_catalog`** (services and specialists)
+- `GET/POST/PATCH/DELETE /api/v1/booking-admin/{appId}/services`
+- `GET/POST/PATCH/DELETE /api/v1/booking-admin/{appId}/specialists`
+
+**`booking_branches`** (venues and specialties)
+- `GET/POST/PATCH/DELETE /api/v1/booking-admin/{appId}/venues`
+- `GET/POST/PATCH/DELETE /api/v1/booking-admin/{appId}/specialties`
+
+`services.venueId`, `specialists.venueId` and `specialists.specialtyId` point at
+a collection in another feature. A manifest reference (`refCollection`) only
+resolves inside its own feature, so those three are declared `text` for now and
+the dashboard resolves them against `booking_branches.venues` /
+`booking_branches.specialties` when it draws the form.
