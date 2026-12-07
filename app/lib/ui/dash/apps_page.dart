@@ -1,4 +1,7 @@
 import 'package:app_core/app_core.dart' hide AppIcon;
+// The dashboard has its own AppIcon widget; the library's icon-set renderer
+// is the one this page uses for a catalog glyph, so it comes in prefixed.
+import 'package:app_core/app_core.dart' as core show AppIcon;
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -269,7 +272,7 @@ class _TabsBar extends StatelessWidget {
       decoration: BoxDecoration(border: Border.all(color: t.line)),
       child: Row(
         children: [
-          AppIcon('catalog', size: 17, color: t.muted),
+          core.AppIcon('catalog', size: 17, color: t.muted),
           const SizedBox(width: 9),
           Expanded(
             child: TextField(
