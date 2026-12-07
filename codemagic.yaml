@@ -50,6 +50,9 @@ workflows:
       # and which one the build's own keystore holds, without trusting a summary.
       - name: Print the signing certificate
         script: bash tools/print_apk_cert.sh android-app.apk
+      # Proves the picked features are in the file he installs, with a negative control.
+      - name: Show the features inside the APK
+        script: python3 tools/print_apk_features.py --apk android-app.apk --source app-source.zip
     artifacts:
       - android-app.apk
       - android-app.aab
@@ -77,6 +80,8 @@ workflows:
         script: python3 -u tools/ci_app_build.py android
       - name: Print the signing certificate
         script: bash tools/print_apk_cert.sh android-app.apk
+      - name: Show the features inside the APK
+        script: python3 tools/print_apk_features.py --apk android-app.apk --source app-source.zip
     artifacts:
       - android-app.apk
       - app-source.zip
