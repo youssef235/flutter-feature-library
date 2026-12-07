@@ -16,7 +16,7 @@ class Dash {
   Color get ink => light ? const Color(0xFF17150F) : const Color(0xFFF4EFE4);
   /// Secondary text. Every value here has to clear 4.5:1 on the surface it
   /// sits on, in both modes: the greys are read at 10–12px.
-  Color get muted => light ? const Color(0xFF6A6255) : const Color(0xFF9C9385);
+  Color get muted => light ? const Color(0xFF544D42) : const Color(0xFFB3AA9B);
   Color get accent => light ? const Color(0xFF8C3B23) : const Color(0xFFD3775A);
   Color get panel => light ? const Color(0xFFFBF8F2) : const Color(0xFF181614);
   Color get line => light

@@ -561,7 +561,7 @@ class _Row extends StatelessWidget {
                       : (locked && needs != null ? 'يتطلب $needs' : ''),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: t.p(11, FontWeight.w400, t.muted),
+                  style: t.p(11.5, FontWeight.w500, t.muted),
                 ),
               ),
               SizedBox(
@@ -571,8 +571,8 @@ class _Row extends StatelessWidget {
                   child: Text(
                     picked ? 'مضاف' : (locked ? 'مقفول' : 'متاح'),
                     style: t.p(
-                      11.5,
-                      picked ? FontWeight.w600 : FontWeight.w400,
+                      12,
+                      picked ? FontWeight.w600 : FontWeight.w500,
                       picked ? t.ink : t.muted,
                     ),
                   ),
