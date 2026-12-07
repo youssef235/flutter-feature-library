@@ -58,7 +58,7 @@ import 'connectors/core_connector.dart';
 import 'connectors/connector.dart';
 import 'connectors/connector_host.dart';
 import 'connectors/connectors.g.dart';
-import 'home_screen.dart';
+import 'ui/dash/apps_page.dart';
 import 'app_deep_link.dart';
 import 'dashboard_shell.dart';
 import 'app_pages.dart';
@@ -1104,7 +1104,10 @@ class _BannaAppState extends State<BannaApp> {
           // The client's apps (the former home page, unchanged).
           '/apps': (_) => BuildConfig.isGenerated
               ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
-              : HomeScreen(features: widget.features),
+              : DashAppsPage(
+                  features: widget.features,
+                  store: AppsStore.instance,
+                ),
           '/components': (_) => BuildConfig.isGenerated
               ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
               : ComponentsScreen(features: widget.features),
