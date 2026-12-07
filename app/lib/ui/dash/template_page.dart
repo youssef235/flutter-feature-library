@@ -358,7 +358,7 @@ class _Card extends StatelessWidget {
                   height: 18,
                   alignment: Alignment.center,
                   color: t.ink,
-                  child: Icon(Icons.check, size: 12, color: t.bg),
+                  child: DashTick(color: t.bg, size: 12),
                 ),
               ),
           ],

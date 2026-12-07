@@ -539,3 +539,45 @@ class DashGhostButton extends StatelessWidget {
     ),
   );
 }
+
+/// The tick inside a chosen box: two strokes at the icon set's 1.4 weight,
+/// drawn here so no dashboard screen needs a Material glyph.
+class DashTick extends StatelessWidget {
+  const DashTick({super.key, required this.color, this.size = 12});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: CustomPaint(painter: _TickPainter(color)),
+  );
+}
+
+class _TickPainter extends CustomPainter {
+  const _TickPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.square
+      ..strokeJoin = StrokeJoin.miter;
+    final w = size.width;
+    final h = size.height;
+    final path = Path()
+      ..moveTo(w * .14, h * .52)
+      ..lineTo(w * .42, h * .80)
+      ..lineTo(w * .88, h * .20);
+    canvas.drawPath(path, p);
+  }
+
+  @override
+  bool shouldRepaint(_TickPainter old) => old.color != color;
+}

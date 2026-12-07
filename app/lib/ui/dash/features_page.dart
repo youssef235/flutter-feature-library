@@ -524,7 +524,7 @@ class _Row extends StatelessWidget {
                   color: picked ? t.ink : Colors.transparent,
                   border: Border.all(color: picked ? t.ink : t.line),
                 ),
-                child: picked ? Icon(Icons.check, size: 11, color: t.bg) : null,
+                child: picked ? DashTick(color: t.bg, size: 11) : null,
               ),
               const SizedBox(width: 14),
               BannaIcon(
