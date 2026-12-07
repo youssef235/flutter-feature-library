@@ -380,13 +380,15 @@ class _VenueRow extends StatelessWidget {
         Container(
           width: 46,
           height: 46,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(2),
-            border: Border.all(color: Midnight.line),
+            color: Midnight.tint,
+            borderRadius: BorderRadius.circular(MidnightRadius.image),
           ),
           clipBehavior: Clip.antiAlias,
           child: venue.imageUrl == null
-              ? Icon(Icons.storefront, size: 22, color: Midnight.muted)
+              // A place, not a shop: the clinic was wearing a storefront.
+              ? BannaIcon('booking_branches', size: 22, color: Midnight.brandText)
               : ContentImage(
                   imageUrl: venue.imageUrl,
                   iconKey: venue.iconKey,
