@@ -108,6 +108,65 @@ def flatten(tmp):
     return app
 
 
+def _drop_fake_branches(text):
+    """`if (x is FakeRepo) { ... }` is preview plumbing: the branch only runs on the
+    demo repository, so it goes with it."""
+    pat = re.compile(r"[ \t]*if\s*\([^;{}]*\bis\s+(?:const\s+)?Fake\w*Repository\b[^;{}]*\)\s*\{")
+    while True:
+        m = pat.search(text)
+        if not m:
+            return text
+        depth, j = 0, m.end() - 1
+        while j < len(text):
+            if text[j] == "{":
+                depth += 1
+            elif text[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        text = text[: m.start()] + text[j + 1 :]
+
+
+def strip_demo(tmp):
+    """A generated app talks to the backend. The `fake_*_repository.dart` files are
+    the preview fixtures the builder's own preview runs on; in a customer's source
+    they are demo data sitting inside a real app, so the export drops them, drops the
+    imports and exports that named them, and stops each feature's fallback from
+    pointing at a file that is no longer there."""
+    feats = os.path.join(tmp, "features")
+    touched = []
+    for d, _, fs in os.walk(feats):
+        for f in fs:
+            if re.match(r"fake_.*_repository\.dart$", f):
+                os.remove(os.path.join(d, f))
+                touched.append(os.path.relpath(os.path.join(d, f), tmp))
+    dead = re.compile(r"^\s*(?:import|export)\s+['\"][^'\"]*fake_[a-z0-9_]*\.dart['\"];\s*\n", re.M)
+    call = re.compile(r"(?:const\s+)?Fake\w*Repository\((?:[^()]|\([^()]*\))*\)")
+    throw = "(throw StateError('no demo data in a generated app: the host must pass a repository'))"
+    for d, _, fs in os.walk(feats):
+        for f in fs:
+            if not f.endswith(".dart"):
+                continue
+            p = os.path.join(d, f)
+            t = open(p, encoding="utf-8").read()
+            n = dead.sub("", t)
+            n = call.sub(throw, n)
+            n = _drop_fake_branches(n)
+            if n != t:
+                open(p, "w", encoding="utf-8").write(n)
+                touched.append("patched " + os.path.relpath(p, tmp))
+    for d, _, fs in os.walk(feats):
+        if os.sep + "test" not in d:
+            continue
+        for f in fs:
+            p = os.path.join(d, f)
+            if f.endswith(".dart") and "Fake" in open(p, encoding="utf-8").read():
+                os.remove(p)
+                touched.append("removed " + os.path.relpath(p, tmp))
+    return touched
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--template", required=True)
@@ -120,6 +179,7 @@ def main():
     ap.add_argument("--secondary", default="")
     ap.add_argument("--card", default="")
     ap.add_argument("--background", default="")
+    ap.add_argument("--strip-demo", action="store_true")
     a = ap.parse_args()
     info = os.path.join(ROOT, "tools/preset_info.py")
     preset = sh([sys.executable, info, "template", a.template], ROOT).strip()
@@ -158,6 +218,7 @@ def main():
                            "mode": a.theme_mode, "primary": a.primary, "secondary": a.secondary,
                            "card": a.card, "background": a.background,
                            "sha": head[:7], "selected": selected}
+        demo = strip_demo(tmp) if a.strip_demo else []
         root = flatten(tmp)
         files = {}
         for d, dirs, fs in os.walk(root):
@@ -187,6 +248,8 @@ def main():
                 zi.external_attr = (0o755 if k.endswith(".sh") else 0o644) << 16
                 zi.compress_type = zipfile.ZIP_DEFLATED
                 z.writestr(zi, files[k])
+        if demo:
+            print("demo data removed: %d files/patches" % len(demo))
         print("exported %s: %d files, input_sha256=%s source_sha256=%s zip_sha256=%s" % (
             a.out, len(files), meta["input_sha256"][:12], meta["source_sha256"][:12], sha(open(a.out, "rb").read())[:12]))
     finally:
