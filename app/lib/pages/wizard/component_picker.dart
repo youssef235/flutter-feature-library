@@ -1,6 +1,6 @@
 import 'package:app_core/app_core.dart';
 
-import '../../ui/feature_art.dart';
+import '../../ui/feature_icon3d.dart';
 import '../../ui/pui.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +11,6 @@ import '../../component_info.dart';
 import '../../component_requires.dart';
 import '../labels.dart';
 import '../page_frame.dart';
-
 
 class ComponentPicker extends StatefulWidget {
   const ComponentPicker({
@@ -98,12 +97,12 @@ class ComponentPickerState extends State<ComponentPicker> {
         isDense: true,
         filled: true,
         fillColor: Pui.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
+        border: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(2)),
           borderSide: BorderSide(color: Pui.line),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
+        enabledBorder: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(2)),
           borderSide: BorderSide(color: Pui.line),
         ),
       ),
@@ -123,17 +122,16 @@ class ComponentPickerState extends State<ComponentPicker> {
               padding: const EdgeInsetsDirectional.only(end: 6),
               child: InkWell(
                 key: Key('component-filter-${f.name}'),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(2),
                 onTap: () => setState(() => _filter = f),
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: _filter == f ? Pui.primary : Pui.surface,
+                    borderRadius: BorderRadius.circular(2),
+                    color: _filter == f ? Pui.accent : Pui.surface,
                     border: Border.all(
-                      color: _filter == f ? Pui.primary : Pui.soft,
-                      width: 2,
+                      color: _filter == f ? Pui.accent : Pui.line,
                     ),
                   ),
                   child: Text(
@@ -150,108 +148,113 @@ class ComponentPickerState extends State<ComponentPicker> {
           ),
       ],
     );
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Pui.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Pui.line),
-          ),
-          child: LayoutBuilder(
-            builder: (context, c) => c.maxWidth >= 640
-                ? Row(
-                    children: [
-                      SizedBox(width: 330, child: chipsRow),
-                      const SizedBox(width: 12),
-                      Expanded(child: searchField),
-                    ],
-                  )
-                : Column(
-                    children: [
-                      searchField,
-                      const SizedBox(height: 10),
-                      chipsRow,
-                    ],
-                  ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        if (list.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text(
-              'مفيش مكوّن بالاسم ده.',
-              style: TextStyle(color: Pui.muted, fontSize: 13),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1200),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Pui.surface,
+                borderRadius: BorderRadius.circular(2),
+                border: Border.all(color: Pui.line),
+              ),
+              child: LayoutBuilder(
+                builder: (context, c) => c.maxWidth >= 640
+                    ? Row(
+                        children: [
+                          SizedBox(width: 330, child: chipsRow),
+                          const SizedBox(width: 12),
+                          Expanded(child: searchField),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          searchField,
+                          const SizedBox(height: 10),
+                          chipsRow,
+                        ],
+                      ),
+              ),
             ),
-          ),
-        LayoutBuilder(
-          builder: (context, c) {
-            final used = <String>{};
-            final groups = <(String, IconData, List<FeatureModule>)>[];
-            for (final (title, icon, ids) in _componentGroups) {
-              final fs = [
-                for (final f in list)
-                  if (ids.contains(f.id)) f,
-              ];
-              used.addAll(ids);
-              if (fs.isNotEmpty) groups.add((title, icon, fs));
-            }
-            final rest = [
-              for (final f in list)
-                if (!used.contains(f.id)) f,
-            ];
-            if (rest.isNotEmpty) {
-              groups.add(('أخرى', Icons.extension_rounded, rest));
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final (title, icon, fs) in groups) ...[
-                  _GroupHeader(
-                    title,
-                    icon,
-                    fs.where((f) => widget.selected.contains(f.id)).length,
-                    fs.length,
-                    open: !_collapsed.contains(title),
-                    onTap: () => setState(() {
-                      if (!_collapsed.remove(title)) _collapsed.add(title);
-                    }),
-                  ),
-                  if (!_collapsed.contains(title))
-                    ResponsiveGrid(
-                      compact: true,
-                      children: [
-                        for (final f in fs)
-                          _ComponentCard(
-                            id: f.id,
-                            title: ComponentsScreen.titleOf(f),
-                            info: componentInfo[f.id],
-                            on: widget.selected.contains(f.id),
-                            onTap: () => _toggle(f.id),
-                            requiredBy: _requiredBy(f.id),
-                            hint:
-                                widget.selected.contains(f.id) &&
-                                    _missingPartners(f.id).isNotEmpty
-                                ? 'يشتغل أحسن مع: ${_missingPartners(f.id).map(ComponentsScreen.titleOf).join('، ')}'
-                                : null,
-                            onAddHint: () {
-                              for (final p in _missingPartners(f.id)) {
-                                widget.selected.add(p.id);
-                              }
-                              setState(() {});
-                              widget.onChanged();
-                            },
-                          ),
-                      ],
-                    ),
-                ],
-              ],
-            );
-          },
+            const SizedBox(height: 12),
+            if (list.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Text(
+                  'مفيش مكوّن بالاسم ده.',
+                  style: TextStyle(color: Pui.muted, fontSize: 13),
+                ),
+              ),
+            LayoutBuilder(
+              builder: (context, c) {
+                final used = <String>{};
+                final groups = <(String, IconData, List<FeatureModule>)>[];
+                for (final (title, icon, ids) in _componentGroups) {
+                  final fs = [
+                    for (final f in list)
+                      if (ids.contains(f.id)) f,
+                  ];
+                  used.addAll(ids);
+                  if (fs.isNotEmpty) groups.add((title, icon, fs));
+                }
+                final rest = [
+                  for (final f in list)
+                    if (!used.contains(f.id)) f,
+                ];
+                if (rest.isNotEmpty) {
+                  groups.add(('أخرى', Icons.extension_rounded, rest));
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (title, icon, fs) in groups) ...[
+                      _GroupHeader(
+                        title,
+                        icon,
+                        fs.where((f) => widget.selected.contains(f.id)).length,
+                        fs.length,
+                        open: !_collapsed.contains(title),
+                        onTap: () => setState(() {
+                          if (!_collapsed.remove(title)) _collapsed.add(title);
+                        }),
+                      ),
+                      if (!_collapsed.contains(title))
+                        ResponsiveGrid(
+                          compact: true,
+                          children: [
+                            for (final f in fs)
+                              _ComponentCard(
+                                id: f.id,
+                                title: ComponentsScreen.titleOf(f),
+                                info: componentInfo[f.id],
+                                on: widget.selected.contains(f.id),
+                                onTap: () => _toggle(f.id),
+                                requiredBy: _requiredBy(f.id),
+                                hint:
+                                    widget.selected.contains(f.id) &&
+                                        _missingPartners(f.id).isNotEmpty
+                                    ? 'يشتغل أحسن مع: ${_missingPartners(f.id).map(ComponentsScreen.titleOf).join('، ')}'
+                                    : null,
+                                onAddHint: () {
+                                  for (final p in _missingPartners(f.id)) {
+                                    widget.selected.add(p.id);
+                                  }
+                                  setState(() {});
+                                  widget.onChanged();
+                                },
+                              ),
+                          ],
+                        ),
+                    ],
+                  ],
+                );
+              },
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -497,18 +500,11 @@ class _ComponentCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: SizedBox(
-                      width: 72,
-                      height: 34,
-                      child: FeatureArt(
-                        id: id,
-                        fallbackIcon: info?.icon ?? Icons.extension_rounded,
-                        height: 34,
-                      ),
-                    ),
+                  const SizedBox(width: 8),
+                  FeatureIcon3D(
+                    id: id,
+                    size: 40,
+                    fallbackIcon: info?.icon ?? Icons.extension_rounded,
                   ),
                 ],
               ),

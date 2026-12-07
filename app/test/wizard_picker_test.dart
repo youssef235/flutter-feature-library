@@ -111,7 +111,8 @@ void main() {
       final card = tester.getRect(
         find.byKey(const Key('wizard.emulator.split')),
       );
-      expect(card.width, lessThanOrEqualTo(1120));
+      // 1200 is the platform's approved content width (puiGutter maxWidth).
+      expect(card.width, lessThanOrEqualTo(1200));
       expect(card.center.dx, closeTo(720, 1));
     },
   );

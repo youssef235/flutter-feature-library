@@ -159,6 +159,7 @@ flutter:
 
   assets:
     - assets/feature_art/
+    - assets/icons3d/
     - assets/auth_preview/
     - assets/home/
     - assets/templates/
