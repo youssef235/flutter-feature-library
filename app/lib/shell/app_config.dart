@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
 
+import '../platform_flags.dart';
+
 /// The server's config for one app, read from `GET /api/v1/app-config` with
 /// the app's own token.
 ///
@@ -74,4 +76,17 @@ Future<ServerAppConfig?> loadServerAppConfig(HttpApiClient client) async {
   final body = await client.getJsonAny('/api/v1/app-config');
   if (body is! Map<String, dynamic>) return null;
   return ServerAppConfig.fromJson(body);
+}
+
+/// Puts the server's theme on the app's own tokens.
+///
+/// The app is the owner's, not the builder's: once the server answers with a
+/// look, that look is what the customer sees. A missing or empty theme leaves
+/// the colours the build shipped with, so an older backend cannot blank an
+/// app that works. Dark mode stays hidden (see platform_flags.dart): a server
+/// that still asks for it gets the light look.
+void applyServerTheme(Map<String, dynamic>? theme) {
+  if (theme == null || theme.isEmpty) return;
+  MidnightThemeConfig.apply(theme);
+  MidnightThemeConfig.light = !(darkModeEnabled && theme['mode'] == 'dark');
 }

@@ -55,7 +55,6 @@ import 'shell/embed_route.dart';
 import 'shell/app_config.dart';
 import 'shell/embed_session.dart';
 import 'build_config.dart';
-import 'platform_flags.dart';
 import 'connectors/core_connector.dart';
 import 'connectors/connector.dart';
 import 'connectors/connector_host.dart';
@@ -684,11 +683,7 @@ class _BannaAppState extends State<BannaApp> {
       // A missing theme leaves the build's own colours alone.
       final theme = config.theme;
       if (theme != null && theme.isNotEmpty) {
-        MidnightThemeConfig.apply(theme);
-        // Dark mode is hidden (platform_flags.dart): a server that asks for
-        // it still gets the light look.
-        MidnightThemeConfig.light =
-            !(darkModeEnabled && theme['mode'] == 'dark');
+        applyServerTheme(theme);
         setState(() {});
       }
       final features = config.features;
