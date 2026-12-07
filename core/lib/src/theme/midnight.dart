@@ -166,7 +166,7 @@ abstract final class Midnight {
   /// Page canvas.
   static Color get bg =>
       MidnightThemeConfig.background ??
-      (_l ? const Color(0xFFFFFFFF) : const Color(0xFF121418));
+      (_l ? const Color(0xFFFFFFFF) : const Color(0xFF121110));
 
   /// Primary text.
   static Color get ink =>
@@ -244,7 +244,7 @@ abstract final class Midnight {
 
   /// Bottom navigation: a 95% fill over the canvas, plus a 1px top rule.
   static Color get navSurface =>
-      _l ? const Color(0xF2FFFFFF) : const Color(0xF2121418);
+      _l ? const Color(0xF2FFFFFF) : const Color(0xF2121110);
 
   /// A surface that has to sit above the page (sheets, dialogs, fields): the
   /// canvas one step off it. There are no cards in this language.
