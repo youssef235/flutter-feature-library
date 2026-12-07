@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_product.dart';
+import 'store_badge.dart';
 import 'store_format.dart';
 
 /// The Atelier product card (home rail, listing, favorites): a square image, a
@@ -50,21 +51,9 @@ class StoreProductCard extends StatelessWidget {
                     PositionedDirectional(
                       top: MidnightSpace.x2,
                       start: MidnightSpace.x2,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: MidnightSpace.x2,
-                          vertical: MidnightSpace.x1,
-                        ),
-                        color: Midnight.bg,
-                        child: Text(
-                          product.isNew
-                              ? 'جديد'
-                              : '\u200F-${arabicDigits('$discount')}٪',
-                          style: MidnightType.label.copyWith(
-                            color: Midnight.ink,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                      child: StoreBadge(
+                        isNew: product.isNew,
+                        discountPercent: discount,
                       ),
                     ),
                   if (onFavorite != null)

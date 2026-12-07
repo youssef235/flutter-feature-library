@@ -7,6 +7,7 @@ import '../../domain/entities/store_product.dart';
 import '../../store_catalog_config.dart';
 import '../../store_catalog_feature.dart';
 import '../cubit/store_catalog_cubit.dart';
+import '../widgets/store_badge.dart';
 import '../widgets/store_format.dart';
 import 'store_categories_screen.dart';
 import 'store_listing_screen.dart';
@@ -667,24 +668,9 @@ class _ProductCard extends StatelessWidget {
                   PositionedDirectional(
                     top: MidnightSpace.x2,
                     start: MidnightSpace.x2,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: MidnightSpace.x2,
-                        vertical: MidnightSpace.x1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Midnight.bg,
-                        border: Border.all(color: Midnight.line),
-                      ),
-                      child: Text(
-                        product.isNew
-                            ? 'جديد'
-                            : '\u200F-${arabicDigits('$discount')}٪',
-                        style: MidnightType.label.copyWith(
-                          color: Midnight.ink,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                    child: StoreBadge(
+                      isNew: product.isNew,
+                      discountPercent: discount,
                     ),
                   ),
                 PositionedDirectional(
