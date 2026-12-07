@@ -489,9 +489,11 @@ class DashAppRow extends StatelessWidget {
     }
     final typeName = rawType is String && rawType.isNotEmpty ? rawType : catalogType;
     final rawVersion = app.settings['version'];
+    // A row with no build shows no version line at all: the same sentence in
+    // every row is noise, and the stage column already says where it stands.
     final version = rawVersion is String && rawVersion.isNotEmpty
         ? 'v$rawVersion'
-        : (app.build == null ? 'مفيش بيلد بعد' : '');
+        : '';
     final action = switch (stage) {
       AppStage.ready => 'فتح',
       AppStage.building => 'تابع',
