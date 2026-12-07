@@ -55,7 +55,9 @@ IconData dashboardIcon(DashboardPage page) {
   final key = '${page.collection} ${page.shortId}'.toLowerCase();
   bool has(List<String> words) => words.any(key.contains);
   if (has(['order', 'طلب'])) return Icons.receipt_long_outlined;
-  if (has(['product', 'منتج', 'dish', 'menu'])) return Icons.inventory_2_outlined;
+  if (has(['product', 'منتج', 'dish', 'menu'])) {
+    return Icons.inventory_2_outlined;
+  }
   if (has(['categor', 'قسم', 'section'])) return Icons.category_outlined;
   if (has(['review', 'rating', 'تقييم'])) return Icons.star_outline;
   if (has(['coupon', 'كوبون', 'offer'])) return Icons.local_offer_outlined;
@@ -163,7 +165,7 @@ class _DashboardShellState extends State<DashboardShell> {
             color: Midnight.ink,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,10 +213,7 @@ class _DashboardShellState extends State<DashboardShell> {
       onTap: () => setState(() => _index = k),
       child: Container(
         margin: EdgeInsets.only(bottom: wide ? 6 : 0),
-        padding: EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: wide ? 11 : 9,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: wide ? 11 : 9),
         decoration: BoxDecoration(
           color: on ? Midnight.accent.withValues(alpha: 0.08) : Midnight.glass,
           borderRadius: BorderRadius.circular(2),
@@ -249,12 +248,23 @@ class _DashboardShellState extends State<DashboardShell> {
     final i = _index.clamp(0, entries.length - 1);
     final entry = entries[i];
     final wide = MediaQuery.sizeOf(context).width >= 700;
+    final built = widget.pageBuilder?.call(context, entry);
+    final connected = built != null;
     final content =
-        widget.pageBuilder?.call(context, entry) ??
+        built ??
         _NotConnected(
           key: Key('shell.empty.${entry.page.shortId}'),
           entry: entry,
         );
+    Widget panel(Widget child) => Container(
+      decoration: BoxDecoration(
+        color: Midnight.glass2,
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(color: Midnight.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
     if (wide) {
       return Padding(
         padding: const EdgeInsets.all(16),
@@ -282,15 +292,18 @@ class _DashboardShellState extends State<DashboardShell> {
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Midnight.glass2,
-                  borderRadius: BorderRadius.circular(2),
-                  border: Border.all(color: Midnight.line),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: content,
-              ),
+              child: connected
+                  ? panel(content)
+                  : Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: panel(content),
+                        ),
+                      ),
+                    ),
             ),
           ],
         ),
@@ -318,17 +331,15 @@ class _DashboardShellState extends State<DashboardShell> {
           ),
           const SizedBox(height: 10),
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Midnight.glass2,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(2),
-                ),
-                border: Border.all(color: Midnight.line),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: content,
-            ),
+            child: connected
+                ? panel(content)
+                : Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: panel(content),
+                    ),
+                  ),
           ),
         ],
       ),
@@ -343,49 +354,59 @@ class _NotConnected extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Midnight.bg,
-                borderRadius: BorderRadius.circular(2),
-                border: Border.all(color: Midnight.line),
-              ),
-              child: Icon(
-                dashboardIcon(entry.page),
-                size: 19,
-                color: Midnight.muted,
-              ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Midnight.bg,
+              borderRadius: BorderRadius.circular(2),
+              border: Border.all(color: Midnight.line),
             ),
-            const SizedBox(height: 12),
-            Text(
-              entry.label,
+            child: Icon(
+              dashboardIcon(entry.page),
+              size: 19,
+              color: Midnight.muted,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            entry.label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Midnight.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'الصفحة دي لسه مش متوصلة ببيانات التطبيق.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Midnight.label,
+              fontSize: 11.5,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 4),
+          // The collection name is Latin, so it gets its own line inside an
+          // LTR isolate: a sentence that ends on a Latin token throws its
+          // full stop to the wrong side.
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              entry.page.collection,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Midnight.ink,
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-              ),
+              style: TextStyle(color: Midnight.muted, fontSize: 10.5),
             ),
-            const SizedBox(height: 6),
-            Text(
-              'الصفحة دي لسه مش متوصلة بـAPI التطبيق (${entry.page.collection}).',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Midnight.label,
-                fontSize: 11.5,
-                height: 1.5,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
