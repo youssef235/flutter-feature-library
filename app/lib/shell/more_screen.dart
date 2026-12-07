@@ -94,9 +94,10 @@ class MoreScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
                   'المزيد',
-                  style: TextStyle(
+                  // A type token, not a bare TextStyle: the family comes from
+                  // the design language, never from whatever theme is ambient.
+                  style: MidnightType.section.copyWith(
                     fontSize: 22,
-                    fontWeight: FontWeight.w800,
                     color: Midnight.ink,
                   ),
                 ),

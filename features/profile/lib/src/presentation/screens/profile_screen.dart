@@ -127,10 +127,7 @@ class _Body extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
             child: Text(
               state.message!,
-              style: const TextStyle(
-                color: SemanticColors.danger,
-                fontSize: 12.5,
-              ),
+              style: TextStyle(color: Midnight.danger, fontSize: 12.5),
             ),
           ),
         Padding(
@@ -185,7 +182,7 @@ class _Action extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = primary ? const Color(0xFFFFFFFF) : Midnight.ink;
+    final fg = primary ? Midnight.bg : Midnight.ink;
     return Material(
       color: primary ? Midnight.accent : Colors.transparent,
       borderRadius: BorderRadius.circular(2),

@@ -177,6 +177,11 @@ abstract final class Midnight {
   static Color get accent =>
       _l ? const Color(0xFF8C3B23) : const Color(0xFFD3775A);
 
+  /// Errors and destructive actions: a warm brick from the same family as the
+  /// accent, not a system red from outside the palette.
+  static Color get danger =>
+      _l ? const Color(0xFF8E2F26) : const Color(0xFFE08D80);
+
   /// Presence and confirmation ("متاحة الآن"): a muted olive from the same
   /// warm family as the accent, not a system green from outside the palette.
   static Color get positive =>

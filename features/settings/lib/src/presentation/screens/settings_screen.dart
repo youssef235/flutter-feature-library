@@ -90,7 +90,7 @@ class SettingsScreen extends StatelessWidget {
                         padding: const EdgeInsets.only(top: AppSpacing.md),
                         child: Text(
                           state.message!,
-                          style: TextStyle(color: AppColors.error),
+                          style: TextStyle(color: Midnight.danger),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -119,7 +119,7 @@ class SettingsSectionHeader extends StatelessWidget {
         title,
         style: Theme.of(
           context,
-        ).textTheme.titleSmall?.copyWith(color: AppColors.textSecondary),
+        ).textTheme.titleSmall?.copyWith(color: Midnight.muted),
       ),
     );
   }
@@ -140,27 +140,25 @@ class ThemeModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SegmentedButton<AppThemeMode>(
+    return Row(
       key: const Key('settings.theme'),
-      segments: [
-        ButtonSegment(
-          value: AppThemeMode.system,
-          label: Text(strings.system),
-          icon: Icon(Icons.settings_suggest),
-        ),
-        ButtonSegment(
-          value: AppThemeMode.light,
-          label: Text(strings.light),
-          icon: Icon(Icons.light_mode),
-        ),
-        ButtonSegment(
-          value: AppThemeMode.dark,
-          label: Text(strings.dark),
-          icon: Icon(Icons.dark_mode),
-        ),
+      children: [
+        for (final (mode, label, icon) in [
+          (AppThemeMode.system, strings.system, Icons.settings_suggest),
+          (AppThemeMode.light, strings.light, Icons.light_mode),
+          (AppThemeMode.dark, strings.dark, Icons.dark_mode),
+        ]) ...[
+          Expanded(
+            child: _Segment(
+              label: label,
+              icon: icon,
+              selected: selected == mode,
+              onTap: () => onSelected(mode),
+            ),
+          ),
+          if (mode != AppThemeMode.dark) const SizedBox(width: 8),
+        ],
       ],
-      selected: {selected},
-      onSelectionChanged: (modes) => onSelected(modes.first),
     );
   }
 }
@@ -178,14 +176,20 @@ class LanguageSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SegmentedButton<String>(
+    return Row(
       key: const Key('settings.language'),
-      segments: const [
-        ButtonSegment(value: 'en', label: Text('English')),
-        ButtonSegment(value: 'ar', label: Text('العربية')),
+      children: [
+        for (final (code, label) in [('en', 'English'), ('ar', 'العربية')]) ...[
+          Expanded(
+            child: _Segment(
+              label: label,
+              selected: selected == code,
+              onTap: () => onSelected(code),
+            ),
+          ),
+          if (code == 'en') const SizedBox(width: 8),
+        ],
       ],
-      selected: {selected},
-      onSelectionChanged: (languages) => onSelected(languages.first),
     );
   }
 }
@@ -205,12 +209,97 @@ class NotificationsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SwitchListTile(
+    return InkWell(
       key: const Key('settings.notifications'),
-      title: Text(strings.notifications),
-      subtitle: Text(strings.notificationsHint),
-      value: enabled,
-      onChanged: onChanged,
+      onTap: () => onChanged(!enabled),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            // A square switch: the language has no pills.
+            Container(
+              width: 26,
+              height: 26,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: enabled ? Midnight.accent : Colors.transparent,
+                border: Border.all(
+                  color: enabled ? Midnight.accent : Midnight.line,
+                ),
+              ),
+              child: enabled
+                  ? Icon(Icons.check, size: 16, color: Midnight.bg)
+                  : null,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    strings.notifications,
+                    style: MidnightType.bodyStrong.copyWith(
+                      color: Midnight.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    strings.notificationsHint,
+                    style: MidnightType.label.copyWith(color: Midnight.muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One square segment of a two-or-three way choice: hairline when off, the
+/// accent fill with the canvas ink when on. No pills, no shadows.
+class _Segment extends StatelessWidget {
+  const _Segment({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? Midnight.bg : Midnight.ink;
+    return Material(
+      color: selected ? Midnight.accent : Colors.transparent,
+      borderRadius: BorderRadius.circular(2),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(2),
+        onTap: onTap,
+        child: Container(
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(2),
+            border: Border.all(color: Midnight.line),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: fg),
+                const SizedBox(width: 6),
+              ],
+              Text(label, style: MidnightType.label.copyWith(color: fg)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

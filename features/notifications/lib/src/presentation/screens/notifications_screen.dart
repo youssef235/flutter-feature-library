@@ -37,6 +37,9 @@ class NotificationsScreen extends StatelessWidget {
               builder: (context, visible) => visible
                   ? TextButton(
                       key: const Key('notifications.markAllRead'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Midnight.accent,
+                      ),
                       onPressed: () =>
                           context.read<NotificationsCubit>().markAllRead(),
                       child: const Text('قراءة الكل'),
@@ -74,14 +77,14 @@ class _EmptyInbox extends StatelessWidget {
           Icon(
             Icons.notifications_none,
             size: 48,
-            color: AppColors.textSecondary,
+            color: Midnight.muted,
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             'لا إشعارات بعد',
             style: Theme.of(
               context,
-            ).textTheme.titleMedium?.copyWith(color: AppColors.textSecondary),
+            ).textTheme.titleMedium?.copyWith(color: Midnight.muted),
           ),
         ],
       ),
@@ -128,7 +131,7 @@ class _InboxList extends StatelessWidget {
               key: Key('notifications.section.${section.label}'),
               style: Theme.of(
                 context,
-              ).textTheme.titleSmall?.copyWith(color: AppColors.textSecondary),
+              ).textTheme.titleSmall?.copyWith(color: Midnight.muted),
             ),
           ),
           for (final item in section.items)

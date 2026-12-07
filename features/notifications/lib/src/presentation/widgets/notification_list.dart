@@ -71,8 +71,8 @@ class NotificationTile extends StatelessWidget {
               key: Key('notification.unread.${notification.id}'),
               size: 8,
               color: notification.isRead
-                  ? AppColors.textSecondary.withValues(alpha: 0.2)
-                  : theme.colorScheme.primary,
+                  ? Midnight.muted.withValues(alpha: 0.2)
+                  : Midnight.accent,
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -92,14 +92,14 @@ class NotificationTile extends StatelessWidget {
                 Text(
                   notification.body,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: Midnight.muted,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   relativeTimeAr(notification.createdAt, DateTime.now()),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: Midnight.muted,
                   ),
                 ),
               ],

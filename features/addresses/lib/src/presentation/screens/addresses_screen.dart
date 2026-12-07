@@ -72,7 +72,7 @@ class AddressesScreen extends StatelessWidget {
                   child: Text(
                     state.errorMessage!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: SemanticColors.danger),
+                    style: TextStyle(color: Midnight.danger),
                   ),
                 ),
             ],
@@ -84,14 +84,34 @@ class AddressesScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
             child: KeyedSubtree(
               key: const Key('addresses.add'),
-              child: GradientButton(
-                tint: tint,
-                label: '+ إضافة عنوان جديد',
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (_) => BlocProvider.value(
-                    value: cubit,
-                    child: const _AddressFormDialog(),
+              child: Material(
+                color: Midnight.accent,
+                borderRadius: BorderRadius.circular(2),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(2),
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => BlocProvider.value(
+                      value: cubit,
+                      child: const _AddressFormDialog(),
+                    ),
+                  ),
+                  child: Container(
+                    height: 50,
+                    alignment: Alignment.center,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.add, size: 18, color: Midnight.bg),
+                        const SizedBox(width: 8),
+                        Text(
+                          'إضافة عنوان جديد',
+                          style: MidnightType.bodyStrong.copyWith(
+                            color: Midnight.bg,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -251,14 +271,14 @@ class _AddressCard extends StatelessWidget {
                 GestureDetector(
                   key: Key('addresses.delete.${address.id}'),
                   onTap: onDelete,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text(
                       'حذف',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
-                        color: SemanticColors.danger,
+                        color: Midnight.danger,
                       ),
                     ),
                   ),

@@ -91,7 +91,7 @@ class _SendNotificationDialogState extends State<SendNotificationDialog> {
               Text(
                 _error!,
                 key: const Key('send-notification.error'),
-                style: const TextStyle(color: AppColors.error),
+                style: TextStyle(color: Midnight.danger),
               ),
             ],
           ],

@@ -104,10 +104,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   padding: const EdgeInsets.only(top: 14),
                   child: Text(
                     state.message!,
-                    style: const TextStyle(
-                      color: SemanticColors.danger,
-                      fontSize: 12.5,
-                    ),
+                    style: TextStyle(color: Midnight.danger, fontSize: 12.5),
                   ),
                 ),
               const SizedBox(height: 26),
@@ -133,20 +130,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     height: 50,
                     alignment: Alignment.center,
                     child: saving
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                Color(0xFFFFFFFF),
+                                Midnight.bg,
                               ),
                             ),
                           )
                         : Text(
                             'حفظ',
                             style: MidnightType.bodyStrong.copyWith(
-                              color: const Color(0xFFFFFFFF),
+                              color: Midnight.bg,
                             ),
                           ),
                   ),
