@@ -87,7 +87,9 @@ void main() {
       .firstWhere((s) => s.contains('في التطبيق'), orElse: () => '');
 
   void check(WidgetTester tester) {
-    final on = find.text('مضاف').evaluate().length;
+    // The cards mark a picked feature with a tick; the footer word «مضاف»
+    // went away with the reference redesign, the tick did not.
+    final on = find.byType(DashTick).evaluate().length;
     final line = counter(tester);
     expect(line, isNotEmpty);
     expect(line.split(' ').first, dashDigitsOf(on), reason: line);
@@ -112,7 +114,7 @@ void main() {
     );
     await settle(tester);
     check(tester);
-    expect(find.text('مضاف').evaluate().length, 4);
+    expect(find.byType(DashTick).evaluate().length, 4);
   });
 }
 

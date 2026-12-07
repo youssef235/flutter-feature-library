@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/templates.g.dart';
+import 'package:banna_app/ui/dash/shell.dart';
 import 'package:banna_app/ui/dash/template_page.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,7 +83,7 @@ void main() {
     // The next screen is الفيتشرز, and its own next step is الهوية.
     expect(find.text('التالي — الهوية'), findsOneWidget);
     // Its rows come from the catalog: the template's own features are picked.
-    expect(find.text('مضاف'), findsWidgets);
+    expect(find.byType(DashTick), findsWidgets);
     store.dispose();
   });
 }
