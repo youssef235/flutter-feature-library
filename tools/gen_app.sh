@@ -43,4 +43,20 @@ name=name.replace('&','&amp;').replace('"','&quot;').replace('<','&lt;')
 s=re.sub(r'android:label="[^"]*"','android:label="%s"'%name,s,count=1)
 open(p,'w',encoding='utf-8').write(s)
 PY
+# The web shell is the app's too: its title, its home-screen name and its
+# manifest carried the builder's name, which a customer app must never wear.
+"$PYTHON" - "app/web/index.html" "app/web/manifest.json" "$APP_NAME" <<'PY'
+import json, re, sys
+index, manifest, name = sys.argv[1], sys.argv[2], sys.argv[3]
+t = open(index, encoding="utf-8").read()
+t = re.sub(r"<title>[^<]*</title>", "<title>%s</title>" % name, t, count=1)
+t = re.sub(r'(name="apple-mobile-web-app-title" content=")[^"]*(")', lambda m: m.group(1) + name + m.group(2), t, count=1)
+t = re.sub(r'(name="description" content=")[^"]*(")', lambda m: m.group(1) + name + m.group(2), t, count=1)
+open(index, "w", encoding="utf-8").write(t)
+m = json.load(open(manifest, encoding="utf-8"))
+m["name"] = name
+m["short_name"] = name
+open(manifest, "w", encoding="utf-8").write(json.dumps(m, ensure_ascii=False, indent=4) + "\n")
+PY
+
 echo "package=${PKG}"
