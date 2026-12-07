@@ -19,7 +19,7 @@ workflows:
 
   android-apk-store:
     name: Android APK (store)
-    instance_type: mac_mini_m2
+    instance_type: linux_x2
     max_build_duration: 30
     environment:
       flutter: stable
@@ -33,7 +33,7 @@ workflows:
   # Started by the platform API (environment variables carry the app); never by a push.
   android-apk-app:
     name: Android APK (one app, from the platform)
-    instance_type: mac_mini_m2
+    instance_type: linux_x2
     max_build_duration: 30
     environment:
       flutter: stable
@@ -55,7 +55,7 @@ workflows:
   # keystore held in Codemagic. Started by hand from the Codemagic UI.
   android-apk-selfcheck:
     name: Android APK (self-check, demo app)
-    instance_type: mac_mini_m2
+    instance_type: linux_x2
     max_build_duration: 30
     environment:
       flutter: stable
