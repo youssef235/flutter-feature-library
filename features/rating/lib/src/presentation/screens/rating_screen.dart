@@ -7,7 +7,6 @@ import '../../rating_config.dart';
 import '../cubit/rating_cubit.dart';
 import '../cubit/rating_state.dart';
 
-const Color _amber = SemanticColors.warning;
 
 String _ar(String v) {
   const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -41,18 +40,18 @@ class RatingScreen extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: h, vertical: 13),
         decoration: BoxDecoration(
-          color: selected ? const Color(0x1FFBBF24) : Midnight.glass2,
-          borderRadius: BorderRadius.circular(13),
+          color: selected ? Midnight.accent : null,
+          borderRadius: BorderRadius.circular(2),
           border: Border.all(
-            color: selected ? const Color(0x99FBBF24) : Midnight.line,
+            color: selected ? Midnight.accent : Midnight.line,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 11.5,
-            fontWeight: FontWeight.w800,
-            color: selected ? _amber : Midnight.ink,
+            fontWeight: FontWeight.w600,
+            color: selected ? Midnight.bg : Midnight.ink,
           ),
         ),
       ),
@@ -80,8 +79,7 @@ class RatingScreen extends StatelessWidget {
                     width: 64,
                     height: 64,
                     decoration: BoxDecoration(
-                      color: Midnight.glass2,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(2),
                       border: Border.all(color: Midnight.line),
                     ),
                     child: Icon(
@@ -133,15 +131,15 @@ class RatingScreen extends StatelessWidget {
                 child: Container(
                   width: 64,
                   height: 64,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: const Color(0x33FBBF24),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0x66FBBF24)),
+                    borderRadius: BorderRadius.circular(2),
+                    border: Border.all(color: Midnight.line),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.lunch_dining,
-                    size: 32,
-                    color: _amber,
+                    size: 30,
+                    color: Midnight.ink,
                   ),
                 ),
               ),
@@ -197,12 +195,16 @@ class RatingScreen extends StatelessWidget {
                   fillColor: Midnight.glass,
                   contentPadding: const EdgeInsets.all(16),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(2),
                     borderSide: BorderSide(color: Midnight.line),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(2),
                     borderSide: BorderSide(color: Midnight.line),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(2),
+                    borderSide: BorderSide(color: Midnight.accent),
                   ),
                 ),
               ),
@@ -216,14 +218,19 @@ class RatingScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 GlassCard(
-                  radius: 18,
+                  radius: 2,
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      const CircleAvatar(
-                        radius: 22,
-                        backgroundColor: Color(0x33FBBF24),
-                        child: Icon(Icons.person, color: _amber),
+                      Container(
+                        width: 44,
+                        height: 44,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(2),
+                          border: Border.all(color: Midnight.line),
+                        ),
+                        child: Icon(Icons.person, color: Midnight.ink),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -280,7 +287,6 @@ class RatingScreen extends StatelessWidget {
                               state.tipAmount == tip,
                               () => cubit.setTip(tip),
                               Key('rating.tip.${tip.toInt()}'),
-                              tint,
                             ),
                           ),
                         ),
@@ -290,7 +296,6 @@ class RatingScreen extends StatelessWidget {
                           false,
                           null,
                           const Key('rating.tip.other'),
-                          tint,
                         ),
                       ),
                     ],
@@ -336,13 +341,7 @@ class RatingScreen extends StatelessWidget {
     );
   }
 
-  Widget _tip(
-    String label,
-    bool selected,
-    VoidCallback? onTap,
-    Key key,
-    MidnightTint tint,
-  ) {
+  Widget _tip(String label, bool selected, VoidCallback? onTap, Key key) {
     return GestureDetector(
       key: key,
       onTap: onTap,
@@ -350,17 +349,18 @@ class RatingScreen extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: 15),
         decoration: BoxDecoration(
-          gradient: selected ? tint.gradient : null,
-          color: selected ? null : Midnight.glass2,
-          borderRadius: BorderRadius.circular(13),
-          border: selected ? null : Border.all(color: Midnight.line),
+          color: selected ? Midnight.accent : null,
+          borderRadius: BorderRadius.circular(2),
+          border: Border.all(
+            color: selected ? Midnight.accent : Midnight.line,
+          ),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w800,
-            color: selected ? tint.ink : Midnight.ink,
+            fontWeight: FontWeight.w600,
+            color: selected ? Midnight.bg : Midnight.ink,
           ),
         ),
       ),
@@ -396,7 +396,7 @@ class _StarRow extends StatelessWidget {
               child: Icon(
                 star <= selected ? Icons.star : Icons.star_border,
                 size: size,
-                color: star <= selected ? _amber : Midnight.muted,
+                color: star <= selected ? Midnight.accent : Midnight.muted,
               ),
             ),
           ),

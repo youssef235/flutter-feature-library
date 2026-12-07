@@ -71,15 +71,15 @@ class BookingRatingScreen extends StatelessWidget {
                         child: Container(
                           width: 64,
                           height: 64,
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: const Color(0x2438BDF8),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(2),
                             border: Border.all(color: Midnight.line),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.content_cut,
                             size: 30,
-                            color: _sky,
+                            color: Midnight.ink,
                           ),
                         ),
                       ),
@@ -113,12 +113,12 @@ class BookingRatingScreen extends StatelessWidget {
                                 ),
                                 child: Icon(
                                   i <= state.stars
-                                      ? Icons.star_rounded
-                                      : Icons.star_outline_rounded,
+                                      ? Icons.star
+                                      : Icons.star_border,
                                   size: 42,
                                   color: i <= state.stars
-                                      ? SemanticColors.warning
-                                      : const Color(0xFF4A5470),
+                                      ? Midnight.accent
+                                      : Midnight.muted,
                                 ),
                               ),
                             ),
@@ -153,23 +153,23 @@ class BookingRatingScreen extends StatelessWidget {
                           fillColor: Midnight.glass,
                           contentPadding: const EdgeInsets.all(16),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(17),
+                            borderRadius: BorderRadius.circular(2),
                             borderSide: BorderSide(color: Midnight.line),
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(17),
+                            borderRadius: BorderRadius.circular(2),
                             borderSide: BorderSide(color: Midnight.line),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(17),
-                            borderSide: const BorderSide(color: _sky),
+                            borderRadius: BorderRadius.circular(2),
+                            borderSide: BorderSide(color: Midnight.accent),
                           ),
                         ),
                       ),
                       if (config.tipsEnabled) ...[
                         const SizedBox(height: 14),
                         GlassCard(
-                          radius: 17,
+                          radius: 2,
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                           child: Row(
                             children: [
@@ -203,7 +203,7 @@ class BookingRatingScreen extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
                             state.errorMessage!,
-                            style: const TextStyle(color: SemanticColors.danger),
+                            style: TextStyle(color: Midnight.danger),
                           ),
                         ),
                     ],
@@ -234,8 +234,6 @@ class BookingRatingScreen extends StatelessWidget {
   }
 }
 
-const Color _sky = Color(0xFF38BDF8);
-
 class _Chip extends StatelessWidget {
   const _Chip({
     required this.label,
@@ -258,21 +256,18 @@ class _Chip extends StatelessWidget {
         vertical: compact ? 9 : 11,
       ),
       decoration: BoxDecoration(
-        gradient: selected && compact ? MidnightTint.sky.gradient : null,
-        color: selected
-            ? (compact ? null : const Color(0x2438BDF8))
-            : Midnight.glass2,
-        borderRadius: BorderRadius.circular(compact ? 11 : 12),
-        border: Border.all(color: selected && !compact ? _sky : Midnight.line),
+        color: selected ? Midnight.accent : null,
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(
+          color: selected ? Midnight.accent : Midnight.line,
+        ),
       ),
       child: Text(
         label,
         style: TextStyle(
           fontSize: compact ? 10.5 : 11,
-          fontWeight: FontWeight.w800,
-          color: selected
-              ? (compact ? const Color(0xFF082F49) : _sky)
-              : Midnight.label,
+          fontWeight: FontWeight.w600,
+          color: selected ? Midnight.bg : Midnight.ink,
         ),
       ),
     ),
