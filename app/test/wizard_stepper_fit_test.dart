@@ -25,8 +25,6 @@ class _Stub extends FeatureModule {
 /// 390px phone the row used to ellipsize the long labels ("المكوّنات" showed
 /// as "المكو…"), which reads as broken rather than as a stepper.
 void main() {
-  const labels = ['القالب', 'الاسم', 'المكوّنات', 'المراجعة'];
-
   Future<void> pumpWizard(WidgetTester tester, Size size) async {
     final t = AppTemplate.all.firstWhere((t) => t.id == 'store');
     final ids = {...AppTemplate.core, ...t.components};
@@ -45,24 +43,27 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   }
 
-  testWidgets('every stepper label fits on a 390px phone', (tester) async {
+  testWidgets('the step line fits on a 390px phone', (tester) async {
     await pumpWizard(tester, const Size(390, 844));
-    for (final label in labels) {
-      expect(find.text(label), findsOneWidget, reason: label);
-      final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
-      expect(
-        paragraph.didExceedMaxLines,
-        isFalse,
-        reason: '"$label" is clipped at 390px',
-      );
-    }
+    // The header shows progress as one line - "الخطوة ٢ من ٥ · الفيتشرز" - not
+    // four labels in a row, so that line is what has to fit on a phone.
+    final line = find.textContaining('الخطوة');
+    expect(line, findsOneWidget);
+    final paragraph = tester.renderObject<RenderParagraph>(line);
+    expect(
+      paragraph.didExceedMaxLines,
+      isFalse,
+      reason: 'the step line is clipped at 390px',
+    );
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the stepper keeps its labels on a wide screen', (tester) async {
+  testWidgets('the step line fits on a wide screen too', (tester) async {
     await pumpWizard(tester, const Size(1200, 900));
-    for (final label in labels) {
-      expect(find.text(label), findsOneWidget, reason: label);
-    }
+    final line = find.textContaining('الخطوة');
+    expect(line, findsOneWidget);
+    final paragraph = tester.renderObject<RenderParagraph>(line);
+    expect(paragraph.didExceedMaxLines, isFalse);
+    expect(tester.takeException(), isNull);
   });
 }

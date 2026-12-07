@@ -1197,8 +1197,10 @@ class _WizardHeader extends StatelessWidget {
       Expanded(
         child: Text(
           'الخطوة ${dashDigits('${step + 1}')} من ${dashDigits('$total')} · $current',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          // Two lines instead of an ellipsis: on a 390px phone the line needs
+          // the second one, and "الخطوة ٢ من ٥ · الفيتش…" reads as broken.
+          maxLines: 2,
+          softWrap: true,
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
       ),
