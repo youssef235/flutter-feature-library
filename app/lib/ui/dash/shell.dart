@@ -604,3 +604,49 @@ class _TickPainter extends CustomPainter {
   @override
   bool shouldRepaint(_TickPainter old) => old.color != color;
 }
+
+/// A filter chip, drawn once and used by every dashboard bar: 32 high, a 1px
+/// rule, and a filled ink background when it is the active one.
+class DashChip extends StatelessWidget {
+  const DashChip(
+    this.t, {
+    super.key,
+    required this.label,
+    required this.count,
+    required this.active,
+    required this.onTap,
+  });
+
+  final Dash t;
+  final String label;
+  final int count;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: active ? t.ink : Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 15),
+        decoration: BoxDecoration(
+          border: Border.all(color: active ? t.ink : t.line),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label, style: t.p(11, FontWeight.w400, active ? t.bg : t.ink)),
+            const SizedBox(width: 6),
+            Text(
+              dashDigits('$count'),
+              // Full strength, never a faded copy: a counter is text too.
+              style: t.p(10, FontWeight.w400, active ? t.bg : t.muted),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

@@ -49,6 +49,7 @@ class DashAppsPage extends StatefulWidget {
 
 class _DashAppsPageState extends State<DashAppsPage> {
   int _tab = 0; // الكل, جاهز, مسودة, قيد البناء, فشل البناء
+  String _sort = 'activity'; // آخر نشاط, الاسم
   final TextEditingController _search = TextEditingController();
 
   @override
@@ -114,6 +115,9 @@ class _DashAppsPageState extends State<DashAppsPage> {
                   onTab: (i) => setState(() => _tab = i),
                   search: _search,
                   onSearch: () => setState(() {}),
+                  apps: widget.store.apps,
+                  sort: _sort,
+                  onSort: (v) => setState(() => _sort = v),
                 ),
                 const SizedBox(height: 4),
                 _body(t),
@@ -157,9 +161,9 @@ class _DashAppsPageState extends State<DashAppsPage> {
     }).toList();
     apps = apps.toList()
       ..sort(
-        (a, b) => (b.build == null ? b.createdAt : b.createdAt).compareTo(
-          a.createdAt,
-        ),
+        _sort == 'name'
+            ? (a, b) => a.name.compareTo(b.name)
+            : (a, b) => b.createdAt.compareTo(a.createdAt),
       );
     if (apps.isEmpty) {
       final searching = q.isNotEmpty || _tab != 0;
@@ -230,6 +234,9 @@ class _TabsBar extends StatelessWidget {
     required this.onTab,
     required this.search,
     required this.onSearch,
+    required this.apps,
+    required this.sort,
+    required this.onSort,
   });
 
   final Dash t;
@@ -237,69 +244,136 @@ class _TabsBar extends StatelessWidget {
   final ValueChanged<int> onTab;
   final TextEditingController search;
   final VoidCallback onSearch;
+  final List<AppProject> apps;
+  final String sort;
+  final ValueChanged<String> onSort;
 
   @override
   Widget build(BuildContext context) {
     const labels = ['الكل', 'جاهز', 'مسودة', 'قيد البناء', 'فشل البناء'];
+    final counts = [
+      apps.length,
+      apps.where((a) => stageOf(a) == AppStage.ready).length,
+      apps.where((a) => stageOf(a) == AppStage.draft).length,
+      apps.where((a) => stageOf(a) == AppStage.building).length,
+      apps.where((a) => stageOf(a) == AppStage.failed).length,
+    ];
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        for (var i = 0; i < labels.length; i++)
-          GestureDetector(
-            onTap: () => onTab(i),
-            child: Container(
-              padding: const EdgeInsets.only(left: 18, bottom: 13),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: i == tab ? t.ink : Colors.transparent,
-                    width: 1.5,
+        Container(
+          width: 300,
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(border: Border.all(color: t.line)),
+          child: Row(
+            children: [
+              BannaIcon('catalog', size: 17, color: t.muted),
+              const SizedBox(width: 9),
+              Expanded(
+                child: TextField(
+                  controller: search,
+                  onChanged: (_) => onSearch(),
+                  textDirection: TextDirection.rtl,
+                  cursorColor: t.ink,
+                  style: t.p(11.5).copyWith(height: 1.2),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    border: InputBorder.none,
+                    hintText: 'دوّر على تطبيق',
+                    hintStyle: t.p(11.5, FontWeight.w400, t.muted),
                   ),
                 ),
               ),
-              child: Text(
-                labels[i],
-                style: t.p(
-                  12,
-                  i == tab ? FontWeight.w600 : FontWeight.w400,
-                  i == tab ? t.ink : t.muted,
-                ),
-              ),
-            ),
-          ),
-        const Spacer(),
-        Material(
-          color: Colors.transparent,
-          child: Container(
-            width: 260,
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(border: Border.all(color: t.line)),
-            child: Row(
-              children: [
-                BannaIcon('catalog', size: 17, color: t.muted),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: TextField(
-                    controller: search,
-                    onChanged: (_) => onSearch(),
-                    textDirection: TextDirection.rtl,
-                    style: t.p(11.5).copyWith(height: 1.2),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      border: InputBorder.none,
-                      hintText: 'دوّر على تطبيق',
-                      hintStyle: t.p(11.5, FontWeight.w400, t.muted),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            ],
           ),
         ),
+        const SizedBox(width: 16),
+        for (var i = 0; i < labels.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          DashChip(
+            t,
+            label: labels[i],
+            count: counts[i],
+            active: i == tab,
+            onTap: () => onTab(i),
+          ),
+        ],
+        const Spacer(),
+        _SortControl(t, value: sort, onChanged: onSort),
       ],
     );
   }
+}
+
+/// The order control. Two orders only, both real: the newest activity first,
+/// or the name.
+class _SortControl extends StatelessWidget {
+  const _SortControl(this.t, {required this.value, required this.onChanged});
+
+  final Dash t;
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  static const _labels = {'activity': 'آخر نشاط', 'name': 'الاسم'};
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<String>(
+    key: const Key('apps.sort'),
+    tooltip: '',
+    padding: EdgeInsets.zero,
+    color: t.bg,
+    position: PopupMenuPosition.under,
+    onSelected: onChanged,
+    itemBuilder: (_) => [
+      for (final e in _labels.entries)
+        PopupMenuItem<String>(
+          value: e.key,
+          height: 40,
+          child: Text(
+            e.value,
+            style: t.p(
+              11.5,
+              e.key == value ? FontWeight.w600 : FontWeight.w400,
+              e.key == value ? t.ink : t.muted,
+            ),
+          ),
+        ),
+    ],
+    child: SizedBox(
+      height: 32,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(_labels[value]!, style: t.p(11, FontWeight.w400, t.muted)),
+          const SizedBox(width: 6),
+          CustomPaint(size: const Size(9, 5), painter: _Chevron(t.muted)),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Chevron extends CustomPainter {
+  const _Chevron(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.square;
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..lineTo(size.width, 0);
+    canvas.drawPath(path, p);
+  }
+
+  @override
+  bool shouldRepaint(_Chevron old) => old.color != color;
 }
 
 class _Table extends StatelessWidget {
@@ -320,6 +394,7 @@ class _Table extends StatelessWidget {
         child: Row(
           children: [
             Expanded(child: _colHead('التطبيق')),
+            _fixed(156, _colHead('النوع')),
             _fixed(140, _colHead('الحالة')),
             _fixed(168, _colHead('أُنشئ')),
             _fixed(96, const SizedBox()),
@@ -353,7 +428,14 @@ class _AppRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stage = stageOf(app);
-    final platform = app.buildTarget == BuildTarget.ios ? 'iOS' : 'أندرويد';
+    // Both come from the server, never from a table in the app: the template's
+    // Arabic name and the build's version. Missing means the cell stays empty.
+    final rawType = app.settings['templateTitle'];
+    final typeName = rawType is String ? rawType : '';
+    final rawVersion = app.settings['version'];
+    final version = rawVersion is String && rawVersion.isNotEmpty
+        ? 'v$rawVersion'
+        : (app.build == null ? 'مفيش build بعد' : '');
     final action = switch (stage) {
       AppStage.ready => 'فتح',
       AppStage.building => 'تابع',
@@ -376,46 +458,59 @@ class _AppRow extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(app.name, style: t.p(13.5, FontWeight.w600)),
-                    const SizedBox(height: 4),
-                    Text(
-                      stage == AppStage.draft ? 'مسودة · مفيش build' : platform,
-                      style: t.p(11, FontWeight.w400, t.muted),
+                    Row(
+                      children: [
+                        _Dot(t, stage: stage),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Text(
+                            app.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.p(13.5, FontWeight.w600),
+                          ),
+                        ),
+                      ],
                     ),
+                    if (version.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 18),
+                        child: Text(
+                          version,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.p(11, FontWeight.w400, t.muted),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
               SizedBox(
+                width: 156,
+                child: Text(
+                  typeName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.p(
+                    11.5,
+                    FontWeight.w400,
+                    typeName.isEmpty ? t.muted : t.ink,
+                  ),
+                ),
+              ),
+              SizedBox(
                 width: 140,
-                child: Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: switch (stage) {
-                          AppStage.ready => t.ink,
-                          AppStage.building => t.ink,
-                          AppStage.failed => t.accent,
-                          AppStage.draft => t.muted,
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      stageLabel(stage),
-                      style: t.p(
-                        11.5,
-                        stage == AppStage.draft
-                            ? FontWeight.w400
-                            : FontWeight.w600,
-                        stage == AppStage.failed
-                            ? t.accent
-                            : (stage == AppStage.draft ? t.muted : t.ink),
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  stageLabel(stage),
+                  style: t.p(
+                    11.5,
+                    stage == AppStage.draft ? FontWeight.w400 : FontWeight.w600,
+                    stage == AppStage.failed
+                        ? t.accent
+                        : (stage == AppStage.draft ? t.muted : t.ink),
+                  ),
                 ),
               ),
               SizedBox(
@@ -672,4 +767,32 @@ class _ErrorState extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The state dot that opens the app's own cell. Filled is reserved for a
+/// finished build; every other state is a 1px ring.
+class _Dot extends StatelessWidget {
+  const _Dot(this.t, {required this.stage});
+
+  final Dash t;
+  final AppStage stage;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (stage) {
+      AppStage.ready => t.ink,
+      AppStage.building => t.ink,
+      AppStage.failed => t.accent,
+      AppStage.draft => t.muted,
+    };
+    return Container(
+      width: 8,
+      height: 8,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: stage == AppStage.ready ? color : Colors.transparent,
+        border: stage == AppStage.ready ? null : Border.all(color: color),
+      ),
+    );
+  }
 }
