@@ -144,7 +144,7 @@ void main() {
     expect(find.text('حلاقة رجالي — صالون إليجانس'), findsOneWidget);
     expect(find.text('٤٫٩'), findsOneWidget);
     expect(find.text('٨ سنين'), findsOneWidget);
-    expect(find.text('٢٫٤K'), findsOneWidget);
+    expect(find.text('٢٫٤ ألف'), findsOneWidget);
     expect(find.text('٩٨٪'), findsOneWidget);
     expect(find.text('خدماته'), findsOneWidget);
     expect(find.textContaining('آخر التقييمات'), findsOneWidget);

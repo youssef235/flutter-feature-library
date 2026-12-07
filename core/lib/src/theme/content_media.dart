@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'banna_icons.dart';
+
 /// Icons the dashboard can pick by key. The backend stores only the key
 /// string (`iconKey`); this table maps it to a Material icon. An unknown or
 /// null key falls back to [neutralContentIcon], never to a guess from names.
@@ -27,12 +29,13 @@ const Map<String, IconData> contentIcons = {
   'snack': Icons.fastfood,
   'icecream': Icons.icecream_outlined,
   'barber': Icons.content_cut,
-  'dental': Icons.mood,
+  'dental': Icons.medical_services_outlined,
   'spa': Icons.spa,
   'fitness': Icons.fitness_center,
 };
 
-const IconData neutralContentIcon = Icons.image_outlined;
+/// The generic line mark for a key with no glyph of its own.
+const IconData neutralContentIcon = bannaIconFallback;
 
 IconData contentIcon(String? key) =>
     key == null ? neutralContentIcon : contentIcons[key] ?? neutralContentIcon;
@@ -57,8 +60,15 @@ class ContentImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The designer's linear set first, then the key's own Material glyph,
+    // then the generic line mark: a catalog key always resolves to something.
     final icon = Center(
-      child: Icon(contentIcon(iconKey), color: color, size: iconSize),
+      child: BannaIcon(
+        iconKey,
+        color: color,
+        size: iconSize,
+        fallbackIcon: contentIcon(iconKey),
+      ),
     );
     final url = imageUrl;
     if (url == null || url.isEmpty) return icon;

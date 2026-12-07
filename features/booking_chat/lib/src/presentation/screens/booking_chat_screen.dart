@@ -65,13 +65,16 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                         Container(
                           width: 40,
                           height: 40,
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: Midnight.accent.withValues(
-                              alpha: 0.141,
-                            ),
-                            borderRadius: BorderRadius.circular(13),
+                            borderRadius: BorderRadius.circular(2),
+                            border: Border.all(color: Midnight.line),
                           ),
-                          child: Icon(Icons.content_cut, size: 19, color: _accent),
+                          child: BannaIcon(
+                            'booking_chat',
+                            size: 19,
+                            color: _accent,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -196,7 +199,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                                 color: Midnight.accent.withValues(
                                   alpha: 0.141,
                                 ),
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(2),
                                 border: Border.all(
                                   color: _accent.withValues(alpha: .5),
                                 ),
@@ -236,15 +239,15 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                               vertical: 15,
                             ),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(2),
                               borderSide: BorderSide(color: Midnight.line),
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(2),
                               borderSide: BorderSide(color: Midnight.line),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(2),
                               borderSide: BorderSide(color: _accent),
                             ),
                           ),

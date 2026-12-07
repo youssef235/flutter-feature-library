@@ -166,7 +166,7 @@ class _AddressCard extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: tint.acc.withValues(alpha: .14),
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.circular(2),
                 border: Border.all(color: Midnight.line),
               ),
               child: Icon(_icon, size: 19, color: tint.acc),

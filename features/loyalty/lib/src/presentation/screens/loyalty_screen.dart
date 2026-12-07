@@ -18,7 +18,7 @@ String _arabicDigits(num value) {
 /// The loyalty screen (design restaurant/ro3: نقاط الولاء): hero balance
 /// with tier badge, next-tier progress, the rewards list (استبدل نقاطك)
 /// with locked rows, and آخر الحركات. Arabic-first RTL, pure UI (rule 12).
-Color get _amber => Midnight.accent;
+Color get _accent => Midnight.accent;
 final TextStyle _heading = TextStyle(
   fontSize: 14,
   fontWeight: FontWeight.w800,
@@ -117,7 +117,7 @@ class _HeroCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 52,
               fontWeight: FontWeight.w900,
-              color: _amber,
+              color: _accent,
             ),
           ),
           const SizedBox(height: 6),
@@ -127,22 +127,22 @@ class _HeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
-              color: Midnight.accent.withValues(alpha: 0.149),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(2),
+              border: Border.all(color: Midnight.line),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.star, size: 14, color: _amber),
+                BannaIcon('loyalty', size: 14, color: _accent),
                 const SizedBox(width: 6),
                 Text(
                   account.tierLabel,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    color: _amber,
+                    color: _accent,
                   ),
                 ),
               ],
@@ -177,13 +177,13 @@ class _TierProgressCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(2),
             child: LinearProgressIndicator(
               key: const Key('loyalty.tierProgress'),
               value: account.tierProgress,
               minHeight: 8,
               backgroundColor: Midnight.glass2,
-              valueColor: AlwaysStoppedAnimation(_amber),
+              valueColor: AlwaysStoppedAnimation(_accent),
             ),
           ),
           if (account.nextTierPerks != null) ...[
@@ -219,22 +219,25 @@ class _RewardRow extends StatelessWidget {
         child: GlassCard(
           key: Key('loyalty.reward.${reward.id}'),
           onTap: enabled ? onRedeem : null,
-          radius: 16,
+          radius: 2,
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
               Container(
                 width: 40,
                 height: 40,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: Midnight.accent.withValues(alpha: 0.149),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(2),
+                  border: Border.all(color: Midnight.line),
                 ),
-                child: Icon(
-                  reward.locked ? Icons.lock_outline : Icons.card_giftcard,
-                  size: 20,
-                  color: _amber,
-                ),
+                child: reward.locked
+                    ? Icon(
+                        Icons.lock_outline,
+                        size: 18,
+                        color: Midnight.muted,
+                      )
+                    : BannaIcon('loyalty', size: 18, color: _accent),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -262,7 +265,7 @@ class _RewardRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
-                  color: reward.locked ? Midnight.muted : _amber,
+                  color: reward.locked ? Midnight.muted : _accent,
                 ),
               ),
             ],

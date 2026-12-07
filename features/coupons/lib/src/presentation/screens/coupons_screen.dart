@@ -114,7 +114,7 @@ class _CouponCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
           color: Midnight.glass,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(2),
           border: Border.all(color: Midnight.line),
         ),
         clipBehavior: Clip.antiAlias,
@@ -179,7 +179,7 @@ class _CouponCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: tint.ink.withValues(alpha: .35),
-                            borderRadius: BorderRadius.circular(9),
+                            borderRadius: BorderRadius.circular(2),
                           ),
                           child: Text(
                             'استخدام',
@@ -216,7 +216,7 @@ class _ProgressCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: green.withValues(alpha: .07),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(2),
         border: Border.all(color: green.withValues(alpha: .45)),
       ),
       child: Column(
@@ -237,7 +237,7 @@ class _ProgressCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(2),
             child: LinearProgressIndicator(
               key: const Key('coupons.progress'),
               value: progress.fraction,

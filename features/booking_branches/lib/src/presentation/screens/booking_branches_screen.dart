@@ -66,7 +66,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                 top: box.maxHeight * .44,
                                 child: _Pin(
                                   label: 'أنت',
-                                  color: Midnight.positive,
+                                  color: Midnight.muted,
                                   halo: true,
                                 ),
                               ),
@@ -117,35 +117,31 @@ class BookingBranchesScreen extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 10,
-                                                    vertical: 7,
+                                            Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                // A dot and a word: the state
+                                                // reads without a filled chip.
+                                                Container(
+                                                  width: 6,
+                                                  height: 6,
+                                                  decoration: BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    color: sel.open
+                                                        ? Midnight.positive
+                                                        : Midnight.danger,
                                                   ),
-                                              decoration: BoxDecoration(
-                                                color:
-                                                    (sel.open
-                                                            ? const Color(
-                                                                0xFF4ADE80,
-                                                              )
-                                                            : const Color(
-                                                                0xFFF87171,
-                                                              ))
-                                                        .withValues(alpha: .15),
-                                                borderRadius:
-                                                    BorderRadius.circular(9),
-                                              ),
-                                              child: Text(
-                                                sel.open ? 'مفتوح' : 'مقفول',
-                                                style: TextStyle(
-                                                  fontSize: 9.5,
-                                                  fontWeight: FontWeight.w800,
-                                                  color: sel.open
-                                                      ? SemanticColors.successSoft
-                                                      : SemanticColors.danger,
                                                 ),
-                                              ),
+                                                const SizedBox(width: 5),
+                                                Text(
+                                                  sel.open ? 'مفتوح' : 'مقفول',
+                                                  style: TextStyle(
+                                                    fontSize: 9.5,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Midnight.muted,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ],
                                         ),
@@ -209,30 +205,22 @@ class _Pin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: halo ? 40 : 34,
-    height: halo ? 40 : 34,
+    width: 30,
+    height: 30,
     decoration: BoxDecoration(
-      color: color,
-      borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(20),
-        topRight: Radius.circular(20),
-        bottomRight: Radius.circular(20),
-        bottomLeft: Radius.circular(3),
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: color.withValues(alpha: .45),
-          blurRadius: halo ? 18 : 12,
-        ),
-      ],
+      // The chosen branch is the accent block; the visitor's own position is
+      // a hairline square, so no second colour carries a meaning of its own.
+      color: halo ? null : color,
+      borderRadius: BorderRadius.circular(2),
+      border: halo ? Border.all(color: Midnight.line) : null,
     ),
     alignment: Alignment.center,
     child: Text(
       label,
       style: TextStyle(
-        color: Midnight.bg,
+        color: halo ? Midnight.muted : Midnight.bg,
         fontSize: 11,
-        fontWeight: FontWeight.w900,
+        fontWeight: FontWeight.w600,
       ),
     ),
   );
