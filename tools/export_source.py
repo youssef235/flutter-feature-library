@@ -179,7 +179,6 @@ def main():
     ap.add_argument("--secondary", default="")
     ap.add_argument("--card", default="")
     ap.add_argument("--background", default="")
-    ap.add_argument("--strip-demo", action="store_true")
     a = ap.parse_args()
     info = os.path.join(ROOT, "tools/preset_info.py")
     preset = sh([sys.executable, info, "template", a.template], ROOT).strip()
@@ -218,7 +217,7 @@ def main():
                            "mode": a.theme_mode, "primary": a.primary, "secondary": a.secondary,
                            "card": a.card, "background": a.background,
                            "sha": head[:7], "selected": selected}
-        demo = strip_demo(tmp) if a.strip_demo else []
+        demo = strip_demo(tmp)
         root = flatten(tmp)
         files = {}
         for d, dirs, fs in os.walk(root):
