@@ -490,10 +490,7 @@ class _AppsGrid extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
                 border: Border.all(color: Pui.line),
               ),
-              child: Text(
-                '+',
-                style: TextStyle(color: Colors.white, fontSize: 22),
-              ),
+              child: Icon(Icons.add, color: Colors.white, size: 22),
             ),
             const SizedBox(height: 10),
             Text(

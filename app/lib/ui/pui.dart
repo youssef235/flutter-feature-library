@@ -53,6 +53,32 @@ abstract final class Pui {
       secondary: primary,
       surface: surface,
     ),
+    // Square by default: dialogs, filled and text buttons all follow the
+    // Atelier 2px corner, so a Material widget never arrives with a pill.
+    dialogTheme: DialogThemeData(
+      backgroundColor: surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: primary,
+        foregroundColor: const Color(0xFFF6F2EA),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: accent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+      ),
+    ),
+    snackBarTheme: const SnackBarThemeData(
+      backgroundColor: ink,
+      contentTextStyle: TextStyle(color: Color(0xFFF6F2EA), fontSize: 13),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(2)),
+      ),
+    ),
   );
 }
 

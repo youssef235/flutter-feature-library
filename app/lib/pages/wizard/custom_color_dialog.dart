@@ -189,8 +189,8 @@ class _CustomColorDialogState extends State<_CustomColorDialog> {
                   const SizedBox(height: 2),
                   Text(
                     readable
-                        ? 'مقروء · ${best.toStringAsFixed(1)}:١'
-                        : 'التباين ضعيف · ${best.toStringAsFixed(1)}:١ — '
+                        ? 'مقروء · تباين ${best.toStringAsFixed(1)}'
+                        : 'التباين ضعيف · ${best.toStringAsFixed(1)} — '
                               'النص ممكن يبقى صعب يتقري',
                     style: TextStyle(
                       color: useWhite
