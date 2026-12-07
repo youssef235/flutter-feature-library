@@ -18,10 +18,19 @@ import 'booking_specialist_screen.dart';
 /// specialty chips, featured specialists and nearby venues.
 /// Arabic-first RTL, pure UI (rule 12).
 class BookingHomeScreen extends StatelessWidget {
-  const BookingHomeScreen({super.key, required this.config, this.userName});
+  const BookingHomeScreen({
+    super.key,
+    required this.config,
+    this.userName,
+    this.clock,
+  });
 
   /// Display name for the greeting; null shows a generic greeting.
   final ValueListenable<String?>? userName;
+
+  /// The clock the greeting reads, so a test can pin the time of day.
+  /// Null means the device clock.
+  final DateTime Function()? clock;
 
   final BookingCatalogConfig config;
 
@@ -83,6 +92,7 @@ class BookingHomeScreen extends StatelessWidget {
               children: [
                 _GreetingHeader(
                   userName,
+                  now: (clock ?? DateTime.now)(),
                   onTap: () => context.read<BookingCatalogCubit>().navigate(
                     BookingNavDestination.profile,
                   ),
@@ -240,32 +250,28 @@ class _SpecialtyTile extends StatelessWidget {
   final BookingSpecialty specialty;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
-    radius: 2,
-    padding: const EdgeInsets.fromLTRB(4, 11, 4, 9),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
+    decoration: BoxDecoration(
+      color: Midnight.tint,
+      borderRadius: BorderRadius.circular(MidnightRadius.image),
+    ),
     child: Column(
       children: [
-        Container(
-          width: 46,
-          height: 46,
-          margin: const EdgeInsets.only(bottom: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(2),
-            border: Border.all(color: Midnight.line),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: ContentImage(
-            imageUrl: specialty.imageUrl,
-            iconKey: specialty.iconKey,
-            iconSize: 24,
-            color: Midnight.muted,
-          ),
+        ContentImage(
+          imageUrl: specialty.imageUrl,
+          iconKey: specialty.iconKey,
+          iconSize: 26,
+          color: Midnight.brandText,
         ),
+        const SizedBox(height: 8),
         Text(
           specialty.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: Midnight.ink,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -337,7 +343,6 @@ class _SpecialistCard extends StatelessWidget {
             Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: '${specialist.title} '),
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
                     child: BannaIcon(
@@ -347,6 +352,7 @@ class _SpecialistCard extends StatelessWidget {
                     ),
                   ),
                   TextSpan(text: ' ${bookingArabicRating(specialist.rating)}'),
+                  TextSpan(text: ' · ${specialist.title}'),
                 ],
               ),
               maxLines: 1,
@@ -433,11 +439,17 @@ class _VenueRow extends StatelessWidget {
 
 /// The greeting header (design b1): avatar ي, صباح الخير يا يوسف,
 /// محتاج تحجز إيه النهاردة؟.
+/// صباح الخير before noon, مساء الخير after it: the greeting follows the
+/// clock, never a fixed string.
+String bookingGreeting(DateTime now) =>
+    now.hour < 12 ? 'صباح الخير' : 'مساء الخير';
+
 class _GreetingHeader extends StatelessWidget {
-  const _GreetingHeader(this.userName, {required this.onTap});
+  const _GreetingHeader(this.userName, {required this.onTap, required this.now});
 
   final ValueListenable<String?>? userName;
   final VoidCallback onTap;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<String?>(
@@ -445,16 +457,16 @@ class _GreetingHeader extends StatelessWidget {
     builder: (context, name, _) => _row(name?.trim() ?? ''),
   );
 
-  Widget _row(String name) => Row(
+  Widget _row(String name) {
+    final greeting = bookingGreeting(now);
+    return Row(
     children: [
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              name.isEmpty
-                  ? 'صباح الخير'
-                  : 'صباح الخير يا ${name.split(' ').first}',
+              name.isEmpty ? greeting : '$greeting يا ${name.split(' ').first}',
               style: TextStyle(color: Midnight.muted, fontSize: 11),
             ),
             SizedBox(height: 2),
@@ -476,16 +488,16 @@ class _GreetingHeader extends StatelessWidget {
           height: 42,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(2),
-            border: Border.all(color: Midnight.line),
+            color: Midnight.tint,
+            shape: BoxShape.circle,
           ),
           child: name.isEmpty
-              ? BannaIcon('profile', size: 20, color: Midnight.muted)
+              ? BannaIcon('ui_user', size: 20, color: Midnight.brandText)
               : Text(
                   name.characters.first,
                   style: TextStyle(
-                    color: Midnight.ink,
-                    fontSize: 16,
+                    color: Midnight.brandText,
+                    fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -493,6 +505,7 @@ class _GreetingHeader extends StatelessWidget {
       ),
     ],
   );
+  }
 }
 
 /// The promo banner (design b1): خصم ٢٥٪ على أول حجز + احجز دلوقتي.
@@ -536,10 +549,17 @@ class _PromoBanner extends StatelessWidget {
               width: 54,
               height: 54,
               child: Center(
-                child: BannaIcon(
-                  'coupons',
-                  size: 44,
-                  color: Midnight.muted.withValues(alpha: .40),
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Midnight.tint,
+                    borderRadius: BorderRadius.circular(MidnightRadius.image),
+                  ),
+                  child: BannaIcon(
+                    'ui_ticket',
+                    size: 26,
+                    color: Midnight.brandText,
+                  ),
                 ),
               ),
             ),

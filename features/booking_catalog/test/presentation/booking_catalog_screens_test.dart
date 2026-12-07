@@ -34,6 +34,7 @@ void main() {
         BookingHomeScreen(
           config: const BookingCatalogConfig(),
           userName: ValueNotifier<String?>('منى أحمد'),
+          clock: () => DateTime(2026, 12, 7, 9),
         ),
       ),
     );
@@ -70,7 +71,14 @@ void main() {
   testWidgets('the home renders the design sections', (tester) async {
     await tester.runAsync(() => cubit.load());
     await tester.pumpWidget(
-      host(const BookingHomeScreen(config: BookingCatalogConfig())),
+      // The greeting reads the clock; pin it to a morning so the expected
+      // word is fixed rather than depending on when the suite runs.
+      host(
+        BookingHomeScreen(
+          config: const BookingCatalogConfig(),
+          clock: () => DateTime(2026, 12, 7, 9),
+        ),
+      ),
     );
     await tester.pump();
 
@@ -120,7 +128,7 @@ void main() {
 
     expect(find.text('حلاقة شعر + تحديد ذقن'), findsOneWidget);
     expect(find.text('صالون إليجانس — الدقي'), findsOneWidget);
-    expect(find.textContaining('٤٫٩'), findsWidgets);
+    expect(find.textContaining('٤.٩'), findsWidgets);
     expect(find.text('اختار الباقة'), findsOneWidget);
     expect(find.text('حلاقة عادية'), findsOneWidget);
     expect(find.text('حلاقة + ذقن'), findsOneWidget);
@@ -142,7 +150,7 @@ void main() {
     expect(find.text('ملف الأخصائي'), findsOneWidget);
     expect(find.text('أ. كريم عادل'), findsOneWidget);
     expect(find.text('حلاقة رجالي — صالون إليجانس'), findsOneWidget);
-    expect(find.text('٤٫٩'), findsOneWidget);
+    expect(find.text('٤.٩'), findsOneWidget);
     expect(find.text('٨ سنين'), findsOneWidget);
     expect(find.text('٢٫٤ ألف'), findsOneWidget);
     expect(find.text('٩٨٪'), findsOneWidget);

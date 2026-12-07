@@ -20,6 +20,8 @@ const Set<String> bannaIconKeys = <String>{
   'ui_arrow_left', 'ui_bag', 'ui_bell', 'ui_calendar', 'ui_check', 'ui_chevron',
   'ui_clock', 'ui_grid', 'ui_heart', 'ui_heart_filled', 'ui_minus', 'ui_plus',
   'ui_search', 'ui_sliders', 'ui_star', 'ui_ticket', 'ui_user',
+  // Specialty marks: the trade itself, not a generic medical glyph.
+  'barber', 'dental', 'fitness', 'spa',
 };
 
 /// The one table from a feature id to the icon key that draws it.
