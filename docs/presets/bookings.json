@@ -5,7 +5,7 @@
   "kind": "حجوزات ومواعيد",
   "blurb": "كتالوج خدمات، حجز بخطوات، تذكيرات، فروع ودردشة.",
   "screens": 22,
-  "color": "111111",
+  "color": "111418",
   "components": ["auth", "booking_catalog", "booking_flow", "my_bookings", "booking_reminders", "booking_rating", "booking_search", "booking_branches", "booking_chat"],
   "previewFeature": "booking_catalog",
   "openComponents": false,

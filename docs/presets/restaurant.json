@@ -5,7 +5,7 @@
   "kind": "مطعم وتوصيل",
   "blurb": "قائمة طعام، سلة، دفع، تتبّع الطلب، مفضلة وكوبونات.",
   "screens": 26,
-  "color": "111111",
+  "color": "111418",
   "components": ["auth", "catalog", "cart", "orders", "favorites", "rating", "addresses", "coupons", "loyalty", "support"],
   "previewFeature": "catalog",
   "openComponents": false,

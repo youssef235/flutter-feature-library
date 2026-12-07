@@ -187,7 +187,7 @@ abstract final class Midnight {
   /// Atelier rust otherwise.
   static Color get accent =>
       MidnightThemeConfig.primary ??
-      (_l ? const Color(0xFF111111) : const Color(0xFFD3775A));
+      (_l ? const Color(0xFF111418) : const Color(0xFFD3775A));
 
   /// Errors and destructive actions: a warm brick from the same family as the
   /// accent, not a system red from outside the palette.
