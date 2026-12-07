@@ -285,7 +285,7 @@ class _SpecialistCard extends StatelessWidget {
     return SizedBox(
       width: 118,
       child: GlassCard(
-        radius: 2,
+        radius: MidnightRadius.image,
         padding: const EdgeInsets.all(10),
         child: Column(
           children: [
@@ -295,8 +295,8 @@ class _SpecialistCard extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 7),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(2),
-                border: Border.all(color: Midnight.line),
+                color: Midnight.tint,
+                shape: BoxShape.circle,
               ),
               clipBehavior: Clip.antiAlias,
               child: Builder(
@@ -304,9 +304,9 @@ class _SpecialistCard extends StatelessWidget {
                   final initial = Text(
                     specialist.initial,
                     style: TextStyle(
-                      color: Midnight.ink,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
+                      color: Midnight.brandText,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
                     ),
                   );
                   final url = specialist.imageUrl;
@@ -314,7 +314,7 @@ class _SpecialistCard extends StatelessWidget {
                   return ContentImage(
                     imageUrl: url,
                     iconKey: 'booking_catalog',
-                    color: Midnight.muted,
+                    color: Midnight.imgBg,
                     iconSize: 22,
                     width: 48,
                     height: 48,
@@ -340,10 +340,10 @@ class _SpecialistCard extends StatelessWidget {
                   TextSpan(text: '${specialist.title} '),
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
-                    child: Icon(
-                      Icons.star_rounded,
-                      size: 10,
-                      color: Midnight.accent,
+                    child: BannaIcon(
+                      'ui_star',
+                      size: 11,
+                      color: Midnight.muted,
                     ),
                   ),
                   TextSpan(text: ' ${bookingArabicRating(specialist.rating)}'),
@@ -351,7 +351,7 @@ class _SpecialistCard extends StatelessWidget {
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: Midnight.muted, fontSize: 9),
+              style: MidnightType.meta.copyWith(color: Midnight.muted),
             ),
           ],
         ),
@@ -404,7 +404,7 @@ class _VenueRow extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 '${venue.tags} — ${bookingArabicDistance(venue.distanceKm)}',
-                style: TextStyle(color: Midnight.muted, fontSize: 9.5),
+                style: MidnightType.meta.copyWith(color: Midnight.muted),
               ),
             ],
           ),
@@ -422,7 +422,7 @@ class _VenueRow extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               venue.nextSlotLabel,
-              style: TextStyle(color: Midnight.muted, fontSize: 8.5),
+              style: MidnightType.meta.copyWith(color: Midnight.muted),
             ),
           ],
         ),
