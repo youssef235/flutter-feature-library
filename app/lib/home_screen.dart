@@ -522,15 +522,17 @@ class _AppsGrid extends StatelessWidget {
         ],
       );
     }
-    // Rows of three; RTL places the first child on the right.
+    // Four across on a desktop width, so a normal account fills one row
+    // instead of leaving a lone card on a second row. RTL puts the first
+    // child on the right.
     return Column(
       children: [
-        for (var i = 0; i < all.length; i += 3) ...[
+        for (var i = 0; i < all.length; i += 4) ...[
           if (i > 0) const SizedBox(height: 18),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (var j = 0; j < 3; j++) ...[
+              for (var j = 0; j < 4; j++) ...[
                 if (j > 0) const SizedBox(width: 18),
                 Expanded(
                   child: i + j < all.length ? all[i + j] : const SizedBox(),
@@ -651,7 +653,7 @@ class _AppCard extends StatelessWidget {
             children: [
               for (final m in [
                 timeLabel(app.createdAt),
-                '${arabicDigits(app.components.length)} مكوّنات',
+                '${latinDigits(app.components.length)} مكوّنات',
               ])
                 Text(m, style: TextStyle(color: Pui.muted, fontSize: 11)),
             ],

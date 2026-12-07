@@ -405,7 +405,7 @@ abstract final class PuiText {
 /// wheel and touch scroll work from anywhere on it, not only over the column.
 EdgeInsets puiGutter(
   BuildContext context, {
-  double maxWidth = 1120,
+  double maxWidth = 1200,
   double top = 18,
   double bottom = 32,
 }) {
