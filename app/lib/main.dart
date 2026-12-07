@@ -820,7 +820,11 @@ class _BannaAppState extends State<BannaApp> {
                     // token; this side only ever holds the customer token.
                     final session = await awaitEmbedSession();
                     if (session == null) {
-                      throw StateError('preview session did not arrive');
+                      // No session, no preview: an error the owner can read,
+                      // never the template's data under his app's name.
+                      throw const PreviewSessionRefused(
+                        'الصفحة ما باعتتش جلسة التطبيق',
+                      );
                     }
                     if (client != null) {
                       PreviewSession.applySession(
@@ -833,9 +837,16 @@ class _BannaAppState extends State<BannaApp> {
                   // Opened on its own, with no page around it: sign in from
                   // this origin's own session, the same call the preview
                   // panel makes. No owner token crosses into a frame here.
-                  if (client == null) return;
+                  if (client == null) {
+                    throw const PreviewSessionRefused('مفيش اتصال بالسيرفر');
+                  }
                   final own = ownerTokenHere();
-                  if (own != null) client.bearerToken = own;
+                  if (own == null) {
+                    throw const PreviewSessionRefused(
+                      'مفيش جلسة للمالك في المتصفح ده',
+                    );
+                  }
+                  client.bearerToken = own;
                   await PreviewSession.start(api: client, appId: ownerAppId);
                   return;
                 }

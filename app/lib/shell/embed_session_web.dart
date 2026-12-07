@@ -3,6 +3,7 @@ import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
 
+import '../preview_session.dart';
 import 'embed_frame_web.dart' show notifyParent;
 import 'embed_route.dart';
 
@@ -28,7 +29,15 @@ Future<EmbedSession?> awaitEmbedSession({
 
   listener = ((web.MessageEvent e) {
     if (e.origin != ownOrigin) return;
-    final got = EmbedMessage.sessionOf(e.data.dartify());
+    final data = e.data.dartify();
+    final refused = EmbedMessage.sessionFailedReasonOf(data);
+    if (refused != null) {
+      web.window.removeEventListener('message', listener);
+      if (done.isCompleted) return;
+      done.completeError(PreviewSessionRefused(refused));
+      return;
+    }
+    final got = EmbedMessage.sessionOf(data);
     if (got == null) return;
     finish((token: got.token, userId: got.userId, appId: got.appId));
   }).toJS;

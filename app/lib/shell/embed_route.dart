@@ -272,6 +272,11 @@ abstract final class EmbedMessage {
   /// boots. The page answers with [session], never with its own token.
   static const String hello = 'hello';
   static const String session = 'session';
+
+  /// The page could not get the app's session, so it sends the preview the
+  /// reason. The preview shows that and stops waiting: it never falls back
+  /// to the template's data.
+  static const String sessionFailed = 'session_failed';
   static const Set<String> allowedEvents = {ready, failed, hello};
 
   /// The event of a received message, or null when it must be ignored:
@@ -309,6 +314,24 @@ abstract final class EmbedMessage {
       userId: str(data['userId']),
       appId: str(data['appId']),
     );
+  }
+
+  /// The message a page sends its preview when it has no session for the
+  /// app, with the reason it shows.
+  static Map<String, Object?> sessionFailedMessage(String reason) => {
+    'type': type,
+    'event': sessionFailed,
+    'reason': reason.length > 120 ? reason.substring(0, 120) : reason,
+  };
+
+  /// The reason in a [sessionFailed] message, or null when the message is
+  /// not one.
+  static String? sessionFailedReasonOf(Object? data) {
+    if (data is! Map) return null;
+    if (data['type'] != type) return null;
+    if (data['event'] != sessionFailed) return null;
+    final r = data['reason'];
+    return r is String && r.isNotEmpty && r.length <= 120 ? r : null;
   }
 
   /// The message a page sends its preview with [session].

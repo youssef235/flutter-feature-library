@@ -1,6 +1,6 @@
-import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../preview_session.dart';
 import 'embed_frame.dart';
 
 /// Shown in the iframe when the embed route is given an id that is not a
@@ -25,16 +25,7 @@ class EmbedRejectedApp extends StatelessWidget {
 }
 
 /// A short Arabic reason for a failed preview start. No stack, no body.
-String embedFailureReason(Object error) {
-  if (error is ApiException) {
-    final s = error.statusCode;
-    if (s == 401 || s == 403) return 'السيرفر رفض فتح جلسة المعاينة (رمز $s)';
-    if (s != null && s >= 500) return 'السيرفر بيرجّع خطأ (رمز $s)';
-    if (s == null) return 'مفيش اتصال بالسيرفر';
-    return 'السيرفر رد برمز $s';
-  }
-  return 'مفيش اتصال بالسيرفر';
-}
+String embedFailureReason(Object error) => PreviewSession.reasonFor(error);
 
 /// Runs [start] (the preview's own sign-in) before showing [builder].
 /// Loading, an honest failure with a reason and a retry button are all

@@ -109,15 +109,25 @@ class _EmbedFrameState extends State<_EmbedFrame> {
   Future<void> _answerHello() async {
     final appId = widget.appId;
     if (appId == null) return;
-    final session = await PreviewSession.sessionFor(appId);
-    if (session == null) return;
+    final got = await PreviewSession.sessionFor(appId);
     final win = _iframe.contentWindow;
     if (win == null) return;
+    final token = got.token;
+    if (token == null) {
+      // No session for this app: the preview is told why and shows that.
+      // It is never handed the template's data instead.
+      win.postMessage(
+        EmbedMessage.sessionFailedMessage(got.reason ?? 'مفيش اتصال بالسيرفر')
+            .jsify(),
+        web.window.location.origin.toJS,
+      );
+      return;
+    }
     win.postMessage(
       EmbedMessage.sessionMessage(
-        token: session.token,
-        userId: session.userId,
-        appId: session.appId,
+        token: token,
+        userId: got.userId,
+        appId: got.appId,
       ).jsify(),
       web.window.location.origin.toJS,
     );

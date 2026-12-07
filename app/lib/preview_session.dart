@@ -3,6 +3,16 @@ import 'package:app_core/app_core.dart';
 
 import 'presets/presets.dart';
 
+/// The preview could not get a session for the app, and the reason it
+/// shows instead. A refused session is an error state, never a reason to
+/// show the template's sample data in place of the app's own.
+class PreviewSessionRefused implements Exception {
+  const PreviewSessionRefused(this.reason);
+  final String reason;
+  @override
+  String toString() => 'PreviewSessionRefused: $reason';
+}
+
 /// Platform-side preview of a template that is backed by an app pool
 /// (FE-7). The owner is signed in with a platform token; the store routes
 /// only accept an app token, so a preview signs in an anonymous customer of
@@ -116,17 +126,41 @@ class PreviewSession {
   /// The app's preview session, fetched here with the owner's own token.
   /// The owner token never leaves this side: what comes back is a customer
   /// token for that app, and that is what the preview receives.
-  static Future<({String token, String? userId, String? appId})?> sessionFor(
-    String appId,
-  ) async {
+  ///
+  /// A failed sign-in comes back with [reason] and no token, so the preview
+  /// can say what went wrong instead of falling back to the template.
+  static Future<
+    ({String? token, String? userId, String? appId, String? reason})
+  >
+  sessionFor(String appId) async {
     final api = client;
-    if (api == null) return null;
+    if (api == null) {
+      return (
+        token: null,
+        userId: null,
+        appId: null,
+        reason: 'مفيش اتصال بالسيرفر',
+      );
+    }
     try {
       final (token, uid) = await _fetch(api, appId);
-      return (token: token, userId: uid, appId: appId);
-    } catch (_) {
-      return null;
+      return (token: token, userId: uid, appId: appId, reason: null);
+    } catch (e) {
+      return (token: null, userId: null, appId: null, reason: reasonFor(e));
     }
+  }
+
+  /// A short Arabic reason for a failed preview sign-in. No stack, no body.
+  static String reasonFor(Object error) {
+    if (error is PreviewSessionRefused) return error.reason;
+    if (error is ApiException) {
+      final s = error.statusCode;
+      if (s == 401 || s == 403) return 'السيرفر رفض فتح جلسة المعاينة (رمز $s)';
+      if (s != null && s >= 500) return 'السيرفر بيرجّع خطأ (رمز $s)';
+      if (s == null) return 'مفيش اتصال بالسيرفر';
+      return 'السيرفر رد برمز $s';
+    }
+    return 'مفيش اتصال بالسيرفر';
   }
 
   /// Stamps a session the page handed the preview on its own client.
