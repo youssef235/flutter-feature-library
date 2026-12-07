@@ -221,7 +221,10 @@ class _Head extends StatelessWidget {
             ],
           ),
         ),
-        DashPrimaryButton(t, label: '+ تطبيق جديد', onTap: onNew),
+        // The sidebar already carries this button; the header repeats it
+        // only on the widths where the sidebar is dropped.
+        if (MediaQuery.sizeOf(context).width < 900)
+          DashPrimaryButton(t, label: '+ تطبيق جديد', onTap: onNew),
       ],
     );
   }
@@ -396,7 +399,7 @@ class _Table extends StatelessWidget {
             Expanded(child: _colHead('التطبيق')),
             _fixed(156, _colHead('النوع')),
             _fixed(140, _colHead('الحالة')),
-            _fixed(168, _colHead('أُنشئ')),
+            _fixed(168, _colHead('آخر تحديث')),
             _fixed(96, const SizedBox()),
           ],
         ),
@@ -431,11 +434,11 @@ class _AppRow extends StatelessWidget {
     // Both come from the server, never from a table in the app: the template's
     // Arabic name and the build's version. Missing means the cell stays empty.
     final rawType = app.settings['templateTitle'];
-    final typeName = rawType is String ? rawType : '';
+    final typeName = rawType is String && rawType.isNotEmpty ? rawType : '—';
     final rawVersion = app.settings['version'];
     final version = rawVersion is String && rawVersion.isNotEmpty
         ? 'v$rawVersion'
-        : (app.build == null ? 'مفيش build بعد' : '');
+        : (app.build == null ? 'مفيش بيلد بعد' : '');
     final action = switch (stage) {
       AppStage.ready => 'فتح',
       AppStage.building => 'تابع',
@@ -496,7 +499,7 @@ class _AppRow extends StatelessWidget {
                   style: t.p(
                     11.5,
                     FontWeight.w400,
-                    typeName.isEmpty ? t.muted : t.ink,
+                    typeName == '—' ? t.muted : t.ink,
                   ),
                 ),
               ),

@@ -329,7 +329,11 @@ class EmulatorSplitState extends State<EmulatorSplit> {
           child: TextButton.icon(
             key: const Key('wizard.emulator.open'),
             icon: const Icon(Icons.phone_iphone_rounded),
-            label: const Text('شوف المعاينة'),
+            label: const Text(
+              'شوف المعاينة',
+              style: TextStyle(decoration: TextDecoration.underline),
+            ),
+            style: TextButton.styleFrom(foregroundColor: Pui.ink),
             onPressed: () => showModalBottomSheet<void>(
               context: context,
               isScrollControlled: true,

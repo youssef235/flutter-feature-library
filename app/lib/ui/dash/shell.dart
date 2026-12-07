@@ -638,12 +638,14 @@ class DashChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(label, style: t.p(11, FontWeight.w400, active ? t.bg : t.ink)),
-            const SizedBox(width: 6),
-            Text(
-              dashDigits('$count'),
-              // Full strength, never a faded copy: a counter is text too.
-              style: t.p(10, FontWeight.w400, active ? t.bg : t.muted),
-            ),
+            if (count > 0) ...[
+              const SizedBox(width: 6),
+              Text(
+                dashDigits('$count'),
+                // Full strength, never a faded copy: a counter is text too.
+                style: t.p(10, FontWeight.w400, active ? t.bg : t.muted),
+              ),
+            ],
           ],
         ),
       ),
