@@ -7,6 +7,7 @@ import '../../app_pages.dart';
 import '../../apps_api.dart';
 import '../../apps_store.dart';
 import '../../pages/account_page.dart';
+import 'count.dart';
 import 'shell.dart';
 import 'template_page.dart';
 
@@ -199,7 +200,7 @@ class _Head extends StatelessWidget {
     final building = apps.where((a) => stageOf(a) == AppStage.building).length;
     final failed = apps.where((a) => stageOf(a) == AppStage.failed).length;
     final bits = <String>[
-      apps.isEmpty ? 'مفيش تطبيقات' : '${dashDigits('${apps.length}')} تطبيقات',
+      dashCount(apps.length, dashApps),
       if (building > 0) 'واحد قيد البناء',
       if (failed > 0) 'واحد فشل بناؤه',
     ];
