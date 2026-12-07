@@ -41,8 +41,10 @@ SLUG=$(printf '%s' "${APP_NAME:-}" | tr -c 'a-zA-Z0-9' '_' | sed 's/__*/_/g; s/^
 # the applicationId, so every non-alphanumeric becomes an underscore and repeats collapse.
 case "$SLUG" in [a-z]*) : ;; *) SLUG="a$SLUG" ;; esac
 if [ -z "$PKG" ] && "$PYTHON" "$INFO" composed "$TEMPLATE" && ! "$PYTHON" "$INFO" legacy-package-id "$TEMPLATE"; then
-  HASH=$(printf '%s' "$APP_ID" | sha256sum | cut -c1-12)
-  PKG="app.${SLUG}.a${HASH}"
+  # Canonical form: the app id alone, never the name. A rename must not ship as a
+  # different app, and the id carries no platform branding.
+  HASH=$(printf '%s' "$APP_ID" | sha256sum | cut -c1-16)
+  PKG="app.a${HASH}"
 elif [ -z "$PKG" ]; then
   SAFE=$(echo "$APP_ID" | tr -c 'a-z0-9' '_' | sed 's/__*/_/g; s/^_*//; s/_*$//' | cut -c1-24)
   [ -n "$SAFE" ] || SAFE="app"

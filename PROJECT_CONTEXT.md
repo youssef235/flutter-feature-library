@@ -123,7 +123,7 @@ Not real yet (stated honestly):
 GitHub Actions `build-apk.yml`, `workflow_dispatch` inputs: build_id, app_id,
 app_name, template, features (comma list), theme_mode, primary_color,
 secondary_color, api_base_url. `tools/gen_app.sh` sets the Android package id
-(`app.banna.gen.a<id>`) and label. The app reads dart-defines BANNA_APP_ID,
+(`app.a<16 hex of sha256(app id)>`, or the id the platform passes) and label. The app reads dart-defines BANNA_APP_ID,
 BANNA_APP_NAME, BANNA_TEMPLATE, BANNA_FEATURES, BANNA_THEME_MODE,
 BANNA_PRIMARY, BANNA_SECONDARY, API_BASE_URL. Output: private GitHub Release
 tag `apk-<build_id>`, asset `app-<app_id>.apk`. Debug signing in v1.

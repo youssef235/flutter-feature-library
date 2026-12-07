@@ -40,6 +40,12 @@ def apply_google_services(app):
         sys.exit("applicationId is not a literal in build.gradle.kts: the "
                  "generator did not give the app its own package")
     package = found.group(1)
+    # The id the platform registered in Firebase has to be the id gradle builds, or the
+    # app gets a token for a package nobody registered (or none at all).
+    wanted = (os.environ.get("BANNA_PACKAGE_ID", "") or "").strip()
+    if wanted and wanted != package:
+        sys.exit("build.gradle.kts carries %s but BANNA_PACKAGE_ID is %s: the build would ship a "
+                 "package the platform did not register" % (package, wanted))
     raw = (os.environ.get("BANNA_GOOGLE_SERVICES", "") or "").strip()
     target = os.path.join(app, "android", "app", "google-services.json")
     if not raw:
@@ -114,7 +120,8 @@ def main():
     # The app's own package id, when the caller knows it (the platform sends the
     # one registered with Firebase; the self-check sends one that exists in the
     # shipped google-services.json). Without it the export falls back to the
-    # generated app.<slug>.a<hash> package.
+    # canonical app.a<16 hex of sha256(app id)> package, which is derived from the
+    # app id alone so a rename cannot change it.
     pkg = env.get("BANNA_PACKAGE_ID", "").strip()
     if pkg:
         if not re.match(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$", pkg) or "banna" in pkg:

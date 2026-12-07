@@ -18,8 +18,8 @@ ck() { if [ "$2" != "$3" ]; then echo "FAIL $1: got '$2' want '$3'"; bad=1; fi; 
 # of a literal: the generator must still give each app its own package, and two
 # apps must never share one.
 printf 'val bannaApplicationId = (project.findProperty("bannaApplicationId") as String?) ?: "com.banna.store"\nandroid {\n    applicationId = bannaApplicationId\n}\n' > "$tmp/app/android/app/build.gradle.kts"
-vpkg1="app.v.a$(printf '%s' proof-var-1 | sha256sum | cut -c1-12)"
-vpkg2="app.v.a$(printf '%s' proof-var-2 | sha256sum | cut -c1-12)"
+vpkg1="app.a$(printf '%s' proof-var-1 | sha256sum | cut -c1-16)"
+vpkg2="app.a$(printf '%s' proof-var-2 | sha256sum | cut -c1-16)"
 ck variable-form "$(tools/gen_app.sh proof-var-1 V store)" "package=$vpkg1"
 ck variable-form-applied "$(grep -o 'applicationId = "[^"]*"' app/android/app/build.gradle.kts)" "applicationId = \"$vpkg1\""
 tools/gen_app.sh proof-var-2 V store >/dev/null
@@ -33,15 +33,15 @@ tools/gen_app.sh proof-var-3 V store >/dev/null 2>&1; ck variable-form-missing-a
 echo 'applicationId = "x"' > "$tmp/app/android/app/build.gradle.kts"
 # a preset id still works, and keeps the legacy / composed package id schemes
 ck legacy "$(tools/gen_app.sh proof-rest-1 R restaurant)" "package=app.r.aproof_rest_1"
-ck composed "$(tools/gen_app.sh proof-store-1 S store)" "package=app.s.a$(printf '%s' proof-store-1 | sha256sum | cut -c1-12)"
-# A two-word app name used to derive "app.my-shop.a…". A hyphen is not a package segment,
-# so the id reached build.gradle.kts and the export stopped where it reads the literal.
-ck two-word-applied "$(tools/gen_app.sh proof-two-1 "My Shop" store)" \
-  "package=app.my_shop.a$(printf '%s' proof-two-1 | sha256sum | cut -c1-12)"
-ck two-word-valid "$(grep -o 'applicationId = "[^"]*"' app/android/app/build.gradle.kts | grep -cE '^applicationId = "[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+"$')" 1
-# A name that starts with a digit still yields a package segment that starts with a letter.
-ck digit-name-applied "$(tools/gen_app.sh proof-two-2 "24 Hours" store)" \
-  "package=app.a24_hours.a$(printf '%s' proof-two-2 | sha256sum | cut -c1-12)"
+ck composed "$(tools/gen_app.sh proof-store-1 S store)" "package=app.a$(printf '%s' proof-store-1 | sha256sum | cut -c1-16)"
+# Canonical id: the app id alone. Two different names for one app give one id, and the
+# id is a valid package id that the build's Firebase gate can match.
+ck name-irrelevant-a "$(tools/gen_app.sh proof-two-1 "My Shop" store)" "package=app.a$(printf '%s' proof-two-1 | sha256sum | cut -c1-16)"
+ck name-irrelevant-b "$(tools/gen_app.sh proof-two-1 "24 Hours" store)" "package=app.a$(printf '%s' proof-two-1 | sha256sum | cut -c1-16)"
+ck canonical-valid "$(grep -o 'applicationId = "[^"]*"' app/android/app/build.gradle.kts | grep -cE '^applicationId = "app\.a[0-9a-f]{16}"$')" 1
+# An id the platform passed is authoritative: nothing derived replaces it.
+ck explicit-wins "$(tools/gen_app.sh proof-two-2 "My Shop" store app.a0123456789abcdef)" "package=app.a0123456789abcdef"
+ck explicit-applied "$(grep -o 'applicationId = "[^"]*"' app/android/app/build.gradle.kts)" 'applicationId = "app.a0123456789abcdef"'
 echo '{"template":"restaurant"}' > flat.json
 # restaurant is composed but keeps the legacy id (installed apps must update, not duplicate)
 python3 tools/preset_info.py composed restaurant; ck restaurant-composed $? 0
@@ -55,7 +55,7 @@ echo '{"name":"A","settings":{"template":"store","features":["auth","store_catal
 ck bp-template "$(python3 tools/preset_info.py template @bp.json)" store
 ck bp-features "$(python3 tools/preset_info.py features @bp.json)" auth,store_catalog
 ck flat-features "$(python3 tools/preset_info.py features @flat.json)" "$(python3 -c "import json;print(','.join(json.load(open('docs/presets/restaurant.json'))['components']))")"
-ck bp-gen "$(tools/gen_app.sh a1 A @bp.json)" "package=app.a.a$(printf '%s' a1 | sha256sum | cut -c1-12)"
+ck bp-gen "$(tools/gen_app.sh a1 A @bp.json)" "package=app.a$(printf '%s' a1 | sha256sum | cut -c1-16)"
 # a preset added as data only is accepted, not composed
 sed 's/"id": "blank"/"id": "cafe"/' docs/presets/blank.json > docs/presets/cafe.json
 ck new-preset "$(python3 tools/preset_info.py template cafe)" cafe
