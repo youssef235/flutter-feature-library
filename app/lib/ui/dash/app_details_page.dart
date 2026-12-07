@@ -320,7 +320,7 @@ class _Side extends StatelessWidget {
       _Info(t, label: 'الحالة', value: _stateWord(app)),
       _Info(
         t,
-        label: 'اتخلق',
+        label: 'تاريخ الإنشاء',
         value: _date(app.createdAt),
       ),
       _Info(
