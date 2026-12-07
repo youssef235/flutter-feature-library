@@ -1,0 +1,115 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_store_catalog/feature_store_catalog.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _product = StoreProduct(
+  id: 'sp-1',
+  categoryId: 'scat-shoes',
+  name: 'سنيكرز إير رانر',
+  brand: 'ستايل',
+  description: 'حذاء خفيف',
+  price: 1499,
+  rating: 4.6,
+  ratingCount: 120,
+  soldCount: 40,
+);
+
+/// A store with one new product, so the home has a hero and a row.
+final class _OneProduct implements StoreCatalogRepository {
+  @override
+  Future<StoreHome> home() async => StoreHome(
+    storeName: 'متجر يوسف',
+    categories: const [],
+    flashProducts: const [],
+    flashEndsAt: DateTime(2027),
+    newProducts: const [_product],
+    featuredProducts: const [],
+  );
+
+  @override
+  Future<StoreProduct> product(String productId) async => _product;
+
+  @override
+  Future<StoreReviewSummary> reviewSummary(String productId) async =>
+      StoreReviewSummary(
+        productId: productId,
+        average: 4.6,
+        count: 120,
+        distribution: const {5: 0.8, 4: 0.2, 3: 0, 2: 0, 1: 0},
+      );
+
+  @override
+  Future<List<StoreReview>> reviews(
+    String productId, {
+    String filter = 'newest',
+    String? sizeLabel,
+  }) async => const [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The cart route the host supplies (rule 11: the catalog never imports the
+/// cart), and the two taps that used to go to the wrong screen.
+void main() {
+  late EventBus bus;
+
+  setUp(() => bus = EventBus());
+  tearDown(() => bus.dispose());
+
+  Future<StoreCatalogCubit> pumpHome(WidgetTester tester) async {
+    final cubit = StoreCatalogCubit(
+      repository: _OneProduct(),
+      eventBus: bus,
+      cartRoute: '/store-cart',
+    );
+    addTearDown(cubit.close);
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.load());
+    await tester.pumpWidget(
+      MaterialApp(
+        routes: {
+          '/store-cart': (_) => const Text('شاشة السلة'),
+        },
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreHomeScreen(config: StoreCatalogConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    return cubit;
+  }
+
+  testWidgets('the bag in the top bar opens the cart, not the categories', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+
+    await tester.tap(find.byKey(const Key('home.cart')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('شاشة السلة'), findsOneWidget);
+  });
+
+  testWidgets('a product hero opens that product, not the categories', (
+    tester,
+  ) async {
+    final cubit = await pumpHome(tester);
+
+    await tester.tap(find.byKey(const Key('store_home.hero')));
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(cubit.state.selectedProduct?.id, 'sp-1');
+    expect(find.byKey(const Key('store_product.back')), findsOneWidget);
+  });
+}

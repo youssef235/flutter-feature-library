@@ -116,12 +116,28 @@ class StoreHomeScreen extends StatelessWidget {
                 storeName: storeName,
                 cartCount: cartCount,
                 onSearch: () => _push(context, const StoreSearchScreen()),
-                onCart: () => _push(context, const StoreCategoriesScreen()),
+                // The bag opens the cart the host supplied (rule 11: the
+                // catalog never imports the cart). It used to open the
+                // categories, so the cart was unreachable from the home.
+                onCart: () {
+                  final route = context.read<StoreCatalogCubit>().cartRoute;
+                  if (route != null) Navigator.of(context).pushNamed(route);
+                },
               ),
               if (hero != null)
                 _Hero(
                   data: hero,
-                  onTap: () => _push(context, const StoreCategoriesScreen()),
+                  // A hero that is one product opens that product; only a
+                  // banner with no product behind it falls back to the
+                  // categories.
+                  onTap: () {
+                    final id = hero.productId;
+                    if (id != null) {
+                      _openProduct(context, id);
+                    } else {
+                      _push(context, const StoreCategoriesScreen());
+                    }
+                  },
                 ),
               if (home.categories.isNotEmpty)
                 _CategoryRow(
