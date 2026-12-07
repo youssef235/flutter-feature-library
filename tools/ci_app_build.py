@@ -124,6 +124,9 @@ def main():
                       ("--card", "cardColor"), ("--background", "backgroundColor")):
         if req[key]:
             cmd += [flag, req[key]]
+    # The exported source carries a ready launch configuration, and the backend url is
+    # part of it: whoever opens the folder presses Run and reaches this build's API.
+    cmd += ["--api-base-url", api]
     subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     src = os.path.join(work, "src")
     with zipfile.ZipFile(zp) as z:

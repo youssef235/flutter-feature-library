@@ -244,7 +244,10 @@ def main():
     ap.add_argument("--secondary", default="")
     ap.add_argument("--card", default="")
     ap.add_argument("--background", default="")
+    ap.add_argument("--api-base-url", default="")
     a = ap.parse_args()
+    if a.api_base_url and not a.api_base_url.startswith("https://"):
+        sys.exit("--api-base-url must be an https:// url")
     # The brand travels with the source: blueprint.json is the source of truth,
     # the command line only overrides it.
     if a.blueprint:
@@ -329,6 +332,20 @@ def main():
                 files[os.path.relpath(p, root).replace(os.sep, "/")] = open(p, "rb").read()
         files["blueprint.json"] = bp.encode()
         files["README-EXPORT.md"] = readme.encode()
+        # Pressing Run in VS Code has to work with nothing chosen or pasted, so the
+        # export carries the launch configuration the CI itself uses: the generated
+        # entry point plus every define this app was built with.
+        defines = ["BANNA_AUTH_MODE=app", "BANNA_APP_ID=%s" % a.app_id, "BANNA_APP_NAME=%s" % a.app_name,
+                   "BANNA_TEMPLATE=%s" % preset, "BANNA_FEATURES=%s" % selected,
+                   "BANNA_THEME_MODE=%s" % a.theme_mode, "BANNA_PRIMARY=%s" % a.primary,
+                   "BANNA_SECONDARY=%s" % a.secondary, "BANNA_CARD=%s" % a.card, "BANNA_BG=%s" % a.background]
+        if a.api_base_url:
+            defines.insert(1, "API_BASE_URL=%s" % a.api_base_url)
+        launch = {"version": "0.2.0", "configurations": [{
+            "name": a.app_name or a.app_id, "type": "dart", "request": "launch",
+            "program": "lib/main_generated.dart",
+            "args": ["--dart-define=" + d for d in defines]}]}
+        files[".vscode/launch.json"] = (json.dumps(launch, ensure_ascii=False, indent=2) + "\n").encode()
         inputs = {"library_sha": head, "catalog_sha": catalog, "preset": preset, "features": ids, "app_id": a.app_id,
                   "app_name": a.app_name,
                   "theme": {"mode": a.theme_mode, "primary": a.primary, "secondary": a.secondary,
@@ -374,7 +391,13 @@ same commit give the same zip.
 
 This zip is one Flutter project: `pubspec.yaml`, `lib/`, `android/` and `packages/`
 (the core and the features this app uses) all live in this folder. Open the folder in
-VS Code and run from here; nothing has to be assembled by hand.
+VS Code and press Run: `.vscode/launch.json` already points at the generated entry point
+(`lib/main_generated.dart`) and passes this app's defines, so there is nothing to choose
+or paste. There is no `lib/main.dart` in an export, so a bare `flutter run` with no launch
+configuration has no target to start.
+
+If this export was not given a backend url, the launch configuration has no
+`API_BASE_URL` and you add `--dart-define=API_BASE_URL=<your backend url>` to it.
 
     flutter pub get
     flutter build apk --release -t lib/main_generated.dart \\
