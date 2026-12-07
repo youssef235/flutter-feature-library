@@ -103,15 +103,16 @@ void main() {
     expect(find.textContaining('وبناءاتك'), findsNothing);
   });
 
-  testWidgets('without an app name the header keeps the platform name', (
+  testWidgets('without an app name the header shows no name at all', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(harness());
-    expect(find.text('بَنّاء'), findsOneWidget);
-    expect(find.text('منصة توليد التطبيقات'), findsOneWidget);
+    // No brand means no name: the platform's name is never a fallback.
+    expect(find.textContaining('بَنّاء'), findsNothing);
+    expect(find.textContaining('منصة توليد'), findsNothing);
   });
 
   testWidgets('register screen of a generated app has no platform wording', (

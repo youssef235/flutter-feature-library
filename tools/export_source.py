@@ -128,6 +128,69 @@ def _drop_fake_branches(text):
         text = text[: m.start()] + text[j + 1 :]
 
 
+def _drop_class(text, name):
+    """Remove `class <name> ... { ... }` and the doc comment above it."""
+    m = re.search(r"\n(?:///[^\n]*\n)*class " + re.escape(name) + r"\b", text)
+    if not m:
+        return text
+    i = text.find("{", m.end())
+    depth, j = 0, i
+    while j < len(text):
+        if text[j] == "{":
+            depth += 1
+        elif text[j] == "}":
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    return text[: m.start()] + text[j + 1 :]
+
+
+def strip_platform_brand(tmp):
+    """A customer's app never wears the platform's name. The two places that
+    carried it are builder UI that the export pulled in by import: the badge
+    widget and the preview banner line. Both are unreachable in a generated app,
+    so they leave with the platform name."""
+    touched = []
+    pui = os.path.join(tmp, "app/lib/ui/pui.dart")
+    if os.path.isfile(pui):
+        t = open(pui, encoding="utf-8").read()
+        n = _drop_class(t, "PuiBrand")
+        if n != t:
+            open(pui, "w", encoding="utf-8").write(n)
+            touched.append("dropped PuiBrand from app/lib/ui/pui.dart")
+    shell = os.path.join(tmp, "app/lib/shell/preview_shell.dart")
+    if os.path.isfile(shell):
+        t = open(shell, encoding="utf-8").read()
+        n = re.sub(r"(?:^///[^\n]*\n)*^const String previewDataNotice =\s*\n?[^;]*;\n", "", t, flags=re.M)
+        if n != t:
+            open(shell, "w", encoding="utf-8").write(n)
+            touched.append("dropped previewDataNotice from app/lib/shell/preview_shell.dart")
+    return touched
+
+
+def platform_name_hits(root):
+    """Every exported Dart file that still names the platform. A generated app
+    must carry the customer's brand only, so this is a hard stop, not a warning.
+    Library tests that assert the platform name's absence are dropped instead:
+    they are the library's own tests, not the app's code."""
+    hits = []
+    for d, _, fs in os.walk(root):
+        for f in fs:
+            if not f.endswith(".dart"):
+                continue
+            if os.sep + "test" + os.sep in d + os.sep:
+                continue
+            p = os.path.join(d, f)
+            try:
+                t = open(p, encoding="utf-8").read()
+            except UnicodeDecodeError:
+                continue
+            if "\u0628\u064e\u0646\u0651\u0627\u0621" in t or "بَنّاء" in t:
+                hits.append(os.path.relpath(p, root))
+    return hits
+
+
 def strip_demo(tmp):
     """A generated app talks to the backend. The `fake_*_repository.dart` files are
     the preview fixtures the builder's own preview runs on; in a customer's source
@@ -171,8 +234,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--template", required=True)
     ap.add_argument("--app-id", required=True)
-    ap.add_argument("--app-name", required=True)
+    ap.add_argument("--app-name", default="")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--blueprint", default="")
     ap.add_argument("--features", default="")
     ap.add_argument("--theme-mode", default="light")
     ap.add_argument("--primary", default="")
@@ -180,6 +244,20 @@ def main():
     ap.add_argument("--card", default="")
     ap.add_argument("--background", default="")
     a = ap.parse_args()
+    # The brand travels with the source: blueprint.json is the source of truth,
+    # the command line only overrides it.
+    if a.blueprint:
+        bp_in = json.load(open(a.blueprint, encoding="utf-8"))
+        a.app_name = a.app_name or bp_in.get("name", "")
+        st = bp_in.get("settings", {})
+        a.theme_mode = a.theme_mode or st.get("themeMode", "light")
+        a.primary = a.primary or st.get("primaryColor", "")
+        a.secondary = a.secondary or st.get("secondaryColor", "")
+        a.card = a.card or st.get("cardColor", "")
+        a.background = a.background or st.get("backgroundColor", "")
+    if not a.app_name.strip():
+        sys.exit("no brand: an export needs the app's own name (blueprint.json or --app-name). "
+                 "A customer app never falls back to the platform name.")
     info = os.path.join(ROOT, "tools/preset_info.py")
     preset = sh([sys.executable, info, "template", a.template], ROOT).strip()
     if subprocess.run([sys.executable, info, "composed", preset], cwd=ROOT).returncode != 0:
@@ -218,6 +296,25 @@ def main():
                            "card": a.card, "background": a.background,
                            "sha": head[:7], "selected": selected}
         demo = strip_demo(tmp)
+        brand = strip_platform_brand(tmp)
+        for part in ("app", "core", "features"):
+            base = os.path.join(tmp, part)
+            for d, _, fs in os.walk(base):
+                if os.sep + "test" + os.sep not in d + os.sep:
+                    continue
+                for f in fs:
+                    p = os.path.join(d, f)
+                    if f.endswith(".dart"):
+                        try:
+                            if "بَنّاء" in open(p, encoding="utf-8").read():
+                                os.remove(p)
+                        except UnicodeDecodeError:
+                            pass
+        hits = []
+        for part in ("app", "core", "features"):
+            hits += platform_name_hits(os.path.join(tmp, part))
+        if hits:
+            sys.exit("platform name still in the export: " + ", ".join(hits[:5]))
         root = flatten(tmp)
         files = {}
         for d, dirs, fs in os.walk(root):

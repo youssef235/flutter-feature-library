@@ -191,9 +191,11 @@ Future<void> main() async {
     AuthFeature(
       config: AuthConfig(
         socialLogin: !BuildConfig.isGenerated,
-        appName: BuildConfig.isGenerated && BuildConfig.appName.isNotEmpty
-            ? BuildConfig.appName
-            : null,
+        // The platform's own screens name themselves here; a generated app
+        // passes its own brand and never inherits this one.
+        appName: BuildConfig.isGenerated
+            ? (BuildConfig.appName.isEmpty ? null : BuildConfig.appName)
+            : 'بَنّاء',
       ),
       repository: apiClient == null
           ? null

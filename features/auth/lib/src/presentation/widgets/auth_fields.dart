@@ -133,8 +133,9 @@ class AuthShell extends StatelessWidget {
   }
 }
 
-/// A generated app shows its own name and no platform tagline. Null keeps
-/// the platform name and tagline, for the platform's own auth screens.
+/// A generated app shows its own name. There is no fallback: an app without a
+/// brand shows no name at all, never the platform's — the platform's own auth
+/// screens pass their name in explicitly.
 class _AuthBrandName extends StatelessWidget {
   const _AuthBrandName({this.name});
 
@@ -145,21 +146,13 @@ class _AuthBrandName extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text(
-        name ?? 'بَنّاء',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: MidnightType.brand.copyWith(fontSize: 20, color: Midnight.ink),
-      ),
-      if (name == null) ...[
-        const SizedBox(height: 2),
+      if (name != null && name!.isNotEmpty)
         Text(
-          'منصة توليد التطبيقات',
+          name!,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: MidnightType.link.copyWith(color: Midnight.muted),
+          style: MidnightType.brand.copyWith(fontSize: 20, color: Midnight.ink),
         ),
-      ],
     ],
   );
 }
