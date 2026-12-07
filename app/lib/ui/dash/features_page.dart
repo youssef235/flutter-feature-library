@@ -379,13 +379,8 @@ class _Chip extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               dashDigits('$count'),
-              style: t
-                  .p(10, FontWeight.w400, active ? t.bg : t.muted)
-                  .copyWith(
-                    color: active
-                        ? t.bg.withValues(alpha: .6)
-                        : t.muted.withValues(alpha: .6),
-                  ),
+              // Full strength, never a faded copy: a counter is text too.
+              style: t.p(10, FontWeight.w400, active ? t.bg : t.muted),
             ),
           ],
         ),
