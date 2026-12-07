@@ -206,11 +206,7 @@ class _AgentHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
                 border: Border.all(color: Midnight.line),
               ),
-              child: Icon(
-                Icons.headset_mic,
-                size: 18,
-                color: Midnight.ink,
-              ),
+              child: BannaIcon('support', size: 18, color: Midnight.ink),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -226,9 +222,27 @@ class _AgentHeader extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 3),
-                  Text(
-                    'متصل الآن — بيرد خلال دقيقة',
-                    style: TextStyle(fontSize: 10, color: SemanticColors.success),
+                  // Available is a status: a dot and a word, not a green line.
+                  Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Midnight.positive,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          'متصل الآن — بيرد خلال دقيقة',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 10, color: Midnight.muted),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
