@@ -46,7 +46,7 @@ if [ -n "${BANNA_KEYSTORE_B64:-}" ]; then
   keytool -list -v -keystore "$tmp/held.p12" \
     -storepass "${BANNA_KEYSTORE_PASSWORD:?}" \
     -alias "${BANNA_KEY_ALIAS:-banna}" |
-    grep -E '^(Alias name|Owner|Issuer|Valid from|SHA1|SHA256):' || true
+    grep -E '^[[:space:]]*(Alias name|Owner|Issuer|Valid from|SHA1|SHA256):' || true
 else
   echo "[cert] this build held no keystore (BANNA_KEYSTORE_B64 is empty);"
   echo "[cert] the certificate above is the only evidence for this apk"
