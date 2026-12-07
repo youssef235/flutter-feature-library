@@ -270,18 +270,12 @@ class _Banner extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       filterQuality: FilterQuality.medium,
     );
-    // A phone fills the row. A wide screen keeps the art's own 3:1 shape at a
-    // capped height instead of stretching it into a letterbox slice that cuts
-    // the phone in the drawing in half.
-    if (width < 700) {
-      return SizedBox(height: 132, width: double.infinity, child: ClipRect(child: art));
-    }
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: SizedBox(
-        height: 200,
-        child: AspectRatio(aspectRatio: 1600 / 533, child: ClipRect(child: art)),
-      ),
+    // A hero band: the full content width at a fixed height, cropped from the
+    // art's start side, so it spans the screen exactly as the cards under it.
+    return SizedBox(
+      height: width < 700 ? 132 : 200,
+      width: double.infinity,
+      child: ClipRect(child: art),
     );
   }
 }
@@ -427,14 +421,20 @@ class _Filters extends StatelessWidget {
         ],
       );
     }
-    return Row(
-      children: [
-        Expanded(
-          child: Wrap(spacing: 7, runSpacing: 7, children: chips),
-        ),
-        const SizedBox(width: 16),
-        field,
-      ],
+    // One group at the start of the row: the chips, then the field beside
+    // them. Splitting them to the two edges left a dead gap in the middle.
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Wrap(spacing: 7, runSpacing: 7, children: chips),
+          ),
+          const SizedBox(width: 16),
+          field,
+        ],
+      ),
     );
   }
 }
