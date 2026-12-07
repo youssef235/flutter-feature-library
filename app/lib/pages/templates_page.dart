@@ -260,19 +260,11 @@ class TypeCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: Pui.surface,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(2),
           border: Border.all(
-            color: selected ? Pui.primary : Pui.line,
-            width: selected ? 2 : 1,
+            color: selected ? Pui.accent : Pui.line,
+            width: selected ? 1.5 : 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: (selected ? Pui.primary : const Color(0xFF1E3A8A))
-                  .withValues(alpha: selected ? 0.22 : 0.07),
-              blurRadius: selected ? 26 : 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -281,16 +273,7 @@ class TypeCard extends StatelessWidget {
               Container(
                 height: artHeight,
                 padding: const EdgeInsets.only(top: 12),
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, 0.3),
-                    radius: 0.9,
-                    colors: [
-                      Color(template.colorValue).withValues(alpha: 0.18),
-                      Color(template.colorValue).withValues(alpha: 0.0),
-                    ],
-                  ),
-                ),
+                decoration: const BoxDecoration(color: Pui.surface2),
                 child: Stack(
                   children: [
                     Positioned.fill(
@@ -312,13 +295,14 @@ class TypeCard extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Color(template.colorValue),
-                            borderRadius: BorderRadius.circular(8),
+                            color: Pui.surface,
+                            borderRadius: BorderRadius.circular(2),
+                            border: Border.all(color: Pui.line),
                           ),
                           child: Text(
                             template.kind,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: Pui.ink,
                               fontSize: 10,
                               fontWeight: FontWeight.w900,
                               letterSpacing: .4,
@@ -333,13 +317,13 @@ class TypeCard extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: Color(template.colorValue),
-                            shape: BoxShape.circle,
+                            color: Pui.accent,
+                            borderRadius: BorderRadius.circular(2),
                           ),
                           child: const Icon(
                             Icons.check_rounded,
                             size: 16,
-                            color: Colors.white,
+                            color: Color(0xFFF6F2EA),
                           ),
                         ),
                       ),
@@ -382,7 +366,7 @@ class TypeCard extends StatelessWidget {
                     children: [
                       _stat(
                         Icons.settings_outlined,
-                        '${arabicDigits(template.components.length)} مكونات',
+                        '${latinDigits(template.components.length)} مكونات',
                       ),
                       Container(width: 1, height: 36, color: Pui.line),
                       _stat(
@@ -396,14 +380,16 @@ class TypeCard extends StatelessWidget {
                     height: 44,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: selected ? Pui.primary : Pui.surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Pui.primary, width: 1.5),
+                      color: selected ? Pui.accent : Pui.surface,
+                      borderRadius: BorderRadius.circular(2),
+                      border: Border.all(color: Pui.accent),
                     ),
                     child: Text(
                       selected ? 'القالب مختار' : 'اختر القالب',
                       style: TextStyle(
-                        color: selected ? Colors.white : Pui.primary,
+                        color: selected
+                            ? const Color(0xFFF6F2EA)
+                            : Pui.accent,
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                       ),

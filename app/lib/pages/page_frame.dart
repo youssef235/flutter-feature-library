@@ -115,9 +115,18 @@ class ResponsiveGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
-      final cols = compact
+      var cols = compact
           ? (c.maxWidth >= 680 ? 4 : (c.maxWidth >= 520 ? 3 : 2))
-          : (c.maxWidth >= 900 ? 3 : (c.maxWidth >= 620 ? 2 : 1));
+          : (c.maxWidth >= 1000
+                ? 4
+                : c.maxWidth >= 620
+                ? 2
+                : 1);
+      // Never leave one card alone on the last row: drop a column when the
+      // count would end with a single orphan.
+      if (cols > 2 && children.length > cols && children.length % cols == 1) {
+        cols -= 1;
+      }
       // Rows of equal-height cells, so cards of different text length line up.
       return Column(
         children: [
