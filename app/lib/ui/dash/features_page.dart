@@ -89,17 +89,6 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
   /// requirement pulled in with them.
   final Set<String> _manual = {};
 
-  /// How many of the picked ones came along with another feature. Zero when
-  /// that is none of them or all of them, where the line would only add noise.
-  int get _autoCount {
-    final on = _picked.where(_allowed.contains).length;
-    final auto = _picked
-        .where(_allowed.contains)
-        .where((id) => !_manual.contains(id))
-        .length;
-    return auto == 0 || auto == on ? 0 : auto;
-  }
-
   void _toggle(String id) {
     if (_locked(id) || _required(id)) return;
     setState(() {
@@ -181,7 +170,7 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
                   t,
                   picked: _picked.where(_allowed.contains).length,
                   total: _allowed.length,
-                  auto: _autoCount,
+                  mine: _manual.where(_allowed.contains).length,
                 ),
                 const SizedBox(height: 6),
                 _List(
@@ -375,25 +364,25 @@ class _Count extends StatelessWidget {
     this.t, {
     required this.picked,
     required this.total,
-    this.auto = 0,
+    this.mine = 0,
   });
 
   final Dash t;
   final int picked;
   final int total;
 
-  /// The ones that came along because another feature needs them, so nobody
-  /// thinks they picked ten by hand.
-  final int auto;
+  /// The ones the owner ticked by hand; the rest came with the template or
+  /// with another feature, and the line says so.
+  final int mine;
 
   @override
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerEnd,
     child: Text(
-      auto > 0
-          ? '${dashDigits('$picked')} من ${dashDigits('$total')} مختار · '
-                '${dashDigits('$auto')} منهم بييجوا مع القالب'
-          : '${dashDigits('$picked')} من ${dashDigits('$total')} مختار',
+      mine > 0 && mine < picked
+          ? '${dashDigits('$picked')} من ${dashDigits('$total')} في التطبيق · '
+                '${dashDigits('$mine')} اختارتهم بنفسك'
+          : '${dashDigits('$picked')} من ${dashDigits('$total')} في التطبيق',
       style: t.p(11, FontWeight.w400, t.muted),
     ),
   );
