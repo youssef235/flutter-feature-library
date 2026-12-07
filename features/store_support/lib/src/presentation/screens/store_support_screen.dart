@@ -92,7 +92,9 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                         padding: EdgeInsets.symmetric(vertical: 6),
                         child: Text(
                           'النهاردة',
-                          style: TextStyle(fontSize: 10, color: Midnight.muted),
+                          style: MidnightType.micro.copyWith(
+                            color: Midnight.muted,
+                          ),
                         ),
                       ),
                     ),
@@ -116,18 +118,13 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     decoration: BoxDecoration(
-                      color: Midnight.glass2,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: MidnightTint.violet.acc.withValues(alpha: 0.333),
-                      ),
+                      border: Border.all(color: Midnight.line),
                     ),
                     child: Text(
                       storeQuickReplies[i],
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFFC4B5FD),
+                      style: MidnightType.micro.copyWith(
+                        color: Midnight.ink,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -143,23 +140,29 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                     controller: _composer,
                     textInputAction: TextInputAction.send,
                     onSubmitted: _send,
-                    style: TextStyle(fontSize: 12, color: Midnight.ink),
+                    style: MidnightType.body.copyWith(color: Midnight.ink),
                     decoration: InputDecoration(
                       hintText: 'اكتب رسالتك...',
-                      hintStyle: TextStyle(fontSize: 12, color: Midnight.muted),
+                      hintStyle: MidnightType.body.copyWith(
+                        color: Midnight.muted,
+                      ),
                       filled: true,
-                      fillColor: Midnight.glass,
+                      fillColor: Midnight.bg,
                       contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 16,
+                        horizontal: 14,
+                        vertical: 14,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.zero,
                         borderSide: BorderSide(color: Midnight.line),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.zero,
                         borderSide: BorderSide(color: Midnight.line),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: Midnight.accent),
                       ),
                     ),
                   ),
@@ -170,15 +173,8 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                   child: Container(
                     width: 48,
                     height: 48,
-                    decoration: BoxDecoration(
-                      gradient: MidnightTint.violet.gradient,
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Icon(
-                      Icons.send,
-                      size: 18,
-                      color: MidnightTint.violet.ink,
-                    ),
+                    color: Midnight.accent,
+                    child: Icon(Icons.send, size: 18, color: Midnight.bg),
                   ),
                 ),
               ],
@@ -199,43 +195,38 @@ class _AgentHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-      child: GlassCard(
-        radius: 18,
+      child: Container(
+        padding: const EdgeInsets.all(MidnightSpace.x3),
+        decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
         child: Row(
           children: [
             Container(
               width: 36,
               height: 36,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: MidnightTint.violet.gradient,
-              ),
+              decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
               child: Text(
                 'ر',
-                style: TextStyle(
-                  color: MidnightTint.violet.ink,
-                  fontWeight: FontWeight.w800,
+                style: MidnightType.bodyStrong.copyWith(
+                  color: Midnight.accent,
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: MidnightSpace.x3),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'ريهام — فريق الدعم',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14,
-                      color: Midnight.ink,
-                    ),
+                    style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
                   ),
-                  SizedBox(height: 3),
+                  const SizedBox(height: 3),
                   Text(
                     'متاحة الآن — بترد في دقايق',
-                    style: TextStyle(fontSize: 10, color: SemanticColors.success),
+                    style: MidnightType.micro.copyWith(
+                      color: SemanticColors.success,
+                    ),
                   ),
                 ],
               ),
@@ -257,7 +248,7 @@ class _MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isUser = message.isFromUser;
-    final fg = isUser ? MidnightTint.violet.ink : Midnight.ink;
+    final fg = isUser ? Midnight.bg : Midnight.ink;
     final bubble = Container(
       margin: const EdgeInsets.symmetric(vertical: 5),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -265,14 +256,7 @@ class _MessageBubble extends StatelessWidget {
         maxWidth: MediaQuery.of(context).size.width * 0.78,
       ),
       decoration: BoxDecoration(
-        gradient: isUser ? MidnightTint.violet.gradient : null,
-        color: isUser ? null : Midnight.glass,
-        borderRadius: BorderRadiusDirectional.only(
-          topStart: const Radius.circular(16),
-          topEnd: const Radius.circular(16),
-          bottomStart: Radius.circular(isUser ? 16 : 4),
-          bottomEnd: Radius.circular(isUser ? 4 : 16),
-        ),
+        color: isUser ? Midnight.accent : Midnight.bg,
         border: isUser ? null : Border.all(color: Midnight.line),
       ),
       child: Column(
@@ -280,19 +264,17 @@ class _MessageBubble extends StatelessWidget {
         children: [
           Text(
             message.body,
-            style: TextStyle(
-              fontSize: 12.5,
+            style: MidnightType.body.copyWith(
               height: 1.6,
-              fontWeight: isUser ? FontWeight.w800 : FontWeight.w500,
+              fontWeight: isUser ? FontWeight.w600 : FontWeight.w400,
               color: fg,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             isUser ? '${_arabicTime(message.at)} ✓✓' : _arabicTime(message.at),
-            style: TextStyle(
-              fontSize: 9,
-              color: isUser ? const Color(0x99000000) : Midnight.muted,
+            style: MidnightType.micro.copyWith(
+              color: isUser ? Midnight.bg.withValues(alpha: .75) : Midnight.muted,
             ),
           ),
         ],

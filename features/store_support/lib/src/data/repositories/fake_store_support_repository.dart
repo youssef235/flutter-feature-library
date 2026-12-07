@@ -18,7 +18,7 @@ final class FakeStoreSupportRepository implements StoreSupportRepository {
             'من دعم ستايل هب. أقدر أساعدك في إيه النهاردة؟',
           ).at(base),
           const StoreSupportMessageSeed.user(
-            'عايز أعرف شحنة طلب SO-2841# وصلت فين',
+            'عايز أعرف شحنة طلب رقم SO-2841 وصلت فين',
           ).at(base.add(const Duration(minutes: 1))),
           const StoreSupportMessageSeed.agent(
             'لحظة واحدة أشيك ليك... '
