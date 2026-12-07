@@ -78,12 +78,67 @@ def prune(tmp):
                 stack.append(os.path.join(lib, t[len("package:banna_app/"):]))
             elif not t.startswith(("package:", "dart:")):
                 stack.append(os.path.normpath(os.path.join(os.path.dirname(f), t)))
+    removed = []
     for d, dirs, fs in os.walk(lib, topdown=False):
         for f in fs:
-            if os.path.join(d, f) not in seen:
-                os.remove(os.path.join(d, f))
+            p = os.path.join(d, f)
+            if p not in seen:
+                removed.append(os.path.relpath(p, lib).replace(os.sep, "/"))
+                os.remove(p)
         if not os.listdir(d):
             os.rmdir(d)
+    return sorted(removed)
+
+# What the generated entry point names, and where it comes from. A strip or a
+# prune that drops one of these used to surface only as "Method not found:
+# 'GeneratedApp'" in the Dart compile, minutes later and on another machine, so
+# the export checks its own entry point before it writes a zip.
+ENTRY = {
+    "api_base.dart": ["apiBaseWithVersion"],
+    "generated/registry.g.dart": ["buildRegistry", "composedFeatureIds"],
+    "host/feature_hooks.g.dart": ["themeModeConfigFor"],
+    "host/generated_app.dart": ["GeneratedApp"],
+    "host/generated_config.dart": ["GeneratedConfig"],
+    "host/registry_env.dart": ["RegistryEnv"],
+}
+
+
+def declares(text, name):
+    """True when `name` is declared at the top level of this file."""
+    n = re.escape(name)
+    pats = [r"^\s*(?:abstract\s+|base\s+|final\s+|sealed\s+|interface\s+)*(?:class|enum|mixin|typedef)\s+" + n + r"\b",
+            r"^\s*(?:const|final|var|late)\s+(?:[A-Za-z_][\w<>, ?]*\s+)?" + n + r"\s*=",
+            r"^\s*[A-Za-z_][\w<>, ?]*\s+" + n + r"\s*\("]
+    return any(re.search(x, text, re.M) for x in pats)
+
+
+def entry_problems(lib):
+    """Everything the exported entry point needs and the tree no longer has."""
+    main = os.path.join(lib, "main_generated.dart")
+    if not os.path.isfile(main):
+        return ["lib/main_generated.dart is missing from the export"]
+    problems = []
+    for t in IMPORT.findall(open(main, encoding="utf-8").read()):
+        if t.startswith("package:banna_app/"):
+            f = os.path.join(lib, t[len("package:banna_app/"):])
+        elif t.startswith(("package:", "dart:")):
+            continue
+        else:
+            f = os.path.normpath(os.path.join(os.path.dirname(main), t))
+        if not os.path.isfile(f):
+            problems.append("lib/%s is imported by main_generated.dart and is not in the export"
+                            % os.path.relpath(f, lib).replace(os.sep, "/"))
+    for rel, symbols in ENTRY.items():
+        p = os.path.join(lib, rel)
+        if not os.path.isfile(p):
+            problems.append("lib/%s is missing" % rel)
+            continue
+        text = open(p, encoding="utf-8").read()
+        for sym in symbols:
+            if not declares(text, sym):
+                problems.append("lib/%s does not declare %s" % (rel, sym))
+    return problems
+
 
 def flatten(tmp):
     """One project root: the app becomes the root of the export and the packages
@@ -287,7 +342,7 @@ def main():
             p = os.path.join(tmp, d)
             shutil.rmtree(p) if os.path.isdir(p) else (os.path.exists(p) and os.remove(p))
         sh([DART, "run", "tools/compose.dart", "--features", selected, "--template", preset], tmp)
-        prune(tmp)
+        pruned = prune(tmp)
         pkg = sh([BASH, "tools/gen_app.sh", a.app_id, a.app_name, preset, a.package_id], tmp).strip()
         pkg = pkg.split("package=")[-1].strip()
 
@@ -324,6 +379,9 @@ def main():
         if hits:
             sys.exit("platform name still in the export: " + ", ".join(hits[:5]))
         root = flatten(tmp)
+        problems = entry_problems(os.path.join(root, "lib"))
+        if problems:
+            sys.exit("the exported entry point is broken, so no zip was written:\n  " + "\n  ".join(problems))
         files = {}
         for d, dirs, fs in os.walk(root):
             dirs.sort()
@@ -353,7 +411,7 @@ def main():
         src = hashlib.sha256()
         for k in sorted(files):
             src.update(k.encode() + b"\0" + sha(files[k]).encode() + b"\n")
-        meta = {"schema": 1, **inputs, "package_id": pkg,
+        meta = {"schema": 1, **inputs, "package_id": pkg, "pruned_app_lib": pruned,
                 "input_sha256": sha(json.dumps(inputs, sort_keys=True, ensure_ascii=False).encode()),
                 "source_sha256": src.hexdigest(), "file_count": len(files) + 1,
                 "not_included": ["pubspec.lock (pub get resolves it)", "api base url (build-time define)", "tests"]}
@@ -418,4 +476,5 @@ Release signing is not set up here (debug signing, like the CI build).
 Design files live under `lib/design` and `assets/design`.
 """
 
-main()
+if __name__ == "__main__":
+    main()

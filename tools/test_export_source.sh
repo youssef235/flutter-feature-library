@@ -39,12 +39,29 @@ names = set(names_all)
 pub = z.read(pre + "pubspec.yaml").decode()
 if "flutter_svg" in pub or "feature_art" in pub or any(n.startswith("assets/feature_art") for n in names):
     print("FAIL platform card art (flutter_svg / feature_art) leaked into the export"); sys.exit(1)
-for need in ("blueprint.json", "README-EXPORT.md", "lib/main_generated.dart", "lib/design/theme/design_theme.dart", "packages/core/pubspec.yaml", "packages/features/store_catalog/pubspec.yaml"):
+for need in ("blueprint.json", "README-EXPORT.md", "lib/main_generated.dart", "lib/host/generated_app.dart", "lib/host/generated_config.dart", "lib/design/theme/design_theme.dart", "packages/core/pubspec.yaml", "packages/features/store_catalog/pubspec.yaml"):
     if need not in names: print("FAIL missing", need); sys.exit(1)
 for no in ("lib/main.dart", "lib/apps_store.dart", "pubspec.lock", "app/pubspec.yaml", ".wrangler/cache/pages.json"):
     if no in names: print("FAIL builder file in export:", no); sys.exit(1)
 PY
 python3 "$here/tools/export_source.py" --template blank --app-id d --app-name D --out r.zip >/dev/null 2>&1; ck non-composed-refused $? 1
+# The entry point's own contract: with the file that declares GeneratedApp gone,
+# the export has to say so instead of shipping a tree that dies in the Dart compile.
+python3 - "$here" <<'PY' || bad=1
+import os, shutil, sys, tempfile
+sys.path.insert(0, os.path.join(sys.argv[1], "tools"))
+import export_source as e
+d = tempfile.mkdtemp()
+lib = os.path.join(d, "lib")
+os.makedirs(os.path.join(lib, "host"))
+shutil.copyfile(os.path.join(sys.argv[1], "app/lib/main_generated.dart"), os.path.join(lib, "main_generated.dart"))
+probs = e.entry_problems(lib)
+if not any("host/generated_app.dart" in p for p in probs):
+    print("FAIL the entry guard missed a missing host/generated_app.dart:", probs); sys.exit(1)
+if not any("imported by main_generated.dart" in p for p in probs):
+    print("FAIL the entry guard missed the dangling imports:", probs); sys.exit(1)
+shutil.rmtree(d)
+PY
 # restaurant is composed: it exports, and keeps the legacy package id
 ex restaurant Rest rr.zip; ck restaurant-exports $? 0
 ex restaurant Rest rr2.zip; ck restaurant-same-bytes "$(sha256sum < rr.zip)" "$(sha256sum < rr2.zip)"
