@@ -1,9 +1,14 @@
-import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apps_api.dart';
 import 'apps_store.dart';
-import 'soft_field.dart';
+import 'ui/pui.dart';
+
+/// Atelier fields: square, hairline, on the flat surface.
+const OutlineInputBorder _fieldBorder = OutlineInputBorder(
+  borderRadius: BorderRadius.all(Radius.circular(2)),
+  borderSide: BorderSide(color: Pui.line),
+);
 
 /// The owner's own Paymob keys: typed here, checked here, and saved on the
 /// server against the owner's account (not per app). The server answers only
@@ -52,6 +57,44 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// The four keys by the name the server uses, in the order the form shows
+  /// them. Arabic on screen; the wire name stays Latin.
+  static const Map<String, String> keyNames = {
+    'secretKey': 'المفتاح السري',
+    'publicKey': 'المفتاح العام',
+    'integrationId': 'رقم التكامل',
+    'hmacSecret': 'مفتاح التوقيع',
+  };
+
+  /// The platform's gateway state, from the server's own answer.
+  static String serverLine(PaymobSettings s) {
+    final server = s.server;
+    if (server == null) {
+      return 'حالة بوابة الدفع على السيرفر: مش معروفة دلوقتي';
+    }
+    if (!server.configured) {
+      return 'السيرفر مش مربوط ببوابة دفع حقيقية'
+          '${server.provider.isEmpty ? '' : ' (${server.provider})'}';
+    }
+    return 'السيرفر مربوط ببوابة الدفع — '
+        '${server.isSandbox ? 'وضع تجريبي' : 'وضع حقيقي'}';
+  }
+
+  /// Which of the owner's keys are still missing. Missing keys mean "not saved
+  /// from this screen yet", never "payment is down".
+  static String keysLine(PaymobSettings s) {
+    if (s.missingKeys.isEmpty) {
+      final mode = s.mode == null
+          ? ''
+          : ' · الوضع ${s.mode == 'live' ? 'حقيقي' : 'تجريبي'}';
+      return 'المفاتيح الأربعة محفوظة$mode';
+    }
+    final names = s.missingKeys.map((k) => keyNames[k] ?? k).join('، ');
+    final ready = s.server?.configured == true;
+    return 'ناقص: $names — '
+        '${ready ? 'الدفع شغال على السيرفر، والمفاتيح دي بتخلي الفلوس توصل لك' : 'لسه متحفظوش'}';
   }
 
   /// A Paymob key must carry the mode it belongs to: a live key in test mode
@@ -139,9 +182,9 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
     key: const Key('paymob.card'),
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: Midnight.glass,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: Midnight.line),
+      color: Pui.surface,
+      borderRadius: BorderRadius.circular(2),
+      border: Border.all(color: Pui.line),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -152,7 +195,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
             fontFamily: 'Cairo',
             fontSize: 14,
             fontWeight: FontWeight.w700,
-            color: Midnight.ink,
+            color: Pui.ink,
           ),
         ),
         const SizedBox(height: 4),
@@ -164,7 +207,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
             fontFamily: 'Cairo',
             fontSize: 11.5,
             height: 1.6,
-            color: Midnight.muted,
+            color: Pui.muted,
           ),
         ),
         const SizedBox(height: 10),
@@ -172,26 +215,32 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
           Text(
             'بجيب المحفوظ…',
             key: const Key('paymob.loading'),
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 12,
-              color: Midnight.muted,
-            ),
+            style: TextStyle(fontSize: 12, color: Pui.muted),
           )
-        else
+        else ...[
+          // What the server says about taking money. It is the platform's
+          // gateway, not the owner's keys: it can be ready while no key is
+          // saved from this screen, so it never reads as "payment is off".
           Text(
-            _saved.configured
-                ? 'محفوظ عندك دلوقتي: الوضع ${_saved.mode == 'live' ? 'حقيقي' : 'تجريبي'}'
-                      '${_saved.integrationId == null ? '' : ' · تكامل ${_saved.integrationId}'}'
-                : 'مفيش مفاتيح محفوظة لسه',
-            key: const Key('paymob.state'),
+            serverLine(_saved),
+            key: const Key('paymob.server'),
             style: TextStyle(
-              fontFamily: 'Cairo',
               fontSize: 12,
               height: 1.6,
-              color: _saved.configured ? Midnight.ink : Midnight.muted,
+              color: _saved.server?.configured == true ? Pui.ink : Pui.muted,
             ),
           ),
+          const SizedBox(height: 4),
+          Text(
+            keysLine(_saved),
+            key: const Key('paymob.state'),
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.6,
+              color: _saved.configured ? Pui.ink : Pui.muted,
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
@@ -203,10 +252,13 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
                   key: Key('paymob.mode.$m'),
                   label: Text(
                     m == 'test' ? 'تجريبي' : 'حقيقي',
-                    style: const TextStyle(fontFamily: 'Cairo', fontSize: 12),
+                    style: const TextStyle(fontSize: 12),
                   ),
                   selected: _mode == m,
-                  side: _mode == m ? null : softFieldBorder.borderSide,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(2)),
+                  ),
+                  side: _mode == m ? null : _fieldBorder.borderSide,
                   onSelected: (_) => setState(() {
                     _mode = m;
                     _message = null;
@@ -255,7 +307,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
             fontFamily: 'Cairo',
             fontSize: 11,
             height: 1.6,
-            color: Midnight.muted,
+            color: Pui.muted,
           ),
         ),
         const SizedBox(height: 12),
@@ -269,25 +321,20 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
               onPressed: _canSave ? _save : null,
               child: Text(
                 _saving ? 'بيتحفظ…' : 'احفظ',
-                style: const TextStyle(fontFamily: 'Cairo', fontSize: 12),
+                style: const TextStyle(fontSize: 12),
               ),
             ),
             if (_message != null)
               Text(
                 _message!,
                 key: const Key('paymob.saved'),
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 12,
-                  color: Midnight.ink,
-                ),
+                style: TextStyle(fontSize: 12, color: Pui.ink),
               ),
             if (_error != null)
               Text(
                 _error!,
                 key: const Key('paymob.error'),
                 style: TextStyle(
-                  fontFamily: 'Cairo',
                   fontSize: 12,
                   color: Theme.of(context).colorScheme.error,
                 ),
@@ -320,19 +367,15 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
               _message = null;
               _error = null;
             }),
-            style: const TextStyle(fontFamily: 'Cairo', fontSize: 12.5),
+            style: const TextStyle(fontSize: 12.5),
             decoration: InputDecoration(
               isDense: true,
               labelText: label,
-              labelStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 12),
+              labelStyle: const TextStyle(fontSize: 12),
               hintText: savedTail == null ? hint : 'محفوظ: •••• $savedTail',
-              hintStyle: TextStyle(
-                fontFamily: 'Cairo',
-                fontSize: 11.5,
-                color: Midnight.muted,
-              ),
-              border: softFieldBorder,
-              enabledBorder: softFieldBorder,
+              hintStyle: TextStyle(fontSize: 11.5, color: Pui.muted),
+              border: _fieldBorder,
+              enabledBorder: _fieldBorder,
             ),
           ),
           if (error != null)
@@ -342,7 +385,6 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
                 error,
                 key: Key('$key.error'),
                 style: TextStyle(
-                  fontFamily: 'Cairo',
                   fontSize: 11.5,
                   color: Theme.of(context).colorScheme.error,
                 ),

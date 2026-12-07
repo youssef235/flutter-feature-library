@@ -45,7 +45,12 @@ void main() {
       expect(find.byKey(Key(k)), findsOneWidget, reason: k);
     }
     expect(find.byKey(const Key('paymob.api')), findsNothing);
-    expect(find.textContaining('مفيش مفاتيح محفوظة'), findsOneWidget);
+    // The server's own state, not "no keys": the gateway is wired while the
+    // owner has saved nothing yet.
+    expect(find.byKey(const Key('paymob.server')), findsOneWidget);
+    expect(find.textContaining('السيرفر مربوط ببوابة الدفع'), findsOneWidget);
+    expect(find.textContaining('ناقص:'), findsOneWidget);
+    expect(find.textContaining('مفيش مفاتيح'), findsNothing);
   });
 
   testWidgets('save is off until something is typed, then on', (t) async {

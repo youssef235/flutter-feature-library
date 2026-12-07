@@ -1,3 +1,4 @@
+import 'package:banna_app/apps_api.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,5 +42,40 @@ void main() {
     expect(after.mode, 'test');
     // The empty field went out as null, so the server keeps the stored value.
     expect(api.paymobSaves.last['secretKey'], isNull);
+  });
+
+
+  test('the live answer: the server is wired while no key is saved', () {
+    final s = PaymobSettings.fromJson({
+      'configured': false,
+      'fields': {
+        'secretKey': {'configured': false, 'last4': null},
+        'publicKey': {'configured': false, 'last4': null},
+        'integrationId': {'configured': false, 'last4': null},
+        'hmacSecret': {'configured': false, 'last4': null},
+      },
+      'server': {'provider': 'paymob', 'mode': 'sandbox', 'configured': true},
+    });
+    expect(s.configured, isFalse);
+    expect(s.server!.configured, isTrue);
+    expect(s.server!.provider, 'paymob');
+    expect(s.server!.isSandbox, isTrue);
+    expect(s.missingKeys, ['secretKey', 'publicKey', 'integrationId', 'hmacSecret']);
+  });
+
+  test('one saved key leaves the other three missing', () {
+    final s = PaymobSettings.fromJson({
+      'configured': false,
+      'fields': {
+        'secretKey': {'configured': true, 'last4': '9999'},
+        'publicKey': {'configured': false, 'last4': null},
+        'integrationId': {'configured': true, 'last4': '123456'},
+        'hmacSecret': {'configured': false, 'last4': null},
+      },
+      'server': {'provider': 'paymob', 'mode': 'sandbox', 'configured': true},
+    });
+    expect(s.secretKeyLast4, '9999');
+    expect(s.integrationId, '123456');
+    expect(s.missingKeys, ['publicKey', 'hmacSecret']);
   });
 }

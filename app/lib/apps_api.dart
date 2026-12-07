@@ -274,6 +274,45 @@ enum ApkAbi {
 /// What a build produces. `wire` is the `platform` value the server takes.
 /// The owner's Paymob configuration as the server reports it: masked, so the
 /// screen can say what is saved without ever holding the secret.
+/// One saved Paymob key as the server reports it: whether it is saved, and the
+/// last four characters. The full value never comes back.
+class PaymobField {
+  const PaymobField({required this.configured, this.last4});
+
+  final bool configured;
+  final String? last4;
+
+  factory PaymobField.fromJson(Map<String, dynamic> j) => PaymobField(
+    configured: j['configured'] == true,
+    last4: j['last4'] as String?,
+  );
+}
+
+/// What the server says about taking money: which gateway it is wired to and
+/// whether that gateway is real. This is the platform's side, not the owner's
+/// keys: it stays true while the owner has saved no keys at all.
+class PaymobServer {
+  const PaymobServer({
+    required this.provider,
+    required this.mode,
+    required this.configured,
+  });
+
+  final String provider;
+
+  /// `sandbox` for the test gateway; empty when the provider is not a real one.
+  final String mode;
+  final bool configured;
+
+  bool get isSandbox => mode == 'sandbox';
+
+  factory PaymobServer.fromJson(Map<String, dynamic> j) => PaymobServer(
+    provider: (j['provider'] as String?) ?? '',
+    mode: (j['mode'] as String?) ?? '',
+    configured: j['configured'] == true,
+  );
+}
+
 class PaymobSettings {
   const PaymobSettings({
     required this.configured,
@@ -282,10 +321,13 @@ class PaymobSettings {
     this.publicKeyLast4,
     this.integrationId,
     this.hmacSecretLast4,
+    this.server,
+    this.fields = const <String, PaymobField>{},
   });
 
   const PaymobSettings.empty() : this(configured: false);
 
+  /// The four keys are all saved. One missing makes it false.
   final bool configured;
   final String? mode;
   final String? secretKeyLast4;
@@ -293,14 +335,55 @@ class PaymobSettings {
   final String? integrationId;
   final String? hmacSecretLast4;
 
-  factory PaymobSettings.fromJson(Map<String, dynamic> j) => PaymobSettings(
-    configured: j['configured'] == true,
-    mode: j['mode'] as String?,
-    secretKeyLast4: j['secretKeyLast4'] as String?,
-    publicKeyLast4: j['publicKeyLast4'] as String?,
-    integrationId: j['integrationId'] as String?,
-    hmacSecretLast4: j['hmacSecretLast4'] as String?,
-  );
+  /// The platform's gateway state, from the server itself. Null when the
+  /// server did not answer (signed out, or an older backend).
+  final PaymobServer? server;
+
+  /// Each key's own state, by the name the server uses: secretKey, publicKey,
+  /// integrationId, hmacSecret.
+  final Map<String, PaymobField> fields;
+
+  /// The keys that are not saved yet, in the order the form shows them.
+  List<String> get missingKeys => [
+    for (final name in const [
+      'secretKey',
+      'publicKey',
+      'integrationId',
+      'hmacSecret',
+    ])
+      if (fields[name]?.configured != true) name,
+  ];
+
+  factory PaymobSettings.fromJson(Map<String, dynamic> j) {
+    final rawFields = j['fields'];
+    final fields = <String, PaymobField>{};
+    if (rawFields is Map) {
+      rawFields.forEach((k, v) {
+        if (v is Map<String, dynamic>) {
+          fields['$k'] = PaymobField.fromJson(v);
+        } else if (v is Map) {
+          fields['$k'] = PaymobField.fromJson(v.cast<String, dynamic>());
+        }
+      });
+    }
+    final rawServer = j['server'];
+    return PaymobSettings(
+      configured: j['configured'] == true,
+      mode: j['mode'] as String?,
+      secretKeyLast4:
+          (j['secretKeyLast4'] as String?) ?? fields['secretKey']?.last4,
+      publicKeyLast4:
+          (j['publicKeyLast4'] as String?) ?? fields['publicKey']?.last4,
+      integrationId:
+          (j['integrationId'] as String?) ?? fields['integrationId']?.last4,
+      hmacSecretLast4:
+          (j['hmacSecretLast4'] as String?) ?? fields['hmacSecret']?.last4,
+      server: rawServer is Map
+          ? PaymobServer.fromJson(rawServer.cast<String, dynamic>())
+          : null,
+      fields: fields,
+    );
+  }
 }
 
 /// Which file a build produces. The type is fixed when the build starts.

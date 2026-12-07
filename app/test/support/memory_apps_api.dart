@@ -180,7 +180,16 @@ class MemoryAppsApi implements AppsApi {
   final List<BuildArtifact> artifacts = [];
 
   /// What the Paymob endpoints answer, and the payloads they received.
-  PaymobSettings paymob = const PaymobSettings.empty();
+  PaymobSettings paymob = const PaymobSettings(
+    configured: false,
+    fields: {
+      'secretKey': PaymobField(configured: false),
+      'publicKey': PaymobField(configured: false),
+      'integrationId': PaymobField(configured: false),
+      'hmacSecret': PaymobField(configured: false),
+    },
+    server: PaymobServer(provider: 'paymob', mode: 'sandbox', configured: true),
+  );
   final List<Map<String, String?>> paymobSaves = [];
 
   static String? _last4(String? v) => v == null || v.isEmpty
@@ -210,13 +219,37 @@ class MemoryAppsApi implements AppsApi {
       'hmacSecret': hmacSecret,
       'mode': mode,
     });
+    final fields = <String, PaymobField>{
+      'secretKey': PaymobField(
+        configured: _last4(secretKey) != null ||
+            paymob.fields['secretKey']?.configured == true,
+        last4: _last4(secretKey) ?? paymob.fields['secretKey']?.last4,
+      ),
+      'publicKey': PaymobField(
+        configured: _last4(publicKey) != null ||
+            paymob.fields['publicKey']?.configured == true,
+        last4: _last4(publicKey) ?? paymob.fields['publicKey']?.last4,
+      ),
+      'integrationId': PaymobField(
+        configured: integrationId != null ||
+            paymob.fields['integrationId']?.configured == true,
+        last4: integrationId ?? paymob.fields['integrationId']?.last4,
+      ),
+      'hmacSecret': PaymobField(
+        configured: _last4(hmacSecret) != null ||
+            paymob.fields['hmacSecret']?.configured == true,
+        last4: _last4(hmacSecret) ?? paymob.fields['hmacSecret']?.last4,
+      ),
+    };
     paymob = PaymobSettings(
-      configured: true,
+      configured: fields.values.every((f) => f.configured),
       mode: mode ?? paymob.mode,
-      secretKeyLast4: _last4(secretKey) ?? paymob.secretKeyLast4,
-      publicKeyLast4: _last4(publicKey) ?? paymob.publicKeyLast4,
-      integrationId: integrationId ?? paymob.integrationId,
-      hmacSecretLast4: _last4(hmacSecret) ?? paymob.hmacSecretLast4,
+      secretKeyLast4: fields['secretKey']?.last4,
+      publicKeyLast4: fields['publicKey']?.last4,
+      integrationId: fields['integrationId']?.last4,
+      hmacSecretLast4: fields['hmacSecret']?.last4,
+      server: paymob.server,
+      fields: fields,
     );
     return paymob;
   }
