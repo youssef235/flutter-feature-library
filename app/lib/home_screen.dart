@@ -529,16 +529,19 @@ class _AppsGrid extends StatelessWidget {
       children: [
         for (var i = 0; i < all.length; i += 4) ...[
           if (i > 0) const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var j = 0; j < 4; j++) ...[
-                if (j > 0) const SizedBox(width: 18),
-                Expanded(
-                  child: i + j < all.length ? all[i + j] : const SizedBox(),
-                ),
+          // Equal heights across the row: the cards stretch to the tallest.
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var j = 0; j < 4; j++) ...[
+                  if (j > 0) const SizedBox(width: 18),
+                  Expanded(
+                    child: i + j < all.length ? all[i + j] : const SizedBox(),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ],
       ],
@@ -605,15 +608,19 @@ class _AppCard extends StatelessWidget {
                   children: [
                     Text(
                       app.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Pui.ink,
-                        fontSize: 15.5,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       '${t.kind} · أندرويد',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Pui.muted, fontSize: 11),
                     ),
                   ],
