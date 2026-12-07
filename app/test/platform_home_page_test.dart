@@ -89,7 +89,7 @@ void main() {
     store.dispose();
   });
 
-  testWidgets('new app button opens the wizard', (tester) async {
+  testWidgets('new app button opens the one template picker', (tester) async {
     await pump(tester, const Size(1440, 900));
     await tester.tap(find.byKey(PlatformHomePage.newAppKey));
     await tester.pumpAndSettle();
