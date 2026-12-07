@@ -14,16 +14,21 @@ class FeatureIcon3D extends StatelessWidget {
     required this.fallbackIcon,
     this.size = 40,
     this.iconRatio = 0.62,
+    this.assetPath,
   });
 
   final String id;
+
+  /// An explicit icon asset, used when the caller already resolved one (the
+  /// template cards do). Falls back to the feature map, then to the icon.
+  final String? assetPath;
   final IconData fallbackIcon;
   final double size;
   final double iconRatio;
 
   @override
   Widget build(BuildContext context) {
-    final path = featureIcon3dPaths[id];
+    final path = assetPath ?? featureIcon3dPaths[id];
     final inner = size * iconRatio;
     return Container(
       width: size,

@@ -503,7 +503,7 @@ class _ComponentCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   FeatureIcon3D(
                     id: id,
-                    size: 40,
+                    size: 48,
                     fallbackIcon: info?.icon ?? Icons.extension_rounded,
                   ),
                 ],

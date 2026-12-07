@@ -37,3 +37,12 @@ const Map<String, String> featureIcon3dPaths = <String, String>{
   'settings': 'assets/icons3d/3d-setting.png',
   'theme_mode': 'assets/icons3d/3d-moon.png',
 };
+
+/// A template's 3D icon, keyed by the icon name the preset itself declares
+/// (docs/presets/*.json `icon`). A template without an entry keeps its drawn
+/// icon; the custom "blank" template has no 3D icon on purpose.
+const Map<String, String> templateArtByIconName = <String, String>{
+  'restaurant_menu': 'assets/icons3d/3d-takeaway-cup.png',
+  'layers_outlined': 'assets/icons3d/3d-bag.png',
+  'event_available': 'assets/icons3d/3d-calender.png',
+};

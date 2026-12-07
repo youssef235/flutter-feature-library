@@ -1,5 +1,8 @@
 import 'package:app_core/app_core.dart';
 
+import '../presets/presets.dart';
+import '../ui/feature_icon3d.dart';
+import '../ui/feature_icons3d.dart';
 import '../ui/pui.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -61,22 +64,21 @@ class _TemplateCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: 164,
-              child: Image.asset(
-                'assets/templates/${template.id}.webp',
-                fit: BoxFit.cover,
-                alignment: Alignment.topCenter,
-                filterQuality: FilterQuality.high,
-                excludeFromSemantics: true,
-                errorBuilder: (_, _, _) => ColoredBox(
-                  color: Pui.surface2,
-                  child: Icon(
-                    templateIcon(template.id),
-                    color: Pui.muted,
-                    size: 28,
-                  ),
-                ),
+            Container(
+              height: 96,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: Pui.surface2,
+                border: Border(bottom: BorderSide(color: Pui.line)),
+              ),
+              child: FeatureIcon3D(
+                id: template.id,
+                assetPath:
+                    templateArtByIconName[Presets.byId(template.id)?.icon ??
+                        ''],
+                size: 68,
+                iconRatio: 0.7,
+                fallbackIcon: templateIcon(template.id),
               ),
             ),
             Padding(
@@ -387,9 +389,7 @@ class TypeCard extends StatelessWidget {
                     child: Text(
                       selected ? 'القالب مختار' : 'اختر القالب',
                       style: TextStyle(
-                        color: selected
-                            ? const Color(0xFFF6F2EA)
-                            : Pui.accent,
+                        color: selected ? const Color(0xFFF6F2EA) : Pui.accent,
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                       ),
