@@ -21,6 +21,118 @@ import 'package:material_ui/material_ui.dart' show ValueNotifier;
 /// The app's own data always wins: a repository that answers with content is
 /// passed through untouched, and only an empty answer falls back to a sample.
 
+/// The template store's own art and badges: the photos, the banner and the
+/// new/offer flags the backend seeder serves for `tpl-store`. An empty app's
+/// preview shows the same store a filled one does, instead of grey
+/// placeholders — a card with no photo is what made the preview look empty.
+const _sampleBanner = StoreBanner(
+  imageUrl:
+      'https://images.unsplash.com/photo-1483985988355-763728e1935b'
+      '?w=1200&q=80&auto=format&fit=crop',
+  title: 'تخفيضات نهاية الموسم',
+  subtitle: 'لحد ٥٠٪ على تشكيلة الشتا',
+  ctaLabel: 'تسوّق دلوقتي',
+);
+
+/// Per product: its photo, whether it is new, and a plainer name and brand
+/// than the seed's transliterations.
+const _sampleLook = <String, ({String imageUrl, bool isNew, String? name, String? brand})>{
+  'sp-cloud-walk': (
+    imageUrl: 'https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=800&q=80',
+    isNew: true,
+    name: 'حذاء رياضي كلود ووك',
+    brand: 'سبورت لاين',
+  ),
+  'sp-air-runner': (
+    imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80',
+    isNew: false,
+    name: 'حذاء رياضي إير رانر',
+    brand: 'سبورت لاين',
+  ),
+  'sp-classic-leather': (
+    imageUrl: 'https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=800&q=80',
+    isNew: false,
+    name: null,
+    brand: null,
+  ),
+  'sp-luna-watch': (
+    imageUrl: 'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=800&q=80',
+    isNew: true,
+    name: null,
+    brand: null,
+  ),
+  'sp-pro-light-buds': (
+    imageUrl: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=800&q=80',
+    isNew: true,
+    name: null,
+    brand: null,
+  ),
+  'sp-smart-watch': (
+    imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+    isNew: false,
+    name: null,
+    brand: null,
+  ),
+  'sp-red-handbag': (
+    imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80',
+    isNew: false,
+    name: null,
+    brand: null,
+  ),
+  'sp-chic-crossbag': (
+    imageUrl: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80',
+    isNew: false,
+    name: null,
+    brand: null,
+  ),
+  'sp-phone-ultra': (
+    imageUrl: 'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=800&q=80',
+    isNew: true,
+    name: null,
+    brand: null,
+  ),
+  'sp-oversize-tee': (
+    imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80',
+    isNew: false,
+    name: null,
+    brand: null,
+  ),
+  'sp-denim-jeans': (
+    imageUrl: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=80',
+    isNew: false,
+    name: null,
+    brand: null,
+  ),
+};
+
+/// One sample card with the template's photo and badge. A card the seed has
+/// no look for keeps its own icon.
+StoreProduct _dressed(StoreProduct p) {
+  final look = _sampleLook[p.id];
+  if (look == null) return p;
+  return StoreProduct(
+    id: p.id,
+    categoryId: p.categoryId,
+    name: look.name ?? p.name,
+    brand: look.brand ?? p.brand,
+    description: p.description,
+    price: p.price,
+    oldPrice: p.oldPrice,
+    discountPercent: p.discountPercent,
+    rating: p.rating,
+    ratingCount: p.ratingCount,
+    soldCount: p.soldCount,
+    isNew: look.isNew,
+    sizes: p.sizes,
+    colors: p.colors,
+    iconKey: p.iconKey,
+    imageUrl: look.imageUrl,
+  );
+}
+
+List<StoreProduct> _dressedAll(List<StoreProduct> items) =>
+    [for (final p in items) _dressed(p)];
+
 /// True once a preview showed the template's sample data because the app had
 /// none of its own. The preview says so above its screens, so a customer is
 /// never shown sample products under the impression they are his.
@@ -43,7 +155,16 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
     final own = await live?.home();
     if (own == null) {
       _markSampleShown();
-      return _sample.home();
+      final sample = await _sample.home();
+      return StoreHome(
+        storeName: sample.storeName,
+        categories: sample.categories,
+        flashProducts: _dressedAll(sample.flashProducts),
+        flashEndsAt: sample.flashEndsAt,
+        newProducts: _dressedAll(sample.newProducts),
+        featuredProducts: _dressedAll(sample.featuredProducts),
+        banner: _sampleBanner,
+      );
     }
     // A store with no products at all has nothing to draw: the home would be
     // a bar over an empty page. The sample store fills it, and its categories
@@ -57,11 +178,11 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
       return StoreHome(
         storeName: own.storeName.isEmpty ? sample.storeName : own.storeName,
         categories: sample.categories,
-        flashProducts: sample.flashProducts,
+        flashProducts: _dressedAll(sample.flashProducts),
         flashEndsAt: sample.flashEndsAt,
-        newProducts: sample.newProducts,
-        featuredProducts: sample.featuredProducts,
-        banner: own.banner,
+        newProducts: _dressedAll(sample.newProducts),
+        featuredProducts: _dressedAll(sample.featuredProducts),
+        banner: own.banner ?? _sampleBanner,
       );
     }
     return own;
@@ -73,7 +194,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
     if (own != null && own.isNotEmpty) return own;
     final sample = await _sample.products(categoryId, sort);
     if (sample.isNotEmpty) _markSampleShown();
-    return sample;
+    return _dressedAll(sample);
   }
 
   @override
@@ -81,7 +202,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
     final own = await live?.allProducts(sort);
     if (own != null && own.isNotEmpty) return own;
     _markSampleShown();
-    return _sample.allProducts(sort);
+    return _dressedAll(await _sample.allProducts(sort));
   }
 
   @override
@@ -93,7 +214,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
     final hasOwn = await _ownsAnyProduct();
     if (hasOwn) return own ?? const <StoreProduct>[];
     _markSampleShown();
-    return _sample.search(query, sort);
+    return _dressedAll(await _sample.search(query, sort));
   }
 
   @override
@@ -106,7 +227,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
       }
     }
     _markSampleShown();
-    return _sample.product(productId);
+    return _dressed(await _sample.product(productId));
   }
 
   @override

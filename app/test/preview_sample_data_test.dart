@@ -147,6 +147,15 @@ void main() {
     expect(home.categories, isNotEmpty);
     expect(home.newProducts, isNotEmpty);
     expect(home.storeName, 'متجر يوسف', reason: 'اسم التطبيق بيفضل اسمه');
+    expect(home.banner?.imageUrl, isNotNull, reason: 'البانر صورة حقيقية');
+    expect(
+      home.newProducts.every((p) => (p.imageUrl ?? '').isNotEmpty),
+      isTrue,
+      reason: 'كل كارت موك له صورة',
+    );
+    expect(home.newProducts.any((p) => p.isNew), isTrue);
+    // The flash row carries the offer badges, so the page is not one shape.
+    expect(home.flashProducts, isNotEmpty);
     expect(previewSampleShown.value, isTrue);
   });
 
