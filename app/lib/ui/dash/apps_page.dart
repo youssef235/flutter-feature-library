@@ -151,9 +151,12 @@ class _DashAppsPageState extends State<DashAppsPage> {
     final t = Dash.of(context);
     final features = widget.features;
     final auth = features.whereType<AuthFeature>().firstOrNull;
+    // Material, not a bare ColoredBox: it installs the inherited text style.
+    // Without it every Text here inherits the framework's fallback style, whose
+    // yellow double underline showed under all the copy.
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: ColoredBox(
+      child: Material(
         color: t.bg,
         child: BlocBuilder<AuthCubit, AuthState>(
           bloc: auth?.cubit,
@@ -684,7 +687,7 @@ class _Table extends StatelessWidget {
           children: [
             Expanded(child: _colHead('التطبيق')),
             _fixed(140, _colHead('الحالة')),
-            _fixed(168, _colHead('آخر نشاط')),
+            _fixed(168, _colHead('أُنشئ')),
             _fixed(96, const SizedBox()),
           ],
         ),
@@ -881,13 +884,6 @@ class _BuildsBlock extends StatelessWidget {
                         FontWeight.w400,
                         stageOf(a) == AppStage.failed ? t.accent : t.ink,
                       ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 168,
-                    child: Text(
-                      '—',
-                      style: t.p(10.5, FontWeight.w400, t.muted),
                     ),
                   ),
                   const Spacer(),
