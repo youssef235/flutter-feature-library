@@ -16,6 +16,14 @@ String catalogDigits(String value) {
 String catalogPrice(num price) =>
     '${catalogDigits(price.round().toString())} ج.م';
 
+/// 4.9 with 350 reviews -> "٤.٩ (٣٥٠)"; one decimal, Arabic digits, and the
+/// count only when there is one.
+String catalogRating(double rating, int count) {
+  final one = (rating * 10).round() / 10;
+  final text = catalogDigits(one.toStringAsFixed(1));
+  return count > 0 ? '$text (${catalogDigits('$count')})' : text;
+}
+
 /// The dish glyph tile used on cards and heroes.
 class DishGlyph extends StatelessWidget {
   const DishGlyph({super.key, this.iconKey, this.imageUrl, this.size = 54});

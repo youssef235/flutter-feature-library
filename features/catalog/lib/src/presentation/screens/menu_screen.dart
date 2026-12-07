@@ -3,16 +3,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../catalog_config.dart';
+import '../../domain/entities/menu.dart';
 import '../cubit/catalog_cubit.dart';
 import '../cubit/catalog_state.dart';
+import '../widgets/catalog_format.dart';
 import '../widgets/category_tabs.dart';
-import '../widgets/menu_item_card.dart';
-import '../widgets/restaurant_header.dart';
 
-/// The restaurant menu in the Atelier language: the restaurant block, the
-/// sticky category rail and the dish rows. Arabic-first RTL, pure UI
-/// (rule 12): renders [CatalogState] and forwards taps to the cubit / host
-/// navigation.
+/// The restaurant menu in the Atelier language: a brand header, the
+/// restaurant's facts in one strip, the category rail, the dish grid and the
+/// pinned cart bar. Arabic-first RTL, pure UI (rule 12): renders
+/// [CatalogState] and forwards taps to the cubit / host navigation.
 class MenuScreen extends StatelessWidget {
   const MenuScreen({
     super.key,
@@ -52,51 +52,15 @@ class MenuScreen extends StatelessWidget {
               message: state.errorMessage ?? 'حصلت مشكلة',
               onRetry: context.read<CatalogCubit>().retry,
             ),
-            CatalogStatus.ready => Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(inset, 14, inset, 0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: RestaurantHeader(
-                          restaurant: state.menu!.restaurant,
-                          showRating: config.showRatings,
-                        ),
-                      ),
-                      if (onSearch != null) ...[
-                        const SizedBox(width: 12),
-                        _SearchButton(onTap: onSearch!),
-                      ],
-                    ],
-                  ),
-                ),
-                CategoryTabs(
-                  categories: state.menu!.categories,
-                  selectedId: state.selectedCategoryId,
-                  onSelected: (id) =>
-                      context.read<CatalogCubit>().selectCategory(id),
-                  inset: inset,
-                ),
-                Expanded(
-                  child: state.visibleItems.isEmpty
-                      ? const _MenuEmpty()
-                      : ListView(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          children: [
-                            for (final item in state.visibleItems)
-                              MenuItemCard(
-                                item: item,
-                                onTap: () {
-                                  context.read<CatalogCubit>().openItem(item.id);
-                                  onItemTap(item.id);
-                                },
-                              ),
-                          ],
-                        ),
-                ),
-              ],
+            CatalogStatus.ready => _Ready(
+              state: state,
+              inset: inset,
+              showRating: config.showRatings,
+              onSearch: onSearch,
+              onItemTap: (id) {
+                context.read<CatalogCubit>().openItem(id);
+                onItemTap(id);
+              },
             ),
           };
         },
@@ -105,23 +69,418 @@ class MenuScreen extends StatelessWidget {
   }
 }
 
-/// A square hairline affordance, the one button the menu header carries.
-class _SearchButton extends StatelessWidget {
-  const _SearchButton({required this.onTap});
+class _Ready extends StatelessWidget {
+  const _Ready({
+    required this.state,
+    required this.inset,
+    required this.showRating,
+    required this.onSearch,
+    required this.onItemTap,
+  });
 
+  final CatalogState state;
+  final double inset;
+  final bool showRating;
+  final VoidCallback? onSearch;
+  final ValueChanged<String> onItemTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final restaurant = state.menu!.restaurant;
+    final items = state.visibleItems;
+    return Column(
+      children: [
+        _Header(restaurant: restaurant, onSearch: onSearch),
+        Padding(
+          padding: EdgeInsets.fromLTRB(inset, 12, inset, 0),
+          child: _Facts(restaurant: restaurant),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(inset, 12, inset, 0),
+          child: _DefaultBanner(restaurant: restaurant),
+        ),
+        CategoryTabs(
+          categories: state.menu!.categories,
+          selectedId: state.selectedCategoryId,
+          onSelected: (id) => context.read<CatalogCubit>().selectCategory(id),
+          inset: inset,
+        ),
+        Expanded(
+          child: items.isEmpty
+              ? const _MenuEmpty()
+              : ListView(
+                  padding: EdgeInsets.fromLTRB(inset, 4, inset, 16),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        'كل الأصناف',
+                        style: MidnightType.sectionTitle.copyWith(
+                          color: Midnight.ink,
+                        ),
+                      ),
+                    ),
+                    _DishGrid(
+                      items: items,
+                      showRating: showRating,
+                      onTap: onItemTap,
+                    ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The brand block: the restaurant's name over its cuisines, with the one
+/// search affordance. No wave, no decoration.
+class _Header extends StatelessWidget {
+  const _Header({required this.restaurant, required this.onSearch});
+
+  final Restaurant restaurant;
+  final VoidCallback? onSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      decoration: BoxDecoration(
+        color: Midnight.brand,
+        borderRadius: const BorderRadius.only(
+          bottomLeft: Radius.circular(MidnightRadius.header),
+          bottomRight: Radius.circular(MidnightRadius.header),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  restaurant.name,
+                  key: const Key('catalog.brand'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MidnightType.appBrand.copyWith(
+                    color: Midnight.brandInk,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  restaurant.cuisines,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MidnightType.meta.copyWith(
+                    color: Midnight.brandInk.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (onSearch != null) ...[
+            const SizedBox(width: 12),
+            GestureDetector(
+              key: const Key('catalog.search'),
+              onTap: onSearch,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Midnight.brandInk.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(MidnightRadius.x10),
+                ),
+                child: BannaIcon('ui_search', size: 20, color: Midnight.brandInk),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Four facts in one hairline strip: rating, delivery time, delivery fee and
+/// the number of sections. Always four cells, so the block never looks empty.
+class _Facts extends StatelessWidget {
+  const _Facts({required this.restaurant});
+
+  final Restaurant restaurant;
+
+  @override
+  Widget build(BuildContext context) {
+    final cells = <({String value, String label})>[
+      (
+        value: catalogRating(restaurant.rating, restaurant.ratingCount),
+        label: 'التقييم',
+      ),
+      (value: restaurant.deliveryTime, label: 'التوصيل'),
+      (value: catalogPrice(restaurant.deliveryFee), label: 'رسوم'),
+      (value: '${restaurant.cuisines.split('·').length}', label: 'أنواع'),
+    ];
+    return Container(
+      height: 56,
+      decoration: BoxDecoration(
+        color: Midnight.surface,
+        borderRadius: BorderRadius.circular(MidnightRadius.image),
+        border: Border.all(color: Midnight.line),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < cells.length; i++) ...[
+            if (i > 0) Container(width: 1, height: 28, color: Midnight.line),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    cells[i].value,
+                    key: Key('catalog.fact.$i'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: MidnightType.cardName.copyWith(color: Midnight.ink),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    cells[i].label,
+                    style: MidnightType.meta.copyWith(color: Midnight.muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The designed default banner: the app's own colour, the delivery promise
+/// and one line of copy. A restaurant that set no banner still opens with a
+/// filled strip instead of white space.
+class _DefaultBanner extends StatelessWidget {
+  const _DefaultBanner({required this.restaurant});
+
+  final Restaurant restaurant;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('catalog.default_banner'),
+      height: 60,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Midnight.tint,
+        borderRadius: BorderRadius.circular(MidnightRadius.image),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Midnight.brand,
+              borderRadius: BorderRadius.circular(MidnightRadius.x10),
+            ),
+            child: BannaIcon('ui_bag', size: 20, color: Midnight.brandInk),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'اطلب دلوقتي ووصلك في ${restaurant.deliveryTime}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MidnightType.cardName.copyWith(
+                    color: Midnight.brandText,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'توصيل ${catalogPrice(restaurant.deliveryFee)} · دفع عند الاستلام',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MidnightType.meta.copyWith(color: Midnight.muted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Two columns, 12 apart, one card per dish: a square photo (or the designed
+/// mark), the name, the rating, the price and the add button.
+class _DishGrid extends StatelessWidget {
+  const _DishGrid({
+    required this.items,
+    required this.showRating,
+    required this.onTap,
+  });
+
+  final List<MenuItem> items;
+  final bool showRating;
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = 12.0;
+        final cardWidth = (box.maxWidth - gap) / 2;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final item in items)
+              SizedBox(
+                width: cardWidth,
+                child: _DishCard(
+                  item: item,
+                  width: cardWidth,
+                  showRating: showRating,
+                  onTap: () => onTap(item.id),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _DishCard extends StatelessWidget {
+  const _DishCard({
+    required this.item,
+    required this.width,
+    required this.showRating,
+    required this.onTap,
+  });
+
+  final MenuItem item;
+  final double width;
+  final bool showRating;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final rating = item.rating ?? 0;
+    final showStars = showRating && rating >= 0.5;
     return GestureDetector(
-      onTap: onTap,
+      key: Key('catalog.item.${item.id}'),
       behavior: HitTestBehavior.opaque,
+      onTap: onTap,
       child: Container(
-        width: 34,
-        height: 34,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
-        child: Icon(Icons.search, size: 16, color: Midnight.ink),
+        decoration: BoxDecoration(
+          color: Midnight.surface,
+          borderRadius: BorderRadius.circular(MidnightRadius.card),
+          border: Border.all(color: Midnight.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                ContentImage(
+                  imageUrl: item.imageUrl,
+                  iconKey: item.iconKey,
+                  color: Midnight.imgBg,
+                  width: width,
+                  height: width,
+                  iconSize: 34,
+                ),
+                if (item.badge != null)
+                  PositionedDirectional(
+                    top: 8,
+                    end: 8,
+                    child: Container(
+                      height: 22,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Midnight.brand,
+                        borderRadius: BorderRadius.circular(MidnightRadius.badge),
+                      ),
+                      child: Text(
+                        item.badge!,
+                        style: MidnightType.badge.copyWith(
+                          color: Midnight.brandInk,
+                        ),
+                      ),
+                    ),
+                  ),
+                PositionedDirectional(
+                  bottom: 8,
+                  start: 8,
+                  child: GestureDetector(
+                    key: Key('catalog.add.${item.id}'),
+                    onTap: onTap,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Midnight.tint,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Midnight.line),
+                      ),
+                      child: BannaIcon(
+                        'ui_plus',
+                        size: 15,
+                        color: Midnight.brandText,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 9, 10, 11),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    height: 36,
+                    child: Text(
+                      item.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: MidnightType.cardName.copyWith(color: Midnight.ink),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  if (showStars)
+                    Text(
+                      catalogRating(rating, item.ratingCount ?? 0),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: MidnightType.meta.copyWith(color: Midnight.muted),
+                    ),
+                  const SizedBox(height: 5),
+                  Text(
+                    catalogPrice(item.price),
+                    maxLines: 1,
+                    style: MidnightType.price.copyWith(
+                      color: Midnight.brandText,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -142,16 +501,13 @@ class _MenuEmpty extends StatelessWidget {
             Text(
               'لسه مفيش أصناف في القسم ده.',
               textAlign: TextAlign.center,
-              style: MidnightType.section.copyWith(color: Midnight.ink),
+              style: MidnightType.sectionTitle.copyWith(color: Midnight.ink),
             ),
             const SizedBox(height: 6),
             Text(
               'جرّب قسم تاني',
               textAlign: TextAlign.center,
-              style: MidnightType.body.copyWith(
-                fontSize: 11,
-                color: Midnight.muted,
-              ),
+              style: MidnightType.meta.copyWith(color: Midnight.muted),
             ),
           ],
         ),
