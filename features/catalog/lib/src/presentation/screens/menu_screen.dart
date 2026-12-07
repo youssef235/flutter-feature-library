@@ -470,14 +470,14 @@ class _DishCard extends StatelessWidget {
                       height: 30,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: Midnight.tint,
+                        color: Midnight.action.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                         border: Border.all(color: Midnight.line),
                       ),
                       child: AppIcon(
                         'ui_plus',
                         size: 15,
-                        color: Midnight.brandText,
+                        color: Midnight.action,
                       ),
                     ),
                   ),
@@ -643,14 +643,14 @@ class _WideDishCard extends StatelessWidget {
                           height: 30,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: Midnight.tint,
+                            color: Midnight.action.withValues(alpha: 0.12),
                             shape: BoxShape.circle,
                             border: Border.all(color: Midnight.line),
                           ),
                           child: AppIcon(
                             'ui_plus',
                             size: 15,
-                            color: Midnight.brandText,
+                            color: Midnight.action,
                           ),
                         ),
                       ),
