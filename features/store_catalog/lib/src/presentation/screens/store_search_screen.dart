@@ -88,13 +88,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                               onChanged: (q) => cubit.search(q),
                             ),
                           ),
-                          if (state.searchQuery.isNotEmpty)
-                            Text(
-                              '${formatCount(state.searchResults.length)} نتيجة',
-                              style: MidnightType.label.copyWith(
-                                color: Midnight.muted,
-                              ),
-                            ),
+
                         ],
                       ),
                     ),
@@ -148,11 +142,24 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                         onRetry: context.read<StoreCatalogCubit>().retry,
                       )
                     else if (state.searchQuery.isNotEmpty) ...[
-                      Text(
-                        'نتائج البحث',
-                        style: MidnightType.section.copyWith(
-                          color: Midnight.ink,
-                        ),
+                      // The count belongs with the results it counts, not
+                      // stranded in the search field's corner.
+                      Row(
+                        children: [
+                          Text(
+                            'نتائج البحث',
+                            style: MidnightType.section.copyWith(
+                              color: Midnight.ink,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            '${formatCount(state.searchResults.length)} نتيجة',
+                            style: MidnightType.label.copyWith(
+                              color: Midnight.muted,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 12),
                       if (state.searchResults.isEmpty)
