@@ -211,15 +211,33 @@ class DashShell extends StatelessWidget {
             // Below this width the sidebar would take most of the screen, so
             // the phone gets the same content without it.
             final wide = c.maxWidth >= 900;
+            final contentPad = wide
+                ? pad
+                : const EdgeInsets.fromLTRB(16, 20, 16, 24);
             final body = Column(
               children: [
-                _TopBar(t, crumbs: crumbs, name: name, onAccount: onAccount),
+                _TopBar(
+                  t,
+                  crumbs: crumbs,
+                  name: name,
+                  onAccount: onAccount,
+                  narrow: !wide,
+                ),
                 ?header,
                 Expanded(
                   child: scroll
-                      ? SingleChildScrollView(padding: pad, child: child)
-                      : Padding(padding: pad, child: child),
+                      ? SingleChildScrollView(padding: contentPad, child: child)
+                      : Padding(padding: contentPad, child: child),
                 ),
+                // The phone's only way between the three screens.
+                if (!wide)
+                  _BottomBar(
+                    t,
+                    active: active,
+                    onHome: onHome,
+                    onApps: onApps,
+                    onAccount: onAccount,
+                  ),
               ],
             );
             if (!wide) return body;
@@ -424,6 +442,7 @@ class _TopBar extends StatelessWidget {
     required this.crumbs,
     required this.name,
     this.onAccount,
+    this.narrow = false,
   });
 
   final Dash t;
@@ -431,15 +450,27 @@ class _TopBar extends StatelessWidget {
   final String name;
   final VoidCallback? onAccount;
 
+  /// The phone: 56 tall, gutter 16, the wordmark instead of the breadcrumb.
+  final bool narrow;
+
   @override
   Widget build(BuildContext context) => Container(
-    height: 64,
-    padding: const EdgeInsets.symmetric(horizontal: 40),
+    height: narrow ? 56 : 64,
+    padding: EdgeInsets.symmetric(horizontal: narrow ? 16 : 40),
     decoration: BoxDecoration(
       border: Border(bottom: BorderSide(color: t.line)),
     ),
     child: Row(
       children: [
+        if (narrow) ...[
+          Text('بَنّاء', style: t.p(13, FontWeight.w600, t.ink)),
+          const Spacer(),
+          _Avatar(
+            t,
+            initial: name.isEmpty ? 'ب' : name.characters.first,
+            onTap: onAccount,
+          ),
+        ] else ...[
         for (var i = 0; i < crumbs.length; i++) ...[
           if (i > 0) const SizedBox(width: 8),
           Text(
@@ -462,6 +493,7 @@ class _TopBar extends StatelessWidget {
           initial: name.isEmpty ? 'ب' : name.characters.first,
           onTap: onAccount,
         ),
+        ],
       ],
     ),
   );
@@ -650,6 +682,97 @@ class DashChip extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    ),
+  );
+}
+
+/// The phone's navigation: three equal cells, no chips, no background on the
+/// active one, and no «تطبيق جديد» because that button already sits in the
+/// apps header and the home hero on the same width.
+class _BottomBar extends StatelessWidget {
+  const _BottomBar(
+    this.t, {
+    required this.active,
+    this.onHome,
+    this.onApps,
+    this.onAccount,
+  });
+
+  final Dash t;
+  final String active;
+  final VoidCallback? onHome;
+  final VoidCallback? onApps;
+  final VoidCallback? onAccount;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 56,
+    decoration: BoxDecoration(
+      color: t.bg,
+      border: Border(top: BorderSide(color: t.line)),
+    ),
+    child: Row(
+      children: [
+        _NavCell(
+          t,
+          label: 'الرئيسية',
+          icon: Icons.home_outlined,
+          active: active == 'home',
+          onTap: onHome,
+        ),
+        _NavCell(
+          t,
+          label: 'تطبيقاتي',
+          icon: Icons.grid_view_outlined,
+          active: active == 'apps',
+          onTap: onApps,
+        ),
+        _NavCell(
+          t,
+          label: 'حسابي',
+          icon: Icons.person_outline,
+          active: active == 'account',
+          onTap: onAccount,
+        ),
+      ],
+    ),
+  );
+}
+
+class _NavCell extends StatelessWidget {
+  const _NavCell(
+    this.t, {
+    required this.label,
+    required this.icon,
+    required this.active,
+    this.onTap,
+  });
+
+  final Dash t;
+  final String label;
+  final IconData icon;
+  final bool active;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: InkWell(
+      onTap: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 20, color: active ? t.ink : t.muted),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: t.p(
+              11,
+              active ? FontWeight.w600 : FontWeight.w400,
+              active ? t.ink : t.muted,
+            ),
+          ),
+        ],
       ),
     ),
   );

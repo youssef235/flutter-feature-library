@@ -266,27 +266,57 @@ class _StickyBar extends StatelessWidget {
   final VoidCallback onNext;
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: 64,
-    padding: const EdgeInsets.symmetric(horizontal: 40),
-    decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: t.line)),
-    ),
-    child: Row(
-      children: [
-        DashStepBar(t, current: 1),
-        const Spacer(),
-        DashGhostButton(t, label: 'رجوع', onTap: onBack),
-        const SizedBox(width: 12),
-        DashPrimaryButton(
-          t,
-          label: 'التالي — الهوية',
-          onTap: onNext,
-          enabled: picked > 0,
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    // The five steps plus two buttons do not fit one phone row, so the steps
+    // get their own line and scroll sideways instead of squeezing.
+    final narrow = MediaQuery.sizeOf(context).width < 700;
+    final back = DashGhostButton(t, label: 'رجوع', onTap: onBack);
+    final next = DashPrimaryButton(
+      t,
+      label: 'التالي — الهوية',
+      onTap: onNext,
+      enabled: picked > 0,
+    );
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: narrow ? 16 : 40,
+        vertical: narrow ? 10 : 0,
+      ),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: t.line)),
+      ),
+      child: narrow
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: DashStepBar(t, current: 1),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    back,
+                    const SizedBox(width: 12),
+                    Expanded(child: next),
+                  ],
+                ),
+              ],
+            )
+          : SizedBox(
+              height: 64,
+              child: Row(
+                children: [
+                  DashStepBar(t, current: 1),
+                  const Spacer(),
+                  back,
+                  const SizedBox(width: 12),
+                  next,
+                ],
+              ),
+            ),
+    );
+  }
 }
 
 class _Filters extends StatelessWidget {
@@ -307,53 +337,70 @@ class _Filters extends StatelessWidget {
   final Map<String, int> counts;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Wrap(
-          spacing: 7,
-          runSpacing: 7,
-          children: [
-            for (final e in counts.entries)
-              DashChip(
-                t,
-                label: e.key,
-                count: e.value,
-                active: group == e.key,
-                onTap: () => onGroup(e.key),
-              ),
-          ],
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 700;
+    final chips = [
+      for (final e in counts.entries)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 7),
+          child: DashChip(
+            t,
+            label: e.key,
+            count: e.value,
+            active: group == e.key,
+            onTap: () => onGroup(e.key),
+          ),
         ),
-      ),
-      const SizedBox(width: 16),
-      Container(
-        width: 260,
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(border: Border.all(color: t.line)),
-        child: Row(
-          children: [
-            BannaIcon('catalog', size: 15, color: t.muted),
-            const SizedBox(width: 9),
-            Expanded(
-              child: TextField(
-                controller: search,
-                onChanged: (_) => onSearch(),
-                style: t.p(12).copyWith(height: 1.2),
-                cursorColor: t.ink,
-                decoration: InputDecoration(
-                  isDense: true,
-                  border: InputBorder.none,
-                  hintText: 'دوّر على فيتشر',
-                  hintStyle: t.p(12, FontWeight.w400, t.muted),
-                ),
+    ];
+    final field = Container(
+      width: narrow ? double.infinity : 260,
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(border: Border.all(color: t.line)),
+      child: Row(
+        children: [
+          BannaIcon('catalog', size: 15, color: t.muted),
+          const SizedBox(width: 9),
+          Expanded(
+            child: TextField(
+              controller: search,
+              onChanged: (_) => onSearch(),
+              style: t.p(12).copyWith(height: 1.2),
+              cursorColor: t.ink,
+              decoration: InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                hintText: 'دوّر على فيتشر',
+                hintStyle: t.p(12, FontWeight.w400, t.muted),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    ],
-  );
+    );
+    if (narrow) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          field,
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: chips),
+          ),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(
+          child: Wrap(spacing: 7, runSpacing: 7, children: chips),
+        ),
+        const SizedBox(width: 16),
+        field,
+      ],
+    );
+  }
 }
 
 /// How many of the template's features are on, out of how many it allows.
@@ -411,6 +458,7 @@ class _List extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 700;
     if (rows.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 40),
@@ -430,8 +478,10 @@ class _List extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // The two right-hand columns say where a feature stands; without a
-        // header they read as stray words.
-        Container(
+        // header they read as stray words. A phone row is a block, so there is
+        // no column to head there.
+        if (!narrow)
+          Container(
           height: 30,
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: t.line)),
@@ -489,6 +539,7 @@ class _List extends StatelessWidget {
               locked: locked(id),
               required: required(id),
               needs: needs(id),
+              narrow: narrow,
               onTap: () => onToggle(id),
             ),
         ],
@@ -507,6 +558,7 @@ class _Row extends StatelessWidget {
     required this.required,
     required this.needs,
     required this.onTap,
+    this.narrow = false,
   });
 
   final Dash t;
@@ -518,10 +570,27 @@ class _Row extends StatelessWidget {
   final String? needs;
   final VoidCallback onTap;
 
+  /// A phone draws the row as a block: no columns to squeeze.
+  final bool narrow;
+
   @override
   Widget build(BuildContext context) {
     // A locked row reads as disabled and does not react to the pointer.
     final dim = locked && !picked;
+    if (narrow) {
+      return _PhoneRow(
+        t,
+        id: id,
+        name: name,
+        picked: picked,
+        dim: dim,
+        state: picked ? 'مضاف' : (locked ? 'مقفول' : 'متاح'),
+        note: required
+            ? 'إلزامي'
+            : (locked && needs != null ? 'يتطلب $needs' : ''),
+        onTap: dim ? null : onTap,
+      );
+    }
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -612,4 +681,106 @@ class _Row extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One feature on a phone: the name over its description, and where it stands
+/// on a line of its own under them.
+class _PhoneRow extends StatelessWidget {
+  const _PhoneRow(
+    this.t, {
+    required this.id,
+    required this.name,
+    required this.picked,
+    required this.dim,
+    required this.state,
+    required this.note,
+    this.onTap,
+  });
+
+  final Dash t;
+  final String id;
+  final String name;
+  final bool picked;
+  final bool dim;
+  final String state;
+  final String note;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: t.line)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 17,
+                  height: 17,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: picked ? t.ink : Colors.transparent,
+                    border: Border.all(color: picked ? t.ink : t.line),
+                  ),
+                  child: picked ? DashTick(color: t.bg, size: 11) : null,
+                ),
+                const SizedBox(width: 14),
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(2),
+                    border: Border.all(color: t.line),
+                  ),
+                  child: BannaIcon(
+                    id,
+                    size: 17,
+                    color: dim ? t.muted : t.ink,
+                    fallbackIcon: componentInfo[id]?.icon,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: t.p(
+                          13.5,
+                          FontWeight.w600,
+                          dim ? t.muted : t.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        componentInfo[id]?.what ?? '',
+                        style: t.p(11, FontWeight.w400, t.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 81),
+              child: Text(
+                note.isEmpty ? state : '$state · $note',
+                style: t.p(11, FontWeight.w500, t.muted),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
