@@ -315,11 +315,19 @@ class _TabsBar extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ...chips,
-              const SizedBox(width: 8),
-              _SortControl(t, value: sort, onChanged: onSort),
-            ],
+            children: chips,
+          ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('ترتيب:', style: t.p(11, FontWeight.w400, t.muted)),
+                const SizedBox(width: 8),
+                _SortControl(t, value: sort, onChanged: onSort),
+              ],
+            ),
           ),
         ],
       );
@@ -600,7 +608,7 @@ class _BuildsBlock extends StatelessWidget {
             children: [
               Text('آخر البيلدات', style: t.p(12, FontWeight.w600)),
               const Spacer(),
-              Text('كل البيلدات ‹', style: t.p(10.5, FontWeight.w400, t.muted)),
+              Text('كل البيلدات ‹', style: t.p(11, FontWeight.w400, t.muted)),
             ],
           ),
         ),

@@ -418,7 +418,7 @@ class _CopyList extends StatelessWidget {
                       Text(a.name, style: t.p(13, FontWeight.w600)),
                       Text(
                         '${dashDigits('${a.components.length}')} فيتشر',
-                        style: t.p(10.5, FontWeight.w400, t.muted),
+                        style: t.p(11, FontWeight.w400, t.muted),
                       ),
                     ],
                   ),
@@ -457,15 +457,15 @@ class _Note extends StatelessWidget {
           children: [
             TextSpan(
               text: p == null ? 'مفيش قالب مختار' : 'القالب المختار: ',
-              style: t.p(10.5, FontWeight.w400, t.muted),
+              style: t.p(11, FontWeight.w400, t.muted),
             ),
             if (p != null) ...[
-              TextSpan(text: p.title, style: t.p(10.5, FontWeight.w600)),
+              TextSpan(text: p.title, style: t.p(11, FontWeight.w600)),
               TextSpan(
                 text:
                     ' · ${dashDigits('${p.screens}')} شاشة · '
                     '${dashDigits('${p.components.length}')} فيتشر',
-                style: t.p(10.5, FontWeight.w400, t.muted),
+                style: t.p(11, FontWeight.w400, t.muted),
               ),
             ],
           ],

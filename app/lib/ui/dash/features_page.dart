@@ -411,11 +411,20 @@ class _List extends StatelessWidget {
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: t.line)),
             ),
-            child: Text(
-              title,
-              style: t
-                  .p(9.5, FontWeight.w600, t.muted)
-                  .copyWith(letterSpacing: 1.33, height: 1.2),
+            child: Row(
+              children: [
+                Text(
+                  title,
+                  style: t
+                      .p(11, FontWeight.w600, t.muted)
+                      .copyWith(letterSpacing: 0.8, height: 1.2),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  dashDigits('${items.length}'),
+                  style: t.p(11, FontWeight.w400, t.muted),
+                ),
+              ],
             ),
           ),
           for (final id in items)

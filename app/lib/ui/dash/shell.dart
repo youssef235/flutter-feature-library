@@ -353,7 +353,7 @@ class _Sidebar extends StatelessWidget {
                       ),
                       Text(
                         'حساب شخصي',
-                        style: t.p(10, FontWeight.w400, t.muted),
+                        style: t.p(11, FontWeight.w400, t.muted),
                       ),
                     ],
                   ),
@@ -409,7 +409,7 @@ class _SideItem extends StatelessWidget {
             if (counter != null)
               Text(
                 dashDigits('$counter'),
-                style: t.p(10, FontWeight.w400, t.muted),
+                style: t.p(11, FontWeight.w400, t.muted),
               ),
           ],
         ),
@@ -451,8 +451,10 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           if (i > 0 || i < crumbs.length - 1) const SizedBox(width: 0),
+          // One separator, and one that cannot be misread: a lone chevron at
+          // 11.5px looks like a middot on some screens.
           if (i < crumbs.length - 1)
-            Text('‹', style: t.p(11.5, FontWeight.w400, t.muted)),
+            Text('/', style: t.p(11.5, FontWeight.w400, t.muted)),
         ],
         const Spacer(),
         _Avatar(
@@ -639,11 +641,11 @@ class DashChip extends StatelessWidget {
           children: [
             Text(label, style: t.p(11, FontWeight.w400, active ? t.bg : t.ink)),
             if (count > 0) ...[
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Text(
                 dashDigits('$count'),
                 // Full strength, never a faded copy: a counter is text too.
-                style: t.p(10, FontWeight.w400, active ? t.bg : t.muted),
+                style: t.p(11, FontWeight.w400, active ? t.bg : t.muted),
               ),
             ],
           ],

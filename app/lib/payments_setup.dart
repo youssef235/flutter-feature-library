@@ -180,7 +180,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
   @override
   Widget build(BuildContext context) => Container(
     key: const Key('paymob.card'),
-    padding: const EdgeInsets.all(14),
+    padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
       color: Pui.surface,
       borderRadius: BorderRadius.circular(2),
@@ -200,7 +200,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
         const SizedBox(height: 4),
         Text(
           'مفاتيح حساب Paymob بتاعك انت، عشان الفلوس تروح لك على طول. '
-          'بتتحفظ على حسابك في المنصة، والسيرفر بيرجّع آخر 4 أرقام بس. '
+          'بتتحفظ على حسابك في المنصة، والسيرفر بيرجّع آخر ٤ أرقام بس. '
           'أي خانة تسيبها فاضية بتفضل زي ما هي محفوظة.',
           style: TextStyle(
             fontSize: 11.5,
@@ -242,35 +242,54 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
           ),
         ],
         const SizedBox(height: 12),
-        Wrap(
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Wrap(
           spacing: 8,
           runSpacing: 6,
           children: [
             for (final m in const ['test', 'live'])
+              // The same chip the dashboard bars use: the chosen one is
+              // filled ink, the other is a 1px rule.
               Builder(
-                builder: (_) => ChoiceChip(
-                  key: Key('paymob.mode.$m'),
-                  label: Text(
-                    m == 'test' ? 'تجريبي' : 'حقيقي',
-                    style: const TextStyle(fontSize: 12),
+                builder: (_) => Material(
+                  color: _mode == m ? Pui.ink : Colors.transparent,
+                  child: InkWell(
+                    key: Key('paymob.mode.$m'),
+                    onTap: () => setState(() {
+                      _mode = m;
+                      _message = null;
+                    }),
+                    child: Container(
+                      height: 32,
+                      padding: const EdgeInsets.symmetric(horizontal: 15),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: _mode == m ? Pui.ink : Pui.line,
+                        ),
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Text(
+                          m == 'test' ? 'تجريبي' : 'حقيقي',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w400,
+                            color: _mode == m ? Colors.white : Pui.ink,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                  selected: _mode == m,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(2)),
-                  ),
-                  side: _mode == m ? null : _fieldBorder.borderSide,
-                  onSelected: (_) => setState(() {
-                    _mode = m;
-                    _message = null;
-                  }),
                 ),
               ),
           ],
+          ),
         ),
         const SizedBox(height: 10),
         _field(
           'paymob.secret',
-          'Secret Key',
+          'المفتاح السري (Secret Key)',
           _secret,
           'sk_test_… أو sk_live_…',
           _saved.secretKeyLast4,
@@ -278,7 +297,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
         ),
         _field(
           'paymob.public',
-          'Public Key',
+          'المفتاح العام (Public Key)',
           _public,
           'pk_test_… أو pk_live_…',
           _saved.publicKeyLast4,
@@ -286,7 +305,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
         ),
         _field(
           'paymob.integration',
-          'Integration ID',
+          'رقم التكامل (Integration ID)',
           _integration,
           'رقم التكامل لكل وسيلة دفع، مفصول بفاصلة',
           _saved.integrationId,
@@ -294,7 +313,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
         ),
         _field(
           'paymob.hmac',
-          'HMAC Secret',
+          'مفتاح التوقيع (HMAC Secret)',
           _hmac,
           'من لوحة Paymob',
           _saved.hmacSecretLast4,
@@ -313,6 +332,22 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
           children: [
             FilledButton(
               key: const Key('paymob.save'),
+              style: FilledButton.styleFrom(
+                backgroundColor: Pui.ink,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: Pui.line,
+                disabledForegroundColor: Pui.muted,
+                minimumSize: const Size(96, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(2)),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'IBMPlexSansArabic',
+                ),
+              ),
               onPressed: _canSave ? _save : null,
               child: Text(
                 _saving ? 'بيتحفظ…' : 'احفظ',
