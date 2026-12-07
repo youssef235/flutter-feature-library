@@ -8,6 +8,7 @@ import '../../apps_api.dart';
 import '../../apps_store.dart';
 import '../../pages/account_page.dart';
 import 'count.dart';
+import 'app_details_page.dart';
 import 'shell.dart';
 import 'template_page.dart';
 
@@ -70,11 +71,10 @@ class _DashAppsPageState extends State<DashAppsPage> {
       _open(DashTemplatePage(features: widget.features, store: widget.store));
 
   void _details(AppProject a) => _open(
-    AppDetailsPage(
+    DashAppDetailsPage(
       features: widget.features,
       store: widget.store,
       appId: a.id,
-      dashboard: true,
     ),
   );
 
