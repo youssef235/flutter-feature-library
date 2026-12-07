@@ -293,13 +293,15 @@ abstract final class MidnightType {
     fontWeight: FontWeight.w400,
   );
 
-  /// Kickers above a headline: 9.5 / 13, 500, wide tracking.
+  /// Kickers above a headline: 9.5 / 13, 500.
+  ///
+  /// No tracking: Arabic joins its letters, and a Latin brand name inside an
+  /// Arabic line inherited the tracking and read as "P a y m o b".
   static const TextStyle micro = TextStyle(
     fontFamily: textFamily,
     fontSize: 9.5,
     height: 13 / 9.5,
     fontWeight: FontWeight.w500,
-    letterSpacing: 2.28,
   );
 
   /// Prices and counters that must not jitter: tabular figures.
