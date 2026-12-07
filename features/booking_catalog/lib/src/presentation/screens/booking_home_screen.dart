@@ -253,8 +253,10 @@ class _SpecialtyTile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
     decoration: BoxDecoration(
-      color: Midnight.tint,
+      color: Midnight.surface,
       borderRadius: BorderRadius.circular(MidnightRadius.image),
+      border: Border.all(color: Midnight.line),
+      boxShadow: Midnight.cardShadow,
     ),
     child: Column(
       children: [
@@ -262,7 +264,7 @@ class _SpecialtyTile extends StatelessWidget {
           imageUrl: specialty.imageUrl,
           iconKey: specialty.iconKey,
           iconSize: 26,
-          color: Midnight.brandText,
+          color: Midnight.action,
         ),
         const SizedBox(height: 8),
         Text(
@@ -301,7 +303,7 @@ class _SpecialistCard extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 7),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Midnight.tint,
+                color: Midnight.action.withValues(alpha: 0.14),
                 shape: BoxShape.circle,
               ),
               clipBehavior: Clip.antiAlias,
@@ -310,7 +312,7 @@ class _SpecialistCard extends StatelessWidget {
                   final initial = Text(
                     specialist.initial,
                     style: TextStyle(
-                      color: Midnight.brandText,
+                      color: Midnight.action,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
@@ -382,13 +384,13 @@ class _VenueRow extends StatelessWidget {
           height: 46,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Midnight.tint,
+            color: Midnight.action.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(MidnightRadius.image),
           ),
           clipBehavior: Clip.antiAlias,
           child: venue.imageUrl == null
               // A place, not a shop: the clinic was wearing a storefront.
-              ? AppIcon('booking_branches', size: 22, color: Midnight.brandText)
+              ? AppIcon('booking_branches', size: 22, color: Midnight.action)
               : ContentImage(
                   imageUrl: venue.imageUrl,
                   iconKey: venue.iconKey,
@@ -524,8 +526,16 @@ class _PromoBanner extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(15, 14, 15, 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(2),
-        color: Midnight.glass,
-        border: Border.all(color: Midnight.line),
+        // The banner carries the action colour itself: a shade deeper at the
+        // foot, so it reads as one lit surface instead of a white card.
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topCenter,
+          end: AlignmentDirectional.bottomCenter,
+          colors: [
+            Midnight.action,
+            Color.lerp(Midnight.action, const Color(0xFF000000), 0.16)!,
+          ],
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -554,13 +564,13 @@ class _PromoBanner extends StatelessWidget {
                 child: Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Midnight.tint,
+                    color: Colors.white.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(MidnightRadius.image),
                   ),
                   child: AppIcon(
                     'ui_ticket',
                     size: 26,
-                    color: Midnight.brandText,
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -573,8 +583,8 @@ class _PromoBanner extends StatelessWidget {
               children: [
                 Text(
                   promo.title,
-                  style: TextStyle(
-                    color: Midnight.ink,
+                  style: const TextStyle(
+                    color: Colors.white,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w900,
                   ),
@@ -582,7 +592,10 @@ class _PromoBanner extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   promo.subtitle,
-                  style: TextStyle(color: Midnight.label, fontSize: 10.5),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.88),
+                    fontSize: 10.5,
+                  ),
                 ),
                 const SizedBox(height: 9),
                 Container(
@@ -591,13 +604,13 @@ class _PromoBanner extends StatelessWidget {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: Midnight.action,
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(2),
                   ),
                   child: Text(
                     promo.cta,
                     style: TextStyle(
-                      color: Midnight.bg,
+                      color: Midnight.action,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
                     ),
