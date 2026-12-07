@@ -113,7 +113,12 @@ class _Ready extends StatelessWidget {
           child: items.isEmpty
               ? const _MenuEmpty()
               : ListView(
-                  padding: EdgeInsets.fromLTRB(inset, 4, inset, 16),
+                  padding: EdgeInsets.fromLTRB(
+                    inset,
+                    4,
+                    inset,
+                    MidnightSize.navBar + 16,
+                  ),
                   children: [
                     if (items.length > 3) ...[
                       _SectionTitle('الأكثر طلبًا'),
@@ -558,52 +563,48 @@ class _WideDishCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            LayoutBuilder(
-              builder: (context, box) => DishMedia(
-                item: item,
-                width: box.maxWidth,
-                height: 150,
-                radius: 0,
-              ),
+            Stack(
+              children: [
+                LayoutBuilder(
+                  builder: (context, box) => DishMedia(
+                    item: item,
+                    width: box.maxWidth,
+                    height: 132,
+                    radius: 0,
+                  ),
+                ),
+                if (item.badge != null)
+                  PositionedDirectional(
+                    top: 8,
+                    end: 8,
+                    child: Container(
+                      height: 22,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Midnight.brand,
+                        borderRadius: BorderRadius.circular(MidnightRadius.badge),
+                      ),
+                      child: Text(
+                        item.badge!,
+                        style: MidnightType.badge.copyWith(
+                          color: Midnight.brandInk,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: MidnightType.cardName.copyWith(
-                            color: Midnight.ink,
-                          ),
-                        ),
-                      ),
-                      if (item.badge != null) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          height: 22,
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Midnight.brand,
-                            borderRadius: BorderRadius.circular(
-                              MidnightRadius.badge,
-                            ),
-                          ),
-                          child: Text(
-                            item.badge!,
-                            style: MidnightType.badge.copyWith(
-                              color: Midnight.brandInk,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
+                  Text(
+                    item.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: MidnightType.cardName.copyWith(color: Midnight.ink),
                   ),
                   if (description.isNotEmpty) ...[
                     const SizedBox(height: 4),
@@ -617,21 +618,21 @@ class _WideDishCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Text(
-                        catalogPrice(item.price),
-                        style: MidnightType.price.copyWith(
-                          color: Midnight.brandText,
-                        ),
-                      ),
                       if (showStars) ...[
-                        const SizedBox(width: 8),
                         Text(
                           catalogRating(rating, item.ratingCount ?? 0),
                           style: MidnightType.meta.copyWith(
                             color: Midnight.muted,
                           ),
                         ),
+                        const SizedBox(width: 8),
                       ],
+                      Text(
+                        catalogPrice(item.price),
+                        style: MidnightType.price.copyWith(
+                          color: Midnight.brandText,
+                        ),
+                      ),
                       const Spacer(),
                       GestureDetector(
                         key: Key('catalog.add.${item.id}'),

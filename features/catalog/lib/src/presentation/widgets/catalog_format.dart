@@ -50,13 +50,13 @@ class DishBlock extends StatelessWidget {
       height: height,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: Midnight.tint,
+        color: Midnight.brand.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(radius),
       ),
       child: Text(
         letter,
         style: TextStyle(
-          fontSize: height * 0.4,
+          fontSize: 56,
           fontWeight: FontWeight.w700,
           color: Midnight.brandText,
           height: 1,
