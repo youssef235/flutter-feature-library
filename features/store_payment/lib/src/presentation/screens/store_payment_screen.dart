@@ -30,8 +30,6 @@ String _monthsLabel(int months) => switch (months) {
   _ => '${_digits('$months')} شهر',
 };
 
-Color get _violet => MidnightTint.violet.acc;
-
 /// The s9 payment screen: total header, method radios (saved card, COD,
 /// wallet, تقسيط), installment chips, the ادفع button and the security
 /// line. Pure UI (rule 12).
@@ -62,10 +60,18 @@ class StorePaymentScreen extends StatelessWidget {
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.check_circle_outline,
-                          size: 56,
-                          color: _violet,
+                        Container(
+                          width: 64,
+                          height: 64,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Midnight.accent),
+                          ),
+                          child: Icon(
+                            Icons.check,
+                            size: 30,
+                            color: Midnight.accent,
+                          ),
                         ),
                         const SizedBox(height: 12),
                         Text(
@@ -101,22 +107,44 @@ class StorePaymentScreen extends StatelessWidget {
         return MidnightScaffold(
           tint: MidnightTint.violet,
           bottom: Container(
+            decoration: BoxDecoration(
+              color: Midnight.bg,
+              border: Border(top: BorderSide(color: Midnight.line)),
+            ),
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                GradientButton(
-                  tint: MidnightTint.violet,
-                  label: state.paying
-                      ? 'جارٍ الدفع…'
-                      : state.total <= 0
-                      ? 'ادفع'
-                      : 'ادفع ${_price(state.total)}',
-                  onPressed: state.paying || state.total <= 0
+            child: SizedBox(
+              height: 48,
+              child: Material(
+                color: state.paying || state.total <= 0
+                    ? Midnight.line
+                    : Midnight.accent,
+                child: InkWell(
+                  key: const Key('payment.pay'),
+                  onTap: state.paying || state.total <= 0
                       ? null
                       : () => cubit.pay(),
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          state.paying
+                              ? 'جارٍ الدفع…'
+                              : state.total <= 0
+                              ? 'ادفع'
+                              : 'ادفع ${_price(state.total)}',
+                          maxLines: 1,
+                          style: MidnightType.bodyStrong.copyWith(
+                            color: Midnight.bg,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
           child: Column(
@@ -126,9 +154,11 @@ class StorePaymentScreen extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
                   children: [
-                    GlassCard(
-                      radius: 20,
-                      padding: const EdgeInsets.all(18),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Midnight.line),
+                      ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
@@ -138,8 +168,7 @@ class StorePaymentScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   'إجمالي الطلب',
-                                  style: TextStyle(
-                                    fontSize: 10,
+                                  style: MidnightType.label.copyWith(
                                     color: Midnight.muted,
                                   ),
                                 ),
@@ -147,9 +176,10 @@ class StorePaymentScreen extends StatelessWidget {
                                 Text(
                                   state.total <= 0 ? '—' : _price(state.total),
                                   style: TextStyle(
+                                    fontFamily: MidnightType.displayFamily,
                                     fontSize: 24,
-                                    fontWeight: FontWeight.w900,
-                                    color: _violet,
+                                    fontWeight: FontWeight.w700,
+                                    color: Midnight.ink,
                                   ),
                                 ),
                               ],
@@ -244,31 +274,30 @@ class _MethodTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: GlassCard(
-        radius: 18,
-        onTap: enabled ? onTap : null,
-        color: selected
-            ? MidnightTint.violet.acc.withValues(alpha: 0.122)
-            : null,
-        borderColor: selected ? _violet : null,
-        padding: const EdgeInsets.all(14),
+    return GestureDetector(
+      onTap: enabled ? onTap : null,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: Midnight.line)),
+        ),
         child: Row(
           children: [
+            // A hairline square tile, never a rounded tinted chip.
             Container(
               width: 40,
               height: 40,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected
-                    ? MidnightTint.violet.acc.withValues(alpha: 0.180)
-                    : Midnight.glass2,
-                borderRadius: BorderRadius.circular(13),
+                border: Border.all(
+                  color: selected ? Midnight.accent : Midnight.line,
+                ),
               ),
               child: Icon(
                 icon,
-                size: 19,
-                color: selected ? _violet : Midnight.label,
+                size: 18,
+                color: enabled ? Midnight.ink : Midnight.muted,
               ),
             ),
             const SizedBox(width: 14),
@@ -278,39 +307,36 @@ class _MethodTile extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
-                      color: Midnight.ink,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
+                    style: MidnightType.bodyStrong.copyWith(
+                      color: enabled ? Midnight.ink : Midnight.muted,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                    style: MidnightType.micro.copyWith(
+                      color: Midnight.muted,
+                      letterSpacing: 0,
+                    ),
                   ),
                 ],
               ),
             ),
+            // The selector is a square, matching the cart and checkout.
             Container(
-              width: 22,
-              height: 22,
+              width: 18,
+              height: 18,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
                 border: Border.all(
-                  color: selected ? _violet : Midnight.muted,
-                  width: 1.6,
+                  color: selected ? Midnight.accent : Midnight.line,
                 ),
               ),
               child: selected
                   ? Center(
                       child: Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: _violet,
-                          shape: BoxShape.circle,
-                        ),
+                        width: 8,
+                        height: 8,
+                        color: Midnight.accent,
                       ),
                     )
                   : null,
