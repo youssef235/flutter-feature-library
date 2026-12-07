@@ -142,13 +142,6 @@ class PhoneDevice extends StatelessWidget {
               ),
               borderRadius: BorderRadius.circular(56),
               border: Border.all(color: const Color(0xFF5B606E), width: 1.5),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x99000000),
-                  blurRadius: 40,
-                  offset: Offset(0, 20),
-                ),
-              ],
             ),
             // The black glass edge between the metal and the screen.
             padding: const EdgeInsets.all(3),

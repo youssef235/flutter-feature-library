@@ -767,20 +767,24 @@ class _NotificationsState extends State<_Notifications> {
               ),
           ],
         ),
-        const SizedBox(height: 12),
-        Container(height: 1, color: t.line),
-        const SizedBox(height: 12),
-        Text(
-          _last?.title ??
-              (_read ? 'مفيش إشعار اتبعت لسه.' : 'بنقرأ آخر إشعار…'),
-          style: t.p(12, FontWeight.w600, t.ink),
-        ),
-        if (_last?.createdAt != null) ...[
-          const SizedBox(height: 4),
+        // A closed block says that and nothing else: a "no notification yet"
+        // line under «مقفولة» would be answering a question nobody asked.
+        if (on) ...[
+          const SizedBox(height: 12),
+          Container(height: 1, color: t.line),
+          const SizedBox(height: 12),
           Text(
-            _when(_last!.createdAt!),
-            style: t.p(11, FontWeight.w400, t.muted),
+            _last?.title ??
+                (_read ? 'مفيش إشعار اتبعت لسه.' : 'بنقرأ آخر إشعار…'),
+            style: t.p(12, FontWeight.w600, t.ink),
           ),
+          if (_last?.createdAt != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              _when(_last!.createdAt!),
+              style: t.p(11, FontWeight.w400, t.muted),
+            ),
+          ],
         ],
       ],
     );
