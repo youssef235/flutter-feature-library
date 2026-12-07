@@ -264,16 +264,23 @@ class _Banner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    return SizedBox(
-      height: width < 700 ? 132 : 184,
-      width: double.infinity,
-      child: ClipRect(
-        child: Image.asset(
-          'assets/banner/features-banner.jpg',
-          fit: BoxFit.cover,
-          alignment: AlignmentDirectional.centerStart,
-          filterQuality: FilterQuality.medium,
-        ),
+    final art = Image.asset(
+      'assets/banner/features-banner.jpg',
+      fit: BoxFit.cover,
+      alignment: AlignmentDirectional.centerStart,
+      filterQuality: FilterQuality.medium,
+    );
+    // A phone fills the row. A wide screen keeps the art's own 3:1 shape at a
+    // capped height instead of stretching it into a letterbox slice that cuts
+    // the phone in the drawing in half.
+    if (width < 700) {
+      return SizedBox(height: 132, width: double.infinity, child: ClipRect(child: art));
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SizedBox(
+        height: 200,
+        child: AspectRatio(aspectRatio: 1600 / 533, child: ClipRect(child: art)),
       ),
     );
   }
