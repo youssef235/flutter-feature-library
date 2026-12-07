@@ -60,7 +60,7 @@ class StoreTrackingScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${order.courier} — رقم التتبع ${order.trackingNumber}',
+                              'رقم التتبع ${order.trackingNumber}',
                               style: MidnightType.label.copyWith(
                                 color: Midnight.muted,
                               ),
@@ -232,7 +232,14 @@ class _LineTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${line.optionsLabel} ×${arabicDigits('${line.quantity}')}',
+                  // The price beside the line is the line total, so the unit
+                  // price is spelled out when the quantity is above one.
+                  [
+                    if (line.optionsLabel.isNotEmpty) line.optionsLabel,
+                    '${arabicDigits('${line.quantity}')} قطع',
+                    if (line.quantity > 1)
+                      '${formatPrice(line.unitPrice)} للقطعة',
+                  ].join(' — '),
                   style: MidnightType.label.copyWith(color: Midnight.muted),
                 ),
               ],

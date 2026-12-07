@@ -77,7 +77,10 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('SH-2841'), findsOneWidget);
-    expect(find.textContaining('أرامكس'), findsOneWidget);
+    // The courier company is not a step the customer chose: the tracking
+    // screen shows the tracking number, not the company.
+    expect(find.textContaining('أرامكس'), findsNothing);
+    expect(find.textContaining('رقم التتبع'), findsOneWidget);
     expect(find.textContaining('٤٤٧٨٢١٩٣٠'), findsOneWidget);
     expect(find.text('اتأكد الطلب'), findsOneWidget);
     expect(find.text('في الطريق إليك'), findsOneWidget);

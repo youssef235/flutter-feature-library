@@ -25,6 +25,9 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
   final int itemCount;
   final double total;
   final String etaLabel;
+
+  /// Kept for the hosts that pass it, never shown: the courier company is
+  /// not a step the customer chose, so the recap leaves it out.
   final String courier;
   final VoidCallback? onTrack;
   final VoidCallback? onContinueShopping;
@@ -68,9 +71,7 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
           children: [
             Material(
               color: Midnight.accent,
-              borderRadius: BorderRadius.circular(2),
               child: InkWell(
-                borderRadius: BorderRadius.circular(2),
                 onTap: onTrack,
                 child: SizedBox(
                   height: 48,
@@ -128,14 +129,13 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
           ),
           const SizedBox(height: 26),
           Divider(height: 1, thickness: 1, color: Midnight.line),
-          row('رقم الطلب', '#$orderNumber', accent: true),
+          row('رقم الطلب', orderNumber, accent: true),
           row(
             'عدد المنتجات',
             '${arabicDigits('$itemCount')} ${itemCount == 1 ? 'منتج' : 'منتجات'}',
           ),
           row('الإجمالي المدفوع', formatPrice(total)),
-          row('التوصيل المتوقع', etaLabel),
-          row('شركة الشحن', courier, last: true),
+          row('التوصيل المتوقع', etaLabel, last: true),
           Divider(height: 1, thickness: 1, color: Midnight.line),
           const SizedBox(height: 18),
           GestureDetector(
