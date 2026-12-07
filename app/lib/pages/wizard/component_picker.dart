@@ -129,9 +129,9 @@ class ComponentPickerState extends State<ComponentPicker> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(2),
-                    color: _filter == f ? Pui.accent : Pui.surface,
+                    color: _filter == f ? Pui.ink : Pui.surface,
                     border: Border.all(
-                      color: _filter == f ? Pui.accent : Pui.line,
+                      color: _filter == f ? Pui.ink : Pui.line,
                     ),
                   ),
                   child: Text(
@@ -469,8 +469,8 @@ class _ComponentCard extends StatelessWidget {
     // A square box with the same line icon the rest of the dashboard
     // draws, not the 3D art: the picker sits inside the wizard's shell now.
     final art = Container(
-      width: 40,
-      height: 40,
+      width: 36,
+      height: 36,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(2),
@@ -511,7 +511,7 @@ class _ComponentCard extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           decoration: BoxDecoration(
             color: Pui.surface,
             borderRadius: BorderRadius.circular(2),
@@ -532,16 +532,22 @@ class _ComponentCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    status,
-                    const SizedBox(height: 8),
-                    art,
-                    const SizedBox(height: 8),
+                    // The state rides the icon's line on a phone: a card that
+                    // takes a whole screen and a bit shows two of them.
+                    Row(
+                      children: [
+                        art,
+                        const SizedBox(width: 10),
+                        Expanded(child: status),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
                     titleText,
                     if (what != null) ...[
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       what,
                     ],
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     adds,
                     if (hintText != null) ...[
                       const SizedBox(height: 6),

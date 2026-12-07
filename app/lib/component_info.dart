@@ -12,7 +12,7 @@ class ComponentInfo {
 const Map<String, ComponentInfo> componentInfo = {
   'auth': ComponentInfo(
     Icons.lock_rounded,
-    'عملاؤك يسجّلوا ويدخلوا بحساب خاص بيهم.',
+    'عملاؤك بيسجّلوا ويدخلوا بحساب خاص بيهم.',
     ['تسجيل الدخول', 'إنشاء حساب'],
   ),
   'profile': ComponentInfo(
