@@ -874,7 +874,7 @@ void main() {
         eventBus.on<StoreOrderTrackingViewed>(),
         emits(isA<StoreOrderTrackingViewed>()),
       );
-      await feature.cubit.openTracking('u1', 'SH-2841');
+      await feature.cubit.openTracking('u1', 'SO-2841');
       await viewed;
       expect(feature.cubit.state.detail?.steps, hasLength(5));
     });

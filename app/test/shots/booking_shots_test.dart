@@ -447,7 +447,7 @@ void main() {
       c,
       const StoreTrackingScreen(),
       '/tmp/shots/s12.png',
-      () => c.openTracking('u1', 'SH-2841'),
+      () => c.openTracking('u1', 'SO-2841'),
     );
   });
 
@@ -458,7 +458,7 @@ void main() {
         debugShowCheckedModeBanner: false,
         home: StoreOrderConfirmedScreen(
           customerName: 'يوسف',
-          orderNumber: 'SH-2841',
+          orderNumber: 'SO-2841',
           itemCount: 4,
           total: 4292,
           etaLabel: 'السبت ٢٨ نوفمبر - الاثنين ٣٠',
