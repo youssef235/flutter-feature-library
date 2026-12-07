@@ -311,12 +311,14 @@ class _SpecialistCard extends StatelessWidget {
                   );
                   final url = specialist.imageUrl;
                   if (url == null || url.isEmpty) return initial;
-                  return Image.network(
-                    url,
+                  return ContentImage(
+                    imageUrl: url,
+                    iconKey: 'booking_catalog',
+                    color: Midnight.muted,
+                    iconSize: 22,
                     width: 48,
                     height: 48,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Center(child: initial),
+                    fallback: Center(child: initial),
                   );
                 },
               ),

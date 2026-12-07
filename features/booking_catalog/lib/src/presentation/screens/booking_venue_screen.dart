@@ -380,12 +380,14 @@ class _SpecialistRow extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: url == null
                     ? initial
-                    : Image.network(
-                        url,
+                    : ContentImage(
+                        imageUrl: url,
+                        iconKey: 'booking_catalog',
+                        color: Midnight.muted,
+                        iconSize: 22,
                         width: 44,
                         height: 44,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Center(child: initial),
+                        fallback: Center(child: initial),
                       ),
               ),
               const SizedBox(width: 12),

@@ -50,6 +50,9 @@ class ContentImage extends StatelessWidget {
     required this.color,
     this.iconSize = 34,
     this.fit = BoxFit.cover,
+    this.width,
+    this.height,
+    this.fallback,
   });
 
   final String? imageUrl;
@@ -58,18 +61,28 @@ class ContentImage extends StatelessWidget {
   final double iconSize;
   final BoxFit fit;
 
+  /// Slot size. Null fills the parent, which is what a card image wants.
+  final double? width;
+  final double? height;
+
+  /// Drawn instead of the icon when the caller already has a better mark of
+  /// its own (an initial letter, a product glyph). Same three states: no URL,
+  /// still loading, and failed.
+  final Widget? fallback;
+
   @override
   Widget build(BuildContext context) {
     // The designer's linear set first, then the key's own Material glyph,
     // then the generic line mark: a catalog key always resolves to something.
-    final icon = Center(
-      child: BannaIcon(
-        iconKey,
-        color: color,
-        size: iconSize,
-        fallbackIcon: contentIcon(iconKey),
-      ),
-    );
+    final icon = fallback ??
+        Center(
+          child: BannaIcon(
+            iconKey,
+            color: color,
+            size: iconSize,
+            fallbackIcon: contentIcon(iconKey),
+          ),
+        );
     final url = imageUrl;
     if (url == null || url.isEmpty) return icon;
     // A placeholder that ships with the app (demo/preview data): `asset:...`.
@@ -78,16 +91,16 @@ class ContentImage extends StatelessWidget {
       return Image.asset(
         url.substring('asset:'.length),
         fit: fit,
-        width: double.infinity,
-        height: double.infinity,
+        width: width ?? double.infinity,
+        height: height ?? double.infinity,
         errorBuilder: (_, _, _) => icon,
       );
     }
     return Image.network(
       url,
       fit: fit,
-      width: double.infinity,
-      height: double.infinity,
+      width: width ?? double.infinity,
+      height: height ?? double.infinity,
       errorBuilder: (_, _, _) => icon,
       loadingBuilder: (_, child, p) => p == null ? child : icon,
     );

@@ -43,11 +43,12 @@ Widget _thumb(StoreOrder order, int i, String id) {
     child: Icon(storeOrderProductIcon(id), size: 20, color: Midnight.muted),
   );
   if (url == null || url.isEmpty) return icon;
-  return Image.network(
-    url,
-    fit: BoxFit.cover,
-    errorBuilder: (_, _, _) => icon,
-    loadingBuilder: (_, child, p) => p == null ? child : icon,
+  return ContentImage(
+    imageUrl: url,
+    iconKey: 'catalog',
+    color: Midnight.muted,
+    iconSize: 20,
+    fallback: icon,
   );
 }
 

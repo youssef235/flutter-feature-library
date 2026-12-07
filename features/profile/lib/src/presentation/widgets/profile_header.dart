@@ -41,12 +41,14 @@ class ProfileHeader extends StatelessWidget {
           ClipRRect(
             key: const Key('profile_avatar_image'),
             borderRadius: BorderRadius.circular(2),
-            child: Image.network(
-              url,
+            child: ContentImage(
+              imageUrl: url,
+              iconKey: 'profile',
+              color: Midnight.muted,
+              iconSize: 26,
               width: 76,
               height: 76,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => initial,
+              fallback: initial,
             ),
           )
         else

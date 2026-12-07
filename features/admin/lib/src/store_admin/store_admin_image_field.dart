@@ -111,8 +111,14 @@ class StoreImageFieldState extends State<StoreImageField> {
                   url,
                   key: Key('$_key-preview'),
                   fit: BoxFit.cover,
+                  // A URL that fails never shows the browser's broken-image
+                  // mark: the slot keeps its neutral image mark instead.
                   errorBuilder: (_, _, _) => const Center(
-                    child: Icon(Icons.broken_image_outlined, size: 22),
+                    child: Icon(
+                      Icons.image_outlined,
+                      size: 22,
+                      color: Color(0xFF8A93A8),
+                    ),
                   ),
                 )
               : Center(
