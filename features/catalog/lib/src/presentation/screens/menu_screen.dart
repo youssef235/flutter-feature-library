@@ -441,7 +441,7 @@ class _DishCard extends StatelessWidget {
                 if (item.badge != null)
                   PositionedDirectional(
                     top: 8,
-                    end: 8,
+                    start: 8,
                     child: Container(
                       height: 22,
                       padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -576,7 +576,7 @@ class _WideDishCard extends StatelessWidget {
                 if (item.badge != null)
                   PositionedDirectional(
                     top: 8,
-                    end: 8,
+                    start: 8,
                     child: Container(
                       height: 22,
                       padding: const EdgeInsets.symmetric(horizontal: 6),
