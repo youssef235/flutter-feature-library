@@ -43,24 +43,30 @@ class DishBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final trimmed = name.trim();
-    final letter = trimmed.isEmpty ? '؟' : trimmed.substring(0, 1);
+    // A dish with no photo used to wear its first letter, which reads as "the
+    // image is still loading". A lit panel with the dish mark reads as a
+    // deliberate placeholder instead.
+    final side = width < height ? width : height;
     return Container(
       width: width,
       height: height,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: Midnight.brand.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(radius),
-      ),
-      child: Text(
-        letter,
-        style: TextStyle(
-          fontSize: 56,
-          fontWeight: FontWeight.w700,
-          color: Midnight.brandText,
-          height: 1,
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [
+            Midnight.action.withValues(alpha: 0.07),
+            Midnight.action.withValues(alpha: 0.17),
+          ],
         ),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: Midnight.action.withValues(alpha: 0.16)),
+      ),
+      child: Icon(
+        Icons.restaurant_menu,
+        size: side * 0.26,
+        color: Midnight.action.withValues(alpha: 0.62),
       ),
     );
   }
