@@ -82,7 +82,13 @@ class DashStepBar extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 13),
             color: t.line,
           ),
-        _Step(t, number: i + 1, label: _steps[i], done: i == 0),
+        _Step(
+          t,
+          number: i + 1,
+          label: _steps[i],
+          done: i == current,
+          past: i < current,
+        ),
       ],
     ],
   );
@@ -94,12 +100,18 @@ class _Step extends StatelessWidget {
     required this.number,
     required this.label,
     required this.done,
+    this.past = false,
   });
 
   final Dash t;
   final int number;
   final String label;
+
+  /// The step the person is on: filled.
   final bool done;
+
+  /// A step behind them: outlined in ink, so the bar shows progress.
+  final bool past;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -110,12 +122,12 @@ class _Step extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: done ? t.ink : Colors.transparent,
-          border: Border.all(color: done ? t.ink : t.line),
+          border: Border.all(color: done || past ? t.ink : t.line),
         ),
         child: Text(
           dashDigits('$number'),
           style: t
-              .p(11, FontWeight.w600, done ? t.bg : t.muted)
+              .p(11, FontWeight.w600, done ? t.bg : (past ? t.ink : t.muted))
               .copyWith(height: 1),
         ),
       ),
@@ -124,8 +136,8 @@ class _Step extends StatelessWidget {
         label,
         style: t.p(
           11,
-          done ? FontWeight.w600 : FontWeight.w400,
-          done ? t.ink : t.muted,
+          done || past ? FontWeight.w600 : FontWeight.w400,
+          done || past ? t.ink : t.muted,
         ),
       ),
     ],

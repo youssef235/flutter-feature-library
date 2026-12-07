@@ -417,7 +417,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
                   height: 42,
                   decoration: BoxDecoration(
                     color: Pui.accentSoft,
-                    borderRadius: BorderRadius.circular(13),
+                    borderRadius: BorderRadius.circular(2),
                   ),
                   child: const Icon(
                     Icons.badge_outlined,
@@ -452,7 +452,12 @@ class _NewAppWizardState extends State<NewAppWizard> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppIcon(name: _name.text, iconUrl: _iconUrl, size: 64),
+                AppIcon(
+                  name: _name.text,
+                  iconUrl: _iconUrl,
+                  size: 64,
+                  square: true,
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -481,6 +486,15 @@ class _NewAppWizardState extends State<NewAppWizard> {
                         children: [
                           OutlinedButton.icon(
                             key: const Key('wizard.icon.pick'),
+                            // The dashboard's boxes are square; this button is
+                            // a box, not a pill.
+                            style: OutlinedButton.styleFrom(
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(2),
+                                ),
+                              ),
+                            ),
                             onPressed: _uploadingIcon ? null : _pickIcon,
                             icon: const Icon(Icons.image_outlined, size: 18),
                             label: Text(
@@ -531,15 +545,15 @@ class _NewAppWizardState extends State<NewAppWizard> {
                 filled: true,
                 fillColor: Pui.surface2,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(2),
                   borderSide: BorderSide(color: Pui.line),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(2),
                   borderSide: BorderSide(color: Pui.line),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(2),
                   borderSide: const BorderSide(color: Pui.accent, width: 1.6),
                 ),
               ),
@@ -612,12 +626,12 @@ class _NewAppWizardState extends State<NewAppWizard> {
       return InkWell(
         key: key,
         onTap: () => setState(() => _dark = dark),
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(2),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           decoration: BoxDecoration(
             color: on ? Pui.accentSoft : Pui.surface2,
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.circular(2),
             border: Border.all(color: on ? Pui.primary : Pui.line),
           ),
           child: Row(
@@ -668,14 +682,14 @@ class _NewAppWizardState extends State<NewAppWizard> {
           _cardHex = null;
           _backgroundHex = null;
         }),
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(2),
         child: Container(
           width: 132,
           margin: const EdgeInsetsDirectional.only(end: 8),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: on ? Pui.accentSoft : Pui.surface2,
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(2),
             border: Border.all(color: on ? Pui.primary : Pui.line),
           ),
           child: Column(
@@ -688,7 +702,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
                     height: 22,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(colors: [p, sec]),
-                      borderRadius: BorderRadius.circular(7),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -699,7 +713,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
                       color: dark
                           ? const Color(0xFF121110)
                           : const Color(0xFFF6F2EA),
-                      borderRadius: BorderRadius.circular(7),
+                      borderRadius: BorderRadius.circular(2),
                       border: Border.all(color: Pui.line),
                     ),
                   ),

@@ -247,7 +247,7 @@ class TemplateStep extends StatelessWidget {
     // One card per row on a phone: two 160px cards put the blurb on four
     // lines and make the art a stamp.
     final cols = width >= 1000 ? 4 : (width < 520 ? 1 : 2);
-    final art = width >= 1000 ? 330.0 : (width < 520 ? 260.0 : 190.0);
+    final art = width >= 1000 ? 330.0 : (width < 520 ? 200.0 : 190.0);
     final all = AppTemplate.all;
     Widget card(AppTemplate t) => TypeCard(
       template: t,

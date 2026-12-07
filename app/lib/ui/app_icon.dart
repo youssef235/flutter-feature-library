@@ -11,12 +11,17 @@ class AppIcon extends StatelessWidget {
     this.iconUrl,
     this.size = 44,
     this.color,
+    this.square = false,
   });
 
   final String name;
   final String? iconUrl;
   final double size;
   final Color? color;
+
+  /// The dashboard draws its tiles square (radius 2); the older screens keep
+  /// the rounded tile they were designed with.
+  final bool square;
 
   static String letterOf(String name) {
     final t = name.trim();
@@ -27,18 +32,21 @@ class AppIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = color ?? Pui.primary;
-    final radius = BorderRadius.circular(size * .3);
+    final radius = BorderRadius.circular(square ? 2 : size * .3);
     final fallback = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: radius,
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [base, Color.lerp(base, Colors.white, .45)!],
-        ),
+        color: square ? base : null,
+        gradient: square
+            ? null
+            : LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [base, Color.lerp(base, Colors.white, .45)!],
+              ),
         border: Border.all(color: Pui.line, width: 1.5),
       ),
       child: Text(

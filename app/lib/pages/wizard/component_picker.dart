@@ -391,12 +391,106 @@ class _ComponentCard extends StatelessWidget {
 
   /// Title of a chosen component that needs this one, when there is one.
   final String? requiredBy;
+
+  /// A one-line offer to add the components this one partners with.
   final String? hint;
   final VoidCallback? onAddHint;
-
   @override
   Widget build(BuildContext context) {
     final screens = info?.adds.length ?? 0;
+    final status = Row(
+      children: [
+        Expanded(
+          child: Text(
+            on ? 'مضاف' : 'متاح',
+            style: TextStyle(
+              color: on ? Pui.accent : Pui.muted,
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.6,
+            ),
+          ),
+        ),
+        Icon(
+          on ? Icons.check_circle_rounded : Icons.add_circle_outline_rounded,
+          color: on ? Pui.accent : Pui.muted,
+          size: 20,
+        ),
+      ],
+    );
+    final titleText = Text(
+      title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: Pui.ink,
+        fontSize: 16,
+        fontWeight: FontWeight.w900,
+        height: 1.2,
+      ),
+    );
+    final what = info == null
+        ? null
+        : Text(
+            info!.what,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Pui.muted,
+              fontSize: 11.5,
+              height: 1.35,
+            ),
+          );
+    final adds = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'بيضيف: ${screensLabel(screens)}',
+          style: TextStyle(
+            color: Pui.muted,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        if (requiredBy != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            'مطلوب لـ $requiredBy',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Pui.accent,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ],
+    );
+    final art = FeatureIcon3D(
+      id: id,
+      size: 48,
+      iconKey: id,
+      fallbackIcon: info?.icon ?? Icons.extension_rounded,
+    );
+    final hintText = hint == null
+        ? null
+        : GestureDetector(
+            key: const Key('component-add-partners'),
+            onTap: onAddHint,
+            child: Text(
+              '$hint · ضيفه',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Pui.accent,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          );
+
     return Semantics(
       button: true,
       selected: on,
@@ -416,120 +510,67 @@ class _ComponentCard extends StatelessWidget {
               width: on ? 1.5 : 1,
             ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+          child: Builder(
+            builder: (context) {
+              // A phone card is one column: the state line to itself, then the
+              // art, then a title that has two lines to breathe. Decided from
+              // the window, not from LayoutBuilder: the grid measures cards
+              // with intrinsics, and a LayoutBuilder refuses those.
+              final oneColumn = MediaQuery.sizeOf(context).width < 520;
+              if (oneColumn) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    status,
+                    const SizedBox(height: 8),
+                    art,
+                    const SizedBox(height: 8),
+                    titleText,
+                    if (what != null) ...[
+                      const SizedBox(height: 3),
+                      what,
+                    ],
+                    const SizedBox(height: 6),
+                    adds,
+                    if (hintText != null) ...[
+                      const SizedBox(height: 6),
+                      hintText,
+                    ],
+                  ],
+                );
+              }
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      on ? 'مفعّل' : 'متاح',
-                      style: TextStyle(
-                        color: on ? Pui.accent : Pui.muted,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
+                  status,
+                  const SizedBox(height: 4),
+                  titleText,
+                  if (what != null) ...[
+                    const SizedBox(height: 3),
+                    what,
+                  ],
+                  const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(child: adds),
+                      const SizedBox(width: 8),
+                      art,
+                    ],
                   ),
-                  Icon(
-                    on
-                        ? Icons.check_circle_rounded
-                        : Icons.add_circle_outline_rounded,
-                    color: on ? Pui.accent : Pui.muted,
-                    size: 20,
-                  ),
+                  if (hintText != null) ...[
+                    const SizedBox(height: 6),
+                    hintText,
+                  ],
                 ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Pui.ink,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  height: 1.2,
-                ),
-              ),
-              if (info != null) ...[
-                const SizedBox(height: 3),
-                Text(
-                  info!.what,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Pui.muted,
-                    fontSize: 11.5,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 6),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'بيضيف: ${screensLabel(screens)}',
-                          style: TextStyle(
-                            color: Pui.muted,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (requiredBy != null) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            'مطلوب لـ $requiredBy',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Pui.accent,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  FeatureIcon3D(
-                    id: id,
-                    size: 48,
-                    iconKey: id,
-                    fallbackIcon: info?.icon ?? Icons.extension_rounded,
-                  ),
-                ],
-              ),
-              if (hint != null) ...[
-                const SizedBox(height: 6),
-                GestureDetector(
-                  key: const Key('component-add-partners'),
-                  onTap: onAddHint,
-                  child: Text(
-                    '$hint · ضيفه',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Pui.accent,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                ),
-              ],
-            ],
+              );
+            },
           ),
         ),
       ),
     );
   }
+
 }
