@@ -7,7 +7,6 @@ import '../../app_pages.dart';
 import '../../apps_api.dart';
 import '../../apps_store.dart';
 import '../../pages/account_page.dart';
-import '../../pages/templates_page.dart';
 import 'shell.dart';
 import 'template_page.dart';
 
@@ -68,22 +67,6 @@ class _DashAppsPageState extends State<DashAppsPage> {
   void _newApp() =>
       _open(DashTemplatePage(features: widget.features, store: widget.store));
 
-  void _templates() => _open(
-    TemplatesPage(
-      features: widget.features,
-      store: widget.store,
-      onPick: (ctx, t) => Navigator.of(ctx).push(
-        MaterialPageRoute<void>(
-          builder: (_) => NewAppWizard(
-            features: widget.features,
-            store: widget.store,
-            initial: t,
-          ),
-        ),
-      ),
-    ),
-  );
-
   void _details(AppProject a) => _open(
     AppDetailsPage(
       features: widget.features,
@@ -122,12 +105,7 @@ class _DashAppsPageState extends State<DashAppsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Head(
-                  t,
-                  store: widget.store,
-                  onNew: _newApp,
-                  onImport: _templates,
-                ),
+                _Head(t, store: widget.store, onNew: _newApp),
                 const SizedBox(height: 26),
                 _TabsBar(
                   t,
@@ -191,14 +169,13 @@ class _DashAppsPageState extends State<DashAppsPage> {
             ? 'جرّب اسم تاني، أو شيل الفلتر وشوف كل التطبيقات.'
             : 'ابدأ من قالب جاهز، وبَنّاء يطلعلك تطبيق كامل بمكوّناته وشاشاته.',
         onNew: _newApp,
-        onTemplates: _templates,
-        secondary: searching ? 'شوف كل التطبيقات' : 'استيراد مشروع',
+        secondary: searching ? 'شوف كل التطبيقات' : null,
         onSecondary: searching
             ? () {
                 _search.clear();
                 setState(() => _tab = 0);
               }
-            : _templates,
+            : null,
       );
     }
     return _Table(t, apps: apps, onOpen: _details);
@@ -210,13 +187,11 @@ class _Head extends StatelessWidget {
     this.t, {
     required this.store,
     required this.onNew,
-    required this.onImport,
   });
 
   final Dash t;
   final AppsStore store;
   final VoidCallback onNew;
-  final VoidCallback onImport;
 
   @override
   Widget build(BuildContext context) {
@@ -241,13 +216,7 @@ class _Head extends StatelessWidget {
             ],
           ),
         ),
-        Row(
-          children: [
-            DashPrimaryButton(t, label: '+ تطبيق جديد', onTap: onNew),
-            const SizedBox(width: 10),
-            DashGhostButton(t, label: 'استيراد مشروع', onTap: onImport),
-          ],
-        ),
+        DashPrimaryButton(t, label: '+ تطبيق جديد', onTap: onNew),
       ],
     );
   }
@@ -606,18 +575,18 @@ class _EmptyState extends StatelessWidget {
     required this.title,
     required this.desc,
     required this.onNew,
-    required this.onTemplates,
-    required this.secondary,
-    required this.onSecondary,
+    this.secondary,
+    this.onSecondary,
   });
 
   final Dash t;
   final String title;
   final String desc;
   final VoidCallback onNew;
-  final VoidCallback onTemplates;
-  final String secondary;
-  final VoidCallback onSecondary;
+
+  /// The second action, when the state has one that really does something.
+  final String? secondary;
+  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -640,8 +609,14 @@ class _EmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               DashPrimaryButton(t, label: '+ تطبيق جديد', onTap: onNew),
-              const SizedBox(width: 10),
-              DashGhostButton(t, label: secondary, onTap: onSecondary),
+              if (secondary != null) ...[
+                const SizedBox(width: 10),
+                DashGhostButton(
+                  t,
+                  label: secondary!,
+                  onTap: onSecondary ?? () {},
+                ),
+              ],
             ],
           ),
         ],

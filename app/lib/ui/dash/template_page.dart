@@ -309,8 +309,10 @@ class _Grid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
+      // Two columns: four templates fill the grid as a 2x2 square, and a
+      // half-empty second row never reads as a missing card.
       const gap = 14.0;
-      final w = (box.maxWidth - gap * 2) / 3;
+      final w = (box.maxWidth - gap) / 2;
       return Wrap(
         spacing: gap,
         runSpacing: gap,
