@@ -45,6 +45,43 @@ for no in ("lib/main.dart", "lib/apps_store.dart", "pubspec.lock", "app/pubspec.
     if no in names: print("FAIL builder file in export:", no); sys.exit(1)
 PY
 python3 "$here/tools/export_source.py" --template blank --app-id d --app-name D --out r.zip >/dev/null 2>&1; ck non-composed-refused $? 1
+# The app that failed on the user's machine, same preset and same seven features:
+# every file its entry point imports has to be in the zip.
+ex7() { python3 "$here/tools/export_source.py" --template store --app-id ea6e0efb-49f5-4016-b1a4-0389f951f0c3 --app-name "Chain Proof Store" --theme-mode light --features auth,store_catalog,store_cart,store_payment,store_orders,notifications,profile --package-id app.a2df929a4160bfee4 --primary "#1F6F4A" --out "$1"; }
+ex7 ea6.zip >/dev/null || bad=1
+python3 - ea6.zip <<'PY' || bad=1
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1]); names = z.namelist()
+pre = names[0].split("/", 1)[0] + "/"
+need = ["lib/main_generated.dart", "lib/api_base.dart", "lib/host/generated_app.dart",
+        "lib/host/generated_config.dart", "lib/host/feature_hooks.g.dart",
+        "lib/host/registry_env.dart", "lib/generated/registry.g.dart"]
+missing = [n for n in need if pre + n not in names]
+if missing:
+    print("FAIL the entry point files are missing from the export:", missing); sys.exit(1)
+PY
+# The prune has to hold when the root string is not the canonical form of the
+# directory: on Windows it builds ".../app/lib", the walk yields ".../app/lib/host/x.dart"
+# and the imports resolve to ".../app/lib/host/x.dart" with backslashes, which used to
+# delete every file but the entry point. A redundant "." is the same directory, other name.
+python3 - "$here" <<'PY' || bad=1
+import os, shutil, sys, tempfile
+sys.path.insert(0, os.path.join(sys.argv[1], "tools"))
+import export_source as e
+d = tempfile.mkdtemp()
+lib = os.path.join(d, "app", "lib")
+os.makedirs(os.path.join(lib, "host"))
+open(os.path.join(lib, "main_generated.dart"), "w").write(
+    "import 'host/generated_app.dart';\nimport 'api_base.dart';\nvoid main() { GeneratedApp(); }\n")
+open(os.path.join(lib, "host", "generated_app.dart"), "w").write("class GeneratedApp {}\n")
+open(os.path.join(lib, "api_base.dart"), "w").write("String apiBaseWithVersion(String s) => s;\n")
+open(os.path.join(d, "app", "pubspec.yaml"), "w").write("dependencies:\n")
+os.makedirs(os.path.join(d, "features"), exist_ok=True)
+removed = e.prune(d + "/.")
+if removed:
+    print("FAIL prune deleted reachable files when the root is not canonical:", removed); sys.exit(1)
+shutil.rmtree(d)
+PY
 # The entry point's own contract: with the file that declares GeneratedApp gone,
 # the export has to say so instead of shipping a tree that dies in the Dart compile.
 python3 - "$here" <<'PY' || bad=1

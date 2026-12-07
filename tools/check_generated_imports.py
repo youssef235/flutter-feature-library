@@ -49,7 +49,9 @@ def closure(lib, root):
 
 
 def main():
-    lib = sys.argv[1] if len(sys.argv) > 1 else "app/lib"
+    # Canonical, because closure() compares normpath'd targets with what this root
+    # builds: a mixed-separator root makes every comparison miss and the check pass.
+    lib = os.path.normpath(sys.argv[1] if len(sys.argv) > 1 else "app/lib")
     roots = [os.path.join(lib, "main_generated.dart"),
              os.path.join(lib, "generated", "registry.g.dart")]
     shell = os.path.join(lib, "shell")

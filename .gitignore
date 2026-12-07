@@ -19,3 +19,6 @@ ios-app-unsigned.zip
 *.keystore
 *.password
 keystore.properties
+
+# the exported source zip is a build artifact, never a committed file
+app-source.zip

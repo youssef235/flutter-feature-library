@@ -65,7 +65,7 @@ def prune_composed_source(workspace, package_ids):
         if feature not in package_ids:
             text = re.sub(rf"(?m)^  feature_{re.escape(feature)}:\n    path: \.\./features/{re.escape(feature)}\n", "", text)
     pubspec.write_text(text, encoding="utf-8")
-    lib = workspace / "app/lib"
+    lib = (workspace / "app" / "lib").resolve()
     seen, stack = set(), [lib / "main_generated.dart"]
     while stack:
         path = stack.pop()
@@ -76,7 +76,7 @@ def prune_composed_source(workspace, package_ids):
             if uri.startswith("package:banna_app/"):
                 stack.append(lib / uri[len("package:banna_app/"):])
             elif not uri.startswith(("package:", "dart:")):
-                stack.append((path.parent / uri).resolve())
+                stack.append(path.parent / uri)
     for path in sorted(lib.rglob("*"), reverse=True):
         if path.is_file() and path not in seen:
             path.unlink()

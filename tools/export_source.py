@@ -66,8 +66,12 @@ def prune(tmp):
     out = out.replace("    - assets/feature_art/\n", "")
     shutil.rmtree(os.path.join(tmp, "app/assets/feature_art"), ignore_errors=True)
     open(pub, "w", encoding="utf-8").write(out)
-    lib = os.path.join(tmp, "app/lib")
-    seen, stack = set(), [os.path.join(lib, "main_generated.dart")]
+    # One canonical root: on Windows os.path.join(tmp, "app/lib") mixes separators,
+    # the walk then yields "…\\app/lib\\host\\x.dart" while the imports resolve to
+    # "…\\app\\lib\\host\\x.dart", nothing matches, and every file but the entry point
+    # is deleted. Keep every path built here in the same form as the walk's.
+    lib = os.path.normpath(os.path.join(tmp, "app", "lib"))
+    seen, stack = set(), [os.path.normpath(os.path.join(lib, "main_generated.dart"))]
     while stack:
         f = stack.pop()
         if f in seen or not os.path.isfile(f):
@@ -75,7 +79,7 @@ def prune(tmp):
         seen.add(f)
         for t in IMPORT.findall(open(f, encoding="utf-8").read()):
             if t.startswith("package:banna_app/"):
-                stack.append(os.path.join(lib, t[len("package:banna_app/"):]))
+                stack.append(os.path.normpath(os.path.join(lib, t[len("package:banna_app/"):])))
             elif not t.startswith(("package:", "dart:")):
                 stack.append(os.path.normpath(os.path.join(os.path.dirname(f), t)))
     removed = []
