@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_product.dart';
 import '../cubit/store_catalog_cubit.dart';
+import '../widgets/store_badge.dart';
 import '../widgets/store_format.dart';
 
 /// The product detail in the Atelier language: a square photo, type that
@@ -187,19 +188,9 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
             PositionedDirectional(
               top: 12,
               end: 12,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Midnight.bg,
-                  border: Border.all(color: Midnight.line),
-                ),
-                child: Text(
-                  '\u200F-${arabicDigits('${p.discountPercent}')}٪',
-                  style: MidnightType.micro.copyWith(
-                    color: Midnight.bg,
-                    letterSpacing: 0,
-                  ),
-                ),
+              child: StoreBadge(
+                isNew: false,
+                discountPercent: p.discountPercent,
               ),
             ),
         ],
