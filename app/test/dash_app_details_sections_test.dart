@@ -1,0 +1,116 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/component_info.dart';
+import 'package:banna_app/ui/dash/app_details_page.dart';
+import 'package:feature_auth/feature_auth.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/memory_apps_api.dart';
+
+class _Stub extends FeatureModule {
+  _Stub(this.id);
+  @override
+  final String id;
+  @override
+  String get title => id;
+  @override
+  Map<String, WidgetBuilder> get routes => const {};
+  @override
+  String get initialRoute => '/x';
+  @override
+  void init(FeatureContext context) {}
+}
+
+Future<AuthFeature> _auth() async {
+  final kv = InMemoryKeyValueStore();
+  kv.write(
+    AuthCubit.sessionKey,
+    '{"userId":"user-1","email":"y@b.app","displayName":"ي","token":"a.b.c"}',
+  );
+  final auth = AuthFeature()
+    ..init(FeatureContext(eventBus: EventBus(), storage: kv));
+  await auth.cubit.restoreSaved();
+  return auth;
+}
+
+/// One details page for a fresh restaurant app. [key] makes a second call build
+/// a new state instead of reusing the first one's.
+Future<(AppsStore, String, List<FeatureModule>)> _pumpDetails(
+  WidgetTester tester, {
+  Key? key,
+  Size size = const Size(1440, 900),
+}) async {
+  MidnightThemeConfig.reset();
+  MidnightThemeConfig.light = true;
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  final api = MemoryAppsApi();
+  final created = await api.create(
+    'user-1',
+    name: 'مطعم',
+    settings: {
+      'template': 'restaurant',
+      'features': ['auth', 'catalog'],
+    },
+  );
+  final store = AppsStore.memory(api: api)..bindUser('user-1');
+  final auth = await tester.runAsync(_auth);
+  addTearDown(store.dispose);
+  await store.load();
+  final features = <FeatureModule>[
+    auth!,
+    for (final id in componentInfo.keys)
+      if (id != 'auth') _Stub(id),
+  ];
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: Midnight.theme(MidnightTint.platform),
+      home: DashAppDetailsPage(
+        key: key,
+        store: store,
+        features: features,
+        appId: created.id,
+      ),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 300));
+  return (store, created.id, features);
+}
+
+void main() {
+  testWidgets('the last builds block lists the newest three, one word each', (
+    tester,
+  ) async {
+    // No history yet: the block says so instead of showing an empty list.
+    final (store, id, features) = await _pumpDetails(tester);
+    expect(find.text('آخر البيلدات'), findsOneWidget);
+    expect(find.text('لسه مفيش بيلد. أول بيلد هيبان هنا.'), findsOneWidget);
+
+    final api = store.api!;
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(() => api.startBuild('user-1', id));
+    }
+    // A fresh page reads the history: the newest three, the fourth dropped.
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: Midnight.theme(MidnightTint.platform),
+        home: DashAppDetailsPage(
+          key: const ValueKey('again'),
+          store: store,
+          features: features,
+          appId: id,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('بيلد ١'), findsOneWidget);
+    expect(find.text('بيلد ٣'), findsOneWidget);
+    expect(find.text('بيلد ٤'), findsNothing);
+    // One state word per row, and no row without one.
+    expect(find.text('جاري'), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+  });
+}

@@ -123,7 +123,10 @@ class _Body extends StatelessWidget {
       children: [
         Expanded(child: main),
         const SizedBox(width: 36),
-        SizedBox(width: 340, child: _Side(t: t, app: app)),
+        SizedBox(
+          width: 340,
+          child: _Side(t: t, store: store, app: app),
+        ),
       ],
     );
   }
@@ -346,15 +349,18 @@ String _stageWord(StageStatus status) => switch (status) {
 };
 
 class _Side extends StatelessWidget {
-  const _Side({required this.t, required this.app});
+  const _Side({required this.t, required this.store, required this.app});
 
   final Dash t;
+  final AppsStore store;
   final AppProject app;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      _LastBuilds(t: t, store: store, app: app),
+      const SizedBox(height: 24),
       _Label(t, 'معلومات'),
       const SizedBox(height: 12),
       _Info(t, label: 'النوع', value: app.template.title),
@@ -919,3 +925,108 @@ double? deliveryCardWidth({
   final last = index == count - 1;
   return count.isOdd && last ? 700 : 342;
 }
+
+/// The app's builds, newest first. The server sends no build time, so the rows
+/// are numbered from the newest instead of showing a date that would be made
+/// up.
+class _LastBuilds extends StatefulWidget {
+  const _LastBuilds({
+    required this.t,
+    required this.store,
+    required this.app,
+  });
+
+  final Dash t;
+  final AppsStore store;
+  final AppProject app;
+
+  @override
+  State<_LastBuilds> createState() => _LastBuildsState();
+}
+
+class _LastBuildsState extends State<_LastBuilds> {
+  List<AppBuild> _builds = const [];
+  bool _read = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final list = await widget.store.buildHistory(widget.app.id);
+      if (!mounted) return;
+      setState(() {
+        _builds = list;
+        _read = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _read = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: 38,
+          alignment: AlignmentDirectional.centerStart,
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: t.line)),
+          ),
+          child: Text('آخر البيلدات', style: t.p(12, FontWeight.w600, t.ink)),
+        ),
+        if (_builds.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text(
+              _read ? 'لسه مفيش بيلد. أول بيلد هيبان هنا.' : 'بنقرأ البيلدات…',
+              style: t.p(11.5, FontWeight.w400, t.muted),
+            ),
+          )
+        else
+          for (final (i, b) in _builds.take(3).indexed)
+            Container(
+              height: 46,
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: t.line)),
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    'بيلد ${dashDigits('${i + 1}')}',
+                    style: t.p(12, FontWeight.w600, t.ink),
+                  ),
+                  const Spacer(),
+                  Text(
+                    _buildWord(b.status),
+                    style: t.p(
+                      11,
+                      FontWeight.w400,
+                      b.status == BuildStatus.success ? t.ink : t.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+/// A build's own state in one word. A timeout is a failure, not a third thing.
+String _buildWord(BuildStatus status) => switch (status) {
+  BuildStatus.success => 'نجح',
+  BuildStatus.failure => 'فشل',
+  BuildStatus.timedOut => 'فشل',
+  BuildStatus.canceled => 'اتلغى',
+  BuildStatus.queued => 'جاري',
+  BuildStatus.dispatched => 'جاري',
+  BuildStatus.inProgress => 'جاري',
+};

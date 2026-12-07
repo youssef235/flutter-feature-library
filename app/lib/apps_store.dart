@@ -464,6 +464,19 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
+  /// The app's builds, newest first, as the server lists them. Empty when the
+  /// platform has no history for it yet.
+  Future<List<AppBuild>> buildHistory(String appId) async {
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null) return const [];
+    try {
+      return await api.builds(uid, appId);
+    } on ApiException catch (e) {
+      throw AppsFailure(friendlyApiMessage(e));
+    }
+  }
+
   /// What this app's owner already sent, newest first, one page at a time.
   Future<SentNotificationsPage> sentNotifications(
     String appId, {
