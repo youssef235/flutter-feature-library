@@ -100,7 +100,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       mainAxisSpacing: 12,
                       crossAxisSpacing: 12,
-                      childAspectRatio: .8,
+                      childAspectRatio: .70,
                       children: [
                         for (final c in home.categories)
                           GestureDetector(
@@ -141,7 +141,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                     color: Midnight.muted,
                                   ),
                                 ),
-                                const Spacer(),
+                                const SizedBox(height: 6),
                                 Text(
                                   '${formatCount(c.productCount)} منتج',
                                   style: MidnightType.label.copyWith(
