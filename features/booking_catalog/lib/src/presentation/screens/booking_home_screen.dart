@@ -490,11 +490,11 @@ class _GreetingHeader extends StatelessWidget {
           height: 42,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Midnight.brand.withValues(alpha: 0.14),
+            color: Midnight.action.withValues(alpha: 0.14),
             shape: BoxShape.circle,
           ),
           child: name.isEmpty
-              ? AppIcon('ui_user', size: 20, color: Midnight.brandText)
+              ? AppIcon('ui_user', size: 20, color: Midnight.action)
               : Text(
                   name.characters.first,
                   style: TextStyle(
