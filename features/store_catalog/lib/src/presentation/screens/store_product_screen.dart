@@ -215,7 +215,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
         children: [
           Icon(Icons.star_rounded, size: 13, color: Midnight.muted),
           Text(
-            ' ${arabicDigits(p.rating.toStringAsFixed(1))} '
+            ' ${arabicDigits(p.rating.toStringAsFixed(1)).replaceAll('.', '٫')} '
             '(${formatCount(p.ratingCount)} تقييم)',
             style: MidnightType.label.copyWith(color: Midnight.muted),
           ),
