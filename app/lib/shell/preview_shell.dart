@@ -6,10 +6,14 @@ import '../presets/presets.dart';
 /// One tab of a template preview: a label, an icon and the route whose
 /// screen it shows.
 class PreviewTab {
-  const PreviewTab(this.label, this.icon, this.route);
+  const PreviewTab(this.label, this.icon, this.route, {this.iconKey});
   final String label;
   final IconData icon;
   final String route;
+
+  /// The designer's linear icon for this tab, when the set has one. [icon] is
+  /// the fallback the generated apps keep using.
+  final String? iconKey;
 }
 
 /// The line the platform preview shows: its data is the template's.
@@ -183,9 +187,10 @@ class _PreviewShellState extends State<PreviewShell> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
-                                      widget.tabs[i].icon,
+                                    BannaIcon(
+                                      widget.tabs[i].iconKey,
                                       size: 22,
+                                      fallbackIcon: widget.tabs[i].icon,
                                       color: i == _index
                                           ? Midnight.ink
                                           : Midnight.muted,

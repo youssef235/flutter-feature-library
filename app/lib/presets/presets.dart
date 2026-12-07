@@ -75,8 +75,34 @@ class Presets {
       if (p.previewAppId != null) p.id: p.previewAppId!,
   };
 
-  static PreviewTab _tab(PresetTab t) =>
-      PreviewTab(t.label, iconFor(t.icon), t.route);
+  static PreviewTab _tab(PresetTab t) => PreviewTab(
+    t.label,
+    iconFor(t.icon),
+    t.route,
+    iconKey: iconKeys[t.icon],
+  );
+
+  /// Which icon of the designer's set draws a preset tab. A name missing here
+  /// keeps its Material glyph, so a new preset never breaks.
+  static const Map<String, String> iconKeys = {
+    'home_rounded': 'home',
+    'home_outlined': 'home',
+    'event_note_rounded': 'orders',
+    'person_rounded': 'profile',
+    'person_outline': 'profile',
+    'grid_view_rounded': 'catalog',
+    'grid_view_outlined': 'catalog',
+    'layers_outlined': 'catalog',
+    'add_box_outlined': 'catalog',
+    'storefront_rounded': 'store_catalog',
+    'shopping_cart_rounded': 'cart',
+    'receipt_long_rounded': 'orders',
+    'restaurant_menu_rounded': 'catalog',
+    'restaurant_menu': 'catalog',
+    'favorite_rounded': 'favorites',
+    'favorite_border': 'favorites',
+    'event_available': 'booking_flow',
+  };
 
   /// The icon names a preset may use. A name outside this list is a data
   /// error: the generator test fails, and the tab falls back to a dot.

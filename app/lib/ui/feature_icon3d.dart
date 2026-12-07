@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +13,7 @@ class FeatureIcon3D extends StatelessWidget {
     super.key,
     required this.id,
     required this.fallbackIcon,
+    this.iconKey,
     this.size = 40,
     this.iconRatio = 0.62,
     this.assetPath,
@@ -23,6 +25,10 @@ class FeatureIcon3D extends StatelessWidget {
   /// template cards do). Falls back to the feature map, then to the icon.
   final String? assetPath;
   final IconData fallbackIcon;
+
+  /// The designer's linear icon for this feature: drawn when the feature has
+  /// no 3D art yet, so a card is never a bare Material glyph.
+  final String? iconKey;
   final double size;
   final double iconRatio;
 
@@ -40,7 +46,12 @@ class FeatureIcon3D extends StatelessWidget {
         border: Border.all(color: Pui.line),
       ),
       child: path == null
-          ? Icon(fallbackIcon, size: inner * 0.8, color: Pui.muted)
+          ? BannaIcon(
+              iconKey,
+              size: inner * 0.85,
+              color: Pui.muted,
+              fallbackIcon: fallbackIcon,
+            )
           : Image.asset(
               path,
               width: inner,
