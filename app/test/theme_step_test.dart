@@ -30,9 +30,12 @@ Future<(AppsStore, AppProject?)> _toColors(
   final auth = features.whereType<AuthFeature>().first;
   await tester.runAsync(() async {
     await auth.cubit.signIn('user@banna.app', 'password123');
+    // The store loads this owner's apps off the sign-in, on the real clock:
+    // let it finish before the home can draw its button.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
   });
-  await tester.pump(const Duration(milliseconds: 100));
-  await tester.tap(find.text('+ تطبيق جديد'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('تطبيق جديد').first);
   await tester.pumpAndSettle();
   await tester.tap(find.text('تطبيق فارغ'));
   await tester.pump();
