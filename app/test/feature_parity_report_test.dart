@@ -147,12 +147,9 @@ Future<void> _report(
   final built = <String>{for (final f in features) f.id};
   final composed = <String>{...compositionClosure(preset.components)}
       .intersection(built);
-  // The platform's own sign-in is not a screen of the built app: in the
-  // platform it is PlatformLoginPage, and the auth feature's own screen is
-  // reached only inside a generated app. Named here so the report never
-  // reads as if it covered it.
-  final excluded = <String>{'auth'};
-  composed.removeAll(excluded);
+  // Sign-in is part of the app too: a generated app opens the auth
+  // feature's own login screen first, so it is checked like any other
+  // screen and never excluded.
   final featureRoutes = <String>{
     for (final id in composed) ...?routesByFeature[id],
   };
@@ -194,7 +191,6 @@ Future<void> _report(
   print(
     'PARITY $template: ${openable.length} screens opened, '
     '$buttons buttons, $taps tap targets, ${broken.length} broken\n'
-    'excluded: ${excluded.join(', ')} (منصة، مش شاشة تطبيق)\n'
     '${rows.join('\n')}',
   );
   expect(

@@ -426,7 +426,6 @@ class MidnightScaffold extends StatelessWidget {
   }
 }
 
-
 /// Frosted card (.m-card).
 class GlassCard extends StatelessWidget {
   const GlassCard({
@@ -792,25 +791,33 @@ class PlatformBrand extends StatelessWidget {
         child: Icon(Icons.terminal, size: 20, color: tint.ink),
       ),
       const SizedBox(width: 12),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            name ?? 'بَنّاء',
-            style: TextStyle(
-              color: Midnight.ink,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              height: 1.2,
-            ),
-          ),
-          if (name == null)
+      // The name can be a long store name: it takes the room that is left
+      // and shortens instead of pushing the row past the screen.
+      Flexible(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
             Text(
-              'منصة توليد التطبيقات',
-              style: TextStyle(color: Midnight.muted, fontSize: 10.5),
+              name ?? 'بَنّاء',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Midnight.ink,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                height: 1.2,
+              ),
             ),
-        ],
+            if (name == null)
+              Text(
+                'منصة توليد التطبيقات',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Midnight.muted, fontSize: 10.5),
+              ),
+          ],
+        ),
       ),
     ],
   );

@@ -43,28 +43,32 @@ class AuthShell extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(hPad, 22, hPad, 0),
                 child: Row(
                   children: [
-                    PlatformBrand(name: appName),
-                    const Spacer(),
-                    GestureDetector(
-                      key: switchKey,
-                      onTap: onSwitch,
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '$switchPrompt ',
-                              style: TextStyle(color: Midnight.muted),
-                            ),
-                            TextSpan(
-                              text: switchAction,
-                              style: TextStyle(
-                                color: authTint.acc,
-                                fontWeight: FontWeight.w700,
+                    // Both ends shrink: a long app name or a long prompt
+                    // shortens instead of overflowing the header row.
+                    Flexible(child: PlatformBrand(name: appName)),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: GestureDetector(
+                        key: switchKey,
+                        onTap: onSwitch,
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '$switchPrompt ',
+                                style: TextStyle(color: Midnight.muted),
                               ),
-                            ),
-                          ],
+                              TextSpan(
+                                text: switchAction,
+                                style: TextStyle(
+                                  color: authTint.acc,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          style: const TextStyle(fontSize: 13),
                         ),
-                        style: const TextStyle(fontSize: 13),
                       ),
                     ),
                   ],
