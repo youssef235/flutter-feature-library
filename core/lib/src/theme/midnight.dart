@@ -97,7 +97,7 @@ final class MidnightTint {
           : const Color(0xFFFFFFFF),
       glow: deep(a),
       glow2: deep(b),
-      bg: bgOverride ?? (light ? const Color(0xFFF6F2EA) : bg),
+      bg: bgOverride ?? (light ? const Color(0xFFFFFFFF) : bg),
       large: large,
     );
   }
@@ -164,57 +164,57 @@ abstract final class Midnight {
   /// Page canvas.
   static Color get bg =>
       MidnightThemeConfig.background ??
-      (_l ? const Color(0xFFF6F2EA) : const Color(0xFF121110));
+      (_l ? const Color(0xFFFFFFFF) : const Color(0xFF121418));
 
   /// Primary text.
   static Color get ink =>
-      _l ? const Color(0xFF17150F) : const Color(0xFFF4EFE4);
+      _l ? const Color(0xFF111111) : const Color(0xFFF4EFE4);
 
   /// Secondary text.
   static Color get muted =>
-      _l ? const Color(0xFF7C7365) : const Color(0xFF9C9385);
+      _l ? const Color(0xFF5F5F5F) : const Color(0xFF9C9385);
 
   /// One step stronger than [muted], still below [ink].
   static Color get label =>
-      _l ? const Color(0xFF4A4437) : const Color(0xFFCFC7B8);
+      _l ? const Color(0xFF3D3D3D) : const Color(0xFFCFC7B8);
 
   /// 1px rules at 13% ink.
   static Color get line =>
-      _l ? const Color(0x2117150F) : const Color(0x26F4EFE4);
+      _l ? const Color(0x21111111) : const Color(0x26F4EFE4);
 
   /// The single accent: active state, badge, primary action. The app's own
   /// colour when its owner picked one (see [MidnightThemeConfig]); the
   /// Atelier rust otherwise.
   static Color get accent =>
       MidnightThemeConfig.primary ??
-      (_l ? const Color(0xFF8C3B23) : const Color(0xFFD3775A));
+      (_l ? const Color(0xFF111111) : const Color(0xFFD3775A));
 
   /// Errors and destructive actions: a warm brick from the same family as the
   /// accent, not a system red from outside the palette.
   static Color get danger =>
-      _l ? const Color(0xFF8E2F26) : const Color(0xFFE08D80);
+      _l ? const Color(0xFFB3261E) : const Color(0xFFE08D80);
 
   /// Presence and confirmation ("متاحة الآن"): a muted olive from the same
   /// warm family as the accent, not a system green from outside the palette.
   static Color get positive =>
-      _l ? const Color(0xFF4A6B3F) : const Color(0xFF9DBE8A);
+      _l ? const Color(0xFF1E7A3D) : const Color(0xFF9DBE8A);
 
   /// Behind a photo that has not loaded yet.
   static Color get placeholder =>
-      _l ? const Color(0xFFE7E0D4) : const Color(0xFF1D1B18);
+      _l ? const Color(0xFFF0F0F0) : const Color(0xFF1D1B18);
 
   /// Bottom navigation: a 95% fill over the canvas, plus a 1px top rule.
   static Color get navSurface =>
-      _l ? const Color(0xF2F6F2EA) : const Color(0xF2121110);
+      _l ? const Color(0xF2FFFFFF) : const Color(0xF2121418);
 
   /// A surface that has to sit above the page (sheets, dialogs, fields): the
   /// canvas one step off it. There are no cards in this language.
   static Color get glass =>
       MidnightThemeConfig.card ??
-      (_l ? const Color(0xFFFDFBF6) : const Color(0xFF1A1917));
+      (_l ? const Color(0xFFFFFFFF) : const Color(0xFF1A1D22));
 
   static Color get glass2 =>
-      _l ? const Color(0xFFEFE9DE) : const Color(0xFF232120);
+      _l ? const Color(0xFFF5F5F5) : const Color(0xFF23262B);
 
   /// The hero scrim: 96% black at the bottom, where the type sits, fading to
   /// 4% at the top in five stops, so the photo stays readable over any shot.
