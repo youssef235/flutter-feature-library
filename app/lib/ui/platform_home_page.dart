@@ -24,6 +24,19 @@ class HomePalette {
   static const String font = 'Cairo';
 }
 
+/// Arabic-Indic digits: the platform prints its numbers the same way
+/// everywhere, so the landing page does not mix 29 and ٢٩.
+String _arDigits(String s) {
+  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return s
+      .split('')
+      .map((c) {
+        final i = '0123456789'.indexOf(c);
+        return i < 0 ? c : d[i];
+      })
+      .join();
+}
+
 const String _heroAsset = 'assets/home/hero_glass.webp';
 const String _handAsset = 'assets/home/hand_phone.webp';
 const String _ctaAsset = 'assets/home/cta_glass.webp';
@@ -229,7 +242,7 @@ class _Page extends StatelessWidget {
               stepCount: wizardSteps.length,
             ),
           ),
-          band(_PhoneSection(wide: wide), color: const Color(0x59D6E4FF)),
+          band(_PhoneSection(wide: wide), color: const Color(0xFFF1ECE2)),
           boxed(_Soon(wide: wide)),
           const SizedBox(height: 64),
           band(_CtaBand(wide: wide, onNew: onNew, onHelp: onHelp)),
@@ -414,14 +427,14 @@ class _Btn extends StatelessWidget {
           vertical: large ? 15 : 12,
         ),
         decoration: BoxDecoration(
-          color: outline ? const Color(0xB3FFFFFF) : HomePalette.blue,
+          color: outline ? const Color(0xB3FFFFFF) : const Color(0xFF17150F),
           borderRadius: BorderRadius.circular(11),
           border: outline ? Border.all(color: const Color(0xFFDED8CE)) : null,
           boxShadow: outline
               ? null
               : const [
                   BoxShadow(
-                    color: Color(0x662F6BFF),
+                    color: Color(0x1A17150F),
                     blurRadius: 24,
                     offset: Offset(0, 10),
                     spreadRadius: -8,
@@ -854,10 +867,10 @@ class _Stats extends StatelessWidget {
     // registers, the templates the app ships, the wizard's own steps and the
     // two download formats the build produces.
     final data = [
-      ('$featureCount', 'ميزة جاهزة'),
-      ('$templateCount', 'قوالب للبداية'),
-      ('$stepCount', 'خطوات لبناء تطبيقك'),
-      ('2', 'صيغة تحميل: APK و AAB'),
+      (_arDigits('$featureCount'), 'ميزة جاهزة'),
+      (_arDigits('$templateCount'), 'قوالب للبداية'),
+      (_arDigits('$stepCount'), 'خطوات لبناء تطبيقك'),
+      ('٢', 'صيغة تحميل: APK و AAB'),
     ];
     Widget cell((String, String) d, {bool last = false}) => Container(
       padding: EdgeInsets.symmetric(
