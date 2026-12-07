@@ -136,7 +136,8 @@ class StoreCartScreen extends StatelessWidget {
                                 ],
                               ),
                               if (entry.sizeLabel.isNotEmpty ||
-                                  entry.colorLabel.isNotEmpty)
+                                  entry.colorLabel.isNotEmpty ||
+                                  entry.quantity > 1)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 4),
                                   child: Text(
@@ -145,6 +146,12 @@ class StoreCartScreen extends StatelessWidget {
                                         'مقاس ${entry.sizeLabel}',
                                       if (entry.colorLabel.isNotEmpty)
                                         entry.colorLabel,
+                                      // The line price is the line total, so
+                                      // the unit price is spelled out: a
+                                      // reader adding the rows up is never
+                                      // off by a quantity.
+                                      if (entry.quantity > 1)
+                                        '${cartFormatPrice(entry.unitPrice)} × ${cartArabicDigits('${entry.quantity}')}',
                                     ].join(' — '),
                                     style: MidnightType.label.copyWith(
                                       color: Midnight.muted,
@@ -156,6 +163,7 @@ class StoreCartScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     cartFormatPrice(entry.lineTotal),
+                                    key: Key('cart.item.total.${entry.id}'),
                                     style: MidnightType.bodyStrong.copyWith(
                                       color: Midnight.ink,
                                     ),
@@ -254,15 +262,19 @@ class StoreCartScreen extends StatelessWidget {
             children: [
               MidnightAppBar(
                 title: 'سلة التسوق',
-                trailing: GestureDetector(
-                  onTap: () => cubit.clear(),
-                  child: Text(
-                    'تفريغ',
-                    style: MidnightType.label.copyWith(
-                      color: SemanticColors.danger,
-                    ),
-                  ),
-                ),
+                // Nothing to clear on an empty cart, so no clear action.
+                trailing: cart == null || cart.entries.isEmpty
+                    ? null
+                    : GestureDetector(
+                        key: const Key('cart.clear'),
+                        onTap: () => cubit.clear(),
+                        child: Text(
+                          'تفريغ',
+                          style: MidnightType.label.copyWith(
+                            color: SemanticColors.danger,
+                          ),
+                        ),
+                      ),
               ),
               Expanded(
                 child: Center(

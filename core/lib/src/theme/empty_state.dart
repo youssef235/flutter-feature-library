@@ -58,12 +58,8 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 92,
             height: 92,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color.withValues(alpha: 0.12),
-              border: Border.all(color: color.withValues(alpha: 0.22)),
-            ),
-            child: Icon(icon, size: 38, color: color),
+            decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
+            child: Icon(icon, size: 34, color: Midnight.ink),
           )
         else
           Icon(icon, size: _big ? 40 : 40, color: _big ? color : Midnight.muted),
@@ -101,13 +97,27 @@ class EmptyState extends StatelessWidget {
           ),
         ],
         if (actionLabel != null && onAction != null) ...[
-          const SizedBox(height: 20),
-          GradientButton(
-            key: key == null ? null : Key('$key.action'),
-            label: actionLabel!,
-            onPressed: onAction,
-            tint: tint ?? MidnightTint.violet,
-            roomy: true,
+          const SizedBox(height: 22),
+          SizedBox(
+            width: 240,
+            height: 48,
+            child: Material(
+              color: Midnight.accent,
+              child: InkWell(
+                key: key == null ? null : Key('$key.action'),
+                onTap: onAction,
+                child: Center(
+                  child: Text(
+                    actionLabel!,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Midnight.bg,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ],
