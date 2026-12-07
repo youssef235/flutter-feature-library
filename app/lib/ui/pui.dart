@@ -5,36 +5,36 @@ import 'package:material_ui/material_ui.dart';
 /// blue, lime, navy, white rounded cards, soft shadows, Cairo). Host code
 /// only: generated apps and the embedded preview never use it.
 abstract final class Pui {
-  static const Color bg = Color(0xFFF6F2EA);
-  static const Color surface = Color(0xFFFBF7F0);
-  static const Color surface2 = Color(0xFFF1EBE0);
-  static const Color ink = Color(0xFF17150F);
-  static const Color muted = Color(0xFF7C7365);
-  static const Color line = Color(0xFFE0D8C9);
-  static const Color soft = Color(0xFFEFE8DB);
+  static const Color bg = Color(0xFFF3F7FF);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color surface2 = Color(0xFFEEF3FE);
+  static const Color ink = Color(0xFF0E1220);
+  static const Color muted = Color(0xFF5A647C);
+  static const Color line = Color(0xFFDFE7F6);
+  static const Color soft = Color(0xFFEAF0FE);
 
   // Bright palette. [primary] is the action colour; the rest colour tiles
   // and stickers.
-  static const Color primary = Color(0xFF8C3B23);
-  static const Color pink = Color(0xFFF0E4DC);
-  static const Color teal = Color(0xFF8C3B23);
-  static const Color blue = Color(0xFFE7DCD0);
-  static const Color coral = Color(0xFFF3E9E2);
-  static const Color sky = Color(0xFF8C3B23);
+  static const Color primary = Color(0xFF2F6BFF);
+  static const Color pink = Color(0xFFE8EFFF);
+  static const Color teal = Color(0xFF2F6BFF);
+  static const Color blue = Color(0xFFDDE8FF);
+  static const Color coral = Color(0xFFEAF0FE);
+  static const Color sky = Color(0xFF2F6BFF);
 
   /// Text and outlines that mean "on / ok" (teal).
-  static const Color accent = Color(0xFF8C3B23);
-  static const Color accentSoft = Color(0xFFF0E4DC);
+  static const Color accent = Color(0xFF2F6BFF);
+  static const Color accentSoft = Color(0xFFE8EFFF);
   static const Color warn = Color(0xFF7A5200);
   static const Color warnSoft = Color(0xFFFFF0B8);
   static const Color danger = Color(0xFFD92D20);
   static const String font = 'Alexandria';
 
   static const List<Color> tiles = [
-    Color(0xFFF1EBE0),
-    Color(0xFFFBF7F0),
-    Color(0xFFEFE8DB),
-    Color(0xFFF3EDE3),
+    Color(0xFFEEF3FE),
+    Color(0xFFFFFFFF),
+    Color(0xFFEAF0FE),
+    Color(0xFFF2F6FF),
   ];
   static Color tile(int i) => tiles[i % tiles.length];
 
@@ -62,7 +62,7 @@ abstract final class Pui {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: primary,
-        foregroundColor: const Color(0xFFF6F2EA),
+        foregroundColor: const Color(0xFFF3F7FF),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
       ),
     ),
@@ -74,7 +74,7 @@ abstract final class Pui {
     ),
     snackBarTheme: const SnackBarThemeData(
       backgroundColor: ink,
-      contentTextStyle: TextStyle(color: Color(0xFFF6F2EA), fontSize: 13),
+      contentTextStyle: TextStyle(color: Color(0xFFF3F7FF), fontSize: 13),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(2)),
       ),

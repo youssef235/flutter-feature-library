@@ -12,21 +12,21 @@ class Dash {
 
   final bool light;
 
-  Color get bg => light ? const Color(0xFFF6F2EA) : const Color(0xFF121110);
-  Color get ink => light ? const Color(0xFF17150F) : const Color(0xFFF4EFE4);
+  Color get bg => light ? const Color(0xFFF3F7FF) : const Color(0xFF121110);
+  Color get ink => light ? const Color(0xFF0E1220) : const Color(0xFFF4EFE4);
   /// Secondary text. Every value here has to clear 4.5:1 on the surface it
   /// sits on, in both modes: the greys are read at 10–12px.
-  Color get muted => light ? const Color(0xFF544D42) : const Color(0xFFB3AA9B);
-  Color get accent => light ? const Color(0xFF8C3B23) : const Color(0xFFD3775A);
-  Color get panel => light ? const Color(0xFFFBF8F2) : const Color(0xFF181614);
+  Color get muted => light ? const Color(0xFF5A647C) : const Color(0xFFB3AA9B);
+  Color get accent => light ? const Color(0xFF2F6BFF) : const Color(0xFFD3775A);
+  Color get panel => light ? const Color(0xFFFFFFFF) : const Color(0xFF181614);
   Color get line => light
-      ? const Color(0xFF17150F).withValues(alpha: .13)
+      ? const Color(0xFF0E1220).withValues(alpha: .13)
       : const Color(0xFFF4EFE4).withValues(alpha: .15);
   Color get field => light
-      ? const Color(0xFF17150F).withValues(alpha: .045)
+      ? const Color(0xFF0E1220).withValues(alpha: .045)
       : const Color(0xFFF4EFE4).withValues(alpha: .055);
   Color get shade => light
-      ? const Color(0xFF17150F).withValues(alpha: .06)
+      ? const Color(0xFF0E1220).withValues(alpha: .06)
       : const Color(0xFFF4EFE4).withValues(alpha: .07);
 
   /// Alexandria for headings and numbers, IBM Plex Sans Arabic for text.
