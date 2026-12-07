@@ -665,16 +665,27 @@ class _Grid extends StatelessWidget {
             : 2;
         // The cards line up with the section heading above them: the page
         // gutter, not the screen edge.
-        return GridView.count(
+        // The height is the square photo plus the text block, so the card
+        // hugs its content instead of leaving a dead strip at the bottom.
+        // Two name lines are reserved; the price sits under them.
+        final cardWidth =
+            (width -
+                MidnightSpace.gutter * 2 -
+                (columns - 1) * MidnightSpace.x3) /
+            columns;
+        final textHeight = MediaQuery.textScalerOf(context).scale(84);
+        return GridView(
           padding: const EdgeInsets.symmetric(
             horizontal: MidnightSpace.gutter,
           ),
-          crossAxisCount: columns,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: MidnightSpace.x6,
-          crossAxisSpacing: MidnightSpace.x3,
-          childAspectRatio: columns == 2 ? 0.66 : 0.72,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisSpacing: MidnightSpace.x6,
+            crossAxisSpacing: MidnightSpace.x3,
+            mainAxisExtent: cardWidth + textHeight,
+          ),
           children: [
             for (final p in products)
               _ProductCard(
@@ -771,7 +782,7 @@ class _ProductCard extends StatelessWidget {
                 children: [
                   Text(
                     product.name,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: MidnightType.bodyStrong.copyWith(
                       color: Midnight.ink,
