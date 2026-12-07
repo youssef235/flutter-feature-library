@@ -136,91 +136,91 @@ class _TemplateCard extends StatelessWidget {
           border: Border.all(color: Pui.line),
           borderRadius: BorderRadius.circular(2),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // One monochrome mark per template in a hairline square: the
-            // grid stays about what each template holds, not its artwork.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 16, 14, 0),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(2),
-                    color: Pui.surface2,
-                    border: Border.all(color: Pui.line),
-                  ),
-                  child: Icon(
-                    templateIcon(template.id),
-                    size: 22,
-                    color: Pui.ink,
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-              child: Column(
+        // The mark sits on the same line as the name, at the start edge, so
+        // the name and the icon read as one unit instead of two corners.
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (template.kind != template.title) ...[
-                    Text(
-                      template.kind,
-                      style: TextStyle(
-                        color: Pui.muted,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: .6,
-                      ),
+                  Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(2),
+                      color: Pui.surface2,
+                      border: Border.all(color: Pui.line),
                     ),
-                    const SizedBox(height: 3),
-                  ],
-                  Text(
-                    template.title,
-                    style: TextStyle(
+                    child: Icon(
+                      templateIcon(template.id),
+                      size: 22,
                       color: Pui.ink,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    template.blurb,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Pui.muted,
-                      fontSize: 12,
-                      height: 1.45,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(height: 1, color: Pui.line),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${screensLabel(template.screens)} · '
-                          '${arabicDigits(template.components.length)} مكوّنات',
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (template.kind != template.title) ...[
+                          Text(
+                            template.kind,
+                            style: TextStyle(
+                              color: Pui.muted,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: .6,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                        ],
+                        Text(
+                          template.title,
                           style: TextStyle(
-                            color: Pui.muted,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                            color: Pui.ink,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                      ),
-                      const PuiChevron(size: 14),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 10),
+              Text(
+                template.blurb,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Pui.muted, fontSize: 12, height: 1.45),
+              ),
+              const SizedBox(height: 10),
+              Container(height: 1, color: Pui.line),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${screensLabel(template.screens)} · '
+                      '${componentsLabel(template.components.length)}',
+                      style: TextStyle(
+                        color: Pui.muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  // Forward in RTL points left; the back arrow above points
+                  // right. They are not the same shape.
+                  const PuiChevron(back: false, size: 14),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

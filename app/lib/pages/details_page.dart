@@ -235,7 +235,7 @@ class _AppDetailsBody extends StatelessWidget {
                     runSpacing: 6,
                     children: [
                       _meta(screensLabel(t.screens)),
-                      _meta('${arabicDigits(app.components.length)} مكوّنات'),
+                      _meta(componentsLabel(app.components.length)),
                       _meta('أُنشئ ${timeLabel(app.createdAt)}'),
                     ],
                   ),

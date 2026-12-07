@@ -115,6 +115,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   if (!wide) ...[
                     const SizedBox(height: 14),
                     _QuickLinks(
+                      onHome: () => Navigator.of(context)
+                          .pushNamedAndRemoveUntil('/home', (_) => false),
                       onTemplates: _templates,
                       onComponents: _components,
                       onHelp: _help,
@@ -265,47 +267,51 @@ class _NavLink extends StatelessWidget {
 
 class _QuickLinks extends StatelessWidget {
   const _QuickLinks({
+    required this.onHome,
     required this.onTemplates,
     required this.onComponents,
     required this.onHelp,
   });
 
+  final VoidCallback onHome;
   final VoidCallback onTemplates;
   final VoidCallback onComponents;
   final VoidCallback onHelp;
 
   @override
   Widget build(BuildContext context) {
-    Widget chip(String l, VoidCallback f) => Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: f,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Pui.surface2,
-            borderRadius: BorderRadius.circular(2),
-            border: Border.all(color: Pui.line),
-          ),
-          child: Text(
-            l,
-            style: TextStyle(
-              color: Pui.ink,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
+    // The same five destinations the wide navigation shows. They wrap on a
+    // phone, so none of them hides off the edge.
+    Widget chip(String label, {VoidCallback? onTap, bool active = false}) =>
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+            decoration: BoxDecoration(
+              color: active ? Pui.accentSoft : Pui.surface2,
+              borderRadius: BorderRadius.circular(2),
+              border: Border.all(color: active ? Pui.accent : Pui.line),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: active ? Pui.accent : Pui.ink,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
-        ),
-      ),
-    );
-    return Row(
+        );
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
       children: [
-        chip('القوالب', onTemplates),
-        const SizedBox(width: 8),
-        chip('المكوّنات', onComponents),
-        const SizedBox(width: 8),
-        chip('المساعدة', onHelp),
+        chip('الرئيسية', onTap: onHome),
+        chip('تطبيقاتي', active: true),
+        chip('القوالب', onTap: onTemplates),
+        chip('المكوّنات', onTap: onComponents),
+        chip('المساعدة', onTap: onHelp),
       ],
     );
   }
@@ -353,10 +359,10 @@ class _PageHead extends StatelessWidget {
         onPressed: onNew,
       ),
     );
-    return PuiCard(
-      color: Pui.pink,
-      radius: 2,
-      padding: EdgeInsets.all(wide ? 30 : 20),
+    // A plain page head, like a deployments page: the greeting and what the
+    // page holds, then the one action. No tinted banner over the list.
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: wide ? 6 : 2),
       child: wide
           ? Row(
               children: [
@@ -385,10 +391,10 @@ class _Stats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      (_d(store.apps.length), appsLabel(store.apps.length), true),
-      (_d(store.readyCount), 'تطبيقات جاهزة للتحميل', false),
-      (_d(store.buildsCount), 'تطبيقات بدأ بناؤها', false),
-      (_d(store.componentsUsed), 'مكوّنات مستخدمة', false),
+      (_d(store.apps.length), appsNoun(store.apps.length), true),
+      (_d(store.readyCount), readyAppsNoun(store.readyCount), false),
+      (_d(store.buildsCount), startedAppsNoun(store.buildsCount), false),
+      (_d(store.componentsUsed), usedComponentsNoun(store.componentsUsed), false),
     ];
     Widget tile((String, String, bool) s) => PuiCard(
       color: Pui.tile(items.indexOf(s)),
@@ -480,11 +486,6 @@ class _AppsList extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  latinDigits(apps.length),
-                  style: TextStyle(color: Pui.muted, fontSize: 11.5),
-                ),
                 const Spacer(),
                 // The welcome banner right above carries the only "new app"
                 // button, so the list does not repeat it.
@@ -563,7 +564,7 @@ class _AppRow extends StatelessWidget {
         ? Pui.warn
         : Pui.muted;
     final meta =
-        '${t.kind} · ${latinDigits(app.components.length)} مكوّنات · '
+        '${t.kind} · ${componentsLabel(app.components.length)} · '
         '${timeLabel(app.createdAt)}';
     return InkWell(
       key: Key('app.row.${app.id}'),

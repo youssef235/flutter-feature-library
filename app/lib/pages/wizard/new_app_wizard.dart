@@ -459,7 +459,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
               children: [
                 _kv('الاسم', _name.text.trim()),
                 _kv('القالب', t.title),
-                _kv('المكوّنات', '${arabicDigits(_components.length)} مكوّن'),
+                _kv('المكوّنات', componentsLabel(_components.length)),
                 _kv('الشاشات', '${arabicDigits(t.screens)} شاشة تقريبًا'),
                 _kv('المظهر', _lookLabel),
                 if (_autoAdded.isNotEmpty)

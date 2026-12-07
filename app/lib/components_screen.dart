@@ -311,7 +311,7 @@ class _FeatureRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '${latinDigits(screens)} شاشات · ${_groupOf(feature.id)}',
+                    '${screensLabel(screens)} · ${_groupOf(feature.id)}',
                     style: TextStyle(color: Pui.muted, fontSize: 11),
                   ),
                 ],

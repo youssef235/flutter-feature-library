@@ -476,8 +476,7 @@ class _ComponentCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'بيضيف: ${latinDigits(screens)} '
-                          '${screens == 1 ? 'شاشة' : 'شاشات'}',
+                          'بيضيف: ${screensLabel(screens)}',
                           style: TextStyle(
                             color: Pui.muted,
                             fontSize: 11,
