@@ -807,98 +807,110 @@ class _WideProductCard extends StatelessWidget {
       key: Key('store_card.${product.id}'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 132,
-            height: 132,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Container(
-                  color: Midnight.placeholder,
-                  child: ContentImage(
-                    imageUrl: product.imageUrl,
-                    iconKey: product.iconKey,
-                    color: Midnight.muted,
+      // It reads as one card: the surface the grid cards sit on, a hairline
+      // and square corners, with the text centred against the photo.
+      child: Container(
+        padding: const EdgeInsets.all(MidnightSpace.x3),
+        decoration: BoxDecoration(
+          color: Midnight.glass,
+          border: Border.all(color: Midnight.line),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 132,
+              height: 132,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Container(
+                    color: Midnight.placeholder,
+                    child: ContentImage(
+                      imageUrl: product.imageUrl,
+                      iconKey: product.iconKey,
+                      color: Midnight.muted,
+                    ),
                   ),
-                ),
-                if (product.isNew || (discount ?? 0) > 0)
+                  if (product.isNew || (discount ?? 0) > 0)
+                    PositionedDirectional(
+                      top: MidnightSpace.x2,
+                      start: MidnightSpace.x2,
+                      child: StoreBadge(
+                        isNew: product.isNew,
+                        discountPercent: discount,
+                      ),
+                    ),
                   PositionedDirectional(
-                    top: MidnightSpace.x2,
-                    start: MidnightSpace.x2,
-                    child: StoreBadge(
-                      isNew: product.isNew,
-                      discountPercent: discount,
-                    ),
-                  ),
-                PositionedDirectional(
-                  top: 0,
-                  end: 0,
-                  child: GestureDetector(
-                    key: Key('store_card.heart.${product.id}'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onFavorite,
-                    child: SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: Icon(
-                        isFavorite ? Icons.favorite : Icons.favorite_border,
-                        size: 17,
-                        color: isFavorite ? Midnight.accent : Midnight.ink,
+                    top: 0,
+                    end: 0,
+                    child: GestureDetector(
+                      key: Key('store_card.heart.${product.id}'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onFavorite,
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_border,
+                          size: 17,
+                          color: isFavorite ? Midnight.accent : Midnight.ink,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: MidnightSpace.x3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (product.brand.isNotEmpty) ...[
-                  Text(
-                    product.brand,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: MidnightType.micro.copyWith(color: Midnight.muted),
-                  ),
-                  const SizedBox(height: MidnightSpace.x1),
                 ],
-                Text(
-                  product.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
-                ),
-                const SizedBox(height: MidnightSpace.x2),
-                Row(
-                  children: [
-                    Text(
-                      formatAmount(product.price),
-                      style: MidnightType.bodyStrong.copyWith(
-                        color: Midnight.ink,
-                        fontFeatures: MidnightType.tabular,
-                      ),
-                    ),
-                    const SizedBox(width: 3),
-                    Text(
-                      'ج.م',
-                      style: MidnightType.micro.copyWith(
-                        color: Midnight.muted,
-                        letterSpacing: 0,
-                        fontSize: 9.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (product.brand.isNotEmpty) ...[
+                    Text(
+                      product.brand,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: MidnightType.micro.copyWith(color: Midnight.muted),
+                    ),
+                    const SizedBox(height: MidnightSpace.x1),
+                  ],
+                  Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: MidnightType.bodyStrong.copyWith(
+                      color: Midnight.ink,
+                    ),
+                  ),
+                  const SizedBox(height: MidnightSpace.x2),
+                  Row(
+                    children: [
+                      Text(
+                        formatAmount(product.price),
+                        style: MidnightType.bodyStrong.copyWith(
+                          color: Midnight.ink,
+                          fontFeatures: MidnightType.tabular,
+                        ),
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        'ج.م',
+                        style: MidnightType.micro.copyWith(
+                          color: Midnight.muted,
+                          letterSpacing: 0,
+                          fontSize: 9.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
