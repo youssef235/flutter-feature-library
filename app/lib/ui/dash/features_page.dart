@@ -178,7 +178,7 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
                   mine: _manual.where(_allowed.contains).length,
                 ),
                 const SizedBox(height: 6),
-                _List(
+                _Grid(
                   t,
                   rows: _rows(),
                   nameOf: _name,
@@ -186,13 +186,44 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
                   locked: _locked,
                   required: _required,
                   needs: _needs,
-                  onToggle: _toggle,
+                  onOpen: _openSheet,
                 ),
               ],
             ),
           ),
         );
       },
+    );
+  }
+
+  /// Opens the detail sheet on one card. The arrows walk the same list the
+  /// grid is showing, so a filter narrows what the sheet walks too.
+  void _openSheet(String id) {
+    final ids = [for (final (_, items) in _rows()) ...items];
+    if (ids.isEmpty) return;
+    var index = ids.indexOf(id);
+    if (index < 0) index = 0;
+    final t = Dash.of(context);
+    showDialog<void>(
+      context: context,
+      barrierColor: t.ink.withValues(alpha: .38),
+      builder: (_) => StatefulBuilder(
+        builder: (context, setSheet) => _Sheet(
+          t,
+          ids: ids,
+          index: index,
+          nameOf: _name,
+          picked: (i) => _picked.contains(i),
+          locked: _locked,
+          required: _required,
+          needs: _needs,
+          onToggle: (i) {
+            _toggle(i);
+            setSheet(() {});
+          },
+          onMove: (i) => setSheet(() => index = i),
+        ),
+      ),
     );
   }
 
@@ -482,8 +513,8 @@ class _Count extends StatelessWidget {
   );
 }
 
-class _List extends StatelessWidget {
-  const _List(
+class _Grid extends StatelessWidget {
+  const _Grid(
     this.t, {
     required this.rows,
     required this.nameOf,
@@ -491,7 +522,7 @@ class _List extends StatelessWidget {
     required this.locked,
     required this.required,
     required this.needs,
-    required this.onToggle,
+    required this.onOpen,
   });
 
   final Dash t;
@@ -501,11 +532,10 @@ class _List extends StatelessWidget {
   final bool Function(String) locked;
   final bool Function(String) required;
   final String? Function(String) needs;
-  final ValueChanged<String> onToggle;
+  final ValueChanged<String> onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final narrow = MediaQuery.sizeOf(context).width < 700;
     if (rows.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 40),
@@ -521,82 +551,68 @@ class _List extends StatelessWidget {
         ),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // The two right-hand columns say where a feature stands; without a
-        // header they read as stray words. A phone row is a block, so there is
-        // no column to head there.
-        if (!narrow)
-          Container(
-          height: 30,
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: t.line)),
-          ),
-          child: Row(
-            children: [
-              const SizedBox(width: 81),
-              const Spacer(),
-              SizedBox(
-                width: 150,
-                child: Text(
-                  'الإلزام',
-                  style: t.p(11, FontWeight.w400, t.muted),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final columns = box.maxWidth >= 1100 ? 3 : (box.maxWidth >= 700 ? 2 : 1);
+        const gap = 14.0;
+        final cardWidth = (box.maxWidth - gap * (columns - 1)) / columns;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (title, items) in rows) ...[
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: 18, bottom: 10),
+                child: Row(
+                  children: [
+                    Text(
+                      title,
+                      style: t
+                          .p(11, FontWeight.w600, t.muted)
+                          .copyWith(letterSpacing: 0.8, height: 1.2),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      dashDigits('${items.length}'),
+                      style: t.p(11, FontWeight.w400, t.muted),
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(
-                width: 70,
-                child: Text(
-                  'الحالة',
-                  style: t.p(11, FontWeight.w400, t.muted),
-                ),
+              Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final id in items)
+                    SizedBox(
+                      width: cardWidth,
+                      height: 162,
+                      child: _Card(
+                        t,
+                        id: id,
+                        name: nameOf(id),
+                        picked: picked.contains(id),
+                        locked: locked(id),
+                        required: required(id),
+                        needs: needs(id),
+                        onTap: () => onOpen(id),
+                      ),
+                    ),
+                ],
               ),
             ],
-          ),
-        ),
-        for (final (title, items) in rows) ...[
-          Container(
-            height: 34,
-            alignment: AlignmentDirectional.centerStart,
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: t.line)),
-            ),
-            child: Row(
-              children: [
-                Text(
-                  title,
-                  style: t
-                      .p(11, FontWeight.w600, t.muted)
-                      .copyWith(letterSpacing: 0.8, height: 1.2),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  dashDigits('${items.length}'),
-                  style: t.p(11, FontWeight.w400, t.muted),
-                ),
-              ],
-            ),
-          ),
-          for (final id in items)
-            _Row(
-              t,
-              id: id,
-              name: nameOf(id),
-              picked: picked.contains(id),
-              locked: locked(id),
-              required: required(id),
-              needs: needs(id),
-              narrow: narrow,
-              onTap: () => onToggle(id),
-            ),
-        ],
-      ],
+          ],
+        );
+      },
     );
   }
 }
 
-class _Row extends StatelessWidget {
-  const _Row(
+/// One feature as a card: the icon, the name with its constraint badge, one
+/// line about it, and a way into the detail sheet. The card itself carries
+/// the selected look; the change happens in the sheet, so a tap never
+/// half-selects something the person did not read.
+class _Card extends StatelessWidget {
+  const _Card(
     this.t, {
     required this.id,
     required this.name,
@@ -605,7 +621,6 @@ class _Row extends StatelessWidget {
     required this.required,
     required this.needs,
     required this.onTap,
-    this.narrow = false,
   });
 
   final Dash t;
@@ -617,109 +632,94 @@ class _Row extends StatelessWidget {
   final String? needs;
   final VoidCallback onTap;
 
-  /// A phone draws the row as a block: no columns to squeeze.
-  final bool narrow;
-
   @override
   Widget build(BuildContext context) {
-    // A locked row reads as disabled and does not react to the pointer.
     final dim = locked && !picked;
-    if (narrow) {
-      return _PhoneRow(
-        t,
-        id: id,
-        name: name,
-        picked: picked,
-        dim: dim,
-        state: picked ? 'مضاف' : (locked ? 'مقفول' : 'متاح'),
-        note: required
-            ? 'إلزامي'
-            : (locked && needs != null ? 'يتطلب $needs' : ''),
-        onTap: dim ? null : onTap,
-      );
-    }
+    final badge = required
+        ? 'إلزامي'
+        : (locked ? (needs == null ? 'مقفول' : 'يتطلب $needs') : null);
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: dim ? null : onTap,
+        onTap: onTap,
         child: Container(
-          height: 58,
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: t.line)),
+            color: picked ? t.field : t.panel,
+            border: Border.all(color: picked ? t.ink : t.line),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // The checkbox is the only control; the row around it is the
-              // hit target. The last column only says where the feature stands.
-              Container(
-                width: 17,
-                height: 17,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: picked ? t.ink : Colors.transparent,
-                  border: Border.all(color: picked ? t.ink : t.line),
-                ),
-                child: picked ? DashTick(color: t.bg, size: 11) : null,
-              ),
-              const SizedBox(width: 14),
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2),
-                  border: Border.all(color: t.line),
-                ),
-                child: BannaIcon(
-                  id,
-                  size: 17,
-                  color: dim ? t.muted : t.ink,
-                  fallbackIcon: componentInfo[id]?.icon,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      name,
-                      style: t.p(13, FontWeight.w600, dim ? t.muted : t.ink),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: picked ? t.ink : t.field,
+                      borderRadius: BorderRadius.circular(2),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      componentInfo[id]?.what ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.p(11, FontWeight.w400, t.muted),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(
-                width: 150,
-                child: Text(
-                  required
-                      ? 'إلزامي'
-                      : (locked && needs != null ? 'يتطلب $needs' : ''),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.p(11.5, FontWeight.w500, t.muted),
-                ),
-              ),
-              SizedBox(
-                width: 70,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    picked ? 'مضاف' : (locked ? 'مقفول' : 'متاح'),
-                    style: t.p(
-                      12,
-                      picked ? FontWeight.w600 : FontWeight.w500,
-                      picked ? t.ink : t.muted,
+                    child: BannaIcon(
+                      id,
+                      size: 17,
+                      color: picked ? t.bg : (dim ? t.muted : t.ink),
+                      fallbackIcon: componentInfo[id]?.icon,
                     ),
                   ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.p(13, FontWeight.w600, dim ? t.muted : t.ink),
+                        ),
+                        if (badge != null) ...[
+                          const SizedBox(height: 4),
+                          _Badge(t, text: badge, on: required),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                componentInfo[id]?.what ?? '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: t.p(11.5, FontWeight.w400, t.muted).copyWith(height: 1.5),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.only(top: 10),
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: t.line)),
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      'التفاصيل',
+                      style: t.p(11, FontWeight.w600, t.ink),
+                    ),
+                    const SizedBox(width: 6),
+                    Text('‹', style: t.p(13, FontWeight.w600, t.ink)),
+                    const Spacer(),
+                    Text(
+                      picked ? 'مضاف' : (locked ? 'مقفول' : 'متاح'),
+                      style: t.p(
+                        11,
+                        picked ? FontWeight.w600 : FontWeight.w400,
+                        picked ? t.ink : t.muted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -730,27 +730,164 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// One feature on a phone: the name over its description, and where it stands
-/// on a line of its own under them.
-class _PhoneRow extends StatelessWidget {
-  const _PhoneRow(
+/// The small pill beside a name: the constraint state, not a decoration.
+class _Badge extends StatelessWidget {
+  const _Badge(this.t, {required this.text, this.on = false});
+
+  final Dash t;
+  final String text;
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    decoration: BoxDecoration(
+      color: on ? t.accent.withValues(alpha: .12) : t.field,
+      borderRadius: BorderRadius.circular(2),
+    ),
+    child: Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: t.p(11, FontWeight.w600, on ? t.accent : t.muted),
+    ),
+  );
+}
+
+/// The detail sheet: what the feature is, where it stands, one action, and
+/// arrows to walk the list without closing it.
+class _Sheet extends StatelessWidget {
+  const _Sheet(
     this.t, {
-    required this.id,
-    required this.name,
+    required this.ids,
+    required this.index,
+    required this.nameOf,
     required this.picked,
-    required this.dim,
-    required this.state,
-    required this.note,
-    this.onTap,
+    required this.locked,
+    required this.required,
+    required this.needs,
+    required this.onToggle,
+    required this.onMove,
   });
 
   final Dash t;
-  final String id;
-  final String name;
-  final bool picked;
-  final bool dim;
-  final String state;
-  final String note;
+  final List<String> ids;
+  final int index;
+  final String Function(String) nameOf;
+  final bool Function(String) picked;
+  final bool Function(String) locked;
+  final bool Function(String) required;
+  final String? Function(String) needs;
+  final ValueChanged<String> onToggle;
+  final ValueChanged<int> onMove;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = ids[index];
+    final isPicked = picked(id);
+    final isLocked = locked(id);
+    final isRequired = required(id);
+    final blocked = isLocked || isRequired;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Container(
+          margin: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: t.panel,
+            border: Border.all(color: t.line),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(nameOf(id), style: t.a(19))),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => Navigator.of(context).maybePop(),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        child: Text(
+                          'إغلاق',
+                          style: t.p(12, FontWeight.w600, t.muted),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              _Badge(
+                t,
+                text: isRequired
+                    ? 'إلزامي'
+                    : (isLocked
+                          ? (needs(id) == null ? 'مقفول' : 'يتطلب ${needs(id)}')
+                          : (isPicked ? 'مضاف للتطبيق' : 'متاح')),
+                on: isRequired,
+              ),
+              const SizedBox(height: 14),
+              Text(
+                componentInfo[id]?.what ?? '',
+                style: t.p(12.5, FontWeight.w400, t.muted).copyWith(height: 1.7),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: DashPrimaryButton(
+                      t,
+                      // A disabled button that still says «شيل» reads as a
+                      // dead control; the label says why it cannot move.
+                      label: isRequired
+                          ? 'إلزامي — بيدخل مع غيره'
+                          : (isLocked
+                                ? 'محتاج ${needs(id) ?? 'فيتشر تاني'}'
+                                : (isPicked
+                                      ? 'شيل من التطبيق'
+                                      : 'أضف للتطبيق')),
+                      onTap: () {
+                        if (!blocked) onToggle(id);
+                      },
+                      enabled: !blocked,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  _Arrow(
+                    t,
+                    glyph: '›',
+                    onTap: index > 0 ? () => onMove(index - 1) : null,
+                  ),
+                  const SizedBox(width: 6),
+                  _Arrow(
+                    t,
+                    glyph: '‹',
+                    onTap: index < ids.length - 1
+                        ? () => onMove(index + 1)
+                        : null,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Arrow extends StatelessWidget {
+  const _Arrow(this.t, {required this.glyph, this.onTap});
+
+  final Dash t;
+  final String glyph;
   final VoidCallback? onTap;
 
   @override
@@ -759,73 +896,13 @@ class _PhoneRow extends StatelessWidget {
     child: InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: t.line)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 17,
-                  height: 17,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: picked ? t.ink : Colors.transparent,
-                    border: Border.all(color: picked ? t.ink : t.line),
-                  ),
-                  child: picked ? DashTick(color: t.bg, size: 11) : null,
-                ),
-                const SizedBox(width: 14),
-                Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(2),
-                    border: Border.all(color: t.line),
-                  ),
-                  child: BannaIcon(
-                    id,
-                    size: 17,
-                    color: dim ? t.muted : t.ink,
-                    fallbackIcon: componentInfo[id]?.icon,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: t.p(
-                          13.5,
-                          FontWeight.w600,
-                          dim ? t.muted : t.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        componentInfo[id]?.what ?? '',
-                        style: t.p(11, FontWeight.w400, t.muted),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 81),
-              child: Text(
-                note.isEmpty ? state : '$state · $note',
-                style: t.p(11, FontWeight.w500, t.muted),
-              ),
-            ),
-          ],
+        width: 38,
+        height: 38,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(border: Border.all(color: t.line)),
+        child: Text(
+          glyph,
+          style: t.p(16, FontWeight.w600, onTap == null ? t.muted : t.ink),
         ),
       ),
     ),
