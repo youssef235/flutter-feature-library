@@ -12,8 +12,10 @@ WORK="$(mktemp -d)"
 python3 "$ROOT/tools/export_source.py" --template "$PRESET" --app-id "ios-check-$PRESET" \
   --app-name "iOS Check" --out "$WORK/src.zip" >/dev/null
 mkdir "$WORK/src" && (cd "$WORK/src" && unzip -q ../src.zip)
+# The export is one project folder inside the zip, not loose files.
+PROJ="$(ls -d "$WORK"/src/*/)"
 # the exact build command the export documents, switched from apk to ios and unsigned
-CMD="$(python3 - "$WORK/src/README-EXPORT.md" <<'PY'
+CMD="$(python3 - "$PROJ/README-EXPORT.md" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding="utf-8").read()
 m = re.search(r"flutter build apk --release.*?(?=\n\n|\Z)", t, re.S)
@@ -26,7 +28,7 @@ PY
 )"
 echo "build command: $CMD"
 [ "$DRY" = "--dry-run" ] && { echo "dry run: stopping before the build"; exit 0; }
-cd "$WORK/src"
+cd "$PROJ"
 flutter pub get
 eval "$CMD"
 APP="build/ios/iphoneos/Runner.app"
