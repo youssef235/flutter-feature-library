@@ -631,30 +631,33 @@ class _TabsBar extends StatelessWidget {
             ),
           ),
         const Spacer(),
-        Container(
-          width: 260,
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(border: Border.all(color: t.line)),
-          child: Row(
-            children: [
-              BannaIcon('catalog', size: 17, color: t.muted),
-              const SizedBox(width: 9),
-              Expanded(
-                child: TextField(
-                  controller: search,
-                  onChanged: (_) => onSearch(),
-                  textDirection: TextDirection.rtl,
-                  style: t.p(11.5).copyWith(height: 1.2),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    border: InputBorder.none,
-                    hintText: 'دوّر على تطبيق',
-                    hintStyle: t.p(11.5, FontWeight.w400, t.muted),
+        Material(
+          color: Colors.transparent,
+          child: Container(
+            width: 260,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(border: Border.all(color: t.line)),
+            child: Row(
+              children: [
+                BannaIcon('catalog', size: 17, color: t.muted),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: TextField(
+                    controller: search,
+                    onChanged: (_) => onSearch(),
+                    textDirection: TextDirection.rtl,
+                    style: t.p(11.5).copyWith(height: 1.2),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      border: InputBorder.none,
+                      hintText: 'دوّر على تطبيق',
+                      hintStyle: t.p(11.5, FontWeight.w400, t.muted),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
@@ -818,7 +821,10 @@ class _BuildsBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = store.activity.take(4).toList();
+    // The newest build of every app, from the app's own build record: the API
+    // reports no build timestamp, so the time cell stays empty instead of
+    // showing an invented one.
+    final rows = store.apps.where((a) => a.build != null).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -844,7 +850,7 @@ class _BuildsBlock extends StatelessWidget {
             ),
           )
         else
-          for (final e in rows)
+          for (final a in rows)
             Container(
               height: 46,
               decoration: BoxDecoration(
@@ -855,7 +861,7 @@ class _BuildsBlock extends StatelessWidget {
                   SizedBox(
                     width: 150,
                     child: Text(
-                      e.text,
+                      a.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: t.p(12, FontWeight.w600),
@@ -864,23 +870,23 @@ class _BuildsBlock extends StatelessWidget {
                   SizedBox(
                     width: 88,
                     child: Text(
-                      switch (e.kind) {
-                        'ready' => 'نجح',
-                        'failed' => 'فشل',
-                        'building' => 'جاري',
-                        _ => 'إضافة',
+                      switch (stageOf(a)) {
+                        AppStage.ready => 'نجح',
+                        AppStage.failed => 'فشل',
+                        AppStage.building => 'جاري',
+                        AppStage.draft => '—',
                       },
                       style: t.p(
                         10.5,
                         FontWeight.w400,
-                        e.kind == 'failed' ? t.accent : t.ink,
+                        stageOf(a) == AppStage.failed ? t.accent : t.ink,
                       ),
                     ),
                   ),
                   SizedBox(
                     width: 168,
                     child: Text(
-                      timeLabel(e.at),
+                      '—',
                       style: t.p(10.5, FontWeight.w400, t.muted),
                     ),
                   ),
