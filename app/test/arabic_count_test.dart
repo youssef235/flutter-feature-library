@@ -31,13 +31,18 @@ void main() {
     expect(componentsLabel(11), '11 مكوّن');
   });
 
-  test('the dashboard tiles keep the count on its own line', () {
-    expect(appsNoun(2), 'تطبيقان');
+  test('a tile that draws the number never repeats it in the word', () {
+    // «2 تطبيقان» says two twice; the tile shows «2» and «تطبيق».
+    expect(appsNoun(1), 'تطبيق');
+    expect(appsNoun(2), 'تطبيق');
     expect(appsNoun(3), 'تطبيقات');
+    expect(appsNoun(10), 'تطبيقات');
+    expect(appsNoun(11), 'تطبيق');
     expect(readyAppsNoun(0), 'تطبيق جاهز للتحميل');
-    expect(readyAppsNoun(2), 'تطبيقان جاهزان للتحميل');
+    expect(readyAppsNoun(2), 'تطبيق جاهز للتحميل');
     expect(readyAppsNoun(4), 'تطبيقات جاهزة للتحميل');
-    expect(startedAppsNoun(1), 'تطبيق واحد بدأ بناؤه');
+    expect(startedAppsNoun(1), 'تطبيق بدأ بناؤه');
+    expect(usedComponentsNoun(2), 'مكوّن مستخدم');
     expect(usedComponentsNoun(6), 'مكوّنات مستخدمة');
   });
 

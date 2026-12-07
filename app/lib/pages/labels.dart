@@ -32,19 +32,16 @@ String arabicDigits(Object n) => latinDigits(n);
 class ArabicCount {
   const ArabicCount._();
 
-  /// The same agreement, without the number in front: for a tile that shows
-  /// the count in its own large line.
+  /// The noun for a tile that draws the number in its own large line. It
+  /// never carries the number itself: «2 تطبيقان» says two twice, so a tile
+  /// shows «2» and «تطبيق», and only 3-10 take the plural.
   static String noun(
     int n, {
-    required String one,
-    required String two,
-    required String few,
-    required String many,
+    required String singular,
+    required String plural,
   }) {
-    if (n == 1) return one;
-    if (n == 2) return two;
-    if (n >= 3 && n <= 10) return few;
-    return many;
+    if (n >= 3 && n <= 10) return plural;
+    return singular;
   }
 
   static String of(
@@ -92,30 +89,24 @@ String componentsLabel(int n) => ArabicCount.of(
 /// The dashboard's tile nouns: the count is drawn on its own line, so these
 /// carry the noun (and adjective) that agrees with it, without the digits.
 String appsNoun(int n) =>
-    ArabicCount.noun(n, one: 'تطبيق واحد', two: 'تطبيقان', few: 'تطبيقات', many: 'تطبيق');
+    ArabicCount.noun(n, singular: 'تطبيق', plural: 'تطبيقات');
 
 String readyAppsNoun(int n) => ArabicCount.noun(
   n,
-  one: 'تطبيق واحد جاهز للتحميل',
-  two: 'تطبيقان جاهزان للتحميل',
-  few: 'تطبيقات جاهزة للتحميل',
-  many: 'تطبيق جاهز للتحميل',
+  singular: 'تطبيق جاهز للتحميل',
+  plural: 'تطبيقات جاهزة للتحميل',
 );
 
 String startedAppsNoun(int n) => ArabicCount.noun(
   n,
-  one: 'تطبيق واحد بدأ بناؤه',
-  two: 'تطبيقان بدأ بناؤهما',
-  few: 'تطبيقات بدأ بناؤها',
-  many: 'تطبيق بدأ بناؤه',
+  singular: 'تطبيق بدأ بناؤه',
+  plural: 'تطبيقات بدأ بناؤها',
 );
 
 String usedComponentsNoun(int n) => ArabicCount.noun(
   n,
-  one: 'مكوّن واحد مستخدم',
-  two: 'مكوّنان مستخدمان',
-  few: 'مكوّنات مستخدمة',
-  many: 'مكوّن مستخدم',
+  singular: 'مكوّن مستخدم',
+  plural: 'مكوّنات مستخدمة',
 );
 
 /// The dashboard's ready-to-download count, with the adjective agreeing.

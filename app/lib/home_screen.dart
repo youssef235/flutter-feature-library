@@ -280,14 +280,15 @@ class _QuickLinks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The same five destinations the wide navigation shows. They wrap on a
-    // phone, so none of them hides off the edge.
+    // The same five destinations the wide navigation shows, in two even rows
+    // on a phone so none of them hides off the edge or hangs alone.
     Widget chip(String label, {VoidCallback? onTap, bool active = false}) =>
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: active ? Pui.accentSoft : Pui.surface2,
               borderRadius: BorderRadius.circular(2),
@@ -303,15 +304,26 @@ class _QuickLinks extends StatelessWidget {
             ),
           ),
         );
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+    Widget row(List<Widget> items) => Row(
       children: [
-        chip('الرئيسية', onTap: onHome),
-        chip('تطبيقاتي', active: true),
-        chip('القوالب', onTap: onTemplates),
-        chip('المكوّنات', onTap: onComponents),
-        chip('المساعدة', onTap: onHelp),
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: items[i]),
+        ],
+      ],
+    );
+    return Column(
+      children: [
+        row([
+          chip('الرئيسية', onTap: onHome),
+          chip('تطبيقاتي', active: true),
+          chip('القوالب', onTap: onTemplates),
+        ]),
+        const SizedBox(height: 8),
+        row([
+          chip('المكوّنات', onTap: onComponents),
+          chip('المساعدة', onTap: onHelp),
+        ]),
       ],
     );
   }
