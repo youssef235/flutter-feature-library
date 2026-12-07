@@ -154,7 +154,10 @@ void main() {
         'c': 'AABBCC',
         'b': 'FFFFFF',
       });
-      expect(MidnightThemeConfig.light, isFalse);
+      // The owner hid dark mode on purpose ("إخفاء مش حذف", Dec 7 2026), so
+      // a preview always lands on the light look whatever an older app's
+      // saved theme says. This expectation used to read isFalse.
+      expect(MidnightThemeConfig.light, isTrue);
       expect(MidnightThemeConfig.primary, const Color(0xFF112233));
       expect(MidnightThemeConfig.card, const Color(0xFFAABBCC));
       expect(Midnight.bg, const Color(0xFFFFFFFF));

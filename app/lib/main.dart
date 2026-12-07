@@ -289,7 +289,12 @@ Future<void> main() async {
       ),
     )..init(context),
     StoreCartFeature(
-      repository: apiClient == null
+      // A preview has no signed-in user, so its cart runs on the in-memory
+      // fake under a preview id (see the wiring below). A real backend cart
+      // would return early on every add and leave the add button decoration.
+      repository: previewMode
+          ? FakeStoreCartRepository(seeded: false)
+          : apiClient == null
           ? null
           : SpringBootStoreCartRepository(apiClient: apiClient),
     )..init(context),
@@ -351,6 +356,9 @@ Future<void> main() async {
     storeCatalog.cartCount = count;
     storeCatalog.onAddToCart = (product) =>
         storeCart.cubit.addProduct(productId: product.id, quantity: 1);
+    // The preview's cart has no signed-in user; without an id every add
+    // returns before touching the cart, so the button would do nothing.
+    if (previewMode) storeCart.loadFor('preview');
   }
 
   runApp(

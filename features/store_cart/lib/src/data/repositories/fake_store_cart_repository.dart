@@ -5,11 +5,22 @@ import '../../domain/repositories/store_cart_repository.dart';
 /// backend's pricing: season discount from old prices, free shipping over
 /// the threshold, prices resolved from the catalog, never the client.
 final class FakeStoreCartRepository implements StoreCartRepository {
-  FakeStoreCartRepository({double freeShippingThreshold = 5000})
-    : _threshold = freeShippingThreshold;
+  FakeStoreCartRepository({
+    double freeShippingThreshold = 5000,
+    bool seeded = true,
+  }) : _threshold = freeShippingThreshold,
+       _seeded = seeded;
 
   final double _threshold;
-  final List<StoreCartEntry> _entries = [
+
+  /// A preview starts with an empty cart: a badge that already reads 4 on a
+  /// fresh screen looks like a bug, not a demo.
+  final bool _seeded;
+
+  late final List<StoreCartEntry> _entries =
+      _seeded ? [..._seed] : <StoreCartEntry>[];
+
+  static const List<StoreCartEntry> _seed = [
     const StoreCartEntry(
       id: 'sce-1',
       productId: 'sp-air-runner',
