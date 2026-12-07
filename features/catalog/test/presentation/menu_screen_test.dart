@@ -26,13 +26,15 @@ void main() {
       );
 
       expect(find.text('مطعم الشرق'), findsWidgets);
-      expect(find.text('برجر كلاسيك'), findsOneWidget);
-      expect(find.text('دبل تشيز برجر'), findsOneWidget);
+      // A dish now shows twice on purpose: once as a "most ordered" card
+      // and once as a list row (the reference screen has both).
+      expect(find.text('برجر كلاسيك'), findsWidgets);
+      expect(find.text('دبل تشيز برجر'), findsWidgets);
       expect(find.text('ميلك شيك لوتس'), findsNothing);
 
       await tester.tap(find.byKey(const Key('catalog.category.cat-drinks')));
       await tester.pump();
-      expect(find.text('ميلك شيك لوتس'), findsOneWidget);
+      expect(find.text('ميلك شيك لوتس'), findsWidgets);
 
       await tester.tap(find.byKey(const Key('catalog.item.item-lotus-shake')));
       expect(tapped, ['item-lotus-shake']);

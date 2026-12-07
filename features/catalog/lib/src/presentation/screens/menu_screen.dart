@@ -8,6 +8,7 @@ import '../cubit/catalog_cubit.dart';
 import '../cubit/catalog_state.dart';
 import '../widgets/catalog_format.dart';
 import '../widgets/category_tabs.dart';
+import '../widgets/menu_item_card.dart';
 
 /// The restaurant menu in the Atelier language: a brand header, the
 /// restaurant's facts in one strip, the category rail, the dish grid and the
@@ -93,7 +94,10 @@ class _Ready extends StatelessWidget {
         _Header(restaurant: restaurant, onSearch: onSearch),
         Padding(
           padding: EdgeInsets.fromLTRB(inset, 12, inset, 0),
-          child: _Facts(restaurant: restaurant),
+          child: _Facts(
+            restaurant: restaurant,
+            categories: state.menu!.categories.length,
+          ),
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(inset, 12, inset, 0),
@@ -111,20 +115,17 @@ class _Ready extends StatelessWidget {
               : ListView(
                   padding: EdgeInsets.fromLTRB(inset, 4, inset, 16),
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Text(
-                        'كل الأصناف',
-                        style: MidnightType.sectionTitle.copyWith(
-                          color: Midnight.ink,
-                        ),
-                      ),
-                    ),
+                    _SectionTitle('الأكثر طلبًا'),
                     _DishGrid(
-                      items: items,
+                      items: items.take(2).toList(),
                       showRating: showRating,
                       onTap: onItemTap,
+                      keyPrefix: 'catalog.card.',
                     ),
+                    const SizedBox(height: 18),
+                    _SectionTitle('كل الأصناف'),
+                    for (final item in items)
+                      MenuItemCard(item: item, onTap: () => onItemTap(item.id)),
                   ],
                 ),
         ),
@@ -207,9 +208,10 @@ class _Header extends StatelessWidget {
 /// Four facts in one hairline strip: rating, delivery time, delivery fee and
 /// the number of sections. Always four cells, so the block never looks empty.
 class _Facts extends StatelessWidget {
-  const _Facts({required this.restaurant});
+  const _Facts({required this.restaurant, required this.categories});
 
   final Restaurant restaurant;
+  final int categories;
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +222,7 @@ class _Facts extends StatelessWidget {
       ),
       (value: restaurant.deliveryTime, label: 'التوصيل'),
       (value: catalogPrice(restaurant.deliveryFee), label: 'رسوم'),
-      (value: '${restaurant.cuisines.split('·').length}', label: 'أنواع'),
+      (value: catalogDigits('$categories'), label: 'أقسام'),
     ];
     return Container(
       height: 56,
@@ -321,16 +323,35 @@ class _DefaultBanner extends StatelessWidget {
 
 /// Two columns, 12 apart, one card per dish: a square photo (or the designed
 /// mark), the name, the rating, the price and the add button.
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Text(
+        text,
+        style: MidnightType.sectionTitle.copyWith(color: Midnight.ink),
+      ),
+    );
+  }
+}
+
 class _DishGrid extends StatelessWidget {
   const _DishGrid({
     required this.items,
     required this.showRating,
     required this.onTap,
+    this.keyPrefix = 'catalog.item.',
   });
 
   final List<MenuItem> items;
   final bool showRating;
   final ValueChanged<String> onTap;
+  final String keyPrefix;
 
   @override
   Widget build(BuildContext context) {
@@ -349,6 +370,7 @@ class _DishGrid extends StatelessWidget {
                   item: item,
                   width: cardWidth,
                   showRating: showRating,
+                  keyPrefix: keyPrefix,
                   onTap: () => onTap(item.id),
                 ),
               ),
@@ -365,19 +387,21 @@ class _DishCard extends StatelessWidget {
     required this.width,
     required this.showRating,
     required this.onTap,
+    this.keyPrefix = 'catalog.item.',
   });
 
   final MenuItem item;
   final double width;
   final bool showRating;
   final VoidCallback onTap;
+  final String keyPrefix;
 
   @override
   Widget build(BuildContext context) {
     final rating = item.rating ?? 0;
     final showStars = showRating && rating >= 0.5;
     return GestureDetector(
-      key: Key('catalog.item.${item.id}'),
+      key: Key('$keyPrefix${item.id}'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
@@ -461,13 +485,19 @@ class _DishCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  if (showStars)
-                    Text(
-                      catalogRating(rating, item.ratingCount ?? 0),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: MidnightType.meta.copyWith(color: Midnight.muted),
-                    ),
+                  SizedBox(
+                    height: 14,
+                    child: showStars
+                        ? Text(
+                            catalogRating(rating, item.ratingCount ?? 0),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: MidnightType.meta.copyWith(
+                              color: Midnight.muted,
+                            ),
+                          )
+                        : null,
+                  ),
                   const SizedBox(height: 5),
                   Text(
                     catalogPrice(item.price),
