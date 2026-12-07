@@ -84,40 +84,24 @@ class StoreOrdersScreen extends StatelessWidget {
           child: Column(
             children: [
               const MidnightAppBar(title: 'طلباتي'),
-              SizedBox(
-                height: 40,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: tabs.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, i) {
-                    final tab = tabs[i];
-                    final selected = tab == state.tab;
-                    return GestureDetector(
-                      onTap: () => cubit.selectTab(userId, tab),
-                      child: Container(
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: selected ? Midnight.accent : Midnight.line,
-                          ),
-                        ),
-                        child: Text(
-                          tab.arabicLabel,
-                          style: MidnightType.label.copyWith(
-                            color: selected
-                                ? Midnight.accent
-                                : Midnight.muted,
-                            fontWeight: selected
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                          ),
+              // Every tab stays on screen at phone width: a scrolled row hid
+              // the delivered tab, so an order the shop had already delivered
+              // could not be reached without discovering a sideways swipe.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < tabs.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 6),
+                      Expanded(
+                        child: _TabBox(
+                          label: tabs[i].arabicLabel,
+                          selected: tabs[i] == state.tab,
+                          onTap: () => cubit.selectTab(userId, tabs[i]),
                         ),
                       ),
-                    );
-                  },
+                    ],
+                  ],
                 ),
               ),
               const SizedBox(height: 12),
@@ -296,6 +280,48 @@ class _StatusBadge extends StatelessWidget {
       style: MidnightType.label.copyWith(
         color: moving ? Midnight.accent : Midnight.muted,
         fontWeight: moving ? FontWeight.w600 : FontWeight.w500,
+      ),
+    );
+  }
+}
+
+/// One orders tab: a hairline square that fills its share of the row, the
+/// label scaled down rather than clipped when the phone is narrow.
+class _TabBox extends StatelessWidget {
+  const _TabBox({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        height: 40,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          border: Border.all(color: selected ? Midnight.accent : Midnight.line),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: MidnightType.label.copyWith(
+              fontSize: 12,
+              color: selected ? Midnight.accent : Midnight.muted,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+        ),
       ),
     );
   }
