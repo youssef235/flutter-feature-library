@@ -16,7 +16,7 @@ final class UserSettings {
   factory UserSettings.defaults(String userId) => UserSettings(
     userId: userId,
     themeMode: AppThemeMode.system,
-    language: 'en',
+    language: 'ar',
     notificationsEnabled: true,
   );
 

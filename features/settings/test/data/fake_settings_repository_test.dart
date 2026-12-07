@@ -11,7 +11,7 @@ void main() {
 
       expect(settings, UserSettings.defaults('u-1'));
       expect(settings.themeMode, AppThemeMode.system);
-      expect(settings.language, 'en');
+      expect(settings.language, 'ar');
       expect(settings.notificationsEnabled, isTrue);
     });
 

@@ -21,7 +21,8 @@ class ProfileHeader extends StatelessWidget {
       height: 76,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
+        // Atelier is rectangles: a square portrait, hairline frame, 2px edge.
+        borderRadius: BorderRadius.circular(2),
         border: Border.all(color: Midnight.line),
       ),
       child: Text(
@@ -37,8 +38,9 @@ class ProfileHeader extends StatelessWidget {
     return Column(
       children: [
         if (url != null && url.isNotEmpty)
-          ClipOval(
+          ClipRRect(
             key: const Key('profile_avatar_image'),
+            borderRadius: BorderRadius.circular(2),
             child: Image.network(
               url,
               width: 76,

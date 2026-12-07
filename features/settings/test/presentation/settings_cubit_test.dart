@@ -58,7 +58,7 @@ void main() {
       expect(cubit.state.status, SettingsStatus.error);
       expect(cubit.state.message, isNotEmpty);
       // The screen keeps the last persisted settings, not the rejected edit.
-      expect(cubit.state.settings!.language, 'en');
+      expect(cubit.state.settings!.language, 'ar');
       expect(cubit.state.settings!.themeMode, AppThemeMode.dark);
     },
   );
