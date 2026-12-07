@@ -192,9 +192,8 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
         Text(
           'الدفع (Paymob)',
           style: TextStyle(
-            fontFamily: 'Cairo',
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
             color: Pui.ink,
           ),
         ),
@@ -204,9 +203,9 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
           'بتتحفظ على حسابك في المنصة، والسيرفر بيرجّع آخر 4 أرقام بس. '
           'أي خانة تسيبها فاضية بتفضل زي ما هي محفوظة.',
           style: TextStyle(
-            fontFamily: 'Cairo',
             fontSize: 11.5,
             height: 1.6,
+            fontWeight: FontWeight.w400,
             color: Pui.muted,
           ),
         ),
@@ -235,9 +234,10 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
             keysLine(_saved),
             key: const Key('paymob.state'),
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 11.5,
               height: 1.6,
-              color: _saved.configured ? Pui.ink : Pui.muted,
+              fontWeight: FontWeight.w400,
+              color: Pui.muted,
             ),
           ),
         ],
@@ -303,12 +303,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
         const SizedBox(height: 2),
         Text(
           'Webhook URL و Redirect URL بيتحطوا في صفحة الـ Integration ID على Paymob.',
-          style: TextStyle(
-            fontFamily: 'Cairo',
-            fontSize: 11,
-            height: 1.6,
-            color: Pui.muted,
-          ),
+          style: TextStyle(fontSize: 11, height: 1.6, color: Pui.muted),
         ),
         const SizedBox(height: 12),
         Wrap(

@@ -105,7 +105,9 @@ class StoreHomeScreen extends StatelessWidget {
                 ? home.newProducts
                 : state.latestProducts,
           );
-          final heading = home.newProducts.isNotEmpty ? 'وصل حديثًا' : 'المنتجات';
+          final heading = home.newProducts.isNotEmpty
+              ? 'وصل حديثًا'
+              : 'المنتجات';
           final list = ListView(
             padding: EdgeInsets.zero,
             children: [
@@ -338,7 +340,6 @@ class _BarIcon extends StatelessWidget {
   }
 }
 
-
 /// Full-bleed hero, 252 tall: the photo, the scrim that keeps type readable
 /// over it, the kicker, the headline and the one link.
 class _Hero extends StatelessWidget {
@@ -349,6 +350,12 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Atelier: the light look has no dark scrim. A cream hero with ink text
+    // reads as part of the page; the dark scrim is only for dark mode, where
+    // the text has to stay readable over the image.
+    final light = MidnightThemeConfig.light;
+    final onHero = light ? Midnight.ink : Midnight.onDark;
+    final onHeroMuted = light ? Midnight.muted : Midnight.onDarkMuted;
     return SizedBox(
       height: MidnightSize.hero,
       width: double.infinity,
@@ -363,15 +370,16 @@ class _Hero extends StatelessWidget {
               color: Midnight.muted,
             ),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: Midnight.heroScrim,
+          if (!light)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: Midnight.heroScrim,
+                ),
               ),
             ),
-          ),
           PositionedDirectional(
             start: MidnightSpace.gutter,
             end: MidnightSpace.gutter,
@@ -386,18 +394,14 @@ class _Hero extends StatelessWidget {
                   if (data.kicker.isNotEmpty)
                     Text(
                       data.kicker,
-                      style: MidnightType.micro.copyWith(
-                        color: Midnight.onDarkMuted,
-                      ),
+                      style: MidnightType.micro.copyWith(color: onHeroMuted),
                     ),
                   const SizedBox(height: MidnightSpace.x2),
                   Text(
                     data.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: MidnightType.displayXl.copyWith(
-                      color: Midnight.onDark,
-                    ),
+                    style: MidnightType.displayXl.copyWith(color: onHero),
                   ),
                   const SizedBox(height: MidnightSpace.x3),
                   Row(
@@ -406,20 +410,14 @@ class _Hero extends StatelessWidget {
                       Text(
                         data.cta,
                         key: const Key('store.banner.cta'),
-                        style: MidnightType.bodyStrong.copyWith(
-                          color: Midnight.onDark,
-                        ),
+                        style: MidnightType.bodyStrong.copyWith(color: onHero),
                       ),
                       const SizedBox(width: MidnightSpace.x1),
-                      const Icon(
-                        Icons.arrow_back,
-                        size: 15,
-                        color: Midnight.onDark,
-                      ),
+                      Icon(Icons.arrow_back, size: 15, color: onHero),
                     ],
                   ),
                   const SizedBox(height: MidnightSpace.x1),
-                  Container(height: 1, width: 132, color: Midnight.onDark),
+                  Container(height: 1, width: 132, color: onHero),
                 ],
               ),
             ),
@@ -429,7 +427,6 @@ class _Hero extends StatelessWidget {
     );
   }
 }
-
 
 /// The category row: text only, 40 tall, the active one in the accent with a
 /// 2px rule under it.
@@ -515,7 +512,10 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.gutter),
       child: Row(
         children: [
-          Text(title, style: MidnightType.section.copyWith(color: Midnight.ink)),
+          Text(
+            title,
+            style: MidnightType.section.copyWith(color: Midnight.ink),
+          ),
           const Spacer(),
           if (onSeeAll != null)
             GestureDetector(
@@ -672,11 +672,14 @@ class _ProductCard extends StatelessWidget {
                         horizontal: MidnightSpace.x2,
                         vertical: MidnightSpace.x1,
                       ),
-                      color: Midnight.bg,
+                      decoration: BoxDecoration(
+                        color: Midnight.bg,
+                        border: Border.all(color: Midnight.line),
+                      ),
                       child: Text(
                         product.isNew
                             ? 'جديد'
-                            : '٪${arabicDigits('$discount')}',
+                            : '-${arabicDigits('$discount')}٪',
                         style: MidnightType.label.copyWith(
                           color: Midnight.ink,
                           fontWeight: FontWeight.w600,
@@ -738,4 +741,3 @@ class _ProductCard extends StatelessWidget {
     );
   }
 }
-
