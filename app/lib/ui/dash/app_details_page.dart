@@ -543,8 +543,18 @@ class _Delivery extends StatelessWidget {
             spacing: 16,
             runSpacing: 16,
             children: [
-              for (final card in _cards(context))
-                SizedBox(width: cardWidth, height: 92, child: card),
+              // An odd number leaves the last card alone on its row with an
+              // empty cell beside it, so that card takes the whole width
+              // instead. Six cards fill both rows and need none of this.
+              for (final (i, card) in _cards(context).indexed)
+                SizedBox(
+                  width: _cards(context).length.isOdd &&
+                          i == _cards(context).length - 1
+                      ? (narrow ? null : 700.0)
+                      : cardWidth,
+                  height: 92,
+                  child: card,
+                ),
             ],
           ),
       ],
@@ -611,11 +621,15 @@ class _Card extends StatelessWidget {
             children: [
               Text(name, style: t.p(12, FontWeight.w600, t.ink)),
               const SizedBox(height: 4),
-              Text(
-                meta,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: t.p(11, FontWeight.w400, t.muted),
+              // The card has a fixed height, so the meta takes what is left
+              // instead of pushing the column past it.
+              Expanded(
+                child: Text(
+                  meta,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.p(11, FontWeight.w400, t.muted),
+                ),
               ),
             ],
           ),

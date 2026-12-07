@@ -1,0 +1,93 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/apps_api.dart';
+import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/component_info.dart';
+import 'package:banna_app/ui/dash/app_details_page.dart';
+import 'package:feature_auth/feature_auth.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/memory_apps_api.dart';
+
+class _Stub extends FeatureModule {
+  _Stub(this.id);
+  @override
+  final String id;
+  @override
+  String get title => id;
+  @override
+  Map<String, WidgetBuilder> get routes => const {};
+  @override
+  String get initialRoute => '/x';
+  @override
+  void init(FeatureContext context) {}
+}
+
+Future<AuthFeature> _auth() async {
+  final kv = InMemoryKeyValueStore();
+  kv.write(
+    AuthCubit.sessionKey,
+    '{"userId":"user-1","email":"y@b.app","displayName":"ي","token":"a.b.c"}',
+  );
+  final auth = AuthFeature()
+    ..init(FeatureContext(eventBus: EventBus(), storage: kv));
+  await auth.cubit.restoreSaved();
+  return auth;
+}
+
+/// The delivery grid holds three cards on a 700px column: two per row, so the
+/// last one has to take the whole row instead of sitting beside an empty cell.
+void main() {
+  testWidgets('an odd card count gives the last card the full row', (
+    tester,
+  ) async {
+    MidnightThemeConfig.reset();
+    MidnightThemeConfig.light = true;
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final api = MemoryAppsApi();
+    final created = await api.create(
+      'user-1',
+      name: 'مطعم',
+      settings: {
+        'template': 'restaurant',
+        'features': ['auth', 'catalog'],
+      },
+    );
+    final store = AppsStore.memory(api: api)..bindUser('user-1');
+    final auth = await tester.runAsync(_auth);
+    addTearDown(store.dispose);
+    await store.load();
+    final app = store.byId(created.id)!;
+    app.build = AppBuild(
+      buildId: 'b-1',
+      appId: app.id,
+      status: BuildStatus.success,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: Midnight.theme(MidnightTint.platform),
+        home: DashAppDetailsPage(
+          store: store,
+          features: <FeatureModule>[
+            auth!,
+            for (final id in componentInfo.keys)
+              if (id != 'auth') _Stub(id),
+          ],
+          appId: app.id,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final widths = find
+        .ancestor(of: find.text('iOS'), matching: find.byType(SizedBox))
+        .evaluate()
+        .map((e) => (e.renderObject! as RenderBox).size.width)
+        .toList();
+    expect(widths, contains(700.0));
+  });
+}
