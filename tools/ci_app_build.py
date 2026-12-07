@@ -6,7 +6,8 @@
 Env (all validated like the local runner does): BANNA_APP_ID, BANNA_APP_NAME, BANNA_TEMPLATE,
 BANNA_FEATURES (comma list, may be empty), BANNA_THEME_MODE, BANNA_PRIMARY, BANNA_SECONDARY,
 API_BASE_URL. Output (kept as Codemagic artifacts):
-  android -> android-app.apk (debug-signed)      ios -> ios-app-unsigned.zip (Runner.app, NOT signed:
+  android -> android-app.apk (signed with the keystore the build holds; the certificate
+  is printed by tools/print_apk_cert.sh)   ios -> ios-app-unsigned.zip (Runner.app, NOT signed:
   it cannot be installed on a device until it is signed with an Apple developer identity).
 --dry-run exports and prints the build command, then stops (no Flutter needed)."""
 import base64, json, os, re, shutil, subprocess, sys, tempfile, zipfile
