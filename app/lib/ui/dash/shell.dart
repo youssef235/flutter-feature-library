@@ -190,33 +190,40 @@ class DashShell extends StatelessWidget {
       // yellow double underline showed under all the copy.
       child: Material(
         color: t.bg,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Sidebar(
-              t,
-              name: name,
-              count: count,
-              active: active,
-              onNew: onNewApp,
-              onHome: onHome,
-              onApps: onApps,
-              onAccount: onAccount,
-            ),
-            Expanded(
-              child: Column(
-                children: [
-                  _TopBar(t, crumbs: crumbs, name: name, onAccount: onAccount),
-                  ?header,
-                  Expanded(
-                    child: scroll
-                        ? SingleChildScrollView(padding: pad, child: child)
-                        : Padding(padding: pad, child: child),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, c) {
+            // Below this width the sidebar would take most of the screen, so
+            // the phone gets the same content without it.
+            final wide = c.maxWidth >= 900;
+            final body = Column(
+              children: [
+                _TopBar(t, crumbs: crumbs, name: name, onAccount: onAccount),
+                ?header,
+                Expanded(
+                  child: scroll
+                      ? SingleChildScrollView(padding: pad, child: child)
+                      : Padding(padding: pad, child: child),
+                ),
+              ],
+            );
+            if (!wide) return body;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Sidebar(
+                  t,
+                  name: name,
+                  count: count,
+                  active: active,
+                  onNew: onNewApp,
+                  onHome: onHome,
+                  onApps: onApps,
+                  onAccount: onAccount,
+                ),
+                Expanded(child: body),
+              ],
+            );
+          },
         ),
       ),
     );
