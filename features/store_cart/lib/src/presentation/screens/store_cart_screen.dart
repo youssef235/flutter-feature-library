@@ -14,7 +14,7 @@ class StoreCartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.violet,
+      tint: MidnightTint.app,
       child: BlocBuilder<StoreCartCubit, StoreCartState>(
         builder: (context, state) {
           final cubit = context.read<StoreCartCubit>();
@@ -36,7 +36,7 @@ class StoreCartScreen extends StatelessWidget {
               hint: 'اتفرج على المنتجات، وأي حاجة تضيفها هتلاقيها هنا.',
               actionLabel: 'اتفرج على المنتجات',
               onAction: () => Navigator.of(context).maybePop(),
-              tint: MidnightTint.violet,
+              tint: MidnightTint.app,
               badge: true,
             );
           } else {

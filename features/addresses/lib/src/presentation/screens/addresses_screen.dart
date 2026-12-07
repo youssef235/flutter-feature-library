@@ -195,15 +195,15 @@ class _AddressCard extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            gradient: tint.gradient,
-                            borderRadius: BorderRadius.circular(7),
+                            color: Midnight.accent,
+                            borderRadius: BorderRadius.circular(2),
                           ),
                           child: Text(
                             'الافتراضي',
                             style: TextStyle(
                               fontSize: 9,
-                              fontWeight: FontWeight.w800,
-                              color: tint.ink,
+                              fontWeight: FontWeight.w600,
+                              color: Midnight.bg,
                             ),
                           ),
                         ),

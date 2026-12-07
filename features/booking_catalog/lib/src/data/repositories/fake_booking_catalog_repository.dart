@@ -129,7 +129,7 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
     venueName: 'صالون إليجانس',
     rating: 4.9,
     yearsExperience: 8,
-    bookingsLabel: '٢٫٤K',
+    bookingsLabel: '٢٫٤ ألف',
     commitmentPct: 98,
     services: [
       SpecialistService(
@@ -190,7 +190,7 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
         venueName: 'عيادة سمايل كير',
         rating: 4.8,
         yearsExperience: 10,
-        bookingsLabel: '١٫٨K',
+        bookingsLabel: '١٫٨ ألف',
         commitmentPct: 96,
         services: [
           SpecialistService(

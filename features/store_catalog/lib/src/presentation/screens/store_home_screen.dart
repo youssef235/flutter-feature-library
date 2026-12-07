@@ -75,7 +75,7 @@ class StoreHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.violet,
+      tint: MidnightTint.app,
       child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
         builder: (context, state) {
           final home = state.home;

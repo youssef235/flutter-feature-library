@@ -134,7 +134,7 @@ class DishDetailScreen extends StatelessWidget {
           );
         }
         return MidnightScaffold(
-          tint: MidnightTint.amber,
+          tint: MidnightTint.app,
           bottom: selection == null
               ? null
               : AddToCartBar(

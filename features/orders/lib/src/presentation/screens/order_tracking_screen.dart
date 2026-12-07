@@ -20,7 +20,7 @@ class OrderTrackingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.amber,
+      tint: MidnightTint.app,
       child: BlocBuilder<OrdersCubit, OrdersState>(
         builder: (context, state) {
           final order = state.selected;

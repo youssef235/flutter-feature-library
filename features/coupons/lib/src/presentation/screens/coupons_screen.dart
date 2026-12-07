@@ -26,7 +26,7 @@ class CouponsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
+    final tint = MidnightTint.app;
     return MidnightScaffold(
       tint: tint,
       child: BlocBuilder<CouponsCubit, CouponsState>(
@@ -106,7 +106,7 @@ class _CouponCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
+    final tint = MidnightTint.app;
     final off = !coupon.isActive;
     return Opacity(
       opacity: off ? .5 : 1,
@@ -152,8 +152,8 @@ class _CouponCard extends StatelessWidget {
               Container(
                 width: 96,
                 decoration: BoxDecoration(
-                  gradient: off ? null : tint.gradient,
-                  color: off ? Midnight.glass2 : null,
+                  color: off ? Midnight.glass2 : Midnight.accent,
+                  border: Border.all(color: Midnight.line),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -164,7 +164,7 @@ class _CouponCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w900,
-                        color: off ? Midnight.muted : tint.ink,
+                        color: off ? Midnight.muted : Midnight.bg,
                       ),
                     ),
                     if (!off && onUse != null) ...[

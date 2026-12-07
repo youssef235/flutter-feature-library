@@ -223,7 +223,7 @@ class OrderDetailScreen extends StatelessWidget {
           );
         }
         return MidnightScaffold(
-          tint: MidnightTint.amber,
+          tint: MidnightTint.app,
           child: Column(
             children: [
               const MidnightAppBar(title: 'تفاصيل الطلب'),

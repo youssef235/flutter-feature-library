@@ -60,7 +60,7 @@ class RatingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
+    final tint = MidnightTint.app;
     return BlocBuilder<RatingCubit, RatingState>(
       builder: (context, state) {
         final ratingContext = state.context;

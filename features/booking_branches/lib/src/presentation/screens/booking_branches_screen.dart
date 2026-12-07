@@ -24,7 +24,7 @@ class BookingBranchesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.sky,
+      tint: MidnightTint.app,
       child: SafeArea(
         child: Column(
           children: [

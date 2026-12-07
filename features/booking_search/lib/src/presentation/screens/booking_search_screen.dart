@@ -23,7 +23,7 @@ class BookingSearchScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.sky,
+      tint: MidnightTint.app,
       child: SafeArea(
         child: Column(
           children: [
@@ -43,11 +43,11 @@ class BookingSearchScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Midnight.glass,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: _sky.withValues(alpha: .6)),
+                          border: Border.all(color: _accent.withValues(alpha: .6)),
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.search, size: 18, color: _sky),
+                            Icon(Icons.search, size: 18, color: _accent),
                             const SizedBox(width: 10),
                             Expanded(
                               child: _SearchField(
@@ -79,14 +79,14 @@ class BookingSearchScreen extends StatelessWidget {
                                   ),
                                   decoration: BoxDecoration(
                                     color: state.sort == e.key
-                                        ? MidnightTint.sky.acc.withValues(
+                                        ? Midnight.accent.withValues(
                                             alpha: 0.141,
                                           )
                                         : Midnight.glass2,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
                                       color: state.sort == e.key
-                                          ? _sky
+                                          ? _accent
                                           : Midnight.line,
                                     ),
                                   ),
@@ -96,7 +96,7 @@ class BookingSearchScreen extends StatelessWidget {
                                       fontSize: 11,
                                       fontWeight: FontWeight.w800,
                                       color: state.sort == e.key
-                                          ? _sky
+                                          ? _accent
                                           : Midnight.label,
                                     ),
                                   ),
@@ -128,7 +128,7 @@ class BookingSearchScreen extends StatelessWidget {
                                   width: 46,
                                   height: 46,
                                   decoration: BoxDecoration(
-                                    color: MidnightTint.sky.acc.withValues(
+                                    color: Midnight.accent.withValues(
                                       alpha: 0.141,
                                     ),
                                     borderRadius: BorderRadius.circular(14),
@@ -138,7 +138,7 @@ class BookingSearchScreen extends StatelessWidget {
                                     imageUrl: v.imageUrl,
                                     iconKey: v.iconKey,
                                     iconSize: 22,
-                                    color: _sky,
+                                    color: _accent,
                                   ),
                                 ),
                                 const SizedBox(width: 13),
@@ -172,7 +172,7 @@ class BookingSearchScreen extends StatelessWidget {
                                     Text(
                                       'من ${arabicDigits('${v.fromEgp}')} ج.م',
                                       style: TextStyle(
-                                        color: _sky,
+                                        color: _accent,
                                         fontWeight: FontWeight.w900,
                                         fontSize: 12.5,
                                       ),
@@ -203,7 +203,7 @@ class BookingSearchScreen extends StatelessWidget {
   }
 }
 
-Color get _sky => MidnightTint.sky.acc;
+Color get _accent => Midnight.accent;
 
 /// The search box. Owns one controller for its whole life so typing is never
 /// reset by the list rebuilding around it.

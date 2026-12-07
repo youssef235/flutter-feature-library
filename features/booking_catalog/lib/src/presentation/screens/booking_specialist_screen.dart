@@ -6,7 +6,7 @@ import '../../domain/entities/booking_specialist.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 
-Color get _sky => MidnightTint.sky.acc;
+Color get _accent => Midnight.accent;
 
 /// The specialist profile (design b3): the avatar/name header, the
 /// stats row, خدماته, آخر التقييمات, and the احجز مع <name> CTA.
@@ -17,7 +17,7 @@ class BookingSpecialistScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.sky,
+      tint: MidnightTint.app,
       bottom: const _SpecialistFooter(),
       child: SafeArea(
         child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
@@ -89,7 +89,7 @@ class BookingSpecialistScreen extends StatelessWidget {
                                   Text(
                                     bookingArabicPrice(s.priceEgp),
                                     style: TextStyle(
-                                      color: _sky,
+                                      color: _accent,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -145,7 +145,7 @@ class _Title extends StatelessWidget {
           Text(
             trailing!,
             style: TextStyle(
-              color: _sky,
+              color: _accent,
               fontSize: 10,
               fontWeight: FontWeight.w700,
             ),
@@ -195,7 +195,7 @@ class _ProfileHeader extends StatelessWidget {
         Text(
           '${specialist.title} — ${specialist.venueName}',
           style: TextStyle(
-            color: _sky,
+            color: _accent,
             fontSize: 10.5,
             fontWeight: FontWeight.w700,
           ),
@@ -308,7 +308,7 @@ class _ReviewCard extends StatelessWidget {
                   Icon(
                     Icons.star_rounded,
                     size: 11,
-                    color: MidnightTint.amber.acc,
+                    color: Midnight.accent,
                   ),
               ],
             ),

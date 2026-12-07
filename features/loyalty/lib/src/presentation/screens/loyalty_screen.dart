@@ -18,7 +18,7 @@ String _arabicDigits(num value) {
 /// The loyalty screen (design restaurant/ro3: نقاط الولاء): hero balance
 /// with tier badge, next-tier progress, the rewards list (استبدل نقاطك)
 /// with locked rows, and آخر الحركات. Arabic-first RTL, pure UI (rule 12).
-Color get _amber => MidnightTint.amber.acc;
+Color get _amber => Midnight.accent;
 final TextStyle _heading = TextStyle(
   fontSize: 14,
   fontWeight: FontWeight.w800,
@@ -33,7 +33,7 @@ class LoyaltyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.amber,
+      tint: MidnightTint.app,
       child: BlocBuilder<LoyaltyCubit, LoyaltyState>(
         builder: (context, state) {
           Widget body;
@@ -106,18 +106,8 @@ class _HeroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 28),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            MidnightTint.amber.acc.withValues(alpha: 0.251),
-            MidnightTint.amber.acc.withValues(alpha: 0.051),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: MidnightTint.amber.acc.withValues(alpha: 0.333),
-        ),
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(color: Midnight.line),
       ),
       child: Column(
         children: [
@@ -139,7 +129,7 @@ class _HeroCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             decoration: BoxDecoration(
-              color: MidnightTint.amber.acc.withValues(alpha: 0.149),
+              color: Midnight.accent.withValues(alpha: 0.149),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -237,7 +227,7 @@ class _RewardRow extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: MidnightTint.amber.acc.withValues(alpha: 0.149),
+                  color: Midnight.accent.withValues(alpha: 0.149),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(

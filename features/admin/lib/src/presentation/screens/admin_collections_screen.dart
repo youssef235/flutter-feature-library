@@ -25,7 +25,7 @@ class AdminCollectionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.violet,
+      tint: MidnightTint.app,
       child: SafeArea(
         child: Column(
           children: [

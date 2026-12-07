@@ -101,7 +101,7 @@ class _View extends StatelessWidget {
   Widget build(BuildContext context) {
     final collection = context.read<AdminCubit>().collection;
     return MidnightScaffold(
-      tint: MidnightTint.violet,
+      tint: MidnightTint.app,
       child: SafeArea(
         child: Column(
           children: [

@@ -62,7 +62,7 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.violet,
+      tint: MidnightTint.app,
       child: Column(
         children: [
           const MidnightAppBar(title: 'الدعم الفني'),

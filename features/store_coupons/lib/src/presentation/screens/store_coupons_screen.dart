@@ -80,7 +80,7 @@ class StoreCouponsScreen extends StatelessWidget {
           );
         }
         return MidnightScaffold(
-          tint: MidnightTint.violet,
+          tint: MidnightTint.app,
           child: Column(
             children: [
               const MidnightAppBar(title: 'الكوبونات'),

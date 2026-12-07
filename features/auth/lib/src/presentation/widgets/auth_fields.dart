@@ -55,7 +55,7 @@ class AuthShell extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final hPad = wide ? 56.0 : 20.0;
     return MidnightScaffold(
-      tint: MidnightTint.violet,
+      tint: MidnightTint.app,
       child: Column(
         children: [
           Padding(

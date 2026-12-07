@@ -112,7 +112,7 @@ class CheckoutScreen extends StatelessWidget {
           );
         }
         return MidnightScaffold(
-          tint: MidnightTint.amber,
+          tint: MidnightTint.app,
           bottom: draft == null
               ? null
               : Padding(

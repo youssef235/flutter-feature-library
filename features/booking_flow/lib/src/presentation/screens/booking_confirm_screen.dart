@@ -25,7 +25,7 @@ class BookingConfirmScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.sky,
+      tint: MidnightTint.app,
       bottom: BlocBuilder<BookingFlowCubit, BookingFlowState>(
         builder: (context, state) {
           if (state.status == BookingFlowStatus.confirmed) {

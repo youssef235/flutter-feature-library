@@ -28,7 +28,7 @@ class PaymentStatusPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = MidnightTint.violet.acc;
+    final accent = MidnightTint.app.acc;
     final failedToStart =
         phase == PaymentIntentPhase.none && error != null;
     final (icon, title, note) = switch (phase) {
@@ -82,7 +82,7 @@ class PaymentStatusPanel extends StatelessWidget {
     final light = MidnightThemeConfig.light;
     final cardBg = light
         ? const Color(0xFFF6F3FF)
-        : MidnightTint.violet.acc.withValues(alpha: 0.12);
+        : MidnightTint.app.acc.withValues(alpha: 0.12);
     final cardBorder = light ? const Color(0xFFE2DBFA) : Midnight.line;
     final titleInk = Midnight.ink;
     final noteInk = Midnight.muted;

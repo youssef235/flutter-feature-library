@@ -96,7 +96,7 @@ class CartScreen extends StatelessWidget {
           );
         }
         return MidnightScaffold(
-          tint: MidnightTint.amber,
+          tint: MidnightTint.app,
           bottom: !hasEntries
               ? null
               : Padding(

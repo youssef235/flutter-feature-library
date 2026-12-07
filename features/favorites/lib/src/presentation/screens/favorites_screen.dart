@@ -7,7 +7,7 @@ import '../../favorites_config.dart';
 import '../cubit/favorites_cubit.dart';
 import '../cubit/favorites_state.dart';
 
-Color get _amber => MidnightTint.amber.acc;
+Color get _amber => Midnight.accent;
 
 String _ar(String v) {
   const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -36,7 +36,7 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
+    final tint = MidnightTint.app;
     return MidnightScaffold(
       tint: tint,
       child: BlocBuilder<FavoritesCubit, FavoritesState>(

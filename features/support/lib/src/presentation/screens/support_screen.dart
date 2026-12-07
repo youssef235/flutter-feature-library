@@ -57,7 +57,7 @@ class _SupportScreenState extends State<SupportScreen> {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.amber,
+      tint: MidnightTint.app,
       child: Column(
         children: [
           const SizedBox(height: 12),
@@ -114,7 +114,7 @@ class _SupportScreenState extends State<SupportScreen> {
                       color: Midnight.glass2,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: MidnightTint.amber.acc.withValues(alpha: 0.400),
+                        color: Midnight.accent.withValues(alpha: 0.400),
                       ),
                     ),
                     child: Text(
@@ -122,7 +122,7 @@ class _SupportScreenState extends State<SupportScreen> {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
-                        color: MidnightTint.amber.acc,
+                        color: Midnight.accent,
                       ),
                     ),
                   ),
@@ -166,13 +166,13 @@ class _SupportScreenState extends State<SupportScreen> {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      gradient: MidnightTint.amber.gradient,
-                      borderRadius: BorderRadius.circular(15),
+                      color: Midnight.accent,
+                      borderRadius: BorderRadius.circular(2),
                     ),
                     child: Icon(
                       Icons.send,
                       size: 18,
-                      color: MidnightTint.amber.ink,
+                      color: Midnight.bg,
                     ),
                   ),
                 ),
@@ -203,13 +203,13 @@ class _AgentHeader extends StatelessWidget {
               height: 36,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: MidnightTint.amber.gradient,
+                borderRadius: BorderRadius.circular(2),
+                border: Border.all(color: Midnight.line),
               ),
               child: Icon(
                 Icons.headset_mic,
                 size: 18,
-                color: MidnightTint.amber.ink,
+                color: Midnight.ink,
               ),
             ),
             const SizedBox(width: 12),
@@ -259,7 +259,7 @@ class _MessageBubble extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isUser
-            ? MidnightTint.amber.acc.withValues(alpha: 0.220)
+            ? Midnight.accent.withValues(alpha: 0.220)
             : Midnight.glass,
         borderRadius: BorderRadiusDirectional.only(
           topStart: const Radius.circular(16),
@@ -269,7 +269,7 @@ class _MessageBubble extends StatelessWidget {
         ),
         border: Border.all(
           color: isUser
-              ? MidnightTint.amber.acc.withValues(alpha: 0.349)
+              ? Midnight.accent.withValues(alpha: 0.349)
               : Midnight.line,
         ),
       ),

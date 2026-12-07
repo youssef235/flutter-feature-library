@@ -75,7 +75,7 @@ class StoreReviewsScreen extends StatelessWidget {
           );
         }
         return MidnightScaffold(
-          tint: MidnightTint.violet,
+          tint: MidnightTint.app,
           bottom: Padding(
             padding: EdgeInsets.fromLTRB(inset, 10, inset, 16),
             child: Center(

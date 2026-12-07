@@ -27,7 +27,7 @@ class BookingRemindersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.sky,
+      tint: MidnightTint.app,
       child: SafeArea(
         child: Column(
           children: [
@@ -70,7 +70,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                       width: 38,
                                       height: 38,
                                       decoration: BoxDecoration(
-                                        color: MidnightTint.sky.acc.withValues(
+                                        color: Midnight.accent.withValues(
                                           alpha: 0.141,
                                         ),
                                         borderRadius: BorderRadius.circular(12),
@@ -79,7 +79,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                         _icons[o.key] ??
                                             Icons.notifications_none,
                                         size: 18,
-                                        color: _sky,
+                                        color: _accent,
                                       ),
                                     ),
                                     const SizedBox(width: 12),
@@ -163,7 +163,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                     width: 42,
                                     height: 42,
                                     decoration: BoxDecoration(
-                                      color: MidnightTint.sky.acc.withValues(
+                                      color: Midnight.accent.withValues(
                                         alpha: 0.141,
                                       ),
                                       borderRadius: BorderRadius.circular(13),
@@ -173,7 +173,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                           ? Icons.content_cut
                                           : Icons.calendar_month_outlined,
                                       size: 20,
-                                      color: _sky,
+                                      color: _accent,
                                     ),
                                   ),
                                   const SizedBox(width: 12),
@@ -207,7 +207,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                       vertical: 9,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: MidnightTint.sky.acc.withValues(
+                                      color: Midnight.accent.withValues(
                                         alpha: 0.141,
                                       ),
                                       borderRadius: BorderRadius.circular(11),
@@ -216,7 +216,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                       remindersCountLabel(view.enabledCount),
                                       style: TextStyle(
                                         fontSize: 10.5,
-                                        color: _sky,
+                                        color: _accent,
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
@@ -245,4 +245,4 @@ class BookingRemindersScreen extends StatelessWidget {
   }
 }
 
-Color get _sky => MidnightTint.sky.acc;
+Color get _accent => Midnight.accent;

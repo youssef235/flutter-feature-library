@@ -52,7 +52,7 @@ class StorePaymentScreen extends StatelessWidget {
             state.status == StorePaymentStatus.failure ||
             state.completed) {
           return MidnightScaffold(
-            tint: MidnightTint.violet,
+            tint: MidnightTint.app,
             child: Center(
               child: state.status == StorePaymentStatus.loading
                   ? const CircularProgressIndicator()
@@ -109,7 +109,7 @@ class StorePaymentScreen extends StatelessWidget {
           );
         }
         return MidnightScaffold(
-          tint: MidnightTint.violet,
+          tint: MidnightTint.app,
           bottom: Container(
             decoration: BoxDecoration(
               color: Midnight.bg,

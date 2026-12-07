@@ -8,8 +8,8 @@ import '../widgets/booking_format.dart';
 import 'booking_service_screen.dart';
 import 'booking_specialist_screen.dart';
 
-Color get _sky => MidnightTint.sky.acc;
-Color get _skyInk => MidnightTint.sky.ink;
+Color get _accent => Midnight.accent;
+Color get _accentInk => Midnight.bg;
 
 /// Opens the detail of the venue the user tapped. The id comes from the
 /// tapped card; nothing is hardcoded.
@@ -34,7 +34,7 @@ class BookingVenueScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.sky,
+      tint: MidnightTint.app,
       child: SafeArea(
         child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
           builder: (context, state) {
@@ -151,18 +151,18 @@ class _Header extends StatelessWidget {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: _sky.withValues(alpha: 0.141),
+                  color: _accent.withValues(alpha: 0.141),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: Midnight.line),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: venue.imageUrl == null && venue.iconKey == null
-                    ? Icon(Icons.storefront, size: 28, color: _sky)
+                    ? Icon(Icons.storefront, size: 28, color: _accent)
                     : ContentImage(
                         imageUrl: venue.imageUrl,
                         iconKey: venue.iconKey,
                         iconSize: 28,
-                        color: _sky,
+                        color: _accent,
                       ),
               ),
               const SizedBox(width: 14),
@@ -198,7 +198,7 @@ class _Header extends StatelessWidget {
                   Icon(
                     Icons.star_rounded,
                     size: 15,
-                    color: MidnightTint.amber.acc,
+                    color: Midnight.accent,
                   ),
                   const SizedBox(width: 3),
                   Text(
@@ -245,7 +245,7 @@ class _Header extends StatelessWidget {
                   Text(
                     'من ${bookingArabicPrice(venue.priceFrom)}',
                     style: TextStyle(
-                      color: _sky,
+                      color: _accent,
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
@@ -320,7 +320,7 @@ class _ServiceRow extends StatelessWidget {
               Text(
                 'من ${bookingArabicPrice(service.priceFrom)}',
                 style: TextStyle(
-                  color: _sky,
+                  color: _accent,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
                 ),
@@ -342,7 +342,7 @@ class _SpecialistRow extends StatelessWidget {
     final initial = Text(
       specialist.initial,
       style: TextStyle(
-        color: _skyInk,
+        color: _accentInk,
         fontSize: 16,
         fontWeight: FontWeight.w900,
       ),
@@ -415,7 +415,7 @@ class _SpecialistRow extends StatelessWidget {
                 Icon(
                   Icons.star_rounded,
                   size: 14,
-                  color: MidnightTint.amber.acc,
+                  color: Midnight.accent,
                 ),
                 const SizedBox(width: 3),
                 Text(

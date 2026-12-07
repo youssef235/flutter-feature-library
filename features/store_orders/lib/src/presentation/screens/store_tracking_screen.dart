@@ -101,7 +101,7 @@ class StoreTrackingScreen extends StatelessWidget {
           );
         }
         return MidnightScaffold(
-          tint: MidnightTint.violet,
+          tint: MidnightTint.app,
           child: Column(
             children: [
               MidnightAppBar(title: title),

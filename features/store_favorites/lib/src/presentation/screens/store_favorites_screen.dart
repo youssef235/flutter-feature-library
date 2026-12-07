@@ -93,7 +93,7 @@ class StoreFavoritesScreen extends StatelessWidget {
           );
         }
         return MidnightScaffold(
-          tint: MidnightTint.violet,
+          tint: MidnightTint.app,
           child: Column(
             children: [
               MidnightAppBar(

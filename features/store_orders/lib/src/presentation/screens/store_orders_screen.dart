@@ -80,7 +80,7 @@ class StoreOrdersScreen extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<StoreOrdersCubit>();
         return MidnightScaffold(
-          tint: MidnightTint.violet,
+          tint: MidnightTint.app,
           child: Column(
             children: [
               const MidnightAppBar(title: 'طلباتي'),

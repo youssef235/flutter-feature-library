@@ -19,7 +19,7 @@ class StoreCheckoutScreen extends StatelessWidget {
         if (state.lastOrder != null) {
           final order = state.lastOrder!;
           return MidnightScaffold(
-            tint: MidnightTint.violet,
+            tint: MidnightTint.app,
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -84,7 +84,7 @@ class StoreCheckoutScreen extends StatelessWidget {
         final cart = state.cart;
         if (cart == null || cart.entries.isEmpty) {
           return MidnightScaffold(
-            tint: MidnightTint.violet,
+            tint: MidnightTint.app,
             child: Center(
               child: Text(
                 'السلة فاضية',
@@ -94,7 +94,7 @@ class StoreCheckoutScreen extends StatelessWidget {
           );
         }
         return MidnightScaffold(
-          tint: MidnightTint.violet,
+          tint: MidnightTint.app,
           bottom: Container(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
             decoration: BoxDecoration(

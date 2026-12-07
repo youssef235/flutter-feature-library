@@ -40,7 +40,7 @@ class AdminFormScreen extends StatelessWidget {
         listenWhen: (a, b) => a.saved != b.saved && b.saved != null,
         listener: (context, _) => Navigator.of(context).pop(true),
         child: MidnightScaffold(
-          tint: MidnightTint.violet,
+          tint: MidnightTint.app,
           child: SafeArea(
             child: Column(
               children: [
@@ -216,10 +216,10 @@ class _IconGrid extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         color: on
-            ? MidnightTint.violet.acc.withValues(alpha: 0.25)
+            ? MidnightTint.app.acc.withValues(alpha: 0.25)
             : Midnight.glass2,
         border: Border.all(
-          color: on ? MidnightTint.violet.acc : Midnight.line,
+          color: on ? MidnightTint.app.acc : Midnight.line,
           width: on ? 2 : 1,
         ),
       ),

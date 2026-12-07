@@ -39,7 +39,7 @@ class MenuScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.amber,
+      tint: MidnightTint.app,
       bottom: cartBar,
       child: BlocBuilder<CatalogCubit, CatalogState>(
         builder: (context, state) {

@@ -60,7 +60,7 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
         );
 
     return MidnightScaffold(
-      tint: MidnightTint.violet,
+      tint: MidnightTint.app,
       bottom: Container(
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: Midnight.line)),

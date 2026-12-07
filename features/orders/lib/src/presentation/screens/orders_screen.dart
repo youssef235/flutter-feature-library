@@ -35,7 +35,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tint = MidnightTint.amber;
+    final tint = MidnightTint.app;
     return MidnightScaffold(
       tint: tint,
       child: BlocBuilder<OrdersCubit, OrdersState>(

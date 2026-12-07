@@ -54,7 +54,7 @@ class BookingHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.sky,
+      tint: MidnightTint.app,
       bottom: EmbeddedInShell.of(context)
           ? null
           : _HomeNavBar(
@@ -176,7 +176,7 @@ class BookingHomeScreen extends StatelessWidget {
   }
 }
 
-Color get _sky => MidnightTint.sky.acc;
+Color get _accent => Midnight.accent;
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.title);
@@ -213,7 +213,7 @@ class _SearchBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
       decoration: BoxDecoration(
         color: Midnight.glass2,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(2),
         border: Border.all(color: Midnight.line),
       ),
       child: Row(
@@ -241,7 +241,7 @@ class _SpecialtyTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlassCard(
-    radius: 17,
+    radius: 2,
     padding: const EdgeInsets.fromLTRB(4, 11, 4, 9),
     child: Column(
       children: [
@@ -250,8 +250,7 @@ class _SpecialtyTile extends StatelessWidget {
           height: 46,
           margin: const EdgeInsets.only(bottom: 6),
           decoration: BoxDecoration(
-            color: Midnight.glass2,
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(2),
             border: Border.all(color: Midnight.line),
           ),
           clipBehavior: Clip.antiAlias,
@@ -259,7 +258,7 @@ class _SpecialtyTile extends StatelessWidget {
             imageUrl: specialty.imageUrl,
             iconKey: specialty.iconKey,
             iconSize: 24,
-            color: _sky,
+            color: Midnight.muted,
           ),
         ),
         Text(
@@ -286,7 +285,7 @@ class _SpecialistCard extends StatelessWidget {
     return SizedBox(
       width: 118,
       child: GlassCard(
-        radius: 17,
+        radius: 2,
         padding: const EdgeInsets.all(10),
         child: Column(
           children: [
@@ -342,7 +341,7 @@ class _SpecialistCard extends StatelessWidget {
                     child: Icon(
                       Icons.star_rounded,
                       size: 10,
-                      color: MidnightTint.amber.acc,
+                      color: Midnight.accent,
                     ),
                   ),
                   TextSpan(text: ' ${bookingArabicRating(specialist.rating)}'),
@@ -366,7 +365,7 @@ class _VenueRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlassCard(
-    radius: 17,
+    radius: 2,
     padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
     child: Row(
       children: [
@@ -374,17 +373,17 @@ class _VenueRow extends StatelessWidget {
           width: 46,
           height: 46,
           decoration: BoxDecoration(
-            color: MidnightTint.sky.acc.withValues(alpha: 0.141),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(2),
+            border: Border.all(color: Midnight.line),
           ),
           clipBehavior: Clip.antiAlias,
           child: venue.imageUrl == null
-              ? Icon(Icons.storefront, size: 22, color: _sky)
+              ? Icon(Icons.storefront, size: 22, color: Midnight.muted)
               : ContentImage(
                   imageUrl: venue.imageUrl,
                   iconKey: venue.iconKey,
                   iconSize: 22,
-                  color: _sky,
+                  color: Midnight.muted,
                 ),
         ),
         const SizedBox(width: 11),
@@ -413,7 +412,7 @@ class _VenueRow extends StatelessWidget {
             Text(
               'من ${bookingArabicPrice(venue.priceFrom)}',
               style: TextStyle(
-                color: _sky,
+                color: _accent,
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
               ),
@@ -478,14 +477,16 @@ class _GreetingHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(2),
             border: Border.all(color: Midnight.line),
           ),
-          child: Text(
-            name.isEmpty ? '' : name.characters.first,
-            style: TextStyle(
-              color: Midnight.ink,
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
+          child: name.isEmpty
+              ? Icon(Icons.person_outline, size: 20, color: Midnight.muted)
+              : Text(
+                  name.characters.first,
+                  style: TextStyle(
+                    color: Midnight.ink,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
         ),
       ),
     ],
@@ -514,14 +515,14 @@ class _PromoBanner extends StatelessWidget {
         children: [
           if (promo.imageUrl != null) ...[
             ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(2),
               child: SizedBox(
                 width: 54,
                 height: 54,
                 child: ContentImage(
                   imageUrl: promo.imageUrl,
                   iconSize: 24,
-                  color: _sky,
+                  color: _accent,
                 ),
               ),
             ),
@@ -589,7 +590,7 @@ class _HomeNavBar extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: GlassCard(
-        radius: 17,
+        radius: 2,
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
         child: Row(
           children: [
@@ -604,13 +605,13 @@ class _HomeNavBar extends StatelessWidget {
                       Icon(
                         _items[i].$1,
                         size: 20,
-                        color: i == 0 ? _sky : Midnight.muted,
+                        color: i == 0 ? _accent : Midnight.muted,
                       ),
                       const SizedBox(height: 3),
                       Text(
                         _items[i].$2,
                         style: TextStyle(
-                          color: i == 0 ? _sky : Midnight.muted,
+                          color: i == 0 ? _accent : Midnight.muted,
                           fontSize: 8.5,
                           fontWeight: i == 0
                               ? FontWeight.w800

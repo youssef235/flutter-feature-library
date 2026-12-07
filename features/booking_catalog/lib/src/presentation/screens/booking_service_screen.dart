@@ -6,7 +6,7 @@ import '../../domain/entities/booking_service_detail.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 
-Color get _sky => MidnightTint.sky.acc;
+Color get _accent => Midnight.accent;
 
 /// The service detail (design b2): hero, title block, stats, the selectable
 /// package cards, the description, and the يبدأ من + اختار الموعد
@@ -17,7 +17,7 @@ class BookingServiceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.sky,
+      tint: MidnightTint.app,
       bottom: const _ServiceFooter(),
       child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
         builder: (context, state) {
@@ -53,7 +53,7 @@ class BookingServiceScreen extends StatelessWidget {
                     Text(
                       '${service.venueName} — ${service.area}',
                       style: TextStyle(
-                        color: _sky,
+                        color: _accent,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -72,7 +72,7 @@ class BookingServiceScreen extends StatelessWidget {
                                 child: Icon(
                                   Icons.star_rounded,
                                   size: 12,
-                                  color: MidnightTint.amber.acc,
+                                  color: Midnight.accent,
                                 ),
                               ),
                               TextSpan(
@@ -243,11 +243,11 @@ class _PackageCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           decoration: BoxDecoration(
             color: selected
-                ? MidnightTint.sky.acc.withValues(alpha: 0.122)
+                ? Midnight.accent.withValues(alpha: 0.122)
                 : Midnight.glass,
             borderRadius: BorderRadius.circular(17),
             border: Border.all(
-              color: selected ? _sky : Midnight.line,
+              color: selected ? _accent : Midnight.line,
               width: selected ? 1.4 : 1,
             ),
           ),
@@ -260,7 +260,7 @@ class _PackageCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: selected ? _sky : Midnight.muted,
+                    color: selected ? _accent : Midnight.muted,
                     width: 2,
                   ),
                 ),
@@ -270,7 +270,7 @@ class _PackageCard extends StatelessWidget {
                         height: 10,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: _sky,
+                          color: _accent,
                         ),
                       )
                     : null,
@@ -299,7 +299,7 @@ class _PackageCard extends StatelessWidget {
               Text(
                 bookingArabicPrice(bookingPackage.priceEgp),
                 style: TextStyle(
-                  color: _sky,
+                  color: _accent,
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                 ),

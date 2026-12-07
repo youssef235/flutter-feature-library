@@ -25,7 +25,7 @@ class BookingCalendarScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.sky,
+      tint: MidnightTint.app,
       bottom: BlocBuilder<BookingFlowCubit, BookingFlowState>(
         builder: (context, state) {
           final cubit = context.read<BookingFlowCubit>();

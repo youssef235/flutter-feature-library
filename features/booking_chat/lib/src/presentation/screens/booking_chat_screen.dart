@@ -37,7 +37,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
   @override
   Widget build(BuildContext context) {
     return MidnightScaffold(
-      tint: MidnightTint.sky,
+      tint: MidnightTint.app,
       child: SafeArea(
         child: BlocBuilder<BookingChatCubit, BookingChatState>(
           builder: (context, state) {
@@ -66,12 +66,12 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                           width: 40,
                           height: 40,
                           decoration: BoxDecoration(
-                            color: MidnightTint.sky.acc.withValues(
+                            color: Midnight.accent.withValues(
                               alpha: 0.141,
                             ),
                             borderRadius: BorderRadius.circular(13),
                           ),
-                          child: Icon(Icons.content_cut, size: 19, color: _sky),
+                          child: Icon(Icons.content_cut, size: 19, color: _accent),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -127,21 +127,15 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                             padding: const EdgeInsets.fromLTRB(14, 12, 14, 9),
                             constraints: const BoxConstraints(maxWidth: 290),
                             decoration: BoxDecoration(
-                              gradient: m.fromUser
-                                  ? MidnightTint.sky.gradient
-                                  : null,
-                              color: m.fromUser ? null : Midnight.glass2,
-                              border: m.fromUser
-                                  ? null
-                                  : Border.all(color: Midnight.line),
-                              borderRadius: BorderRadiusDirectional.only(
-                                topStart: const Radius.circular(18),
-                                topEnd: const Radius.circular(18),
-                                bottomEnd: Radius.circular(m.fromUser ? 4 : 18),
-                                bottomStart: Radius.circular(
-                                  m.fromUser ? 18 : 4,
-                                ),
+                              color: m.fromUser
+                                  ? Midnight.accent
+                                  : Midnight.glass2,
+                              border: Border.all(
+                                color: m.fromUser
+                                    ? Midnight.accent
+                                    : Midnight.line,
                               ),
+                              borderRadius: BorderRadius.circular(2),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,7 +149,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                                         ? FontWeight.w800
                                         : FontWeight.w500,
                                     color: m.fromUser
-                                        ? MidnightTint.sky.ink
+                                        ? Midnight.bg
                                         : Midnight.ink,
                                   ),
                                 ),
@@ -165,7 +159,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                                   style: TextStyle(
                                     fontSize: 9,
                                     color: m.fromUser
-                                        ? MidnightTint.sky.ink.withValues(
+                                        ? Midnight.bg.withValues(
                                             alpha: 0.600,
                                           )
                                         : Midnight.muted,
@@ -199,18 +193,18 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                                 vertical: 11,
                               ),
                               decoration: BoxDecoration(
-                                color: MidnightTint.sky.acc.withValues(
+                                color: Midnight.accent.withValues(
                                   alpha: 0.141,
                                 ),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: _sky.withValues(alpha: .5),
+                                  color: _accent.withValues(alpha: .5),
                                 ),
                               ),
                               child: Text(
                                 q,
                                 style: TextStyle(
-                                  color: _sky,
+                                  color: _accent,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -251,7 +245,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
-                              borderSide: BorderSide(color: _sky),
+                              borderSide: BorderSide(color: _accent),
                             ),
                           ),
                         ),
@@ -266,13 +260,13 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            gradient: MidnightTint.sky.gradient,
-                            borderRadius: BorderRadius.circular(16),
+                            color: Midnight.accent,
+                            borderRadius: BorderRadius.circular(2),
                           ),
                           child: Icon(
                             Icons.send_outlined,
                             size: 20,
-                            color: MidnightTint.sky.ink,
+                            color: Midnight.bg,
                           ),
                         ),
                       ),
@@ -288,4 +282,4 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
   }
 }
 
-Color get _sky => MidnightTint.sky.acc;
+Color get _accent => Midnight.accent;

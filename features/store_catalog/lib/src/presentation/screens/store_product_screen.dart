@@ -61,7 +61,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
         final p = state.selectedProduct;
         if (p == null) {
           return MidnightScaffold(
-            tint: MidnightTint.violet,
+            tint: MidnightTint.app,
             child: Center(
               child: state.detailStatus == StoreCatalogStatus.failure
                   ? ErrorRetry(
@@ -75,7 +75,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
         _size ??= p.sizes.firstOrNull;
         _color ??= p.colors.firstOrNull;
         return MidnightScaffold(
-          tint: MidnightTint.violet,
+          tint: MidnightTint.app,
           bottom: _BuyBar(
             quantity: _quantity,
             total: formatPrice(p.price * _quantity),
