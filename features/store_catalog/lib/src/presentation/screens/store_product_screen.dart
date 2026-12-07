@@ -164,7 +164,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           ),
           PositionedDirectional(
             top: 12,
-            start: 12,
+            end: 12,
             child: GestureDetector(
               key: const Key('store_product.heart'),
               behavior: HitTestBehavior.opaque,
@@ -187,7 +187,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           if (p.discountPercent != null)
             PositionedDirectional(
               top: 12,
-              end: 12,
+              start: 12,
               child: StoreBadge(
                 isNew: false,
                 discountPercent: p.discountPercent,
