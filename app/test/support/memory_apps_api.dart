@@ -33,7 +33,9 @@ class MemoryAppsApi implements AppsApi {
   }) async {
     _maybeFail('create');
     final app = ServerApp(
-      id: 'srv-${++_n}',
+      // Same shape as the server's ids: the preview route accepts an app id
+      // only from 8 characters up.
+      id: 'srv-${(++_n).toString().padLeft(8, '0')}',
       name: name,
       template: (settings['template'] as String?) ?? 'blank',
       features: List<String>.from(settings['features'] as List? ?? const []),
