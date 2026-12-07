@@ -77,7 +77,7 @@ void main() {
         ),
       );
 
-      final button = tester.widget<GradientButton>(
+      final button = tester.widget<PrimaryButton>(
         find.byKey(const Key('rating.submit')),
       );
       expect(button.onPressed, isNull);
@@ -86,7 +86,7 @@ void main() {
       await tester.pump();
       expect(
         tester
-            .widget<GradientButton>(find.byKey(const Key('rating.submit')))
+            .widget<PrimaryButton>(find.byKey(const Key('rating.submit')))
             .onPressed,
         isNull,
       );
@@ -95,7 +95,7 @@ void main() {
       await tester.pump();
       expect(
         tester
-            .widget<GradientButton>(find.byKey(const Key('rating.submit')))
+            .widget<PrimaryButton>(find.byKey(const Key('rating.submit')))
             .onPressed,
         isNotNull,
       );

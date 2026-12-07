@@ -308,15 +308,11 @@ class RatingScreen extends StatelessWidget {
               ? null
               : Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  child: GradientButton(
+                  child: PrimaryButton(
                     key: const Key('rating.submit'),
-                    tint: tint,
                     label: 'إرسال التقييم',
-                    onPressed:
-                        state.canSubmit &&
-                            state.status != RatingStatus.submitting
-                        ? cubit.submit
-                        : null,
+                    loading: state.status == RatingStatus.submitting,
+                    onPressed: state.canSubmit ? cubit.submit : null,
                   ),
                 ),
           child: Column(

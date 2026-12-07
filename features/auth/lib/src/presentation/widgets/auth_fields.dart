@@ -341,41 +341,11 @@ class AuthSubmitButton extends StatelessWidget {
       padding: const EdgeInsets.only(top: 6),
       child: KeyedSubtree(
         key: const Key('auth.submit'),
-        child: Material(
-          color: submitting
-              ? Midnight.accent.withValues(alpha: .55)
-              : Midnight.accent,
-          child: InkWell(
-            onTap: submitting ? null : onPressed,
-            child: SizedBox(
-              height: 50,
-              child: Center(
-                child: submitting
-                    ? SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Midnight.bg,
-                        ),
-                      )
-                    : Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            style: MidnightType.section.copyWith(
-                              color: Midnight.bg,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
-            ),
-          ),
+        child: PrimaryButton(
+          label: label,
+          loading: submitting,
+          onPressed: submitting ? null : onPressed,
+          height: 50,
         ),
       ),
     );

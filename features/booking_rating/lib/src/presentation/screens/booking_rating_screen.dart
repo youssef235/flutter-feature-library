@@ -211,12 +211,10 @@ class BookingRatingScreen extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  child: GradientButton(
-                    tint: MidnightTint.sky,
+                  child: PrimaryButton(
                     label: 'إرسال التقييم',
-                    onPressed: state.status == BookingRatingStatus.submitting
-                        ? null
-                        : () => cubit.submit(userId),
+                    loading: state.status == BookingRatingStatus.submitting,
+                    onPressed: () => cubit.submit(userId),
                   ),
                 ),
                 TextButton(

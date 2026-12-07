@@ -552,6 +552,141 @@ class GradientButton extends StatelessWidget {
   }
 }
 
+/// The Atelier primary action: a flat accent block, square, the label in the
+/// canvas colour - the same shape as the cart's checkout button. One per
+/// screen; [GhostButton] is the secondary action beside it.
+class PrimaryButton extends StatelessWidget {
+  const PrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.loading = false,
+    this.icon,
+    this.height = 48,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool loading;
+  final IconData? icon;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => _AtelierButton(
+    label: label,
+    onPressed: onPressed,
+    loading: loading,
+    icon: icon,
+    height: height,
+    filled: true,
+  );
+}
+
+/// The secondary action: the same block, a hairline frame instead of the
+/// accent fill.
+class GhostButton extends StatelessWidget {
+  const GhostButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.loading = false,
+    this.icon,
+    this.height = 48,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool loading;
+  final IconData? icon;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => _AtelierButton(
+    label: label,
+    onPressed: onPressed,
+    loading: loading,
+    icon: icon,
+    height: height,
+    filled: false,
+  );
+}
+
+class _AtelierButton extends StatelessWidget {
+  const _AtelierButton({
+    required this.label,
+    required this.onPressed,
+    required this.loading,
+    required this.icon,
+    required this.height,
+    required this.filled,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool loading;
+  final IconData? icon;
+  final double height;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null && !loading;
+    final fg = filled ? Midnight.bg : Midnight.ink;
+    return Opacity(
+      opacity: enabled || loading ? 1 : .45,
+      child: Material(
+        color: filled ? Midnight.accent : Colors.transparent,
+        child: InkWell(
+          onTap: enabled ? onPressed : null,
+          child: Container(
+            width: double.infinity,
+            height: height,
+            decoration: filled
+                ? null
+                : BoxDecoration(border: Border.all(color: Midnight.line)),
+            child: Center(
+              child: loading
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: fg,
+                      ),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (icon != null) ...[
+                            Icon(icon, size: 18, color: fg),
+                            const SizedBox(width: 8),
+                          ],
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                style: MidnightType.section.copyWith(
+                                  color: fg,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Labeled glass input (.m-field).
 class GlassField extends StatelessWidget {
   const GlassField({
