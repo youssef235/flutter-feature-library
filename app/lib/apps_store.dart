@@ -236,11 +236,26 @@ class AppsStore extends ChangeNotifier {
     if (userId != null) Future.microtask(load);
   }
 
+  /// The load in flight. A second caller joins it instead of starting a
+  /// parallel request, and [reload] waits on it before asking again.
+  Future<void>? _pending;
+
   /// Loads the apps from the server and uploads any device-only ones.
-  Future<void> load() async {
+  Future<void> load() {
     final uid = _userId;
     final api = this.api;
-    if (uid == null || api == null || _loading) return;
+    if (uid == null || api == null) return Future<void>.value();
+    final pending = _pending;
+    if (pending != null) return pending;
+    final done = Completer<void>();
+    _pending = done.future;
+    return _loadFrom(uid, api).whenComplete(() {
+      _pending = null;
+      if (!done.isCompleted) done.complete();
+    });
+  }
+
+  Future<void> _loadFrom(String uid, AppsApi api) async {
     _loading = true;
     _loadError = null;
     notifyListeners();
@@ -269,9 +284,13 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
-  /// Retry after a failed [load].
+  /// Retry after a failed [load]. A retry always reaches the server: a load
+  /// still running is awaited first and then asked again, so the button never
+  /// just redraws the answer that already failed.
   Future<void> reload() async {
     _loaded = false;
+    final pending = _pending;
+    if (pending != null) await pending;
     await load();
   }
 

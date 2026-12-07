@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // Test-only in-memory AppsApi. Lives outside lib/ so no fake ships in the app.
 import 'package:app_core/app_core.dart' show ApiException;
 import 'package:banna_app/apps_api.dart';
@@ -14,6 +16,14 @@ class MemoryAppsApi implements AppsApi {
   /// Makes the named call fail once with this error.
   final Map<String, ApiException> failNext = {};
 
+  /// How many times [list] reached the server, so a retry can be proven to be
+  /// a new request rather than a redraw of the old answer.
+  int listCalls = 0;
+
+  /// Holds the next [list] call open until completed, so a retry can be
+  /// pressed while a request is still in flight.
+  Completer<void>? hold;
+
   void _maybeFail(String op) {
     final e = failNext.remove(op);
     if (e != null) throw e;
@@ -21,6 +31,9 @@ class MemoryAppsApi implements AppsApi {
 
   @override
   Future<List<ServerApp>> list(String userId) async {
+    listCalls++;
+    final gate = hold;
+    if (gate != null) await gate.future;
     _maybeFail('list');
     return List.of(_apps[userId] ?? const []);
   }
