@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../apps_api.dart';
 import '../../broadcast_dialog.dart';
 import '../../component_info.dart';
+import '../../dashboard_pages.dart';
 import '../../shell/embed_route.dart';
 import '../../shell/inline_preview.dart';
 import '../../shell/phone_frame.dart';
@@ -117,7 +118,18 @@ class _Body extends StatelessWidget {
       features: features,
       app: app,
     );
-    if (!twoColumns) return main;
+    if (!twoColumns) {
+      // One column on a phone: the side blocks stack under the main ones
+      // instead of disappearing.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          main,
+          const SizedBox(height: 24),
+          _Side(t: t, store: store, app: app),
+        ],
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -359,6 +371,8 @@ class _Side extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      _DashboardPages(t: t, store: store, app: app),
+      const SizedBox(height: 24),
       _LastBuilds(t: t, store: store, app: app),
       const SizedBox(height: 24),
       _Label(t, 'معلومات'),
@@ -1030,3 +1044,179 @@ String _buildWord(BuildStatus status) => switch (status) {
   BuildStatus.dispatched => 'جاري',
   BuildStatus.inProgress => 'جاري',
 };
+
+/// The pages of the app's own dashboard: the eye hides or shows one, the handle
+/// moves it. Both write straight to the app's settings, so nothing here is a
+/// control that only looks like one.
+class _DashboardPages extends StatefulWidget {
+  const _DashboardPages({
+    required this.t,
+    required this.store,
+    required this.app,
+  });
+
+  final Dash t;
+  final AppsStore store;
+  final AppProject app;
+
+  @override
+  State<_DashboardPages> createState() => _DashboardPagesState();
+}
+
+class _DashboardPagesState extends State<_DashboardPages> {
+  List<DashboardPage> _pages = const [];
+  List<String> _order = const [];
+  Set<String> _hidden = {};
+  bool _read = false;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    List<DashboardPage> pages;
+    try {
+      pages = await DashboardPages.forFeatures(widget.app.components);
+    } catch (_) {
+      pages = const [];
+    }
+    if (!mounted) return;
+    final saved = widget.app.settings['dashboard'];
+    final custom = saved is Map ? saved : const {};
+    final savedOrder =
+        (custom['order'] as List?)?.whereType<String>() ?? const <String>[];
+    final savedHidden =
+        (custom['hidden'] as List?)?.whereType<String>() ?? const <String>[];
+    final ids = pages.map((p) => p.id).toSet();
+    setState(() {
+      _pages = pages;
+      _order = [
+        ...savedOrder.where(ids.contains),
+        ...pages.map((p) => p.id).where((id) => !savedOrder.contains(id)),
+      ];
+      _hidden = savedHidden.where(ids.contains).toSet();
+      _read = true;
+    });
+  }
+
+  Future<void> _save() async {
+    setState(() => _busy = true);
+    try {
+      final saved = widget.app.settings['dashboard'];
+      final custom = saved is Map ? saved : const {};
+      final labels = custom['labels'];
+      await widget.store.setDashboard(
+        widget.app.id,
+        order: _order,
+        hidden: _hidden.toList(),
+        labels: labels is Map
+            ? {
+                for (final e in labels.entries) '${e.key}': '${e.value}',
+              }
+            : const {},
+      );
+    } catch (_) {
+      // The server kept the old settings; the row shows what it shows and the
+      // person can tap again.
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _toggle(String id) {
+    setState(() {
+      if (!_hidden.remove(id)) _hidden.add(id);
+    });
+    _save();
+  }
+
+  /// `onReorderItem` hands the new index already adjusted for the removed row.
+  void _reorderItem(int oldIndex, int newIndex) {
+    setState(() {
+      final id = _order.removeAt(oldIndex);
+      _order.insert(newIndex, id);
+    });
+    _save();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    final byId = {for (final p in _pages) p.id: p};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Label(t, 'صفحات لوحة التحكم'),
+        const SizedBox(height: 12),
+        if (_read && _pages.isEmpty)
+          Text(
+            'مفيش صفحات في داشبورد التطبيق ده.',
+            style: t.p(11, FontWeight.w400, t.muted),
+          )
+        else
+          ReorderableListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            buildDefaultDragHandles: false,
+            itemCount: _order.length,
+            onReorderItem: _reorderItem,
+            itemBuilder: (context, i) {
+              final id = _order[i];
+              final page = byId[id];
+              final hidden = _hidden.contains(id);
+              return Container(
+                key: ValueKey<String>(id),
+                height: 46,
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: t.line)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        page?.label ?? id,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.p(
+                          12,
+                          FontWeight.w400,
+                          hidden ? t.muted : t.ink,
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: _busy ? null : () => _toggle(id),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Icon(
+                          hidden
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          size: 17,
+                          color: t.muted,
+                        ),
+                      ),
+                    ),
+                    ReorderableDragStartListener(
+                      index: i,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Icon(
+                          Icons.drag_indicator,
+                          size: 17,
+                          color: t.muted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+}

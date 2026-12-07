@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/component_info.dart';
+import 'package:banna_app/dashboard_pages.dart';
 import 'package:banna_app/ui/dash/app_details_page.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -111,6 +112,54 @@ void main() {
     expect(find.text('بيلد ٤'), findsNothing);
     // One state word per row, and no row without one.
     expect(find.text('جاري'), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the dashboard pages block draws a row per page and hides one', (
+    tester,
+  ) async {
+    const given = [
+      DashboardPage(id: 'catalog.products', collection: 'products', label: 'المنتجات'),
+      DashboardPage(id: 'catalog.orders', collection: 'orders', label: 'الطلبات'),
+      DashboardPage(id: 'catalog.customers', collection: 'customers', label: 'العملاء'),
+    ];
+    DashboardPages.loader = (features) async => given;
+    addTearDown(() => DashboardPages.loader = null);
+
+    final (store, id, _) = await _pumpDetails(tester);
+    expect(find.text('صفحات لوحة التحكم'), findsOneWidget);
+    // One row per page the app really has, each with its own eye and handle.
+    expect(find.byIcon(Icons.visibility_outlined), findsNWidgets(given.length));
+    expect(find.byIcon(Icons.drag_indicator), findsNWidgets(given.length));
+    for (final page in given) {
+      expect(find.text(page.label), findsAtLeastNWidgets(1));
+    }
+
+    await tester.tap(find.byIcon(Icons.visibility_outlined).first);
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // The eye wrote the page's id to the app's own dashboard settings.
+    final saved = store.byId(id)!.settings['dashboard'] as Map;
+    expect(saved['hidden'], contains(given.first.id));
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.visibility_outlined), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('both new blocks fit a 390 phone without overflowing', (
+    tester,
+  ) async {
+    DashboardPages.loader = (features) async => const [
+      DashboardPage(
+        id: 'catalog.products',
+        collection: 'products',
+        label: 'المنتجات',
+      ),
+    ];
+    addTearDown(() => DashboardPages.loader = null);
+    await _pumpDetails(tester, size: const Size(390, 844));
+    expect(find.text('صفحات لوحة التحكم'), findsOneWidget);
+    expect(find.text('آخر البيلدات'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
