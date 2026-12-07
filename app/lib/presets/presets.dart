@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../shell/preview_shell.dart';
@@ -79,7 +80,7 @@ class Presets {
     t.label,
     iconFor(t.icon),
     t.route,
-    iconKey: iconKeys[t.icon],
+    iconKey: uiIconKeyFor(iconKeys[t.icon]) ?? iconKeys[t.icon],
   );
 
   /// Which icon of the designer's set draws a preset tab. A name missing here
