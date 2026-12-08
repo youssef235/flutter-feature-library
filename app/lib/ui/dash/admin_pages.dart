@@ -776,3 +776,143 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
     );
   }
 }
+
+/// الفريق: who works on this app and with which role. The role arrives as an
+/// id, so the page reads the roles list once and shows the label; an id the
+/// server gave no label for is shown as it came.
+class DashTeamAdminPage extends StatefulWidget {
+  const DashTeamAdminPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+
+  /// A test's fake; a real build reads the app's own connection.
+  final OwnerAdminApi? api;
+
+  @override
+  State<DashTeamAdminPage> createState() => _DashTeamAdminPageState();
+}
+
+class _DashTeamAdminPageState extends State<DashTeamAdminPage> {
+  List<OwnerTeamMember> _team = const [];
+  Map<String, String> _roleLabels = const {};
+  bool _loading = true;
+  String? _error;
+
+  OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final team = await api.team(widget.app.id);
+      // A missing roles list only costs the label, never the row.
+      Map<String, String> labels = const {};
+      try {
+        final roles = await api.roles(widget.app.id);
+        labels = {
+          for (final r in roles)
+            if (r.label.isNotEmpty) r.id: r.label,
+        };
+      } catch (_) {
+        labels = const {};
+      }
+      if (!mounted) return;
+      setState(() {
+        _team = team;
+        _roleLabels = labels;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = friendlyApiMessage(e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    final error = _error;
+    if (error != null) {
+      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('الفريق', style: t.a(19, FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text(
+          'مين بيشتغل على التطبيق ده وبأي دور، زي ما السيرفر رجّعهم.',
+          style: t.p(11.5, FontWeight.w500, t.muted),
+        ),
+        const SizedBox(height: 16),
+        if (_team.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              'مفيش حد على التطبيق ده غيرك.',
+              style: t.p(11.5, FontWeight.w500, t.muted),
+            ),
+          )
+        else
+          OwnerTable(
+            t: t,
+            headers: const [
+              (3, 'الاسم'),
+              (3, 'البريد'),
+              (2, 'الدور'),
+              (2, 'اتضاف'),
+            ],
+            rows: [
+              for (final m in _team)
+                OwnerRow(
+                  t: t,
+                  cells: [
+                    ownerCell(t, m.name, flex: 3, strong: true),
+                    ownerCell(t, _orDash(m.email), flex: 3),
+                    ownerCell(
+                      t,
+                      _orDash(_roleLabels[m.role] ?? m.role),
+                      flex: 2,
+                    ),
+                    ownerCell(t, _day(m.createdAt), flex: 2),
+                  ],
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}
