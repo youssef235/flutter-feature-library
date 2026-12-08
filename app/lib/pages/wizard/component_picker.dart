@@ -11,8 +11,6 @@ import '../../component_info.dart';
 import '../../ui/feature_icon_assets.dart';
 import '../../component_requires.dart';
 import '../labels.dart';
-import '../page_frame.dart';
-
 class ComponentPicker extends StatefulWidget {
   const ComponentPicker({
     super.key,
@@ -90,21 +88,29 @@ class ComponentPickerState extends State<ComponentPicker> {
     final searchField = TextField(
       key: const Key('component-search'),
       onChanged: (v) => setState(() => _query = v),
-      style: TextStyle(color: Pui.ink, fontSize: 14),
+      style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
       decoration: InputDecoration(
         hintText: 'دوّر على مكوّن...',
-        hintStyle: TextStyle(color: Pui.muted, fontSize: 13.5),
-        prefixIcon: Icon(Icons.search, size: 20, color: Pui.muted),
+        hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13.5),
+        prefixIcon: const Icon(
+          Icons.search,
+          size: 20,
+          color: Color(0xFF94A3B8),
+        ),
         isDense: true,
         filled: true,
-        fillColor: Pui.surface,
+        fillColor: Colors.white,
         border: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(2)),
-          borderSide: BorderSide(color: Pui.line),
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderSide: BorderSide(color: Color(0xFFE2E8F0)),
         ),
         enabledBorder: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(2)),
-          borderSide: BorderSide(color: Pui.line),
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderSide: BorderSide(color: Color(0xFFE2E8F0)),
+        ),
+        focusedBorder: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderSide: BorderSide(color: Color(0xFF2563EB)),
         ),
       ),
     );
@@ -129,10 +135,14 @@ class ComponentPickerState extends State<ComponentPicker> {
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(2),
-                    color: _filter == f ? Pui.ink : Pui.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    color: _filter == f
+                        ? const Color(0xFF2563EB)
+                        : Colors.white,
                     border: Border.all(
-                      color: _filter == f ? Pui.ink : Pui.line,
+                      color: _filter == f
+                          ? const Color(0xFF2563EB)
+                          : const Color(0xFFE2E8F0),
                     ),
                   ),
                   child: Text(
@@ -140,7 +150,9 @@ class ComponentPickerState extends State<ComponentPicker> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: _filter == f ? Colors.white : Pui.muted,
+                      color: _filter == f
+                          ? Colors.white
+                          : const Color(0xFF475569),
                     ),
                   ),
                 ),
@@ -156,11 +168,6 @@ class ComponentPickerState extends State<ComponentPicker> {
           children: [
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Pui.surface,
-                borderRadius: BorderRadius.circular(2),
-                border: Border.all(color: Pui.line),
-              ),
               child: LayoutBuilder(
                 builder: (context, c) => c.maxWidth >= 640
                     ? Row(
@@ -210,7 +217,7 @@ class ComponentPickerState extends State<ComponentPicker> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final (title, icon, fs) in groups) ...[
+                    for (final (gi, (title, icon, fs)) in groups.indexed) ...[
                       _GroupHeader(
                         title,
                         icon,
@@ -222,14 +229,14 @@ class ComponentPickerState extends State<ComponentPicker> {
                         }),
                       ),
                       if (!_collapsed.contains(title))
-                        ResponsiveGrid(
-                          compact: true,
+                        _Cards(
                           children: [
-                            for (final f in fs)
+                            for (final (i, f) in fs.indexed)
                               _ComponentCard(
                                 id: f.id,
                                 title: ComponentsScreen.titleOf(f),
                                 info: componentInfo[f.id],
+                                tint: _tints[(gi + i) % _tints.length],
                                 on: widget.selected.contains(f.id),
                                 onTap: () => _toggle(f.id),
                                 requiredBy: _requiredBy(f.id),
@@ -381,6 +388,7 @@ class _ComponentCard extends StatelessWidget {
     required this.info,
     required this.on,
     required this.onTap,
+    required this.tint,
     this.requiredBy,
     this.hint,
     this.onAddHint,
@@ -392,112 +400,41 @@ class _ComponentCard extends StatelessWidget {
   final bool on;
   final VoidCallback onTap;
 
+  /// The pastel block the icon sits on: one of the platform's five.
+  final Color tint;
+
   /// Title of a chosen component that needs this one, when there is one.
   final String? requiredBy;
 
   /// A one-line offer to add the components this one partners with.
   final String? hint;
   final VoidCallback? onAddHint;
+
   @override
   Widget build(BuildContext context) {
     final screens = info?.adds.length ?? 0;
-    final status = Row(
-      children: [
-        Expanded(
-          child: Text(
-            on ? 'مضاف' : 'متاح',
-            style: TextStyle(
-              color: on ? Pui.accent : Pui.muted,
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.6,
-            ),
-          ),
-        ),
-        if (on)
-          DashTick(color: Pui.ink, size: 14)
-        else
-          const SizedBox(width: 14, height: 14),
-      ],
-    );
-    final titleText = Text(
-      title,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        color: Pui.ink,
-        fontSize: 16,
-        fontWeight: FontWeight.w900,
-        height: 1.2,
-      ),
-    );
-    final what = info == null
-        ? null
-        : Text(
-            info!.what,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Pui.muted, fontSize: 11.5, height: 1.35),
-          );
-    final adds = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'بيضيف: ${screensLabel(screens)}',
-          style: TextStyle(
-            color: Pui.muted,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        if (requiredBy != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            'مطلوب لـ $requiredBy',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Pui.accent,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ],
-    );
-    // The feature's 3D icon in the same square box; a feature with no art
-    // yet keeps the drawn line icon, so a card is never blank.
     final iconPath = featureIcon3dFor(id);
-    final art = Container(
-      width: 36,
-      height: 36,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(2),
-        border: Border.all(color: on ? Pui.ink : Pui.line),
-      ),
-      child: iconPath == null
-          ? AppIcon(
-              id,
-              size: 17,
-              color: on ? Pui.ink : Pui.muted,
-              fallbackIcon: info?.icon ?? Icons.extension_rounded,
-            )
-          : Image.asset(
-              iconPath,
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.medium,
-              excludeFromSemantics: true,
-              errorBuilder: (_, _, _) => AppIcon(
-                id,
-                size: 17,
-                color: on ? Pui.ink : Pui.muted,
-                fallbackIcon: info?.icon ?? Icons.extension_rounded,
-              ),
-            ),
+    final fallback = AppIcon(
+      id,
+      size: 44,
+      color: Pui.muted,
+      fallbackIcon: info?.icon ?? Icons.extension_rounded,
     );
+    final mark = iconPath == null
+        ? fallback
+        : Image.asset(
+            iconPath,
+            width: 68,
+            height: 68,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
+            errorBuilder: (_, _, _) => fallback,
+          );
+    final meta = [
+      'بيضيف: ${screensLabel(screens)}',
+      if (requiredBy != null) 'مطلوب لـ $requiredBy',
+    ].join(' · ');
     final hintText = hint == null
         ? null
         : GestureDetector(
@@ -505,17 +442,32 @@ class _ComponentCard extends StatelessWidget {
             onTap: onAddHint,
             child: Text(
               '$hint · ضيفه',
-              maxLines: 2,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: Pui.accent,
+              style: const TextStyle(
+                color: Color(0xFF2563EB),
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
                 decoration: TextDecoration.underline,
               ),
             ),
           );
-
+    final button = Container(
+      height: 32,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      decoration: BoxDecoration(
+        color: on ? const Color(0xFFF1F5F9) : const Color(0xFF2563EB),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        on ? 'مضاف ✓' : 'إضافة',
+        style: TextStyle(
+          color: on ? const Color(0xFF0F172A) : Colors.white,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
     return Semantics(
       button: true,
       selected: on,
@@ -526,75 +478,164 @@ class _ComponentCard extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           decoration: BoxDecoration(
-            color: Pui.surface,
-            borderRadius: BorderRadius.circular(2),
-            border: Border.all(
-              color: on ? Pui.accent : Pui.line,
-              width: on ? 1.5 : 1,
-            ),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: on
+                ? Border.all(color: const Color(0xFF2563EB), width: 2)
+                : null,
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF0F172A).withValues(alpha: .08),
+                blurRadius: 20,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
-          child: Builder(
-            builder: (context) {
-              // A phone card is one column: the state line to itself, then the
-              // art, then a title that has two lines to breathe. Decided from
-              // the window, not from LayoutBuilder: the grid measures cards
-              // with intrinsics, and a LayoutBuilder refuses those.
-              final oneColumn = MediaQuery.sizeOf(context).width < 520;
-              if (oneColumn) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: 110,
+                child: Stack(
                   children: [
-                    // The state rides the icon's line on a phone: a card that
-                    // takes a whole screen and a bit shows two of them.
-                    Row(
-                      children: [
-                        art,
-                        const SizedBox(width: 10),
-                        Expanded(child: status),
-                      ],
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: tint,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(19),
+                          ),
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    titleText,
-                    if (what != null) ...[const SizedBox(height: 2), what],
-                    const SizedBox(height: 4),
-                    adds,
+                    Center(child: mark),
+                    if (on)
+                      PositionedDirectional(
+                        top: 8,
+                        start: 8,
+                        child: Container(
+                          width: 20,
+                          height: 20,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF2563EB),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const DashTick(color: Colors.white, size: 11),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF0F172A),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        height: 1.25,
+                      ),
+                    ),
+                    if (info != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        info!.what,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF64748B),
+                          fontSize: 12.5,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 5),
+                    Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF94A3B8),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     if (hintText != null) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 5),
                       hintText,
                     ],
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: button,
+                    ),
                   ],
-                );
-              }
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  status,
-                  const SizedBox(height: 4),
-                  titleText,
-                  if (what != null) ...[const SizedBox(height: 3), what],
-                  const SizedBox(height: 6),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(child: adds),
-                      const SizedBox(width: 8),
-                      art,
-                    ],
-                  ),
-                  if (hintText != null) ...[
-                    const SizedBox(height: 6),
-                    hintText,
-                  ],
-                ],
-              );
-            },
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// The five pastel blocks the cards' icons sit on, in the platform's palette.
+const List<Color> _tints = <Color>[
+  Color(0xFFE8F0FE),
+  Color(0xFFE6F6EC),
+  Color(0xFFFDEDE3),
+  Color(0xFFF0EAFB),
+  Color(0xFFFEF6E0),
+];
+
+/// The feature cards: three across on a desktop, two on a tablet, one on a
+/// phone, 16 apart, and every card in a row as tall as the tallest one.
+class _Cards extends StatelessWidget {
+  const _Cards({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final cols = c.maxWidth >= 640
+          ? 3
+          : c.maxWidth >= 460
+          ? 2
+          : 1;
+      return Column(
+        children: [
+          for (var i = 0; i < children.length; i += cols) ...[
+            if (i > 0) const SizedBox(height: 16),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var j = 0; j < cols; j++) ...[
+                    if (j > 0) const SizedBox(width: 16),
+                    Expanded(
+                      child: i + j < children.length
+                          ? children[i + j]
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      );
+    },
+  );
 }
