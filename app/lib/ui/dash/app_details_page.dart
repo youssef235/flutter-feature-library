@@ -11,6 +11,7 @@ import '../../shell/embed_route.dart';
 import '../../shell/inline_preview.dart';
 import '../../shell/phone_frame.dart';
 import '../../pages/design_section.dart';
+import '../../pages/details_page.dart';
 import '../../pages/wizard/component_picker.dart';
 import '../../apps_store.dart';
 import '../../pages/wizard/new_app_wizard.dart';
@@ -122,7 +123,7 @@ class _Body extends StatelessWidget {
         children: [
           main,
           const SizedBox(height: 24),
-          _Side(t: t, store: store, app: app),
+          _Side(t: t, store: store, app: app, features: features),
         ],
       );
     }
@@ -133,7 +134,7 @@ class _Body extends StatelessWidget {
         const SizedBox(width: 36),
         SizedBox(
           width: 340,
-          child: _Side(t: t, store: store, app: app),
+          child: _Side(t: t, store: store, app: app, features: features),
         ),
       ],
     );
@@ -402,11 +403,17 @@ String _stageWord(StageStatus status) => switch (status) {
 };
 
 class _Side extends StatelessWidget {
-  const _Side({required this.t, required this.store, required this.app});
+  const _Side({
+    required this.t,
+    required this.store,
+    required this.app,
+    required this.features,
+  });
 
   final Dash t;
   final AppsStore store;
   final AppProject app;
+  final List<FeatureModule> features;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -425,6 +432,126 @@ class _Side extends StatelessWidget {
         t,
         label: 'المكونات',
         value: '${dashDigits('${app.components.length}')} فيتشر',
+      ),
+      const SizedBox(height: 24),
+      _AppAdmin(t: t, store: store, app: app, features: features),
+    ],
+  );
+}
+
+/// The owner's own actions on this app, on the page they reach from their
+/// list: rename it, change its components, or delete it. Before this, those
+/// actions existed only on the page shown right after creating an app, so an
+/// older app could not be managed from the list at all.
+class _AppAdmin extends StatelessWidget {
+  const _AppAdmin({
+    required this.t,
+    required this.store,
+    required this.app,
+    required this.features,
+  });
+
+  final Dash t;
+  final AppsStore store;
+  final AppProject app;
+  final List<FeatureModule> features;
+
+  Future<void> _rename(BuildContext context) async {
+    final ctrl = TextEditingController(text: app.name);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (d) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text('إعادة التسمية', style: t.a(17)),
+          content: TextField(
+            key: const Key('dash_rename.field'),
+            controller: ctrl,
+            autofocus: true,
+            style: t.p(14, FontWeight.w500, t.ink),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(d).pop(),
+              child: const Text('إلغاء'),
+            ),
+            TextButton(
+              key: const Key('dash_rename.save'),
+              onPressed: () => Navigator.of(d).pop(ctrl.text.trim()),
+              child: const Text('حفظ'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (name == null || name.isEmpty || name == app.name) return;
+    await store.rename(app.id, name);
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text('حذف «${app.name}»؟', style: t.a(17)),
+          content: Text(
+            'هيتحذف من حسابك نهائيًا.',
+            style: t.p(13, FontWeight.w400, t.muted),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(d).pop(false),
+              child: const Text('إلغاء'),
+            ),
+            TextButton(
+              key: const Key('dash_delete.confirm'),
+              onPressed: () => Navigator.of(d).pop(true),
+              child: const Text('حذف'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    await store.remove(app.id);
+    if (!context.mounted) return;
+    Navigator.of(context).pushNamedAndRemoveUntil('/apps', (_) => false);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Label(t, 'إدارة التطبيق'),
+      const SizedBox(height: 12),
+      DashGhostButton(
+        t,
+        key: const Key('dash_edit_components'),
+        label: 'تعديل المكوّنات',
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => EditComponentsPage(
+              features: features,
+              store: store,
+              appId: app.id,
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      DashGhostButton(
+        t,
+        key: const Key('dash_rename'),
+        label: 'إعادة التسمية',
+        onTap: () => _rename(context),
+      ),
+      const SizedBox(height: 8),
+      DashGhostButton(
+        t,
+        key: const Key('dash_delete'),
+        label: 'حذف التطبيق',
+        onTap: () => _delete(context),
       ),
     ],
   );
