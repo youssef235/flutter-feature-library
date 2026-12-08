@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/cart.dart';
 import 'cart_format.dart';
 
-/// One cart entry in the Atelier language: name, customization, a square
-/// stepper and the line total, separated by a hairline. No card, no art.
+/// One cart entry in the language of `design/restaurant/r5-cart.html`: a 54
+/// tile, the name at 12.5/800, the customization at 9.5 muted, then the price
+/// in the accent colour with the stepper pill pushed to the far edge.
 class CartEntryTile extends StatelessWidget {
   const CartEntryTile({
     super.key,
@@ -18,87 +19,117 @@ class CartEntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget step(Key key, IconData icon, VoidCallback onTap) => GestureDetector(
-      key: key,
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        width: 26,
-        height: 26,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
-        child: Icon(icon, size: 14, color: Midnight.ink),
-      ),
-    );
+    final stepButton = (Key key, IconData icon, VoidCallback onTap) =>
+        GestureDetector(
+          key: key,
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            width: 18,
+            height: 18,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Midnight.ink.withValues(alpha: .07),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Icon(icon, size: 13, color: Midnight.ink),
+          ),
+        );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
+          Container(
+            key: Key('cart.entry.${entry.itemId}.tile'),
+            width: 54,
+            height: 54,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Midnight.ink.withValues(alpha: .05),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Midnight.line),
+            ),
+            child: Icon(Icons.restaurant_menu, size: 22, color: Midnight.muted),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        entry.itemName,
-                        style: MidnightType.bodyStrong.copyWith(
-                          color: Midnight.ink,
-                        ),
+                Text(
+                  entry.itemName,
+                  style: MidnightType.bodyStrong.copyWith(
+                    color: Midnight.ink,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (entry.customizationSummary.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    entry.customizationSummary,
+                    style: MidnightType.body.copyWith(
+                      fontSize: 9.5,
+                      color: Midnight.muted,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 7),
+                Row(
+                  children: [
+                    Text(
+                      cartPrice(entry.lineTotal),
+                      style: MidnightType.bodyStrong.copyWith(
+                        color: Midnight.action,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: MidnightType.tabular,
                       ),
-                      if (entry.customizationSummary.isNotEmpty) ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          entry.customizationSummary,
-                          style: MidnightType.body.copyWith(
-                            fontSize: 10,
-                            color: Midnight.muted,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 10),
-                      Row(
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Midnight.ink.withValues(alpha: .04),
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: Midnight.line),
+                      ),
+                      child: Row(
                         children: [
-                          step(
-                            Key('cart.entry.${entry.itemId}.plus'),
-                            Icons.add,
-                            () => onQuantityChanged(entry.quantity + 1),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Text(
-                              cartDigits('${entry.quantity}'),
-                              style: MidnightType.bodyStrong.copyWith(
-                                color: Midnight.ink,
-                                fontFeatures: MidnightType.tabular,
-                              ),
-                            ),
-                          ),
-                          step(
+                          stepButton(
                             Key('cart.entry.${entry.itemId}.minus'),
                             Icons.remove,
                             () => onQuantityChanged(entry.quantity - 1),
                           ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            child: Text(
+                              cartDigits('${entry.quantity}'),
+                              style: MidnightType.bodyStrong.copyWith(
+                                color: Midnight.ink,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                fontFeatures: MidnightType.tabular,
+                              ),
+                            ),
+                          ),
+                          stepButton(
+                            Key('cart.entry.${entry.itemId}.plus'),
+                            Icons.add,
+                            () => onQuantityChanged(entry.quantity + 1),
+                          ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  cartPrice(entry.lineTotal),
-                  style: MidnightType.bodyStrong.copyWith(
-                    color: Midnight.ink,
-                    fontFeatures: MidnightType.tabular,
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          Container(height: 1, color: Midnight.line),
         ],
       ),
     );
