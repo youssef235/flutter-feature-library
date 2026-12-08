@@ -264,15 +264,26 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
           children: [
             const Text('مخرجات البناء', style: PuiText.h3),
             PuiTag(
-              built ? 'من السيرفر' : 'لسه مفيش بناء',
-              tone: built ? PuiTone.ok : PuiTone.warn,
+              built
+                  ? 'من السيرفر'
+                  : widget.app.building
+                  ? 'البناء شغال'
+                  : 'لسه مفيش بناء',
+              tone: built
+                  ? PuiTone.ok
+                  : widget.app.building
+                  ? PuiTone.warn
+                  : PuiTone.warn,
             ),
           ],
         ),
         const SizedBox(height: 4),
         Text(
-          'الملفات دي من بناء ${app.name} نفسه على السيرفر، والتحميل بيرجع ملف حقيقي. '
-          'أي حاجة السيرفر مش بيوفّرها مكتوب عليها غير متاح.',
+          widget.app.building && !built
+              ? 'البناء شغال دلوقتي. الملفات هتظهر هنا أول ما يخلص، '
+                    'وكل كارت بيقول إيه اللي ناقص لحد ساعتها.'
+              : 'الملفات دي من بناء ${app.name} نفسه على السيرفر، والتحميل بيرجع ملف حقيقي. '
+                    'أي حاجة السيرفر مش بيوفّرها مكتوب عليها غير متاح.',
           style: PuiText.mut,
         ),
         const SizedBox(height: 12),

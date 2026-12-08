@@ -1082,29 +1082,10 @@ class AppsStore extends ChangeNotifier {
   /// of the page saying «لم يبدأ البناء».
   Future<void> loadBuilds(String appId) async {
     final app = byId(appId);
-    final uid = _userId;
-    final api = this.api;
-    if (app == null || uid == null || api == null) return;
-    try {
-      final list = await api.builds(uid, appId);
-      if (list.isEmpty) {
-        app.buildUnknown = false;
-        notifyListeners();
-        return;
-      }
-      final running = list.where((b) => !b.status.terminal).toList();
-      final newest = running.isNotEmpty ? running.first : list.first;
-      app.build = newest;
-      app.buildTarget = newest.target;
-      app.buildUnknown = false;
-      notifyListeners();
-      _syncPoller();
-    } on ApiException {
-      // The page keeps saying what it knew; it only admits it does not know
-      // when it has no build at all to show.
-      app.buildUnknown = app.build == null;
-      notifyListeners();
-    }
+    if (app == null) return;
+    await _refreshBuild(app);
+    notifyListeners();
+    _syncPoller();
   }
 
   /// Asks the server to cancel a build that has not finished. The answer is
@@ -1138,7 +1119,12 @@ class AppsStore extends ChangeNotifier {
         app.build = await api.build(uid, app.id, current.buildId);
       } else if (current == null) {
         final all = await api.builds(uid, app.id);
-        app.build = all.isEmpty ? null : all.first;
+        // A running build is the one that matters, whatever order the server
+        // lists the history in: it is what the list and the page must show.
+        final running = all.where((b) => !b.status.terminal).toList();
+        app.build = running.isNotEmpty
+            ? running.first
+            : (all.isEmpty ? null : all.first);
       }
       app.buildUnknown = false;
       if (app.build?.target == BuildTarget.ios) {

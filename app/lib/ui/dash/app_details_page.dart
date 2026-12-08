@@ -872,6 +872,15 @@ class _NotificationsState extends State<_Notifications> {
         ),
         // A closed block says that and nothing else: a "no notification yet"
         // line under «مقفولة» would be answering a question nobody asked.
+        if (!on) ...[
+          const SizedBox(height: 6),
+          Text(
+            'الإشعارات جزء من مكوّنات التطبيق. ضيفها من «تعديل المكوّنات» '
+            'وهتقدر تبعت إشعارات لعملائك.',
+            key: const Key('notifications.closed.reason'),
+            style: t.p(11, FontWeight.w500, t.muted),
+          ),
+        ],
         if (on) ...[
           const SizedBox(height: 12),
           Container(height: 1, color: t.line),
