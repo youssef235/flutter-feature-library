@@ -6,8 +6,11 @@ import '../banners_config.dart';
 import '../data/home_banners_repository.dart';
 import '../domain/entities/home_banner.dart';
 
-/// The strip itself. It shows nothing while it loads and nothing when the app
-/// has no banners, so a home never carries an empty frame.
+/// The strip itself. It says which state it is in instead of drawing an empty
+/// frame: a soft placeholder while it loads, a line saying no banners are
+/// published when the app has none, and a line with a retry when the call
+/// failed. A silent box made "no banners" and "the call failed" look exactly
+/// the same, which is how a banner that never showed went unnoticed.
 class HomeBannerCarousel extends StatefulWidget {
   const HomeBannerCarousel({
     super.key,
@@ -41,6 +44,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
   List<HomeBanner> _items = const [];
   Timer? _timer;
   int _index = 0;
+  _StripStatus _status = _StripStatus.loading;
 
   @override
   void initState() {
@@ -56,18 +60,28 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
   }
 
   Future<void> _load() async {
+    if (mounted && _status != _StripStatus.loading) {
+      setState(() => _status = _StripStatus.loading);
+    }
     List<HomeBanner> items;
     try {
       items = await widget.repository.home();
     } catch (_) {
-      items = const [];
+      if (!mounted) return;
+      setState(() {
+        _items = const [];
+        _status = _StripStatus.failed;
+      });
+      return;
     }
     if (!mounted) return;
+    final visible = items
+        .where((b) => b.imageUrl.isNotEmpty)
+        .take(widget.config.maxBanners)
+        .toList();
     setState(() {
-      _items = items
-          .where((b) => b.imageUrl.isNotEmpty)
-          .take(widget.config.maxBanners)
-          .toList();
+      _items = visible;
+      _status = visible.isEmpty ? _StripStatus.empty : _StripStatus.ready;
     });
     _startTimer();
   }
@@ -75,18 +89,17 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
   void _startTimer() {
     _timer?.cancel();
     if (!widget.config.autoPlay || _items.length < 2) return;
-    _timer = Timer.periodic(
-      Duration(seconds: widget.config.intervalSeconds),
-      (_) {
-        if (!mounted || !_pages.hasClients) return;
-        final next = (_index + 1) % _items.length;
-        _pages.animateToPage(
-          next,
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeOut,
-        );
-      },
-    );
+    _timer = Timer.periodic(Duration(seconds: widget.config.intervalSeconds), (
+      _,
+    ) {
+      if (!mounted || !_pages.hasClients) return;
+      final next = (_index + 1) % _items.length;
+      _pages.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   void _tap(HomeBanner banner) {
@@ -101,7 +114,24 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    if (_items.isEmpty) return const SizedBox.shrink();
+    if (_status != _StripStatus.ready) {
+      return switch (_status) {
+        _StripStatus.loading => const _StripPlaceholder(),
+        _StripStatus.empty => const _StripNotice(
+          key: Key('banners.empty'),
+          icon: Icons.image_outlined,
+          text: 'مفيش عروض منشورة دلوقتي',
+        ),
+        _StripStatus.failed => _StripNotice(
+          key: const Key('banners.failed'),
+          icon: Icons.cloud_off_outlined,
+          text: 'تعذّر تحميل العروض',
+          actionLabel: 'إعادة المحاولة',
+          onAction: _load,
+        ),
+        _StripStatus.ready => const SizedBox.shrink(),
+      };
+    }
     final scheme = Theme.of(context).colorScheme;
     final radius = BorderRadius.circular(18);
     return Column(
@@ -114,7 +144,8 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
             onPageChanged: (i) => setState(() => _index = i),
             itemBuilder: (context, i) {
               final banner = _items[i];
-              final hasText = banner.title.isNotEmpty || banner.subtitle.isNotEmpty;
+              final hasText =
+                  banner.title.isNotEmpty || banner.subtitle.isNotEmpty;
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: GestureDetector(
@@ -136,7 +167,12 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                             right: 0,
                             bottom: 0,
                             child: Container(
-                              padding: const EdgeInsets.fromLTRB(16, 28, 16, 14),
+                              padding: const EdgeInsets.fromLTRB(
+                                16,
+                                28,
+                                16,
+                                14,
+                              ),
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   begin: Alignment.topCenter,
@@ -204,6 +240,75 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
           ),
         ],
       ],
+    );
+  }
+}
+
+enum _StripStatus { loading, ready, empty, failed }
+
+/// The soft block a home shows while the strip loads, so the page does not
+/// jump when the banners land.
+class _StripPlaceholder extends StatelessWidget {
+  const _StripPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('banners.loading'),
+      height: 176,
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: .5),
+        borderRadius: BorderRadius.circular(18),
+      ),
+    );
+  }
+}
+
+/// One line for a strip with nothing to show. The empty state and the failed
+/// state read differently on purpose: only the failed one offers a retry.
+class _StripNotice extends StatelessWidget {
+  const _StripNotice({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String text;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: .55),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: scheme.onSurfaceVariant),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ),
+          if (actionLabel != null && onAction != null)
+            TextButton(onPressed: onAction, child: Text(actionLabel!)),
+        ],
+      ),
     );
   }
 }

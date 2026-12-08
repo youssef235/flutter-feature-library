@@ -173,7 +173,7 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
               ),
               // A feature that fills this named slot lands here without the
               // catalog importing it (rule 11). The banners strip is one.
-              if (FeatureSlots.widgetFor(context, FeatureSlots.storeHomeTop)
+              if (FeatureSlots.widgetFor(context, FeatureSlots.homeTop)
                   case final Widget strip)
                 strip,
               if (hero != null)
@@ -725,7 +725,9 @@ class _SortChips extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: e.key == value ? Midnight.tint : Colors.transparent,
-                    borderRadius: BorderRadius.circular(MidnightAppRadius.image),
+                    borderRadius: BorderRadius.circular(
+                      MidnightAppRadius.image,
+                    ),
                     border: Border.all(
                       color: e.key == value ? Midnight.tint : Midnight.line,
                     ),
@@ -736,9 +738,7 @@ class _SortChips extends StatelessWidget {
                       fontWeight: e.key == value
                           ? FontWeight.w600
                           : FontWeight.w400,
-                      color: e.key == value
-                          ? Midnight.brandText
-                          : Midnight.ink,
+                      color: e.key == value ? Midnight.brandText : Midnight.ink,
                     ),
                   ),
                 ),
@@ -876,15 +876,11 @@ class _Grid extends StatelessWidget {
         // hugs its content instead of leaving a dead strip at the bottom.
         // Two name lines are reserved; the price sits under them.
         final cardWidth =
-            (width -
-                MidnightSpace.x4 * 2 -
-                (columns - 1) * MidnightSpace.x3) /
+            (width - MidnightSpace.x4 * 2 - (columns - 1) * MidnightSpace.x3) /
             columns;
         final textHeight = MediaQuery.textScalerOf(context).scale(106);
         return GridView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: MidnightSpace.x4,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.x4),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -1060,11 +1056,7 @@ class _ProductCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        AppIcon(
-                          'ui_star',
-                          size: 14,
-                          color: Midnight.brandText,
-                        ),
+                        AppIcon('ui_star', size: 14, color: Midnight.brandText),
                         const SizedBox(width: 3),
                         Text(
                           // One decimal, Arabic separator: a rating under 1

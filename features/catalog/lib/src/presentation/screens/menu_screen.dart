@@ -99,10 +99,20 @@ class _Ready extends StatelessWidget {
             categories: state.menu!.categories.length,
           ),
         ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(inset, 12, inset, 0),
-          child: _DefaultBanner(restaurant: restaurant),
-        ),
+        // A feature that fills this named slot lands here without the catalog
+        // importing it (rule 11). The banners strip is one; when nothing fills
+        // the slot the restaurant keeps its own delivery strip.
+        if (FeatureSlots.widgetFor(context, FeatureSlots.homeTop)
+            case final Widget strip)
+          Padding(
+            padding: EdgeInsets.fromLTRB(inset, 12, inset, 0),
+            child: strip,
+          )
+        else
+          Padding(
+            padding: EdgeInsets.fromLTRB(inset, 12, inset, 0),
+            child: _DefaultBanner(restaurant: restaurant),
+          ),
         CategoryTabs(
           categories: state.menu!.categories,
           selectedId: state.selectedCategoryId,
@@ -448,7 +458,9 @@ class _DishCard extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: Midnight.brand,
-                        borderRadius: BorderRadius.circular(MidnightAppRadius.badge),
+                        borderRadius: BorderRadius.circular(
+                          MidnightAppRadius.badge,
+                        ),
                       ),
                       child: Text(
                         item.badge!,
@@ -495,7 +507,9 @@ class _DishCard extends StatelessWidget {
                       item.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: MidnightType.cardName.copyWith(color: Midnight.ink),
+                      style: MidnightType.cardName.copyWith(
+                        color: Midnight.ink,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -516,9 +530,7 @@ class _DishCard extends StatelessWidget {
                   Text(
                     catalogPrice(item.price),
                     maxLines: 1,
-                    style: MidnightType.price.copyWith(
-                      color: Midnight.action,
-                    ),
+                    style: MidnightType.price.copyWith(color: Midnight.action),
                   ),
                 ],
               ),
@@ -583,7 +595,9 @@ class _WideDishCard extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: Midnight.brand,
-                        borderRadius: BorderRadius.circular(MidnightAppRadius.badge),
+                        borderRadius: BorderRadius.circular(
+                          MidnightAppRadius.badge,
+                        ),
                       ),
                       child: Text(
                         item.badge!,

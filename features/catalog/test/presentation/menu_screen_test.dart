@@ -60,5 +60,54 @@ void main() {
       );
       expect(find.text('لسه مفيش أصناف في القسم ده.'), findsOneWidget);
     });
+
+    testWidgets('a feature filling the top slot replaces the delivery strip', (
+      tester,
+    ) async {
+      final cubit = CatalogCubit(
+        repository: const FakeCatalogRepository(),
+        eventBus: EventBus(),
+      );
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
+      FeatureSlots.register(
+        FeatureSlots.homeTop,
+        (_) => const SizedBox(key: Key('slot.strip'), height: 60),
+      );
+      addTearDown(() => FeatureSlots.unregister(FeatureSlots.homeTop));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: MenuScreen(onItemTap: (_) {}),
+          ),
+        ),
+      );
+
+      expect(find.byKey(const Key('slot.strip')), findsOneWidget);
+      expect(find.byKey(const Key('catalog.default_banner')), findsNothing);
+    });
+
+    testWidgets('with nothing in the slot the restaurant keeps its own strip', (
+      tester,
+    ) async {
+      FeatureSlots.unregister(FeatureSlots.homeTop);
+      final cubit = CatalogCubit(
+        repository: const FakeCatalogRepository(),
+        eventBus: EventBus(),
+      );
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: MenuScreen(onItemTap: (_) {}),
+          ),
+        ),
+      );
+
+      expect(find.byKey(const Key('catalog.default_banner')), findsOneWidget);
+    });
   });
 }

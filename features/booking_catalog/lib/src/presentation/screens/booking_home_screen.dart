@@ -103,6 +103,14 @@ class BookingHomeScreen extends StatelessWidget {
                     BookingNavDestination.search,
                   ),
                 ),
+                // A feature that fills this named slot lands here without the
+                // booking catalog importing it (rule 11). The banners strip is
+                // one; an empty slot leaves the home exactly as it was.
+                if (FeatureSlots.widgetFor(context, FeatureSlots.homeTop)
+                    case final Widget strip) ...[
+                  const SizedBox(height: 14),
+                  strip,
+                ],
                 if (config.promoEnabled) ...[
                   const SizedBox(height: 14),
                   _PromoBanner(
@@ -348,11 +356,7 @@ class _SpecialistCard extends StatelessWidget {
                 children: [
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
-                    child: AppIcon(
-                      'ui_star',
-                      size: 11,
-                      color: Midnight.muted,
-                    ),
+                    child: AppIcon('ui_star', size: 11, color: Midnight.muted),
                   ),
                   TextSpan(text: ' ${bookingArabicRating(specialist.rating)}'),
                   TextSpan(text: ' · ${specialist.title}'),
@@ -450,7 +454,11 @@ String bookingGreeting(DateTime now) =>
     now.hour < 12 ? 'صباح الخير' : 'مساء الخير';
 
 class _GreetingHeader extends StatelessWidget {
-  const _GreetingHeader(this.userName, {required this.onTap, required this.now});
+  const _GreetingHeader(
+    this.userName, {
+    required this.onTap,
+    required this.now,
+  });
 
   final ValueListenable<String?>? userName;
   final VoidCallback onTap;
@@ -465,51 +473,53 @@ class _GreetingHeader extends StatelessWidget {
   Widget _row(String name) {
     final greeting = bookingGreeting(now);
     return Row(
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              name.isEmpty ? greeting : '$greeting يا ${name.split(' ').first}',
-              style: TextStyle(color: Midnight.muted, fontSize: 11),
-            ),
-            SizedBox(height: 2),
-            Text(
-              'محتاج تحجز إيه النهاردة؟',
-              style: TextStyle(
-                color: Midnight.ink,
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name.isEmpty
+                    ? greeting
+                    : '$greeting يا ${name.split(' ').first}',
+                style: TextStyle(color: Midnight.muted, fontSize: 11),
               ),
-            ),
-          ],
-        ),
-      ),
-      GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 42,
-          height: 42,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Midnight.action.withValues(alpha: 0.14),
-            shape: BoxShape.circle,
-          ),
-          child: name.isEmpty
-              ? AppIcon('ui_user', size: 20, color: Midnight.action)
-              : Text(
-                  name.characters.first,
-                  style: TextStyle(
-                    color: Midnight.action,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                  ),
+              SizedBox(height: 2),
+              Text(
+                'محتاج تحجز إيه النهاردة؟',
+                style: TextStyle(
+                  color: Midnight.ink,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
                 ),
+              ),
+            ],
+          ),
         ),
-      ),
-    ],
-  );
+        GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Midnight.action.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
+            ),
+            child: name.isEmpty
+                ? AppIcon('ui_user', size: 20, color: Midnight.action)
+                : Text(
+                    name.characters.first,
+                    style: TextStyle(
+                      color: Midnight.action,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -566,13 +576,11 @@ class _PromoBanner extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(MidnightAppRadius.image),
+                    borderRadius: BorderRadius.circular(
+                      MidnightAppRadius.image,
+                    ),
                   ),
-                  child: AppIcon(
-                    'ui_ticket',
-                    size: 26,
-                    color: Colors.white,
-                  ),
+                  child: AppIcon('ui_ticket', size: 26, color: Colors.white),
                 ),
               ),
             ),

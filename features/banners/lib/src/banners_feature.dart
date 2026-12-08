@@ -35,30 +35,23 @@ final class BannersFeature extends FeatureModule {
   @override
   void init(FeatureContext context) {
     final api = context.apiClient;
-    _repository = _repositoryOverride ??
+    _repository =
+        _repositoryOverride ??
         (api == null
             ? const EmptyHomeBannersRepository()
             : HttpHomeBannersRepository(apiClient: api));
     // The homes that read this slot show the strip; the ones that do not are
     // untouched.
-    FeatureSlots.register(
-      FeatureSlots.storeHomeTop,
-      (ctx) => _strip(ctx),
-    );
-    FeatureSlots.register(
-      FeatureSlots.menuHomeTop,
-      (ctx) => _strip(ctx),
-    );
-    FeatureSlots.register(
-      FeatureSlots.bookingHomeTop,
-      (ctx) => _strip(ctx),
-    );
+    // The one slot every template's home reads, then the three named ones a
+    // host may already be reading.
+    FeatureSlots.register(FeatureSlots.homeTop, (ctx) => _strip(ctx));
+    FeatureSlots.register(FeatureSlots.storeHomeTop, (ctx) => _strip(ctx));
+    FeatureSlots.register(FeatureSlots.menuHomeTop, (ctx) => _strip(ctx));
+    FeatureSlots.register(FeatureSlots.bookingHomeTop, (ctx) => _strip(ctx));
   }
 
-  Widget _strip(BuildContext context) => HomeBannerCarousel(
-    repository: _repository,
-    config: config,
-  );
+  Widget _strip(BuildContext context) =>
+      HomeBannerCarousel(repository: _repository, config: config);
 
   @override
   Map<String, WidgetBuilder> get routes => {

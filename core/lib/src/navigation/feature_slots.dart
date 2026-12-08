@@ -8,7 +8,14 @@ import 'package:flutter/widgets.dart';
 /// [FeatureModule.init]. The names are constants here so both sides agree on
 /// the string.
 abstract final class FeatureSlots {
-  /// Directly under the header of a store's home screen.
+  /// The top of any home screen, whatever the template: store, restaurant,
+  /// bookings or anything added later. A home reads this one slot and gets
+  /// whatever a feature offers there, so a new template needs no constant of
+  /// its own and no import of the feature that fills it.
+  static const String homeTop = 'home.top';
+
+  /// Directly under the header of a store's home screen. The banners feature
+  /// fills this too, for hosts that already read it; new homes read [homeTop].
   static const String storeHomeTop = 'store.home.top';
 
   /// The same place on a restaurant menu.

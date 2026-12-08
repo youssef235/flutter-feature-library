@@ -50,7 +50,7 @@ void main() {
     expect(find.byType(Image), findsWidgets);
   });
 
-  testWidgets('no banners means no frame at all', (tester) async {
+  testWidgets('no banners says so, and draws no frame', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -61,9 +61,13 @@ void main() {
     await tester.pump();
     expect(find.byType(PageView), findsNothing);
     expect(find.byType(Image), findsNothing);
+    // The empty state is a line, not silence: an owner who published nothing
+    // must be able to tell that apart from a strip that never loaded.
+    expect(find.text('مفيش عروض منشورة دلوقتي'), findsOneWidget);
+    expect(find.text('إعادة المحاولة'), findsNothing);
   });
 
-  testWidgets('a strip that could not be read shows nothing, never an error', (
+  testWidgets('a strip that could not be read says so and offers a retry', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -78,6 +82,10 @@ void main() {
     await tester.pump();
     expect(find.byType(PageView), findsNothing);
     expect(tester.takeException(), isNull);
+    expect(find.text('تعذّر تحميل العروض'), findsOneWidget);
+    expect(find.text('إعادة المحاولة'), findsOneWidget);
+    // The two states must never read the same.
+    expect(find.text('مفيش عروض منشورة دلوقتي'), findsNothing);
   });
 
   testWidgets('a banner with no picture is dropped and the cap is the config', (
