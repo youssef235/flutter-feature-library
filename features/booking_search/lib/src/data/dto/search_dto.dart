@@ -6,6 +6,7 @@ final class SearchDto {
 
   static SearchResults fromJson(Map<String, dynamic> json) => SearchResults(
     query: (json['query'] as String?) ?? '',
+    total: (json['total'] as num?)?.toInt(),
     venues: (json['results'] as List<dynamic>)
         .map((e) {
           final m = e as Map<String, dynamic>;

@@ -67,6 +67,7 @@ final class BookingSearchCubit extends Cubit<BookingSearchState> {
         state.copyWith(
           status: BookingSearchStatus.ready,
           venues: r.venues,
+          total: r.total,
           errorMessage: () => null,
         ),
       );

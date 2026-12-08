@@ -54,7 +54,7 @@ class BookingSearchScreen extends StatelessWidget {
                                 query: state.query,
                                 helper:
                                     state.status == BookingSearchStatus.ready
-                                    ? '${arabicDigits('${state.venues.length}')} نتايج قريبة منك'
+                                    ? '${arabicDigits('${state.total > 0 ? state.total : state.venues.length}')} نتايج قريبة منك'
                                     : null,
                                 onChanged: cubit.onQueryChanged,
                                 onSubmitted: cubit.searchFor,

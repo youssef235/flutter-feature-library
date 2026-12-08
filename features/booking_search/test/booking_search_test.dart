@@ -54,6 +54,30 @@ void main() {
     expect(ratingLabel(4.8), '★ ٤٫٨');
   });
 
+  test('the count is the server total, not the rows it sent', () {
+    final r = SearchDto.fromJson({
+      'query': 'سبا',
+      'sort': 'nearest',
+      'total': 40,
+      'results': [
+        {
+          'id': 'v',
+          'name': 'n',
+          'category': 'c',
+          'rating': 4.8,
+          'distanceM': 1400,
+          'fromEgp': 450,
+          'availability': 'بكرة',
+          'openNow': false,
+        },
+      ],
+    });
+    expect(r.total, 40);
+    expect(r.venues, hasLength(1));
+    // A reply without the field falls back to what it carried.
+    expect(SearchDto.fromJson({'query': '', 'results': const []}).total, 0);
+  });
+
   test('the home specialties find matching venues', () async {
     // Each specialty on the bookings home pre-fills the search with its
     // name; every one of them must land on results, not an empty page.

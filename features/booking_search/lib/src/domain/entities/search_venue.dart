@@ -29,8 +29,14 @@ final class SearchVenue {
 }
 
 final class SearchResults {
-  const SearchResults({required this.query, required this.venues});
+  const SearchResults({required this.query, required this.venues, int? total})
+    : _total = total;
 
   final String query;
   final List<SearchVenue> venues;
+  final int? _total;
+
+  /// How many the server counted. The screen shows this, not the length of the
+  /// rows it was handed, and falls back to those rows when the reply has none.
+  int get total => _total ?? venues.length;
 }
