@@ -43,6 +43,14 @@ for need in ("blueprint.json", "README-EXPORT.md", "lib/main_generated.dart", "l
     if need not in names: print("FAIL missing", need); sys.exit(1)
 for no in ("lib/main.dart", "lib/apps_store.dart", "pubspec.lock", "app/pubspec.yaml", ".wrangler/cache/pages.json"):
     if no in names: print("FAIL builder file in export:", no); sys.exit(1)
+# The library's google-services.json is another app's: a local build would fail
+# with no client for this package id, so the export ships none and says where
+# the app's own file goes.
+for gs in (n for n in names if n.endswith("google-services.json")):
+    print("FAIL the export carries a google-services.json:", gs); sys.exit(1)
+readme = z.read(pre + "README-EXPORT.md").decode()
+if "android/app/google-services.json" not in readme:
+    print("FAIL README does not say where google-services.json goes"); sys.exit(1)
 PY
 python3 "$here/tools/export_source.py" --template blank --app-id d --app-name D --out r.zip >/dev/null 2>&1; ck non-composed-refused $? 1
 # The app that failed on the user's machine, same preset and same seven features:

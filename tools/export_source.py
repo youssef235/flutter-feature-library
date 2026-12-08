@@ -392,6 +392,12 @@ def main():
             for f in sorted(fs):
                 p = os.path.join(d, f)
                 files[os.path.relpath(p, root).replace(os.sep, "/")] = open(p, "rb").read()
+        # The library's own google-services.json belongs to the library's
+        # package id, not this app's. Shipping it makes a local build fail with
+        # "no matching client for package_name", so the export carries none and
+        # the README says exactly where to get the app's file.
+        for k in [k for k in files if k.endswith("google-services.json")]:
+            del files[k]
         files["blueprint.json"] = bp.encode()
         files["README-EXPORT.md"] = readme.encode()
         # Pressing Run in VS Code has to work with nothing chosen or pasted, so the
@@ -418,7 +424,8 @@ def main():
         meta = {"schema": 1, **inputs, "package_id": pkg, "pruned_app_lib": pruned,
                 "input_sha256": sha(json.dumps(inputs, sort_keys=True, ensure_ascii=False).encode()),
                 "source_sha256": src.hexdigest(), "file_count": len(files) + 1,
-                "not_included": ["pubspec.lock (pub get resolves it)", "api base url (build-time define)", "tests"]}
+                "not_included": ["pubspec.lock (pub get resolves it)", "api base url (build-time define)",
+                                 "tests", "google-services.json (the app's own, from Firebase)"]}
         files["build-metadata.json"] = (json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
         with zipfile.ZipFile(a.out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             for k in sorted(files):
@@ -460,6 +467,17 @@ configuration has no target to start.
 
 If this export was not given a backend url, the launch configuration has no
 `API_BASE_URL` and you add `--dart-define=API_BASE_URL=<your backend url>` to it.
+
+## Firebase: google-services.json
+
+This zip carries no `android/app/google-services.json` on purpose. That file belongs to
+this app's own package id (`%(pkg)s`), and the library it was exported from carries a
+different app's copy; shipping that one makes the build stop with a package-name mismatch.
+
+Get the app's file from its Firebase project (Project settings > Your apps > the Android
+app whose package name is `%(pkg)s`) and put it at `android/app/google-services.json`
+before any build or run. A local build needs it: the `google-services` Gradle plugin fails
+without it.
 
     flutter pub get
     flutter build apk --release -t lib/main_generated.dart \\
