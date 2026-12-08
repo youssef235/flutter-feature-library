@@ -75,6 +75,26 @@ class AppTemplate {
 
   static const all = [...builtInTemplates, ...soonTemplates];
 
+  /// The three types the platform builds today, in the order the carousel
+  /// names them.
+  static const readyOrder = ['store', 'restaurant', 'bookings'];
+
+  /// The order the carousel shows: the three that build sit in the middle,
+  /// with the types that are still coming either side, so the step opens on
+  /// something a person can pick and still shows what is on the way.
+  static List<AppTemplate> get carousel {
+    final soon = all.where((t) => t.id != 'blank' && !t.available).toList();
+    final ready = all.where((t) => t.id != 'blank' && t.available).toList()
+      ..sort(
+        (a, b) =>
+            readyOrder.indexOf(a.id).compareTo(readyOrder.indexOf(b.id)),
+      );
+    return [...soon.take(5), ...ready, ...soon.skip(5)];
+  }
+
+  /// The card the step opens on: the middle of the three that build today.
+  static const openingIndex = 6;
+
   /// Platform basics every template may use.
   static const core = [
     'auth',

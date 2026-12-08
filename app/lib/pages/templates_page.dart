@@ -39,17 +39,16 @@ class TemplateStep extends StatefulWidget {
 
 class _TemplateStepState extends State<TemplateStep>
     with TickerProviderStateMixin {
-  /// Every real template. The blank start is a button under the carousel, not
-  /// an empty card sitting in it.
-  late final List<AppTemplate> _wheel = AppTemplate.all
-      .where((t) => t.id != 'blank')
-      .toList();
+  /// The cards the carousel turns through, in the order it shows them; see
+  /// [AppTemplate.carousel]. The blank start is a button under the carousel,
+  /// not an empty card sitting in it.
+  late final List<AppTemplate> _wheel = AppTemplate.carousel;
 
   late int _index = () {
     final at = _wheel.indexWhere((t) => t.id == widget.selected?.id);
-    // The carousel opens on the first card: the first type is the one the
-    // page offers.
-    return at < 0 ? 0 : at;
+    // Opening on the middle ready type leaves a type that is coming on each
+    // side, so the carousel reads as a map with the working ones at its heart.
+    return at < 0 ? AppTemplate.openingIndex : at;
   }();
 
   /// Where the carousel is, in cards: 0 is the first card centred, 1.4 is a

@@ -34,8 +34,7 @@ Future<List<FeatureModule>> _features() async {
 
 /// The cards the wheel turns through: every template but the blank start,
 /// which is the button under it.
-List<AppTemplate> _wheel() =>
-    AppTemplate.all.where((t) => t.id != 'blank').toList();
+List<AppTemplate> _wheel() => AppTemplate.carousel;
 
 Future<void> _open(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1440, 900);
@@ -64,7 +63,7 @@ void main() {
     // The carousel opens on its middle card, and that card is the pick: the
     // dashboard's own note says so without anyone tapping a card. The
     // neighbours carry only their name.
-    final centred = wheel.first;
+    final centred = wheel[6];
     expect(find.text(centred.blurb), findsOneWidget);
     expect(find.textContaining('القالب المختار'), findsOneWidget);
     for (final t in wheel.where((t) => t.id != centred.id)) {
@@ -77,7 +76,7 @@ void main() {
     );
     expect(
       counter.data,
-      '${dashDigits('1')} من ${dashDigits('${wheel.length}')}',
+      '${dashDigits('7')} من ${dashDigits('${wheel.length}')}',
     );
     expect(find.text(AppTemplate.blank.title), findsNothing);
     expect(find.byKey(const Key('template.blank')), findsOneWidget);
@@ -89,8 +88,10 @@ void main() {
       expect(t.title.isNotEmpty, isTrue, reason: t.id);
       expect(t.blurb.isNotEmpty, isTrue, reason: t.id);
     }
-    expect(wheel.take(3).every((t) => t.available), isTrue);
-    expect(wheel.skip(3).every((t) => !t.available), isTrue);
+    // The three that build today sit in the middle; the rest either side.
+    expect(wheel.sublist(5, 8).every((t) => t.available), isTrue);
+    expect(wheel.take(5).every((t) => !t.available), isTrue);
+    expect(wheel.skip(8).every((t) => !t.available), isTrue);
     store.dispose();
   });
 
