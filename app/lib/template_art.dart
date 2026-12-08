@@ -1,19 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The one place a template's picture is chosen.
+/// The one place a template's picture is chosen: a template id to its asset.
 ///
-/// Youssef's three types have real art under `assets/templates/`. The eleven
-/// types his guide lists are waiting for his generated pictures: until a line
-/// lands here for one of them, its card draws a soft gradient and its own
-/// icon, so the carousel reads as a set of types rather than blank squares.
-/// Swapping one in is a single line.
+/// Every type in the carousel has Youssef's own picture. A type added without
+/// a line here still gets a card: it draws its own colour and its icon from
+/// [templateGlyph], so the carousel never shows an empty square.
 const Map<String, String> templateArt = {
   'restaurant': 'assets/templates/restaurant.webp',
   'store': 'assets/templates/store.webp',
   'bookings': 'assets/templates/bookings.webp',
+  'delivery': 'assets/templates/delivery.webp',
+  'clinic': 'assets/templates/clinic.webp',
+  'realestate': 'assets/templates/realestate.webp',
+  'education': 'assets/templates/education.webp',
+  'marketplace': 'assets/templates/marketplace.webp',
+  'wallet': 'assets/templates/wallet.webp',
+  'crm': 'assets/templates/crm.webp',
+  'homeservices': 'assets/templates/homeservices.webp',
+  'islamic': 'assets/templates/islamic.webp',
+  'fitness': 'assets/templates/fitness.webp',
+  'travel': 'assets/templates/travel.webp',
 };
 
-/// The icon a template without art shows in the middle of its gradient.
+/// The icon a template without a picture shows in the middle of its gradient.
 const Map<String, IconData> templateGlyph = {
   'delivery': Icons.delivery_dining_rounded,
   'clinic': Icons.medical_services_outlined,

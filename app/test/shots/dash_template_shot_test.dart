@@ -82,7 +82,22 @@ Future<AppsStore> _pump(WidgetTester tester) async {
   );
   final ctx = tester.element(find.byType(TemplateStep));
   await tester.runAsync(() async {
-    for (final id in const ['bookings', 'store', 'restaurant']) {
+    for (final id in const [
+      'bookings',
+      'store',
+      'restaurant',
+      'delivery',
+      'clinic',
+      'realestate',
+      'education',
+      'marketplace',
+      'wallet',
+      'crm',
+      'homeservices',
+      'islamic',
+      'fitness',
+      'travel',
+    ]) {
       await precacheImage(AssetImage('assets/templates/$id.webp'), ctx);
     }
   });
