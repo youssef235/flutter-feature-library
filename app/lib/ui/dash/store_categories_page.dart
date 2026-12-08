@@ -145,7 +145,7 @@ class _DashStoreCategoriesPageState extends State<DashStoreCategoriesPage> {
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(true),
               child: Text(
-                'افتح المنتجات',
+                'افتح ${StorePageKind.products.labelFor(widget.app)}',
                 style: t.p(12.5, FontWeight.w600, t.accent),
               ),
             ),
