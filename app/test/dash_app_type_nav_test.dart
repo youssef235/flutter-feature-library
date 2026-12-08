@@ -1,0 +1,52 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/ui/dash/store_pages.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/memory_apps_api.dart';
+
+/// Which pages a given app actually offers, read from the same function the
+/// sidebar uses ([StorePageKind.showsFor]), so this is the dashboard's own
+/// answer and not a list written by hand.
+Future<List<String>> _pagesFor(Map<String, dynamic> settings) async {
+  final api = MemoryAppsApi();
+  final created = await api.create('u1', name: 'تطبيق', settings: settings);
+  final store = AppsStore.memory(api: api);
+  store.bindUser('u1');
+  await store.load();
+  final app = store.byId(created.id)!;
+  return [
+    for (final k in StorePageKind.values)
+      if (k.showsFor(app)) k.segment,
+  ];
+}
+
+void main() {
+  test('a store app offers the store pages', () async {
+    final pages = await _pagesFor({
+      'template': 'store',
+      'features': ['store_catalog', 'store_orders', 'store_cart'],
+    });
+    expect(pages, contains('products'));
+    expect(pages, contains('categories'));
+    expect(pages, contains('orders-admin'));
+  });
+
+  test('a restaurant app offers its menu and its orders', () async {
+    final pages = await _pagesFor({
+      'template': 'restaurant',
+      'features': ['catalog', 'orders'],
+    });
+    expect(pages, contains('products'));
+    expect(pages, contains('categories'));
+    expect(pages, contains('orders-admin'));
+  });
+
+  test('a bookings app offers the bookings it took', () async {
+    final pages = await _pagesFor({
+      'template': 'bookings',
+      'features': ['booking_catalog', 'booking_branches', 'my_bookings'],
+    });
+    expect(pages, contains('bookings'));
+  });
+}
