@@ -7,6 +7,7 @@ import 'presets/presets.dart';
 import 'api_base.dart';
 import 'apps_store.dart';
 import 'ui/dash/store_pages.dart';
+import 'ui/dash/app_details_page.dart';
 import 'feature_groups.dart';
 import 'version_guard.dart';
 import 'push/push_service.dart';
@@ -1012,6 +1013,20 @@ class _BannaAppState extends State<BannaApp> {
     );
   }
 
+  /// The app id in `#/apps/<appId>`, the app's own page. Null for anything
+  /// else, including the dashboard's longer `#/apps/<appId>/<page>`.
+  static String? _appPageId(String? name) {
+    if (name == null) return null;
+    final parts = name
+        .split('?')
+        .first
+        .split('/')
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if (parts.length != 2 || parts[0] != 'apps') return null;
+    return parts[1];
+  }
+
   Route<void> _platformRoute(RouteSettings settings) {
     final link = AppLink.parse(settings.name);
     if (link != null) {
@@ -1191,11 +1206,30 @@ class _BannaAppState extends State<BannaApp> {
                 // link: the session start sends the owner to it, and without
                 // this the page he asked for was replaced by home.
                 if (_sessionUserId == null) _pendingLink = settings.name;
+                // The page reads the app list; a cold link has to bind the
+                // account first, or the store never loads and the page spins.
+                final uid = _sessionUserId;
+                if (uid != null) AppsStore.instance.bindUser(uid);
                 return MaterialPageRoute<void>(
                   settings: settings,
                   builder: (_) => DashStorePage(
                     route: storeRoute,
                     store: AppsStore.instance,
+                  ),
+                );
+              }
+              // The app's own page, `#/apps/<appId>`: the dashboard's «التطبيق»
+              // row opens it, and before this it landed on a not-found page.
+              final appPageId = _appPageId(settings.name);
+              if (appPageId != null) {
+                final uid = _sessionUserId;
+                if (uid != null) AppsStore.instance.bindUser(uid);
+                return MaterialPageRoute<void>(
+                  settings: settings,
+                  builder: (_) => DashAppDetailsPage(
+                    features: widget.features,
+                    store: AppsStore.instance,
+                    appId: appPageId,
                   ),
                 );
               }
