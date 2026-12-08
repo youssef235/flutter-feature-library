@@ -172,6 +172,12 @@ void main() {
       ),
       contains('بناء شغال'),
     );
+    // The account-wide busy signal the server really sends when another app of
+    // the same owner is still building.
+    expect(
+      m(const ApiException('x', code: 'CLOUD_BUILD_BUSY', statusCode: 409)),
+      contains('بناء شغال بالفعل'),
+    );
     expect(
       m(const ApiException('x', code: 'APP_NOT_FOUND', statusCode: 404)),
       contains('مش موجود'),

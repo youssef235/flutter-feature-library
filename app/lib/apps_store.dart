@@ -1052,6 +1052,20 @@ class AppsStore extends ChangeNotifier {
         _syncPoller();
         throw const AppsFailure('في بناء شغال دلوقتي لهذا التطبيق. بنتابعه.');
       }
+      // The server builds one app at a time for the whole account, and refuses
+      // the next one with CLOUD_BUILD_BUSY. Say which build holds the slot
+      // instead of letting a 409 read as a broken connection.
+      if (e.code == 'CLOUD_BUILD_BUSY') {
+        await _refreshBuild(app);
+        notifyListeners();
+        _syncPoller();
+        final busy = _apps.where((a) => a.building).toList();
+        throw AppsFailure(
+          busy.isEmpty
+              ? 'فيه بناء شغال بالفعل على حسابك. استنى يخلص وبعدها ابدأ البناء.'
+              : 'فيه بناء شغال دلوقتي لـ«${busy.first.name}». استنى يخلص وبعدها ابدأ البناء ده.',
+        );
+      }
       throw AppsFailure(friendlyApiMessage(e));
     } catch (e) {
       throw AppsFailure(_messageOf(e));
@@ -1417,6 +1431,7 @@ String friendlyApiMessage(Object e) {
     'DOWNLOAD_MOVED': 'صفحتك قديمة. حدّث الصفحة وجرّب التحميل تاني.',
     'BUILD_NOT_READY': 'البناء لسه ما اكتملش.',
     'BUILD_ALREADY_RUNNING': 'في بناء شغال دلوقتي لهذا التطبيق. بنتابعه.',
+    'CLOUD_BUILD_BUSY': 'فيه بناء شغال بالفعل على حسابك. استنى يخلص وبعدها ابدأ البناء.',
     'APP_NOT_FOUND': 'التطبيق ده مش موجود. يمكن اتحذف. حدّث الصفحة.',
     'BUILD_NOT_FOUND': 'البناء ده مش موجود. حدّث الصفحة وجرّب تاني.',
     'APP_NAME_REQUIRED': 'اكتب اسم التطبيق.',
