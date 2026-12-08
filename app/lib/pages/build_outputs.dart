@@ -167,14 +167,17 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
             ? 'جاهز للتحميل — حزمة جوجل بلاي من البناء ده.'
             : built && !ios
             ? 'غير متاح: البناء الحالي ملف APK. الزرار ده بيبدأ بناء جديد بحزمة AAB.'
-            : 'غير متاح: محتاج بناء ناجح الأول.',
+            : ios
+            ? 'غير متاح: التطبيق ده بيتحسب لـiOS.'
+            : 'لسه مفيش بناء ناجح. الزرار ده بيبدأ بناء AAB من الأول.',
         action: isBundle
             ? _Action('حمّل AAB', () => _run(
                 () => widget.store.downloadApk(app.id),
                 'بدأ تنزيل حزمة AAB.',
               ))
-            : built && !ios
-            ? _Action('اطلب نسخة AAB', () async {
+            : ios
+            ? null
+            : _Action(built ? 'اطلب نسخة AAB' : 'ابدأ بناء AAB', () async {
                 await _run(
                   () async {
                     await widget.store.startBuild(
@@ -186,8 +189,7 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
                   'بدأ بناء حزمة AAB. هتلاقي المراحل فوق.',
                 );
                 await _probeFile();
-              })
-            : null,
+              }),
       ),
       _OutputCard(
         key: const Key('output.ios'),
