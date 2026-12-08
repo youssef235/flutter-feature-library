@@ -7,6 +7,7 @@ import '../../apps_store.dart';
 import '../../store_admin_api.dart';
 import '../pui.dart';
 import 'shell.dart';
+import 'audit_page.dart';
 import 'owner_pages.dart';
 import 'store_banners_page.dart';
 import 'store_categories_page.dart';
@@ -25,7 +26,8 @@ enum StorePageKind {
   coupons('coupons', 'الكوبونات'),
   loyalty('loyalty', 'الولاء'),
   notifications('notifications', 'الإشعارات'),
-  payments('payments', 'إعدادات الدفع');
+  payments('payments', 'إعدادات الدفع'),
+  activity('activity', 'سجل النشاط');
 
   const StorePageKind(this.segment, this.label);
 
@@ -66,6 +68,8 @@ enum StorePageKind {
       StorePageKind.notifications => app.components.contains('notifications'),
       // Payment is per app, so this page is always there.
       StorePageKind.payments => true,
+      // The device log every app writes to, so it is there for every app.
+      StorePageKind.activity => true,
     };
   }
 }
@@ -264,6 +268,10 @@ class _DashStorePageState extends State<DashStorePage> {
     StorePageKind.payments => DashStorePaymentsPage(
       t: Dash.of(context),
       app: app,
+      store: widget.store,
+    ),
+    StorePageKind.activity => DashAuditPage(
+      t: Dash.of(context),
       store: widget.store,
     ),
   };

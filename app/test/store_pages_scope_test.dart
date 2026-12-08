@@ -62,4 +62,20 @@ void main() {
     expect(StorePageKind.coupons.showsFor(app), isTrue);
     expect(StorePageKind.loyalty.showsFor(app), isFalse);
   });
+
+  test('the activity log is offered for every app, even an empty one', () {
+    final app = _app('bare', const []);
+    expect(StorePageKind.activity.showsFor(app), isTrue);
+    expect(StorePageKind.payments.showsFor(app), isTrue);
+    expect(StorePageKind.products.showsFor(app), isFalse);
+  });
+
+  test('the activity page has its own address and parses back', () {
+    final route = StoreRoute.parse('/apps/a1/activity');
+    expect(route, isNotNull);
+    expect(route!.kind, StorePageKind.activity);
+    expect(route.appId, 'a1');
+    expect(route.routeName, '/apps/a1/activity');
+    expect(StoreRoute.parse('/apps/a1/nope'), isNull);
+  });
 }
