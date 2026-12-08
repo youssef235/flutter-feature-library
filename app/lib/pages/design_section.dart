@@ -192,18 +192,27 @@ class _DesignSectionState extends State<DesignSection> {
               _circle(
                 'الكارت',
                 _card,
-                Midnight.glass,
+                const Color(0xFFE5E7EB),
                 const Key('design.card'),
                 (v) => _card = v,
               ),
               _circle(
                 'الخلفية',
                 _background,
-                Midnight.bg,
+                const Color(0xFFF3F4F6),
                 const Key('design.background'),
                 (v) => _background = v,
               ),
             ],
+          ),
+          const SizedBox(height: 6),
+          // Two discs used to fall back to the dark template colours, so four
+          // different choices read as four blue circles with no words.
+          Text(
+            'الكارت والخلفية لسه على الافتراضي (لون القالب). دوس على أي دايرة '
+            'تختار لون، والاختيار بيتحفظ على التطبيق.',
+            key: const Key('design.colors.hint'),
+            style: TextStyle(color: Pui.muted, fontSize: 12, height: 1.5),
           ),
           const SizedBox(height: 14),
           _preview(),
