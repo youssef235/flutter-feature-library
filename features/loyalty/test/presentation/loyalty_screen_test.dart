@@ -27,6 +27,51 @@ Future<LoyaltyCubit> _pumpScreen(
 
 void main() {
   group('Loyalty screen (ro3)', () {
+    testWidgets('the screen keeps the reference measurements', (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpScreen(tester);
+
+      TextStyle styleOf(String text) =>
+          tester.widget<Text>(find.text(text)).style!;
+
+      // design/restaurant/ro3: 30/900 balance, 11 label, 10/800 tier chip,
+      // 11/800 progress line, 12.5/800 section heading.
+      final points = styleOf('٧٢٠');
+      expect(points.fontSize, 30);
+      expect(points.fontWeight, FontWeight.w900);
+
+      expect(styleOf('نقطة متاحة').fontSize, 11);
+
+      final tier = styleOf('العضوية الذهبية');
+      expect(tier.fontSize, 10);
+      expect(tier.fontWeight, FontWeight.w800);
+
+      final progress = styleOf('باقي ٢٨٠ نقطة للمستوى البلاتينية');
+      expect(progress.fontSize, 11);
+      expect(progress.fontWeight, FontWeight.w800);
+
+      final heading = styleOf('استبدل نقاطك');
+      expect(heading.fontSize, 12.5);
+      expect(heading.fontWeight, FontWeight.w800);
+
+      // The hero is a card of the language, not a sharp box.
+      final hero = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find.text('نقطة متاحة'),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final decoration = hero.decoration! as BoxDecoration;
+      expect(
+        decoration.borderRadius,
+        BorderRadius.circular(MidnightRadius.card),
+      );
+    });
+
     testWidgets('renders hero, tier progress, rewards and history', (
       tester,
     ) async {

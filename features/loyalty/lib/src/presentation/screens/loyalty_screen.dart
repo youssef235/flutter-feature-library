@@ -18,11 +18,25 @@ String _arabicDigits(num value) {
 /// The loyalty screen (design restaurant/ro3: نقاط الولاء): hero balance
 /// with tier badge, next-tier progress, the rewards list (استبدل نقاطك)
 /// with locked rows, and آخر الحركات. Arabic-first RTL, pure UI (rule 12).
-Color get _accent => Midnight.action;
-final TextStyle _heading = TextStyle(
-  fontSize: 14,
+///
+/// The measurements are the reference's: a 30/900 balance, an 11 muted label,
+/// a 10/800 tier chip with a 9 radius, a 7-high progress bar with its 11/800
+/// line, 11.5/800 reward names over 9 muted subtitles, and 10.5 history rows.
+Color get _accent => Midnight.brand;
+
+const _heading = TextStyle(
+  fontFamily: MidnightType.textFamily,
+  fontSize: 12.5,
+  height: 18 / 12.5,
   fontWeight: FontWeight.w800,
-  color: Midnight.ink,
+);
+
+/// A reward's subtitle, the progress card's note: the reference's 9 muted.
+const _fine = TextStyle(
+  fontFamily: MidnightType.textFamily,
+  fontSize: 9,
+  height: 13 / 9,
+  fontWeight: FontWeight.w400,
 );
 
 class LoyaltyScreen extends StatelessWidget {
@@ -46,11 +60,11 @@ class LoyaltyScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
               children: [
                 _HeroCard(account: account),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 if (account.nextTierLabel != null)
                   _TierProgressCard(account: account),
                 const SizedBox(height: 18),
-                Text('استبدل نقاطك', style: _heading),
+                Text('استبدل نقاطك', style: _heading.copyWith(color: Midnight.ink)),
                 const SizedBox(height: 10),
                 for (final reward in state.rewards)
                   _RewardRow(
@@ -65,7 +79,7 @@ class LoyaltyScreen extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 14),
-                Text('آخر الحركات', style: _heading),
+                Text('آخر الحركات', style: _heading.copyWith(color: Midnight.ink)),
                 const SizedBox(height: 10),
                 for (final entry in state.history) _HistoryRow(entry: entry),
                 if (state.status == LoyaltyStatus.failure &&
@@ -104,10 +118,11 @@ class _HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 28),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(2),
-        border: Border.all(color: Midnight.line),
+        color: Midnight.glass,
+        borderRadius: BorderRadius.circular(MidnightRadius.card),
+        border: Border.all(color: _accent.withValues(alpha: .40)),
       ),
       child: Column(
         children: [
@@ -115,32 +130,42 @@ class _HeroCard extends StatelessWidget {
             _arabicDigits(account.points),
             key: const Key('loyalty.points'),
             style: TextStyle(
-              fontSize: 52,
+              fontFamily: MidnightType.textFamily,
+              fontSize: 30,
+              height: 38 / 30,
               fontWeight: FontWeight.w900,
               color: _accent,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 2),
           Text(
             'نقطة متاحة',
-            style: TextStyle(fontSize: 11.5, color: Midnight.muted),
+            style: TextStyle(
+              fontFamily: MidnightType.textFamily,
+              fontSize: 11,
+              height: 16 / 11,
+              fontWeight: FontWeight.w400,
+              color: Midnight.muted,
+            ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 7),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(2),
-              border: Border.all(color: Midnight.line),
+              color: Midnight.tint,
+              borderRadius: BorderRadius.circular(9),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppIcon('loyalty', size: 14, color: _accent),
-                const SizedBox(width: 6),
+                AppIcon('loyalty', size: 11, color: _accent),
+                const SizedBox(width: 5),
                 Text(
                   account.tierLabel,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontFamily: MidnightType.textFamily,
+                    fontSize: 10,
+                    height: 14 / 10,
                     fontWeight: FontWeight.w800,
                     color: _accent,
                   ),
@@ -162,35 +187,37 @@ class _TierProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassCard(
-      radius: 18,
-      padding: const EdgeInsets.all(16),
+      radius: MidnightRadius.card,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'باقي ${_arabicDigits(account.pointsToNextTier)} نقطة للمستوى ${account.nextTierLabel!.replaceFirst('العضوية ', '')}',
             style: TextStyle(
-              fontSize: 12.5,
+              fontFamily: MidnightType.textFamily,
+              fontSize: 11,
+              height: 16 / 11,
               fontWeight: FontWeight.w800,
               color: Midnight.ink,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           ClipRRect(
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               key: const Key('loyalty.tierProgress'),
               value: account.tierProgress,
-              minHeight: 8,
-              backgroundColor: Midnight.glass2,
+              minHeight: 7,
+              backgroundColor: const Color(0x17FFFFFF),
               valueColor: AlwaysStoppedAnimation(_accent),
             ),
           ),
           if (account.nextTierPerks != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             Text(
               account.nextTierPerks!,
-              style: TextStyle(fontSize: 10, color: Midnight.muted),
+              style: _fine.copyWith(color: Midnight.muted, fontSize: 9.5),
             ),
           ],
         ],
@@ -212,64 +239,65 @@ class _RewardRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: reward.locked ? .5 : 1,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: GlassCard(
-          key: Key('loyalty.reward.${reward.id}'),
-          onTap: enabled ? onRedeem : null,
-          radius: 2,
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2),
-                  border: Border.all(color: Midnight.line),
-                ),
-                child: reward.locked
-                    ? Icon(
-                        Icons.lock_outline,
-                        size: 18,
-                        color: Midnight.muted,
-                      )
-                    : AppIcon('loyalty', size: 18, color: _accent),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: GlassCard(
+        key: Key('loyalty.reward.${reward.id}'),
+        onTap: enabled ? onRedeem : null,
+        radius: MidnightRadius.card,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Midnight.tint,
+                borderRadius: BorderRadius.circular(11),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      reward.title,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: Midnight.ink,
-                      ),
+              child: reward.locked
+                  ? Icon(
+                      Icons.lock_outline,
+                      size: 16,
+                      color: Midnight.muted,
+                    )
+                  : AppIcon('loyalty', size: 16, color: _accent),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    reward.title,
+                    style: TextStyle(
+                      fontFamily: MidnightType.textFamily,
+                      fontSize: 11.5,
+                      height: 16 / 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: Midnight.ink,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      reward.subtitle,
-                      style: TextStyle(fontSize: 10, color: Midnight.muted),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    reward.subtitle,
+                    style: _fine.copyWith(color: Midnight.muted),
+                  ),
+                ],
               ),
-              Text(
-                reward.locked ? 'مقفلة' : '${_arabicDigits(reward.cost)} نقطة',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  color: reward.locked ? Midnight.muted : _accent,
-                ),
+            ),
+            Text(
+              reward.locked ? 'مقفلة' : '${_arabicDigits(reward.cost)} نقطة',
+              style: TextStyle(
+                fontFamily: MidnightType.textFamily,
+                fontSize: reward.locked ? 9 : 11,
+                height: reward.locked ? 13 / 9 : 16 / 11,
+                fontWeight: reward.locked ? FontWeight.w700 : FontWeight.w900,
+                color: reward.locked ? Midnight.muted : _accent,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -287,17 +315,19 @@ class _HistoryRow extends StatelessWidget {
     final delta =
         '${positive ? '+' : '-'}${_arabicDigits(entry.pointsDelta.abs())}';
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 5),
       child: GlassCard(
-        radius: 14,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        radius: MidnightRadius.card,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         child: Row(
           children: [
             Expanded(
               child: Text(
                 entry.label,
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontFamily: MidnightType.textFamily,
+                  fontSize: 10.5,
+                  height: 15 / 10.5,
                   fontWeight: FontWeight.w700,
                   color: Midnight.ink,
                 ),
@@ -307,10 +337,12 @@ class _HistoryRow extends StatelessWidget {
               delta,
               textDirection: TextDirection.ltr,
               style: TextStyle(
-                fontSize: 12,
+                fontFamily: MidnightType.textFamily,
+                fontSize: 10.5,
+                height: 15 / 10.5,
                 fontWeight: FontWeight.w900,
                 color: positive
-                    ? SemanticColors.success
+                    ? SemanticColors.successSoft
                     : SemanticColors.danger,
               ),
             ),
