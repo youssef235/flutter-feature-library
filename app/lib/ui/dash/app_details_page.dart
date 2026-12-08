@@ -1,9 +1,11 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
 import '../../apps_api.dart';
+import '../../app_deep_link.dart';
 import '../../broadcast_dialog.dart';
 import '../../component_info.dart';
 import '../../dashboard_pages.dart';
@@ -212,7 +214,7 @@ class _Header extends StatelessWidget {
       ],
     );
     final action = _action(context);
-    final manage = _manage(context);
+    final dashboard = _dashboard(context);
     if (narrow) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -220,10 +222,8 @@ class _Header extends StatelessWidget {
           title,
           const SizedBox(height: 16),
           SizedBox(height: 44, child: action),
-          if (manage != null) ...[
-            const SizedBox(height: 10),
-            SizedBox(height: 44, child: manage),
-          ],
+          const SizedBox(height: 10),
+          SizedBox(height: 44, child: dashboard),
         ],
       );
     }
@@ -231,29 +231,26 @@ class _Header extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: title),
-        if (manage != null) ...[
-          const SizedBox(width: 16),
-          SizedBox(height: 40, child: manage),
-        ],
+        const SizedBox(width: 16),
+        SizedBox(height: 40, child: dashboard),
         const SizedBox(width: 12),
         SizedBox(height: 40, child: action),
       ],
     );
   }
 
-  /// The app's own content pages, when it has any: the same pages a store or a
-  /// menu app manages, opened from here so the owner never has to know an
-  /// address. No catalog, no button.
-  Widget? _manage(BuildContext context) {
-    if (!StorePageKind.products.showsFor(app)) return null;
-    return DashGhostButton(
-      t,
-      label: 'إدارة المحتوى',
-      onTap: () =>
-          Navigator.of(context)
-              .pushNamed(StoreRoute(app.id, StorePageKind.products).routeName),
-    );
-  }
+  /// The app's own dashboard, for every app: the pages it manages are the same
+  /// ones a store or a menu app opens, and the owner never has to know an
+  /// address. Before this, the button existed only for an app carrying a
+  /// catalog, so every other app type had no way in at all.
+  Widget _dashboard(BuildContext context) => DashGhostButton(
+    t,
+    key: const Key('dash_open_dashboard'),
+    label: 'لوحة التحكم',
+    onTap: () => Navigator.of(context).pushNamed(
+      StoreRoute(app.id, StorePageKind.overview).routeName,
+    ),
+  );
 
   /// One button, and it is the one this state calls for. A disabled button is
   /// drawn in full ink with a border, never faded: the words stay readable.
@@ -780,6 +777,15 @@ class _Delivery extends StatelessWidget {
                 ),
             ],
           ),
+        // The same address the button opens, so a copied link lands on the
+        // dashboard itself and not on this page.
+        const SizedBox(height: 10),
+        _LinkRow(
+          t: t,
+          label: 'لينك إدارة التطبيق:',
+          url: dashboardUrlFor(app),
+          linkKey: const Key('dash_admin_link'),
+        ),
       ],
     );
   }
@@ -787,14 +793,31 @@ class _Delivery extends StatelessWidget {
   List<Widget> _cards(BuildContext context) => [
     _Card(
       t,
+      key: const Key('delivery.apk'),
       icon: Icons.android,
       name: 'APK',
       meta: 'ملف التثبيت لأندرويد',
       action: 'تحميل',
       onTap: () => store.downloadApk(app.id),
     ),
+    // The app's dashboard is part of what the owner gets, so it sits with the
+    // files: a place to manage the app, not only to download it.
     _Card(
       t,
+      key: const Key('delivery.dashboard'),
+      icon: Icons.space_dashboard_outlined,
+      name: 'لوحة التحكم',
+      meta: 'تدير منها محتوى التطبيق وطلباته',
+      action: 'افتح',
+      onTap: () async {
+        Navigator.of(context).pushNamed(
+          StoreRoute(app.id, StorePageKind.overview).routeName,
+        );
+      },
+    ),
+    _Card(
+      t,
+      key: const Key('delivery.source'),
       icon: Icons.folder_zip_outlined,
       name: 'كود المصدر',
       meta: 'zip المشروع الكامل',
@@ -803,6 +826,7 @@ class _Delivery extends StatelessWidget {
     ),
     _Card(
       t,
+      key: const Key('delivery.ios'),
       icon: Icons.phone_iphone,
       name: 'iOS',
       meta: 'ملف غير موقّع — مش بيتثبت على آيفون',
@@ -811,6 +835,7 @@ class _Delivery extends StatelessWidget {
     ),
     _Card(
       t,
+      key: const Key('delivery.signing'),
       icon: Icons.vpn_key_outlined,
       name: 'مفتاح التوقيع',
       meta: 'بصمة الشهادة وحالتها — المفتاح نفسه مش بيتعرض',
@@ -820,9 +845,55 @@ class _Delivery extends StatelessWidget {
   ];
 }
 
+/// One copyable address, in the platform's own type instead of the old page's.
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({
+    required this.t,
+    required this.label,
+    required this.url,
+    required this.linkKey,
+  });
+
+  final Dash t;
+  final String label;
+  final String url;
+  final Key linkKey;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    key: linkKey,
+    onTap: () async {
+      await Clipboard.setData(ClipboardData(text: url));
+      if (!context.mounted) return;
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(const SnackBar(content: Text('اتنسخ اللينك')));
+    },
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Icon(Icons.copy_rounded, size: 14, color: t.muted),
+          const SizedBox(width: 6),
+          Text(label, style: t.p(11.5, FontWeight.w400, t.muted)),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              url,
+              textDirection: TextDirection.ltr,
+              overflow: TextOverflow.ellipsis,
+              style: t.p(11.5, FontWeight.w400, t.muted),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _Card extends StatelessWidget {
   const _Card(
     this.t, {
+    super.key,
     required this.icon,
     required this.name,
     required this.meta,

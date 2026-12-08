@@ -11,6 +11,7 @@ import '../app_deep_link.dart';
 import '../apps_api.dart';
 import '../apps_store.dart';
 import '../ui/app_icon.dart';
+import '../ui/dash/store_pages.dart' show StorePageKind;
 import 'build_outputs.dart';
 import '../broadcast_dialog.dart';
 import '../components_screen.dart';
@@ -290,6 +291,25 @@ class _AppDetailsBody extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.storefront_outlined),
                 label: const Text('إدارة المتجر'),
+              ),
+            ],
+            // Every other app type reaches its dashboard from here: the same
+            // pages a store opens, without the store's own admin screen. A
+            // store keeps the two rows it already had.
+            if (t.id != 'store') ...[
+              _AppLinkRow(
+                label: 'لينك إدارة التطبيق:',
+                url: dashboardUrlFor(app),
+                linkKey: const Key('app-link-dashboard'),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                key: const Key('open-app-dashboard'),
+                onPressed: () => Navigator.of(context).pushNamed(
+                  '/apps/${app.id}/${StorePageKind.overview.segment}',
+                ),
+                icon: const Icon(Icons.space_dashboard_outlined),
+                label: const Text('لوحة التحكم'),
               ),
             ],
             // Sending a notification is the owner's own action, not a

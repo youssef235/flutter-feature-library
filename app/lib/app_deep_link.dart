@@ -29,6 +29,15 @@ class AppLink {
   }
 }
 
+/// The address of an app's own dashboard: the route the app page's button
+/// opens, so a copied link lands on the page the owner sees and not on the
+/// app's page one step above it.
+String dashboardUrlFor(AppProject app) {
+  final base = Uri.base;
+  final origin = base.scheme.startsWith('http') ? base.origin : '';
+  return '$origin/#/apps/${app.id}/overview';
+}
+
 /// What a link shows once the owner is signed in: the app's page, or a plain
 /// message when the app is not in this account (another account's app is
 /// never loaded, so its id opens nothing).

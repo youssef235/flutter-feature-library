@@ -29,10 +29,14 @@ Future<List<FeatureModule>> _features() async {
   return <FeatureModule>[auth];
 }
 
-/// The content pages are reachable from the app's own page: an owner never has
-/// to know an address, and an app with no catalog shows no such button.
+/// The dashboard is reachable from the app's own page for every app type: an
+/// owner never has to know an address, and no app is left without a way in.
 void main() {
-  Future<void> pumpApp(WidgetTester tester, List<String> components) async {
+  Future<String> pumpApp(
+    WidgetTester tester,
+    List<String> components,
+    List<String?> pushed,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -51,6 +55,10 @@ void main() {
     final features = await _features();
     await tester.pumpWidget(
       MaterialApp(
+        onGenerateRoute: (settings) {
+          pushed.add(settings.name);
+          return MaterialPageRoute<void>(builder: (_) => const SizedBox());
+        },
         home: DashAppDetailsPage(
           store: store,
           features: features,
@@ -60,17 +68,24 @@ void main() {
     );
     await tester.pump();
     addTearDown(store.dispose);
+    return appId;
   }
 
-  testWidgets('a menu app reaches its content pages from its own page', (
+  testWidgets('a menu app opens its dashboard from its own page', (
     tester,
   ) async {
-    await pumpApp(tester, const ['auth', 'catalog', 'cart']);
-    expect(find.text('إدارة المحتوى'), findsOneWidget);
+    final pushed = <String?>[];
+    final appId = await pumpApp(tester, const ['auth', 'catalog', 'cart'], pushed);
+    await tester.tap(find.byKey(const Key('dash_open_dashboard')));
+    await tester.pump();
+    expect(pushed, contains('/apps/$appId/overview'));
   });
 
-  testWidgets('an app with no catalog gets no content button', (tester) async {
-    await pumpApp(tester, const ['auth', 'my_bookings']);
-    expect(find.text('إدارة المحتوى'), findsNothing);
+  testWidgets('an app with no catalog gets the same way in', (tester) async {
+    final pushed = <String?>[];
+    final appId = await pumpApp(tester, const ['auth', 'my_bookings'], pushed);
+    await tester.tap(find.byKey(const Key('dash_open_dashboard')));
+    await tester.pump();
+    expect(pushed, contains('/apps/$appId/overview'));
   });
 }

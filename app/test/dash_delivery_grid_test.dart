@@ -35,7 +35,7 @@ Future<AuthFeature> _auth() async {
   return auth;
 }
 
-/// The delivery grid holds three cards on a 700px column: two per row, so the
+/// The delivery grid holds five cards on a 700px column: two per row, so the
 /// last one has to take the whole row instead of sitting beside an empty cell.
 void main() {
   testWidgets('an odd card count gives the last card the full row', (
@@ -83,15 +83,28 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 200));
 
-    // Four cards now (APK, المصدر, iOS, مفتاح التوقيع), so every card is one
-    // column wide; the odd-count rule is pinned by the unit test below.
+    // Five cards now (APK, لوحة التحكم, المصدر, iOS, مفتاح التوقيع), so the
+    // last one takes both columns; the odd-count rule is pinned by the unit
+    // test below.
     final widths = find
         .ancestor(of: find.text('iOS'), matching: find.byType(SizedBox))
         .evaluate()
         .map((e) => (e.renderObject! as RenderBox).size.width)
         .toList();
     expect(widths, contains(342.0));
-    expect(widths, isNot(contains(700.0)));
+    final lastWidths = find
+        .ancestor(
+          of: find.text('مفتاح التوقيع'),
+          matching: find.byType(SizedBox),
+        )
+        .evaluate()
+        .map((e) => (e.renderObject! as RenderBox).size.width)
+        .toList();
+    expect(lastWidths, contains(700.0));
+    // The app's own dashboard sits with the files, and its address is on the
+    // page the owner is looking at.
+    expect(find.byKey(const Key('delivery.dashboard')), findsOneWidget);
+    expect(find.byKey(const Key('dash_admin_link')), findsOneWidget);
   });
 
   test('an odd count gives the last card the full row', () {
