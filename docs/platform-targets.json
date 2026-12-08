@@ -12,6 +12,10 @@
    "android",
    "web"
   ],
+  "banners": [
+   "android",
+   "web"
+  ],
   "booking_branches": [
    "android",
    "web"

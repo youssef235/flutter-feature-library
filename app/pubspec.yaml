@@ -91,6 +91,8 @@ dependencies:
     path: ../features/settings
   feature_theme_mode:
     path: ../features/theme_mode
+  feature_banners:
+    path: ../features/banners
   # END FEATURES
   # Builder-only screens (store owner admin). Not a composed feature.
   feature_admin:

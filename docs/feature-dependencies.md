@@ -73,6 +73,14 @@ Requires:
 
 Customizable parts: `allow_image_url_entry`.
 
+### `banners` - Home banners
+
+Requires: nothing.
+
+Customizable parts: `auto_play`, `interval_seconds`, `max_banners`.
+
+Note: Lands on the host's home through a named slot in app_core (FeatureSlots), so no catalog imports this package.
+
 
 ## Restaurant
 

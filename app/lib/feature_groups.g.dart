@@ -4,6 +4,7 @@ const Map<String, String> featureGroups = {
   'addresses': 'restaurant',
   'admin': 'shared',
   'auth': 'core',
+  'banners': 'shared',
   'booking_branches': 'bookings',
   'booking_catalog': 'bookings',
   'booking_chat': 'bookings',

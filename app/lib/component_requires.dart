@@ -32,7 +32,7 @@ const Map<String, List<String>> componentRequires = {
   'booking_chat': ['auth', 'booking_catalog'],
 };
 
-const List<String> _allFeatureIds = ['auth', 'profile', 'settings', 'notifications', 'theme_mode', 'admin', 'catalog', 'cart', 'orders', 'favorites', 'rating', 'addresses', 'coupons', 'loyalty', 'support', 'store_catalog', 'store_cart', 'store_payment', 'store_orders', 'store_favorites', 'store_coupons', 'store_support', 'booking_catalog', 'booking_flow', 'my_bookings', 'booking_reminders', 'booking_rating', 'booking_search', 'booking_branches', 'booking_chat'];
+const List<String> _allFeatureIds = ['auth', 'profile', 'settings', 'notifications', 'theme_mode', 'admin', 'catalog', 'cart', 'orders', 'favorites', 'rating', 'addresses', 'coupons', 'loyalty', 'support', 'store_catalog', 'store_cart', 'store_payment', 'store_orders', 'store_favorites', 'store_coupons', 'store_support', 'booking_catalog', 'booking_flow', 'my_bookings', 'booking_reminders', 'booking_rating', 'booking_search', 'booking_branches', 'booking_chat', 'banners'];
 
 /// The wizard's catalog for the shared Resolver: every feature, each
 /// `requires` entry a mandatory feature requirement that is auto-added.

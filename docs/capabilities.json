@@ -152,6 +152,10 @@
   "dashboard_statistics": {
    "kind": "dashboard",
    "description": "The dashboard shell renders the statistics widgets a feature declares in its admin block (count, sum, avg over its own collections). Provided by the dashboard, not by a feature; no manifest lists it in provides."
+  },
+  "home_banners": {
+   "kind": "concrete",
+   "description": "Home banner strip (provided by the banners feature)."
   }
  }
 }

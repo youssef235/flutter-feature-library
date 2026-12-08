@@ -171,6 +171,11 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                   if (route != null) Navigator.of(context).pushNamed(route);
                 },
               ),
+              // A feature that fills this named slot lands here without the
+              // catalog importing it (rule 11). The banners strip is one.
+              if (FeatureSlots.widgetFor(context, FeatureSlots.storeHomeTop)
+                  case final Widget strip)
+                strip,
               if (hero != null)
                 _Hero(
                   data: hero,

@@ -44,7 +44,8 @@
   "booking_rating",
   "booking_search",
   "booking_branches",
-  "booking_chat"
+  "booking_chat",
+  "banners"
  ],
  "template_presets": {
   "restaurant": [

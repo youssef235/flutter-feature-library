@@ -570,6 +570,20 @@
    "customizable": [
     "quick_replies_enabled"
    ]
+  },
+  "banners": {
+   "label": "Home banners",
+   "group": "shared",
+   "requires": [],
+   "requires_any": [],
+   "suggests": [],
+   "conflicts": [],
+   "customizable": [
+    "auto_play",
+    "interval_seconds",
+    "max_banners"
+   ],
+   "note": "Lands on the host's home through a named slot in app_core (FeatureSlots), so no catalog imports this package."
   }
  },
  "template_presets": {

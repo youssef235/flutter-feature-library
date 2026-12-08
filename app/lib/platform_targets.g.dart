@@ -6,6 +6,7 @@ const Map<String, List<String>> featureTargets = {
   'addresses': ['android', 'web'],
   'admin': ['android', 'web'],
   'auth': ['android', 'web'],
+  'banners': ['android', 'web'],
   'booking_branches': ['android', 'web'],
   'booking_catalog': ['android', 'web'],
   'booking_chat': ['android', 'web'],
