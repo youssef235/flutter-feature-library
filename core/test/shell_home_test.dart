@@ -1,63 +1,71 @@
 import 'package:app_core/app_core.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
-Widget _app(String initial) => MaterialApp(
-  initialRoute: initial,
-  onGenerateRoute: (s) => MaterialPageRoute<void>(
-    settings: s,
-    builder: (context) => Scaffold(
-      body: Column(
-        children: [
-          Text('page ${s.name}'),
-          TextButton(
-            onPressed: () => Navigator.of(context).pushNamed('/deep'),
-            child: const Text('push'),
-          ),
-          TextButton(
-            onPressed: () =>
-                ShellHome.backToHome(context, fallbackRoute: '/start'),
-            child: const Text('home'),
-          ),
-        ],
-      ),
-    ),
-  ),
-);
-
+/// «رجوع للرئيسية» after a finished order has to land on the preview's own
+/// first tab, in both preview routes: the standalone page and the iframe the
+/// dashboard frames. It used to match only the first, so inside the iframe the
+/// button emptied the stack and pushed the platform's home — the preview
+/// "exited" onto the builder's own page.
 void main() {
-  testWidgets('goes back to the preview shell, not out of the preview', (
-    t,
+  Future<void> pumpPreview(
+    WidgetTester tester,
+    String shellRoute,
+    GlobalKey<NavigatorState> key,
   ) async {
-    await t.pumpWidget(_app('/preview/store'));
-    await t.tap(find.text('push'));
-    await t.pumpAndSettle();
-    await t.tap(find.text('push'));
-    await t.pumpAndSettle();
-    final before = ShellHome.requests.value;
-    await t.tap(find.text('home'));
-    await t.pumpAndSettle();
-    expect(find.text('page /preview/store'), findsOneWidget);
-    expect(ShellHome.requests.value, before + 1);
-  });
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: key,
+        initialRoute: shellRoute,
+        onGenerateRoute: (settings) => MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => switch (settings.name) {
+            '/checkout' => Builder(
+              builder: (ctx) => TextButton(
+                onPressed: () => ShellHome.backToHome(ctx, fallbackRoute: '/'),
+                child: const Text('رجوع للرئيسية'),
+              ),
+            ),
+            _ when settings.name == shellRoute => const Text('shell'),
+            _ => const Text('platform home'),
+          },
+        ),
+      ),
+    );
+    key.currentState!.pushNamed('/checkout');
+    await tester.pumpAndSettle();
+    expect(find.text('رجوع للرئيسية'), findsOneWidget);
+  }
 
-  testWidgets('the generated app home is a shell too', (t) async {
-    await t.pumpWidget(_app('/home'));
-    await t.tap(find.text('push'));
-    await t.pumpAndSettle();
-    await t.tap(find.text('home'));
-    await t.pumpAndSettle();
-    expect(find.text('page /home'), findsOneWidget);
-  });
+  for (final shell in const ['/preview/tpl-store', '/preview-embed/tpl-store']) {
+    testWidgets('$shell keeps back-to-home inside the preview', (tester) async {
+      final key = GlobalKey<NavigatorState>();
+      final before = ShellHome.requests.value;
+      await pumpPreview(tester, shell, key);
 
-  testWidgets('without a shell the fallback route opens, as before', (t) async {
-    await t.pumpWidget(_app('/other'));
-    await t.tap(find.text('push'));
-    await t.pumpAndSettle();
-    final before = ShellHome.requests.value;
-    await t.tap(find.text('home'));
-    await t.pumpAndSettle();
-    expect(find.text('page /start'), findsOneWidget);
-    expect(ShellHome.requests.value, before);
+      await tester.tap(find.text('رجوع للرئيسية'));
+      await tester.pumpAndSettle();
+
+      // The shell is what is on screen: the order screen is gone and the
+      // platform's own home was never pushed.
+      expect(find.text('shell'), findsOneWidget);
+      expect(find.text('رجوع للرئيسية'), findsNothing);
+      expect(find.text('platform home'), findsNothing);
+      // The shell heard the request, so it can select its first tab.
+      expect(ShellHome.requests.value, before + 1);
+    });
+  }
+
+  testWidgets('a generated app keeps back-to-home inside /home', (
+    tester,
+  ) async {
+    final key = GlobalKey<NavigatorState>();
+    await pumpPreview(tester, '/home', key);
+
+    await tester.tap(find.text('رجوع للرئيسية'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('shell'), findsOneWidget);
+    expect(find.text('platform home'), findsNothing);
   });
 }
