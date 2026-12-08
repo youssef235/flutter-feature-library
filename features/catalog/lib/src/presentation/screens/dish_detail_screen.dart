@@ -47,11 +47,19 @@ class DishDetailScreen extends StatelessWidget {
             padding: EdgeInsets.zero,
             children: [
               if (item.imageUrl != null)
-                SizedBox(
-                  height: 220,
-                  width: double.infinity,
-                  child: ColoredBox(
-                    color: Midnight.placeholder,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: Container(
+                    height: 150,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Midnight.placeholder,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Midnight.action.withValues(alpha: .35),
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
                     child: ContentImage(
                       imageUrl: item.imageUrl,
                       iconKey: item.iconKey,
@@ -60,31 +68,49 @@ class DishDetailScreen extends StatelessWidget {
                   ),
                 ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (item.badge != null) ...[
-                      Text(
-                        item.badge!,
-                        style: MidnightType.label.copyWith(
-                          color: Midnight.action,
-                          fontWeight: FontWeight.w600,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            item.name,
+                            style: MidnightType.displayXl.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              height: 1.3,
+                              color: Midnight.ink,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                    ],
-                    Text(
-                      item.name,
-                      style: MidnightType.displayXl.copyWith(
-                        fontSize: 20,
-                        height: 1.35,
-                        color: Midnight.ink,
-                      ),
+                        if (item.badge != null) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Midnight.action.withValues(alpha: .14),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              item.badge!,
+                              style: MidnightType.label.copyWith(
+                                fontSize: 8.5,
+                                color: Midnight.action,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 5),
                     Wrap(
-                      spacing: 16,
+                      spacing: 10,
                       runSpacing: 4,
                       children: [
                         if (config.showRatings && item.rating != null)
@@ -106,15 +132,16 @@ class DishDetailScreen extends StatelessWidget {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 7),
                     Text(
                       item.description,
                       style: MidnightType.body.copyWith(
+                        fontSize: 11,
                         color: Midnight.muted,
-                        height: 1.7,
+                        height: 1.9,
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 10),
                     if (item.sizes.isNotEmpty)
                       SizeSelector(
                         selection: selection,

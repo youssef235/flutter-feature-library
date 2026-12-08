@@ -12,13 +12,17 @@ class _Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-    decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+    decoration: BoxDecoration(
+      color: Midnight.action.withValues(alpha: .14),
+      borderRadius: BorderRadius.circular(6),
+    ),
     child: Text(
       label,
       style: MidnightType.label.copyWith(
-        color: Midnight.muted,
-        fontWeight: FontWeight.w500,
+        fontSize: 9,
+        color: Midnight.action,
+        fontWeight: FontWeight.w800,
       ),
     ),
   );
@@ -40,13 +44,17 @@ class _SectionHead extends StatelessWidget {
           children: [
             Text(
               title,
-              style: MidnightType.section.copyWith(color: Midnight.ink),
+              style: MidnightType.section.copyWith(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+                color: Midnight.ink,
+              ),
             ),
             const SizedBox(width: 10),
             _Tag(tag),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
       ],
     );
   }
@@ -80,12 +88,13 @@ class SizeSelector extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     onTap: () => onSelected(size.id),
                     child: Container(
-                      height: 46,
+                      padding: const EdgeInsets.symmetric(vertical: 9),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: size.id == selection.sizeId
                             ? Midnight.ink
-                            : null,
+                            : Midnight.glass2,
+                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: size.id == selection.sizeId
                               ? Midnight.ink
@@ -98,6 +107,8 @@ class SizeSelector extends StatelessWidget {
                           Text(
                             size.label,
                             style: MidnightType.bodyStrong.copyWith(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
                               color: size.id == selection.sizeId
                                   ? Midnight.bg
                                   : Midnight.ink,
@@ -107,6 +118,7 @@ class SizeSelector extends StatelessWidget {
                           Text(
                             catalogPrice(size.price),
                             style: MidnightType.label.copyWith(
+                              fontSize: 8.5,
                               color: size.id == selection.sizeId
                                   ? Midnight.bg
                                   : Midnight.muted,
@@ -152,24 +164,29 @@ class ExtraSelector extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: () => onToggled(extra.id),
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: Color(0x00000000))),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: Midnight.glass2,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Midnight.line),
               ),
               child: Row(
                 children: [
                   Container(
-                    width: 18,
-                    height: 18,
+                    width: 20,
+                    height: 20,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: selection.extraIds.contains(extra.id)
                           ? Midnight.action
                           : null,
+                      borderRadius: BorderRadius.circular(7),
                       border: Border.all(
                         color: selection.extraIds.contains(extra.id)
                             ? Midnight.action
                             : Midnight.line,
+                        width: 1.6,
                       ),
                     ),
                     child: selection.extraIds.contains(extra.id)
@@ -180,14 +197,19 @@ class ExtraSelector extends StatelessWidget {
                   Expanded(
                     child: Text(
                       extra.label,
-                      style: MidnightType.body.copyWith(color: Midnight.ink),
+                      style: MidnightType.body.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Midnight.ink,
+                      ),
                     ),
                   ),
                   Text(
                     '+${catalogPrice(extra.price)}',
                     style: MidnightType.label.copyWith(
+                      fontSize: 11,
                       color: Midnight.action,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w800,
                       fontFeatures: MidnightType.tabular,
                     ),
                   ),
@@ -220,18 +242,29 @@ class AddToCartBar extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        width: 26,
-        height: 26,
+        width: 22,
+        height: 22,
         alignment: Alignment.center,
-        decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
-        child: Icon(icon, size: 14, color: Midnight.ink),
+        decoration: BoxDecoration(
+          color: Midnight.glass2,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Midnight.line),
+        ),
+        child: Icon(icon, size: 12, color: Midnight.ink),
       ),
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       child: Row(
         children: [
-          Row(
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+            decoration: BoxDecoration(
+              color: Midnight.glass2,
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: Midnight.line),
+            ),
+            child: Row(
             children: [
               step(
                 const Key('catalog.quantity.plus'),
@@ -239,10 +272,12 @@ class AddToCartBar extends StatelessWidget {
                 () => onQuantityChanged(selection.quantity + 1),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 13),
                 child: Text(
                   catalogDigits('${selection.quantity}'),
                   style: MidnightType.bodyStrong.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
                     color: Midnight.ink,
                     fontFeatures: MidnightType.tabular,
                   ),
@@ -254,6 +289,7 @@ class AddToCartBar extends StatelessWidget {
                 () => onQuantityChanged(selection.quantity - 1),
               ),
             ],
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
