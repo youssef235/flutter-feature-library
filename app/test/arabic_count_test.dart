@@ -6,29 +6,29 @@ import 'package:flutter_test/flutter_test.dart';
 /// count.
 void main() {
   test('screens: none, one, two, a few, many', () {
-    expect(screensLabel(0), '0 شاشة');
+    expect(screensLabel(0), '٠ شاشة');
     expect(screensLabel(1), 'شاشة واحدة');
     expect(screensLabel(2), 'شاشتان');
-    expect(screensLabel(3), '3 شاشات');
-    expect(screensLabel(10), '10 شاشات');
-    expect(screensLabel(11), '11 شاشة');
-    expect(screensLabel(24), '24 شاشة');
+    expect(screensLabel(3), '٣ شاشات');
+    expect(screensLabel(10), '١٠ شاشات');
+    expect(screensLabel(11), '١١ شاشة');
+    expect(screensLabel(24), '٢٤ شاشة');
   });
 
   test('apps: none, one, two, a few, many', () {
-    expect(appsLabel(0), '0 تطبيق');
+    expect(appsLabel(0), '٠ تطبيق');
     expect(appsLabel(1), 'تطبيق واحد');
     expect(appsLabel(2), 'تطبيقان');
-    expect(appsLabel(3), '3 تطبيقات');
-    expect(appsLabel(12), '12 تطبيق');
+    expect(appsLabel(3), '٣ تطبيقات');
+    expect(appsLabel(12), '١٢ تطبيق');
   });
 
   test('components: none, one, two, a few, many', () {
-    expect(componentsLabel(0), '0 مكوّن');
+    expect(componentsLabel(0), '٠ مكوّن');
     expect(componentsLabel(1), 'مكوّن واحد');
     expect(componentsLabel(2), 'مكوّنان');
-    expect(componentsLabel(9), '9 مكوّنات');
-    expect(componentsLabel(11), '11 مكوّن');
+    expect(componentsLabel(9), '٩ مكوّنات');
+    expect(componentsLabel(11), '١١ مكوّن');
   });
 
   test('a tile that draws the number never repeats it in the word', () {
@@ -46,8 +46,11 @@ void main() {
     expect(usedComponentsNoun(6), 'مكوّنات مستخدمة');
   });
 
-  test('every form uses Latin digits', () {
-    expect(screensLabel(11).contains('١'), isFalse);
-    expect(componentsLabel(25), startsWith('25'));
+  // The rule changed on the owner's word: counts read with Arabic-Indic
+  // digits everywhere, the same digits the dashboard draws. Latin digits stay
+  // for version strings and addresses, which are ids, not counters.
+  test('every form uses Arabic-Indic digits', () {
+    expect(screensLabel(11).contains('١'), isTrue);
+    expect(componentsLabel(25), startsWith('٢٥'));
   });
 }

@@ -21,6 +21,17 @@ String latinDigits(Object n) => n.toString();
 /// Kept as an alias for the callers that still spell it this way.
 String arabicDigits(Object n) => latinDigits(n);
 
+/// Counts read with Arabic-Indic digits (٢٩) on every screen, the same digits
+/// the dashboard draws. Latin digits stay for version strings and addresses,
+/// which are technical ids, not counters.
+String arabicIndicDigits(Object n) {
+  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return n.toString().split('').map((c) {
+    final i = '0123456789'.indexOf(c);
+    return i < 0 ? c : d[i];
+  }).join();
+}
+
 /// A count with its noun in the form Arabic uses for that number: none,
 /// one, two, a few (3-10) and many (11 and up). One helper for every counter,
 /// so a number reads the same on the phone and on the desktop.
@@ -54,12 +65,12 @@ class ArabicCount {
     required String many,
   }) => countPhrase(
     n,
-    zero: '${latinDigits(n)} $many',
+    zero: '${arabicIndicDigits(n)} $many',
     one: one,
     two: two,
     few: few,
     many: many,
-    digits: (v) => latinDigits(v),
+    digits: (v) => arabicIndicDigits(v),
   );
 }
 

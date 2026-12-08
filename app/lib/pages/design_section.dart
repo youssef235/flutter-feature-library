@@ -130,7 +130,7 @@ class _DesignSectionState extends State<DesignSection> {
           ),
           const SizedBox(height: 4),
           Text(
-            'ألوان التطبيق ومظهره. الاختيار بيوصل البيلد الجاي.',
+            'ألوان التطبيق ومظهره. الاختيار بيوصل للبناء الجاي.',
             style: TextStyle(color: Pui.muted, fontSize: 12),
           ),
           const SizedBox(height: 14),

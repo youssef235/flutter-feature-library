@@ -12,6 +12,7 @@ import '../../apps_store.dart';
 import '../../templates.g.dart';
 import '../app_icon.dart';
 import '../../pages/account_page.dart';
+import '../../pages/labels.dart';
 import 'count.dart';
 import 'app_details_page.dart';
 import 'shell.dart';
@@ -187,7 +188,19 @@ class _DashAppsPageState extends State<DashAppsPage> {
             : null,
       );
     }
-    return _Table(t, apps: apps, onOpen: _details);
+    return _Table(
+      t,
+      apps: apps,
+      onOpen: _details,
+      onRename: (a) async {
+        await renameAppFlow(context, widget.store, t, a);
+        if (mounted) setState(() {});
+      },
+      onDelete: (a) async {
+        final gone = await deleteAppFlow(context, widget.store, t, a);
+        if (gone && mounted) setState(() {});
+      },
+    );
   }
 }
 
@@ -425,11 +438,19 @@ class _Chevron extends CustomPainter {
 }
 
 class _Table extends StatelessWidget {
-  const _Table(this.t, {required this.apps, required this.onOpen});
+  const _Table(
+    this.t, {
+    required this.apps,
+    required this.onOpen,
+    required this.onRename,
+    required this.onDelete,
+  });
 
   final Dash t;
   final List<AppProject> apps;
   final ValueChanged<AppProject> onOpen;
+  final ValueChanged<AppProject> onRename;
+  final ValueChanged<AppProject> onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -447,11 +468,18 @@ class _Table extends StatelessWidget {
               if (!narrow) _fixed(156, _colHead('النوع')),
               _fixed(narrow ? 92 : 140, _colHead('الحالة')),
               if (!narrow) _fixed(168, _colHead('آخر تحديث')),
-              _fixed(96, const SizedBox()),
+              _fixed(132, const SizedBox()),
             ],
           ),
         ),
-        for (final a in apps) DashAppRow(t, app: a, onTap: () => onOpen(a)),
+        for (final a in apps)
+          DashAppRow(
+            t,
+            app: a,
+            onTap: () => onOpen(a),
+            onRename: () => onRename(a),
+            onDelete: () => onDelete(a),
+          ),
       ],
     );
   }
@@ -470,11 +498,20 @@ class _Table extends StatelessWidget {
 }
 
 class DashAppRow extends StatelessWidget {
-  const DashAppRow(this.t, {super.key, required this.app, required this.onTap});
+  const DashAppRow(
+    this.t, {
+    super.key,
+    required this.app,
+    required this.onTap,
+    required this.onRename,
+    required this.onDelete,
+  });
 
   final Dash t;
   final AppProject app;
   final VoidCallback onTap;
+  final VoidCallback onRename;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -517,7 +554,7 @@ class DashAppRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              _AppAvatar(t, name: app.name),
+              _AppAvatar(t, name: app.name, templateId: app.templateId),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -589,18 +626,51 @@ class DashAppRow extends StatelessWidget {
                   ),
                 ),
               SizedBox(
-                width: 96,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    action,
-                    style: t
-                        .p(11.5, FontWeight.w600)
-                        .copyWith(
-                          decoration: TextDecoration.underline,
-                          decorationColor: t.ink,
+                width: 132,
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        action,
+                        style: t
+                            .p(11.5, FontWeight.w600)
+                            .copyWith(
+                              decoration: TextDecoration.underline,
+                              decorationColor: t.ink,
+                            ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    // Every app has a way out from the list itself: a draft
+                    // never reaches its own page, so without this menu a draft
+                    // could not be deleted or renamed at all.
+                    PopupMenuButton<String>(
+                      key: Key('row_menu.${app.id}'),
+                      tooltip: 'خيارات التطبيق',
+                      padding: EdgeInsets.zero,
+                      iconSize: 18,
+                      icon: Icon(Icons.more_vert, color: t.muted),
+                      onSelected: (v) {
+                        if (v == 'rename') {
+                          onRename();
+                        } else if (v == 'delete') {
+                          onDelete();
+                        }
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem<String>(
+                          key: Key('row_menu.rename'),
+                          value: 'rename',
+                          child: Text('إعادة التسمية'),
                         ),
-                  ),
+                        PopupMenuItem<String>(
+                          key: Key('row_menu.delete'),
+                          value: 'delete',
+                          child: Text('حذف التطبيق'),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -877,20 +947,108 @@ class _Dot extends StatelessWidget {
 /// The app's first letter in a square: the tile the shell header uses for the
 /// owner, so a row never shows a bare dash where an icon belongs.
 class _AppAvatar extends StatelessWidget {
-  const _AppAvatar(this.t, {required this.name});
+  const _AppAvatar(this.t, {required this.name, this.templateId});
 
   final Dash t;
   final String name;
+  final String? templateId;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 34,
-    height: 34,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(2),
-      border: Border.all(color: t.line),
+  Widget build(BuildContext context) {
+    // The app's own mark, from the template it was built on: an icon that says
+    // store, restaurant or bookings. A bare letter in every row told nobody
+    // anything, and a template with no icon still falls back to that letter.
+    final icon = templateId == null ? null : templateIcon(templateId!);
+    return Container(
+      width: 34,
+      height: 34,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(color: t.line),
+      ),
+      child: icon == null
+          ? Text(
+              AppIcon.letterOf(name),
+              style: t.p(14, FontWeight.w700, t.ink),
+            )
+          : Icon(icon, size: 18, color: t.ink),
+    );
+  }
+}
+
+
+/// Asks for a new name and saves it on the app. Used by the row menu, so a
+/// draft (which has no page of its own) can be renamed from the list.
+Future<void> renameAppFlow(
+  BuildContext context,
+  AppsStore store,
+  Dash t,
+  AppProject app,
+) async {
+  final ctrl = TextEditingController(text: app.name);
+  final name = await showDialog<String>(
+    context: context,
+    builder: (d) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: AlertDialog(
+        title: Text('إعادة التسمية', style: t.a(17)),
+        content: TextField(
+          key: const Key('row_rename.field'),
+          controller: ctrl,
+          autofocus: true,
+          style: t.p(14, FontWeight.w500, t.ink),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(d).pop(),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            key: const Key('row_rename.save'),
+            onPressed: () => Navigator.of(d).pop(ctrl.text.trim()),
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
     ),
-    child: Text(AppIcon.letterOf(name), style: t.p(14, FontWeight.w700, t.ink)),
   );
+  if (name == null || name.isEmpty || name == app.name) return;
+  await store.rename(app.id, name);
+}
+
+/// Confirms, then deletes the app from the list. Returns true when it went.
+Future<bool> deleteAppFlow(
+  BuildContext context,
+  AppsStore store,
+  Dash t,
+  AppProject app,
+) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (d) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: AlertDialog(
+        title: Text('حذف «${app.name}»؟', style: t.a(17)),
+        content: Text(
+          'هيتحذف من حسابك نهائيًا.',
+          style: t.p(13, FontWeight.w400, t.muted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(d).pop(false),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            key: const Key('row_delete.confirm'),
+            onPressed: () => Navigator.of(d).pop(true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (ok != true) return false;
+  await store.remove(app.id);
+  return true;
 }
