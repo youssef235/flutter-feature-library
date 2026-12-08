@@ -181,6 +181,8 @@ class _BookingCard extends StatelessWidget {
             child: Text(
               label,
               style: MidnightType.label.copyWith(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
                 color: accent ? Midnight.action : Midnight.muted,
               ),
             ),
@@ -189,31 +191,55 @@ class _BookingCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
+      // b7: a 14-radius card, 20 from the sides, 9 apart.
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        margin: const EdgeInsets.only(bottom: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
         decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: Midnight.line)),
+          borderRadius: BorderRadius.circular(MidnightRadius.card),
+          border: Border.all(color: Midnight.line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Container(
+                  key: Key('bookings.card.tile.${booking.id}'),
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Midnight.ink.withValues(alpha: .06),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.event_available,
+                    size: 20,
+                    color: Midnight.muted,
+                  ),
+                ),
+                const SizedBox(width: 9),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         booking.title,
+                        overflow: TextOverflow.ellipsis,
                         style: MidnightType.bodyStrong.copyWith(
                           color: Midnight.ink,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         booking.whenLabel,
                         style: MidnightType.label.copyWith(
                           color: Midnight.muted,
+                          fontSize: 9.5,
                         ),
                       ),
                       if (booking.badge != null) ...[
@@ -232,24 +258,32 @@ class _BookingCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 9,
-                    vertical: 5,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    border: Border.all(
-                      color: _statusColor(booking.statusText),
+                    color: _statusColor(booking.statusText).withValues(
+                      alpha: .13,
                     ),
+                    borderRadius: BorderRadius.circular(7),
                   ),
                   child: Text(
                     booking.statusText,
-                    style: MidnightType.label.copyWith(
+                    style: MidnightType.bodyStrong.copyWith(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
                       color: _statusColor(booking.statusText),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-              Row(
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.only(top: 8),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: Midnight.line)),
+              ),
+              child: Row(
                 children: [
                   if (booking.reschedulable)
                     action('إعادة جدولة', onReschedule),
@@ -263,11 +297,13 @@ class _BookingCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: MidnightType.label.copyWith(
                         color: Midnight.muted,
+                        fontSize: 10,
                       ),
                     ),
                   ),
                 ],
               ),
+            ),
           ],
         ),
       ),
