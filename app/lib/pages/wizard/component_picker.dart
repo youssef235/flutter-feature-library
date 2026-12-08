@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../apps_store.dart';
 import '../../components_screen.dart';
+import '../../platform_flags.dart';
 import '../../component_info.dart';
 import '../../ui/fade_image.dart';
 import '../../ui/feature_icon_assets.dart';
@@ -39,8 +40,12 @@ class ComponentPickerState extends State<ComponentPicker> {
   _PickFilter _filter = _PickFilter.all;
   final Set<String> _collapsed = {};
 
-  List<FeatureModule> get _allowed =>
-      widget.features.where((f) => widget.template.allows(f.id)).toList();
+  List<FeatureModule> get _allowed => widget.features
+      .where((f) => widget.template.allows(f.id))
+      // A feature the platform switched off is dropped before the app is
+      // created, so offering it here would add a card that never lands.
+      .where((f) => darkModeEnabled || f.id != 'theme_mode')
+      .toList();
 
   /// Recommended partners of [id] that this template offers and the user
   /// has not chosen yet. These are suggestions, never hard requirements:

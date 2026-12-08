@@ -152,4 +152,18 @@ void main() {
       expect(find.byKey(const Key('preview.inline')), findsNothing);
     },
   );
+  testWidgets('a feature the platform switched off is never offered', (
+    tester,
+  ) async {
+    // darkModeEnabled is false (platform_flags.dart): the wizard drops
+    // theme_mode before creating, so the card must not be offered either.
+    await _openComponents(tester);
+    await tester.enterText(
+      find.byKey(const Key('component-search')),
+      'المظهر',
+    );
+    await tester.pump();
+    expect(find.text('مفيش مكوّن بالاسم ده.'), findsOneWidget);
+    expect(find.textContaining('المظهر (فاتح / داكن)'), findsNothing);
+  });
 }
