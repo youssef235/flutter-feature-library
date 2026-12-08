@@ -102,39 +102,48 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     ],
                   );
           }
-          Widget tab(int i, String label) => Expanded(
-            child: GestureDetector(
-              onTap: () => setState(() => _tab = i),
-              behavior: HitTestBehavior.opaque,
-              child: Container(
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: _tab == i ? Midnight.ink : Colors.transparent,
-                      width: 1.5,
+          // r12: two pill tabs, 11.5/800, the active one on the tint's own
+          // gradient with the tint's ink on top.
+          Widget tab(int i, String label, Key key) {
+            final on = _tab == i;
+            return Expanded(
+              child: GestureDetector(
+                key: key,
+                onTap: () => setState(() => _tab = i),
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  decoration: BoxDecoration(
+                    gradient: on ? tint.gradient : null,
+                    color: on ? null : Midnight.ink.withValues(alpha: .04),
+                    borderRadius: BorderRadius.circular(MidnightRadius.image),
+                    border: on ? null : Border.all(color: Midnight.line),
+                  ),
+                  child: Text(
+                    label,
+                    style: MidnightType.bodyStrong.copyWith(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: on ? tint.ink : Midnight.muted,
                     ),
                   ),
                 ),
-                child: Text(
-                  label,
-                  style: MidnightType.bodyStrong.copyWith(
-                    color: _tab == i ? Midnight.ink : Midnight.muted,
-                  ),
-                ),
               ),
-            ),
-          );
+            );
+          }
           return Column(
             children: [
               const MidnightAppBar(title: 'طلباتي'),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: Midnight.line)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 11),
+                child: Row(
+                  children: [
+                    tab(0, 'جارية', const Key('orders.tab.ongoing')),
+                    const SizedBox(width: 8),
+                    tab(1, 'سابقة', const Key('orders.tab.past')),
+                  ],
                 ),
-                child: Row(children: [tab(0, 'جارية'), tab(1, 'سابقة')]),
               ),
               Expanded(child: body),
             ],
