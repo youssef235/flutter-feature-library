@@ -10,6 +10,7 @@ import '../../dashboard_pages.dart';
 import '../../shell/embed_route.dart';
 import '../../shell/inline_preview.dart';
 import '../../shell/phone_frame.dart';
+import '../../pages/design_section.dart';
 import '../../pages/wizard/component_picker.dart';
 import '../../apps_store.dart';
 import 'features_page.dart';
@@ -161,6 +162,10 @@ class _Main extends StatelessWidget {
       _BuildState(t: t, app: app),
       const SizedBox(height: 24),
       _Delivery(t: t, store: store, app: app),
+      const SizedBox(height: 24),
+      // The app's colours, above the preview they change: a pick saves on the
+      // spot and the panel under it reloads with the new look.
+      DesignSection(store: store, app: app),
       const SizedBox(height: 24),
       _Preview(t: t, app: app),
       const SizedBox(height: 24),
