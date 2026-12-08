@@ -1,12 +1,17 @@
+import 'dart:math' as math;
+
 import '../apps_store.dart';
 import '../ui/dash/shell.dart' show dashDigits;
 import '../ui/pui.dart';
 
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 
 import 'labels.dart';
 
+/// The template carousel: the coverflow from the reference Youssef sent. One
+/// card in the middle at full size, the cards either side smaller and turned
+/// in depth under it, the ones beyond fading out to the edge. The card in the
+/// middle is the choice.
 class TemplateStep extends StatefulWidget {
   const TemplateStep({
     super.key,
@@ -23,42 +28,49 @@ class TemplateStep extends StatefulWidget {
   final VoidCallback onContinue;
 
   /// The dashboard already draws the title, the step bar and its own next
-  /// button, so the same wheel is embedded there without this step's header
-  /// and summary bar.
+  /// button, so the same carousel is embedded there without this step's
+  /// header and summary bar.
   final bool showHeader;
 
   @override
   State<TemplateStep> createState() => _TemplateStepState();
 }
 
-/// The template wheel: one card in the middle at full size, the neighbours
-/// turned away in depth either side, and a swipe that brings the next card to
-/// the centre. Whatever sits in the centre is the chosen template, so the
-/// wheel is the picker and the card's own button repeats it.
-class _TemplateStepState extends State<TemplateStep> {
-  /// Every real template. The blank start is a button under the wheel, not an
-  /// empty card sitting in the row.
+/// The templates that ship a picture. Everything else draws its own icon.
+bool _hasArt(AppTemplate t) =>
+    const {'bookings', 'store', 'restaurant'}.contains(t.id);
+
+class _TemplateStepState extends State<TemplateStep>
+    with TickerProviderStateMixin {
+  /// Every real template. The blank start is a button under the carousel, not
+  /// an empty card sitting in it.
   late final List<AppTemplate> _wheel = AppTemplate.all
       .where((t) => t.id != 'blank')
       .toList();
 
   late int _index = () {
     final at = _wheel.indexWhere((t) => t.id == widget.selected?.id);
-    return at < 0 ? 0 : at;
+    // Opening on the middle card leaves a neighbour on both sides, the way
+    // the reference shows the carousel; the ends are one arrow away.
+    return at < 0 ? _wheel.length ~/ 2 : at;
   }();
 
-  PageController? _controller;
-  double? _fraction;
+  /// Where the carousel is, in cards: 0 is the first card centred, 1.4 is a
+  /// card and a half to the left. The pointer moves this number directly, so
+  /// the cards follow the drag with no delay; letting go snaps it.
+  late double _pos = _index.toDouble();
 
-  /// The wheel runs on a long page list and wraps with `% _wheel.length`, so
-  /// a card always has a neighbour on both sides, the way a date wheel does.
-  int get _start => _wheel.length * 100 + _index;
+  /// One card step in pixels, set by the last layout.
+  double _step = 260;
+
+  AnimationController? _snap;
 
   @override
   void initState() {
     super.initState();
     // The card in the middle is the choice, so a step that opens with nothing
-    // picked takes the centred one instead of leaving a wheel with no answer.
+    // picked takes the centred one instead of leaving a carousel with no
+    // answer.
     if (widget.selected == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && widget.selected == null) widget.onPick(_wheel[_index]);
@@ -69,119 +81,89 @@ class _TemplateStepState extends State<TemplateStep> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final width = MediaQuery.sizeOf(context).width;
-    // A phone shows one card with a slice of its neighbours; a wide screen
-    // leaves more of them visible so the wheel reads as a wheel.
-    final fraction = width >= 1000 ? 0.34 : (width < 520 ? 0.76 : 0.5);
-    if (_fraction == fraction && _controller != null) return;
-    _fraction = fraction;
-    final old = _controller;
-    _controller = PageController(
-      initialPage: _start,
-      viewportFraction: fraction,
-    );
-    if (old != null) {
-      // Disposing during a build is not allowed; the old controller is not in
-      // the tree any more by the next frame.
-      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    // The art is decoded off the frame clock the first time it is asked for,
+    // which shows as a blank card for a beat. Warm it now.
+    for (final t in _wheel) {
+      if (_hasArt(t)) {
+        precacheImage(AssetImage('assets/templates/${t.id}.webp'), context);
+      }
     }
   }
 
   @override
   void dispose() {
-    _controller?.dispose();
+    _snap?.dispose();
     super.dispose();
   }
 
   void _settle(int i) {
-    final at = i % _wheel.length;
-    if (at == _index) return;
-    setState(() => _index = at);
-    widget.onPick(_wheel[at]);
+    if (i == _index) return;
+    setState(() => _index = i);
+    widget.onPick(_wheel[i]);
   }
 
-  /// What the wheel asks the card to draw, for a page this far from centre.
-  Widget _page(int i, double offset, double artHeight) {
-    final t = _wheel[i];
-    final t1 = offset.clamp(-1.6, 1.6);
-    final away = t1.abs();
-    final shrink = 1 - away * 0.2;
-    return Transform.translate(
-      // The cards either side sit lower and further out: the arc, not a row.
-      offset: Offset(t1 * 18, away * 26),
-      child: Transform(
-        alignment: Alignment.center,
-        transform: Matrix4.identity()
-          ..setEntry(3, 2, 0.0016)
-          ..rotateY(t1 * 0.6)
-          ..scaleByDouble(shrink, shrink, 1, 1),
-        child: Opacity(
-          opacity: (1 - away * 0.45).clamp(0.35, 1),
-          child: TypeCard(
-            template: t,
-            // Only the card in the middle is the choice; the ones either side
-            // offer themselves and turn to the centre when tapped.
-            selected: i == _index,
-            onTap: () => _goTo(i),
-            artHeight: artHeight,
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Turns the wheel to a card, the way a swipe settles on it. The wheel
-  /// wraps, so a step takes the shorter way round.
-  void _goTo(int i) {
-    final n = _wheel.length;
-    final at = i % n;
-    final c = _controller;
-    if (c == null || !c.hasClients) {
-      _settle(at);
+  /// Glides to a card and settles on it. The arrows and a tap on a side card
+  /// take this road; a drag moves [_pos] itself.
+  void _glideTo(double target) {
+    final last = (_wheel.length - 1).toDouble();
+    final to = target.clamp(0.0, last);
+    _snap?.dispose();
+    if ((to - _pos).abs() < 0.001) {
+      _settle(to.round());
       return;
     }
-    final cur = c.page?.round() ?? _start;
-    var delta = at - (cur % n);
-    if (delta > n / 2) delta -= n;
-    if (delta < -n / 2) delta += n;
-    c.animateToPage(
-      cur + delta,
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
+    final from = _pos;
+    final c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 330),
     );
+    _snap = c;
+    final curve = CurvedAnimation(parent: c, curve: Curves.easeOutCubic);
+    c.addListener(() => setState(() => _pos = from + (to - from) * curve.value));
+    c.addStatusListener((s) {
+      if (s == AnimationStatus.completed) {
+        _settle(to.round());
+        if (identical(_snap, c)) _snap = null;
+        c.dispose();
+      }
+    });
+    c.forward();
   }
 
-  /// A round arrow under the wheel: the same move as a drag, for a mouse that
-  /// does not drag or a card at the end of the wheel.
-  Widget _arrow({
-    required Key key,
-    required IconData icon,
-    required VoidCallback? onTap,
-  }) => GestureDetector(
-    key: key,
-    onTap: onTap,
-    child: Container(
-      width: 34,
-      height: 34,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: onTap == null ? Pui.surface2 : Pui.surface,
-        shape: BoxShape.circle,
-        border: Border.all(color: Pui.line),
-      ),
-      child: Icon(
-        icon,
-        size: 20,
-        color: onTap == null ? Pui.muted.withValues(alpha: .35) : Pui.ink,
-      ),
-    ),
-  );
+  void _dragStart(DragStartDetails _) {
+    _snap?.dispose();
+    _snap = null;
+  }
+
+  void _dragUpdate(DragUpdateDetails d) {
+    final last = (_wheel.length - 1).toDouble();
+    // The next card sits to the left in Arabic, so a drag to the left moves
+    // the carousel forward.
+    setState(() => _pos = (_pos - d.delta.dx / _step).clamp(0.0, last));
+  }
+
+  void _dragEnd(DragEndDetails d) {
+    final v = -d.velocity.pixelsPerSecond.dx / _step;
+    var target = _pos.roundToDouble();
+    // A flick carries to the next card even if the drag stopped short.
+    if (v.abs() > 1.2) target = v > 0 ? _pos.ceilToDouble() : _pos.floorToDouble();
+    _glideTo(target);
+  }
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final artHeight = width >= 1000 ? 240.0 : (width < 520 ? 170.0 : 190.0);
-    final controller = _controller!;
+    // The reference is measured off an 800px-wide gallery: the centre card is
+    // 32% of the width, 1.27 as tall as it is wide, the neighbours 0.63 of it.
+    final cardW = math.min(width * 0.32, 360.0);
+    final cardH = cardW * 1.27;
+    final artH = cardW * 0.62;
+    _step = cardW * 0.78;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final dir = rtl ? -1.0 : 1.0;
+    final canPrev = _pos > 0.001;
+    final canNext = _pos < _wheel.length - 1 - 0.001;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -201,70 +183,109 @@ class _TemplateStepState extends State<TemplateStep> {
           ),
           const SizedBox(height: 14),
         ],
+        // The gap the reference leaves between the header and the cards.
+        const SizedBox(height: 34),
         SizedBox(
-          height: artHeight + 270,
-          child: AnimatedBuilder(
-            animation: controller,
-            builder: (context, _) {
-              final page = controller.hasClients && controller.position.haveDimensions
-                  ? (controller.page ?? _index.toDouble())
-                  : _index.toDouble();
-              return ScrollConfiguration(
-                // A mouse drags the wheel like a finger does; the desktop
-                // defaults drop mouse drags and the cards sat frozen.
-                behavior: _WheelScrollBehavior(),
-                child: PageView.builder(
-                  controller: controller,
-                  // Endless: `% _wheel.length` decides which card a page is.
-                  itemCount: null,
-                  onPageChanged: _settle,
-                  padEnds: true,
-                  clipBehavior: Clip.none,
-                  itemBuilder: (context, i) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    // The card keeps its own height; the wheel's box only has
-                    // to be tall enough to hold it.
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: _page(i % _wheel.length, i - page, artHeight),
+          height: cardH,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final centre = box.maxWidth / 2;
+              final cards = <Widget>[];
+              // Farthest first, so the centred card is painted last and the
+              // neighbours read as sitting under it.
+              final order = [
+                for (var i = 0; i < _wheel.length; i++) i,
+              ]..sort((a, b) {
+                final da = (a - _pos).abs();
+                final db = (b - _pos).abs();
+                return db.compareTo(da);
+              });
+              for (final i in order) {
+                final d = i - _pos;
+                final away = d.abs();
+                if (away > 2.6) continue;
+                final scale = math.pow(0.63, away).toDouble();
+                // Spacing shrinks with distance, the way perspective does.
+                final shift =
+                    dir * d.sign * cardW * (0.78 * away - 0.08 * math.min(away, 2.5) * math.min(away, 2.5));
+                final fade = (1 - 0.35 * away).clamp(0.0, 1.0);
+                final angle = -dir * d.sign * math.min(away, 2.2) * 0.45;
+                final isCentre = away < 0.5;
+                cards.add(
+                  Positioned(
+                    left: centre - cardW / 2 + shift,
+                    top: away * 6,
+                    width: cardW,
+                    height: cardH,
+                    child: Opacity(
+                      opacity: fade,
+                      child: Transform(
+                        alignment: Alignment.center,
+                        transform: Matrix4.identity()
+                          ..setEntry(3, 2, 0.001)
+                          ..rotateY(angle)
+                          ..scaleByDouble(scale, scale, 1, 1),
+                        child: RepaintBoundary(
+                          child: TypeCard(
+                            template: _wheel[i],
+                            selected: isCentre,
+                            compact: !isCentre,
+                            artHeight: artH,
+                            onTap: () => _glideTo(i.toDouble()),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                );
+              }
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragStart: _dragStart,
+                onHorizontalDragUpdate: _dragUpdate,
+                onHorizontalDragEnd: _dragEnd,
+                child: Stack(clipBehavior: Clip.none, children: cards),
               );
             },
           ),
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            _arrow(
-              key: const Key('template.prev'),
-              icon: Icons.chevron_right,
-              onTap: () => _goTo(_index - 1),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              '${dashDigits('${_index + 1}')} من ${dashDigits('${_wheel.length}')}',
-              key: const Key('template.counter'),
-              style: const TextStyle(
-                color: Pui.muted,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+        const SizedBox(height: 31),
+        // The two round arrows, centred, the way the reference has them.
+        Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _arrow(
+                key: const Key('template.prev'),
+                icon: Icons.arrow_back_rounded,
+                onTap: canPrev ? () => _glideTo(_pos.roundToDouble() - 1) : null,
               ),
+              const SizedBox(width: 12),
+              _arrow(
+                key: const Key('template.next'),
+                icon: Icons.arrow_forward_rounded,
+                onTap: canNext ? () => _glideTo(_pos.roundToDouble() + 1) : null,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Center(
+          child: Text(
+            '${dashDigits('${_index + 1}')} من ${dashDigits('${_wheel.length}')}',
+            key: const Key('template.counter'),
+            style: const TextStyle(
+              color: Pui.muted,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
             ),
-            const SizedBox(width: 6),
-            _arrow(
-              key: const Key('template.next'),
-              icon: Icons.chevron_left,
-              onTap: () => _goTo(_index + 1),
-            ),
-            const Spacer(),
-            TextButton(
-              key: const Key('template.blank'),
-              onPressed: () => widget.onPick(AppTemplate.blank),
-              child: const Text('ابدأ من الصفر'),
-            ),
-          ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        TextButton(
+          key: const Key('template.blank'),
+          onPressed: () => widget.onPick(AppTemplate.blank),
+          child: const Text('ابدأ من الصفر'),
         ),
         if (widget.showHeader) ...[
           const SizedBox(height: 10),
@@ -274,7 +295,33 @@ class _TemplateStepState extends State<TemplateStep> {
     );
   }
 
-  /// The bar under the wheel: what is picked, and the one way forward.
+  /// A round arrow under the carousel: a light ring with an arrow in it, dim
+  /// at the ends of the list where there is nowhere to go.
+  Widget _arrow({
+    required Key key,
+    required IconData icon,
+    required VoidCallback? onTap,
+  }) => GestureDetector(
+    key: key,
+    onTap: onTap,
+    child: Container(
+      width: 34,
+      height: 34,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Pui.surface,
+        shape: BoxShape.circle,
+        border: Border.all(color: onTap == null ? Pui.surface2 : Pui.line),
+      ),
+      child: Icon(
+        icon,
+        size: 17,
+        color: onTap == null ? Pui.muted.withValues(alpha: .35) : Pui.ink,
+      ),
+    ),
+  );
+
+  /// The bar under the carousel: what is picked, and the one way forward.
   Widget _summary(double width) {
     final picked = widget.selected;
     final line = Text(
@@ -313,7 +360,13 @@ class _TemplateStepState extends State<TemplateStep> {
         border: Border.all(color: Pui.line),
       ),
       child: width >= 720
-          ? Row(children: [Expanded(child: line), const SizedBox(width: 12), button])
+          ? Row(
+              children: [
+                Expanded(child: line),
+                const SizedBox(width: 12),
+                button,
+              ],
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [line, const SizedBox(height: 10), button],
@@ -322,31 +375,34 @@ class _TemplateStepState extends State<TemplateStep> {
   }
 }
 
-
+/// One template card. The centred one carries everything; a neighbour carries
+/// the art and its name, a shade darker, the way the reference has them.
 class TypeCard extends StatelessWidget {
   const TypeCard({
     super.key,
     required this.template,
     required this.selected,
     required this.onTap,
-    this.artHeight = 330,
+    required this.artHeight,
+    this.compact = false,
   });
 
   final AppTemplate template;
   final bool selected;
   final VoidCallback onTap;
   final double artHeight;
+  final bool compact;
 
   Widget _stat(IconData icon, String text) => Expanded(
     child: Column(
       children: [
-        Icon(icon, size: 22, color: Pui.muted),
+        Icon(icon, size: 20, color: Pui.muted),
         const SizedBox(height: 4),
         Text(
           text,
           style: const TextStyle(
             color: Pui.ink,
-            fontSize: 12,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -356,184 +412,173 @@ class TypeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasArt = const {'bookings', 'store', 'restaurant'}.contains(
-      template.id,
-    );
+    final art = _hasArt(template)
+        ? ClipPath(
+            clipper: const _WaveClipper(),
+            child: Image.asset(
+              'assets/templates/${template.id}.webp',
+              height: double.infinity,
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
+          )
+        : Container(
+            alignment: Alignment.center,
+            color: Pui.surface2,
+            child: const Icon(
+              Icons.widgets_outlined,
+              size: 42,
+              color: Pui.muted,
+            ),
+          );
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: const Duration(milliseconds: 180),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: Pui.surface,
-          borderRadius: BorderRadius.circular(26),
+          color: compact ? Pui.surface2 : Pui.surface,
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: selected ? Pui.accent : Pui.line,
             width: selected ? 2 : 1,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Pui.ink.withValues(alpha: .06),
+              blurRadius: 26,
+              offset: const Offset(0, 12),
+            ),
+          ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (hasArt)
-              SizedBox(
-                height: artHeight,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: ClipPath(
-                        clipper: const _WaveClipper(),
-                        child: Image.asset(
-                          'assets/templates/${template.id}.webp',
-                          fit: BoxFit.cover,
-                          filterQuality: FilterQuality.high,
-                          isAntiAlias: true,
-                          excludeFromSemantics: true,
-                        ),
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: CustomPaint(painter: _WaveEdge(color: Pui.line)),
-                      ),
-                    ),
-                    if (template.kind != template.title || template.id == 'store')
-                      PositionedDirectional(
-                        top: 12,
-                        start: 12,
-                        child: Row(
-                          children: [
-                            if (template.kind != template.title)
-                              _ArtChip(text: template.kind),
-                            if (template.kind != template.title &&
-                                template.id == 'store')
-                              const SizedBox(width: 6),
-                            if (template.id == 'store')
-                              const _ArtChip(text: 'جديد'),
-                          ],
-                        ),
-                      ),
-                    if (selected)
-                      PositionedDirectional(
-                        top: 12,
-                        end: 12,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: Pui.accent,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: const Icon(
-                            Icons.check_rounded,
-                            size: 16,
-                            color: Color(0xFFFFFFFF),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              )
-            else
-              Container(
-                height: 120,
-                color: Pui.surface2,
-                child: Icon(templateIcon(template.id), color: Pui.ink),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
-              child: Column(
+        child: compact
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    template.title,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Pui.ink,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    template.blurb,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Pui.muted,
-                      fontSize: 12.5,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      _stat(
-                        Icons.settings_outlined,
-                        '${dashDigits('${template.components.length}')} مكونات',
-                      ),
-                      Container(width: 1, height: 36, color: Pui.line),
-                      _stat(
-                        Icons.grid_view_rounded,
-                        screensLabel(template.screens),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Container(
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: selected ? Pui.accent : Pui.surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Pui.accent),
-                    ),
+                  Expanded(child: art),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                     child: Text(
-                      selected ? 'القالب المحدد' : 'اختر القالب',
-                      style: TextStyle(
-                        color: selected ? const Color(0xFFFFFFFF) : Pui.accent,
-                        fontSize: 14,
+                      template.title,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Pui.ink,
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
                 ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: artHeight,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: art),
+                        Positioned(
+                          top: 12,
+                          left: 12,
+                          child: Container(
+                            width: 26,
+                            height: 26,
+                            alignment: Alignment.center,
+                            decoration: const BoxDecoration(
+                              color: Pui.accent,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.check_rounded,
+                              size: 16,
+                              color: Color(0xFFFFFFFF),
+                            ),
+                          ),
+                        ),
+                        if (template.id == 'store')
+                          const Positioned(
+                            top: 12,
+                            right: 12,
+                            child: _ArtChip(text: 'جديد'),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                    child: Column(
+                      children: [
+                        Text(
+                          template.title,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Pui.ink,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          template.blurb,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Pui.muted,
+                            fontSize: 12.5,
+                            height: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            _stat(
+                              Icons.settings_outlined,
+                              '${dashDigits('${template.components.length}')} مكونات',
+                            ),
+                            Container(width: 1, height: 32, color: Pui.line),
+                            _stat(
+                              Icons.grid_view_rounded,
+                              screensLabel(template.screens),
+                            ),
+                          ],
+                        ),
+                        const Spacer(),
+                        Container(
+                          height: 42,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: selected ? Pui.accent : Pui.accentSoft,
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: Text(
+                            selected ? 'القالب المحدد' : 'اختر القالب',
+                            style: TextStyle(
+                              color: selected
+                                  ? const Color(0xFFFFFFFF)
+                                  : Pui.accent,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }
-}
-
-/// Draws the same curve the art is clipped to, so the wave is visible even
-/// when the picture itself fades to white at its bottom edge.
-class _WaveEdge extends CustomPainter {
-  const _WaveEdge({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final y = size.height - 26;
-    final path = Path()
-      ..moveTo(w, y)
-      ..quadraticBezierTo(w * 0.75, y + 26, w * 0.5, y)
-      ..quadraticBezierTo(w * 0.25, y - 26, 0, y);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_WaveEdge old) => old.color != color;
 }
 
 /// A small label that sits on the art, the way a pricing card marks its plan.
@@ -584,107 +629,4 @@ class _WaveClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_WaveClipper oldClipper) => false;
-}
-
-/// The dashed «ابدأ من الصفر» card: no template, every component picked by hand.
-class BlankTypeCard extends StatelessWidget {
-  const BlankTypeCard({
-    super.key,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: CustomPaint(
-      painter: _DashedBorder(color: selected ? Pui.accent : Pui.line),
-      child: Container(
-        decoration: BoxDecoration(
-          color: selected ? Pui.surface2 : Pui.surface,
-          borderRadius: BorderRadius.circular(26),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Pui.surface2,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Pui.line),
-              ),
-              child: const Icon(Icons.add_rounded, size: 28, color: Pui.ink),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'ابدأ من الصفر',
-              style: TextStyle(
-                color: Pui.ink,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'بدون قالب — ركّب كل المكونات بنفسك',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Pui.muted, fontSize: 12.5, height: 1.5),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _DashedBorder extends CustomPainter {
-  const _DashedBorder({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    const dash = 6.0;
-    const gap = 4.0;
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(26)),
-      );
-    for (final metric in path.computeMetrics()) {
-      var d = 0.0;
-      while (d < metric.length) {
-        canvas.drawPath(metric.extractPath(d, d + dash), paint);
-        d += dash + gap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedBorder old) => old.color != color;
-}
-
-/// Lets a mouse drag the wheel the way a finger does. Flutter's desktop
-/// defaults leave mouse drags out, so a laptop with no touchpad never moved
-/// the cards.
-class _WheelScrollBehavior extends MaterialScrollBehavior {
-  @override
-  Set<PointerDeviceKind> get dragDevices => const {
-    PointerDeviceKind.touch,
-    PointerDeviceKind.mouse,
-    PointerDeviceKind.trackpad,
-    PointerDeviceKind.stylus,
-    PointerDeviceKind.invertedStylus,
-  };
 }

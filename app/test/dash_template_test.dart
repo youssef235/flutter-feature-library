@@ -61,11 +61,15 @@ void main() {
     // The route draws the same step the wizard does, not an older picker.
     expect(find.byType(TemplateStep), findsOneWidget);
 
-    // The card in the middle is the first of the wheel, and it is the pick:
-    // the dashboard's own note says so without anyone tapping a card.
-    expect(find.text(wheel.first.title), findsWidgets);
-    expect(find.text(wheel.first.blurb), findsOneWidget);
+    // The carousel opens on its middle card, and that card is the pick: the
+    // dashboard's own note says so without anyone tapping a card. The
+    // neighbours carry only their name.
+    final centred = wheel[wheel.length ~/ 2];
+    expect(find.text(centred.blurb), findsOneWidget);
     expect(find.textContaining('القالب المختار'), findsOneWidget);
+    for (final t in wheel.where((t) => t.id != centred.id)) {
+      expect(find.text(t.blurb), findsNothing, reason: t.id);
+    }
 
     // The counter counts the wheel, and the blank start is not a card in it.
     final counter = tester.widget<Text>(
@@ -73,7 +77,8 @@ void main() {
     );
     expect(
       counter.data,
-      '${dashDigits('1')} من ${dashDigits('${wheel.length}')}',
+      '${dashDigits('${wheel.length ~/ 2 + 1}')} من '
+      '${dashDigits('${wheel.length}')}',
     );
     expect(find.text(AppTemplate.blank.title), findsNothing);
     expect(find.byKey(const Key('template.blank')), findsOneWidget);

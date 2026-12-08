@@ -116,7 +116,7 @@ void main() {
         tester.widget<Text>(find.byKey(const Key('template.counter'))).data!;
     final before = counter();
     await tester.drag(
-      find.byType(PageView),
+      find.byType(TemplateStep),
       const Offset(-420, 0),
       kind: PointerDeviceKind.mouse,
     );
