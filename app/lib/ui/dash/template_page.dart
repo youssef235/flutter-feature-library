@@ -271,7 +271,11 @@ class TemplatePickerRow extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, box) {
             const gap = 24.0;
-            final w = (box.maxWidth - gap * 2) / 3;
+            const tileWidth = 150.0;
+            final wide = box.maxWidth >= 720;
+            // The three cards share what the row has left beside the tile, so
+            // the whole row stays inside one max width at any size.
+            final w = wide ? (box.maxWidth - gap * 3 - tileWidth) / 3 : 300.0;
             final row = Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -288,16 +292,128 @@ class TemplatePickerRow extends StatelessWidget {
                     ),
                   ),
                 ],
+                const SizedBox(width: gap),
+                // The owner's own app: the blank template, which used to be a
+                // fourth card. It is a tile of its own, with content, never an
+                // empty white box.
+                SizedBox(
+                  width: tileWidth,
+                  child: TemplateAddTile(
+                    selected: picked?.id == AppTemplate.blank.id,
+                    onTap: () => onPick(AppTemplate.blank),
+                  ),
+                ),
               ],
             );
-            // Under 720 three cards stop being readable side by side, so the
-            // row scrolls instead of squeezing or clipping.
-            if (box.maxWidth >= 720) return row;
+            // Under 720 the cards stop being readable side by side, so the row
+            // scrolls instead of squeezing or clipping.
+            if (wide) return row;
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: SizedBox(width: 3 * 340 + gap * 2, child: row),
+              child: SizedBox(width: 3 * w + gap * 3 + tileWidth, child: row),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// The owner's own app, beside the three cards: it picks the blank template,
+/// which opens every component. A tile with its own words, so the row never
+/// ends in an empty white box.
+class TemplateAddTile extends StatefulWidget {
+  const TemplateAddTile({
+    super.key,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  State<TemplateAddTile> createState() => _TemplateAddTileState();
+}
+
+class _TemplateAddTileState extends State<TemplateAddTile> {
+  static const Color lime = Color(0xFFD7F75B);
+  static const Color navy = Color(0xFF0E1220);
+
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = widget.selected;
+    return Semantics(
+      label: 'قالب تطبيق فارغ',
+      button: true,
+      selected: selected,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          key: const Key('template.picker.blank'),
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            height: 300,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: selected || _hovered ? lime : const Color(0xFFE3E6EF),
+                width: 2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: navy.withValues(alpha: .08),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: const BoxDecoration(
+                    color: lime,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.add, size: 22, color: navy),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'ابنِ بنفسك',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Alexandria',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: navy,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'تطبيق فاضي، تختار مكوّناته بنفسك',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'IBMPlexSansArabic',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF5B6070),
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

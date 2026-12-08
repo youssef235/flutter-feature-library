@@ -96,4 +96,31 @@ void main() {
     expect(find.byType(DashTick), findsWidgets);
     store.dispose();
   });
+
+  testWidgets('the plus tile picks the blank template, and is never empty', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = AppsStore.memory(api: MemoryAppsApi());
+    final features = await _features();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DashTemplatePage(features: features, store: store),
+      ),
+    );
+    await tester.pump();
+    // The tile has its own words, not an empty white box.
+    expect(find.text('ابنِ بنفسك'), findsOneWidget);
+    final tile = find.byKey(const Key('template.picker.blank'));
+    expect(tile, findsOneWidget);
+    await tester.tap(tile);
+    await tester.pump();
+    // Picking it selects the blank template, the one with every component
+    // open, so the wizard can carry on from here.
+    expect(find.textContaining('القالب المختار'), findsOneWidget);
+    expect(find.textContaining('تطبيق فارغ'), findsWidgets);
+    store.dispose();
+  });
 }

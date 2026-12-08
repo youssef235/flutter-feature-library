@@ -1,0 +1,40 @@
+import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/ui/dash/store_pages.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Which dashboard pages an app gets is decided by the features it carries,
+/// never by its template's name.
+AppProject _app(String id, List<String> components) => AppProject(
+  id: id,
+  name: id,
+  templateId: 'store',
+  components: components,
+  createdAt: 0,
+);
+
+void main() {
+  test('a store app gets the products and categories pages', () {
+    final app = _app('store', ['store_catalog', 'notifications']);
+    expect(StorePageKind.products.showsFor(app), isTrue);
+    expect(StorePageKind.categories.showsFor(app), isTrue);
+    expect(StorePageKind.notifications.showsFor(app), isTrue);
+    expect(StorePageKind.payments.showsFor(app), isTrue);
+  });
+
+  test('a restaurant app gets them from its own catalog feature', () {
+    final app = _app('restaurant', ['catalog', 'cart', 'orders']);
+    expect(StorePageKind.products.showsFor(app), isTrue);
+    expect(StorePageKind.categories.showsFor(app), isTrue);
+    // No notifications feature: the page is not offered, and its address
+    // answers «مش موجودة» instead of showing an empty screen.
+    expect(StorePageKind.notifications.showsFor(app), isFalse);
+  });
+
+  test('an app with no catalog feature gets no catalog pages', () {
+    final app = _app('bookings', ['booking_catalog', 'my_bookings']);
+    expect(StorePageKind.products.showsFor(app), isFalse);
+    expect(StorePageKind.categories.showsFor(app), isFalse);
+    // The single legacy banner belongs to a catalog app, not to this one.
+    expect(StorePageKind.banners.showsFor(app), isFalse);
+  });
+}

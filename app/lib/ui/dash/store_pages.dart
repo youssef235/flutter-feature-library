@@ -37,8 +37,12 @@ enum StorePageKind {
   /// reachable by a direct link either: the address answers «مش موجودة».
   bool showsFor(AppProject app) {
     // Data-driven, never the template's name: the pages exist when the app
-    // carries the catalog feature the endpoints serve.
-    final hasCatalog = app.components.contains('store_catalog');
+    // carries a catalog feature the endpoints serve. The store template has
+    // `store_catalog`, the restaurant its own `catalog`; the endpoints behind
+    // these pages are the app's own, so both kinds get the pages.
+    final hasCatalog =
+        app.components.contains('store_catalog') ||
+        app.components.contains('catalog');
     return switch (this) {
       StorePageKind.products || StorePageKind.categories => hasCatalog,
       // The list when the app picked the feature; the older single banner
