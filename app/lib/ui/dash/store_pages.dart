@@ -563,6 +563,13 @@ void storeSnack(BuildContext context, String message, {bool ok = false}) {
 String storeErrorMessage(Object e) {
   if (e is! ApiException) return 'مش قادر أوصل للسيرفر. جرّب تاني.';
   final code = e.code ?? '';
+  // The server answers in English: say the same thing in the owner's words.
+  const known = <String, String>{
+    'STORE_NOT_EMPTY':
+        'الكتالوج التجريبي بينزل على متجر فاضي بس. المتجر ده فيه أقسام بالفعل.',
+  };
+  final said = known[code];
+  if (said != null) return said;
   if (code.isEmpty || e.message.isEmpty) return 'حصل خطأ غير متوقع. جرّب تاني.';
   return e.message;
 }

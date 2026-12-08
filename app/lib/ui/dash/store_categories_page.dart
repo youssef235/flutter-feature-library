@@ -200,6 +200,8 @@ class _DashStoreCategoriesPageState extends State<DashStoreCategoriesPage> {
     } catch (e) {
       if (!mounted) return;
       storeSnack(context, storeErrorMessage(e));
+      // The empty state may be stale: the store already has content.
+      await _load();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
