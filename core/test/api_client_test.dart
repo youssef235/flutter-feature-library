@@ -127,7 +127,12 @@ void main() {
           throwsA(
             isA<ApiException>()
                 .having((e) => e.code, 'code', 'SLOT_TAKEN')
-                .having((e) => e.message, 'message', 'm'),
+                .having(
+                  (e) => e.message,
+                  'message',
+                  serverErrorMessages['SLOT_TAKEN'],
+                )
+                .having((e) => e.rawMessage, 'rawMessage', 'm'),
           ),
         );
       }
@@ -158,7 +163,7 @@ void main() {
     });
 
     test(
-      'surfaces the Spring Boot `message` field from error bodies',
+      'an English body message never reaches the screen; it is kept raw',
       () async {
         final client = HttpApiClient(
           baseUrl: 'https://api.example.com/v1/',
@@ -172,15 +177,38 @@ void main() {
         expect(
           client.postJson('login'),
           throwsA(
-            isA<ApiException>().having(
-              (e) => e.message,
-              'message',
-              'Wrong email or password.',
-            ),
+            isA<ApiException>()
+                .having((e) => e.message, 'message', genericServerMessage)
+                .having(
+                  (e) => e.rawMessage,
+                  'rawMessage',
+                  'Wrong email or password.',
+                ),
           ),
         );
       },
     );
+
+    test('an Arabic body message is shown as the server wrote it', () async {
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/v1/',
+        client: MockClient(
+          (request) async =>
+              http.Response(
+                jsonEncode({'message': 'الرقم مسجل قبل كده'}),
+                409,
+                headers: {'content-type': 'application/json; charset=utf-8'},
+              ),
+        ),
+      );
+      expect(
+        client.postJson('signup'),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.message, 'message', 'الرقم مسجل قبل كده'),
+        ),
+      );
+    });
   });
 
   group('bearerToken', () {

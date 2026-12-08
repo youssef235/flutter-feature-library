@@ -139,7 +139,7 @@ void main() {
     );
 
     test(
-      'converts a Spring error body into AuthException with its message',
+      'converts a Spring error body into AuthException with Arabic copy',
       () {
         final repo = SpringBootAuthRepository(
           apiClient: HttpApiClient(
@@ -159,10 +159,12 @@ void main() {
             password: 'password123',
           ),
           throwsA(
+            // The server wrote English; the customer sees Arabic, and the
+            // original words go to the log with the status code.
             isA<AuthException>().having(
               (e) => e.message,
               'message',
-              'Account disabled.',
+              genericServerMessage,
             ),
           ),
         );

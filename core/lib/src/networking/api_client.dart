@@ -5,9 +5,16 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' as http_parser;
 
+import 'server_messages.dart';
+
 /// Failure returned by an [ApiClient] call.
 final class ApiException implements Exception {
-  const ApiException(this.message, {this.statusCode, this.code});
+  const ApiException(
+    this.message, {
+    this.statusCode,
+    this.code,
+    this.rawMessage,
+  });
 
   final String message;
   final int? statusCode;
@@ -15,6 +22,10 @@ final class ApiException implements Exception {
   /// Machine-readable error code from the body (`code`, else `error`),
   /// e.g. SLOT_TAKEN. Null when the body carries none.
   final String? code;
+
+  /// The server's own words, kept for the log. [message] is what a customer
+  /// may see, so this is the only place the original text survives.
+  final String? rawMessage;
 
   @override
   String toString() =>
@@ -284,7 +295,18 @@ final class HttpApiClient
       } catch (_) {
         // Non-JSON error body: keep the generic message.
       }
-      throw ApiException(message, statusCode: response.statusCode, code: code);
+      // The server's English text never reaches a screen: the code decides the
+      // Arabic line, and the original words go to the log with the code.
+      final shown = arabicErrorMessage(code, message);
+      if (shown != message) {
+        logServerError(status: response.statusCode, code: code, raw: message);
+      }
+      throw ApiException(
+        shown,
+        statusCode: response.statusCode,
+        code: code,
+        rawMessage: message,
+      );
     }
     final Object? decoded;
     try {

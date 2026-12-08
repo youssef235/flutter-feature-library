@@ -10,6 +10,7 @@ export 'src/theme/app_spacing.dart';
 export 'src/theme/app_frame.dart';
 export 'src/theme/app_theme.dart';
 export 'src/networking/api_client.dart';
+export 'src/networking/server_messages.dart';
 export 'src/storage/key_value_store.dart';
 export 'src/events/event_bus.dart';
 export 'src/navigation/feature_module.dart';
