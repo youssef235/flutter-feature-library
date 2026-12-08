@@ -1,5 +1,6 @@
 import 'package:banna_app/apps_api.dart';
 import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/ui/dash/apps_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/memory_apps_api.dart';
@@ -79,4 +80,38 @@ void main() {
     // And the store the screens read shows it too.
     expect(store.byId(app.id)!.buildStatus, BuildStatus.canceled);
   });
+
+  test(
+    'a cancelled build is its own stage on the dashboard, not a failure',
+    () {
+      AppProject projectWith(String status) => AppProject(
+        id: 'a-1',
+        name: 'متجر',
+        templateId: AppTemplate.all.first.id,
+        components: const [],
+        createdAt: 0,
+        build: AppBuild.fromJson({
+          'buildId': 'b-9',
+          'appId': 'a-1',
+          'status': status,
+        }),
+      );
+
+      final cancelled = projectWith('CANCELED');
+      expect(stageOf(cancelled), AppStage.canceled);
+      expect(stageLabel(stageOf(cancelled)), 'البناء اتلغى');
+      expect(
+        stageLabel(stageOf(cancelled)),
+        isNot(stageLabel(AppStage.failed)),
+      );
+
+      // A build that actually failed still reads as failed.
+      final failed = projectWith('FAILURE');
+      expect(stageOf(failed), AppStage.failed);
+      expect(stageLabel(stageOf(failed)), 'فشل البناء');
+
+      final timedOut = projectWith('TIMED_OUT');
+      expect(stageOf(timedOut), AppStage.failed);
+    },
+  );
 }

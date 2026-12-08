@@ -53,9 +53,9 @@ class DashAppDetailsPage extends StatelessWidget {
                 crumbs: const ['تطبيقاتي', 'تفاصيل التطبيق'],
                 active: 'apps',
                 store: store,
-                onHome: () => Navigator.of(
-                  context,
-                ).pushNamedAndRemoveUntil('/home', (_) => false),
+                onHome: () =>
+                    Navigator.of(context)
+                        .pushNamedAndRemoveUntil('/home', (_) => false),
                 onApps: () => Navigator.of(context).popUntil((r) => r.isFirst),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,9 +64,8 @@ class DashAppDetailsPage extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       'يمكن اتحذف، أو الرابط قديم.',
-                      style: Dash.of(
-                        context,
-                      ).p(12, FontWeight.w400, Dash.of(context).muted),
+                      style: Dash.of(context)
+                          .p(12, FontWeight.w400, Dash.of(context).muted),
                     ),
                   ],
                 ),
@@ -77,9 +76,9 @@ class DashAppDetailsPage extends StatelessWidget {
               crumbs: ['تطبيقاتي', app.name],
               active: 'apps',
               store: store,
-              onHome: () => Navigator.of(
-                context,
-              ).pushNamedAndRemoveUntil('/home', (_) => false),
+              onHome: () =>
+                  Navigator.of(context)
+                      .pushNamedAndRemoveUntil('/home', (_) => false),
               onApps: () => Navigator.of(context).popUntil((r) => r.isFirst),
               child: _Body(
                 t: Dash.of(context),
@@ -112,12 +111,7 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final twoColumns = width >= 1000;
-    final main = _Main(
-      t: t,
-      store: store,
-      features: features,
-      app: app,
-    );
+    final main = _Main(t: t, store: store, features: features, app: app);
     if (!twoColumns) {
       // One column on a phone: the side blocks stack under the main ones
       // instead of disappearing.
@@ -186,10 +180,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 700;
-    final meta = [
-      app.template.title,
-      _stateWord(app),
-    ].join(' · ');
+    final meta = [app.template.title, _stateWord(app)].join(' · ');
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -207,10 +198,7 @@ class _Header extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Flexible(
-              child: Text(
-                meta,
-                style: t.p(12, FontWeight.w400, t.muted),
-              ),
+              child: Text(meta, style: t.p(12, FontWeight.w400, t.muted)),
             ),
           ],
         ),
@@ -269,17 +257,22 @@ class _BuildState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final build = app.build;
+    final canceled = build?.status == BuildStatus.canceled;
     final failed =
         build != null &&
+        !canceled &&
         (build.status == BuildStatus.failure ||
-            build.status == BuildStatus.timedOut ||
-            build.status == BuildStatus.canceled);
+            build.status == BuildStatus.timedOut);
     final ready = app.hasSuccessfulBuild;
     final word = app.building
         ? 'قيد البناء'
+        : canceled
+        ? 'البناء اتلغى'
         : (ready ? 'جاهز' : (failed ? 'فشل البناء' : 'مفيش بيلد لسه'));
     final note = app.building
         ? 'بنبلّغك أول ما يخلص'
+        : canceled
+        ? 'البيلد اتلغى قبل ما يخلص، ومش فشل'
         : (ready
               ? 'آخر بيلد ناجح'
               : (failed
@@ -334,10 +327,7 @@ class _BuildState extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Text(
-                    stage.title,
-                    style: t.p(12, FontWeight.w500, t.ink),
-                  ),
+                  Text(stage.title, style: t.p(12, FontWeight.w500, t.ink)),
                   const Spacer(),
                   Text(
                     _stageWord(stage.status),
@@ -379,11 +369,7 @@ class _Side extends StatelessWidget {
       const SizedBox(height: 12),
       _Info(t, label: 'النوع', value: app.template.title),
       _Info(t, label: 'الحالة', value: _stateWord(app)),
-      _Info(
-        t,
-        label: 'تاريخ الإنشاء',
-        value: _date(app.createdAt),
-      ),
+      _Info(t, label: 'تاريخ الإنشاء', value: _date(app.createdAt)),
       _Info(
         t,
         label: 'المكونات',
@@ -433,9 +419,7 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: t
-        .p(11, FontWeight.w400, t.muted)
-        .copyWith(letterSpacing: 1.1),
+    style: t.p(11, FontWeight.w400, t.muted).copyWith(letterSpacing: 1.1),
   );
 }
 
@@ -445,9 +429,8 @@ String _stateWord(AppProject app) {
   if (app.building) return 'قيد البناء';
   if (app.hasSuccessfulBuild) return 'جاهز';
   final status = app.build?.status;
-  if (status == BuildStatus.failure ||
-      status == BuildStatus.timedOut ||
-      status == BuildStatus.canceled) {
+  if (status == BuildStatus.canceled) return 'البناء اتلغى';
+  if (status == BuildStatus.failure || status == BuildStatus.timedOut) {
     return 'فشل البناء';
   }
   return 'مسودة';
@@ -753,10 +736,7 @@ class _Preview extends StatelessWidget {
           ),
         ),
       ),
-      Text(
-        'معاينة حيّة للتطبيق',
-        style: t.p(11, FontWeight.w400, t.muted),
-      ),
+      Text('معاينة حيّة للتطبيق', style: t.p(11, FontWeight.w400, t.muted)),
     ],
   );
 }
@@ -944,11 +924,7 @@ double? deliveryCardWidth({
 /// are numbered from the newest instead of showing a date that would be made
 /// up.
 class _LastBuilds extends StatefulWidget {
-  const _LastBuilds({
-    required this.t,
-    required this.store,
-    required this.app,
-  });
+  const _LastBuilds({required this.t, required this.store, required this.app});
 
   final Dash t;
   final AppsStore store;
@@ -1113,9 +1089,7 @@ class _DashboardPagesState extends State<_DashboardPages> {
         order: _order,
         hidden: _hidden.toList(),
         labels: labels is Map
-            ? {
-                for (final e in labels.entries) '${e.key}': '${e.value}',
-              }
+            ? {for (final e in labels.entries) '${e.key}': '${e.value}'}
             : const {},
       );
     } catch (_) {

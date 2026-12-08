@@ -19,16 +19,15 @@ import 'template_page.dart';
 
 /// Where one app stands, from its own data only: the last build the server
 /// reported. There is no publish state in the platform, so there is none here.
-enum AppStage { draft, building, failed, ready }
+enum AppStage { draft, building, failed, canceled, ready }
 
 AppStage stageOf(AppProject app) {
   final b = app.build;
   if (b == null) return AppStage.draft;
   return switch (b.status) {
     BuildStatus.success => AppStage.ready,
-    BuildStatus.failure ||
-    BuildStatus.timedOut ||
-    BuildStatus.canceled => AppStage.failed,
+    BuildStatus.failure || BuildStatus.timedOut => AppStage.failed,
+    BuildStatus.canceled => AppStage.canceled,
     _ => AppStage.building,
   };
 }
@@ -37,6 +36,7 @@ String stageLabel(AppStage s) => switch (s) {
   AppStage.draft => 'مسودة',
   AppStage.building => 'قيد البناء',
   AppStage.failed => 'فشل البناء',
+  AppStage.canceled => 'البناء اتلغى',
   AppStage.ready => 'جاهز',
 };
 
@@ -54,7 +54,7 @@ class DashAppsPage extends StatefulWidget {
 }
 
 class _DashAppsPageState extends State<DashAppsPage> {
-  int _tab = 0; // الكل, جاهز, مسودة, قيد البناء, فشل البناء
+  AppStage? _tab; // null = الكل; a build that was cancelled has its own
   String _sort = 'activity'; // آخر نشاط, الاسم
   final TextEditingController _search = TextEditingController();
 
@@ -119,7 +119,7 @@ class _DashAppsPageState extends State<DashAppsPage> {
                 _TabsBar(
                   t,
                   tab: _tab,
-                  onTab: (i) => setState(() => _tab = i),
+                  onTab: (s) => setState(() => _tab = s),
                   search: _search,
                   onSearch: () => setState(() {}),
                   apps: widget.store.apps,
@@ -155,13 +155,7 @@ class _DashAppsPageState extends State<DashAppsPage> {
       return _SkeletonRows(t);
     }
     final q = _search.text.trim();
-    const stageForTab = {
-      1: AppStage.ready,
-      2: AppStage.draft,
-      3: AppStage.building,
-      4: AppStage.failed,
-    };
-    final want = stageForTab[_tab];
+    final want = _tab;
     var apps = store.apps.where((a) {
       if (want != null && stageOf(a) != want) return false;
       return q.isEmpty || a.name.contains(q);
@@ -173,7 +167,7 @@ class _DashAppsPageState extends State<DashAppsPage> {
             : (a, b) => b.createdAt.compareTo(a.createdAt),
       );
     if (apps.isEmpty) {
-      final searching = q.isNotEmpty || _tab != 0;
+      final searching = q.isNotEmpty || _tab != null;
       return _EmptyState(
         t,
         title: searching ? 'مفيش تطبيق بالاسم ده' : 'لسه مفيش تطبيق',
@@ -185,7 +179,7 @@ class _DashAppsPageState extends State<DashAppsPage> {
         onSecondary: searching
             ? () {
                 _search.clear();
-                setState(() => _tab = 0);
+                setState(() => _tab = null);
               }
             : null,
       );
@@ -206,10 +200,12 @@ class _Head extends StatelessWidget {
     final apps = store.apps;
     final building = apps.where((a) => stageOf(a) == AppStage.building).length;
     final failed = apps.where((a) => stageOf(a) == AppStage.failed).length;
+    final canceled = apps.where((a) => stageOf(a) == AppStage.canceled).length;
     final bits = <String>[
       dashCount(apps.length, dashApps),
       if (building > 0) 'واحد قيد البناء',
       if (failed > 0) 'واحد فشل بناؤه',
+      if (canceled > 0) 'واحد اتلغى بناؤه',
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,8 +242,8 @@ class _TabsBar extends StatelessWidget {
   });
 
   final Dash t;
-  final int tab;
-  final ValueChanged<int> onTab;
+  final AppStage? tab;
+  final ValueChanged<AppStage?> onTab;
   final TextEditingController search;
   final VoidCallback onSearch;
   final List<AppProject> apps;
@@ -256,13 +252,16 @@ class _TabsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const labels = ['الكل', 'جاهز', 'مسودة', 'قيد البناء', 'فشل البناء'];
-    final counts = [
-      apps.length,
-      apps.where((a) => stageOf(a) == AppStage.ready).length,
-      apps.where((a) => stageOf(a) == AppStage.draft).length,
-      apps.where((a) => stageOf(a) == AppStage.building).length,
-      apps.where((a) => stageOf(a) == AppStage.failed).length,
+    // A cancelled build is not a failure, so it gets its own filter. It only
+    // appears when one exists, so the dashboard keeps its five states else.
+    final canceled = apps.where((a) => stageOf(a) == AppStage.canceled).length;
+    final filters = <(String, AppStage?)>[
+      ('الكل', null),
+      ('جاهز', AppStage.ready),
+      ('مسودة', AppStage.draft),
+      ('قيد البناء', AppStage.building),
+      ('فشل البناء', AppStage.failed),
+      if (canceled > 0) ('البناء اتلغى', AppStage.canceled),
     ];
     final narrow = MediaQuery.sizeOf(context).width < 900;
     final searchBox = Container(
@@ -294,14 +293,16 @@ class _TabsBar extends StatelessWidget {
     );
 
     final chips = <Widget>[
-      for (var i = 0; i < labels.length; i++) ...[
+      for (var i = 0; i < filters.length; i++) ...[
         if (i > 0) const SizedBox(width: 8),
         DashChip(
           t,
-          label: labels[i],
-          count: counts[i],
-          active: i == tab,
-          onTap: () => onTab(i),
+          label: filters[i].$1,
+          count: filters[i].$2 == null
+              ? apps.length
+              : apps.where((a) => stageOf(a) == filters[i].$2).length,
+          active: filters[i].$2 == tab,
+          onTap: () => onTab(filters[i].$2),
         ),
       ],
     ];
@@ -466,12 +467,7 @@ class _Table extends StatelessWidget {
 }
 
 class DashAppRow extends StatelessWidget {
-  const DashAppRow(
-    this.t, {
-    super.key,
-    required this.app,
-    required this.onTap,
-  });
+  const DashAppRow(this.t, {super.key, required this.app, required this.onTap});
 
   final Dash t;
   final AppProject app;
@@ -490,7 +486,9 @@ class DashAppRow extends StatelessWidget {
     for (final tpl in builtInTemplates) {
       if (tpl.id == app.templateId) catalogType = tpl.title;
     }
-    final typeName = rawType is String && rawType.isNotEmpty ? rawType : catalogType;
+    final typeName = rawType is String && rawType.isNotEmpty
+        ? rawType
+        : catalogType;
     final rawVersion = app.settings['version'];
     // A row with no build shows no version line at all: the same sentence in
     // every row is noise, and the stage column already says where it stands.
@@ -501,6 +499,7 @@ class DashAppRow extends StatelessWidget {
       AppStage.ready => 'فتح',
       AppStage.building => 'تابع',
       AppStage.failed => 'أصلح',
+      AppStage.canceled => 'شوف',
       AppStage.draft => 'كمل',
     };
     return Material(
@@ -569,7 +568,9 @@ class DashAppRow extends StatelessWidget {
                     stage == AppStage.draft ? FontWeight.w400 : FontWeight.w600,
                     stage == AppStage.failed
                         ? t.accent
-                        : (stage == AppStage.draft ? t.muted : t.ink),
+                        : (stage == AppStage.draft || stage == AppStage.canceled
+                              ? t.muted
+                              : t.ink),
                   ),
                 ),
               ),
@@ -664,13 +665,18 @@ class _BuildsBlock extends StatelessWidget {
                       switch (stageOf(a)) {
                         AppStage.ready => 'نجح',
                         AppStage.failed => 'فشل',
+                        AppStage.canceled => 'اتلغى',
                         AppStage.building => 'جاري',
                         AppStage.draft => '—',
                       },
                       style: t.p(
                         10.5,
                         FontWeight.w400,
-                        stageOf(a) == AppStage.failed ? t.accent : t.ink,
+                        stageOf(a) == AppStage.failed
+                            ? t.accent
+                            : (stageOf(a) == AppStage.canceled
+                                  ? t.muted
+                                  : t.ink),
                       ),
                     ),
                   ),
@@ -844,6 +850,7 @@ class _Dot extends StatelessWidget {
       AppStage.ready => t.ink,
       AppStage.building => t.ink,
       AppStage.failed => t.accent,
+      AppStage.canceled => t.muted,
       AppStage.draft => t.muted,
     };
     return Container(
