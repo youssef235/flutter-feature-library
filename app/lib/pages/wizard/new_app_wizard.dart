@@ -395,9 +395,11 @@ class _NewAppWizardState extends State<NewAppWizard> {
       ],
     );
     return LayoutBuilder(
-      builder: (context, c) => SingleChildScrollView(
+      builder: (context, _) => SingleChildScrollView(
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: c.maxHeight),
+          // No minimum height: a short step used to stretch to the window and
+          // read as a half-empty page. The page now ends with its content.
+          constraints: const BoxConstraints(),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1200),
@@ -716,24 +718,32 @@ class _NewAppWizardState extends State<NewAppWizard> {
                   iconUrl: _iconUrl,
                   size: 76,
                   square: true,
-                  color: _colorOf(_primaryHex) ?? _defaultPrimary,
+                  color: _colorOf(_primaryHex) ?? Pui.primary,
+                  placeholderIcon: _template == null
+                      ? Icons.apps_rounded
+                      : templateIcon(_template!.id),
                 ),
-                const SizedBox(height: 12),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    name.isEmpty ? 'اسم تطبيقك' : name,
-                    key: const Key('wizard.name.preview'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: name.isEmpty ? Pui.muted : Pui.ink,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                // The name under the icon only once there is one: the field
+                // below already says «اسم تطبيقك», and saying it twice read as
+                // two different things.
+                if (name.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      name,
+                      key: const Key('wizard.name.preview'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Pui.ink,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -1490,16 +1500,25 @@ class _NewAppWizardState extends State<NewAppWizard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  card,
-                  if (after != null) ...[const SizedBox(height: 16), after],
-                ],
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                // A capped column instead of a stretched one: on a wide window
+                // the form used to spread out with dead space on its side
+                // while the phone stayed small.
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      card,
+                      if (after != null) ...[const SizedBox(height: 16), after],
+                    ],
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 16),
-            SizedBox(width: 380, child: previewCard),
+            SizedBox(width: 430, child: previewCard),
           ],
         );
       },

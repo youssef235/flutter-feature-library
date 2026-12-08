@@ -12,10 +12,15 @@ class AppIcon extends StatelessWidget {
     this.size = 44,
     this.color,
     this.square = false,
+    this.placeholderIcon,
   });
 
   final String name;
   final String? iconUrl;
+
+  /// Drawn instead of a bare «؟» when there is no name yet: a square holding
+  /// a question mark reads as a broken image, not as "nothing picked yet".
+  final IconData? placeholderIcon;
   final double size;
   final Color? color;
 
@@ -49,14 +54,16 @@ class AppIcon extends StatelessWidget {
               ),
         border: Border.all(color: Pui.line, width: 1.5),
       ),
-      child: Text(
-        letterOf(name),
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: size * .42,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
+      child: name.trim().isEmpty && placeholderIcon != null
+          ? Icon(placeholderIcon, color: Colors.white, size: size * .48)
+          : Text(
+              letterOf(name),
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: size * .42,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
     );
     final url = iconUrl;
     if (url == null || url.isEmpty) return fallback;
