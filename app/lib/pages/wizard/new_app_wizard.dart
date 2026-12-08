@@ -155,7 +155,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
       setState(() => _error = 'اختار قالب الأول');
       return;
     }
-    if (_step == 3 && _name.text.trim().length < 2) {
+    if (_step == 2 && _name.text.trim().length < 2) {
       setState(() => _error = 'اكتب اسم التطبيق (حرفين على الأقل)');
       return;
     }
@@ -354,7 +354,11 @@ class _NewAppWizardState extends State<NewAppWizard> {
   Widget _body() {
     switch (_step) {
       case 0:
-        return TemplateStep(selected: _template, onPick: _pick);
+        return TemplateStep(
+          selected: _template,
+          onPick: _pick,
+          onContinue: _next,
+        );
       case 1:
         final picker = PuiCard(
           radius: 2,
@@ -378,9 +382,16 @@ class _NewAppWizardState extends State<NewAppWizard> {
           features: widget.features,
         );
       case 2:
-        return _colorsStep();
-      case 3:
-        return _nameStep();
+        // التخصيص: the look and the name on one page, as the approved
+        // design draws it, so the wizard asks four things, not five.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _colorsStep(),
+            const SizedBox(height: 18),
+            _nameStep(),
+          ],
+        );
       default:
         final t = _template!;
         return Narrow(

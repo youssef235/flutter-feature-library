@@ -9,10 +9,9 @@ IconData templateIcon(String id) => Presets.templateIconFor(id);
 /// build takes. The wizard draws them and the home page counts them.
 const List<String> wizardSteps = [
   'القالب',
-  'الفيتشرز',
-  'الهوية',
-  'الاسم',
-  'المراجعة',
+  'المكونات',
+  'التخصيص',
+  'البناء',
 ];
 
 /// A number as it is shown to people: Latin digits (29, 24), never Arabic-Indic

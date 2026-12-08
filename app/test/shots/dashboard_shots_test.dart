@@ -260,10 +260,14 @@ void main() {
         key: const Key('shot'),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          home: TemplatesPage(
-            features: const <FeatureModule>[],
-            store: store,
-            onPick: (_, _) {},
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: TemplateStep(
+                selected: null,
+                onPick: (_) {},
+                onContinue: () {},
+              ),
+            ),
           ),
         ),
       ),

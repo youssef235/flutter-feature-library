@@ -1,245 +1,24 @@
-import 'package:app_core/app_core.dart';
-
+import '../apps_store.dart';
+import '../ui/dash/shell.dart' show dashDigits;
 import '../ui/pui.dart';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../apps_store.dart';
 import 'labels.dart';
-import 'page_frame.dart';
 
-class TemplatesPage extends StatefulWidget {
-  const TemplatesPage({
-    super.key,
-    required this.features,
-    required this.store,
-    required this.onPick,
-  });
-
-  final List<FeatureModule> features;
-  final AppsStore store;
-
-  /// Opens the wizard on the template the visitor picked. The host app owns
-  /// that navigation, so this page never imports the wizard itself.
-  final void Function(BuildContext context, AppTemplate template) onPick;
-
-  @override
-  State<TemplatesPage> createState() => _TemplatesPageState();
-}
-
-class _TemplatesPageState extends State<TemplatesPage> {
-  /// Null means every template. Otherwise the template's own kind, the tab
-  /// that narrows the grid.
-  String? _kind;
-
-  @override
-  Widget build(BuildContext context) {
-    final all = AppTemplate.all;
-    final kinds = <String>[
-      for (final t in all)
-        if (!all.any((o) => o.kind == t.kind && all.indexOf(o) < all.indexOf(t)))
-          t.kind,
-    ];
-    final shown = _kind == null
-        ? all
-        : [for (final t in all) if (t.kind == _kind) t];
-    return PageFrame(
-      title: 'القوالب',
-      subtitle: 'اختار قالب جاهز وابدأ تطبيقك في أقل من دقيقة',
-      children: [
-        // Tabs, then a grid of plain tiles: an icon, a name, one line about
-        // what it holds. No screenshots.
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _KindTab(
-                label: 'الكل',
-                active: _kind == null,
-                onTap: () => setState(() => _kind = null),
-              ),
-              for (final k in kinds) ...[
-                const SizedBox(width: 8),
-                _KindTab(
-                  label: k,
-                  active: _kind == k,
-                  onTap: () => setState(() => _kind = k),
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 18),
-        ResponsiveGrid(
-          children: [
-            for (final t in shown)
-              _TemplateCard(
-                template: t,
-                onTap: () => widget.onPick(context, t),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _KindTab extends StatelessWidget {
-  const _KindTab({
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(2),
-        color: active ? Pui.accentSoft : Colors.transparent,
-        border: Border.all(color: active ? Pui.accent : Pui.line),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: active ? Pui.accent : Pui.muted,
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    ),
-  );
-}
-
-class _TemplateCard extends StatelessWidget {
-  const _TemplateCard({required this.template, required this.onTap});
-
-  final AppTemplate template;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: Pui.surface,
-          border: Border.all(color: Pui.line),
-          borderRadius: BorderRadius.circular(2),
-        ),
-        // The mark sits on the same line as the name, at the start edge, so
-        // the name and the icon read as one unit instead of two corners.
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(2),
-                      color: Pui.surface2,
-                      border: Border.all(color: Pui.line),
-                    ),
-                    child: Icon(
-                      templateIcon(template.id),
-                      size: 22,
-                      color: Pui.ink,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (template.kind != template.title) ...[
-                          Text(
-                            template.kind,
-                            style: TextStyle(
-                              color: Pui.muted,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: .6,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                        ],
-                        Text(
-                          template.title,
-                          style: TextStyle(
-                            color: Pui.ink,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                template.blurb,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Pui.muted, fontSize: 12, height: 1.45),
-              ),
-              const SizedBox(height: 10),
-              Container(height: 1, color: Pui.line),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${screensLabel(template.screens)} · '
-                      '${componentsLabel(template.components.length)}',
-                      style: TextStyle(
-                        color: Pui.muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  // Forward in RTL points left; the back arrow above points
-                  // right. They are not the same shape.
-                  const PuiChevron(back: false, size: 14),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Step 1 of the wizard (app type), laid out per the owner's approved
-/// mockup: a white card on one side carrying "اختر نوع تطبيقك" and a 2x2
-/// grid of the four real templates, and a live phone preview of the selected
-/// template on the other. The preview is the real embedded preview of the
-/// whole template; before any pick it shows a neutral note instead of
-/// pretending a choice, and the custom (blank) template explains why it has
-/// no canned preview. On a narrow page the cards stack and the preview stays
-/// out, like before.
 class TemplateStep extends StatelessWidget {
-  const TemplateStep({super.key, required this.selected, required this.onPick});
+  const TemplateStep({
+    super.key,
+    required this.selected,
+    required this.onPick,
+    required this.onContinue,
+  });
 
   final AppTemplate? selected;
   final ValueChanged<AppTemplate> onPick;
+
+  /// «متابعة إلى المكونات»: the same step forward the header asks for.
+  final VoidCallback onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -249,17 +28,22 @@ class TemplateStep extends StatelessWidget {
     final cols = width >= 1000 ? 4 : (width < 520 ? 1 : 2);
     final art = width >= 1000 ? 330.0 : (width < 520 ? 200.0 : 190.0);
     final all = AppTemplate.all;
-    Widget card(AppTemplate t) => TypeCard(
-      template: t,
-      selected: selected?.id == t.id,
-      onTap: () => onPick(t),
-      artHeight: art,
-    );
+    Widget card(AppTemplate t) => t.id == 'blank'
+        ? BlankTypeCard(
+            selected: selected?.id == t.id,
+            onTap: () => onPick(t),
+          )
+        : TypeCard(
+            template: t,
+            selected: selected?.id == t.id,
+            onTap: () => onPick(t),
+            artHeight: art,
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'اختر نوع التطبيق',
+          'ما التطبيق الذي تريد بناءه؟',
           style: TextStyle(
             color: Pui.ink,
             fontSize: 24,
@@ -290,7 +74,64 @@ class TemplateStep extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: 20),
+        _summary(width),
       ],
+    );
+  }
+
+  /// The bar under the grid: what is picked, and the one way forward.
+  Widget _summary(double width) {
+    final picked = selected;
+    final line = Text(
+      picked == null
+          ? 'اختار قالب عشان تكمّل'
+          : 'القالب المحدد: ${picked.title} — '
+                '${dashDigits('${picked.components.length}')} مكونات ستُضاف تلقائيًا',
+      key: const Key('template.summary'),
+      style: const TextStyle(color: Pui.muted, fontSize: 12.5),
+    );
+    final button = GestureDetector(
+      onTap: picked == null ? null : onContinue,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: picked == null ? Pui.surface2 : Pui.accent,
+          borderRadius: BorderRadius.circular(2),
+          border: Border.all(color: picked == null ? Pui.line : Pui.accent),
+        ),
+        child: Text(
+          'متابعة إلى المكونات',
+          key: const Key('template.continue'),
+          style: TextStyle(
+            color: picked == null ? Pui.muted : const Color(0xFFFFFFFF),
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+    );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: BoxDecoration(
+        color: Pui.surface,
+        border: Border.all(color: Pui.line),
+        borderRadius: BorderRadius.circular(2),
+      ),
+      child: width < 560
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [line, const SizedBox(height: 10), button],
+            )
+          : Row(
+              children: [
+                Expanded(child: line),
+                const SizedBox(width: 12),
+                button,
+              ],
+            ),
     );
   }
 }
@@ -331,12 +172,9 @@ class TypeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasArt = const {
-      'blank',
-      'bookings',
-      'store',
-      'restaurant',
-    }.contains(template.id);
+    final hasArt = const {'bookings', 'store', 'restaurant'}.contains(
+      template.id,
+    );
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -387,6 +225,31 @@ class TypeCard extends StatelessWidget {
                           child: Text(
                             template.kind,
                             style: const TextStyle(
+                              color: Pui.ink,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: .4,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (template.id == 'store')
+                      PositionedDirectional(
+                        bottom: 8,
+                        start: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Pui.surface,
+                            borderRadius: BorderRadius.circular(2),
+                            border: Border.all(color: Pui.line),
+                          ),
+                          child: const Text(
+                            'جديد',
+                            style: TextStyle(
                               color: Pui.ink,
                               fontSize: 10,
                               fontWeight: FontWeight.w900,
@@ -451,7 +314,7 @@ class TypeCard extends StatelessWidget {
                     children: [
                       _stat(
                         Icons.settings_outlined,
-                        '${latinDigits(template.components.length)} مكونات',
+                        '${dashDigits('${template.components.length}')} مكونات',
                       ),
                       Container(width: 1, height: 36, color: Pui.line),
                       _stat(
@@ -470,7 +333,7 @@ class TypeCard extends StatelessWidget {
                       border: Border.all(color: Pui.accent),
                     ),
                     child: Text(
-                      selected ? 'القالب مختار' : 'اختر القالب',
+                      selected ? 'القالب المحدد' : 'اختر القالب',
                       style: TextStyle(
                         color: selected ? const Color(0xFFFFFFFF) : Pui.accent,
                         fontSize: 14,
@@ -486,4 +349,93 @@ class TypeCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The dashed «ابدأ من الصفر» card: no template, every component picked by hand.
+class BlankTypeCard extends StatelessWidget {
+  const BlankTypeCard({
+    super.key,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: CustomPaint(
+      painter: _DashedBorder(color: selected ? Pui.accent : Pui.line),
+      child: Container(
+        decoration: BoxDecoration(
+          color: selected ? Pui.surface2 : Pui.surface,
+          borderRadius: BorderRadius.circular(2),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Pui.surface2,
+                borderRadius: BorderRadius.circular(2),
+                border: Border.all(color: Pui.line),
+              ),
+              child: const Icon(Icons.add_rounded, size: 28, color: Pui.ink),
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'ابدأ من الصفر',
+              style: TextStyle(
+                color: Pui.ink,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'بدون قالب — ركّب كل المكونات بنفسك',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Pui.muted, fontSize: 12.5, height: 1.5),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _DashedBorder extends CustomPainter {
+  const _DashedBorder({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    const dash = 6.0;
+    const gap = 4.0;
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(2)),
+      );
+    for (final metric in path.computeMetrics()) {
+      var d = 0.0;
+      while (d < metric.length) {
+        canvas.drawPath(metric.extractPath(d, d + dash), paint);
+        d += dash + gap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorder old) => old.color != color;
 }
