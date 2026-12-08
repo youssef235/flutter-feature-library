@@ -155,8 +155,8 @@ class _TemplateStepState extends State<TemplateStep>
     final width = MediaQuery.sizeOf(context).width;
     // The reference is measured off an 800px-wide gallery: the centre card is
     // 32% of the width, 1.27 as tall as it is wide, the neighbours 0.63 of it.
-    final cardW = math.min(width * 0.32, 360.0);
-    final cardH = cardW * 1.27;
+    final cardW = math.min(width * 0.30, 340.0);
+    final cardH = cardW * 1.26;
     final artH = cardW * 0.62;
     _step = cardW * 0.78;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -184,7 +184,7 @@ class _TemplateStepState extends State<TemplateStep>
           const SizedBox(height: 14),
         ],
         // The gap the reference leaves between the header and the cards.
-        const SizedBox(height: 34),
+        const SizedBox(height: 20),
         SizedBox(
           height: cardH,
           child: LayoutBuilder(
@@ -209,12 +209,12 @@ class _TemplateStepState extends State<TemplateStep>
                 final shift =
                     dir * d.sign * cardW * (0.78 * away - 0.08 * math.min(away, 2.5) * math.min(away, 2.5));
                 final fade = (1 - 0.35 * away).clamp(0.0, 1.0);
-                final angle = -dir * d.sign * math.min(away, 2.2) * 0.45;
+                final angle = -dir * d.sign * math.min(away, 2.2) * 0.34;
                 final isCentre = away < 0.5;
                 cards.add(
                   Positioned(
                     left: centre - cardW / 2 + shift,
-                    top: away * 6,
+                    top: away * cardH * 0.07,
                     width: cardW,
                     height: cardH,
                     child: Opacity(
@@ -222,7 +222,7 @@ class _TemplateStepState extends State<TemplateStep>
                       child: Transform(
                         alignment: Alignment.center,
                         transform: Matrix4.identity()
-                          ..setEntry(3, 2, 0.001)
+                          ..setEntry(3, 2, 0.0018)
                           ..rotateY(angle)
                           ..scaleByDouble(scale, scale, 1, 1),
                         child: RepaintBoundary(
@@ -441,10 +441,7 @@ class TypeCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: compact ? Pui.surface2 : Pui.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: selected ? Pui.accent : Pui.line,
-            width: selected ? 2 : 1,
-          ),
+          border: Border.all(color: Pui.line),
           boxShadow: [
             BoxShadow(
               color: Pui.ink.withValues(alpha: .06),
@@ -463,11 +460,10 @@ class TypeCard extends StatelessWidget {
                     child: Text(
                       template.title,
                       textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
                       style: const TextStyle(
                         color: Pui.ink,
-                        fontSize: 13,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w800,
                       ),
                     ),

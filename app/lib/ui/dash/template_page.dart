@@ -96,14 +96,14 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
                   onBack: () => Navigator.of(context).maybePop(),
                   onNext: _next,
                 ),
-                const SizedBox(height: 26),
+                const SizedBox(height: 14),
                 // Five steps do not fit a phone row: scroll them sideways
                 // instead of squeezing them.
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: DashStepBar(t, current: 0),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 12),
                 _TabsBar(
                   t,
                   tab: _tab,
@@ -112,7 +112,7 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
                     if (i == 0) _copyFrom = null;
                   }),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
                 if (_tab == 0)
                   // The same wheel the wizard step draws: one card in the
                   // middle, the neighbours turned away, the swipe picks. The
