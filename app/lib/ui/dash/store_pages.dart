@@ -10,6 +10,7 @@ import 'shell.dart';
 import 'store_banners_page.dart';
 import 'store_categories_page.dart';
 import 'store_notifications_page.dart';
+import 'store_payments_page.dart';
 import 'store_products_page.dart';
 
 /// The five screens the dashboard gained over the store-admin endpoints.
@@ -17,7 +18,8 @@ enum StorePageKind {
   products('products', 'المنتجات'),
   categories('categories', 'الأقسام'),
   banners('banners', 'البنرات'),
-  notifications('notifications', 'الإشعارات');
+  notifications('notifications', 'الإشعارات'),
+  payments('payments', 'إعدادات الدفع');
 
   const StorePageKind(this.segment, this.label);
 
@@ -44,6 +46,8 @@ enum StorePageKind {
       StorePageKind.banners =>
         app.components.contains('banners') || hasCatalog,
       StorePageKind.notifications => app.components.contains('notifications'),
+      // Payment is per app, so this page is always there.
+      StorePageKind.payments => true,
     };
   }
 }
@@ -225,6 +229,11 @@ class _DashStorePageState extends State<DashStorePage> {
       store: widget.store,
     ),
     StorePageKind.notifications => DashStoreNotificationsPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.payments => DashStorePaymentsPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,

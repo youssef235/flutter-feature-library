@@ -262,10 +262,18 @@ class PaymentSettingsView {
     required this.configured,
     required this.source,
     required this.fields,
+    this.provider,
+    this.mode,
   });
 
   final String appId;
   final bool configured;
+
+  /// Which gateway the server itself pays through, when it says so, and
+  /// whether it is in `sandbox` or `live`. Absent from the documented read
+  /// shape, so the page shows the line only when the answer carries them.
+  final String? provider;
+  final String? mode;
 
   /// `app` when this app has its own keys, `server` when it uses the
   /// platform's.
@@ -281,6 +289,8 @@ class PaymentSettingsView {
       appId: _str(j['appId']),
       configured: j['configured'] == true,
       source: _str(j['source']).isEmpty ? 'server' : _str(j['source']),
+      provider: j['provider'] is String ? j['provider'] as String : null,
+      mode: j['mode'] is String ? j['mode'] as String : null,
       fields: {
         if (raw is Map)
           for (final e in raw.entries)
