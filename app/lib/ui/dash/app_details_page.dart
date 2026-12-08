@@ -13,6 +13,7 @@ import '../../shell/phone_frame.dart';
 import '../../pages/wizard/component_picker.dart';
 import '../../apps_store.dart';
 import 'features_page.dart';
+import 'store_pages.dart';
 import 'shell.dart';
 
 /// One app, seen from the platform side: where its build stands, what came out
@@ -205,6 +206,7 @@ class _Header extends StatelessWidget {
       ],
     );
     final action = _action(context);
+    final manage = _manage(context);
     if (narrow) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -212,6 +214,10 @@ class _Header extends StatelessWidget {
           title,
           const SizedBox(height: 16),
           SizedBox(height: 44, child: action),
+          if (manage != null) ...[
+            const SizedBox(height: 10),
+            SizedBox(height: 44, child: manage),
+          ],
         ],
       );
     }
@@ -219,9 +225,27 @@ class _Header extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: title),
-        const SizedBox(width: 16),
+        if (manage != null) ...[
+          const SizedBox(width: 16),
+          SizedBox(height: 40, child: manage),
+        ],
+        const SizedBox(width: 12),
         SizedBox(height: 40, child: action),
       ],
+    );
+  }
+
+  /// The app's own content pages, when it has any: the same pages a store or a
+  /// menu app manages, opened from here so the owner never has to know an
+  /// address. No catalog, no button.
+  Widget? _manage(BuildContext context) {
+    if (!StorePageKind.products.showsFor(app)) return null;
+    return DashGhostButton(
+      t,
+      label: 'إدارة المحتوى',
+      onTap: () =>
+          Navigator.of(context)
+              .pushNamed(StoreRoute(app.id, StorePageKind.products).routeName),
     );
   }
 
