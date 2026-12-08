@@ -10,6 +10,10 @@ must be absent, which is what shows the check can fail rather than always say ye
 
 Usage: tools/print_apk_features.py [--apk android-app.apk] [--source app-source.zip]
 
+Encoding: Dart stores a non-Latin string as UTF-16 in the snapshot, so the
+search covers UTF-8 and UTF-16LE. A source literal containing ${...} is built at
+run time and is skipped as a marker.
+
 What a "present" line means: that feature's UI code is compiled into this file. It does not
 mean every screen of that feature works. What an "absent" line means: either the feature is
 not in this APK, or its marker string was dropped by the compiler; the negative control says
@@ -36,17 +40,33 @@ def literals(path):
     out = []
     for m in LITERAL.finditer(text):
         s = m.group(1)
-        if ARABIC.search(s) and not s.startswith("package:"):
+        # A literal with ${...} is built at run time, so the binary never holds
+        # it as one piece: it can never be a marker.
+        if ARABIC.search(s) and '$' not in s and not s.startswith("package:"):
             out.append(s)
     return out
+
+
+def features_dir(root):
+    """Where the exported source keeps its feature packages.
+
+    The export lays them out at `features/`; older exports used
+    `packages/features/`. Read whichever is there instead of assuming one.
+    """
+    for rel in ("packages/features", "features"):
+        path = os.path.join(root, rel)
+        if os.path.isdir(path):
+            return path
+    return os.path.join(root, "features")
 
 
 def markers(root, features):
     """One distinctive literal per feature, taken from that feature's own source."""
     counts = {}
     per = {}
+    base_dir = features_dir(root)
     for f in features:
-        base = os.path.join(root, "packages", "features", f, "lib")
+        base = os.path.join(base_dir, f, "lib")
         seen = []
         for d, _, fs in os.walk(base):
             for name in sorted(fs):
@@ -55,12 +75,13 @@ def markers(root, features):
         per[f] = sorted(set(seen), key=lambda s: (-len(s), s))
         for s in per[f]:
             counts[s] = counts.get(s, 0) + 1
+    # Several candidates per feature: one literal can be absent from the
+    # binary even when the feature is there (a branch the compiler dropped, a
+    # string built in two pieces), and one absent marker would read as a
+    # missing feature. Present on any of them is present.
     picked = {}
     for f, cands in per.items():
-        for s in cands:
-            if counts[s] == 1:
-                picked[f] = s
-                break
+        picked[f] = [s for s in cands if counts[s] == 1][:8]
     return picked
 
 
@@ -78,9 +99,15 @@ def apk_blobs(apk, work):
 
 
 def present(blob, marker):
-    r = subprocess.run(["grep", "-c", "-a", "-F", "--", marker, blob],
-                       capture_output=True, text=True)
-    return r.returncode == 0 and int((r.stdout or "0").strip() or 0) > 0
+    """True when the marker sits in the AOT snapshot.
+
+    Dart keeps a non-Latin string as UTF-16 inside libapp.so, so a UTF-8 byte
+    search finds nothing there while the text is plainly in the app. Search
+    both encodings: UTF-8 for ASCII markers, UTF-16LE for the Arabic ones.
+    """
+    data = open(blob, "rb").read()
+    return (marker.encode("utf-8") in data
+            or marker.encode("utf-16-le") in data)
 
 
 def main():
@@ -113,11 +140,13 @@ def main():
     missing_marker = [f for f in selected if f not in picked]
     absent = []
     for f in selected:
-        if f not in picked:
+        cands = picked.get(f) or []
+        if not cands:
             continue
-        ok = any(present(b, picked[f]) for _, b in blobs)
-        print("[features] %-18s %s  %s" % (f, "present" if ok else "ABSENT", picked[f]))
-        if not ok:
+        hit = next((m for m in cands if any(present(b, m) for _, b in blobs)), None)
+        print("[features] %-18s %s  %s" % (f, "present" if hit else "ABSENT",
+                                           hit or (cands[0] + " (+%d more)" % (len(cands) - 1))))
+        if hit is None:
             absent.append(f)
 
     # Negative control: a feature the blueprint did not pick. Its marker must be absent,
