@@ -58,6 +58,87 @@ class _FakeApi implements OwnerAdminApi {
     return detail ?? bookingsPage.items.first;
   }
 
+  Paged<OwnerOrder> ordersPage = const Paged(
+    items: [],
+    page: 0,
+    size: 20,
+    total: 0,
+  );
+  Paged<OwnerCustomer> customersPage = const Paged(
+    items: [],
+    page: 0,
+    size: 20,
+    total: 0,
+  );
+  Paged<OwnerReview> reviewsPage = const Paged(
+    items: [],
+    page: 0,
+    size: 20,
+    total: 0,
+  );
+  OwnerSummary summaryValue = const OwnerSummary(
+    customers: 0,
+    orders: 0,
+    bookings: 0,
+    reviews: 0,
+  );
+  List<OwnerTeamMember> teamList = const [];
+  List<OwnerRole> rolesList = const [];
+
+  @override
+  Future<Paged<OwnerOrder>> orders(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  }) async {
+    calls.add('orders:$page');
+    _maybeThrow();
+    return ordersPage;
+  }
+
+  @override
+  Future<Paged<OwnerCustomer>> customers(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  }) async {
+    calls.add('customers:$page');
+    _maybeThrow();
+    return customersPage;
+  }
+
+  @override
+  Future<Paged<OwnerReview>> reviews(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  }) async {
+    calls.add('reviews:$page');
+    _maybeThrow();
+    return reviewsPage;
+  }
+
+  @override
+  Future<OwnerSummary> summary(String appId) async {
+    calls.add('summary');
+    _maybeThrow();
+    return summaryValue;
+  }
+
+  @override
+  Future<List<OwnerTeamMember>> team(String appId) async {
+    calls.add('team');
+    _maybeThrow();
+    return teamList;
+  }
+
+  @override
+  Future<List<OwnerRole>> roles(String appId) async {
+    calls.add('roles');
+    _maybeThrow();
+    return rolesList;
+  }
+
   @override
   Future<List<OwnerCoupon>> coupons(String appId) async {
     calls.add('coupons');
@@ -104,18 +185,17 @@ AppProject _app() => AppProject(
 );
 
 OwnerBooking _booking({
-  String number = 'BK-1042',
-  String customerName = 'منة',
+  String customerId = 'u9',
   BookingState state = BookingState.confirmed,
   int remaining = 225,
 }) => OwnerBooking(
   id: 'b1',
-  number: number,
-  customerId: 'u9',
-  customerName: customerName,
+  customerId: customerId,
+  serviceId: 's1',
   serviceName: 'قص شعر',
   specialistName: 'سارة',
   venueName: 'فرع المهندسين',
+  dateId: 'd1',
   dateLabel: 'الخميس ٢٧ نوفمبر',
   timeLabel: '١١:٣٠',
   period: 'morning',
@@ -123,7 +203,6 @@ OwnerBooking _booking({
   priceEgp: 300,
   payNowEgp: 75,
   remainingEgp: remaining,
-  paymentChoice: 'deposit',
   state: state,
   createdAt: '2026-11-24T10:00:00Z',
 );
@@ -169,8 +248,8 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('BK-1042'), findsOneWidget);
-    expect(find.text('منة'), findsOneWidget);
+    expect(find.text('b1'), findsOneWidget);
+    expect(find.text('u9'), findsOneWidget);
     expect(find.text('قص شعر'), findsOneWidget);
     expect(find.text('الخميس ٢٧ نوفمبر — ١١:٣٠ ص'), findsOneWidget);
     expect(find.text('مؤكد'), findsWidgets);
@@ -226,11 +305,11 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 50));
 
-    await tester.tap(find.text('BK-1042'));
+    await tester.tap(find.text('b1'));
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(fake.calls, contains('booking:b1'));
-    expect(find.text('حجز BK-1042'), findsOneWidget);
+    expect(find.text('حجز b1'), findsOneWidget);
     expect(find.text('فرع المهندسين'), findsOneWidget);
     expect(find.text('٢٢٥ ج'), findsWidgets);
   });
@@ -245,6 +324,10 @@ void main() {
           terms: 'على كل الأحذية',
           validityLabel: 'ينتهي ١٥ ديسمبر',
           validUntil: '2026-12-15',
+          kind: 'percent',
+          percentOff: 30,
+          maxDiscount: 100,
+          position: 1,
           uses: 4,
         ),
         OwnerCoupon(
@@ -253,7 +336,11 @@ void main() {
           terms: '',
           validityLabel: '',
           validUntil: '',
-          uses: null,
+          kind: 'amount',
+          percentOff: 0,
+          maxDiscount: 0,
+          position: 2,
+          uses: 0,
         ),
       ]
       ..uses = const [
@@ -300,11 +387,8 @@ void main() {
         items: [
           LoyaltyMember(
             customerId: 'u1',
-            customerName: 'منة',
             points: 120,
             lifetimePoints: 400,
-            tierLabel: 'فضي',
-            updatedAt: '2026-12-01T10:00:00Z',
           ),
         ],
         page: 0,
@@ -330,10 +414,10 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('منة'), findsOneWidget);
+    // The row shows the account id the endpoint sends; no tier field exists.
+    expect(find.text('u1'), findsOneWidget);
     expect(find.text('١٢٠'), findsOneWidget);
     expect(find.text('٤٠٠'), findsOneWidget);
-    expect(find.text('فضي'), findsOneWidget);
     expect(fake.calls, ['members:0']);
   });
 
@@ -377,6 +461,6 @@ void main() {
     await tester.tap(find.text('حاول تاني'));
     await tester.pump(const Duration(milliseconds: 50));
     expect(fake.calls.length, 2);
-    expect(find.text('BK-1042'), findsOneWidget);
+    expect(find.text('b1'), findsOneWidget);
   });
 }

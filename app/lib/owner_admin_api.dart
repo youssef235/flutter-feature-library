@@ -4,18 +4,53 @@ import 'apps_api.dart' show HttpAppsApi;
 import 'apps_store.dart';
 import 'store_admin_api.dart' show Paged;
 
-/// The owner's read-only views over the app's own data: the bookings it took,
-/// the coupons it offers, and the loyalty members it has.
+/// The owner's read-only views over the app's own data: the orders it took,
+/// its customers, its reviews, its numbers, its team and roles, its bookings,
+/// its coupons and its loyalty members.
 ///
-/// Three separate endpoint families (`booking-admin`, `store-admin` coupons,
-/// `loyalty-admin`), one client and one session token. Every route is scoped to
-/// an app the caller owns; a route that is not the owner's answers 403, and the
-/// pages say so instead of showing an empty table.
+/// Every route is scoped to an app the caller owns; a route that is not the
+/// owner's answers 403, and the pages say so instead of showing an empty table.
 ///
-/// The pages are built before the backend routes are live, so a field the
-/// server has not named yet reads as empty here instead of throwing: the row
-/// shows a dash, and nothing is invented for it.
+/// The field names here are the ones the backend published and a real call
+/// returned, read by their exact name. A field the server leaves out reads as
+/// empty and the row shows a dash; nothing is guessed from a second spelling.
 abstract interface class OwnerAdminApi {
+  /// `GET /api/v1/owner-admin/{appId}/orders` —
+  /// `{items:[{source, id, number, status, total, userId, placedAt}], page, size, total}`.
+  Future<Paged<OwnerOrder>> orders(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  });
+
+  /// `GET /api/v1/owner-admin/{appId}/customers` —
+  /// `{items:[{userId, displayName, email}], page, size, total}`.
+  Future<Paged<OwnerCustomer>> customers(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  });
+
+  /// `GET /api/v1/owner-admin/{appId}/reviews` — same envelope. The server
+  /// has published no item fields yet, so a row keeps whatever it sent.
+  Future<Paged<OwnerReview>> reviews(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  });
+
+  /// `GET /api/v1/owner-admin/{appId}/reports/summary` —
+  /// `{customers, orders, bookings, reviews}`.
+  Future<OwnerSummary> summary(String appId);
+
+  /// `GET /api/v1/owner-admin/{appId}/team` — a bare array of
+  /// `{id, email, displayName, role, createdAt}`.
+  Future<List<OwnerTeamMember>> team(String appId);
+
+  /// `GET /api/v1/owner-admin/{appId}/roles` — a bare array of
+  /// `{id, label, assignable, note}`.
+  Future<List<OwnerRole>> roles(String appId);
+
   /// `GET /api/v1/booking-admin/{appId}/bookings?status=&page=&size=`.
   /// [state] is one of confirmed / canceled / completed; null asks for all of
   /// them (no `status` parameter at all, because anything else is a 400).
@@ -29,8 +64,7 @@ abstract interface class OwnerAdminApi {
   /// `GET /api/v1/booking-admin/{appId}/bookings/{bookingId}`.
   Future<OwnerBooking> booking(String appId, String bookingId);
 
-  /// `GET /api/v1/store-admin/{appId}/coupons`: every coupon with the number of
-  /// times its code was used.
+  /// `GET /api/v1/store-admin/{appId}/coupons` — a bare array.
   Future<List<OwnerCoupon>> coupons(String appId);
 
   /// `GET /api/v1/store-admin/{appId}/coupons/{code}/uses?limit=`.
@@ -40,8 +74,7 @@ abstract interface class OwnerAdminApi {
     int limit = 50,
   });
 
-  /// `GET /api/v1/loyalty-admin/{appId}/members?page=&size=`, highest points
-  /// first.
+  /// `GET /api/v1/loyalty-admin/{appId}/members?page=&size=`.
   Future<Paged<LoyaltyMember>> members(
     String appId, {
     int page = 0,
@@ -79,7 +112,7 @@ enum BookingState {
   static BookingState parse(Object? raw) => switch (raw) {
     String s => switch (s.trim().toLowerCase()) {
       'confirmed' => confirmed,
-      'canceled' || 'cancelled' => canceled,
+      'canceled' => canceled,
       'completed' => completed,
       _ => unknown,
     },
@@ -87,17 +120,183 @@ enum BookingState {
   };
 }
 
-/// One booking as the owner sees it: who booked, what, with whom and when, and
-/// what is left to collect.
+/// One order the app took, from either side of the platform (`store` or
+/// `restaurant`).
+class OwnerOrder {
+  const OwnerOrder({
+    required this.source,
+    required this.id,
+    required this.number,
+    required this.status,
+    required this.total,
+    required this.customerId,
+    required this.placedAt,
+  });
+
+  /// `store` or `restaurant`.
+  final String source;
+  final String id;
+
+  /// The number the customer quotes.
+  final String number;
+  final String status;
+  final num total;
+
+  /// The account id; the customers page turns it into a name when it can.
+  final String customerId;
+
+  /// ISO instant, shown as the server sent it.
+  final String placedAt;
+
+  String get sourceLabel => switch (source) {
+    'store' => 'متجر',
+    'restaurant' => 'مطعم',
+    _ => source.isEmpty ? '—' : source,
+  };
+
+  static OwnerOrder fromJson(Map<String, dynamic> j) => OwnerOrder(
+    source: _str(j, 'source'),
+    id: _str(j, 'id'),
+    number: _str(j, 'number'),
+    status: _str(j, 'status'),
+    total: _num(j, 'total'),
+    customerId: _str(j, 'userId'),
+    placedAt: _str(j, 'placedAt'),
+  );
+}
+
+/// One customer of the app.
+class OwnerCustomer {
+  const OwnerCustomer({
+    required this.userId,
+    required this.displayName,
+    required this.email,
+  });
+
+  final String userId;
+  final String displayName;
+  final String email;
+
+  /// The name, else the email, else the id, else a dash.
+  String get name {
+    if (displayName.isNotEmpty) return displayName;
+    if (email.isNotEmpty) return email;
+    return userId.isEmpty ? '—' : userId;
+  }
+
+  static OwnerCustomer fromJson(Map<String, dynamic> j) => OwnerCustomer(
+    userId: _str(j, 'userId'),
+    displayName: _str(j, 'displayName'),
+    email: _str(j, 'email'),
+  );
+}
+
+/// One review, kept exactly as the server sent it: the item's own fields have
+/// not been published, so nothing here names them.
+class OwnerReview {
+  const OwnerReview(this.fields);
+
+  /// The item's own keys and values, in the order the server sent them.
+  final Map<String, String> fields;
+
+  bool get isEmpty => fields.isEmpty;
+
+  static OwnerReview fromJson(Map<String, dynamic> j) => OwnerReview({
+    for (final e in j.entries)
+      if (e.value != null && e.value is! Map && e.value is! List)
+        e.key: '${e.value}'.trim(),
+  });
+}
+
+/// The four numbers the reports summary carries.
+class OwnerSummary {
+  const OwnerSummary({
+    required this.customers,
+    required this.orders,
+    required this.bookings,
+    required this.reviews,
+  });
+
+  final int customers;
+  final int orders;
+  final int bookings;
+  final int reviews;
+
+  static OwnerSummary fromJson(Map<String, dynamic> j) => OwnerSummary(
+    customers: _int(j, 'customers'),
+    orders: _int(j, 'orders'),
+    bookings: _int(j, 'bookings'),
+    reviews: _int(j, 'reviews'),
+  );
+}
+
+/// One person on the owner's team.
+class OwnerTeamMember {
+  const OwnerTeamMember({
+    required this.id,
+    required this.email,
+    required this.displayName,
+    required this.role,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String email;
+  final String displayName;
+
+  /// The role id the member holds; the roles page turns it into its label.
+  final String role;
+  final String createdAt;
+
+  String get name {
+    if (displayName.isNotEmpty) return displayName;
+    if (email.isNotEmpty) return email;
+    return id.isEmpty ? '—' : id;
+  }
+
+  static OwnerTeamMember fromJson(Map<String, dynamic> j) => OwnerTeamMember(
+    id: _str(j, 'id'),
+    email: _str(j, 'email'),
+    displayName: _str(j, 'displayName'),
+    role: _str(j, 'role'),
+    createdAt: _str(j, 'createdAt'),
+  );
+}
+
+/// One role the owner can hand out.
+class OwnerRole {
+  const OwnerRole({
+    required this.id,
+    required this.label,
+    required this.assignable,
+    required this.note,
+  });
+
+  final String id;
+  final String label;
+
+  /// Whether this role can be given to someone; the server decides.
+  final bool assignable;
+  final String note;
+
+  static OwnerRole fromJson(Map<String, dynamic> j) => OwnerRole(
+    id: _str(j, 'id'),
+    label: _str(j, 'label'),
+    assignable: _bool(j, 'assignable'),
+    note: _str(j, 'note'),
+  );
+}
+
+/// One booking as the owner sees it.
 class OwnerBooking {
   const OwnerBooking({
     required this.id,
-    required this.number,
     required this.customerId,
-    required this.customerName,
+    required this.serviceId,
     required this.serviceName,
     required this.specialistName,
     required this.venueName,
+    required this.dateId,
     required this.dateLabel,
     required this.timeLabel,
     required this.period,
@@ -105,23 +304,22 @@ class OwnerBooking {
     required this.priceEgp,
     required this.payNowEgp,
     required this.remainingEgp,
-    required this.paymentChoice,
     required this.state,
     required this.createdAt,
   });
 
   final String id;
 
-  /// The number the customer quotes, e.g. `BK-1042`.
-  final String number;
-
-  /// The customer's account id. Shown as-is when the server sends no name.
+  /// The customer's account id; the table shows it until a name is joined in.
   final String customerId;
-  final String customerName;
 
+  final String serviceId;
   final String serviceName;
   final String specialistName;
   final String venueName;
+
+  /// The slot's own id, kept for the detail link.
+  final String dateId;
 
   /// Ready Arabic labels from the server, the same ones the customer's app
   /// shows: `الخميس ٢٧ نوفمبر` and `١١:٣٠`.
@@ -134,19 +332,10 @@ class OwnerBooking {
   final int payNowEgp;
   final int remainingEgp;
 
-  /// `deposit` / `full` / `on_site`, as the booking recorded it.
-  final String paymentChoice;
   final BookingState state;
 
-  /// ISO instant, or the server's own label. Shown, never parsed into a date.
+  /// ISO instant, shown as the server sent it.
   final String createdAt;
-
-  /// Who to show in the customer column: the name, else the id, else a dash.
-  String get customer {
-    if (customerName.isNotEmpty) return customerName;
-    if (customerId.isNotEmpty) return customerId;
-    return '—';
-  }
 
   /// `الخميس ٢٧ نوفمبر — ١١:٣٠ ص`, from the two labels the server sends.
   String get when {
@@ -162,23 +351,22 @@ class OwnerBooking {
   }
 
   static OwnerBooking fromJson(Map<String, dynamic> j) => OwnerBooking(
-    id: _s(j, ['id', 'bookingId']),
-    number: _s(j, ['number', 'bookingNumber', 'code']),
-    customerId: _s(j, ['userId', 'customerId', 'clientId']),
-    customerName: _s(j, ['customerName', 'userName', 'clientName', 'name']),
-    serviceName: _s(j, ['serviceName', 'service']),
-    specialistName: _s(j, ['specialistName', 'specialist']),
-    venueName: _s(j, ['venueName', 'venue', 'branchName']),
-    dateLabel: _s(j, ['dateLabel', 'date']),
-    timeLabel: _s(j, ['timeLabel', 'time']),
-    period: _s(j, ['period']),
-    durationMin: _i(j, ['durationMin', 'duration']),
-    priceEgp: _i(j, ['priceEgp', 'price']),
-    payNowEgp: _i(j, ['payNowEgp', 'paidEgp']),
-    remainingEgp: _i(j, ['remainingEgp', 'dueEgp']),
-    paymentChoice: _s(j, ['paymentChoice', 'payment']),
-    state: BookingState.parse(_at(j, ['status', 'state'])),
-    createdAt: _s(j, ['createdAt', 'created']),
+    id: _str(j, 'id'),
+    customerId: _str(j, 'userId'),
+    serviceId: _str(j, 'serviceId'),
+    serviceName: _str(j, 'serviceName'),
+    specialistName: _str(j, 'specialistName'),
+    venueName: _str(j, 'venueName'),
+    dateId: _str(j, 'dateId'),
+    dateLabel: _str(j, 'dateLabel'),
+    timeLabel: _str(j, 'timeLabel'),
+    period: _str(j, 'period'),
+    durationMin: _int(j, 'durationMin'),
+    priceEgp: _int(j, 'priceEgp'),
+    payNowEgp: _int(j, 'payNowEgp'),
+    remainingEgp: _int(j, 'remainingEgp'),
+    state: BookingState.parse(j['status']),
+    createdAt: _str(j, 'createdAt'),
   );
 }
 
@@ -186,41 +374,46 @@ class OwnerBooking {
 class OwnerCoupon {
   const OwnerCoupon({
     required this.code,
+    required this.kind,
     required this.title,
     required this.terms,
-    required this.validityLabel,
     required this.validUntil,
+    required this.validityLabel,
+    required this.percentOff,
+    required this.maxDiscount,
+    required this.position,
     required this.uses,
   });
 
   final String code;
+
+  /// `percent` / `amount`, as the coupon was created.
+  final String kind;
   final String title;
   final String terms;
-
-  /// Ready Arabic line from the server: `صالح حتى الخميس ٢٧ نوفمبر`.
-  final String validityLabel;
 
   /// `YYYY-MM-DD`, kept as the server sent it.
   final String validUntil;
 
-  /// How many times the code was used, or null when the server did not send a
-  /// count: the page shows a dash rather than a zero it did not read.
-  final int? uses;
+  /// Ready Arabic line from the server: `صالح حتى الخميس ٢٧ نوفمبر`.
+  final String validityLabel;
+
+  final num percentOff;
+  final num maxDiscount;
+  final int position;
+  final int uses;
 
   static OwnerCoupon fromJson(Map<String, dynamic> j) => OwnerCoupon(
-    code: _s(j, ['code', 'couponCode']),
-    title: _s(j, ['title', 'name']),
-    terms: _s(j, ['terms', 'description']),
-    validityLabel: _s(j, ['validityLabel', 'validity']),
-    validUntil: _s(j, ['validUntil', 'expiresAt']),
-    uses: _optI(j, [
-      'uses',
-      'usageCount',
-      'usedCount',
-      'timesUsed',
-      'useCount',
-      'count',
-    ]),
+    code: _str(j, 'code'),
+    kind: _str(j, 'kind'),
+    title: _str(j, 'title'),
+    terms: _str(j, 'terms'),
+    validUntil: _str(j, 'validUntil'),
+    validityLabel: _str(j, 'validityLabel'),
+    percentOff: _num(j, 'percentOff'),
+    maxDiscount: _num(j, 'maxDiscount'),
+    position: _int(j, 'position'),
+    uses: _int(j, 'uses'),
   );
 }
 
@@ -234,8 +427,8 @@ class CouponUse {
   final String usedAt;
 
   static CouponUse fromJson(Map<String, dynamic> j) => CouponUse(
-    customerId: _s(j, ['userId', 'customerId', 'clientId']),
-    usedAt: _s(j, ['usedAt', 'at', 'createdAt', 'date']),
+    customerId: _str(j, 'userId'),
+    usedAt: _str(j, 'usedAt'),
   );
 }
 
@@ -243,39 +436,22 @@ class CouponUse {
 class LoyaltyMember {
   const LoyaltyMember({
     required this.customerId,
-    required this.customerName,
     required this.points,
     required this.lifetimePoints,
-    required this.tierLabel,
-    required this.updatedAt,
   });
 
   final String customerId;
-  final String customerName;
 
   /// The balance they can spend.
   final int points;
 
-  /// Everything they ever earned, which is what the tier is based on.
+  /// Everything they ever earned.
   final int lifetimePoints;
 
-  /// The server's own tier name, empty when it sends none.
-  final String tierLabel;
-  final String updatedAt;
-
-  String get customer {
-    if (customerName.isNotEmpty) return customerName;
-    if (customerId.isNotEmpty) return customerId;
-    return '—';
-  }
-
   static LoyaltyMember fromJson(Map<String, dynamic> j) => LoyaltyMember(
-    customerId: _s(j, ['userId', 'customerId', 'id']),
-    customerName: _s(j, ['customerName', 'userName', 'name']),
-    points: _i(j, ['points', 'balance', 'currentPoints']),
-    lifetimePoints: _i(j, ['lifetimePoints', 'totalPoints', 'earnedPoints']),
-    tierLabel: _s(j, ['tierLabel', 'tier', 'tierName']),
-    updatedAt: _s(j, ['updatedAt', 'lastActivityAt', 'createdAt']),
+    customerId: _str(j, 'userId'),
+    points: _int(j, 'points'),
+    lifetimePoints: _int(j, 'lifetimePoints'),
   );
 }
 
@@ -287,6 +463,60 @@ final class HttpOwnerAdminApi implements OwnerAdminApi {
 
   static String _base(String family, String appId) =>
       '/api/v1/$family/${Uri.encodeComponent(appId)}';
+
+  @override
+  Future<Paged<OwnerOrder>> orders(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  }) async {
+    final body = await _client.getJson(
+      '${_base('owner-admin', appId)}/orders?page=$page&size=$size',
+    );
+    return _page(body, OwnerOrder.fromJson, page, size);
+  }
+
+  @override
+  Future<Paged<OwnerCustomer>> customers(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  }) async {
+    final body = await _client.getJson(
+      '${_base('owner-admin', appId)}/customers?page=$page&size=$size',
+    );
+    return _page(body, OwnerCustomer.fromJson, page, size);
+  }
+
+  @override
+  Future<Paged<OwnerReview>> reviews(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  }) async {
+    final body = await _client.getJson(
+      '${_base('owner-admin', appId)}/reviews?page=$page&size=$size',
+    );
+    return _page(body, OwnerReview.fromJson, page, size);
+  }
+
+  @override
+  Future<OwnerSummary> summary(String appId) async =>
+      OwnerSummary.fromJson(
+        await _client.getJson('${_base('owner-admin', appId)}/reports/summary'),
+      );
+
+  @override
+  Future<List<OwnerTeamMember>> team(String appId) async => _bareList(
+    await _client.getJsonAny('${_base('owner-admin', appId)}/team'),
+    OwnerTeamMember.fromJson,
+  );
+
+  @override
+  Future<List<OwnerRole>> roles(String appId) async => _bareList(
+    await _client.getJsonAny('${_base('owner-admin', appId)}/roles'),
+    OwnerRole.fromJson,
+  );
 
   @override
   Future<Paged<OwnerBooking>> bookings(
@@ -314,23 +544,23 @@ final class HttpOwnerAdminApi implements OwnerAdminApi {
       );
 
   @override
-  Future<List<OwnerCoupon>> coupons(String appId) async {
-    final body = await _client.getJsonAny('${_base('store-admin', appId)}/coupons');
-    return _list(body, OwnerCoupon.fromJson, ['items', 'coupons']);
-  }
+  Future<List<OwnerCoupon>> coupons(String appId) async => _bareList(
+    await _client.getJsonAny('${_base('store-admin', appId)}/coupons'),
+    OwnerCoupon.fromJson,
+  );
 
   @override
   Future<List<CouponUse>> couponUses(
     String appId,
     String code, {
     int limit = 50,
-  }) async {
-    final body = await _client.getJsonAny(
+  }) async => _bareList(
+    await _client.getJsonAny(
       '${_base('store-admin', appId)}/coupons/'
       '${Uri.encodeComponent(code)}/uses?limit=$limit',
-    );
-    return _list(body, CouponUse.fromJson, ['items', 'uses']);
-  }
+    ),
+    CouponUse.fromJson,
+  );
 
   @override
   Future<Paged<LoyaltyMember>> members(
@@ -375,22 +605,11 @@ Paged<T> _page<T>(
   );
 }
 
-/// A bare list, or a list inside the named envelope keys. The coupon routes
-/// are not paged, and which shape they use is not settled yet.
-List<T> _list<T>(
-  Object? body,
-  T Function(Map<String, dynamic>) parse,
-  List<String> keys,
-) {
+/// A bare array, which is what the team, roles and coupons routes return.
+List<T> _bareList<T>(Object? body, T Function(Map<String, dynamic>) parse) {
   final raw = switch (body) {
     List l => l,
-    Map<String, dynamic> m => () {
-      for (final k in keys) {
-        final v = m[k];
-        if (v is List) return v;
-      }
-      return const <Object?>[];
-    }(),
+    Map<String, dynamic> m when m['items'] is List => m['items'] as List,
     _ => const <Object?>[],
   };
   return [
@@ -399,24 +618,27 @@ List<T> _list<T>(
   ];
 }
 
-Object? _at(Map<String, dynamic> j, List<String> keys) {
-  for (final k in keys) {
-    final v = j[k];
-    if (v != null) return v;
-  }
-  return null;
-}
-
-String _s(Map<String, dynamic> j, List<String> keys) => switch (_at(j, keys)) {
+String _str(Map<String, dynamic> j, String key) => switch (j[key]) {
   String s => s.trim(),
   num n => '$n',
+  bool b => b ? 'true' : 'false',
   _ => '',
 };
 
-int _i(Map<String, dynamic> j, List<String> keys) => _optI(j, keys) ?? 0;
-
-int? _optI(Map<String, dynamic> j, List<String> keys) => switch (_at(j, keys)) {
+int _int(Map<String, dynamic> j, String key) => switch (j[key]) {
   num n => n.toInt(),
-  String s => int.tryParse(s.trim()),
-  _ => null,
+  String s => int.tryParse(s.trim()) ?? 0,
+  _ => 0,
+};
+
+num _num(Map<String, dynamic> j, String key) => switch (j[key]) {
+  num n => n,
+  String s => num.tryParse(s.trim()) ?? 0,
+  _ => 0,
+};
+
+bool _bool(Map<String, dynamic> j, String key) => switch (j[key]) {
+  bool b => b,
+  String s => s.trim().toLowerCase() == 'true',
+  _ => false,
 };

@@ -64,10 +64,10 @@ void main() {
     expect(seen.last, 'GET /api/v1/booking-admin/app1/bookings?page=0&size=20');
     expect(all.total, 1);
     final b = all.items.single;
-    expect(b.number, 'BK-1042');
+    expect(b.id, 'b1');
     expect(b.state, BookingState.confirmed);
-    // No name on the row: the customer column falls back to the account id.
-    expect(b.customer, 'u9');
+    // The row carries the account id; the customers page joins the name in.
+    expect(b.customerId, 'u9');
     expect(b.when, 'الخميس ٢٧ نوفمبر — ١١:٣٠ ص');
     expect(b.remainingEgp, 225);
 
@@ -81,13 +81,12 @@ void main() {
   test('a booking detail is read from its own route', () async {
     reply = {
       'id': 'b1',
-      'number': 'BK-1042',
-      'customerName': 'منة',
+      'userId': 'u9',
       'status': 'completed',
     };
     final b = await api.booking('app1', 'b1');
     expect(seen.single, 'GET /api/v1/booking-admin/app1/bookings/b1');
-    expect(b.customer, 'منة');
+    expect(b.customerId, 'u9');
     expect(b.state, BookingState.completed);
     // A field the answer does not carry reads as empty, not as a crash.
     expect(b.serviceName, '');
@@ -103,7 +102,7 @@ void main() {
         'terms': 'على كل الأحذية',
         'validityLabel': 'ينتهي ١٥ ديسمبر',
         'validUntil': '2026-12-15',
-        'usageCount': 4,
+        'uses': 4,
       },
     ];
     var list = await api.coupons('app1');
@@ -121,13 +120,14 @@ void main() {
     expect(list.single.terms, '');
   });
 
-  test('a coupon without a count shows no number', () async {
+  test('a coupon with no uses field reads zero, never a guess', () async {
     reply = [
       {'code': 'FREESHIP', 'title': 'شحن مجاني'},
     ];
     final list = await api.coupons('app1');
-    // Null, not zero: the page prints a dash for a count nobody sent.
-    expect(list.single.uses, isNull);
+    expect(list.single.uses, 0);
+    expect(list.single.kind, '');
+    expect(list.single.percentOff, 0);
   });
 
   test('coupon uses: the limit is sent, and both list shapes parse', () async {
@@ -144,7 +144,7 @@ void main() {
     expect(uses.single.customerId, 'u1');
 
     reply = [
-      {'customerId': 'u2', 'at': '2026-11-21'},
+      {'userId': 'u2', 'usedAt': '2026-11-21'},
     ];
     uses = await api.couponUses('app1', 'REF50');
     expect(seen.last, 'GET /api/v1/store-admin/app1/coupons/REF50/uses?limit=50');
@@ -157,11 +157,8 @@ void main() {
       'items': [
         {
           'userId': 'u1',
-          'customerName': 'منة',
-          'balance': 120,
+          'points': 120,
           'lifetimePoints': 400,
-          'tier': 'فضي',
-          'updatedAt': '2026-12-01T10:00:00Z',
         },
       ],
       'page': 0,
@@ -173,8 +170,7 @@ void main() {
     final m = page.items.single;
     expect(m.points, 120);
     expect(m.lifetimePoints, 400);
-    expect(m.tierLabel, 'فضي');
-    expect(m.customer, 'منة');
+    expect(m.customerId, 'u1');
   });
 
   test('a loyalty member detail is read from its own route', () async {
@@ -182,7 +178,7 @@ void main() {
     final m = await api.member('app1', 'u1');
     expect(seen.single, 'GET /api/v1/loyalty-admin/app1/members/u1');
     expect(m.points, 7);
-    expect(m.customer, 'u1');
+    expect(m.customerId, 'u1');
   });
 
   test('a status the endpoint does not accept is never sent', () {
@@ -190,8 +186,103 @@ void main() {
     // one has to stay off the wire.
     expect(BookingState.unknown.wire, isEmpty);
     expect(BookingState.parse('CONFIRMED'), BookingState.confirmed);
-    expect(BookingState.parse('cancelled'), BookingState.canceled);
+    // Only the exact wire values are accepted; a second spelling stays off
+    // the wire rather than being guessed at.
+    expect(BookingState.parse('cancelled'), BookingState.unknown);
     expect(BookingState.parse('weird'), BookingState.unknown);
     expect(BookingState.parse(null), BookingState.unknown);
+  });
+
+  test('the five owner-admin reads hit their published routes', () async {
+    reply = {
+      'items': [
+        {
+          'source': 'restaurant',
+          'id': 'o1',
+          'number': '1042',
+          'status': 'delivered',
+          'total': 275,
+          'userId': 'u1',
+          'placedAt': '2026-12-01T20:15:00Z',
+        },
+      ],
+      'page': 0,
+      'size': 20,
+      'total': 1,
+    };
+    final orders = await api.orders('app1');
+    expect(seen.last, 'GET /api/v1/owner-admin/app1/orders?page=0&size=20');
+    final o = orders.items.single;
+    expect(o.source, 'restaurant');
+    expect(o.number, '1042');
+    expect(o.total, 275);
+    expect(o.sourceLabel, 'مطعم');
+
+    reply = {
+      'items': [
+        {'userId': 'u1', 'displayName': 'منة', 'email': 'm@example.com'},
+        {'userId': 'u2', 'displayName': '', 'email': 'x@example.com'},
+      ],
+      'page': 0,
+      'size': 20,
+      'total': 2,
+    };
+    final customers = await api.customers('app1');
+    expect(seen.last, 'GET /api/v1/owner-admin/app1/customers?page=0&size=20');
+    expect(customers.items.first.name, 'منة');
+    // No name: the email is the name, not an invented label.
+    expect(customers.items.last.name, 'x@example.com');
+
+    reply = {'customers': 12, 'orders': 30, 'bookings': 4, 'reviews': 7};
+    final summary = await api.summary('app1');
+    expect(seen.last, 'GET /api/v1/owner-admin/app1/reports/summary');
+    expect(summary.customers, 12);
+    expect(summary.orders, 30);
+    expect(summary.bookings, 4);
+    expect(summary.reviews, 7);
+
+    reply = [
+      {
+        'id': 't1',
+        'email': 'a@example.com',
+        'displayName': 'أحمد',
+        'role': 'manager',
+        'createdAt': '2026-11-01T09:00:00Z',
+      },
+    ];
+    final team = await api.team('app1');
+    expect(seen.last, 'GET /api/v1/owner-admin/app1/team');
+    expect(team.single.name, 'أحمد');
+    expect(team.single.role, 'manager');
+
+    reply = [
+      {'id': 'manager', 'label': 'مدير', 'assignable': true, 'note': ''},
+      {'id': 'owner', 'label': 'مالك', 'assignable': false, 'note': 'واحد بس'},
+    ];
+    final roles = await api.roles('app1');
+    expect(seen.last, 'GET /api/v1/owner-admin/app1/roles');
+    expect(roles.first.assignable, isTrue);
+    expect(roles.last.assignable, isFalse);
+    expect(roles.last.label, 'مالك');
+  });
+
+  test('reviews keep whatever the server sent, and name nothing itself',
+      () async {
+    reply = {
+      'items': [
+        {'anything': 'value', 'stars': 5, 'nested': {'a': 1}},
+      ],
+      'page': 0,
+      'size': 20,
+      'total': 1,
+    };
+    final page = await api.reviews('app1');
+    expect(seen.last, 'GET /api/v1/owner-admin/app1/reviews?page=0&size=20');
+    final r = page.items.single;
+    // Scalars are kept under the server's own keys; a nested object is not
+    // flattened into an invented label.
+    expect(r.fields['anything'], 'value');
+    expect(r.fields['stars'], '5');
+    expect(r.fields.containsKey('nested'), isFalse);
   });
 }

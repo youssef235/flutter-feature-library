@@ -165,8 +165,8 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
                 _Row(
                   t: t,
                   cells: [
-                    _cell(t, _orDash(b.number), flex: 2, strong: true),
-                    _cell(t, b.customer, flex: 3),
+                    _cell(t, _orDash(b.id), flex: 2, strong: true),
+                    _cell(t, _orDash(b.customerId), flex: 3),
                     _cell(t, _orDash(b.serviceName), flex: 3),
                     _cell(t, b.when, flex: 4),
                     _cell(t, '${dashDigits('${b.remainingEgp}')} ج', flex: 2),
@@ -278,11 +278,7 @@ class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
               _cell(t, c.code, flex: 2, strong: true, ltr: true),
               _cell(t, _orDash(c.title), flex: 4),
               _cell(t, _orDash(c.validityLabel), flex: 4),
-              _cell(
-                t,
-                c.uses == null ? '—' : dashDigits('${c.uses}'),
-                flex: 2,
-              ),
+              _cell(t, dashDigits('${c.uses}'), flex: 2),
             ],
             onTap: () => showDialog<void>(
               context: context,
@@ -400,19 +396,15 @@ class _DashOwnerLoyaltyPageState extends State<DashOwnerLoyaltyPage> {
             (4, 'العميل'),
             (2, 'الرصيد'),
             (2, 'الإجمالي'),
-            (2, 'الفئة'),
-            (3, 'آخر نشاط'),
           ],
           rows: [
             for (final m in _items)
               _Row(
                 t: t,
                 cells: [
-                  _cell(t, m.customer, flex: 4, strong: true),
+                  _cell(t, _orDash(m.customerId), flex: 4, strong: true),
                   _cell(t, dashDigits('${m.points}'), flex: 2),
                   _cell(t, dashDigits('${m.lifetimePoints}'), flex: 2),
-                  _cell(t, _orDash(m.tierLabel), flex: 2),
-                  _cell(t, _day(m.updatedAt), flex: 3),
                 ],
                 onTap: () => _open(m),
               ),
@@ -739,12 +731,12 @@ class _BookingDialogState extends State<_BookingDialog> {
     final b = _full ?? widget.booking;
     return _Sheet(
       t: t,
-      title: 'حجز ${_orDash(b.number)}',
+      title: 'حجز ${_orDash(b.id)}',
       loading: _loading,
       error: _error,
       rows: [
         ('الحالة', b.state.label),
-        ('العميل', b.customer),
+        ('العميل', _orDash(b.customerId)),
         ('الخدمة', _orDash(b.serviceName)),
         ('الأخصائي', _orDash(b.specialistName)),
         ('الفرع', _orDash(b.venueName)),
@@ -753,7 +745,6 @@ class _BookingDialogState extends State<_BookingDialog> {
         ('السعر', '${dashDigits('${b.priceEgp}')} ج'),
         ('اتدفع', '${dashDigits('${b.payNowEgp}')} ج'),
         ('المتبقي', '${dashDigits('${b.remainingEgp}')} ج'),
-        ('طريقة الدفع', _orDash(b.paymentChoice)),
         ('اتعمل', _day(b.createdAt)),
       ],
     );
@@ -815,15 +806,13 @@ class _MemberDialogState extends State<_MemberDialog> {
     final m = _full ?? widget.member;
     return _Sheet(
       t: widget.t,
-      title: 'عضو ${m.customer}',
+      title: 'عضو ${_orDash(m.customerId)}',
       loading: _loading,
       error: _error,
       rows: [
-        ('العميل', m.customer),
+        ('العميل', _orDash(m.customerId)),
         ('الرصيد', dashDigits('${m.points}')),
         ('الإجمالي', dashDigits('${m.lifetimePoints}')),
-        ('الفئة', _orDash(m.tierLabel)),
-        ('آخر نشاط', _day(m.updatedAt)),
       ],
     );
   }
