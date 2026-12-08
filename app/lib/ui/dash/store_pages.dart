@@ -31,6 +31,7 @@ enum StorePageKind {
   payments('payments', 'إعدادات الدفع'),
   activity('activity', 'سجل النشاط'),
   overview('overview', 'المتابعة'),
+  ordersAdmin('orders-admin', 'الطلبات'),
   settings('settings', 'إعدادات اللوحة');
 
   const StorePageKind(this.segment, this.label);
@@ -78,6 +79,8 @@ enum StorePageKind {
       StorePageKind.settings => true,
       // The numbers the owner reads first, for every app.
       StorePageKind.overview => true,
+      // Every order the app took, for every app.
+      StorePageKind.ordersAdmin => true,
     };
   }
 }
@@ -280,6 +283,11 @@ class _DashStorePageState extends State<DashStorePage> {
     ),
     StorePageKind.activity => DashAuditPage(
       t: Dash.of(context),
+      store: widget.store,
+    ),
+    StorePageKind.ordersAdmin => DashOrdersAdminPage(
+      t: Dash.of(context),
+      app: app,
       store: widget.store,
     ),
     StorePageKind.overview => DashOverviewPage(
