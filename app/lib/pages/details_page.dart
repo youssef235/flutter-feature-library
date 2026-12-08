@@ -53,6 +53,14 @@ class AppDetailsPage extends StatefulWidget {
 
 class _AppDetailsPageState extends State<AppDetailsPage> {
   @override
+  void initState() {
+    super.initState();
+    // The app list carries no build, so a build started on another device or
+    // before a reload is invisible until the server is asked.
+    unawaited(widget.store.loadBuilds(widget.appId));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final wide =
         MediaQuery.sizeOf(context).width >= PreviewHost.sideBySideMinWidth;

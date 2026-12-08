@@ -1077,6 +1077,36 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
+  /// Reads this app's builds from the server, so a build that started on
+  /// another device (or before a reload) shows up as a running build instead
+  /// of the page saying «لم يبدأ البناء».
+  Future<void> loadBuilds(String appId) async {
+    final app = byId(appId);
+    final uid = _userId;
+    final api = this.api;
+    if (app == null || uid == null || api == null) return;
+    try {
+      final list = await api.builds(uid, appId);
+      if (list.isEmpty) {
+        app.buildUnknown = false;
+        notifyListeners();
+        return;
+      }
+      final running = list.where((b) => !b.status.terminal).toList();
+      final newest = running.isNotEmpty ? running.first : list.first;
+      app.build = newest;
+      app.buildTarget = newest.target;
+      app.buildUnknown = false;
+      notifyListeners();
+      _syncPoller();
+    } on ApiException {
+      // The page keeps saying what it knew; it only admits it does not know
+      // when it has no build at all to show.
+      app.buildUnknown = app.build == null;
+      notifyListeners();
+    }
+  }
+
   /// Asks the server to cancel a build that has not finished. The answer is
   /// the build's own state: a build that already finished comes back with its
   /// real state, so the screen never says "ملغي" for something that built.
