@@ -61,46 +61,49 @@ class MyBookingsScreen extends StatelessWidget {
                   final cubit = context.read<MyBookingsCubit>();
                   return Column(
                     children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(color: Midnight.line),
-                          ),
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                      // b7: a row of chips, not an underline — 9 radius,
+                      // 10.5/700, the chosen one on the tint's soft colour.
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
                         child: Row(
                           children: [
-                            for (final (tab, label) in _tabs)
+                            for (final (tab, label) in _tabs) ...[
                               GestureDetector(
+                                key: Key('bookings.tab.$tab'),
                                 onTap: () => cubit.selectTab(tab),
                                 behavior: HitTestBehavior.opaque,
                                 child: Container(
-                                  padding: const EdgeInsets.only(
-                                    left: 14,
-                                    right: 14,
-                                    top: 10,
-                                    bottom: 9,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 13,
+                                    vertical: 7,
                                   ),
                                   decoration: BoxDecoration(
-                                    border: Border(
-                                      bottom: BorderSide(
-                                        color: state.tab == tab
-                                            ? Midnight.ink
-                                            : Colors.transparent,
-                                        width: 1.5,
-                                      ),
+                                    color: state.tab == tab
+                                        ? MidnightTint.app.soft
+                                        : Midnight.ink.withValues(alpha: .04),
+                                    borderRadius: BorderRadius.circular(9),
+                                    border: Border.all(
+                                      color: state.tab == tab
+                                          ? MidnightTint.app.acc.withValues(
+                                              alpha: .5,
+                                            )
+                                          : Midnight.line,
                                     ),
                                   ),
                                   child: Text(
                                     label,
                                     style: MidnightType.bodyStrong.copyWith(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
                                       color: state.tab == tab
-                                          ? Midnight.ink
+                                          ? MidnightTint.app.acc
                                           : Midnight.muted,
                                     ),
                                   ),
                                 ),
                               ),
+                              const SizedBox(width: 6),
+                            ],
                           ],
                         ),
                       ),
