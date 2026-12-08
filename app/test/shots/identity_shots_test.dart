@@ -89,15 +89,25 @@ void main() {
         'متجر النور',
       );
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.runAsync(() async {
+      Future<void> snap(String name) => tester.runAsync(() async {
         final b = tester.renderObject<RenderRepaintBoundary>(
           find.byKey(const Key('shot')),
         );
         final img = await b.toImage(pixelRatio: 1);
         final d = await img.toByteData(format: ImageByteFormat.png);
-        await File('/tmp/shots/identity_$label.png')
-            .writeAsBytes(d!.buffer.asUint8List());
+        await File('/tmp/shots/$name.png').writeAsBytes(d!.buffer.asUint8List());
       });
+      await snap('identity_$label');
+      // The fourth preset (برتقالي): the phone beside the form must take the
+      // colour, that is the proof the pick reaches the preview.
+      await tester.tap(find.byKey(const Key('preset_3')));
+      await tester.pump(const Duration(milliseconds: 300));
+      await snap('identity_${label}_orange');
+      // The review: four cards and the phone, not a column of text.
+      await tester.tap(find.textContaining('التالي'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+      await snap('review_$label');
     });
   }
 }

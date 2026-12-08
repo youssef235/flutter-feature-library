@@ -21,6 +21,7 @@ import '../../ui/app_icon.dart';
 import '../../ui/dash/count.dart';
 import '../../ui/dash/shell.dart';
 import '../labels.dart';
+import '../../template_art.dart';
 import '../page_frame.dart';
 import '../preview_widgets.dart';
 import '../templates_page.dart';
@@ -388,33 +389,283 @@ class _NewAppWizardState extends State<NewAppWizard> {
         // the form instead of above it.
         return _colorsStep(after: _nameStep());
       default:
-        final t = _template!;
-        return Narrow(
-          child: PuiCard(
-            radius: 2,
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _kv('الاسم', _name.text.trim()),
-                _kv('القالب', t.title),
-                _kv('الفيتشرز', dashCount(_components.length, dashFeatures)),
-                _kv('الشاشات', '${dashDigits('${t.screens}')} شاشة تقريبًا'),
-                _kv('المظهر', _lookLabel),
-                if (_autoAdded.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      'أضفنا تلقائيًا لأنها لازمة لمكوّنات اخترتها: '
-                      '${_autoAdded.map(_titleOf).join('، ')}',
-                      style: TextStyle(color: Pui.muted, fontSize: 12.5),
+        return _reviewStep();
+    }
+  }
+
+  /// The review: four small cards, each with its own «تعديل» that walks back
+  /// to the step it came from, and the phone beside them instead of a column
+  /// of plain text.
+  Widget _reviewStep() {
+    final t = _template!;
+    final preview = LookPreview(
+      primary: _colorOf(_primaryHex) ?? _defaultPrimary,
+      secondary:
+          _colorOf(_secondaryHex) ?? _colorOf(_primaryHex) ?? _defaultPrimary,
+      dark: _dark,
+      card: _colorOf(_cardHex),
+      background: _colorOf(_backgroundHex),
+      title: _name.text.trim().isEmpty ? 'تطبيقك' : _name.text.trim(),
+    );
+    final previewCard = PuiCard(
+      key: const Key('review_preview_card'),
+      radius: 2,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.phone_iphone_rounded, size: 16, color: Pui.primary),
+              const SizedBox(width: 6),
+              Text(
+                'معاينة حية',
+                style: TextStyle(
+                  color: Pui.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'زي ما هيظهر للعميل',
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Pui.muted, fontSize: 11),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          preview,
+        ],
+      ),
+    );
+
+    final art = templateArt[t.id];
+    final cards = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _reviewCard(
+          id: 'template',
+          icon: Icons.grid_view_rounded,
+          title: 'القالب',
+          summary:
+              '${t.title} · ${dashDigits(t.screens.toString())} شاشة تقريبًا',
+          onEdit: () => setState(() => _step = 0),
+          body: Row(
+            children: [
+              if (art != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: Image.asset(
+                    art,
+                    width: 64,
+                    height: 64,
+                    fit: BoxFit.cover,
+                  ),
+                )
+              else
+                Container(width: 64, height: 64, color: Pui.surface2),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  t.blurb,
+                  style: TextStyle(
+                    color: Pui.muted,
+                    fontSize: 11.5,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        _reviewCard(
+          id: 'identity',
+          icon: Icons.badge_outlined,
+          title: 'الهوية',
+          summary: _name.text.trim().isEmpty ? 'من غير اسم' : _name.text.trim(),
+          onEdit: () => setState(() => _step = 2),
+          body: Row(
+            children: [
+              AppIcon(
+                name: _name.text.trim(),
+                iconUrl: _iconUrl,
+                size: 44,
+                square: true,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  _name.text.trim().isEmpty
+                      ? 'لسه مفيش اسم للتطبيق'
+                      : _name.text.trim(),
+                  style: TextStyle(
+                    color: Pui.ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        _reviewCard(
+          id: 'features',
+          icon: Icons.widgets_outlined,
+          title: 'الفيتشرز',
+          summary: dashCount(_components.length, dashFeatures),
+          onEdit: () => setState(() => _step = 1),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_autoAdded.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    'أضفنا تلقائيًا لأنها لازمة لمكوّنات اخترتها: '
+                    '${_autoAdded.map(_titleOf).join('، ')}',
+                    style: TextStyle(
+                      color: Pui.muted,
+                      fontSize: 11.5,
+                      height: 1.5,
                     ),
                   ),
-              ],
-            ),
+                ),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final id in _components)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Pui.surface2,
+                        borderRadius: BorderRadius.circular(2),
+                        border: Border.all(color: Pui.line),
+                      ),
+                      child: Text(
+                        _titleOf(id),
+                        style: TextStyle(
+                          color: Pui.ink,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ),
+        ),
+        const SizedBox(height: 10),
+        _reviewCard(
+          id: 'look',
+          icon: Icons.palette_outlined,
+          title: 'الشكل',
+          summary: '$_lookLabel · ${_dark ? 'غامق' : 'فاتح'}',
+          onEdit: () => setState(() => _step = 2),
+          body: Row(
+            children: [
+              for (final c in [
+                _colorOf(_primaryHex) ?? _defaultPrimary,
+                _colorOf(_secondaryHex) ??
+                    _colorOf(_primaryHex) ??
+                    _defaultPrimary,
+                _colorOf(_cardHex) ?? Pui.surface,
+                _colorOf(_backgroundHex) ?? Pui.bg,
+              ])
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 6),
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: c,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Pui.line),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth < 1000) {
+          return Narrow(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [previewCard, const SizedBox(height: 14), cards],
+            ),
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: cards),
+            const SizedBox(width: 16),
+            SizedBox(width: 380, child: previewCard),
+          ],
         );
-    }
+      },
+    );
+  }
+
+  /// One review section: a small icon, a title, a one-line summary and the
+  /// «تعديل» that takes the owner back to the step it came from.
+  Widget _reviewCard({
+    required String id,
+    required IconData icon,
+    required String title,
+    required String summary,
+    required VoidCallback onEdit,
+    Widget? body,
+  }) {
+    return PuiCard(
+      key: Key('review_$id'),
+      radius: 2,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 16, color: Pui.muted),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: Pui.ink,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              TextButton(
+                key: Key('review_$id.edit'),
+                onPressed: onEdit,
+                child: const Text('تعديل'),
+              ),
+            ],
+          ),
+          Text(summary, style: TextStyle(color: Pui.muted, fontSize: 12)),
+          if (body != null) ...[const SizedBox(height: 8), body],
+        ],
+      ),
+    );
   }
 
   /// The identity card. The icon is the hero on a pastel block with the
@@ -687,11 +938,13 @@ class _NewAppWizardState extends State<NewAppWizard> {
   ];
 
   /// Ready-made looks, so a client can pick one in a tap.
+  /// The four palettes owners ask for most. The first is the platform
+  /// default: no colour stored, so the template's own blue shows through.
   static const _presets = <(String, String, bool, String?, String?)>[
-    ('بَنّاء', 'الأزرق الافتراضي', false, null, null),
-    ('غامق', 'أزرق على أسود', true, '#2457E6', '#7C3AED'),
-    ('دافئ', 'برتقالي وأحمر', false, '#F59E0B', '#E11D48'),
-    ('أخضر', 'أخضر وسماء', false, '#16A34A', '#0EA5E9'),
+    ('أزرق', 'الأزرق الافتراضي', false, null, null),
+    ('بنفسجي', 'بنفسجي', false, '#7C3AED', '#A855F7'),
+    ('أخضر', 'أخضر', false, '#16A34A', '#22C55E'),
+    ('برتقالي', 'برتقالي', false, '#F59E0B', '#E11D48'),
   ];
 
   /// The package id the owner typed, checked the way Android reads it: two or
@@ -1176,26 +1429,6 @@ class _NewAppWizardState extends State<NewAppWizard> {
     );
   }
 
-  Widget _kv(String k, String v) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 7),
-    child: Row(
-      children: [
-        Text(k, style: TextStyle(color: Pui.muted, fontSize: 13)),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            v,
-            textAlign: TextAlign.end,
-            style: TextStyle(
-              color: Pui.ink,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }
 // ───────────────────────── help ─────────────────────────
 
