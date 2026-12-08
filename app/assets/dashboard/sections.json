@@ -1,5 +1,12 @@
 {
   "features": {
+    "banners": [
+      {
+        "collection": "banners",
+        "id": "banners.banners",
+        "label": "البنرات"
+      }
+    ],
     "booking_branches": [
       {
         "collection": "venues",
