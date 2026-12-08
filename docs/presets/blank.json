@@ -13,5 +13,6 @@
   "iconKey": "blank",
   "previewAppId": null,
   "sampleRestaurant": false,
-  "tabs": []
+  "tabs": [],
+  "picker": null
 }

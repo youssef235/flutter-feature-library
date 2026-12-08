@@ -18,5 +18,6 @@
     {"label": "حجوزاتي", "icon": "event_note_rounded", "route": "/my-bookings"},
     {"label": "حسابي", "icon": "person_rounded", "route": "/profile"},
     {"label": "المزيد", "icon": "grid_view_rounded", "route": "/__more"}
-  ]
+  ],
+  "picker": {"order": 2, "name": "حجوزات", "lines": ["خدمات ومواعيد متاحة", "حجز فوري من التطبيق", "تذكيرات وتقييمات بعد الزيارة"], "backdrop": "B5D3FC"}
 }

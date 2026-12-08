@@ -10,7 +10,7 @@ OUT_PRESETS = os.path.join(ROOT, "app/lib/presets/presets.g.dart")
 OUT_TEMPLATES = os.path.join(ROOT, "app/lib/templates.g.dart")
 NAME = re.compile(r"^[a-z0-9_]+$")
 KEYS = {"id", "order", "title", "kind", "blurb", "screens", "color", "components", "previewFeature",
-        "icon", "iconKey", "openComponents", "previewAppId", "sampleRestaurant", "tabs"}
+        "icon", "iconKey", "openComponents", "previewAppId", "sampleRestaurant", "tabs", "picker"}
 
 def q(s):
     return "'" + s.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$") + "'"
@@ -41,6 +41,19 @@ def load():
             sys.exit("%s: sampleRestaurant must be true or false" % name)
         if d["previewAppId"] is not None and not isinstance(d["previewAppId"], str):
             sys.exit("%s: previewAppId must be a string or null" % name)
+        pk = d["picker"]
+        if pk is not None:
+            if set(pk) != {"order", "name", "lines", "backdrop"}:
+                sys.exit("%s: picker keys must be order, name, lines, backdrop" % name)
+            if not isinstance(pk["order"], int):
+                sys.exit("%s: picker.order must be an integer" % name)
+            if not isinstance(pk["name"], str) or not pk["name"]:
+                sys.exit("%s: picker.name must be a non-empty string" % name)
+            if (not isinstance(pk["lines"], list) or len(pk["lines"]) != 3
+                    or not all(isinstance(x, str) and x for x in pk["lines"])):
+                sys.exit("%s: picker.lines must be three non-empty strings" % name)
+            if not re.fullmatch(r"[0-9A-F]{6}", pk["backdrop"]):
+                sys.exit("%s: picker.backdrop must be 6 upper-case hex digits" % name)
         for t in d["tabs"]:
             if set(t) != {"label", "icon", "route"} or not NAME.match(t["icon"]) or not t["route"].startswith("/"):
                 sys.exit("%s: bad tab %r" % (name, t))
@@ -85,6 +98,12 @@ def render_templates(presets):
         out.append("  ],")
         out.append("  previewFeature: %s," % q(d["previewFeature"]))
         out.append("  openComponents: %s," % ("true" if d["openComponents"] else "false"))
+        pk = d["picker"]
+        out.append("  pickerOrder: %s," % ("null" if pk is None else pk["order"]))
+        out.append("  pickerName: %s," % ("null" if pk is None else q(pk["name"])))
+        out.append("  pickerBackdrop: %s," % ("null" if pk is None else "0xFF" + pk["backdrop"]))
+        out.append("  pickerLines: [%s]," % ("" if pk is None else
+                                           ", ".join(q(x) for x in pk["lines"])))
         out.append(");")
         out.append("")
     out.append("/// Every template, in the order of `order` in the preset data.")

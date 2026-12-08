@@ -22,6 +22,10 @@ class AppTemplate {
     required this.components,
     required this.previewFeature,
     this.openComponents = false,
+    this.pickerOrder,
+    this.pickerName,
+    this.pickerBackdrop,
+    this.pickerLines = const [],
   });
 
   final String id;
@@ -42,6 +46,18 @@ class AppTemplate {
 
   /// True when any component may be added (the custom template).
   final bool openComponents;
+
+  // The dashboard's template picker: where the card sits (right to left in an
+  // RTL row), the card's own name, the three lines under it and the flat
+  // colour behind the picture. All four come from the preset data, so no
+  // widget carries copy for a template by name.
+  final int? pickerOrder;
+  final String? pickerName;
+  final int? pickerBackdrop;
+  final List<String> pickerLines;
+
+  /// Whether this template is offered in the picker at all.
+  bool get inPicker => pickerName != null;
 
   // The templates are data (docs/presets/*.json, turned into
   // templates.g.dart by tools/gen_presets.py). These names stay so existing

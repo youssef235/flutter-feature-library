@@ -19,5 +19,6 @@
     {"label": "المفضلة", "icon": "favorite_rounded", "route": "/favorites"},
     {"label": "حسابي", "icon": "person_rounded", "route": "/profile"},
     {"label": "المزيد", "icon": "grid_view_rounded", "route": "/__more"}
-  ]
+  ],
+  "picker": {"order": 1, "name": "مطعم", "lines": ["منيو رقمي بأقسام وأسعار", "سلة وطلب من التطبيق", "متابعة الطلبات وتحديث حالتها"], "backdrop": "B8D4FC"}
 }

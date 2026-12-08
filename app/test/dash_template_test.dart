@@ -32,7 +32,9 @@ Future<List<FeatureModule>> _features() async {
 }
 
 void main() {
-  testWidgets('the picker shows the templates the data has', (tester) async {
+  testWidgets('the picker shows the cards the preset data gives', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -44,12 +46,19 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('اختار القالب'), findsOneWidget);
-    for (final t in builtInTemplates) {
-      expect(find.text(t.title), findsOneWidget, reason: t.id);
+    final cards = builtInTemplates.where((t) => t.inPicker).toList()
+      ..sort((a, b) => (a.pickerOrder ?? 0).compareTo(b.pickerOrder ?? 0));
+    expect(cards.length, 3);
+    for (final t in cards) {
+      // The card's own name and three lines come from the preset data.
+      expect(find.text(t.pickerName!), findsOneWidget, reason: t.id);
+      expect(find.text(t.pickerLines.first), findsOneWidget, reason: t.id);
+      expect(t.pickerLines.length, 3, reason: t.id);
+      expect(t.pickerBackdrop, isNotNull, reason: t.id);
     }
-    // Every card counts its own data, in Arabic-Indic digits.
-    expect(find.textContaining('٢٦ شاشة'), findsOneWidget);
+    // The picker's order is the data's, and the blank template has no card.
+    expect(cards.map((t) => t.pickerOrder).toList(), [0, 1, 2]);
+    expect(find.text(AppTemplate.blank.title), findsNothing);
     expect(find.text('مفيش قالب مختار'), findsOneWidget);
     store.dispose();
   });
@@ -74,7 +83,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('الخطوة'), findsNothing);
 
-    await tester.tap(find.text(builtInTemplates.first.title));
+    final firstCard = builtInTemplates.firstWhere((t) => t.inPicker);
+    await tester.tap(find.text(firstCard.pickerName!));
     await tester.pump();
     expect(find.textContaining('القالب المختار'), findsOneWidget);
 

@@ -37,7 +37,9 @@ void main() {
     // wizard step 0 («الخطوة ١ من ٥ · القالب») is no longer reachable.
     expect(find.byType(DashTemplatePage), findsOneWidget);
     expect(find.text('الخطوة ١ من ٥ · القالب'), findsNothing);
-    await tester.tap(find.text('تطبيق فارغ'));
+    // The picker offers the three cards the preset data names; the blank
+    // template is not one of them any more.
+    await tester.tap(find.text('متجر').first);
     await tester.pump();
     await tester.tap(find.text('التالي — الفيتشرز'));
     await tester.pumpAndSettle();

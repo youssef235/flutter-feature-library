@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../apps_store.dart';
-import '../../component_info.dart';
 import '../../templates.g.dart';
 import '../../pages/account_page.dart';
 import 'features_page.dart';
@@ -56,7 +55,10 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
   }
 
   void _account() => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => AccountPage(store: widget.store, features: widget.features)),
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          AccountPage(store: widget.store, features: widget.features),
+    ),
   );
 
   @override
@@ -111,7 +113,11 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
                 ),
                 const SizedBox(height: 24),
                 if (_tab == 0)
-                  _Grid(t, picked: _picked, onPick: (tpl) => _pick(tpl))
+                  TemplatePickerRow(
+                    picked: _picked,
+                    onPick: (tpl) => _pick(tpl),
+                    onNext: _next,
+                  )
                 else
                   _CopyList(
                     t,
@@ -241,147 +247,331 @@ class _TabsBar extends StatelessWidget {
   }
 }
 
-class _Grid extends StatelessWidget {
-  const _Grid(this.t, {required this.picked, required this.onPick});
-
-  final Dash t;
-  final AppTemplate? picked;
-  final ValueChanged<AppTemplate> onPick;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      // Two columns: four templates fill the grid as a 2x2 square, and a
-      // half-empty second row never reads as a missing card.
-      const gap = 14.0;
-      // Two columns on a desktop, one on a phone: a 180px card cannot hold the
-      // title, the blurb and the footer without squeezing them.
-      final cols = box.maxWidth < 620 ? 1 : 2;
-      final w = (box.maxWidth - gap * (cols - 1)) / cols;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [
-          for (final tpl in builtInTemplates)
-            SizedBox(
-              width: w,
-              child: _Card(
-                t,
-                template: tpl,
-                selected: picked?.id == tpl.id,
-                onTap: () => onPick(tpl),
-              ),
-            ),
-        ],
-      );
-    },
-  );
-}
-
-class _Card extends StatelessWidget {
-  const _Card(
-    this.t, {
-    required this.template,
-    required this.selected,
-    required this.onTap,
+class TemplatePickerRow extends StatelessWidget {
+  const TemplatePickerRow({
+    super.key,
+    required this.picked,
+    required this.onPick,
+    required this.onNext,
   });
 
-  final Dash t;
+  final AppTemplate? picked;
+  final ValueChanged<AppTemplate> onPick;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    // The cards are the templates the preset data gives a picker entry, in
+    // the order that data sets (right to left in an RTL row).
+    final templates = builtInTemplates.where((x) => x.inPicker).toList()
+      ..sort((x, y) => (x.pickerOrder ?? 0).compareTo(y.pickerOrder ?? 0));
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1120),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            const gap = 24.0;
+            final w = (box.maxWidth - gap * 2) / 3;
+            final row = Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < templates.length; i++) ...[
+                  if (i > 0) const SizedBox(width: gap),
+                  SizedBox(
+                    width: w,
+                    child: TemplateCard(
+                      template: templates[i],
+                      width: w,
+                      selected: picked?.id == templates[i].id,
+                      onTap: () => onPick(templates[i]),
+                      onNext: onNext,
+                    ),
+                  ),
+                ],
+              ],
+            );
+            // Under 720 three cards stop being readable side by side, so the
+            // row scrolls instead of squeezing or clipping.
+            if (box.maxWidth >= 720) return row;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(width: 3 * 340 + gap * 2, child: row),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// One template card: picture, the white wave, the name, three lines and the
+/// button. The composition is the spec's, in that order.
+class TemplateCard extends StatefulWidget {
+  const TemplateCard({
+    super.key,
+    required this.template,
+    required this.width,
+    required this.selected,
+    required this.onTap,
+    required this.onNext,
+  });
+
   final AppTemplate template;
+  final double width;
   final bool selected;
   final VoidCallback onTap;
+  final VoidCallback onNext;
 
-  /// A short Arabic name for the template's features, from the catalog the
-  /// wizard already uses. An id the catalog does not know is skipped.
-  String get _features {
-    final names = [
-      for (final c in template.components)
-        if (componentInfo[c]?.adds.firstOrNull != null)
-          componentInfo[c]!.adds.first,
-    ];
-    return names.take(4).join(' · ');
+  @override
+  State<TemplateCard> createState() => _TemplateCardState();
+}
+
+class _TemplateCardState extends State<TemplateCard> {
+  /// The platform's lime, the same one the sign-in page uses.
+  static const Color lime = Color(0xFFD7F75B);
+  static const Color navy = Color(0xFF0E1220);
+
+  bool _hovered = false;
+
+  String get _id => widget.template.id;
+  String get _name => widget.template.pickerName ?? widget.template.title;
+  List<String> get _lines => widget.template.pickerLines;
+
+  void _onButton() {
+    if (widget.selected) {
+      widget.onNext();
+    } else {
+      widget.onTap();
+    }
   }
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: t.panel,
-    child: InkWell(
-      onTap: onTap,
-      // 1px transparent, then the real border: a selected card grows a second
-      // hairline without moving its content.
-      child: Container(
-        padding: const EdgeInsets.all(1),
-        decoration: BoxDecoration(
-          border: Border.all(color: selected ? t.ink : Colors.transparent),
+  Widget build(BuildContext context) {
+    final selected = widget.selected;
+    final lift = _hovered && !selected;
+    final card = AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOut,
+      transform: Matrix4.translationValues(0, lift ? -2 : 0, 0),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: selected || _hovered ? lime : Colors.transparent,
+          width: 2,
         ),
-        child: Stack(
-          children: [
-            Container(
-              constraints: const BoxConstraints(minHeight: 214),
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 14),
-              decoration: BoxDecoration(
-                border: Border.all(color: selected ? t.ink : t.line),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 68,
-                    height: 68,
-                    alignment: Alignment.center,
-                    color: t.field,
-                    child: AppIcon(template.iconKey, size: 48, color: t.ink),
+        boxShadow: [
+          BoxShadow(
+            color: navy.withValues(alpha: .10),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+          if (selected)
+            BoxShadow(
+              color: lime.withValues(alpha: .45),
+              blurRadius: 26,
+              spreadRadius: 1,
+            ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _picture(),
+          Container(
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  _name,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                    fontFamily: 'Alexandria',
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: navy,
+                    height: 1.2,
                   ),
-                  const SizedBox(height: 12),
-                  Text(template.title, style: t.a(16)),
-                  const SizedBox(height: 7),
-                  Text(
-                    template.blurb,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: t
-                        .p(12, FontWeight.w400, t.muted)
-                        .copyWith(height: 1.45),
+                ),
+                const SizedBox(height: 12),
+                for (final line in _lines)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: SizedBox(
+                      height: 40,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 18,
+                            height: 18,
+                            margin: const EdgeInsets.only(top: 2),
+                            decoration: const BoxDecoration(
+                              color: lime,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.check,
+                              size: 12,
+                              color: navy,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              line,
+                              textAlign: TextAlign.right,
+                              maxLines: 2,
+                              style: const TextStyle(
+                                fontFamily: 'IBMPlexSansArabic',
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                                color: navy,
+                                height: 1.45,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  Container(height: 1, color: t.line),
-                  const SizedBox(height: 8),
-                  Text(
-                    _features,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t
-                        .p(10.5, FontWeight.w400, t.muted)
-                        .copyWith(height: 1.2),
+                const SizedBox(height: 4),
+                SizedBox(
+                  height: 44,
+                  child: Material(
+                    color: lime,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: _onButton,
+                      child: const Center(
+                        child: Text(
+                          'اختار القالب',
+                          style: TextStyle(
+                            fontFamily: 'IBMPlexSansArabic',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: navy,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${dashDigits('${template.screens}')} شاشة · '
-                    '${dashDigits('${template.components.length}')} فيتشر',
-                    style: t
-                        .p(10, FontWeight.w400, t.muted)
-                        .copyWith(height: 1.2),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Semantics(
+      label: 'قالب $_name',
+      button: true,
+      selected: selected,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(onTap: widget.onTap, child: card),
+      ),
+    );
+  }
+
+  /// The picture on its own flat colour, with the white wave over its bottom
+  /// edge. The wave is a vector path, so it stays crisp at any width.
+  Widget _picture() {
+    final amplitude = (14 * widget.width / 380).clamp(6.0, 20.0);
+    final backdrop = widget.template.pickerBackdrop;
+    final background = backdrop == null
+        ? const Color(0xFFE8EBFA)
+        : Color(backdrop);
+    return AspectRatio(
+      aspectRatio: 16 / 10,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(color: background),
+          Image.asset(
+            'assets/templates/$_id.webp',
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stack) => Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  'assets/templates/placeholder.webp',
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stack) =>
+                      const ColoredBox(color: Color(0xFFE8EBFA)),
+                ),
+                Center(
+                  child: Text(
+                    _name,
+                    style: const TextStyle(
+                      fontFamily: 'Alexandria',
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: navy,
+                    ),
                   ),
-                ],
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 28 + amplitude * 2,
+            child: CustomPaint(
+              painter: TemplateWavePainter(
+                color: Colors.white,
+                amplitude: amplitude,
               ),
             ),
-            if (selected)
-              Positioned(
-                top: 18,
-                left: 18,
-                child: Container(
-                  width: 18,
-                  height: 18,
-                  alignment: Alignment.center,
-                  color: t.ink,
-                  child: DashTick(color: t.bg, size: 12),
-                ),
-              ),
-          ],
-        ),
+          ),
+        ],
       ),
-    ),
-  );
+    );
+  }
+}
+
+/// The white shape between the picture and the card body: a shallow wave with
+/// two crests, filling everything under it so the body continues seamlessly.
+class TemplateWavePainter extends CustomPainter {
+  const TemplateWavePainter({required this.color, required this.amplitude});
+
+  final Color color;
+  final double amplitude;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final a = amplitude;
+    final path = Path()
+      ..moveTo(0, a)
+      ..quadraticBezierTo(w * .125, -a * .4, w * .25, a * .55)
+      ..quadraticBezierTo(w * .375, a * 1.9, w * .5, a)
+      ..quadraticBezierTo(w * .625, -a * .4, w * .75, a * .55)
+      ..quadraticBezierTo(w * .875, a * 1.9, w, a)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..isAntiAlias = true,
+    );
+  }
+
+  @override
+  bool shouldRepaint(TemplateWavePainter old) =>
+      old.color != color || old.amplitude != amplitude;
 }
 
 /// «نسخ من تطبيق»: the owner's own apps, so a new app can start from one.

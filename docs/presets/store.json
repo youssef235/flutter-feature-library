@@ -18,5 +18,6 @@
     {"label": "الأقسام", "icon": "grid_view_outlined", "route": "/store-categories"},
     {"label": "المفضلة", "icon": "favorite_border", "route": "/store-favorites"},
     {"label": "حسابي", "icon": "person_outline", "route": "/profile"}
-  ]
+  ],
+  "picker": {"order": 0, "name": "متجر", "lines": ["كتالوج منتجات وأقسام", "سلة وشراء ودفع أونلاين", "إدارة الطلبات والإشعارات"], "backdrop": "B4D3FC"}
 }

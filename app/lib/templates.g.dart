@@ -23,6 +23,10 @@ const AppTemplate restaurantTemplate = AppTemplate(
   ],
   previewFeature: 'catalog',
   openComponents: false,
+  pickerOrder: 1,
+  pickerName: 'مطعم',
+  pickerBackdrop: 0xFFB8D4FC,
+  pickerLines: ['منيو رقمي بأقسام وأسعار', 'سلة وطلب من التطبيق', 'متابعة الطلبات وتحديث حالتها'],
 );
 
 const AppTemplate storeTemplate = AppTemplate(
@@ -48,6 +52,10 @@ const AppTemplate storeTemplate = AppTemplate(
   ],
   previewFeature: 'store_catalog',
   openComponents: false,
+  pickerOrder: 0,
+  pickerName: 'متجر',
+  pickerBackdrop: 0xFFB4D3FC,
+  pickerLines: ['كتالوج منتجات وأقسام', 'سلة وشراء ودفع أونلاين', 'إدارة الطلبات والإشعارات'],
 );
 
 const AppTemplate bookingsTemplate = AppTemplate(
@@ -71,6 +79,10 @@ const AppTemplate bookingsTemplate = AppTemplate(
   ],
   previewFeature: 'booking_catalog',
   openComponents: false,
+  pickerOrder: 2,
+  pickerName: 'حجوزات',
+  pickerBackdrop: 0xFFB5D3FC,
+  pickerLines: ['خدمات ومواعيد متاحة', 'حجز فوري من التطبيق', 'تذكيرات وتقييمات بعد الزيارة'],
 );
 
 const AppTemplate blankTemplate = AppTemplate(
@@ -89,6 +101,10 @@ const AppTemplate blankTemplate = AppTemplate(
   ],
   previewFeature: 'auth',
   openComponents: true,
+  pickerOrder: null,
+  pickerName: null,
+  pickerBackdrop: null,
+  pickerLines: [],
 );
 
 /// Every template, in the order of `order` in the preset data.
