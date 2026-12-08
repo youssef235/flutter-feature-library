@@ -124,8 +124,8 @@ void main() {
 
     await tester.tap(find.text('التالي — الفيتشرز'));
     await tester.pumpAndSettle();
-    // The next screen is الفيتشرز, and its own next step is الهوية.
-    expect(find.text('التالي — الهوية'), findsOneWidget);
+    // The next screen is الفيتشرز, and its own next step is الهوية والاسم.
+    expect(find.text('التالي — الهوية والاسم'), findsOneWidget);
     // Its rows come from the catalog: the template's own features are picked.
     expect(find.byType(DashTick), findsWidgets);
     store.dispose();

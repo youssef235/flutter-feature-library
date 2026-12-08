@@ -134,8 +134,10 @@ const AppTemplate deliveryTemplate = AppTemplate(
   colorValue: 0xFF2E7DFF,
   components: [
     'auth',
-    'addresses',
+    'catalog',
+    'cart',
     'orders',
+    'addresses',
     'rating',
     'notifications',
     'support',
@@ -175,11 +177,13 @@ const AppTemplate realEstateTemplate = AppTemplate(
   colorValue: 0xFF7A5AF8,
   components: [
     'auth',
+    'cart',
+    'orders',
     'catalog',
     'favorites',
     'support',
     'notifications',
-    'rating'
+    'rating',
   ],
   previewFeature: 'catalog',
   available: false,
@@ -193,7 +197,15 @@ const AppTemplate educationTemplate = AppTemplate(
   screens: 23,
   iconKey: 'education',
   colorValue: 0xFFF59E0B,
-  components: ['auth', 'profile', 'catalog', 'orders', 'rating', 'notifications'],
+  components: [
+    'auth',
+    'cart',
+    'profile',
+    'catalog',
+    'orders',
+    'rating',
+    'notifications',
+  ],
   previewFeature: 'catalog',
   available: false,
 );
@@ -209,11 +221,13 @@ const AppTemplate marketplaceTemplate = AppTemplate(
   colorValue: 0xFF0EA5E9,
   components: [
     'auth',
+    'cart',
+    'orders',
     'catalog',
     'favorites',
     'support',
     'rating',
-    'notifications'
+    'notifications',
   ],
   previewFeature: 'catalog',
   available: false,
@@ -229,11 +243,13 @@ const AppTemplate walletTemplate = AppTemplate(
   colorValue: 0xFF16A34A,
   components: [
     'auth',
+    'catalog',
+    'cart',
     'profile',
     'notifications',
     'support',
     'settings',
-    'orders'
+    'orders',
   ],
   previewFeature: 'profile',
   available: false,
@@ -249,11 +265,13 @@ const AppTemplate crmTemplate = AppTemplate(
   colorValue: 0xFF6366F1,
   components: [
     'auth',
+    'catalog',
+    'cart',
     'profile',
     'orders',
     'notifications',
     'support',
-    'settings'
+    'settings',
   ],
   previewFeature: 'orders',
   available: false,
@@ -269,6 +287,9 @@ const AppTemplate homeServicesTemplate = AppTemplate(
   colorValue: 0xFFEA580C,
   components: [
     'auth',
+    'catalog',
+    'cart',
+    'orders',
     'addresses',
     'booking_catalog',
     'booking_flow',
@@ -329,6 +350,7 @@ const AppTemplate travelTemplate = AppTemplate(
   colorValue: 0xFF2563EB,
   components: [
     'auth',
+    'cart',
     'catalog',
     'orders',
     'favorites',
