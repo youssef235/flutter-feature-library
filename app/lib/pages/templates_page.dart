@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'labels.dart';
 
-class TemplateStep extends StatelessWidget {
+class TemplateStep extends StatefulWidget {
   const TemplateStep({
     super.key,
     required this.selected,
@@ -21,24 +21,102 @@ class TemplateStep extends StatelessWidget {
   final VoidCallback onContinue;
 
   @override
+  State<TemplateStep> createState() => _TemplateStepState();
+}
+
+/// The template wheel: one card in the middle at full size, the neighbours
+/// turned away in depth either side, and a swipe that brings the next card to
+/// the centre. Whatever sits in the centre is the chosen template, so the
+/// wheel is the picker and the card's own button repeats it.
+class _TemplateStepState extends State<TemplateStep> {
+  /// Every real template. The blank start is a button under the wheel, not an
+  /// empty card sitting in the row.
+  late final List<AppTemplate> _wheel = AppTemplate.all
+      .where((t) => t.id != 'blank')
+      .toList();
+
+  late int _index = () {
+    final at = _wheel.indexWhere((t) => t.id == widget.selected?.id);
+    return at < 0 ? 0 : at;
+  }();
+
+  PageController? _controller;
+  double? _fraction;
+
+  @override
+  void initState() {
+    super.initState();
+    // The card in the middle is the choice, so a step that opens with nothing
+    // picked takes the centred one instead of leaving a wheel with no answer.
+    if (widget.selected == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.selected == null) widget.onPick(_wheel[_index]);
+      });
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final width = MediaQuery.sizeOf(context).width;
+    // A phone shows one card with a slice of its neighbours; a wide screen
+    // leaves more of them visible so the wheel reads as a wheel.
+    final fraction = width >= 1000 ? 0.46 : (width < 520 ? 0.82 : 0.66);
+    if (_fraction == fraction && _controller != null) return;
+    _fraction = fraction;
+    final old = _controller;
+    _controller = PageController(initialPage: _index, viewportFraction: fraction);
+    if (old != null) {
+      // Disposing during a build is not allowed; the old controller is not in
+      // the tree any more by the next frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  void _settle(int i) {
+    if (i == _index) return;
+    setState(() => _index = i);
+    widget.onPick(_wheel[i]);
+  }
+
+  /// What the wheel asks the card to draw, for a page this far from centre.
+  Widget _page(AppTemplate t, double offset, double artHeight) {
+    final t1 = offset.clamp(-1.6, 1.6);
+    final away = t1.abs();
+    final shrink = 1 - away * 0.14;
+    return Transform.translate(
+      // The cards either side sit a little lower: the arc, not a flat row.
+      offset: Offset(0, away * 30),
+      child: Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.identity()
+          ..setEntry(3, 2, 0.0014)
+          ..rotateY(t1 * 0.42)
+          ..scaleByDouble(shrink, shrink, 1, 1),
+        child: Opacity(
+          opacity: (1 - away * 0.42).clamp(0.4, 1),
+          child: TypeCard(
+            template: t,
+            selected: widget.selected?.id == t.id,
+            onTap: () => widget.onPick(t),
+            artHeight: artHeight,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    // One card per row on a phone: two 160px cards put the blurb on four
-    // lines and make the art a stamp.
-    final cols = width >= 1000 ? 4 : (width < 520 ? 1 : 2);
-    final art = width >= 1000 ? 330.0 : (width < 520 ? 200.0 : 190.0);
-    final all = AppTemplate.all;
-    Widget card(AppTemplate t) => t.id == 'blank'
-        ? BlankTypeCard(
-            selected: selected?.id == t.id,
-            onTap: () => onPick(t),
-          )
-        : TypeCard(
-            template: t,
-            selected: selected?.id == t.id,
-            onTap: () => onPick(t),
-            artHeight: art,
-          );
+    final artHeight = width >= 1000 ? 300.0 : (width < 520 ? 180.0 : 210.0);
+    final controller = _controller!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -55,34 +133,62 @@ class TemplateStep extends StatelessWidget {
           'اختر القالب الذي يناسب فكرتك، وتقدر تخصصه بعدين.',
           style: TextStyle(color: Pui.muted, fontSize: 13.5),
         ),
-        const SizedBox(height: 18),
-        for (var i = 0; i < all.length; i += cols) ...[
-          if (i > 0) const SizedBox(height: 16),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var j = 0; j < cols; j++) ...[
-                  if (j > 0) const SizedBox(width: 16),
-                  Expanded(
-                    child: i + j < all.length
-                        ? card(all[i + j])
-                        : const SizedBox.shrink(),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: artHeight + 300,
+          child: AnimatedBuilder(
+            animation: controller,
+            builder: (context, _) {
+              final page = controller.hasClients && controller.position.haveDimensions
+                  ? (controller.page ?? _index.toDouble())
+                  : _index.toDouble();
+              return PageView.builder(
+                controller: controller,
+                itemCount: _wheel.length,
+                onPageChanged: _settle,
+                padEnds: true,
+                itemBuilder: (context, i) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  // The card keeps its own height; the wheel's box only has to
+                  // be tall enough to hold it.
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: _page(_wheel[i], i - page, artHeight),
                   ),
-                ],
-              ],
-            ),
+                ),
+              );
+            },
           ),
-        ],
-        const SizedBox(height: 20),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Text(
+              '${dashDigits('${_index + 1}')} من ${dashDigits('${_wheel.length}')}',
+              key: const Key('template.counter'),
+              style: const TextStyle(
+                color: Pui.muted,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const Spacer(),
+            TextButton(
+              key: const Key('template.blank'),
+              onPressed: () => widget.onPick(AppTemplate.blank),
+              child: const Text('ابدأ من الصفر'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
         _summary(width),
       ],
     );
   }
 
-  /// The bar under the grid: what is picked, and the one way forward.
+  /// The bar under the wheel: what is picked, and the one way forward.
   Widget _summary(double width) {
-    final picked = selected;
+    final picked = widget.selected;
     final line = Text(
       picked == null
           ? 'اختار قالب عشان تكمّل'
@@ -92,19 +198,17 @@ class TemplateStep extends StatelessWidget {
       style: const TextStyle(color: Pui.muted, fontSize: 12.5),
     );
     final button = GestureDetector(
-      onTap: picked == null ? null : onContinue,
+      onTap: picked == null ? null : widget.onContinue,
       child: Container(
         height: 44,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: picked == null ? Pui.surface2 : Pui.accent,
-          borderRadius: BorderRadius.circular(2),
-          border: Border.all(color: picked == null ? Pui.line : Pui.accent),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
           'متابعة إلى المكونات',
-          key: const Key('template.continue'),
           style: TextStyle(
             color: picked == null ? Pui.muted : const Color(0xFFFFFFFF),
             fontSize: 14,
@@ -114,31 +218,23 @@ class TemplateStep extends StatelessWidget {
       ),
     );
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Pui.surface,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Pui.line),
-        borderRadius: BorderRadius.circular(2),
       ),
-      child: width < 560
-          ? Column(
+      child: width >= 720
+          ? Row(children: [Expanded(child: line), const SizedBox(width: 12), button])
+          : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [line, const SizedBox(height: 10), button],
-            )
-          : Row(
-              children: [
-                Expanded(child: line),
-                const SizedBox(width: 12),
-                button,
-              ],
             ),
     );
   }
 }
 
-/// One app-type card in the Owner's Gemini design: phone art on top, the
-/// template's real title and blurb, its real component and screen counts,
-/// and a pick button. The selected card gets a blue border and glow.
+
 class TypeCard extends StatelessWidget {
   const TypeCard({
     super.key,
@@ -190,6 +286,7 @@ class TypeCard extends StatelessWidget {
           ),
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (hasArt)

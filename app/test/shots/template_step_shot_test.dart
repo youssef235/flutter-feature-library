@@ -36,36 +36,31 @@ Future<void> _fonts() async {
   ]);
 }
 
-void main() {
-  if (Platform.environment['SHOTS'] != '1') return;
-  setUpAll(_fonts);
-
-  testWidgets('the template step', (tester) async {
-    tester.view.physicalSize = const Size(1360, 980);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      RepaintBoundary(
-        key: const Key('shot'),
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: Pui.theme(),
-          home: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Scaffold(
-              backgroundColor: Pui.bg,
-              body: SingleChildScrollView(
-                padding: const EdgeInsets.all(40),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1200),
-                    child: TemplateStep(
-                      selected: AppTemplate.all.firstWhere(
-                        (t) => t.id == 'restaurant',
-                      ),
-                      onPick: (_) {},
-                      onContinue: () {},
+Future<void> _shot(WidgetTester tester, Size size, String name) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: const Key('shot'),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: Pui.theme(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            backgroundColor: Pui.bg,
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(32),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: TemplateStep(
+                    selected: AppTemplate.all.firstWhere(
+                      (t) => t.id == 'restaurant',
                     ),
+                    onPick: (_) {},
+                    onContinue: () {},
                   ),
                 ),
               ),
@@ -73,28 +68,40 @@ void main() {
           ),
         ),
       ),
+    ),
+  );
+  // The art is decoded off the test's fake clock, so it has to be warmed in
+  // real async time before the frame is captured.
+  final ctx = tester.element(find.byType(TemplateStep));
+  await tester.runAsync(() async {
+    for (final id in const ['bookings', 'store', 'restaurant']) {
+      await precacheImage(AssetImage('assets/templates/$id.webp'), ctx);
+    }
+  });
+  await tester.pump(const Duration(milliseconds: 150));
+  await tester.pump(const Duration(milliseconds: 150));
+  Directory('/tmp/shots').createSync(recursive: true);
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(const Key('shot')),
+  );
+  await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 1);
+    final data = await image.toByteData(format: ImageByteFormat.png);
+    await File('/tmp/shots/$name.png').writeAsBytes(
+      data!.buffer.asUint8List(),
     );
-    // The art is decoded off the test's fake clock, so it has to be warmed in
-    // real async time before the frame is captured, otherwise the card is shot
-    // with an empty picture.
-    final ctx = tester.element(find.byType(TemplateStep));
-    await tester.runAsync(() async {
-      for (final id in const ['bookings', 'store', 'restaurant']) {
-        await precacheImage(AssetImage('assets/templates/$id.webp'), ctx);
-      }
-    });
-    await tester.pump(const Duration(milliseconds: 150));
-    await tester.pump(const Duration(milliseconds: 150));
-    Directory('/tmp/shots').createSync(recursive: true);
-    final boundary = tester.renderObject<RenderRepaintBoundary>(
-      find.byKey(const Key('shot')),
-    );
-    await tester.runAsync(() async {
-      final image = await boundary.toImage(pixelRatio: 1);
-      final data = await image.toByteData(format: ImageByteFormat.png);
-      await File('/tmp/shots/template_step.png').writeAsBytes(
-        data!.buffer.asUint8List(),
-      );
-    });
+  });
+}
+
+void main() {
+  if (Platform.environment['SHOTS'] != '1') return;
+  setUpAll(_fonts);
+
+  testWidgets('the template wheel on a wide screen', (tester) async {
+    await _shot(tester, const Size(1360, 980), 'template_step');
+  });
+
+  testWidgets('the template wheel on a phone', (tester) async {
+    await _shot(tester, const Size(430, 900), 'template_step_phone');
   });
 }
