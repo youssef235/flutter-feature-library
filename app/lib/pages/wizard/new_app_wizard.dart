@@ -920,10 +920,11 @@ class _NewAppWizardState extends State<NewAppWizard> {
     ('1.6', 'دائري'),
   ];
 
-  /// The four palettes owners ask for most. The first is the platform
-  /// default: no colour stored, so the template's own blue shows through.
+  /// The four palettes owners ask for most. «أزرق» carries its own blue: the
+  /// restaurant template's accent is near-black, so a preset that stored no
+  /// colour painted the icon and the banner black while the chip said «أزرق».
   static const _presets = <(String, String, bool, String?, String?)>[
-    ('أزرق', 'الأزرق الافتراضي', false, null, null),
+    ('أزرق', 'أزرق', false, '#2457E6', '#3B82F6'),
     ('بنفسجي', 'بنفسجي', false, '#7C3AED', '#A855F7'),
     ('أخضر', 'أخضر', false, '#16A34A', '#22C55E'),
     ('برتقالي', 'برتقالي', false, '#F59E0B', '#E11D48'),
