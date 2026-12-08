@@ -56,6 +56,71 @@ class BookingVenue {
   );
 }
 
+/// A service the customer books: which branch serves it, what it costs, how
+/// long it takes and who does it.
+class BookingService {
+  const BookingService({
+    required this.id,
+    required this.venueId,
+    required this.title,
+    required this.priceFrom,
+    required this.durationMin,
+    required this.description,
+    required this.specialistId,
+  });
+
+  final String id;
+  final String venueId;
+  final String title;
+  final int priceFrom;
+  final int durationMin;
+  final String description;
+  final String specialistId;
+
+  static BookingService fromJson(Map<String, dynamic> j) => BookingService(
+    id: _str(j, 'id'),
+    venueId: _str(j, 'venueId'),
+    title: _str(j, 'title'),
+    priceFrom: _int(j, 'priceFrom'),
+    durationMin: _int(j, 'durationMin'),
+    description: _str(j, 'description'),
+    specialistId: _str(j, 'specialistId'),
+  );
+}
+
+/// A person who does the service. `rating` comes back from the server and is
+/// never written.
+class BookingSpecialist {
+  const BookingSpecialist({
+    required this.id,
+    required this.name,
+    required this.title,
+    required this.venueId,
+    required this.specialtyId,
+    required this.rating,
+    required this.yearsExperience,
+  });
+
+  final String id;
+  final String name;
+  final String title;
+  final String venueId;
+  final String specialtyId;
+  final double rating;
+  final int yearsExperience;
+
+  static BookingSpecialist fromJson(Map<String, dynamic> j) =>
+      BookingSpecialist(
+        id: _str(j, 'id'),
+        name: _str(j, 'name'),
+        title: _str(j, 'title'),
+        venueId: _str(j, 'venueId'),
+        specialtyId: _str(j, 'specialtyId'),
+        rating: _dbl(j, 'rating'),
+        yearsExperience: _int(j, 'yearsExperience'),
+      );
+}
+
 /// `GET/POST/PUT/DELETE /api/v1/booking-admin/{appId}/specialties`.
 /// Every response is a bare array, never an `{items:...}` envelope.
 abstract interface class BookingAdminApi {
@@ -94,6 +159,35 @@ abstract interface class BookingAdminApi {
   });
 
   Future<void> deleteVenue(String appId, String venueId);
+
+  Future<List<BookingService>> services(String appId);
+
+  Future<BookingService> createService(
+    String appId, {
+    required String venueId,
+    required String title,
+    required int priceFrom,
+    required int durationMin,
+    required String description,
+    required String specialistId,
+  });
+
+  /// A partial body: whatever is null stays as the server has it.
+  Future<BookingService> updateService(
+    String appId,
+    String serviceId, {
+    String? venueId,
+    String? title,
+    int? priceFrom,
+    int? durationMin,
+    String? description,
+    String? specialistId,
+  });
+
+  Future<void> deleteService(String appId, String serviceId);
+
+  /// Read only here: the services page needs the names to pick from.
+  Future<List<BookingSpecialist>> specialists(String appId);
 }
 
 /// The real client.
@@ -189,6 +283,71 @@ final class HttpBookingAdminApi implements BookingAdminApi {
   @override
   Future<void> deleteVenue(String appId, String venueId) => _client.deleteVoid(
     '${_base(appId)}/venues/${Uri.encodeComponent(venueId)}',
+  );
+
+  @override
+  Future<List<BookingService>> services(String appId) async => _list(
+    await _client.getJsonAny('${_base(appId)}/services'),
+    BookingService.fromJson,
+  );
+
+  @override
+  Future<BookingService> createService(
+    String appId, {
+    required String venueId,
+    required String title,
+    required int priceFrom,
+    required int durationMin,
+    required String description,
+    required String specialistId,
+  }) async => BookingService.fromJson(
+    await _client.postJson(
+      '${_base(appId)}/services',
+      body: {
+        'venueId': venueId,
+        'title': title,
+        'priceFrom': priceFrom,
+        'durationMin': durationMin,
+        'description': description,
+        'specialistId': specialistId,
+      },
+    ),
+  );
+
+  @override
+  Future<BookingService> updateService(
+    String appId,
+    String serviceId, {
+    String? venueId,
+    String? title,
+    int? priceFrom,
+    int? durationMin,
+    String? description,
+    String? specialistId,
+  }) async => BookingService.fromJson(
+    await _client.putJson(
+      '${_base(appId)}/services/${Uri.encodeComponent(serviceId)}',
+      body: {
+        'venueId': ?venueId,
+        'title': ?title,
+        'priceFrom': ?priceFrom,
+        'durationMin': ?durationMin,
+        'description': ?description,
+        'specialistId': ?specialistId,
+      },
+    ),
+  );
+
+  @override
+  Future<void> deleteService(String appId, String serviceId) =>
+      _client.deleteVoid(
+        '${_base(appId)}/services/${Uri.encodeComponent(serviceId)}',
+      );
+
+  @override
+  Future<List<BookingSpecialist>> specialists(String appId) async => _list(
+    await _client.getJsonAny('${_base(appId)}/specialists'),
+    BookingSpecialist.fromJson,
   );
 }
 

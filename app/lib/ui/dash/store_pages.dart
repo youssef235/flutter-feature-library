@@ -28,6 +28,7 @@ enum StorePageKind {
   bookings('bookings', 'الحجوزات'),
   specialties('specialties', 'التخصصات'),
   venues('venues', 'الفروع'),
+  services('services', 'الخدمات'),
   coupons('coupons', 'الكوبونات'),
   loyalty('loyalty', 'الولاء'),
   notifications('notifications', 'الإشعارات'),
@@ -93,6 +94,7 @@ enum StorePageKind {
             app.components.any((c) => c.startsWith('booking')),
       // What the booking app offers, for the same apps that take bookings.
       StorePageKind.venues => true,
+      StorePageKind.services => true,
       StorePageKind.specialties =>
         app.components.contains('my_bookings') ||
             app.components.any((c) => c.startsWith('booking')),
@@ -292,6 +294,11 @@ class _DashStorePageState extends State<DashStorePage> {
       store: widget.store,
     ),
     StorePageKind.banners => DashStoreBannersPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.services => DashServicesAdminPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,

@@ -114,6 +114,54 @@ class _Fake implements BookingAdminApi {
 
   @override
   Future<void> deleteVenue(String appId, String venueId) async {}
+  // The services side of the same client, unused by these tests.
+  @override
+  Future<List<BookingService>> services(String appId) async => const [];
+
+  @override
+  Future<BookingService> createService(
+    String appId, {
+    required String venueId,
+    required String title,
+    required int priceFrom,
+    required int durationMin,
+    required String description,
+    required String specialistId,
+  }) async => BookingService(
+    id: 'sv1',
+    venueId: venueId,
+    title: title,
+    priceFrom: priceFrom,
+    durationMin: durationMin,
+    description: description,
+    specialistId: specialistId,
+  );
+
+  @override
+  Future<BookingService> updateService(
+    String appId,
+    String serviceId, {
+    String? venueId,
+    String? title,
+    int? priceFrom,
+    int? durationMin,
+    String? description,
+    String? specialistId,
+  }) async => BookingService(
+    id: serviceId,
+    venueId: venueId ?? '',
+    title: title ?? '',
+    priceFrom: priceFrom ?? 0,
+    durationMin: durationMin ?? 0,
+    description: description ?? '',
+    specialistId: specialistId ?? '',
+  );
+
+  @override
+  Future<void> deleteService(String appId, String serviceId) async {}
+
+  @override
+  Future<List<BookingSpecialist>> specialists(String appId) async => const [];
 }
 
 AppProject _app() => AppProject(

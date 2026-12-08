@@ -135,6 +135,81 @@ void main() {
     expect(seen.single, 'DELETE /api/v1/booking-admin/app-1/venues/v1');
   });
 
+  test('services come back with their branch and specialist ids', () async {
+    reply = [
+      {
+        'id': 'sv1',
+        'venueId': 'v1',
+        'title': 'قص شعر',
+        'priceFrom': 150,
+        'durationMin': 45,
+        'description': 'قص وتصفيف',
+        'specialistId': 'p1',
+      },
+    ];
+    final list = await api.services('app-1');
+    expect(seen.single, 'GET /api/v1/booking-admin/app-1/services');
+    expect(list.single.title, 'قص شعر');
+    expect(list.single.venueId, 'v1');
+    expect(list.single.durationMin, 45);
+    expect(list.single.specialistId, 'p1');
+  });
+
+  test('creating a service sends its six fields', () async {
+    reply = {'id': 'sv2', 'title': 'صبغة'};
+    status = 201;
+    await api.createService(
+      'app-1',
+      venueId: 'v1',
+      title: 'صبغة',
+      priceFrom: 200,
+      durationMin: 60,
+      description: 'صبغة كاملة',
+      specialistId: 'p1',
+    );
+    expect(seen.single, 'POST /api/v1/booking-admin/app-1/services');
+    expect(jsonDecode(bodies.single), {
+      'venueId': 'v1',
+      'title': 'صبغة',
+      'priceFrom': 200,
+      'durationMin': 60,
+      'description': 'صبغة كاملة',
+      'specialistId': 'p1',
+    });
+  });
+
+  test('a partial service update sends only what changed', () async {
+    reply = {'id': 'sv1', 'title': 'قص شعر'};
+    await api.updateService('app-1', 'sv1', durationMin: 30);
+    expect(seen.single, 'PUT /api/v1/booking-admin/app-1/services/sv1');
+    expect(jsonDecode(bodies.single), {'durationMin': 30});
+  });
+
+  test('a service delete that answers 204 is a success', () async {
+    status = 204;
+    await api.deleteService('app-1', 'sv1');
+    expect(seen.single, 'DELETE /api/v1/booking-admin/app-1/services/sv1');
+  });
+
+  test('specialists keep the rating the server sent and never write it', () async {
+    reply = [
+      {
+        'id': 'p1',
+        'name': 'سارة',
+        'title': 'كوافيرة',
+        'venueId': 'v1',
+        'specialtyId': 'sp1',
+        'rating': 4.8,
+        'yearsExperience': 6,
+      },
+    ];
+    final list = await api.specialists('app-1');
+    expect(seen.single, 'GET /api/v1/booking-admin/app-1/specialists');
+    expect(list.single.name, 'سارة');
+    expect(list.single.rating, 4.8);
+    expect(list.single.yearsExperience, 6);
+  });
+
   test('a 409 keeps the server code and sentence', () async {
     status = 409;
     reply = {

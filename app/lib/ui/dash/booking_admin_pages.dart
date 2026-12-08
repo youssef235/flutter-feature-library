@@ -813,3 +813,559 @@ class _VenueDialogState extends State<_VenueDialog> {
     );
   }
 }
+
+/// الخدمات: what the customer actually books. Each row names its branch and the
+/// specialist who does it, because the ids alone tell the owner nothing.
+class DashServicesAdminPage extends StatefulWidget {
+  const DashServicesAdminPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+
+  /// A test's fake; a real build reads the app's own connection.
+  final BookingAdminApi? api;
+
+  @override
+  State<DashServicesAdminPage> createState() => _DashServicesAdminPageState();
+}
+
+class _DashServicesAdminPageState extends State<DashServicesAdminPage> {
+  List<BookingService> _items = const [];
+  List<BookingVenue> _venues = const [];
+  List<BookingSpecialist> _specialists = const [];
+  bool _loading = true;
+  bool _busy = false;
+  String? _error;
+  String? _notice;
+
+  BookingAdminApi? get _api => widget.api ?? bookingApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final items = await api.services(widget.app.id);
+      final venues = await api.venues(widget.app.id);
+      final specialists = await api.specialists(widget.app.id);
+      if (!mounted) return;
+      setState(() {
+        _items = items;
+        _venues = venues;
+        _specialists = specialists;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = friendlyApiMessage(e);
+      });
+    }
+  }
+
+  String _venueName(String id) {
+    for (final v in _venues) {
+      if (v.id == id) return v.name;
+    }
+    return id.isEmpty ? '—' : id;
+  }
+
+  String _specialistName(String id) {
+    for (final s in _specialists) {
+      if (s.id == id) return s.name;
+    }
+    return id.isEmpty ? '—' : id;
+  }
+
+  Future<void> _add() async {
+    final api = _api;
+    if (api == null || _busy) return;
+    if (_venues.isEmpty) {
+      setState(() => _notice = 'زوّد فرع الأول، الخدمة لازم تتربط بفرع.');
+      return;
+    }
+    final draft = await showDialog<_ServiceDraft>(
+      context: context,
+      builder: (ctx) => _ServiceDialog(
+        t: widget.t,
+        venues: _venues,
+        specialists: _specialists,
+      ),
+    );
+    if (draft == null) return;
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      await api.createService(
+        widget.app.id,
+        venueId: draft.venueId,
+        title: draft.title,
+        priceFrom: draft.priceFrom,
+        durationMin: draft.durationMin,
+        description: draft.description,
+        specialistId: draft.specialistId,
+      );
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _notice = friendlyApiMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _edit(BookingService service) async {
+    final api = _api;
+    if (api == null || _busy) return;
+    final draft = await showDialog<_ServiceDraft>(
+      context: context,
+      builder: (ctx) => _ServiceDialog(
+        t: widget.t,
+        venues: _venues,
+        specialists: _specialists,
+        from: service,
+      ),
+    );
+    if (draft == null) return;
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      await api.updateService(
+        widget.app.id,
+        service.id,
+        venueId: draft.venueId,
+        title: draft.title,
+        priceFrom: draft.priceFrom,
+        durationMin: draft.durationMin,
+        description: draft.description,
+        specialistId: draft.specialistId,
+      );
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _notice = friendlyApiMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _delete(BookingService service) async {
+    final api = _api;
+    if (api == null || _busy) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: widget.t.panel,
+          title: Text('مسح الخدمة', style: widget.t.a(16)),
+          content: Text(
+            'هيتشال «${service.title}» من التطبيق.',
+            style: widget.t.p(12.5, FontWeight.w400, widget.t.ink),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(
+                'إلغاء',
+                style: widget.t.p(12.5, FontWeight.w400, widget.t.muted),
+              ),
+            ),
+            TextButton(
+              key: const Key('service.delete.confirm'),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(
+                'امسح',
+                style: widget.t.p(12.5, FontWeight.w600, widget.t.accent),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      await api.deleteService(widget.app.id, service.id);
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _notice = friendlyApiMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    final error = _error;
+    if (error != null) {
+      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Text('الخدمات', style: t.a(19, FontWeight.w700)),
+            const Spacer(),
+            TextButton(
+              key: const Key('service.add'),
+              onPressed: _busy ? null : _add,
+              child: Text('إضافة خدمة', style: t.p(12.5, FontWeight.w600)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'الخدمات اللي العميل بيحجزها، بفرعها وأخصائيها، زي ما السيرفر رجّعها.',
+          style: t.p(11.5, FontWeight.w500, t.muted),
+        ),
+        if (_notice != null) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              _notice!,
+              key: const Key('service.notice'),
+              style: t.p(11.5, FontWeight.w500, t.ink),
+            ),
+          ),
+        ],
+        const SizedBox(height: 16),
+        if (_items.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              'مفيش خدمات على التطبيق ده لسه.',
+              style: t.p(11.5, FontWeight.w500, t.muted),
+            ),
+          )
+        else
+          Container(
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Column(
+              children: [
+                for (var i = 0; i < _items.length; i++)
+                  _row(t, _items[i], last: i == _items.length - 1),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _row(Dash t, BookingService s, {required bool last}) => Container(
+    key: Key('service.row.${s.id}'),
+    padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+    decoration: BoxDecoration(
+      border: last ? null : Border(bottom: BorderSide(color: t.line)),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.title.isEmpty ? '—' : s.title,
+                style: t.p(12.5, FontWeight.w600),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                [
+                  _venueName(s.venueId),
+                  '${dashDigits('${s.priceFrom}')} ج',
+                  '${dashDigits('${s.durationMin}')} دقيقة',
+                  _specialistName(s.specialistId),
+                ].join(' · '),
+                style: t.p(11, FontWeight.w500, t.muted),
+              ),
+            ],
+          ),
+        ),
+        TextButton(
+          key: Key('service.edit.${s.id}'),
+          onPressed: _busy ? null : () => _edit(s),
+          child: Text('تعديل', style: t.p(11.5, FontWeight.w600)),
+        ),
+        TextButton(
+          key: Key('service.delete.${s.id}'),
+          onPressed: _busy ? null : () => _delete(s),
+          child: Text('امسح', style: t.p(11.5, FontWeight.w600, t.accent)),
+        ),
+      ],
+    ),
+  );
+}
+
+/// What the service dialog hands back.
+class _ServiceDraft {
+  const _ServiceDraft({
+    required this.venueId,
+    required this.title,
+    required this.priceFrom,
+    required this.durationMin,
+    required this.description,
+    required this.specialistId,
+  });
+
+  final String venueId;
+  final String title;
+  final int priceFrom;
+  final int durationMin;
+  final String description;
+  final String specialistId;
+}
+
+/// Add or edit one service. The branch and the specialist are picked from what
+/// the server returned, never typed as an id.
+class _ServiceDialog extends StatefulWidget {
+  const _ServiceDialog({
+    required this.t,
+    required this.venues,
+    required this.specialists,
+    this.from,
+  });
+
+  final Dash t;
+  final List<BookingVenue> venues;
+  final List<BookingSpecialist> specialists;
+  final BookingService? from;
+
+  @override
+  State<_ServiceDialog> createState() => _ServiceDialogState();
+}
+
+class _ServiceDialogState extends State<_ServiceDialog> {
+  late final TextEditingController _title = TextEditingController(
+    text: widget.from?.title ?? '',
+  );
+  late final TextEditingController _price = TextEditingController(
+    text: widget.from == null ? '' : '${widget.from!.priceFrom}',
+  );
+  late final TextEditingController _duration = TextEditingController(
+    text: widget.from == null ? '' : '${widget.from!.durationMin}',
+  );
+  late final TextEditingController _description = TextEditingController(
+    text: widget.from?.description ?? '',
+  );
+  late String _venueId = widget.from?.venueId ?? widget.venues.first.id;
+  late String _specialistId = widget.from?.specialistId ?? '';
+  String? _problem;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _price.dispose();
+    _duration.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  static String _latin(String s) {
+    const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    var out = s;
+    for (var i = 0; i < arabic.length; i++) {
+      out = out.replaceAll(arabic[i], '$i');
+    }
+    return out;
+  }
+
+  void _save() {
+    final title = _title.text.trim();
+    final price = int.tryParse(_latin(_price.text.trim()));
+    final duration = int.tryParse(_latin(_duration.text.trim()));
+    if (title.isEmpty) {
+      setState(() => _problem = 'اسم الخدمة مطلوب.');
+      return;
+    }
+    if (price == null) {
+      setState(() => _problem = 'السعر لازم رقم صحيح.');
+      return;
+    }
+    if (duration == null) {
+      setState(() => _problem = 'المدة لازم رقم بالدقايق.');
+      return;
+    }
+    Navigator.of(context).pop(
+      _ServiceDraft(
+        venueId: _venueId,
+        title: title,
+        priceFrom: price,
+        durationMin: duration,
+        description: _description.text.trim(),
+        specialistId: _specialistId,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    Widget field(
+      String label,
+      TextEditingController c, {
+      Key? key,
+      int lines = 1,
+    }) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextField(
+        key: key,
+        controller: c,
+        maxLines: lines,
+        style: t.p(13),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: t.p(11.5, FontWeight.w500, t.muted),
+          isDense: true,
+          filled: true,
+          fillColor: t.field,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(2),
+            borderSide: BorderSide(color: t.line),
+          ),
+        ),
+      ),
+    );
+    Widget picker(
+      String label,
+      String value,
+      List<(String, String)> options,
+      ValueChanged<String?> onChanged,
+      Key key,
+    ) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: DropdownButtonFormField<String>(
+        key: key,
+        initialValue: value.isEmpty ? null : value,
+        style: t.p(13),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: t.p(11.5, FontWeight.w500, t.muted),
+          isDense: true,
+          filled: true,
+          fillColor: t.field,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(2),
+            borderSide: BorderSide(color: t.line),
+          ),
+        ),
+        items: [
+          for (final (id, name) in options)
+            DropdownMenuItem(value: id, child: Text(name, style: t.p(13))),
+        ],
+        onChanged: onChanged,
+      ),
+    );
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: AlertDialog(
+        backgroundColor: t.panel,
+        title: Text(
+          widget.from == null ? 'خدمة جديدة' : 'تعديل الخدمة',
+          style: t.a(16),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              field('اسم الخدمة', _title, key: const Key('service.field.title')),
+              picker(
+                'الفرع',
+                _venueId,
+                [for (final v in widget.venues) (v.id, v.name)],
+                (v) => setState(() => _venueId = v ?? _venueId),
+                const Key('service.field.venue'),
+              ),
+              picker(
+                'الأخصائي',
+                _specialistId,
+                [
+                  ('', 'بدون'),
+                  for (final s in widget.specialists) (s.id, s.name),
+                ],
+                (s) => setState(() => _specialistId = s ?? ''),
+                const Key('service.field.specialist'),
+              ),
+              field('السعر يبدأ من', _price, key: const Key('service.field.price')),
+              field('المدة بالدقايق', _duration, key: const Key('service.field.minutes')),
+              field(
+                'الوصف',
+                _description,
+                key: const Key('service.field.description'),
+                lines: 2,
+              ),
+              if (_problem != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    _problem!,
+                    key: const Key('service.dialog.problem'),
+                    style: t.p(11.5, FontWeight.w500, t.accent),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text('إلغاء', style: t.p(12.5, FontWeight.w400, t.muted)),
+          ),
+          TextButton(
+            key: const Key('service.save'),
+            onPressed: _save,
+            child: Text('حفظ', style: t.p(12.5, FontWeight.w600, t.accent)),
+          ),
+        ],
+      ),
+    );
+  }
+}
