@@ -53,11 +53,15 @@ final class BookingSearchCubit extends Cubit<BookingSearchState> {
 
   Future<void> _run(String query, SearchSort sort) async {
     final seq = ++_seq;
+    // A new search starts from nothing: the counter and the list must never
+    // show one search's count beside another search's results.
     emit(
       state.copyWith(
         status: BookingSearchStatus.loading,
         query: query,
         sort: sort,
+        venues: const [],
+        total: 0,
       ),
     );
     try {
