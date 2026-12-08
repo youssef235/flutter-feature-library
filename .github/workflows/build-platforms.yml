@@ -91,7 +91,7 @@ jobs:
           # archives makes tar read its own growing output ("file changed as
           # we read it").
           tar czf "$RUNNER_TEMP/src.tar.gz" --exclude=.git --exclude=build --exclude=.dart_tool .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: src-${{ inputs.composition }}
           path: ${{ runner.temp }}/src.tar.gz
@@ -138,7 +138,7 @@ jobs:
             --dart-define=BANNA_SECONDARY="$SECONDARY"
             --dart-define=BANNA_FONT="$FONT"
             --dart-define=BANNA_RADIUS="$CORNER"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android-${{ inputs.composition }}
           path: app/build/app/outputs/flutter-apk/app-release.apk
@@ -185,7 +185,7 @@ jobs:
             --dart-define=BANNA_RADIUS="$CORNER"
       - name: Pack unsigned .app
         run: tar czf ios-app.tar.gz -C app/build/ios/iphoneos Runner.app
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ios-${{ inputs.composition }}
           path: ios-app.tar.gz
@@ -235,7 +235,7 @@ jobs:
             --dart-define=BANNA_SECONDARY="$SECONDARY"
             --dart-define=BANNA_FONT="$FONT"
             --dart-define=BANNA_RADIUS="$CORNER"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-${{ inputs.composition }}
           path: app/build/windows/x64/runner/Release
@@ -285,7 +285,7 @@ jobs:
             --dart-define=BANNA_SECONDARY="$SECONDARY"
             --dart-define=BANNA_FONT="$FONT"
             --dart-define=BANNA_RADIUS="$CORNER"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-${{ inputs.composition }}
           path: app/build/linux/x64/release/bundle
