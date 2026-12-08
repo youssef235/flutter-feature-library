@@ -500,6 +500,11 @@ class AppsStore extends ChangeNotifier {
   /// instead of a frozen percentage.
   final Map<String, String> _logTails = {};
 
+  /// Builds the server has already answered "no log" for. A build that has not
+  /// written a log yet answers 404, and asking again on every poll only
+  /// repeats the failure, so each build is asked once.
+  final Set<String> _noLogBuilds = {};
+
   /// The newest log line the server sent for [buildId], null before any.
   String? logTailFor(String? buildId) =>
       buildId == null ? null : _logTails[buildId];
@@ -1153,9 +1158,16 @@ class AppsStore extends ChangeNotifier {
         app.buildTarget = BuildTarget.ios;
       }
       final b = app.build;
-      if (b != null && !b.status.terminal) {
+      if (b != null &&
+          !b.status.terminal &&
+          b.status != BuildStatus.queued &&
+          !_noLogBuilds.contains(b.buildId)) {
         final tail = _lastLogLine(await api.buildLog(uid, app.id, b.buildId));
-        if (tail != null) _logTails[b.buildId] = tail;
+        if (tail != null) {
+          _logTails[b.buildId] = tail;
+        } else {
+          _noLogBuilds.add(b.buildId);
+        }
       }
       if (b != null &&
           current != null &&
