@@ -92,8 +92,6 @@ void main() {
 
   testWidgets('colors step, own card and background', (tester) async {
     await open(tester, 'متجر ورد');
-    await tester.tap(find.byKey(const Key('theme_mode_dark')));
-    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byKey(const Key('primary_#0D9488')));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byKey(const Key('secondary_#0EA5E9')));

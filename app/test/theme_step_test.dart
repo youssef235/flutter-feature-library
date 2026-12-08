@@ -91,7 +91,8 @@ void main() {
     expect(find.textContaining('الهوية والاسم'), findsWidgets);
     expect(find.text('شكل التطبيق'), findsOneWidget);
     expect(find.byKey(const Key('theme_preview')), findsOneWidget);
-    expect(find.byKey(const Key('theme_mode_light')), findsOneWidget);
+    // The mode row is gone until dark mode ships (platform_flags.dart).
+    expect(find.byKey(const Key('theme_mode_light')), findsNothing);
     // Dark mode is hidden (platform_flags.dart).
     expect(find.byKey(const Key('theme_mode_dark')), findsNothing);
     // The palette is folded under «متقدم» until the owner opens it.
@@ -168,7 +169,7 @@ void main() {
     await tester.tap(find.byKey(const Key('look_reset')));
     await tester.pump();
     await _toReview(tester);
-    expect(find.textContaining('فاتح · IBM Plex · عادي'), findsOneWidget);
+    expect(find.textContaining('IBM Plex · عادي'), findsOneWidget);
     await tester.tap(find.text('إنشاء التطبيق'));
     await tester.pumpAndSettle();
     final app = store.apps.single;

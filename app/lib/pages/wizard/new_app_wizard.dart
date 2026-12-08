@@ -542,7 +542,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           id: 'look',
           icon: Icons.palette_outlined,
           title: 'الشكل',
-          summary: '${_dark ? 'غامق' : 'فاتح'} · $_fontLabel · $_radiusLabel',
+          summary: '$_fontLabel · $_radiusLabel',
           onEdit: () => setState(() => _step = 2),
         ),
       ],
@@ -1004,42 +1004,6 @@ class _NewAppWizardState extends State<NewAppWizard> {
   });
 
   Widget _colorsStep({Widget? after}) {
-    Widget modeChip(String label, bool dark, Key key) {
-      final on = _dark == dark;
-      return InkWell(
-        key: key,
-        onTap: () => setState(() => _dark = dark),
-        borderRadius: BorderRadius.circular(2),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-          decoration: BoxDecoration(
-            color: on ? Pui.accentSoft : Pui.surface2,
-            borderRadius: BorderRadius.circular(2),
-            border: Border.all(color: on ? Pui.primary : Pui.line),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                dark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                size: 16,
-                color: on ? Pui.primary : Pui.muted,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  color: on ? Pui.primary : Pui.ink,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     Widget presetChip(
       String name,
       String note,
@@ -1266,26 +1230,6 @@ class _NewAppWizardState extends State<NewAppWizard> {
             ],
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Text(
-                'الوضع',
-                style: TextStyle(
-                  color: Pui.ink,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 10),
-              modeChip('فاتح', false, const Key('theme_mode_light')),
-              // Dark mode is hidden (platform_flags.dart): no dark chip.
-              if (darkModeEnabled) ...[
-                const SizedBox(width: 8),
-                modeChip('غامق', true, const Key('theme_mode_dark')),
-              ],
-            ],
-          ),
-          const SizedBox(height: 8),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 6,
