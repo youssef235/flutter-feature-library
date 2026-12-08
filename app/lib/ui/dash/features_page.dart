@@ -11,6 +11,7 @@ import '../../pages/account_page.dart';
 import '../../pages/wizard/component_picker.dart';
 import '../../pages/wizard/new_app_wizard.dart';
 import '../../platform_flags.dart';
+import '../feature_icon_assets.dart';
 import 'shell.dart';
 
 /// الفيتشرز, the dashboard's third screen: the catalog of the chosen template
@@ -163,8 +164,6 @@ class _DashFeaturesPageState extends State<DashFeaturesPage> {
               children: [
                 _Head(t, template: widget.template),
                 const SizedBox(height: 16),
-                const _Banner(),
-                const SizedBox(height: 16),
                 _Filters(
                   t,
                   group: _group,
@@ -299,34 +298,6 @@ class _Head extends StatelessWidget {
         style: t.p(12, FontWeight.w400, t.muted),
       ),
     ],
-  );
-}
-
-/// The catalog's banner: the owner's art, cropped from its start side so the
-/// phone in it stays in frame at any width, and capped in height so it never
-/// pushes the features below the fold.
-class _Banner extends StatelessWidget {
-  const _Banner();
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      // The band takes the art's own 3:1 shape: the width decides the height,
-      // so the drawing is never cropped and never letterboxed.
-      final width = box.maxWidth.isFinite
-          ? box.maxWidth
-          : MediaQuery.sizeOf(context).width;
-      return SizedBox(
-        width: double.infinity,
-        height: width / (1600 / 533),
-        child: Image.asset(
-          'assets/banner/features-banner.jpg',
-          fit: BoxFit.cover,
-          alignment: AlignmentDirectional.centerStart,
-          filterQuality: FilterQuality.medium,
-        ),
-      );
-    },
   );
 }
 
@@ -627,6 +598,43 @@ class _Grid extends StatelessWidget {
 /// One feature, built on the reference card: the name with a small badge on
 /// the same line, a grey description, and at the bottom a tinted icon square
 /// at the start with «عرض المزيد ←» at the end. No rule, no footer row.
+/// The feature's 3D icon, drawn at [size] with nothing behind it. A feature
+/// with no art yet keeps the drawn icon, so a card is never blank.
+class _FeatureMark extends StatelessWidget {
+  const _FeatureMark(this.t, {required this.id, required this.size});
+
+  final Dash t;
+  final String id;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final path = featureIcon3dFor(id);
+    if (path == null) {
+      return AppIcon(
+        id,
+        size: size * .55,
+        color: t.accent,
+        fallbackIcon: componentInfo[id]?.icon,
+      );
+    }
+    return Image.asset(
+      path,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) => AppIcon(
+        id,
+        size: size * .55,
+        color: t.accent,
+        fallbackIcon: componentInfo[id]?.icon,
+      ),
+    );
+  }
+}
+
 class _Card extends StatelessWidget {
   const _Card(
     this.t, {
@@ -704,20 +712,10 @@ class _Card extends StatelessWidget {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Container(
+                      SizedBox(
                         width: 44,
                         height: 44,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: t.accent.withValues(alpha: .10),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: AppIcon(
-                          id,
-                          size: 22,
-                          color: t.accent,
-                          fallbackIcon: componentInfo[id]?.icon,
-                        ),
+                        child: Center(child: _FeatureMark(t, id: id, size: 40)),
                       ),
                       const Spacer(),
                       Text(
@@ -890,19 +888,11 @@ class _Sheet extends StatelessWidget {
         ],
       ],
     );
-    final mark = Container(
-      width: narrow ? 64 : 140,
-      height: narrow ? 64 : 140,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: t.accent.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: AppIcon(
-        id,
-        size: narrow ? 30 : 52,
-        color: t.accent,
-        fallbackIcon: componentInfo[id]?.icon,
+    final mark = SizedBox(
+      width: narrow ? 72 : 140,
+      height: narrow ? 72 : 140,
+      child: Center(
+        child: _FeatureMark(t, id: id, size: narrow ? 64 : 120),
       ),
     );
     return Center(
