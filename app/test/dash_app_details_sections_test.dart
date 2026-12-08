@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:banna_app/apps_api.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/component_info.dart';
 import 'package:banna_app/dashboard_pages.dart';
@@ -161,5 +162,35 @@ void main() {
     expect(find.text('صفحات لوحة التحكم'), findsOneWidget);
     expect(find.text('آخر البيلدات'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the delivery section carries an AAB card that asks for a build', (
+    tester,
+  ) async {
+    final (store, id, features) = await _pumpDetails(tester);
+    // One successful build, so the delivery cards are drawn at all.
+    store.byId(id)!.build = AppBuild(
+      buildId: 'b-1',
+      appId: id,
+      status: BuildStatus.success,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: Midnight.theme(MidnightTint.platform),
+        home: DashAppDetailsPage(
+          key: const ValueKey('delivery'),
+          store: store,
+          features: features,
+          appId: id,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Google Play takes an AAB, so the card is always here next to the APK
+    // and its button asks the engine for an AAB build.
+    expect(find.byKey(const Key('delivery.aab')), findsOneWidget);
+    expect(find.text('AAB'), findsOneWidget);
+    expect(find.text('اطلب نسخة'), findsOneWidget);
   });
 }

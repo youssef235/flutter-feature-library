@@ -790,6 +790,22 @@ class _Delivery extends StatelessWidget {
     );
   }
 
+  /// Starts an AAB build. The engine runs one build at a time, so a refusal
+  /// comes back as the server's own Arabic sentence.
+  Future<void> _requestAab(BuildContext context) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      await store.startBuild(app.id, artifact: BuildArtifact.aab);
+      messenger?.showSnackBar(
+        const SnackBar(
+          content: Text('بدأ بناء حزمة AAB. هتلاقي المراحل فوق.'),
+        ),
+      );
+    } on AppsFailure catch (e) {
+      messenger?.showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
   List<Widget> _cards(BuildContext context) => [
     _Card(
       t,
@@ -799,6 +815,17 @@ class _Delivery extends StatelessWidget {
       meta: 'ملف التثبيت لأندرويد',
       action: 'تحميل',
       onTap: () => store.downloadApk(app.id),
+    ),
+    // AAB is the file Google Play takes; the engine builds it on request, so
+    // the card is always here and the button asks for a build.
+    _Card(
+      t,
+      key: const Key('delivery.aab'),
+      icon: Icons.archive_outlined,
+      name: 'AAB',
+      meta: 'حزمة جوجل بلاي — لو مفيش حزمة، اطلب نسخة من هنا',
+      action: 'اطلب نسخة',
+      onTap: () => _requestAab(context),
     ),
     // The app's dashboard is part of what the owner gets, so it sits with the
     // files: a place to manage the app, not only to download it.
