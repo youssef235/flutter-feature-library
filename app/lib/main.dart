@@ -18,6 +18,7 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_cart/feature_cart.dart';
 import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_addresses/feature_addresses.dart';
+import 'package:feature_banners/feature_banners.dart';
 import 'package:feature_coupons/feature_coupons.dart';
 import 'package:feature_loyalty/feature_loyalty.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
@@ -231,6 +232,10 @@ Future<void> main() async {
             : AppearanceMode.light,
       ),
     )..init(context),
+    // The home strip the owner fills from the dashboard. It reads the app's
+    // own token, fills the home slot of a store, a menu and a bookings home,
+    // and shows nothing when the app has no banners.
+    BannersFeature()..init(context),
     CatalogFeature(
       repository: previewRepository(
         preview: previewMode,
