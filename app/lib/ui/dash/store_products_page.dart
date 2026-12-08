@@ -226,6 +226,32 @@ class _DashStoreProductsPageState extends State<DashStoreProductsPage> {
           ],
         ),
         const SizedBox(height: 16),
+        // The content pages open before the app is built, so say plainly that a
+        // build is running and this edit is not in it.
+        if (widget.app.building)
+          Container(
+            key: const Key('store.building.notice'),
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: t.field,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.hourglass_top_rounded, size: 16, color: t.muted),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'التطبيق لسه بيتبني. اللي بتعدّله هنا بيتحفظ، وهيظهر في '
+                    'النسخة الجاية — البناء الشغال دلوقتي مش هياخد التعديل ده.',
+                    style: t.p(11.5, FontWeight.w500, t.ink),
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (_loading)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 40),
