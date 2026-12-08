@@ -497,7 +497,16 @@ class _AppDetailsBody extends StatelessWidget {
                   if (context.mounted) showToast(context, e.message);
                   return;
                 }
-                if (context.mounted) Navigator.of(context).pop();
+                // Back to the owner's apps, not to whatever pushed this page:
+                // an app created from the wizard would otherwise drop the
+                // owner back into that wizard, which still holds the app that
+                // no longer exists.
+                if (context.mounted) {
+                  Navigator.of(context).pushNamedAndRemoveUntil(
+                    '/apps',
+                    (_) => false,
+                  );
+                }
               },
               child: const Text('حذف'),
             ),
