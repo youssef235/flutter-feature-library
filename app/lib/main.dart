@@ -1187,6 +1187,10 @@ class _BannaAppState extends State<BannaApp> {
               // The app's admin pages are linkable: #/apps/<appId>/<page>.
               final storeRoute = StoreRoute.parse(settings.name);
               if (storeRoute != null) {
+                // A dashboard link opened cold is remembered like an app
+                // link: the session start sends the owner to it, and without
+                // this the page he asked for was replaced by home.
+                if (_sessionUserId == null) _pendingLink = settings.name;
                 return MaterialPageRoute<void>(
                   settings: settings,
                   builder: (_) => DashStorePage(
