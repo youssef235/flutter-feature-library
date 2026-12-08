@@ -347,21 +347,25 @@ class _NewAppWizardState extends State<NewAppWizard> {
             : compact
             ? Column(
                 children: [
-                  // The step sits in the middle of the space it has, so a short
-                  // step does not leave a block of dead space above the bar.
+                  // A gap above and below the step: the last field clears the
+                  // action bar instead of being cut by it, and a short step
+                  // centres in the room that is left rather than hugging the top.
                   Expanded(
                     child: LayoutBuilder(
-                      builder: (context, box) => SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: box.maxHeight.clamp(
-                              0.0,
-                              double.infinity,
-                            ),
+                      builder: (context, box) {
+                        const gap = 24.0;
+                        final room = (box.maxHeight - gap * 2).clamp(
+                          0.0,
+                          double.infinity,
+                        );
+                        return SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(vertical: gap),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: room),
+                            child: Center(child: capped(body)),
                           ),
-                          child: Center(child: capped(body)),
-                        ),
-                      ),
+                        );
+                      },
                     ),
                   ),
                   _WizardActions(
