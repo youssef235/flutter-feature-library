@@ -52,6 +52,56 @@ void main() {
       expect(find.byKey(const Key('coupons.use.SHARQ25')), findsOneWidget);
     });
 
+    testWidgets('the card keeps the reference measurements', (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpScreen(tester);
+
+      TextStyle styleOf(String text) =>
+          tester.widget<Text>(find.text(text)).style!;
+
+      // Section heading 12.5/800, title 13/900, then the two muted lines at
+      // 10 and 9, and the code at 11/900 — design/restaurant/ro2.
+      final heading = styleOf('صالحة للاستخدام (٣)');
+      expect(heading.fontSize, 12.5);
+      expect(heading.fontWeight, FontWeight.w800);
+
+      final title = styleOf('خصم ٢٥٪ على أي طلب');
+      expect(title.fontSize, 13);
+      expect(title.fontWeight, FontWeight.w900);
+
+      expect(styleOf('حد أقصى للخصم ١٠٠ ج — على كل المنيو').fontSize, 10);
+      expect(styleOf('صالح حتى الخميس ٢٧ نوفمبر').fontSize, 9);
+
+      final code = styleOf('SHARQ25');
+      expect(code.fontSize, 11);
+      expect(code.fontWeight, FontWeight.w900);
+
+      // The code panel is the reference's 88 wide strip on the seam.
+      final panel = tester.widget<SizedBox>(
+        find
+            .ancestor(of: find.text('SHARQ25'), matching: find.byType(SizedBox))
+            .first,
+      );
+      expect(panel.width, 88);
+
+      // The card itself carries the language's card radius, not a sharp box.
+      final card = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find.text('خصم ٢٥٪ على أي طلب'),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final decoration = card.decoration! as BoxDecoration;
+      expect(
+        decoration.borderRadius,
+        BorderRadius.circular(MidnightRadius.card),
+      );
+    });
+
     testWidgets('استخدام moves the coupon to the expired section', (
       tester,
     ) async {
