@@ -15,55 +15,75 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = profile.avatarUrl;
+    final tint = MidnightTint.app;
+    // core-8-profile: a 58 tile at 18 radius on the tint's own gradient, the
+    // name at 16.5/800, the contact line at 11 muted, all on one row.
     final initial = Container(
       key: const Key('profile_avatar'),
-      width: 76,
-      height: 76,
+      width: 58,
+      height: 58,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        // Atelier is rectangles: a square portrait, hairline frame, 2px edge.
-        borderRadius: BorderRadius.circular(2),
-        border: Border.all(color: Midnight.line),
+        gradient: tint.gradient,
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Text(
         _initial,
         style: TextStyle(
           fontFamily: MidnightType.displayFamily,
-          color: Midnight.ink,
-          fontSize: 26,
-          fontWeight: FontWeight.w600,
+          color: tint.ink,
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );
-    return Column(
+    return Row(
       children: [
         if (url != null && url.isNotEmpty)
           ClipRRect(
             key: const Key('profile_avatar_image'),
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(18),
             child: ContentImage(
               imageUrl: url,
               iconKey: 'profile',
               color: Midnight.muted,
-              iconSize: 26,
-              width: 76,
-              height: 76,
+              iconSize: 22,
+              width: 58,
+              height: 58,
               fallback: initial,
             ),
           )
         else
           initial,
-        const SizedBox(height: 14),
-        Text(
-          profile.displayName.isEmpty ? 'مستخدم بدون اسم' : profile.displayName,
-          textAlign: TextAlign.center,
-          style: MidnightType.section.copyWith(color: Midnight.ink),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          profile.email,
-          textDirection: TextDirection.ltr,
-          style: MidnightType.body.copyWith(color: Midnight.muted),
+        const SizedBox(width: 13),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                profile.displayName.isEmpty
+                    ? 'مستخدم بدون اسم'
+                    : profile.displayName,
+                overflow: TextOverflow.ellipsis,
+                style: MidnightType.bodyStrong.copyWith(
+                  color: Midnight.ink,
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                profile.email,
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.right,
+                overflow: TextOverflow.ellipsis,
+                style: MidnightType.body.copyWith(
+                  color: Midnight.muted,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
