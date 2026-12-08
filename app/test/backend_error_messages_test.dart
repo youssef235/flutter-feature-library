@@ -33,6 +33,21 @@ void main() {
     expect(seen.length, codes.length, reason: 'no two codes share a message');
   });
 
+  test('an unmapped code is named on screen, still in Arabic', () {
+    final m = friendlyApiMessage(
+      const ApiException(
+        'Could not register the package app.ab32 in Firebase.',
+        statusCode: 400,
+        code: 'APP_SOMETHING_NEW',
+      ),
+    );
+    // The code alone read like a button that did nothing, so the customer is
+    // told which code to quote; the server's English never reaches them.
+    expect(m, contains('APP_SOMETHING_NEW'));
+    expect(RegExp(r'[\u0600-\u06FF]').hasMatch(m), isTrue);
+    expect(m, isNot(contains('Firebase')));
+  });
+
   test('only a request that never reached the server says that', () {
     // A transport failure: the core says so in its own words, no status.
     expect(

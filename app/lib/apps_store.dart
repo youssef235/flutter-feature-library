@@ -1495,6 +1495,8 @@ String friendlyApiMessage(Object e) {
     'FEATURES_REQUIRED': 'اختار مكوّن واحد على الأقل.',
     'APP_FEATURES_INVALID': 'في مكوّن مش مناسب لقالب التطبيق ده أو مش معروف. راجع المكوّنات وجرّب تاني.',
     'INVALID_ABI': 'نوع الـAPK ده مش مدعوم. اختار نوع تاني.',
+    'APP_FIREBASE_REGISTRATION_FAILED':
+        'مقدرناش نسجّل التطبيق في Firebase، فالبناء ما بدأش. المشكلة من السيرفر مش منك.',
   };
   final byKnown = byCode[e.code];
   if (byKnown != null) return byKnown;
@@ -1517,7 +1519,11 @@ String friendlyApiMessage(Object e) {
   // A 400/422 and anything unmapped: the server said why, so say it.
   final hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(e.message);
   if (hasArabic) return e.message;
-  if (e.code != null) return 'السيرفر رفض الطلب (${e.code}). جرّب تاني.';
+  if (e.code != null) {
+    // The code is the part a customer can quote back: the server's English
+    // text never reaches the screen (backend_error_messages_test).
+    return 'السيرفر رفض الطلب (${e.code}). جرّب تاني، ولو اتكرر ابعت الكود ده.';
+  }
   return 'السيرفر رفض الطلب (${e.statusCode}). جرّب تاني.';
 }
 
