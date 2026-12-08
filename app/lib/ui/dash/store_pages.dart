@@ -9,13 +9,15 @@ import '../pui.dart';
 import 'shell.dart';
 import 'store_banners_page.dart';
 import 'store_categories_page.dart';
+import 'store_notifications_page.dart';
 import 'store_products_page.dart';
 
 /// The five screens the dashboard gained over the store-admin endpoints.
 enum StorePageKind {
   products('products', 'المنتجات'),
   categories('categories', 'الأقسام'),
-  banners('banners', 'البنرات');
+  banners('banners', 'البنرات'),
+  notifications('notifications', 'الإشعارات');
 
   const StorePageKind(this.segment, this.label);
 
@@ -41,6 +43,7 @@ enum StorePageKind {
       // otherwise, which is what a catalog app still carries.
       StorePageKind.banners =>
         app.components.contains('banners') || hasCatalog,
+      StorePageKind.notifications => app.components.contains('notifications'),
     };
   }
 }
@@ -217,6 +220,11 @@ class _DashStorePageState extends State<DashStorePage> {
       store: widget.store,
     ),
     StorePageKind.banners => DashStoreBannersPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.notifications => DashStoreNotificationsPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,
