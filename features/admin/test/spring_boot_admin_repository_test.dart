@@ -61,6 +61,7 @@ final class _Api implements ApiClient, MultipartApiClient {
     required String filename,
     required List<int> bytes,
     required String contentType,
+    Map<String, String>? fields,
   }) async {
     calls.add('MULTIPART $path $field $filename $contentType');
     return {'imageUrl': 'https://b/api/v1/media/m1', 'id': 'm1'};

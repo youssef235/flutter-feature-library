@@ -641,6 +641,7 @@ class _CategoryFormState extends State<_CategoryForm> {
                     bytes: bytes,
                     filename: name,
                     contentType: type,
+                    appId: widget.appId,
                   ),
                 ),
                 const SizedBox(height: 14),

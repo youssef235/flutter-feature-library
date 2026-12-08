@@ -616,6 +616,7 @@ class StoreAdminApi {
     required List<int> bytes,
     required String filename,
     required String contentType,
+    String? appId,
   }) async {
     final body = await _client.postMultipart(
       '/api/v1/media/upload',
@@ -623,6 +624,8 @@ class StoreAdminApi {
       filename: filename,
       bytes: bytes,
       contentType: contentType,
+      // The server counts the file against the app when it is told which.
+      fields: appId == null ? null : {'appId': appId},
     );
     final url = _str(body['url']);
     if (url.isEmpty) {

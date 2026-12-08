@@ -432,6 +432,7 @@ class _LegacyBannerCardState extends State<_LegacyBannerCard> {
               bytes: bytes,
               filename: name,
               contentType: type,
+              appId: widget.appId,
             ),
           ),
           const SizedBox(height: 14),
@@ -578,6 +579,7 @@ class _BannerFormState extends State<_BannerForm> {
                     bytes: bytes,
                     filename: name,
                     contentType: type,
+                    appId: widget.appId,
                   ),
                 ),
                 if (_imageError != null) ...[

@@ -60,6 +60,7 @@ abstract interface class MultipartApiClient {
     required String filename,
     required List<int> bytes,
     required String contentType,
+    Map<String, String>? fields,
   });
 }
 
@@ -179,9 +180,11 @@ final class HttpApiClient implements ApiClient, MultipartApiClient {
     required String filename,
     required List<int> bytes,
     required String contentType,
+    Map<String, String>? fields,
   }) async {
     final request = http.MultipartRequest('POST', _resolve(path))
       ..headers.addAll(_headers(null))
+      ..fields.addAll(fields ?? const <String, String>{})
       ..files.add(
         http.MultipartFile.fromBytes(
           field,

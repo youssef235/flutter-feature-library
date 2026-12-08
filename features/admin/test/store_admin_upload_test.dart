@@ -22,6 +22,7 @@ final class _MpApi implements ApiClient, MultipartApiClient {
     required String filename,
     required List<int> bytes,
     required String contentType,
+    Map<String, String>? fields,
   }) async {
     this.path = path;
     this.field = field;

@@ -672,6 +672,7 @@ class _ProductFormState extends State<_ProductForm> {
                     bytes: bytes,
                     filename: name,
                     contentType: type,
+                    appId: widget.appId,
                   ),
                 ),
                 const SizedBox(height: 14),
