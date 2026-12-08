@@ -20,6 +20,25 @@ void main() {
     expect(cubit.state.settings, UserSettings.defaults('u-1'));
   });
 
+  test('load announces the saved appearance so the host applies it', () async {
+    await repository.saveSettings(
+      UserSettings.defaults('u-1').copyWith(themeMode: AppThemeMode.dark),
+    );
+    final announced = expectLater(
+      bus.on<SettingsUpdated>(),
+      emits(
+        isA<SettingsUpdated>().having(
+          (e) => e.settings.themeMode,
+          'themeMode',
+          AppThemeMode.dark,
+        ),
+      ),
+    );
+
+    await cubit.load('u-1');
+    await announced;
+  });
+
   test('changing a preference persists it and emits SettingsUpdated', () async {
     await cubit.load('u-1');
     final emitted = expectLater(

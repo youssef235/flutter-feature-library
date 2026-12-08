@@ -26,6 +26,10 @@ final class SettingsCubit extends Cubit<SettingsState> {
     try {
       final settings = await _repository.getSettings(userId);
       emit(SettingsState(status: SettingsStatus.ready, settings: settings));
+      // The saved appearance belongs to the user, not to this session: the
+      // host has to apply it on load, the same way it applies a change. A
+      // saved "داكن" used to open light until the picker was touched again.
+      _eventBus.emit(SettingsUpdated(settings));
     } on Exception catch (error) {
       emit(
         SettingsState(status: SettingsStatus.error, message: _describe(error)),
