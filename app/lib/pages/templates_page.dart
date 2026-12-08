@@ -12,6 +12,7 @@ class TemplateStep extends StatefulWidget {
     required this.selected,
     required this.onPick,
     required this.onContinue,
+    this.showHeader = true,
   });
 
   final AppTemplate? selected;
@@ -19,6 +20,11 @@ class TemplateStep extends StatefulWidget {
 
   /// «متابعة إلى المكونات»: the same step forward the header asks for.
   final VoidCallback onContinue;
+
+  /// The dashboard already draws the title, the step bar and its own next
+  /// button, so the same wheel is embedded there without this step's header
+  /// and summary bar.
+  final bool showHeader;
 
   @override
   State<TemplateStep> createState() => _TemplateStepState();
@@ -120,20 +126,22 @@ class _TemplateStepState extends State<TemplateStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'ما التطبيق الذي تريد بناءه؟',
-          style: TextStyle(
-            color: Pui.ink,
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
+        if (widget.showHeader) ...[
+          const Text(
+            'ما التطبيق الذي تريد بناءه؟',
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'اختر القالب الذي يناسب فكرتك، وتقدر تخصصه بعدين.',
-          style: TextStyle(color: Pui.muted, fontSize: 13.5),
-        ),
-        const SizedBox(height: 14),
+          const SizedBox(height: 4),
+          const Text(
+            'اختر القالب الذي يناسب فكرتك، وتقدر تخصصه بعدين.',
+            style: TextStyle(color: Pui.muted, fontSize: 13.5),
+          ),
+          const SizedBox(height: 14),
+        ],
         SizedBox(
           height: artHeight + 300,
           child: AnimatedBuilder(
@@ -180,8 +188,10 @@ class _TemplateStepState extends State<TemplateStep> {
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        _summary(width),
+        if (widget.showHeader) ...[
+          const SizedBox(height: 10),
+          _summary(width),
+        ],
       ],
     );
   }

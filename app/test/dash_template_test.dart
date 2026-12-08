@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/pages/templates_page.dart';
 import 'package:banna_app/templates.g.dart';
 import 'package:banna_app/ui/dash/shell.dart';
 import 'package:banna_app/ui/dash/template_page.dart';
@@ -31,13 +32,22 @@ Future<List<FeatureModule>> _features() async {
   return <FeatureModule>[auth];
 }
 
+/// The cards the wheel turns through: every template but the blank start,
+/// which is the button under it.
+List<AppTemplate> _wheel() =>
+    AppTemplate.all.where((t) => t.id != 'blank').toList();
+
+Future<void> _open(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1440, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
-  testWidgets('the picker shows the cards the preset data gives', (
+  testWidgets('«تطبيق جديد» opens the wheel, centred card picked', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    await _open(tester);
     final store = AppsStore.memory(api: MemoryAppsApi());
     final features = await _features();
     await tester.pumpWidget(
@@ -45,30 +55,38 @@ void main() {
         home: DashTemplatePage(features: features, store: store),
       ),
     );
-    await tester.pump();
-    final cards = builtInTemplates.where((t) => t.inPicker).toList()
-      ..sort((a, b) => (a.pickerOrder ?? 0).compareTo(b.pickerOrder ?? 0));
-    expect(cards.length, 3);
-    for (final t in cards) {
-      // The card's own name and three lines come from the preset data.
-      expect(find.text(t.pickerName!), findsOneWidget, reason: t.id);
-      expect(find.text(t.pickerLines.first), findsOneWidget, reason: t.id);
-      expect(t.pickerLines.length, 3, reason: t.id);
+    await tester.pumpAndSettle();
+
+    final wheel = _wheel();
+    // The route draws the same step the wizard does, not an older picker.
+    expect(find.byType(TemplateStep), findsOneWidget);
+
+    // The card in the middle is the first of the wheel, and it is the pick:
+    // the dashboard's own note says so without anyone tapping a card.
+    expect(find.text(wheel.first.title), findsWidgets);
+    expect(find.text(wheel.first.blurb), findsOneWidget);
+    expect(find.textContaining('القالب المختار'), findsOneWidget);
+
+    // The counter counts the wheel, and the blank start is not a card in it.
+    final counter = tester.widget<Text>(
+      find.byKey(const Key('template.counter')),
+    );
+    expect(
+      counter.data,
+      '${dashDigits('1')} من ${dashDigits('${wheel.length}')}',
+    );
+    expect(find.text(AppTemplate.blank.title), findsNothing);
+    expect(find.byKey(const Key('template.blank')), findsOneWidget);
+
+    // The cards the preset data carries are all in the wheel, in its order.
+    for (final t in wheel) {
       expect(t.pickerBackdrop, isNotNull, reason: t.id);
     }
-    // The picker's order is the data's, and the blank template has no card.
-    expect(cards.map((t) => t.pickerOrder).toList(), [0, 1, 2]);
-    expect(find.text(AppTemplate.blank.title), findsNothing);
-    expect(find.text('مفيش قالب مختار'), findsOneWidget);
     store.dispose();
   });
 
-  testWidgets('picking a card carries the template into الفيتشرز', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+  testWidgets('the wheel carries its pick into الفيتشرز', (tester) async {
+    await _open(tester);
     final store = AppsStore.memory(api: MemoryAppsApi());
     final features = await _features();
     await tester.pumpWidget(
@@ -76,16 +94,8 @@ void main() {
         home: DashTemplatePage(features: features, store: store),
       ),
     );
-    await tester.pump();
-
-    // Nothing picked: «التالي» does not move.
-    await tester.tap(find.text('التالي — الفيتشرز'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('الخطوة'), findsNothing);
 
-    final firstCard = builtInTemplates.firstWhere((t) => t.inPicker);
-    await tester.tap(find.text(firstCard.pickerName!));
-    await tester.pump();
     expect(find.textContaining('القالب المختار'), findsOneWidget);
 
     await tester.tap(find.text('التالي — الفيتشرز'));
@@ -97,12 +107,10 @@ void main() {
     store.dispose();
   });
 
-  testWidgets('the plus tile picks the blank template, and is never empty', (
+  testWidgets('«ابدأ من الصفر» under the wheel picks the blank template', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    await _open(tester);
     final store = AppsStore.memory(api: MemoryAppsApi());
     final features = await _features();
     await tester.pumpWidget(
@@ -110,17 +118,17 @@ void main() {
         home: DashTemplatePage(features: features, store: store),
       ),
     );
+    await tester.pumpAndSettle();
+
+    // The dashboard body scrolls, so the button under the wheel is reachable.
+    final blank = find.byKey(const Key('template.blank'));
+    await tester.ensureVisible(blank);
+    await tester.pumpAndSettle();
+    await tester.tap(blank);
     await tester.pump();
-    // The tile has its own words, not an empty white box.
-    expect(find.text('ابنِ بنفسك'), findsOneWidget);
-    final tile = find.byKey(const Key('template.picker.blank'));
-    expect(tile, findsOneWidget);
-    await tester.tap(tile);
-    await tester.pump();
-    // Picking it selects the blank template, the one with every component
-    // open, so the wizard can carry on from here.
-    expect(find.textContaining('القالب المختار'), findsOneWidget);
-    expect(find.textContaining('تطبيق فارغ'), findsWidgets);
+    // The blank template is the one with every component open, so the wizard
+    // can carry on from here.
+    expect(find.textContaining(AppTemplate.blank.title), findsWidgets);
     store.dispose();
   });
 }
