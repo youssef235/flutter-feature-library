@@ -647,7 +647,7 @@ class LookPreview extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'لحد ٥٠٪ على تشكيلة الشتا',
+                              'خصومات على تشكيلة الشتا',
                               style: TextStyle(
                                 color: onAccent.withValues(alpha: 0.85),
                                 fontSize: 9.5,

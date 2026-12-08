@@ -30,7 +30,7 @@ const _sampleBanner = StoreBanner(
       'https://images.unsplash.com/photo-1483985988355-763728e1935b'
       '?w=1200&q=80&auto=format&fit=crop',
   title: 'تخفيضات نهاية الموسم',
-  subtitle: 'لحد ٥٠٪ على تشكيلة الشتا',
+  subtitle: 'خصومات على تشكيلة الشتا',
   ctaLabel: 'تسوّق دلوقتي',
 );
 
