@@ -12,11 +12,16 @@ typedef EmbedSession = ({String token, String? userId, String? appId});
 
 /// Asks the page for the app's session and waits for it.
 ///
+/// The page fetches that session from the server with the owner's token, and
+/// on the slow apps that call has been seen taking around 20 seconds. A short
+/// wait here turned a slow preview into "could not load", so the wait is long
+/// enough for the server's own latency to arrive: a slow preview still opens.
+///
 /// The preview announces itself with `hello` and the page answers with the
 /// customer token it got for this app. Nothing is read from the owner's saved
 /// state here: the token arrives in the message and dies with the page.
 Future<EmbedSession?> awaitEmbedSession({
-  Duration timeout = const Duration(seconds: 20),
+  Duration timeout = const Duration(seconds: 60),
 }) {
   final done = Completer<EmbedSession?>();
   final ownOrigin = web.window.location.origin;

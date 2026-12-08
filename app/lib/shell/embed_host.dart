@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../preview_session.dart';
@@ -49,7 +51,14 @@ class EmbedGate extends StatefulWidget {
 
 class _EmbedGateState extends State<EmbedGate> {
   bool _ready = false;
+  bool _slow = false;
   String? _failure;
+  Timer? _slowTimer;
+
+  /// After this long the frame says the wait is a real one instead of showing
+  /// a spinner with nothing to read. The preview still opens when the server
+  /// answers; this only replaces silence.
+  static const Duration _slowAfter = Duration(seconds: 5);
 
   @override
   void initState() {
@@ -58,6 +67,11 @@ class _EmbedGateState extends State<EmbedGate> {
   }
 
   Future<void> _run() async {
+    _slowTimer?.cancel();
+    _slow = false;
+    _slowTimer = Timer(_slowAfter, () {
+      if (mounted) setState(() => _slow = true);
+    });
     if (_ready || _failure != null) {
       setState(() {
         _ready = false;
@@ -67,14 +81,22 @@ class _EmbedGateState extends State<EmbedGate> {
     try {
       await widget.start();
     } catch (e) {
+      _slowTimer?.cancel();
       if (!mounted) return;
       setState(() => _failure = embedFailureReason(e));
       widget.onEvent('failed');
       return;
     }
+    _slowTimer?.cancel();
     if (!mounted) return;
     setState(() => _ready = true);
     widget.onEvent('ready');
+  }
+
+  @override
+  void dispose() {
+    _slowTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -88,10 +110,10 @@ class _EmbedGateState extends State<EmbedGate> {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: _failure == null
-                ? const Column(
+                ? Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         width: 28,
                         height: 28,
                         child: CircularProgressIndicator(
@@ -99,8 +121,8 @@ class _EmbedGateState extends State<EmbedGate> {
                           strokeWidth: 3,
                         ),
                       ),
-                      SizedBox(height: 14),
-                      Text(
+                      const SizedBox(height: 14),
+                      const Text(
                         'جاري تحميل المعاينة…',
                         style: TextStyle(
                           color: Color(0xFF374151),
@@ -108,6 +130,19 @@ class _EmbedGateState extends State<EmbedGate> {
                           decoration: TextDecoration.none,
                         ),
                       ),
+                      const SizedBox(height: 6),
+                      if (_slow)
+                        const Text(
+                          'المعاينة بتاخد وقت — بنجيب جلسة التطبيق من السيرفر. '
+                          'متقفلش الصفحة.',
+                          key: Key('embed.slow'),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Color(0xFF6B7280),
+                            fontSize: 12,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
                     ],
                   )
                 : Column(

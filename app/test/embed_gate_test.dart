@@ -77,6 +77,23 @@ void main() {
     expect(events, ['failed', 'ready']);
   });
 
+  testWidgets('a slow session says so after five seconds, then opens', (
+    t,
+  ) async {
+    final events = <String>[];
+    await t.pumpWidget(
+      host(() => Future<void>.delayed(const Duration(seconds: 12)), events),
+    );
+    expect(find.byKey(const Key('embed.loading')), findsOneWidget);
+    expect(find.byKey(const Key('embed.slow')), findsNothing);
+    await t.pump(const Duration(seconds: 6));
+    expect(find.byKey(const Key('embed.slow')), findsOneWidget);
+    await t.pump(const Duration(seconds: 7));
+    await t.pump();
+    expect(find.text('the preview'), findsOneWidget);
+    expect(events, ['ready']);
+  });
+
   testWidgets('the rejected page builds nothing but a short message', (
     t,
   ) async {
