@@ -6,6 +6,7 @@ import 'package:banna_app/connectors/connector.dart';
 import 'package:banna_app/connectors/connector_host.dart';
 import 'package:banna_app/connectors/connectors.g.dart';
 import 'package:banna_app/connectors/store_connector.dart';
+import 'package:banna_app/connectors/store_checkout_connector.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// P2-E step 4: hosts run connectors from a list built from the data table.
@@ -51,11 +52,20 @@ void main() {
       sessionUserId: () => 'u1',
     );
     final built = buildDataConnectors(env);
-    expect(built.map((c) => c.id), ['bookings', 'restaurant', 'store']);
+    // The checkout hand-off rides the same table now, after the catalog.
+    expect(built.map((c) => c.id), [
+      'bookings',
+      'restaurant',
+      'store',
+      'store_checkout',
+    ]);
     final store = built.singleWhere((c) => c.id == 'store');
     expect(store, isA<StoreConnector>());
     expect(store.requires, {'store_catalog'});
     expect(store.entryFeatureId, 'store_catalog');
+    final checkout = built.singleWhere((c) => c.id == 'store_checkout');
+    expect(checkout, isA<StoreCheckoutConnector>());
+    expect(checkout.requires, {'store_cart', 'store_payment'});
     // Nothing mounted: loading and the entry hook do not throw.
     store
       ..loadFor('u1')

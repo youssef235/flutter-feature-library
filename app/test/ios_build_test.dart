@@ -40,24 +40,30 @@ Future<(AppsStore, MemoryAppsApi, AppProject)> _openApp(
     await auth.cubit.signIn('user@banna.app', 'password123');
   });
   await tester.pump(const Duration(milliseconds: 100));
-  await tester.tap(find.text('+ تطبيق جديد'));
+  await tester.tap(find.text('تطبيق جديد').first);
   await tester.pumpAndSettle();
-  await tester.tap(find.text('تطبيق فارغ'));
+  // The template page names its blank start «ابدأ من الصفر»; keep the older
+  // label as a fallback so the walk holds either way.
+  final blank = find.text('ابدأ من الصفر');
+  await tester.tap(
+    blank.evaluate().isNotEmpty ? blank : find.text('تطبيق فارغ'),
+  );
   await tester.pump();
-  await tester.tap(find.text('التالي'));
-  await tester.pumpAndSettle();
-  // The name step is the last one before the review, so walk the components
-  // and colors steps first and fill the name right before the review.
-  await tester.tap(find.text('التالي'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('التالي'));
-  await tester.pumpAndSettle();
+  // Walk the steps until the name field is on screen; the buttons carry the
+  // next step's name now («التالي — الفيتشرز»), so match the prefix.
+  for (var i = 0; i < 5; i++) {
+    if (find.byKey(const Key('wizard.name.field')).evaluate().isNotEmpty) {
+      break;
+    }
+    await tester.tap(find.textContaining('التالي').last);
+    await tester.pumpAndSettle();
+  }
   await tester.enterText(
     find.byKey(const Key('wizard.name.field')),
     'تطبيقي الجديد',
   );
   await tester.pump();
-  await tester.tap(find.text('التالي'));
+  await tester.tap(find.textContaining('التالي').last);
   await tester.pumpAndSettle();
   await tester.tap(find.text('إنشاء التطبيق'));
   await tester.pumpAndSettle();
