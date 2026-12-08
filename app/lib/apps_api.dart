@@ -552,6 +552,10 @@ class HttpAppsApi implements AppsApi {
 
   final HttpApiClient _client;
 
+  /// The shared client, so the store-admin screens reach the same server with
+  /// the same session token instead of building a second one.
+  HttpApiClient get client => _client;
+
   static String _app(String uid, String id) =>
       'apps/${Uri.encodeComponent(uid)}/${Uri.encodeComponent(id)}';
 
