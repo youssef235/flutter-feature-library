@@ -577,6 +577,41 @@ class StoreAdminApi {
     ),
   );
 
+  // ---------------------------------------------------------------- support
+
+  static String _support(String appId) =>
+      '/api/v1/support-admin/${Uri.encodeComponent(appId)}';
+
+  /// Every customer conversation of the app, the one touched last first.
+  Future<List<SupportThreadView>> supportThreads(String appId) async {
+    final raw = await _client.getJsonAny('${_support(appId)}/threads');
+    return <SupportThreadView>[
+      if (raw is List)
+        for (final e in raw)
+          if (e is Map<String, dynamic>) SupportThreadView.fromJson(e),
+    ];
+  }
+
+  Future<SupportThreadView> supportThread(String appId, String userId) async =>
+      SupportThreadView.fromJson(
+        await _client.getJson(
+          '${_support(appId)}/threads/${Uri.encodeComponent(userId)}',
+        ),
+      );
+
+  /// The owner's reply. The server stores it as an agent bubble and sends the
+  /// whole thread back, so the page shows exactly what was stored.
+  Future<SupportThreadView> supportReply(
+    String appId,
+    String userId,
+    String body,
+  ) async => SupportThreadView.fromJson(
+    await _client.postJson(
+      '${_support(appId)}/threads/${Uri.encodeComponent(userId)}/messages',
+      body: {'body': body},
+    ),
+  );
+
   // ---------------------------------------------------------------- payments
 
   static String _payments(String userId, String appId) =>
@@ -634,4 +669,64 @@ class StoreAdminApi {
     }
     return url;
   }
+}
+
+/// One customer conversation as `support-admin` returns it: the bubbles, and
+/// the last one repeated at the top so the inbox list needs no second read.
+class SupportThreadView {
+  const SupportThreadView({
+    required this.userId,
+    required this.name,
+    required this.messages,
+    required this.lastBody,
+    required this.lastAt,
+    required this.lastSender,
+    required this.count,
+  });
+
+  final String userId;
+  final String name;
+  final List<SupportBubble> messages;
+  final String lastBody;
+  final DateTime? lastAt;
+  final String lastSender;
+  final int count;
+
+  static SupportThreadView fromJson(Map<String, dynamic> j) {
+    final raw = j['messages'];
+    return SupportThreadView(
+      userId: _str(j['userId']),
+      name: _str(j['name']),
+      messages: <SupportBubble>[
+        if (raw is List)
+          for (final e in raw)
+            if (e is Map<String, dynamic>) SupportBubble.fromJson(e),
+      ],
+      lastBody: _str(j['lastBody']),
+      lastAt: DateTime.tryParse(_str(j['lastAt'])),
+      lastSender: _str(j['lastSender']),
+      count: _int(j['count']),
+    );
+  }
+}
+
+/// One support bubble: the customer wrote it, or the agent answered it.
+class SupportBubble {
+  const SupportBubble({
+    required this.sender,
+    required this.body,
+    required this.at,
+  });
+
+  final String sender;
+  final String body;
+  final DateTime? at;
+
+  bool get fromAgent => sender == 'AGENT';
+
+  static SupportBubble fromJson(Map<String, dynamic> j) => SupportBubble(
+    sender: _str(j['sender']),
+    body: _str(j['body']),
+    at: DateTime.tryParse(_str(j['at'])),
+  );
 }

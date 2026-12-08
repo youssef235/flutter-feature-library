@@ -16,6 +16,7 @@ import 'store_banners_page.dart';
 import 'store_categories_page.dart';
 import 'store_notifications_page.dart';
 import 'store_payments_page.dart';
+import 'store_support_page.dart';
 import 'store_products_page.dart';
 
 /// The screens the dashboard gained over the app's own admin endpoints: the
@@ -33,6 +34,7 @@ enum StorePageKind {
   coupons('coupons', 'الكوبونات'),
   loyalty('loyalty', 'الولاء'),
   notifications('notifications', 'الإشعارات'),
+  support('support', 'الدعم'),
   payments('payments', 'إعدادات الدفع'),
   activity('activity', 'سجل النشاط'),
   overview('overview', 'المتابعة'),
@@ -105,6 +107,11 @@ enum StorePageKind {
             app.components.contains('store_coupons'),
       StorePageKind.loyalty => app.components.contains('loyalty'),
       StorePageKind.notifications => app.components.contains('notifications'),
+      // The messages customers wrote in the app's support chat: only an app
+      // that carries a support feature has any.
+      StorePageKind.support =>
+        app.components.contains('support') ||
+            app.components.contains('store_support'),
       // Payment is per app, so this page is always there.
       StorePageKind.payments => true,
       // The device log every app writes to, so it is there for every app.
@@ -331,6 +338,11 @@ class _DashStorePageState extends State<DashStorePage> {
       store: widget.store,
     ),
     StorePageKind.loyalty => DashOwnerLoyaltyPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.support => DashSupportInboxPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,

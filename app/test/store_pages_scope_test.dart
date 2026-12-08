@@ -87,4 +87,14 @@ void main() {
     expect(route!.kind, StorePageKind.settings);
     expect(route.routeName, '/apps/a1/settings');
   });
+
+  test('the support inbox is offered only to an app with a support feature',
+      () {
+    final store = _app('store', ['store_catalog', 'store_support']);
+    expect(StorePageKind.support.showsFor(store), isTrue);
+    final generic = _app('app', ['support']);
+    expect(StorePageKind.support.showsFor(generic), isTrue);
+    final bookings = _app('bookings', ['booking_catalog', 'my_bookings']);
+    expect(StorePageKind.support.showsFor(bookings), isFalse);
+  });
 }
