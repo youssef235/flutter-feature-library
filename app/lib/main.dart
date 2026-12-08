@@ -869,7 +869,12 @@ class _BannaAppState extends State<BannaApp> {
       theme: theme,
       darkTheme: theme,
       themeMode: ThemeMode.light,
-      locale: _locale,
+      // Arabic is the app's language: without delegates and a supported
+      // locale, Material's own words (the back button's label, pickers) stay
+      // English inside an Arabic screen.
+      locale: _locale ?? const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       initialRoute: shellRoute,
       onGenerateRoute: (settings) {
         final name = settings.name;
@@ -1136,7 +1141,12 @@ class _BannaAppState extends State<BannaApp> {
           ? Midnight.theme(MidnightTint.platform)
           : Pui.theme(),
       themeMode: _themeMode == ThemeMode.light ? ThemeMode.dark : _themeMode,
-      locale: _locale,
+      // Arabic is the app's language: without delegates and a supported
+      // locale, Material's own words (the back button's label, pickers) stay
+      // English inside an Arabic screen.
+      locale: _locale ?? const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => AppVisibility(
         child: VersionGuard(child: child ?? const SizedBox.shrink()),
       ),
