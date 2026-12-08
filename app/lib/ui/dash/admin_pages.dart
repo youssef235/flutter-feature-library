@@ -370,3 +370,165 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
     );
   }
 }
+
+/// العملاء: who signed up for the app, a page at a time. A row keeps the
+/// account id even when the server sent no name for it.
+class DashCustomersAdminPage extends StatefulWidget {
+  const DashCustomersAdminPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+    this.pageSize = 20,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+
+  /// A test's fake; a real build reads the app's own connection.
+  final OwnerAdminApi? api;
+  final int pageSize;
+
+  @override
+  State<DashCustomersAdminPage> createState() => _DashCustomersAdminPageState();
+}
+
+class _DashCustomersAdminPageState extends State<DashCustomersAdminPage> {
+  int _page = 0;
+  int _total = 0;
+  List<OwnerCustomer> _items = const [];
+  bool _loading = true;
+  String? _error;
+
+  OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _load(0);
+  }
+
+  Future<void> _load(int page) async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final result = await api.customers(
+        widget.app.id,
+        page: page,
+        size: widget.pageSize,
+      );
+      if (!mounted) return;
+      setState(() {
+        _page = result.page;
+        _total = result.total;
+        _items = result.items;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = friendlyApiMessage(e);
+      });
+    }
+  }
+
+  int get _pages => _total <= 0 ? 0 : (_total / widget.pageSize).ceil();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    final error = _error;
+    if (error != null) {
+      return StoreMessage(
+        t: t,
+        text: error,
+        action: 'جرّب تاني',
+        onAction: () => _load(_page),
+      );
+    }
+    final from = _items.isEmpty ? 0 : _page * widget.pageSize + 1;
+    final to = _page * widget.pageSize + _items.length;
+    final canPrev = _page > 0;
+    final canNext = _pages > 0 && _page + 1 < _pages;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('العملاء', style: t.a(19, FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text(
+          'الحسابات اللي سجّلت على التطبيق، زي ما السيرفر رجّعها.',
+          style: t.p(11.5, FontWeight.w500, t.muted),
+        ),
+        const SizedBox(height: 16),
+        if (_items.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              'مفيش عملاء على التطبيق ده.',
+              style: t.p(11.5, FontWeight.w500, t.muted),
+            ),
+          )
+        else ...[
+          OwnerTable(
+            t: t,
+            headers: const [
+              (3, 'الاسم'),
+              (3, 'البريد'),
+              (3, 'الحساب'),
+            ],
+            rows: [
+              for (final c in _items)
+                OwnerRow(
+                  t: t,
+                  cells: [
+                    ownerCell(t, _orDash(c.displayName), flex: 3, strong: true),
+                    ownerCell(t, _orDash(c.email), flex: 3),
+                    ownerCell(t, _orDash(c.userId), flex: 3),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Text(
+                '${dashDigits('$from')}–${dashDigits('$to')} '
+                'من ${dashDigits('$_total')}',
+                style: t.p(11, FontWeight.w500, t.muted),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: canPrev ? () => _load(_page - 1) : null,
+                child: Text('اللي قبله', style: t.p(11.5, FontWeight.w600)),
+              ),
+              const SizedBox(width: 4),
+              TextButton(
+                onPressed: canNext ? () => _load(_page + 1) : null,
+                child: Text('التالي', style: t.p(11.5, FontWeight.w600)),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}

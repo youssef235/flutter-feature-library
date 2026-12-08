@@ -32,6 +32,7 @@ enum StorePageKind {
   activity('activity', 'سجل النشاط'),
   overview('overview', 'المتابعة'),
   ordersAdmin('orders-admin', 'الطلبات'),
+  customersAdmin('customers', 'العملاء'),
   settings('settings', 'إعدادات اللوحة');
 
   const StorePageKind(this.segment, this.label);
@@ -81,6 +82,8 @@ enum StorePageKind {
       StorePageKind.overview => true,
       // Every order the app took, for every app.
       StorePageKind.ordersAdmin => true,
+      // Every account that signed up, for every app.
+      StorePageKind.customersAdmin => true,
     };
   }
 }
@@ -283,6 +286,11 @@ class _DashStorePageState extends State<DashStorePage> {
     ),
     StorePageKind.activity => DashAuditPage(
       t: Dash.of(context),
+      store: widget.store,
+    ),
+    StorePageKind.customersAdmin => DashCustomersAdminPage(
+      t: Dash.of(context),
+      app: app,
       store: widget.store,
     ),
     StorePageKind.ordersAdmin => DashOrdersAdminPage(
