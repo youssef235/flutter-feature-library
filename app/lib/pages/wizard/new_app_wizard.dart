@@ -416,9 +416,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
   Widget _reviewStep() {
     final t = _template!;
     final art = templateArt[t.id];
-    final cards = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    final cards = <Widget>[
         _reviewCard(
           id: 'template',
           icon: Icons.grid_view_rounded,
@@ -454,7 +452,6 @@ class _NewAppWizardState extends State<NewAppWizard> {
             ],
           ),
         ),
-        const SizedBox(height: 10),
         _reviewCard(
           id: 'identity',
           icon: Icons.badge_outlined,
@@ -485,7 +482,6 @@ class _NewAppWizardState extends State<NewAppWizard> {
             ],
           ),
         ),
-        const SizedBox(height: 10),
         _reviewCard(
           id: 'features',
           icon: Icons.widgets_outlined,
@@ -537,7 +533,6 @@ class _NewAppWizardState extends State<NewAppWizard> {
             ],
           ),
         ),
-        const SizedBox(height: 10),
         _reviewCard(
           id: 'look',
           icon: Icons.palette_outlined,
@@ -545,12 +540,36 @@ class _NewAppWizardState extends State<NewAppWizard> {
           summary: '$_fontLabel · $_radiusLabel',
           onEdit: () => setState(() => _step = 2),
         ),
-      ],
-    );
+    ];
 
     // The review is data only: the app's look was decided in the design step,
     // so the phone and the palette do not stand here again.
-    return Narrow(child: cards);
+        // On a wide screen the cards fill the page in two columns instead of one
+    // narrow strip with empty space on both sides.
+    return LayoutBuilder(
+      builder: (context, c) {
+        if (c.maxWidth < 860) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < cards.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                cards[i],
+              ],
+            ],
+          );
+        }
+        const gap = 12.0;
+        final w = (c.maxWidth - gap) / 2;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final card in cards) SizedBox(width: w, child: card),
+          ],
+        );
+      },
+    );
   }
 
   /// One review section: a small icon, a title, a one-line summary and the
