@@ -233,77 +233,113 @@ class OrderCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
+      // r12: a 14-radius card with a hairline, 20 from the sides, 8 apart.
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: Midnight.line)),
+          borderRadius: BorderRadius.circular(MidnightRadius.card),
+          border: Border.all(color: Midnight.line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Container(
+                  key: Key('orders.card.tile.${order.id}'),
+                  width: 38,
+                  height: 38,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Midnight.ink.withValues(alpha: .05),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    Icons.restaurant,
+                    size: 20,
+                    color: Midnight.muted,
+                  ),
+                ),
+                const SizedBox(width: 9),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text(
+                        order.restaurantName,
+                        overflow: TextOverflow.ellipsis,
+                        style: MidnightType.bodyStrong.copyWith(
+                          color: Midnight.ink,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      // The number stays its own Text: it is an id, drawn
+                      // LTR and tabular, and a screen reader reads it alone.
                       Row(
                         children: [
                           Flexible(
                             child: Text(
-                              order.restaurantName,
+                              order.placedLabel,
                               overflow: TextOverflow.ellipsis,
-                              style: MidnightType.bodyStrong.copyWith(
-                                color: Midnight.ink,
+                              style: MidnightType.body.copyWith(
+                                fontSize: 9.5,
+                                color: Midnight.muted,
                               ),
                             ),
                           ),
                           Text(
-                            ' — ',
-                            style: MidnightType.bodyStrong.copyWith(
+                            ' · ',
+                            style: MidnightType.body.copyWith(
+                              fontSize: 9.5,
                               color: Midnight.muted,
                             ),
                           ),
                           Text(
                             order.orderNumber,
                             textDirection: TextDirection.ltr,
-                            style: MidnightType.bodyStrong.copyWith(
+                            style: MidnightType.body.copyWith(
+                              fontSize: 9.5,
                               color: Midnight.muted,
                               fontFeatures: MidnightType.tabular,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        order.placedLabel,
-                        style: MidnightType.label.copyWith(
-                          color: Midnight.muted,
-                        ),
-                      ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 StatusPill(status: order.status),
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              order.itemsSummary,
-              style: MidnightType.body.copyWith(
-                fontSize: 11,
-                color: Midnight.muted,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.only(top: 6),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: Midnight.line)),
+              ),
+              child: Text(
+                order.itemsSummary,
+                style: MidnightType.body.copyWith(
+                  fontSize: 10,
+                  color: Midnight.muted,
+                ),
               ),
             ),
             if (ongoing) ...[
               const SizedBox(height: 10),
-              LinearProgressIndicator(
-                value: order.status == OrderStatus.onTheWay ? .7 : .35,
-                minHeight: 2,
-                backgroundColor: Midnight.line,
-                valueColor: AlwaysStoppedAnimation(Midnight.action),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: order.status == OrderStatus.onTheWay ? .72 : .35,
+                  minHeight: 5,
+                  backgroundColor: Midnight.ink.withValues(alpha: .09),
+                  valueColor: AlwaysStoppedAnimation(Midnight.action),
+                ),
               ),
             ],
             const SizedBox(height: 12),
@@ -312,7 +348,9 @@ class OrderCard extends StatelessWidget {
                 Text(
                   ordersPrice(order.total),
                   style: MidnightType.bodyStrong.copyWith(
-                    color: Midnight.ink,
+                    color: Midnight.action,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w900,
                     fontFeatures: MidnightType.tabular,
                   ),
                 ),
