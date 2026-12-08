@@ -324,6 +324,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
             ? const EdgeInsets.fromLTRB(20, 20, 20, 24)
             : const EdgeInsets.fromLTRB(40, 34, 40, 40),
         scroll: !compact,
+        // The step's content sits in the middle of the space under the bar, so
+        // a short step (the identity one) has no dead space at the bottom.
+        centerContent: !compact,
         header: _WizardHeader(
           t,
           step: _step,

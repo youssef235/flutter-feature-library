@@ -180,6 +180,7 @@ class DashShell extends StatelessWidget {
     this.onAccount,
     this.pad = const EdgeInsets.fromLTRB(40, 34, 40, 40),
     this.scroll = true,
+    this.centerContent = false,
   });
 
   /// The sidebar's width. Screens and tests that need the content area
@@ -213,6 +214,13 @@ class DashShell extends StatelessWidget {
   /// header fixed, for example).
   final bool scroll;
 
+  /// True when the body should sit in the middle of the space under the
+  /// header instead of hugging the top. A step whose content is shorter than
+  /// the window then has the same breathing room above and below, rather than
+  /// a block of dead space at the bottom. Content taller than the window still
+  /// scrolls from the top.
+  final bool centerContent;
+
   @override
   Widget build(BuildContext context) {
     final t = Dash.of(context);
@@ -244,7 +252,26 @@ class DashShell extends StatelessWidget {
                 ?header,
                 Expanded(
                   child: scroll
-                      ? SingleChildScrollView(padding: contentPad, child: child)
+                      ? (centerContent
+                            ? LayoutBuilder(
+                                builder: (context, box) =>
+                                    SingleChildScrollView(
+                                      padding: contentPad,
+                                      child: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          minHeight:
+                                              (box.maxHeight -
+                                                      contentPad.vertical)
+                                                  .clamp(0.0, double.infinity),
+                                        ),
+                                        child: Center(child: child),
+                                      ),
+                                    ),
+                              )
+                            : SingleChildScrollView(
+                                padding: contentPad,
+                                child: child,
+                              ))
                       : Padding(padding: contentPad, child: child),
                 ),
                 // The phone's only way between the three screens.
