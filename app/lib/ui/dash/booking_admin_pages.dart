@@ -1,3 +1,5 @@
+import 'dart:math' show atan, cos, exp, log, pi, tan;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../apps_store.dart';
@@ -449,7 +451,8 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
         widget.app.id,
         name: draft.name,
         tags: draft.tags,
-        distanceKm: draft.distanceKm,
+        lat: draft.lat,
+        lon: draft.lon,
         priceFrom: draft.priceFrom,
       );
       await _load();
@@ -479,7 +482,8 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
         venue.id,
         name: draft.name,
         tags: draft.tags,
-        distanceKm: draft.distanceKm,
+        lat: draft.lat,
+        lon: draft.lon,
         priceFrom: draft.priceFrom,
       );
       await _load();
@@ -633,7 +637,9 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
               Text(
                 [
                   if (v.tags.isNotEmpty) v.tags,
-                  '${dashDigits(_km(v.distanceKm))} كم',
+                  v.lat == null || v.lon == null
+                      ? 'من غير موقع على الخريطة'
+                      : 'الموقع متسجل',
                   'من ${dashDigits('${v.priceFrom}')} ج',
                 ].join(' · '),
                 style: t.p(11, FontWeight.w500, t.muted),
@@ -656,12 +662,169 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
   );
 }
 
-/// `2.5` reads as `٢٫٥` and `3.0` as `٣`: the dashboard never prints a `.0`.
-String _km(double v) {
-  final text = v == v.roundToDouble()
-      ? v.toInt().toString()
-      : v.toStringAsFixed(1);
-  return text.replaceAll('.', '٫');
+/// A small OpenStreetMap view: the owner drags to the branch and taps it, and
+/// the widget answers with the coordinates to store. Free and keyless, so the
+/// tiles are plain images and the projection is the Web Mercator arithmetic
+/// every slippy map uses.
+class _OsmPinPicker extends StatefulWidget {
+  const _OsmPinPicker({
+    required this.t,
+    required this.onPick,
+    this.lat,
+    this.lon,
+  });
+
+  final Dash t;
+  final void Function(double lat, double lon) onPick;
+  final double? lat;
+  final double? lon;
+
+  @override
+  State<_OsmPinPicker> createState() => _OsmPinPickerState();
+}
+
+class _OsmPinPickerState extends State<_OsmPinPicker> {
+  static const double _tile = 256;
+  static const double _w = 300;
+  static const double _h = 190;
+
+  late double _centerLat;
+  late double _centerLon;
+  int _zoom = 12;
+
+  @override
+  void initState() {
+    super.initState();
+    _centerLat = widget.lat ?? 30.0444;
+    _centerLon = widget.lon ?? 31.2357;
+  }
+
+  double get _world => _tile * (1 << _zoom);
+
+  double _x(double lon) => (lon + 180) / 360 * _world;
+
+  double _y(double lat) {
+    final r = lat * pi / 180;
+    return (1 - log(tan(r) + 1 / cos(r)) / pi) / 2 * _world;
+  }
+
+  double _lonOf(double x) => x / _world * 360 - 180;
+
+  double _latOf(double y) {
+    final n = pi - 2 * pi * y / _world;
+    return 180 / pi * atan(0.5 * (exp(n) - exp(-n)));
+  }
+
+  void _pick(Offset at) {
+    final left = _x(_centerLon) - _w / 2 + at.dx;
+    final top = _y(_centerLat) - _h / 2 + at.dy;
+    widget.onPick(_latOf(top), _lonOf(left));
+  }
+
+  void _pan(Offset d) => setState(() {
+    _centerLon = _lonOf(_x(_centerLon) - d.dx);
+    _centerLat = _latOf(_y(_centerLat) - d.dy);
+  });
+
+  void _zoomBy(int step) => setState(() {
+    _zoom = (_zoom + step).clamp(5, 17);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    final left = _x(_centerLon) - _w / 2;
+    final top = _y(_centerLat) - _h / 2;
+    final count = 1 << _zoom;
+    final tiles = <Widget>[];
+    for (var tx = (left / _tile).floor();
+        tx <= ((left + _w) / _tile).floor();
+        tx++) {
+      for (var ty = (top / _tile).floor();
+          ty <= ((top + _h) / _tile).floor();
+          ty++) {
+        if (ty < 0 || ty >= count) continue;
+        final wrapped = ((tx % count) + count) % count;
+        tiles.add(
+          Positioned(
+            left: tx * _tile - left,
+            top: ty * _tile - top,
+            width: _tile,
+            height: _tile,
+            child: Image.network(
+              'https://tile.openstreetmap.org/$_zoom/$wrapped/$ty.png',
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => Container(color: t.field),
+            ),
+          ),
+        );
+      }
+    }
+    final pinLat = widget.lat;
+    final pinLon = widget.lon;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: t.line),
+            borderRadius: BorderRadius.circular(2),
+          ),
+          child: ClipRect(
+            child: GestureDetector(
+              key: const Key('venue.map'),
+              onTapUp: (d) => _pick(d.localPosition),
+              onPanUpdate: (d) => _pan(d.delta),
+              child: SizedBox(
+                width: _w,
+                height: _h,
+                child: Stack(
+                  children: [
+                    ...tiles,
+                    if (pinLat != null && pinLon != null)
+                      Positioned(
+                        left: _x(pinLon) - left - 7,
+                        top: _y(pinLat) - top - 7,
+                        child: Container(
+                          width: 14,
+                          height: 14,
+                          decoration: BoxDecoration(
+                            color: t.accent,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: t.panel, width: 2),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Row(
+          children: [
+            TextButton(
+              key: const Key('venue.map.zoom-in'),
+              onPressed: () => _zoomBy(1),
+              child: Text('+', style: t.p(14, FontWeight.w700)),
+            ),
+            TextButton(
+              key: const Key('venue.map.zoom-out'),
+              onPressed: () => _zoomBy(-1),
+              child: Text('−', style: t.p(14, FontWeight.w700)),
+            ),
+            Expanded(
+              child: Text(
+                'اسحب الخريطة ودوس على مكان الفرع',
+                style: t.p(10.5, FontWeight.w500, t.muted),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// What the venue dialog hands back.
@@ -669,14 +832,16 @@ class _VenueDraft {
   const _VenueDraft({
     required this.name,
     required this.tags,
-    required this.distanceKm,
     required this.priceFrom,
+    this.lat,
+    this.lon,
   });
 
   final String name;
   final String tags;
-  final double distanceKm;
   final int priceFrom;
+  final double? lat;
+  final double? lon;
 }
 
 /// Add or edit one venue. The dialog owns its controllers and parses the
@@ -698,9 +863,8 @@ class _VenueDialogState extends State<_VenueDialog> {
   late final TextEditingController _tags = TextEditingController(
     text: widget.from?.tags ?? '',
   );
-  late final TextEditingController _distance = TextEditingController(
-    text: widget.from == null ? '' : _km(widget.from!.distanceKm),
-  );
+  late double? _lat = widget.from?.lat;
+  late double? _lon = widget.from?.lon;
   late final TextEditingController _price = TextEditingController(
     text: widget.from == null ? '' : '${widget.from!.priceFrom}',
   );
@@ -710,7 +874,6 @@ class _VenueDialogState extends State<_VenueDialog> {
   void dispose() {
     _name.dispose();
     _tags.dispose();
-    _distance.dispose();
     _price.dispose();
     super.dispose();
   }
@@ -726,14 +889,9 @@ class _VenueDialogState extends State<_VenueDialog> {
 
   void _save() {
     final name = _name.text.trim();
-    final km = double.tryParse(_latin(_distance.text.trim()));
     final price = int.tryParse(_latin(_price.text.trim()));
     if (name.isEmpty) {
       setState(() => _problem = 'الاسم مطلوب.');
-      return;
-    }
-    if (km == null) {
-      setState(() => _problem = 'المسافة لازم رقم.');
       return;
     }
     if (price == null) {
@@ -744,8 +902,9 @@ class _VenueDialogState extends State<_VenueDialog> {
       _VenueDraft(
         name: name,
         tags: _tags.text.trim(),
-        distanceKm: km,
         priceFrom: price,
+        lat: _lat,
+        lon: _lon,
       ),
     );
   }
@@ -780,13 +939,48 @@ class _VenueDialogState extends State<_VenueDialog> {
           widget.from == null ? 'فرع جديد' : 'تعديل الفرع',
           style: t.a(16),
         ),
-        content: Column(
+        content: SingleChildScrollView(
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             field('الاسم', _name, key: const Key('venue.field.name')),
             field('الوسوم', _tags, key: const Key('venue.field.tags')),
-            field('المسافة بالكم', _distance, key: const Key('venue.field.km')),
             field('السعر يبدأ من', _price, key: const Key('venue.field.price')),
+            _OsmPinPicker(
+              t: t,
+              lat: _lat,
+              lon: _lon,
+              onPick: (lat, lon) => setState(() {
+                _lat = lat;
+                _lon = lon;
+              }),
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _lat == null || _lon == null
+                        ? 'من غير موقع: دوس على الخريطة'
+                        : 'الموقع: ${_lat!.toStringAsFixed(4)}، ${_lon!.toStringAsFixed(4)}',
+                    key: const Key('venue.field.pin'),
+                    style: t.p(11.5, FontWeight.w500, t.muted),
+                  ),
+                ),
+                if (_lat != null)
+                  TextButton(
+                    key: const Key('venue.clear.pin'),
+                    onPressed: () => setState(() {
+                      _lat = null;
+                      _lon = null;
+                    }),
+                    child: Text(
+                      'امسح الموقع',
+                      style: t.p(11.5, FontWeight.w600, t.accent),
+                    ),
+                  ),
+              ],
+            ),
             if (_problem != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -797,6 +991,7 @@ class _VenueDialogState extends State<_VenueDialog> {
                 ),
               ),
           ],
+          ),
         ),
         actions: [
           TextButton(

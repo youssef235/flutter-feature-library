@@ -24,15 +24,21 @@ class _Fake implements BookingAdminApi {
     String appId, {
     required String name,
     required String tags,
-    required double distanceKm,
     required int priceFrom,
+    double? lat,
+    double? lon,
   }) async {
-    calls.add('create:$name:$tags:$distanceKm:$priceFrom');
+    calls.add(
+      'create:$name:$tags:${lat?.toStringAsFixed(2)}:'
+      '${lon?.toStringAsFixed(2)}:$priceFrom',
+    );
     final made = BookingVenue(
       id: 'v${items.length + 1}',
       name: name,
       tags: tags,
-      distanceKm: distanceKm,
+      distanceKm: 0,
+    lat: lat,
+    lon: lon,
       priceFrom: priceFrom,
       position: items.length + 1,
     );
@@ -46,8 +52,9 @@ class _Fake implements BookingAdminApi {
     String venueId, {
     String? name,
     String? tags,
-    double? distanceKm,
     int? priceFrom,
+    double? lat,
+    double? lon,
   }) async {
     calls.add('update:$venueId:$name:$priceFrom');
     items = [
@@ -57,7 +64,9 @@ class _Fake implements BookingAdminApi {
                 id: v.id,
                 name: name ?? v.name,
                 tags: tags ?? v.tags,
-                distanceKm: distanceKm ?? v.distanceKm,
+                distanceKm: v.distanceKm,
+                lat: lat ?? v.lat,
+                lon: lon ?? v.lon,
                 priceFrom: priceFrom ?? v.priceFrom,
                 position: v.position,
               )
@@ -228,10 +237,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('فرع المهندسين'), findsOneWidget);
-    expect(find.text('موقف · ٢٫٥ كم · من ١٠٠ ج'), findsOneWidget);
+    expect(find.text('موقف · من غير موقع على الخريطة · من ١٠٠ ج'), findsOneWidget);
   });
 
-  testWidgets('adding a venue sends the four fields to the server', (
+  testWidgets('adding a venue sends its fields and the pin to the server', (
     tester,
   ) async {
     final api = _Fake(const []);
@@ -242,17 +251,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('venue.field.name')), 'فرع الدقي');
     await tester.enterText(find.byKey(const Key('venue.field.tags')), 'واي فاي');
-    await tester.enterText(find.byKey(const Key('venue.field.km')), '1.5');
     await tester.enterText(find.byKey(const Key('venue.field.price')), '80');
+    await tester.tap(find.byKey(const Key('venue.map')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('venue.save')));
     await tester.pumpAndSettle();
 
-    expect(api.calls, contains('create:فرع الدقي:واي فاي:1.5:80'));
+    final made = api.calls.firstWhere((c) => c.startsWith('create:'));
+    expect(made, startsWith('create:فرع الدقي:واي فاي:30.0'));
+    expect(made, endsWith(':80'));
+    expect(made, isNot(contains('null')));
     expect(api.calls.last, 'list');
     expect(find.text('فرع الدقي'), findsOneWidget);
   });
 
-  testWidgets('a distance that is not a number never reaches the server', (
+  testWidgets('a venue with no pin is saved with no coordinates', (
     tester,
   ) async {
     final api = _Fake(const []);
@@ -262,13 +275,11 @@ void main() {
     await tester.tap(find.byKey(const Key('venue.add')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('venue.field.name')), 'فرع');
-    await tester.enterText(find.byKey(const Key('venue.field.km')), 'بعيد');
     await tester.enterText(find.byKey(const Key('venue.field.price')), '50');
     await tester.tap(find.byKey(const Key('venue.save')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('venue.dialog.problem')), findsOneWidget);
-    expect(api.calls, ['list']);
+    expect(api.calls, contains('create:فرع::null:null:50'));
   });
 
   testWidgets('editing opens with the venue filled in and saves the change', (
@@ -286,7 +297,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.calls, contains('update:v1:فرع المهندسين:120'));
-    expect(find.text('موقف · ٢٫٥ كم · من ١٢٠ ج'), findsOneWidget);
+    expect(find.text('موقف · من غير موقع على الخريطة · من ١٢٠ ج'), findsOneWidget);
   });
 
   testWidgets('deleting asks first, then removes the row', (tester) async {

@@ -100,25 +100,28 @@ void main() {
     expect(list.single.name, 'فرع المهندسين');
     expect(list.single.tags, 'موقف · واي فاي');
     expect(list.single.distanceKm, 2.5);
+    expect(list.single.lat, isNull);
     expect(list.single.priceFrom, 100);
   });
 
-  test('creating a venue sends its four fields', () async {
+  test('creating a venue sends its fields and the pin', () async {
     reply = {'id': 'v2', 'name': 'فرع الدقي', 'position': 2};
     status = 201;
     await api.createVenue(
       'app-1',
       name: 'فرع الدقي',
       tags: 'موقف',
-      distanceKm: 1.5,
       priceFrom: 80,
+      lat: 30.0131,
+      lon: 31.2089,
     );
     expect(seen.single, 'POST /api/v1/booking-admin/app-1/venues');
     expect(jsonDecode(bodies.single), {
       'name': 'فرع الدقي',
       'tags': 'موقف',
-      'distanceKm': 1.5,
       'priceFrom': 80,
+      'lat': 30.0131,
+      'lon': 31.2089,
     });
   });
 

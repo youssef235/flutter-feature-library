@@ -113,13 +113,16 @@ class _Fake implements BookingAdminApi {
     String appId, {
     required String name,
     required String tags,
-    required double distanceKm,
     required int priceFrom,
+    double? lat,
+    double? lon,
   }) async => BookingVenue(
     id: 'v',
     name: name,
     tags: tags,
-    distanceKm: distanceKm,
+    distanceKm: 0,
+    lat: lat,
+    lon: lon,
     priceFrom: priceFrom,
     position: 1,
   );
@@ -130,13 +133,14 @@ class _Fake implements BookingAdminApi {
     String venueId, {
     String? name,
     String? tags,
-    double? distanceKm,
     int? priceFrom,
+    double? lat,
+    double? lon,
   }) async => BookingVenue(
     id: venueId,
     name: name ?? '',
     tags: tags ?? '',
-    distanceKm: distanceKm ?? 0,
+    distanceKm: 0,
     priceFrom: priceFrom ?? 0,
     position: 1,
   );

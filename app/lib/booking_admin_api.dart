@@ -35,13 +35,22 @@ class BookingVenue {
     required this.distanceKm,
     required this.priceFrom,
     required this.position,
+    this.lat,
+    this.lon,
   });
 
   final String id;
   final String name;
   final String tags;
+
+  /// The old hand-typed distance. The customer-facing list computes the real
+  /// one from the pin, so this is only kept for older rows.
   final double distanceKm;
   final int priceFrom;
+
+  /// The pin the owner dropped on the map. Null until a branch is placed.
+  final double? lat;
+  final double? lon;
 
   /// The server's order number. Read only.
   final int position;
@@ -53,6 +62,8 @@ class BookingVenue {
     distanceKm: _dbl(j, 'distanceKm'),
     priceFrom: _int(j, 'priceFrom'),
     position: _int(j, 'position'),
+    lat: _dblOrNull(j, 'lat'),
+    lon: _dblOrNull(j, 'lon'),
   );
 }
 
@@ -144,8 +155,9 @@ abstract interface class BookingAdminApi {
     String appId, {
     required String name,
     required String tags,
-    required double distanceKm,
     required int priceFrom,
+    double? lat,
+    double? lon,
   });
 
   /// A partial body: whatever is null stays as the server has it.
@@ -154,8 +166,9 @@ abstract interface class BookingAdminApi {
     String venueId, {
     String? name,
     String? tags,
-    double? distanceKm,
     int? priceFrom,
+    double? lat,
+    double? lon,
   });
 
   Future<void> deleteVenue(String appId, String venueId);
@@ -267,16 +280,18 @@ final class HttpBookingAdminApi implements BookingAdminApi {
     String appId, {
     required String name,
     required String tags,
-    required double distanceKm,
     required int priceFrom,
+    double? lat,
+    double? lon,
   }) async => BookingVenue.fromJson(
     await _client.postJson(
       '${_base(appId)}/venues',
       body: {
         'name': name,
         'tags': tags,
-        'distanceKm': distanceKm,
         'priceFrom': priceFrom,
+        'lat': ?lat,
+        'lon': ?lon,
       },
     ),
   );
@@ -287,16 +302,18 @@ final class HttpBookingAdminApi implements BookingAdminApi {
     String venueId, {
     String? name,
     String? tags,
-    double? distanceKm,
     int? priceFrom,
+    double? lat,
+    double? lon,
   }) async => BookingVenue.fromJson(
     await _client.putJson(
       '${_base(appId)}/venues/${Uri.encodeComponent(venueId)}',
       body: {
         'name': ?name,
         'tags': ?tags,
-        'distanceKm': ?distanceKm,
         'priceFrom': ?priceFrom,
+        'lat': ?lat,
+        'lon': ?lon,
       },
     ),
   );
@@ -447,6 +464,13 @@ List<T> _list<T>(Object? body, T Function(Map<String, dynamic>) read) {
 String _str(Map<String, dynamic> j, String key) {
   final v = j[key];
   return v is String ? v : '';
+}
+
+double? _dblOrNull(Map<String, dynamic> j, String key) {
+  final v = j[key];
+  if (v is num) return v.toDouble();
+  if (v is String) return double.tryParse(v);
+  return null;
 }
 
 double _dbl(Map<String, dynamic> j, String key) {
