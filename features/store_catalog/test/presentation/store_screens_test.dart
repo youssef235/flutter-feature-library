@@ -342,6 +342,30 @@ void main() {
       expect(find.text(name), findsOneWidget, reason: name);
     }
   });
+
+  testWidgets('the season strip counts the products the store really has', (
+    tester,
+  ) async {
+    await tester.runAsync(() => cubit.load());
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreCategoriesScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // The six categories hold 713 products between them, so the strip says
+    // that number instead of a hard-coded one that no category backs.
+    expect(find.text('لحد ٥٠٪ على ٧١٣ منتج'), findsOneWidget);
+    expect(find.textContaining('٢٤٠'), findsNothing);
+  });
 }
 
 

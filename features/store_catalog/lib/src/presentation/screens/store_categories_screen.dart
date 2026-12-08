@@ -38,6 +38,12 @@ class StoreCategoriesScreen extends StatelessWidget {
                 if (home == null) {
                   return const Center(child: CircularProgressIndicator());
                 }
+                // The strip's number is the products this store really has,
+                // summed from the same categories the grid below shows.
+                final totalProducts = home.categories.fold<int>(
+                  0,
+                  (sum, c) => sum + c.productCount,
+                );
                 final width = MediaQuery.sizeOf(context).width;
                 final columns = storeGridColumns(width);
                 final inset = AppFrameInsets.forWidth(width, maxWidth: 1120);
@@ -66,7 +72,10 @@ class StoreCategoriesScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'لحد ٥٠٪ على ٢٤٠ منتج',
+                                  totalProducts > 0
+                                      ? 'لحد ٥٠٪ على '
+                                            '${formatCount(totalProducts)} منتج'
+                                      : 'لحد ٥٠٪',
                                   style: MidnightType.label.copyWith(
                                     color: Midnight.muted,
                                   ),
