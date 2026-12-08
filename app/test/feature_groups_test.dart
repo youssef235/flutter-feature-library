@@ -27,7 +27,8 @@ void main() {
           ? 'core'
           : m['group'] as String;
     }
-    expect(want.length, 30);
+    // 31 since `banners` joined as a shared feature (its own manifest).
+    expect(want.length, 31);
     expect(featureGroups, want);
   });
 
@@ -47,9 +48,10 @@ void main() {
     for (final id in featureGroups.keys) {
       if (loaderGroupOf(id) != old(id)) different.add(id);
     }
-    // admin and theme_mode are shared features in their manifests; the old
-    // default put them in restaurant by accident.
-    expect(different, {'admin', 'theme_mode'});
+    // admin, theme_mode and banners are shared features in their manifests;
+    // the old default put them in restaurant by accident.
+    expect(different, {'admin', 'theme_mode', 'banners'});
+    expect(loaderGroupOf('banners'), 'shared');
     expect(loaderGroupOf('admin'), 'shared');
     expect(loaderGroupOf('theme_mode'), 'shared');
     expect(loaderGroupOf('orders'), 'restaurant');
