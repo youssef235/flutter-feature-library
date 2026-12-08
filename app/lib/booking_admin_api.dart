@@ -421,10 +421,17 @@ final class HttpBookingAdminApi implements BookingAdminApi {
       );
 }
 
+/// Set only by a shot or test harness; a real build leaves it null.
+BookingAdminApi? bookingApiOverride;
+
 /// The booking-admin endpoints over the dashboard's own client, so they carry
 /// the same session token. Null when the store has no HTTP api (a memory-only
 /// store in a test), so a page can say so instead of throwing.
 BookingAdminApi? bookingApiOf(AppsStore store) {
+  // A shot or test harness swaps the real client here. Null in a real build,
+  // which reads the app's own connection.
+  final override = bookingApiOverride;
+  if (override != null) return override;
   final api = store.api;
   return api is HttpAppsApi ? HttpBookingAdminApi(api.client) : null;
 }
