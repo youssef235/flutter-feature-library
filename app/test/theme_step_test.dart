@@ -37,12 +37,17 @@ Future<(AppsStore, AppProject?)> _toColors(
   await tester.pumpAndSettle();
   await tester.tap(find.text('تطبيق جديد').first);
   await tester.pumpAndSettle();
-  await tester.tap(find.text('تطبيق فارغ'));
+  // The template page names its blank start «ابدأ من الصفر» now; keep the
+  // old label as a fallback so the walk holds either way.
+  final blank = find.text('ابدأ من الصفر');
+  await tester.tap(
+    blank.evaluate().isNotEmpty ? blank : find.text('تطبيق فارغ'),
+  );
   await tester.pump();
   // The wizard asks for the components and the colors before the name.
-  await tester.tap(find.text('التالي'));
+  await tester.tap(find.textContaining('التالي'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('التالي'));
+  await tester.tap(find.textContaining('التالي'));
   await tester.pumpAndSettle();
   if (!create) return (store, null);
   await _toReview(tester);
@@ -58,12 +63,12 @@ Future<void> _toReview(
   String name = 'تطبيقي الجديد',
 ]) async {
   if (find.byKey(const Key('wizard.name.field')).evaluate().isEmpty) {
-    await tester.tap(find.text('التالي'));
+    await tester.tap(find.textContaining('التالي'));
     await tester.pumpAndSettle();
   }
   await tester.enterText(find.byKey(const Key('wizard.name.field')), name);
   await tester.pump();
-  await tester.tap(find.text('التالي'));
+  await tester.tap(find.textContaining('التالي'));
   await tester.pumpAndSettle();
 }
 

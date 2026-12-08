@@ -120,7 +120,9 @@ class _TemplateStepState extends State<TemplateStep>
     );
     _snap = c;
     final curve = CurvedAnimation(parent: c, curve: Curves.easeOutCubic);
-    c.addListener(() => setState(() => _pos = from + (to - from) * curve.value));
+    c.addListener(
+      () => setState(() => _pos = from + (to - from) * curve.value),
+    );
     c.addStatusListener((s) {
       if (s == AnimationStatus.completed) {
         _settle(to.round());
@@ -148,7 +150,8 @@ class _TemplateStepState extends State<TemplateStep>
     final v = -d.velocity.pixelsPerSecond.dx / _step;
     var target = _pos.roundToDouble();
     // A flick carries to the next card even if the drag stopped short.
-    if (v.abs() > 1.2) target = v > 0 ? _pos.ceilToDouble() : _pos.floorToDouble();
+    if (v.abs() > 1.2)
+      target = v > 0 ? _pos.ceilToDouble() : _pos.floorToDouble();
     _glideTo(target);
   }
 
@@ -195,13 +198,12 @@ class _TemplateStepState extends State<TemplateStep>
               final cards = <Widget>[];
               // Farthest first, so the centred card is painted last and the
               // neighbours read as sitting under it.
-              final order = [
-                for (var i = 0; i < _wheel.length; i++) i,
-              ]..sort((a, b) {
-                final da = (a - _pos).abs();
-                final db = (b - _pos).abs();
-                return db.compareTo(da);
-              });
+              final order = [for (var i = 0; i < _wheel.length; i++) i]
+                ..sort((a, b) {
+                  final da = (a - _pos).abs();
+                  final db = (b - _pos).abs();
+                  return db.compareTo(da);
+                });
               for (final i in order) {
                 final d = i - _pos;
                 final away = d.abs();
@@ -209,7 +211,11 @@ class _TemplateStepState extends State<TemplateStep>
                 final scale = math.pow(0.63, away).toDouble();
                 // Spacing shrinks with distance, the way perspective does.
                 final shift =
-                    dir * d.sign * cardW * (0.78 * away - 0.08 * math.min(away, 2.5) * math.min(away, 2.5));
+                    dir *
+                    d.sign *
+                    cardW *
+                    (0.78 * away -
+                        0.08 * math.min(away, 2.5) * math.min(away, 2.5));
                 final fade = (1 - 0.18 * away).clamp(0.0, 1.0);
                 final angle = -dir * d.sign * math.min(away, 2.2) * 0.34;
                 final isCentre = away < 0.5;
@@ -245,7 +251,10 @@ class _TemplateStepState extends State<TemplateStep>
                 onPointerPanZoomStart: (_) => _trackpad = true,
                 onPointerPanZoomUpdate: (e) {
                   final last = (_wheel.length - 1).toDouble();
-                  setState(() => _pos = (_pos + e.panDelta.dx / _step).clamp(0.0, last));
+                  setState(
+                    () =>
+                        _pos = (_pos + e.panDelta.dx / _step).clamp(0.0, last),
+                  );
                 },
                 onPointerPanZoomEnd: (_) {
                   _trackpad = false;
@@ -271,13 +280,17 @@ class _TemplateStepState extends State<TemplateStep>
               _arrow(
                 key: const Key('template.prev'),
                 icon: Icons.arrow_back_rounded,
-                onTap: canPrev ? () => _glideTo(_pos.roundToDouble() - 1) : null,
+                onTap: canPrev
+                    ? () => _glideTo(_pos.roundToDouble() - 1)
+                    : null,
               ),
               const SizedBox(width: 12),
               _arrow(
                 key: const Key('template.next'),
                 icon: Icons.arrow_forward_rounded,
-                onTap: canNext ? () => _glideTo(_pos.roundToDouble() + 1) : null,
+                onTap: canNext
+                    ? () => _glideTo(_pos.roundToDouble() + 1)
+                    : null,
               ),
             ],
           ),
@@ -300,10 +313,7 @@ class _TemplateStepState extends State<TemplateStep>
           onPressed: () => widget.onPick(AppTemplate.blank),
           child: const Text('ابدأ من الصفر'),
         ),
-        if (widget.showHeader) ...[
-          const SizedBox(height: 10),
-          _summary(width),
-        ],
+        if (widget.showHeader) ...[const SizedBox(height: 10), _summary(width)],
       ],
     );
   }
@@ -465,11 +475,7 @@ class TypeCard extends StatelessWidget {
                       children: [
                         Positioned.fill(child: art),
                         if (!template.available)
-                          const Positioned(
-                            top: 8,
-                            left: 8,
-                            child: _SoonChip(),
-                          ),
+                          const Positioned(top: 8, left: 8, child: _SoonChip()),
                       ],
                     ),
                   ),
@@ -531,83 +537,111 @@ class TypeCard extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                    child: Column(
-                      children: [
-                        Text(
-                          template.title,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Pui.ink,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          template.blurb,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Pui.muted,
-                            fontSize: 12.5,
-                            height: 1.5,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            _stat(
-                              Icons.settings_outlined,
-                              '${dashDigits('${template.components.length}')} مكونات',
-                            ),
-                            Container(width: 1, height: 32, color: Pui.line),
-                            _stat(
-                              Icons.grid_view_rounded,
-                              screensLabel(template.screens),
-                            ),
-                          ],
-                        ),
-                        const Spacer(),
-                        if (template.available)
-                          Container(
-                            height: 42,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: selected ? Pui.accent : Pui.accentSoft,
-                              borderRadius: BorderRadius.circular(13),
-                            ),
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        // The wheel draws its side cards small. The full card
+                        // does not fit in that height, and squeezing it in is
+                        // what overflowed: the small card keeps its name only.
+                        if (box.maxHeight < 200) {
+                          return Center(
                             child: Text(
-                              selected ? 'القالب المحدد' : 'اختر القالب',
-                              style: TextStyle(
-                                color: selected
-                                    ? const Color(0xFFFFFFFF)
-                                    : Pui.accent,
-                                fontSize: 14,
+                              template.title,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Pui.ink,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                          )
-                        else
-                          Container(
-                            height: 42,
-                            alignment: Alignment.center,
-                            child: const Text(
-                              'قريبًا',
-                              style: TextStyle(
-                                color: Pui.muted,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                          );
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                          child: Column(
+                            children: [
+                              Text(
+                                template.title,
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Pui.ink,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 6),
+                              Text(
+                                template.blurb,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Pui.muted,
+                                  fontSize: 12.5,
+                                  height: 1.5,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  _stat(
+                                    Icons.settings_outlined,
+                                    '${dashDigits('${template.components.length}')} مكونات',
+                                  ),
+                                  Container(
+                                    width: 1,
+                                    height: 32,
+                                    color: Pui.line,
+                                  ),
+                                  _stat(
+                                    Icons.grid_view_rounded,
+                                    screensLabel(template.screens),
+                                  ),
+                                ],
+                              ),
+                              const Spacer(),
+                              if (template.available)
+                                Container(
+                                  height: 42,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: selected
+                                        ? Pui.accent
+                                        : Pui.accentSoft,
+                                    borderRadius: BorderRadius.circular(13),
+                                  ),
+                                  child: Text(
+                                    selected ? 'القالب المحدد' : 'اختر القالب',
+                                    style: TextStyle(
+                                      color: selected
+                                          ? const Color(0xFFFFFFFF)
+                                          : Pui.accent,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                )
+                              else
+                                Container(
+                                  height: 42,
+                                  alignment: Alignment.center,
+                                  child: const Text(
+                                    'قريبًا',
+                                    style: TextStyle(
+                                      color: Pui.muted,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
-                      ],
+                        );
+                      },
                     ),
-                  ),
                   ),
                 ],
               ),

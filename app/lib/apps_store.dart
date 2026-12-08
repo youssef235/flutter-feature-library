@@ -86,8 +86,7 @@ class AppTemplate {
     final soon = all.where((t) => t.id != 'blank' && !t.available).toList();
     final ready = all.where((t) => t.id != 'blank' && t.available).toList()
       ..sort(
-        (a, b) =>
-            readyOrder.indexOf(a.id).compareTo(readyOrder.indexOf(b.id)),
+        (a, b) => readyOrder.indexOf(a.id).compareTo(readyOrder.indexOf(b.id)),
       );
     return [...soon.take(5), ...ready, ...soon.skip(5)];
   }
@@ -128,7 +127,8 @@ const AppTemplate deliveryTemplate = AppTemplate(
   id: 'delivery',
   title: 'توصيل ومندوبين',
   kind: 'توصيل ومندوبين',
-  blurb: 'ربط العملاء بمندوبين أو شركات توصيل لنقل الطعام أو الطرود أو المشتريات.',
+  blurb:
+      'ربط العملاء بمندوبين أو شركات توصيل لنقل الطعام أو الطرود أو المشتريات.',
   screens: 22,
   iconKey: 'delivery',
   colorValue: 0xFF2E7DFF,
@@ -214,8 +214,7 @@ const AppTemplate marketplaceTemplate = AppTemplate(
   id: 'marketplace',
   title: 'إعلانات مبوبة وسوق',
   kind: 'إعلانات مبوبة وسوق',
-  blurb:
-      'منصة تجمع عروض البائعين والمشترين في المستعمل والسيارات والخدمات والمنتجات.',
+  blurb: 'منصة تجمع عروض البائعين والمشترين في المستعمل والسيارات والخدمات والمنتجات.',
   screens: 21,
   iconKey: 'marketplace',
   colorValue: 0xFF0EA5E9,
@@ -314,7 +313,7 @@ const AppTemplate islamicTemplate = AppTemplate(
     'notifications',
     'profile',
     'theme_mode',
-    'support'
+    'support',
   ],
   previewFeature: 'settings',
   available: false,
@@ -751,19 +750,23 @@ class AppsStore extends ChangeNotifier {
       throw const AppsFailure('سجّل دخولك الأول.');
     }
     try {
-      final created = await api.create(
-        uid,
-        name: name.trim(),
-        settings: {
-          'template': template.id,
-          'features': components,
-          ..._themeSettings(theme),
-          // The owner's own package id; the export derives one from the app's
-          // name when this is absent.
-          if ((packageId ?? '').trim().isNotEmpty)
-            'packageId': packageId!.trim(),
-        },
-      );
+      // A request that never answers used to leave the wizard's button
+      // disabled forever with no message: fail loudly instead.
+      final created = await api
+          .create(
+            uid,
+            name: name.trim(),
+            settings: {
+              'template': template.id,
+              'features': components,
+              ..._themeSettings(theme),
+              // The owner's own package id; the export derives one from the app's
+              // name when this is absent.
+              if ((packageId ?? '').trim().isNotEmpty)
+                'packageId': packageId!.trim(),
+            },
+          )
+          .timeout(const Duration(seconds: 30));
       final app = AppProject.fromServer(created);
       _apps.add(app);
       _log('أُنشئ تطبيق «${app.name}» على حسابك', 'added');
@@ -848,7 +851,10 @@ class AppsStore extends ChangeNotifier {
     if (app == null || uid == null || api == null) return;
     final settings = _settingsWith(app, app.components);
     if (themeMode != null) settings['themeMode'] = themeMode;
-    for (final entry in {'fontFamily': fontFamily, 'radiusScale': radiusScale}.entries) {
+    for (final entry in {
+      'fontFamily': fontFamily,
+      'radiusScale': radiusScale,
+    }.entries) {
       final v = entry.value;
       if (v == null) continue;
       if (v.isEmpty) {

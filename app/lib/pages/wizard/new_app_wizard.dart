@@ -227,6 +227,15 @@ class _NewAppWizardState extends State<NewAppWizard> {
           _error = e.message;
         });
         return;
+      } catch (_) {
+        // Anything else must not leave the button disabled with no word:
+        // that is exactly how it looked when the request never answered.
+        if (!mounted) return;
+        setState(() {
+          _creating = false;
+          _error = 'حصلت مشكلة وإحنا بننشئ التطبيق، جرّب تاني.';
+        });
+        return;
       }
       _created = true;
       if (!mounted) return;
@@ -315,7 +324,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
           step: _step,
           total: _steps.length,
           current: _steps[_step],
-          label: _step == _steps.length - 1
+          label: _creating
+              ? 'بننشئ التطبيق…'
+              : _step == _steps.length - 1
               ? 'إنشاء التطبيق'
               : 'التالي — ${_steps[_step + 1]}',
           selected: _components.length,
@@ -329,7 +340,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
                   Expanded(child: SingleChildScrollView(child: capped(body))),
                   _WizardActions(
                     t,
-                    label: _step == _steps.length - 1
+                    label: _creating
+                        ? 'بننشئ التطبيق…'
+                        : _step == _steps.length - 1
                         ? 'إنشاء التطبيق'
                         : 'التالي',
                     onBack: _back,
@@ -603,7 +616,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
 
     return LayoutBuilder(
       builder: (context, box) {
-        if (box.maxWidth < 1000) {
+        if (box.maxWidth < 860) {
           return Narrow(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1396,7 +1409,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
       builder: (context, box) {
         // Wide screens watch the preview while they pick: the controls and the
         // app look stand next to each other instead of one above the other.
-        if (box.maxWidth < 1000) {
+        if (box.maxWidth < 860) {
           return Narrow(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1428,7 +1441,6 @@ class _NewAppWizardState extends State<NewAppWizard> {
       },
     );
   }
-
 }
 // ───────────────────────── help ─────────────────────────
 
