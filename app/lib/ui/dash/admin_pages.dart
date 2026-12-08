@@ -916,3 +916,123 @@ class _DashTeamAdminPageState extends State<DashTeamAdminPage> {
     );
   }
 }
+
+/// الأدوار: the roles this app can hand out, and which of them the server
+/// allows to be given. The page reads the list and nothing else.
+class DashRolesAdminPage extends StatefulWidget {
+  const DashRolesAdminPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+
+  /// A test's fake; a real build reads the app's own connection.
+  final OwnerAdminApi? api;
+
+  @override
+  State<DashRolesAdminPage> createState() => _DashRolesAdminPageState();
+}
+
+class _DashRolesAdminPageState extends State<DashRolesAdminPage> {
+  List<OwnerRole> _roles = const [];
+  bool _loading = true;
+  String? _error;
+
+  OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final roles = await api.roles(widget.app.id);
+      if (!mounted) return;
+      setState(() {
+        _roles = roles;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = friendlyApiMessage(e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    final error = _error;
+    if (error != null) {
+      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('الأدوار', style: t.a(19, FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text(
+          'الأدوار المتاحة على التطبيق ده، والسيرفر هو اللي بيقول أيها ينفع يتسلّم.',
+          style: t.p(11.5, FontWeight.w500, t.muted),
+        ),
+        const SizedBox(height: 16),
+        if (_roles.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              'السيرفر مرجّعش أدوار للتطبيق ده.',
+              style: t.p(11.5, FontWeight.w500, t.muted),
+            ),
+          )
+        else
+          OwnerTable(
+            t: t,
+            headers: const [
+              (3, 'الدور'),
+              (2, 'ينفع يتسلّم'),
+              (4, 'ملاحظة'),
+            ],
+            rows: [
+              for (final r in _roles)
+                OwnerRow(
+                  t: t,
+                  cells: [
+                    ownerCell(t, _orDash(r.label), flex: 3, strong: true),
+                    ownerCell(t, r.assignable ? 'أيوه' : 'لأ', flex: 2),
+                    ownerCell(t, _orDash(r.note), flex: 4),
+                  ],
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}

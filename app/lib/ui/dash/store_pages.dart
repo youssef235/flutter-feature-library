@@ -36,6 +36,7 @@ enum StorePageKind {
   reportsAdmin('reports', 'التقارير'),
   reviewsAdmin('reviews', 'المراجعات'),
   teamAdmin('team', 'الفريق'),
+  rolesAdmin('roles', 'الأدوار'),
   settings('settings', 'إعدادات اللوحة');
 
   const StorePageKind(this.segment, this.label);
@@ -93,6 +94,8 @@ enum StorePageKind {
       StorePageKind.reviewsAdmin => true,
       // Who works on the app, for every app.
       StorePageKind.teamAdmin => true,
+      // The roles the app can hand out, for every app.
+      StorePageKind.rolesAdmin => true,
     };
   }
 }
@@ -295,6 +298,11 @@ class _DashStorePageState extends State<DashStorePage> {
     ),
     StorePageKind.activity => DashAuditPage(
       t: Dash.of(context),
+      store: widget.store,
+    ),
+    StorePageKind.rolesAdmin => DashRolesAdminPage(
+      t: Dash.of(context),
+      app: app,
       store: widget.store,
     ),
     StorePageKind.teamAdmin => DashTeamAdminPage(
