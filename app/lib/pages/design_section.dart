@@ -409,67 +409,138 @@ class _DesignSectionState extends State<DesignSection> {
     );
   }
 
-  /// A small live look: the page in the chosen background, a card in the
-  /// chosen card colour on it, and the accent bar. The two surfaces meet at a
-  /// hairline, so the owner sees the gap between them before the build.
+  /// A real small look: the store's own header built with the colours, the
+  /// font and the corner radius picked here — name, search field and one
+  /// product tile. Not grey bars: what the owner sees is what the build gets.
   Widget _preview() {
-    final bg =
-        _color(_background) ??
-        (Midnight.bg);
-    final card =
-        _color(_card) ??
-        (Midnight.glass);
+    final bg = _color(_background) ?? Midnight.bg;
+    final card = _color(_card) ?? Midnight.glass;
     final accent = _color(_primary) ?? Midnight.accent;
     final ink = Midnight.ink;
+    final radius = _radiusValue;
     return Container(
       key: const Key('design.preview'),
-      height: 96,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         // The page, not a panel: this is the colour the owner picked for the
         // background, so a card that fades into it shows right here.
         color: bg,
         border: Border.all(color: Pui.line),
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: card,
-              borderRadius: BorderRadius.circular(14 * _radiusValue),
-              border: Border.all(color: Pui.line),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'نموذج',
+          Row(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: accent,
+                  borderRadius: BorderRadius.circular(8 * radius),
+                ),
+                child: Text(
+                  'م',
                   style: TextStyle(
                     fontFamily: _fontFamily,
-                    color: ink,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFFFFFFFF),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 6),
-                Container(height: 8, width: 100, color: accent),
-                const SizedBox(height: 8),
-                Container(
-                  height: 6,
-                  width: 140,
-                  color: ink.withValues(alpha: 0.55),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'متجرك',
+                style: TextStyle(
+                  fontFamily: _fontFamily,
+                  color: ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
                 ),
-                const SizedBox(height: 6),
+              ),
+              const Spacer(),
+              Icon(
+                Icons.shopping_bag_outlined,
+                size: 16,
+                color: ink.withValues(alpha: 0.7),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: card,
+              borderRadius: BorderRadius.circular(10 * radius),
+              border: Border.all(color: Pui.line),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.search,
+                  size: 15,
+                  color: ink.withValues(alpha: 0.5),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'دور على قطعة أو ماركة',
+                  style: TextStyle(
+                    fontFamily: _fontFamily,
+                    color: ink.withValues(alpha: 0.55),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: card,
+              borderRadius: BorderRadius.circular(12 * radius),
+              border: Border.all(color: Pui.line),
+            ),
+            child: Row(
+              children: [
                 Container(
-                  height: 6,
-                  width: 80,
-                  color: ink.withValues(alpha: 0.25),
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(9 * radius),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'حقيبة جلد',
+                      style: TextStyle(
+                        fontFamily: _fontFamily,
+                        color: ink,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'ج.م ١٬٤٩٩',
+                      style: TextStyle(
+                        fontFamily: _fontFamily,
+                        color: accent,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
