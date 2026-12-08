@@ -487,12 +487,19 @@ class _DesignSectionState extends State<DesignSection> {
                   color: ink.withValues(alpha: 0.5),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  'دور على قطعة أو ماركة',
-                  style: TextStyle(
-                    fontFamily: _fontFamily,
-                    color: ink.withValues(alpha: 0.55),
-                    fontSize: 12,
+                // The placeholder takes what is left of the field instead of
+                // its natural width: on a 390 phone the row was one pixel too
+                // wide and the text was clipped.
+                Expanded(
+                  child: Text(
+                    'دور على قطعة أو ماركة',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: _fontFamily,
+                      color: ink.withValues(alpha: 0.55),
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
