@@ -41,8 +41,12 @@ class _DashAuditPageState extends State<DashAuditPage> {
     final rows = _kind == null
         ? all
         : all.where((e) => e.kind == _kind).toList();
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(28, 24, 28, 32),
+    // The shell already puts this page inside a scroll view, so the page lays
+    // itself out as a plain column: a ListView here would get an unbounded
+    // height and throw, which is how this screen came up blank on the live
+    // site (8 Dec).
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('سجل النشاط', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),

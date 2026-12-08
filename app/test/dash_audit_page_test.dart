@@ -49,4 +49,29 @@ void main() {
     // No edit happened, so that filter is not offered.
     expect(find.byKey(const Key('audit.filter.تعديل')), findsNothing);
   });
+
+  testWidgets('inside the shell scroll view it still renders its title', (
+    tester,
+  ) async {
+    // Regression: a ListView here had no bounded height and threw, so the live
+    // page was blank with no title and no empty state.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: SingleChildScrollView(
+              child: DashAuditPage(
+                t: Dash.of(context),
+                store: AppsStore.memory(api: MemoryAppsApi()),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('سجل النشاط'), findsOneWidget);
+    expect(find.text('أول ما تعمل تطبيق أو تعدّل حاجة، هتلاقي الحدث هنا.'), findsOneWidget);
+  });
 }
