@@ -914,10 +914,17 @@ class _BuildButtonState extends State<_BuildButton> {
         PuiButton(
           key: const Key('start_build'),
           loading: _busy,
-          label: ios
+          // One build at a time: while one runs the button says so and sends
+          // nothing, and an unknown state never offers a new build.
+          label: app.building
+              ? 'فيه بناء شغال'
+              : (app.build == null && app.buildUnknown)
+              ? 'مش قادر أجيب حالة البناء'
+              : ios
               ? 'ابدأ بناء iOS'
               : (status == null ? 'ابدأ البناء' : 'إعادة البناء'),
-          onPressed: _busy
+          onPressed:
+              _busy || app.building || (app.build == null && app.buildUnknown)
               ? null
               : () => _run(() async {
                   await widget.store.startBuild(

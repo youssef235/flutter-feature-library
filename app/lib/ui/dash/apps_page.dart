@@ -19,11 +19,13 @@ import 'template_page.dart';
 
 /// Where one app stands, from its own data only: the last build the server
 /// reported. There is no publish state in the platform, so there is none here.
-enum AppStage { draft, building, failed, canceled, ready }
+enum AppStage { draft, building, failed, canceled, ready, unknown }
 
 AppStage stageOf(AppProject app) {
   final b = app.build;
-  if (b == null) return AppStage.draft;
+  // No build known is only a draft when the server said so; a failed read
+  // means the state is unknown, and a draft would be an invented answer.
+  if (b == null) return app.buildUnknown ? AppStage.unknown : AppStage.draft;
   return switch (b.status) {
     BuildStatus.success => AppStage.ready,
     BuildStatus.failure || BuildStatus.timedOut => AppStage.failed,
@@ -38,6 +40,7 @@ String stageLabel(AppStage s) => switch (s) {
   AppStage.failed => 'فشل البناء',
   AppStage.canceled => 'البناء اتلغى',
   AppStage.ready => 'جاهز',
+  AppStage.unknown => 'حالة غير معروفة',
 };
 
 /// تطبيقاتي, rebuilt to the dashboard spec: a fixed sidebar, a top bar, the
@@ -500,6 +503,7 @@ class DashAppRow extends StatelessWidget {
       AppStage.building => 'تابع',
       AppStage.failed => 'أصلح',
       AppStage.canceled => 'شوف',
+      AppStage.unknown => 'شوف',
       AppStage.draft => 'كمل',
     };
     return Material(
@@ -568,7 +572,9 @@ class DashAppRow extends StatelessWidget {
                     stage == AppStage.draft ? FontWeight.w400 : FontWeight.w600,
                     stage == AppStage.failed
                         ? t.accent
-                        : (stage == AppStage.draft || stage == AppStage.canceled
+                        : (stage == AppStage.draft ||
+                                  stage == AppStage.canceled ||
+                                  stage == AppStage.unknown
                               ? t.muted
                               : t.ink),
                   ),
@@ -666,6 +672,7 @@ class _BuildsBlock extends StatelessWidget {
                         AppStage.ready => 'نجح',
                         AppStage.failed => 'فشل',
                         AppStage.canceled => 'اتلغى',
+                        AppStage.unknown => 'مش معروف',
                         AppStage.building => 'جاري',
                         AppStage.draft => '—',
                       },
@@ -674,7 +681,8 @@ class _BuildsBlock extends StatelessWidget {
                         FontWeight.w400,
                         stageOf(a) == AppStage.failed
                             ? t.accent
-                            : (stageOf(a) == AppStage.canceled
+                            : (stageOf(a) == AppStage.canceled ||
+                                      stageOf(a) == AppStage.unknown
                                   ? t.muted
                                   : t.ink),
                       ),
@@ -851,6 +859,7 @@ class _Dot extends StatelessWidget {
       AppStage.building => t.ink,
       AppStage.failed => t.accent,
       AppStage.canceled => t.muted,
+      AppStage.unknown => t.muted,
       AppStage.draft => t.muted,
     };
     return Container(

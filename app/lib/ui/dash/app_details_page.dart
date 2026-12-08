@@ -229,7 +229,22 @@ class _Header extends StatelessWidget {
   /// drawn in full ink with a border, never faded: the words stay readable.
   Widget _action(BuildContext context) {
     if (app.building) {
-      return DashGhostButton(t, label: 'استنى', enabled: false, onTap: () {});
+      return DashGhostButton(
+        t,
+        label: 'فيه بناء شغال',
+        enabled: false,
+        onTap: () {},
+      );
+    }
+    // Nothing known about the build is not the same as no build: offering
+    // «ابدأ البناء» here would queue a second build on top of a running one.
+    if (app.build == null && app.buildUnknown) {
+      return DashGhostButton(
+        t,
+        label: 'مش قادر أجيب حالة البناء',
+        enabled: false,
+        onTap: () {},
+      );
     }
     if (app.hasSuccessfulBuild) {
       return DashPrimaryButton(
@@ -264,11 +279,16 @@ class _BuildState extends StatelessWidget {
         (build.status == BuildStatus.failure ||
             build.status == BuildStatus.timedOut);
     final ready = app.hasSuccessfulBuild;
+    final unknown = build == null && app.buildUnknown;
     final word = app.building
         ? 'قيد البناء'
         : canceled
         ? 'البناء اتلغى'
-        : (ready ? 'جاهز' : (failed ? 'فشل البناء' : 'مفيش بيلد لسه'));
+        : (ready
+              ? 'جاهز'
+              : (failed
+                    ? 'فشل البناء'
+                    : (unknown ? 'حالة البناء غير معروفة' : 'مفيش بيلد لسه')));
     final note = app.building
         ? 'بنبلّغك أول ما يخلص'
         : canceled
@@ -277,7 +297,9 @@ class _BuildState extends StatelessWidget {
               ? 'آخر بيلد ناجح'
               : (failed
                     ? (build.failureMessage ?? 'البيلد وقف قبل ما يخلص')
-                    : 'أول بيلد بياخد حوالي ٤ دقايق'));
+                    : (unknown
+                          ? 'آخر محاولة للسيرفر ما رجعتش بحالة، جرّب تحديث الصفحة'
+                          : 'أول بيلد بياخد حوالي ٤ دقايق')));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -428,6 +450,7 @@ class _Label extends StatelessWidget {
 String _stateWord(AppProject app) {
   if (app.building) return 'قيد البناء';
   if (app.hasSuccessfulBuild) return 'جاهز';
+  if (app.build == null && app.buildUnknown) return 'حالة البناء غير معروفة';
   final status = app.build?.status;
   if (status == BuildStatus.canceled) return 'البناء اتلغى';
   if (status == BuildStatus.failure || status == BuildStatus.timedOut) {

@@ -117,6 +117,11 @@ class AppProject {
   /// The newest build the server reported, null before the first build.
   AppBuild? build;
 
+  /// True when the last attempt to read the build failed, so [build] being
+  /// null means "not known yet", never "never built". The screens say so
+  /// instead of offering to start a build that may already be running.
+  bool buildUnknown = false;
+
   /// What the last build asked for. Kept on the project because the status
   /// responses of older servers do not say which platform a build is for.
   BuildTarget buildTarget;
@@ -712,6 +717,9 @@ class AppsStore extends ChangeNotifier {
     final uid = _userId;
     final api = this.api;
     if (app == null || uid == null || api == null) return;
+    // One build at a time: a running build is not asked for again, so a
+    // second press can never queue a second build.
+    if (app.building) return;
     var ignoredIos = false;
     try {
       app.build = await api.startBuild(
@@ -785,6 +793,7 @@ class AppsStore extends ChangeNotifier {
         final all = await api.builds(uid, app.id);
         app.build = all.isEmpty ? null : all.first;
       }
+      app.buildUnknown = false;
       if (app.build?.target == BuildTarget.ios) {
         app.buildTarget = BuildTarget.ios;
       }
@@ -801,7 +810,9 @@ class AppsStore extends ChangeNotifier {
         );
       }
     } catch (_) {
-      // A failed check keeps the last known state; the next poll retries.
+      // A failed check keeps the last known build, and the next poll retries.
+      // With no build to keep, the state is unknown, not "never built".
+      app.buildUnknown = app.build == null;
     }
   }
 
