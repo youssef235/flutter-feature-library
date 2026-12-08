@@ -72,10 +72,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  totalProducts > 0
-                                      ? 'لحد ٥٠٪ على '
-                                            '${formatCount(totalProducts)} منتج'
-                                      : 'لحد ٥٠٪',
+                                  _stripLine(home, totalProducts),
                                   style: MidnightType.label.copyWith(
                                     color: Midnight.muted,
                                   ),
@@ -171,4 +168,28 @@ class StoreCategoriesScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The strip's second line, built only from numbers the store's own data
+/// backs: the product count is the sum of the category rows below, and the
+/// discount is the highest one among the offers the home carries. A store
+/// with neither shows a plain line, never a made-up percentage.
+String _stripLine(StoreHome home, int totalProducts) {
+  final parts = <String>[];
+  if (totalProducts > 0) {
+    parts.add('${formatCount(totalProducts)} منتج');
+  }
+  final offers = <StoreProduct>[
+    ...home.flashProducts,
+    ...home.newProducts,
+    ...home.featuredProducts,
+  ];
+  final maxDiscount = offers
+      .map((p) => p.discountPercent ?? 0)
+      .fold<int>(0, (a, b) => a > b ? a : b);
+  if (maxDiscount > 0) {
+    parts.add('خصومات لحد ${formatCount(maxDiscount)}٪');
+  }
+  if (parts.isEmpty) return 'تشكيلة مختارة';
+  return parts.join(' · ');
 }

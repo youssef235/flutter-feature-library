@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
+import 'package:feature_store_catalog/src/presentation/widgets/store_format.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -346,7 +347,19 @@ void main() {
   testWidgets('the season strip counts the products the store really has', (
     tester,
   ) async {
-    await tester.runAsync(() => cubit.load());
+    late int maxDiscount;
+    await tester.runAsync(() async {
+      await cubit.load();
+      final home = await FakeStoreCatalogRepository().home();
+      final offers = <StoreProduct>[
+        ...home.flashProducts,
+        ...home.newProducts,
+        ...home.featuredProducts,
+      ];
+      maxDiscount = offers
+          .map((p) => p.discountPercent ?? 0)
+          .fold<int>(0, (a, b) => a > b ? a : b);
+    });
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -361,10 +374,15 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    // The six categories hold 713 products between them, so the strip says
-    // that number instead of a hard-coded one that no category backs.
-    expect(find.text('لحد ٥٠٪ على ٧١٣ منتج'), findsOneWidget);
+    // The strip's numbers come from the data: 713 products across the six
+    // categories, and the highest discount among the offers the home carries.
+    expect(find.textContaining('٧١٣ منتج'), findsOneWidget);
+    expect(
+      find.textContaining('خصومات لحد ${formatCount(maxDiscount)}٪'),
+      findsOneWidget,
+    );
     expect(find.textContaining('٢٤٠'), findsNothing);
+    expect(find.textContaining('٥٠٪'), findsNothing);
   });
 }
 
