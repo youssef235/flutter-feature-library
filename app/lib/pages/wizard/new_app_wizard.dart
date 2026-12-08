@@ -347,7 +347,23 @@ class _NewAppWizardState extends State<NewAppWizard> {
             : compact
             ? Column(
                 children: [
-                  Expanded(child: SingleChildScrollView(child: capped(body))),
+                  // The step sits in the middle of the space it has, so a short
+                  // step does not leave a block of dead space above the bar.
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: box.maxHeight.clamp(
+                              0.0,
+                              double.infinity,
+                            ),
+                          ),
+                          child: Center(child: capped(body)),
+                        ),
+                      ),
+                    ),
+                  ),
                   _WizardActions(
                     t,
                     label: _creating
