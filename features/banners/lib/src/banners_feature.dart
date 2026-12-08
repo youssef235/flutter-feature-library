@@ -27,7 +27,7 @@ final class BannersFeature extends FeatureModule {
   String get id => 'banners';
 
   @override
-  String get title => 'Banners';
+  String get title => 'بانرات';
 
   @override
   String get initialRoute => stripRoute;

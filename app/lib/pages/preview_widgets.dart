@@ -25,7 +25,7 @@ String _sinceLabel(int seconds) {
   if (seconds < 60) return 'أقل من دقيقة';
   final m = seconds ~/ 60;
   final word = (m >= 3 && m <= 10) ? 'دقايق' : 'دقيقة';
-  return '${arabicDigits('$m')} $word';
+  return '${arabicIndicDigits('$m')} $word';
 }
 
 /// The build's stages, one row each, in the order the server sent them. The
@@ -210,7 +210,7 @@ class BuildProgressView extends StatelessWidget {
           Row(
             children: [
               Text(
-                'الخطوة ${arabicDigits(p.stepIndex)} من ${arabicDigits(p.stepTotal)}',
+                'الخطوة ${arabicIndicDigits(p.stepIndex)} من ${arabicIndicDigits(p.stepTotal)}',
                 key: const Key('build_step_count'),
                 style: TextStyle(color: Pui.muted, fontSize: 12),
               ),

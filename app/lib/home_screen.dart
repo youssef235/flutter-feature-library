@@ -383,7 +383,7 @@ class _Stats extends StatelessWidget {
 
   /// Counts read in Latin digits (29), never Arabic-Indic (٢٩), like every
   /// other number in the app.
-  static String _d(int n) => latinDigits(n);
+  static String _d(int n) => arabicIndicDigits(n);
 
   @override
   Widget build(BuildContext context) {
