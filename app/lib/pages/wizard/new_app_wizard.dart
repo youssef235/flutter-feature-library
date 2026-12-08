@@ -542,32 +542,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
           id: 'look',
           icon: Icons.palette_outlined,
           title: 'الشكل',
-          summary: '$_lookLabel · ${_dark ? 'غامق' : 'فاتح'}',
+          summary: '${_dark ? 'غامق' : 'فاتح'} · $_fontLabel · $_radiusLabel',
           onEdit: () => setState(() => _step = 2),
-          body: Row(
-            children: [
-              for (final c in [
-                _colorOf(_primaryHex) ?? _defaultPrimary,
-                _colorOf(_secondaryHex) ??
-                    _colorOf(_primaryHex) ??
-                    _defaultPrimary,
-                _colorOf(_cardHex) ?? Pui.surface,
-                _colorOf(_backgroundHex) ?? Pui.bg,
-              ])
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 6),
-                  child: Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: c,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Pui.line),
-                    ),
-                  ),
-                ),
-            ],
-          ),
         ),
       ],
     );
@@ -979,14 +955,22 @@ class _NewAppWizardState extends State<NewAppWizard> {
       _cardHex == null &&
       _backgroundHex == null;
 
-  String get _lookLabel {
-    if (_isDefaultLook) return 'الافتراضي';
-    final parts = <String>[_dark ? 'غامق' : 'فاتح'];
-    if (_primaryHex != null) parts.add('أساسي \u2066$_primaryHex\u2069');
-    if (_secondaryHex != null) parts.add('ثانوي \u2066$_secondaryHex\u2069');
-    if (_cardHex != null) parts.add('كارت \u2066$_cardHex\u2069');
-    if (_backgroundHex != null) parts.add('خلفية \u2066$_backgroundHex\u2069');
-    return parts.join(' · ');
+  /// The chosen font's own name, the way the review says it.
+  String get _fontLabel {
+    final id = _font.isEmpty ? 'plex' : _font;
+    for (final f in _wizardFonts) {
+      if (f.$1 == id) return f.$2;
+    }
+    return _wizardFonts.first.$2;
+  }
+
+  /// The chosen corner scale, the way the review says it.
+  String get _radiusLabel {
+    final id = _radius.isEmpty ? '1' : _radius;
+    for (final r in _wizardRadii) {
+      if (r.$1 == id) return r.$2;
+    }
+    return _wizardRadii.first.$2;
   }
 
   void _resetLook() => setState(() {

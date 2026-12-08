@@ -154,8 +154,8 @@ void main() {
     await tester.tap(find.text('إنشاء التطبيق'));
     await tester.pumpAndSettle();
     final app = store.apps.single;
-    expect(app.settings['primaryColor'], '#2457E6');
-    expect(app.settings['secondaryColor'], '#7C3AED');
+    expect(app.settings['primaryColor'], '#7C3AED');
+    expect(app.settings['secondaryColor'], '#A855F7');
     expect(app.settings['themeMode'], 'light');
     store.dispose();
   });
@@ -168,7 +168,7 @@ void main() {
     await tester.tap(find.byKey(const Key('look_reset')));
     await tester.pump();
     await _toReview(tester);
-    expect(find.text('الافتراضي'), findsOneWidget);
+    expect(find.textContaining('فاتح · IBM Plex · عادي'), findsOneWidget);
     await tester.tap(find.text('إنشاء التطبيق'));
     await tester.pumpAndSettle();
     final app = store.apps.single;

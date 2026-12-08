@@ -39,11 +39,11 @@ void main() {
     expect(find.text('الخطوة ١ من ٥ · القالب'), findsNothing);
     // The picker offers the three cards the preset data names; the blank
     // template is not one of them any more.
-    await tester.tap(find.text('متجر').first);
+    await tester.tap(find.textContaining('متجر').first);
     await tester.pump();
     await tester.tap(find.text('التالي — الفيتشرز'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('التالي — الهوية'));
+    await tester.tap(find.textContaining('التالي').last);
     await tester.pumpAndSettle();
     // Colors, then the name, then the review.
     await tester.tap(find.textContaining('التالي').last);
