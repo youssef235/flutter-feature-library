@@ -217,11 +217,13 @@ class _Kpi extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // The number is the star of the card: 30px at the heaviest weight.
+        // The number is the star of the card. It uses the numeral style, so
+        // it shares the label's family: the display face drew boxes instead
+        // of ٠١٢٣ on the live site.
         Text(
           dashDigits('$value'),
           maxLines: 1,
-          style: t.a(30, FontWeight.w800),
+          style: t.n(30),
         ),
         const SizedBox(height: 6),
         Row(

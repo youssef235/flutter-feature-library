@@ -137,9 +137,12 @@ void main() {
 
     final number = tester.widget<Text>(find.text('١٢٨'));
     expect(number.style?.fontSize, greaterThanOrEqualTo(24));
-    expect(number.style?.fontWeight, FontWeight.w800);
     // The label is the small line, not the star.
     final label = tester.widget<Text>(find.text('العملاء'));
     expect(label.style?.fontSize, lessThanOrEqualTo(12));
+    // Regression: the number used the display face and the live site drew
+    // tofu boxes instead of ٠١٢٣. It has to share the label's family.
+    expect(number.style?.fontFamily, label.style?.fontFamily);
+    expect(number.style?.fontFamily, isNot('Alexandria'));
   });
 }

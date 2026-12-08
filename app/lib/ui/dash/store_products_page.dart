@@ -359,7 +359,9 @@ class _Table extends StatelessWidget {
                     flex: 2,
                     child: Text(
                       '${dashDigits(_money(p.price))} ج',
-                      style: t.a(12.5, FontWeight.w600),
+                      // A price is a number: the numeral style, same family as
+                      // the label beside it.
+                      style: t.n(12.5, FontWeight.w600),
                     ),
                   ),
                   Expanded(

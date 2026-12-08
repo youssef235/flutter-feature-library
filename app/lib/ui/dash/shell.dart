@@ -29,14 +29,32 @@ class Dash {
       ? const Color(0xFF0E1220).withValues(alpha: .06)
       : const Color(0xFFF4EFE4).withValues(alpha: .07);
 
-  /// Alexandria for headings and numbers, IBM Plex Sans Arabic for text.
+  /// Alexandria for headings, IBM Plex Sans Arabic for text.
+  ///
+  /// The fallback matters: Alexandria is the display face, and a glyph it does
+  /// not carry has to come from the text face instead of drawing a box.
   TextStyle a(double size, [FontWeight w = FontWeight.w600]) => TextStyle(
     fontFamily: 'Alexandria',
+    fontFamilyFallback: const ['IBMPlexSansArabic'],
     fontSize: size,
     fontWeight: w,
     color: ink,
     height: 1.15,
     letterSpacing: -0.01,
+  );
+
+  /// A numeral: the text face, never the display one.
+  ///
+  /// The dashboard cards asked Alexandria for their big numbers and the live
+  /// site drew empty boxes instead of ٠١٢٣ (8 Dec), while the Arabic labels
+  /// beside them came out fine. Every counter goes through this style, so the
+  /// number and its label share one family.
+  TextStyle n(double size, [FontWeight w = FontWeight.w600]) => TextStyle(
+    fontFamily: 'IBMPlexSansArabic',
+    fontSize: size,
+    fontWeight: w,
+    color: ink,
+    height: 1.2,
   );
 
   TextStyle p(double size, [FontWeight w = FontWeight.w400, Color? c]) =>
