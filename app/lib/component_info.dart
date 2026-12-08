@@ -153,6 +153,11 @@ const Map<String, ComponentInfo> componentInfo = {
     'العميل يبعتلك مشكلته.',
     ['الدعم'],
   ),
+  'banners': ComponentInfo(
+    Icons.view_carousel_rounded,
+    'بانرات صور في أعلى الرئيسية، تقدر تغيّرها من الداشبورد.',
+    ['بانرات الرئيسية'],
+  ),
 };
 
 /// Components that work better together. Suggestions only: features never

@@ -78,11 +78,17 @@ class AppTemplate {
     'theme_mode',
   ];
 
+  /// Features every template may add and none gets by default: the owner
+  /// chooses them in the wizard, and a template's own [components] decide
+  /// only what is picked for them.
+  static const optional = ['banners'];
+
   /// Whether [featureId] belongs to this template. A template with
   /// [openComponents] (the custom one) may use anything.
   bool allows(String featureId) =>
       openComponents ||
       core.contains(featureId) ||
+      optional.contains(featureId) ||
       components.contains(featureId);
 
   static AppTemplate byId(String id) =>

@@ -277,6 +277,8 @@ const List<(String, IconData, List<String>)> componentGroups = [
       'booking_catalog',
       'booking_search',
       'booking_branches',
+      // The home strip is a display feature: it changes what the home shows.
+      'banners',
     ],
   ),
   (
@@ -434,11 +436,7 @@ class _ComponentCard extends StatelessWidget {
             info!.what,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Pui.muted,
-              fontSize: 11.5,
-              height: 1.35,
-            ),
+            style: TextStyle(color: Pui.muted, fontSize: 11.5, height: 1.35),
           );
     final adds = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -543,10 +541,7 @@ class _ComponentCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     titleText,
-                    if (what != null) ...[
-                      const SizedBox(height: 2),
-                      what,
-                    ],
+                    if (what != null) ...[const SizedBox(height: 2), what],
                     const SizedBox(height: 4),
                     adds,
                     if (hintText != null) ...[
@@ -563,10 +558,7 @@ class _ComponentCard extends StatelessWidget {
                   status,
                   const SizedBox(height: 4),
                   titleText,
-                  if (what != null) ...[
-                    const SizedBox(height: 3),
-                    what,
-                  ],
+                  if (what != null) ...[const SizedBox(height: 3), what],
                   const SizedBox(height: 6),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -588,5 +580,4 @@ class _ComponentCard extends StatelessWidget {
       ),
     );
   }
-
 }
