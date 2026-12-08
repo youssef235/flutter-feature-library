@@ -74,6 +74,15 @@ void main() {
         ),
       ),
     );
+    // The art is decoded off the test's fake clock, so it has to be warmed in
+    // real async time before the frame is captured, otherwise the card is shot
+    // with an empty picture.
+    final ctx = tester.element(find.byType(TemplateStep));
+    await tester.runAsync(() async {
+      for (final id in const ['bookings', 'store', 'restaurant']) {
+        await precacheImage(AssetImage('assets/templates/$id.webp'), ctx);
+      }
+    });
     await tester.pump(const Duration(milliseconds: 150));
     await tester.pump(const Duration(milliseconds: 150));
     Directory('/tmp/shots').createSync(recursive: true);

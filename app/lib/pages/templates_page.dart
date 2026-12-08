@@ -183,90 +183,62 @@ class TypeCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: Pui.surface,
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(26),
           border: Border.all(
             color: selected ? Pui.accent : Pui.line,
-            width: selected ? 1.5 : 1,
+            width: selected ? 2 : 1,
           ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (hasArt)
-              Container(
+              SizedBox(
                 height: artHeight,
-                padding: const EdgeInsets.only(top: 12),
-                decoration: const BoxDecoration(color: Pui.surface2),
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: Image.asset(
-                        'assets/templates/${template.id}.webp',
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.high,
-                        isAntiAlias: true,
-                        excludeFromSemantics: true,
-                      ),
-                    ),
-                    if (template.kind != template.title)
-                      PositionedDirectional(
-                        top: 0,
-                        start: 12,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Pui.surface,
-                            borderRadius: BorderRadius.circular(2),
-                            border: Border.all(color: Pui.line),
-                          ),
-                          child: Text(
-                            template.kind,
-                            style: const TextStyle(
-                              color: Pui.ink,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: .4,
-                            ),
-                          ),
+                      child: ClipPath(
+                        clipper: const _WaveClipper(),
+                        child: Image.asset(
+                          'assets/templates/${template.id}.webp',
+                          fit: BoxFit.cover,
+                          filterQuality: FilterQuality.high,
+                          isAntiAlias: true,
+                          excludeFromSemantics: true,
                         ),
                       ),
-                    if (template.id == 'store')
+                    ),
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(painter: _WaveEdge(color: Pui.line)),
+                      ),
+                    ),
+                    if (template.kind != template.title || template.id == 'store')
                       PositionedDirectional(
-                        bottom: 8,
+                        top: 12,
                         start: 12,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Pui.surface,
-                            borderRadius: BorderRadius.circular(2),
-                            border: Border.all(color: Pui.line),
-                          ),
-                          child: const Text(
-                            'جديد',
-                            style: TextStyle(
-                              color: Pui.ink,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: .4,
-                            ),
-                          ),
+                        child: Row(
+                          children: [
+                            if (template.kind != template.title)
+                              _ArtChip(text: template.kind),
+                            if (template.kind != template.title &&
+                                template.id == 'store')
+                              const SizedBox(width: 6),
+                            if (template.id == 'store')
+                              const _ArtChip(text: 'جديد'),
+                          ],
                         ),
                       ),
                     if (selected)
                       PositionedDirectional(
-                        top: 0,
+                        top: 12,
                         end: 12,
                         child: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
                             color: Pui.accent,
-                            borderRadius: BorderRadius.circular(2),
+                            borderRadius: BorderRadius.circular(999),
                           ),
                           child: const Icon(
                             Icons.check_rounded,
@@ -285,7 +257,7 @@ class TypeCard extends StatelessWidget {
                 child: Icon(templateIcon(template.id), color: Pui.ink),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+              padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
               child: Column(
                 children: [
                   Text(
@@ -329,7 +301,7 @@ class TypeCard extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: selected ? Pui.accent : Pui.surface,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: Pui.accent),
                     ),
                     child: Text(
@@ -349,6 +321,84 @@ class TypeCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Draws the same curve the art is clipped to, so the wave is visible even
+/// when the picture itself fades to white at its bottom edge.
+class _WaveEdge extends CustomPainter {
+  const _WaveEdge({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final y = size.height - 26;
+    final path = Path()
+      ..moveTo(w, y)
+      ..quadraticBezierTo(w * 0.75, y + 26, w * 0.5, y)
+      ..quadraticBezierTo(w * 0.25, y - 26, 0, y);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_WaveEdge old) => old.color != color;
+}
+
+/// A small label that sits on the art, the way a pricing card marks its plan.
+class _ArtChip extends StatelessWidget {
+  const _ArtChip({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: Pui.surface,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Pui.line),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Pui.ink,
+          fontSize: 11,
+          fontWeight: FontWeight.w900,
+          letterSpacing: .4,
+        ),
+      ),
+    );
+  }
+}
+
+/// Curves the bottom edge of a template's art the way a pricing card bends:
+/// the picture keeps the top of the card and the text sits on the wave.
+class _WaveClipper extends CustomClipper<Path> {
+  const _WaveClipper();
+
+  @override
+  Path getClip(Size size) {
+    final w = size.width;
+    final y = size.height - 26;
+    return Path()
+      ..moveTo(0, 0)
+      ..lineTo(w, 0)
+      ..lineTo(w, y)
+      ..quadraticBezierTo(w * 0.75, y + 26, w * 0.5, y)
+      ..quadraticBezierTo(w * 0.25, y - 26, 0, y)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(_WaveClipper oldClipper) => false;
 }
 
 /// The dashed «ابدأ من الصفر» card: no template, every component picked by hand.
@@ -371,7 +421,7 @@ class BlankTypeCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: selected ? Pui.surface2 : Pui.surface,
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(26),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
         child: Column(
@@ -383,7 +433,7 @@ class BlankTypeCard extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Pui.surface2,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: Pui.line),
               ),
               child: const Icon(Icons.add_rounded, size: 28, color: Pui.ink),
@@ -425,7 +475,7 @@ class _DashedBorder extends CustomPainter {
     const gap = 4.0;
     final path = Path()
       ..addRRect(
-        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(2)),
+        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(26)),
       );
     for (final metric in path.computeMetrics()) {
       var d = 0.0;
