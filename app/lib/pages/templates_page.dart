@@ -2,6 +2,7 @@ import '../apps_store.dart';
 import '../ui/dash/shell.dart' show dashDigits;
 import '../ui/pui.dart';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 
 import 'labels.dart';
@@ -49,6 +50,10 @@ class _TemplateStepState extends State<TemplateStep> {
   PageController? _controller;
   double? _fraction;
 
+  /// The wheel runs on a long page list and wraps with `% _wheel.length`, so
+  /// a card always has a neighbour on both sides, the way a date wheel does.
+  int get _start => _wheel.length * 100 + _index;
+
   @override
   void initState() {
     super.initState();
@@ -67,11 +72,14 @@ class _TemplateStepState extends State<TemplateStep> {
     final width = MediaQuery.sizeOf(context).width;
     // A phone shows one card with a slice of its neighbours; a wide screen
     // leaves more of them visible so the wheel reads as a wheel.
-    final fraction = width >= 1000 ? 0.46 : (width < 520 ? 0.82 : 0.66);
+    final fraction = width >= 1000 ? 0.34 : (width < 520 ? 0.76 : 0.5);
     if (_fraction == fraction && _controller != null) return;
     _fraction = fraction;
     final old = _controller;
-    _controller = PageController(initialPage: _index, viewportFraction: fraction);
+    _controller = PageController(
+      initialPage: _start,
+      viewportFraction: fraction,
+    );
     if (old != null) {
       // Disposing during a build is not allowed; the old controller is not in
       // the tree any more by the next frame.
@@ -86,31 +94,35 @@ class _TemplateStepState extends State<TemplateStep> {
   }
 
   void _settle(int i) {
-    if (i == _index) return;
-    setState(() => _index = i);
-    widget.onPick(_wheel[i]);
+    final at = i % _wheel.length;
+    if (at == _index) return;
+    setState(() => _index = at);
+    widget.onPick(_wheel[at]);
   }
 
   /// What the wheel asks the card to draw, for a page this far from centre.
-  Widget _page(AppTemplate t, double offset, double artHeight) {
+  Widget _page(int i, double offset, double artHeight) {
+    final t = _wheel[i];
     final t1 = offset.clamp(-1.6, 1.6);
     final away = t1.abs();
-    final shrink = 1 - away * 0.14;
+    final shrink = 1 - away * 0.2;
     return Transform.translate(
-      // The cards either side sit a little lower: the arc, not a flat row.
-      offset: Offset(0, away * 30),
+      // The cards either side sit lower and further out: the arc, not a row.
+      offset: Offset(t1 * 18, away * 26),
       child: Transform(
         alignment: Alignment.center,
         transform: Matrix4.identity()
-          ..setEntry(3, 2, 0.0014)
-          ..rotateY(t1 * 0.42)
+          ..setEntry(3, 2, 0.0016)
+          ..rotateY(t1 * 0.6)
           ..scaleByDouble(shrink, shrink, 1, 1),
         child: Opacity(
-          opacity: (1 - away * 0.42).clamp(0.4, 1),
+          opacity: (1 - away * 0.45).clamp(0.35, 1),
           child: TypeCard(
             template: t,
-            selected: widget.selected?.id == t.id,
-            onTap: () => widget.onPick(t),
+            // Only the card in the middle is the choice; the ones either side
+            // offer themselves and turn to the centre when tapped.
+            selected: i == _index,
+            onTap: () => _goTo(i),
             artHeight: artHeight,
           ),
         ),
@@ -118,10 +130,57 @@ class _TemplateStepState extends State<TemplateStep> {
     );
   }
 
+  /// Turns the wheel to a card, the way a swipe settles on it. The wheel
+  /// wraps, so a step takes the shorter way round.
+  void _goTo(int i) {
+    final n = _wheel.length;
+    final at = i % n;
+    final c = _controller;
+    if (c == null || !c.hasClients) {
+      _settle(at);
+      return;
+    }
+    final cur = c.page?.round() ?? _start;
+    var delta = at - (cur % n);
+    if (delta > n / 2) delta -= n;
+    if (delta < -n / 2) delta += n;
+    c.animateToPage(
+      cur + delta,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  /// A round arrow under the wheel: the same move as a drag, for a mouse that
+  /// does not drag or a card at the end of the wheel.
+  Widget _arrow({
+    required Key key,
+    required IconData icon,
+    required VoidCallback? onTap,
+  }) => GestureDetector(
+    key: key,
+    onTap: onTap,
+    child: Container(
+      width: 34,
+      height: 34,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: onTap == null ? Pui.surface2 : Pui.surface,
+        shape: BoxShape.circle,
+        border: Border.all(color: Pui.line),
+      ),
+      child: Icon(
+        icon,
+        size: 20,
+        color: onTap == null ? Pui.muted.withValues(alpha: .35) : Pui.ink,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final artHeight = width >= 1000 ? 300.0 : (width < 520 ? 180.0 : 210.0);
+    final artHeight = width >= 1000 ? 240.0 : (width < 520 ? 170.0 : 190.0);
     final controller = _controller!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,34 +202,47 @@ class _TemplateStepState extends State<TemplateStep> {
           const SizedBox(height: 14),
         ],
         SizedBox(
-          height: artHeight + 300,
+          height: artHeight + 270,
           child: AnimatedBuilder(
             animation: controller,
             builder: (context, _) {
               final page = controller.hasClients && controller.position.haveDimensions
                   ? (controller.page ?? _index.toDouble())
                   : _index.toDouble();
-              return PageView.builder(
-                controller: controller,
-                itemCount: _wheel.length,
-                onPageChanged: _settle,
-                padEnds: true,
-                itemBuilder: (context, i) => Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  // The card keeps its own height; the wheel's box only has to
-                  // be tall enough to hold it.
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: _page(_wheel[i], i - page, artHeight),
+              return ScrollConfiguration(
+                // A mouse drags the wheel like a finger does; the desktop
+                // defaults drop mouse drags and the cards sat frozen.
+                behavior: _WheelScrollBehavior(),
+                child: PageView.builder(
+                  controller: controller,
+                  // Endless: `% _wheel.length` decides which card a page is.
+                  itemCount: null,
+                  onPageChanged: _settle,
+                  padEnds: true,
+                  clipBehavior: Clip.none,
+                  itemBuilder: (context, i) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    // The card keeps its own height; the wheel's box only has
+                    // to be tall enough to hold it.
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: _page(i % _wheel.length, i - page, artHeight),
+                    ),
                   ),
                 ),
               );
             },
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 16),
         Row(
           children: [
+            _arrow(
+              key: const Key('template.prev'),
+              icon: Icons.chevron_right,
+              onTap: () => _goTo(_index - 1),
+            ),
+            const SizedBox(width: 6),
             Text(
               '${dashDigits('${_index + 1}')} من ${dashDigits('${_wheel.length}')}',
               key: const Key('template.counter'),
@@ -179,6 +251,12 @@ class _TemplateStepState extends State<TemplateStep> {
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
+            ),
+            const SizedBox(width: 6),
+            _arrow(
+              key: const Key('template.next'),
+              icon: Icons.chevron_left,
+              onTap: () => _goTo(_index + 1),
             ),
             const Spacer(),
             TextButton(
@@ -595,4 +673,18 @@ class _DashedBorder extends CustomPainter {
 
   @override
   bool shouldRepaint(_DashedBorder old) => old.color != color;
+}
+
+/// Lets a mouse drag the wheel the way a finger does. Flutter's desktop
+/// defaults leave mouse drags out, so a laptop with no touchpad never moved
+/// the cards.
+class _WheelScrollBehavior extends MaterialScrollBehavior {
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.invertedStylus,
+  };
 }
