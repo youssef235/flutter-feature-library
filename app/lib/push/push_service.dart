@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'push_config.dart';
@@ -40,6 +41,10 @@ final class PushService {
   final GlobalKey<ScaffoldMessengerState> messengerKey =
       GlobalKey<ScaffoldMessengerState>();
 
+  /// The Android host's notification shade. Firebase posts there itself only
+  /// when the app is in the background, so the foreground case asks the host.
+  static const MethodChannel _shade = MethodChannel('banna/notifications');
+
   PushDeviceRegistrar? _registrar;
   String? _userId;
   String? _token;
@@ -73,6 +78,16 @@ final class PushService {
       }
       FirebaseMessaging.onBackgroundMessage(pushBackgroundHandler);
       final messaging = FirebaseMessaging.instance;
+      // iOS draws the banner itself for a message that arrives while the app
+      // is open, once it is told to. Android has no such switch: the host
+      // posts it (see _showForeground).
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+        await messaging.setForegroundNotificationPresentationOptions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+      }
       final settings = await messaging.requestPermission(
         alert: true,
         badge: true,
@@ -121,10 +136,25 @@ final class PushService {
     }
   }
 
-  void _showForeground(RemoteMessage message) {
+  Future<void> _showForeground(RemoteMessage message) async {
     final title = message.notification?.title ?? message.data['title'] ?? '';
     final body = message.notification?.body ?? message.data['body'] ?? '';
     if (title.isEmpty && body.isEmpty) return;
+    // The shade first: a message that arrives while the app is open has to look
+    // like the one that arrives while it is closed, and tapping it opens the
+    // app. A host that cannot post (a test, a platform without the channel)
+    // falls back to the in-app banner so the message is not lost.
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final shown = await _shade.invokeMethod<bool>('show', {
+          'title': title,
+          'body': body,
+        });
+        if (shown ?? false) return;
+      } catch (_) {
+        // No host handler on this build: use the banner below.
+      }
+    }
     final text = title.isEmpty
         ? body
         : body.isEmpty
