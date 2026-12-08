@@ -49,6 +49,10 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>التطبيق بيستخدم الكاميرا لو اخترت تصوّر صورة من جوه اللوحة.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>التطبيق بيقرأ من صورك لما تختار صورة ترفعها.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
