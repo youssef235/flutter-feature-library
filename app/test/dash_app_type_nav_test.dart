@@ -21,7 +21,37 @@ Future<List<String>> _pagesFor(Map<String, dynamic> settings) async {
   ];
 }
 
+/// The word the sidebar shows for a page, in the app's own language.
+Future<Map<String, String>> _labelsFor(Map<String, dynamic> settings) async {
+  final api = MemoryAppsApi();
+  final created = await api.create('u1', name: 'تطبيق', settings: settings);
+  final store = AppsStore.memory(api: api);
+  store.bindUser('u1');
+  await store.load();
+  final app = store.byId(created.id)!;
+  return {
+    for (final k in StorePageKind.values)
+      if (k.showsFor(app)) k.segment: k.labelFor(app),
+  };
+}
+
 void main() {
+  test('a restaurant reads المنيو, a store keeps المنتجات', () async {
+    final restaurant = await _labelsFor({
+      'template': 'restaurant',
+      'features': ['catalog', 'orders'],
+    });
+    expect(restaurant['products'], 'المنيو');
+    expect(restaurant['categories'], 'أقسام المنيو');
+
+    final storeApp = await _labelsFor({
+      'template': 'store',
+      'features': ['store_catalog', 'store_orders'],
+    });
+    expect(storeApp['products'], 'المنتجات');
+    expect(storeApp['categories'], 'الأقسام');
+  });
+
   test('a store app offers the store pages', () async {
     final pages = await _pagesFor({
       'template': 'store',

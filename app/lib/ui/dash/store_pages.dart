@@ -44,6 +44,23 @@ enum StorePageKind {
   final String segment;
   final String label;
 
+  /// The word this app uses for the page.
+  ///
+  /// A restaurant keeps a menu, not products, and the same surface carries
+  /// both. The template decides the word, never the data: an app built on the
+  /// restaurant catalog says المنيو, a store app keeps المنتجات.
+  String labelFor(AppProject app) {
+    final restaurant =
+        app.components.contains('catalog') &&
+        !app.components.contains('store_catalog');
+    if (!restaurant) return label;
+    return switch (this) {
+      StorePageKind.products => 'المنيو',
+      StorePageKind.categories => 'أقسام المنيو',
+      _ => label,
+    };
+  }
+
   static StorePageKind? bySegment(String s) {
     for (final k in values) {
       if (k.segment == s) return k;
@@ -373,7 +390,7 @@ class _TopBar extends StatelessWidget {
           children: [
             Text(app.name, style: t.a(22)),
             const SizedBox(height: 4),
-            Text(kind.label, style: t.p(12, FontWeight.w400, t.muted)),
+            Text(kind.labelFor(app), style: t.p(12, FontWeight.w400, t.muted)),
           ],
         ),
       ),
@@ -413,7 +430,7 @@ class _Nav extends StatelessWidget {
         children: [
           _row('التطبيق', current: false, onTap: onApp),
           for (final k in items)
-            _row(k.label, current: k == current, onTap: () => onGo(k)),
+            _row(k.labelFor(app), current: k == current, onTap: () => onGo(k)),
         ],
       ),
     );
