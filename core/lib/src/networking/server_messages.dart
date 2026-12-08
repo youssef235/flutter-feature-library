@@ -21,6 +21,14 @@ const Map<String, String> serverErrorMessages = {
   'FORBIDDEN': 'مش مسموح لك بالإجراء ده.',
   'VALIDATION_FAILED': 'في بيانات ناقصة أو غير صحيحة.',
   'PAYMENT_UNAVAILABLE': 'خدمة الدفع مش متاحة دلوقتي.',
+  // A sign-in that failed is the person's own input, never a broken server:
+  // without these, a mistyped password read as «حصل خطأ من السيرفر» and sent
+  // the owner looking for a fault that was not there.
+  'INVALID_CREDENTIALS': 'الإيميل أو الباسورد غلط. جرّب تاني.',
+  'EMAIL_TAKEN': 'الإيميل ده متسجل قبل كده. جرّب إيميل تاني.',
+  'UNAUTHORIZED': 'الجلسة انتهت. سجّل دخول تاني.',
+  'TOKEN_EXPIRED': 'الجلسة انتهت. سجّل دخول تاني.',
+  'WRONG_TOKEN_TYPE': 'الجلسة دي مش صالحة للتطبيق. سجّل دخول تاني.',
 };
 
 /// The line shown when the server fails without a code the app knows.

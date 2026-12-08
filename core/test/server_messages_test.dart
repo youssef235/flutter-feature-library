@@ -10,6 +10,17 @@ void main() {
       );
     });
 
+    test('a wrong password reads as a wrong password, not a server fault', () {
+      expect(
+        arabicErrorMessage('INVALID_CREDENTIALS', 'Incorrect email or password.'),
+        isNot(genericServerMessage),
+      );
+      expect(
+        arabicErrorMessage('INVALID_CREDENTIALS', null),
+        contains('الباسورد'),
+      );
+    });
+
     test('an unknown code gets the generic Arabic line', () {
       expect(
         arabicErrorMessage('SOMETHING_NEW', 'Internal server error'),
