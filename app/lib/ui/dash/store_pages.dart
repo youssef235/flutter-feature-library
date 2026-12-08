@@ -7,11 +7,13 @@ import '../../apps_store.dart';
 import '../../store_admin_api.dart';
 import '../pui.dart';
 import 'shell.dart';
+import 'store_categories_page.dart';
 import 'store_products_page.dart';
 
 /// The five screens the dashboard gained over the store-admin endpoints.
 enum StorePageKind {
-  products('products', 'المنتجات');
+  products('products', 'المنتجات'),
+  categories('categories', 'الأقسام');
 
   const StorePageKind(this.segment, this.label);
 
@@ -32,28 +34,40 @@ enum StorePageKind {
     // carries the catalog feature the endpoints serve.
     final hasCatalog = app.components.contains('store_catalog');
     return switch (this) {
-      StorePageKind.products => hasCatalog,
+      StorePageKind.products || StorePageKind.categories => hasCatalog,
     };
   }
 }
 
 /// `#/apps/<appId>/<page>`. Anything else is not a store page.
 class StoreRoute {
-  const StoreRoute(this.appId, this.kind);
+  const StoreRoute(this.appId, this.kind, {this.category});
 
   final String appId;
   final StorePageKind kind;
+
+  /// A category the products page opens narrowed to, from «افتح المنتجات».
+  final String? category;
 
   String get routeName => '/apps/$appId/${kind.segment}';
 
   static StoreRoute? parse(String? name) {
     if (name == null) return null;
-    final path = name.split('?').first;
-    final parts = path.split('/').where((s) => s.isNotEmpty).toList();
+    final pieces = name.split('?');
+    final parts = pieces.first.split('/').where((s) => s.isNotEmpty).toList();
     if (parts.length != 3 || parts[0] != 'apps') return null;
     final kind = StorePageKind.bySegment(parts[2]);
     if (kind == null) return null;
-    return StoreRoute(parts[1], kind);
+    String? category;
+    if (pieces.length > 1) {
+      for (final pair in pieces[1].split('&')) {
+        final i = pair.indexOf('=');
+        if (i > 0 && pair.substring(0, i) == 'category') {
+          category = Uri.decodeComponent(pair.substring(i + 1));
+        }
+      }
+    }
+    return StoreRoute(parts[1], kind, category: category);
   }
 }
 
@@ -186,6 +200,12 @@ class _DashStorePageState extends State<DashStorePage> {
 
   Widget _bodyFor(AppProject app) => switch (widget.route.kind) {
     StorePageKind.products => DashStoreProductsPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+      categoryFilter: widget.route.category,
+    ),
+    StorePageKind.categories => DashStoreCategoriesPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,
