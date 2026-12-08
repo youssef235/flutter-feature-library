@@ -418,7 +418,7 @@ class _VenueRow extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                '${venue.tags} — ${bookingArabicDistance(venue.distanceKm)}',
+                venue.tags,
                 style: MidnightType.meta.copyWith(color: Midnight.muted),
               ),
             ],

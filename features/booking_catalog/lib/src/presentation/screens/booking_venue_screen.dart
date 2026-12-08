@@ -135,9 +135,10 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // No distance line: the number comes from what the owner typed in the
+    // dashboard, not from the customer's location, so it is not shown.
     final meta = <String>[
       if (venue.area != null) venue.area!,
-      if (venue.distanceKm > 0) bookingArabicDistance(venue.distanceKm),
     ].join(' · ');
     return GlassCard(
       radius: 20,

@@ -147,7 +147,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                         ),
                                         const SizedBox(height: 8),
                                         Text(
-                                          '${sel.address} — يبعد ${_digits('${sel.distanceKm}')} كم — يقفل ${sel.closesAt}',
+                                          '${sel.address} — يقفل ${sel.closesAt}',
                                           style: TextStyle(
                                             fontSize: 10,
                                             color: Midnight.muted,

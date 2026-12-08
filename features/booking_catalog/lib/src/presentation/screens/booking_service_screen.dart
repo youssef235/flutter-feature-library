@@ -107,23 +107,9 @@ class BookingServiceScreen extends StatelessWidget {
                           ),
                           style: TextStyle(color: Midnight.ink, fontSize: 12.5),
                         ),
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: 'يبعد ',
-                                style: TextStyle(color: Midnight.muted),
-                              ),
-                              TextSpan(
-                                text: bookingArabicDistance(service.distanceKm),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
-                          ),
-                          style: TextStyle(color: Midnight.ink, fontSize: 12.5),
-                        ),
+                        // No distance line: the number is typed by the owner
+                        // in the dashboard, not computed from the customer's
+                        // location, so the screen does not show it.
                       ],
                     ),
                     const SizedBox(height: 20),

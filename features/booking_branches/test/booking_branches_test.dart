@@ -89,7 +89,10 @@ void main() {
     expect(find.text('مفتوح'), findsOneWidget);
     expect(find.text('احجز في الفرع ده'), findsOneWidget);
     expect(find.text('الاتجاهات'), findsOneWidget);
-    expect(find.textContaining('يبعد ١٫٢ كم'), findsOneWidget);
+    // The distance is a number the owner types in the dashboard, not one the
+    // server computes, so the screen does not show it until it is computed.
+    expect(find.textContaining('يبعد'), findsNothing);
+    expect(find.textContaining('يقفل'), findsOneWidget);
     await tester.tap(find.byKey(const Key('pin_br-mohandessin')));
     await tester.pump();
     expect(find.text('صالون إليجانس — فرع المهندسين'), findsOneWidget);
