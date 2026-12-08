@@ -264,7 +264,10 @@ def strip_demo(tmp):
                 os.remove(os.path.join(d, f))
                 touched.append(os.path.relpath(os.path.join(d, f), tmp))
     dead = re.compile(r"^\s*(?:import|export)\s+['\"][^'\"]*fake_[a-z0-9_]*\.dart['\"];\s*\n", re.M)
-    call = re.compile(r"(?:const\s+)?Fake\w*Repository\((?:[^()]|\([^()]*\))*\)")
+    # `FakeXRepository.demo()` is a named constructor: without the optional
+    # `.name` the fallback stayed in the export and the file it points at was
+    # already deleted, so a preset that carries `orders` would not compile.
+    call = re.compile(r"(?:const\s+)?Fake\w*Repository(?:\.\w+)?\((?:[^()]|\([^()]*\))*\)")
     throw = "(throw StateError('no demo data in a generated app: the host must pass a repository'))"
     for d, _, fs in os.walk(feats):
         for f in fs:
