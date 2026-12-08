@@ -604,7 +604,13 @@ class _WideDishCard extends StatelessWidget {
                     item.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: MidnightType.cardName.copyWith(color: Midnight.ink),
+                    // r2 numbers, kept on the photo card (decision: the
+                    // photos stay, the type sizes come from the reference).
+                    style: MidnightType.cardName.copyWith(
+                      color: Midnight.ink,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   if (description.isNotEmpty) ...[
                     const SizedBox(height: 4),
@@ -612,7 +618,10 @@ class _WideDishCard extends StatelessWidget {
                       description,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: MidnightType.meta.copyWith(color: Midnight.muted),
+                      style: MidnightType.meta.copyWith(
+                        color: Midnight.muted,
+                        fontSize: 9.5,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 8),
@@ -631,6 +640,8 @@ class _WideDishCard extends StatelessWidget {
                         catalogPrice(item.price),
                         style: MidnightType.price.copyWith(
                           color: Midnight.action,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       const Spacer(),
@@ -639,17 +650,17 @@ class _WideDishCard extends StatelessWidget {
                         onTap: onTap,
                         behavior: HitTestBehavior.opaque,
                         child: Container(
-                          width: 30,
-                          height: 30,
+                          width: 28,
+                          height: 28,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: Midnight.action.withValues(alpha: 0.12),
-                            shape: BoxShape.circle,
+                            borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: Midnight.line),
                           ),
                           child: AppIcon(
                             'ui_plus',
-                            size: 15,
+                            size: 14,
                             color: Midnight.action,
                           ),
                         ),
