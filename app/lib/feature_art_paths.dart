@@ -4,6 +4,7 @@ const Map<String, String> featureArtPaths = {
   'profile': 'assets/feature_art/profile.svg',
   'settings': 'assets/feature_art/settings.svg',
   'notifications': 'assets/feature_art/notifications.svg',
+  'banners': 'assets/feature_art/banners.svg',
   'theme_mode': 'assets/feature_art/theme_mode.svg',
   'store_catalog': 'assets/feature_art/store_catalog.svg',
   'store_cart': 'assets/feature_art/store_cart.svg',
