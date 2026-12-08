@@ -911,7 +911,12 @@ class _Preview extends StatelessWidget {
             features: app.components,
             look: EmbedRoute.lookOf(app.settings, name: app.name),
             appId: app.id,
-            lazy: true,
+            // Not lazy: this page exists to show the app, so its preview starts
+            // with the page instead of waiting for the owner to scroll to it.
+            // A lazy start meant the frame (and its session) began whenever the
+            // panel happened to come into view, which read as "the preview is
+            // slow" on every app.
+            lazy: false,
           ),
         ),
       ),

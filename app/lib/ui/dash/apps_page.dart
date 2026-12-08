@@ -543,137 +543,147 @@ class DashAppRow extends StatelessWidget {
       AppStage.unknown => 'شوف',
       AppStage.draft => 'كمل',
     };
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          height: 66,
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: t.line)),
-          ),
-          child: Row(
-            children: [
-              _AppAvatar(t, name: app.name, templateId: app.templateId),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        _Dot(t, stage: stage),
-                        const SizedBox(width: 10),
-                        Flexible(
+    // One button per row: the row opens the app, and the menu inside it is a
+    // second target. Without this the row reads as a plain group once the menu
+    // button joins it, and a screen reader loses the app's own action.
+    return Semantics(
+      button: true,
+      onTap: onTap,
+      label: '${app.name} · ${stageLabel(stage)} · $action',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            height: 66,
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: t.line)),
+            ),
+            child: Row(
+              children: [
+                _AppAvatar(t, name: app.name, templateId: app.templateId),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          _Dot(t, stage: stage),
+                          const SizedBox(width: 10),
+                          Flexible(
+                            child: Text(
+                              app.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.p(13.5, FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (version.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 18),
                           child: Text(
-                            app.name,
+                            version,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: t.p(13.5, FontWeight.w600),
+                            style: t.p(11, FontWeight.w400, t.muted),
                           ),
                         ),
                       ],
+                    ],
+                  ),
+                ),
+                if (!narrow)
+                  SizedBox(
+                    width: 156,
+                    child: Text(
+                      typeName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.p(11.5, FontWeight.w400, t.ink),
                     ),
-                    if (version.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 18),
+                  ),
+                SizedBox(
+                  width: narrow ? 92 : 140,
+                  child: Text(
+                    stageLabel(stage),
+                    style: t.p(
+                      11.5,
+                      stage == AppStage.draft
+                          ? FontWeight.w400
+                          : FontWeight.w600,
+                      stage == AppStage.failed
+                          ? t.accent
+                          : (stage == AppStage.draft ||
+                                    stage == AppStage.canceled ||
+                                    stage == AppStage.unknown
+                                ? t.muted
+                                : t.ink),
+                    ),
+                  ),
+                ),
+                if (!narrow)
+                  SizedBox(
+                    width: 168,
+                    child: Text(
+                      timeLabel(app.createdAt),
+                      style: t.p(11.5, FontWeight.w400, t.muted),
+                    ),
+                  ),
+                SizedBox(
+                  width: 132,
+                  child: Row(
+                    children: [
+                      Flexible(
                         child: Text(
-                          version,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: t.p(11, FontWeight.w400, t.muted),
+                          action,
+                          style: t
+                              .p(11.5, FontWeight.w600)
+                              .copyWith(
+                                decoration: TextDecoration.underline,
+                                decorationColor: t.ink,
+                              ),
                         ),
+                      ),
+                      const SizedBox(width: 4),
+                      // Every app has a way out from the list itself: a draft
+                      // never reaches its own page, so without this menu a draft
+                      // could not be deleted or renamed at all.
+                      PopupMenuButton<String>(
+                        key: Key('row_menu.${app.id}'),
+                        tooltip: 'خيارات التطبيق',
+                        padding: EdgeInsets.zero,
+                        iconSize: 18,
+                        icon: Icon(Icons.more_vert, color: t.muted),
+                        onSelected: (v) {
+                          if (v == 'rename') {
+                            onRename();
+                          } else if (v == 'delete') {
+                            onDelete();
+                          }
+                        },
+                        itemBuilder: (_) => const [
+                          PopupMenuItem<String>(
+                            key: Key('row_menu.rename'),
+                            value: 'rename',
+                            child: Text('إعادة التسمية'),
+                          ),
+                          PopupMenuItem<String>(
+                            key: Key('row_menu.delete'),
+                            value: 'delete',
+                            child: Text('حذف التطبيق'),
+                          ),
+                        ],
                       ),
                     ],
-                  ],
-                ),
-              ),
-              if (!narrow)
-                SizedBox(
-                  width: 156,
-                  child: Text(
-                    typeName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.p(11.5, FontWeight.w400, t.ink),
                   ),
                 ),
-              SizedBox(
-                width: narrow ? 92 : 140,
-                child: Text(
-                  stageLabel(stage),
-                  style: t.p(
-                    11.5,
-                    stage == AppStage.draft ? FontWeight.w400 : FontWeight.w600,
-                    stage == AppStage.failed
-                        ? t.accent
-                        : (stage == AppStage.draft ||
-                                  stage == AppStage.canceled ||
-                                  stage == AppStage.unknown
-                              ? t.muted
-                              : t.ink),
-                  ),
-                ),
-              ),
-              if (!narrow)
-                SizedBox(
-                  width: 168,
-                  child: Text(
-                    timeLabel(app.createdAt),
-                    style: t.p(11.5, FontWeight.w400, t.muted),
-                  ),
-                ),
-              SizedBox(
-                width: 132,
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        action,
-                        style: t
-                            .p(11.5, FontWeight.w600)
-                            .copyWith(
-                              decoration: TextDecoration.underline,
-                              decorationColor: t.ink,
-                            ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    // Every app has a way out from the list itself: a draft
-                    // never reaches its own page, so without this menu a draft
-                    // could not be deleted or renamed at all.
-                    PopupMenuButton<String>(
-                      key: Key('row_menu.${app.id}'),
-                      tooltip: 'خيارات التطبيق',
-                      padding: EdgeInsets.zero,
-                      iconSize: 18,
-                      icon: Icon(Icons.more_vert, color: t.muted),
-                      onSelected: (v) {
-                        if (v == 'rename') {
-                          onRename();
-                        } else if (v == 'delete') {
-                          onDelete();
-                        }
-                      },
-                      itemBuilder: (_) => const [
-                        PopupMenuItem<String>(
-                          key: Key('row_menu.rename'),
-                          value: 'rename',
-                          child: Text('إعادة التسمية'),
-                        ),
-                        PopupMenuItem<String>(
-                          key: Key('row_menu.delete'),
-                          value: 'delete',
-                          child: Text('حذف التطبيق'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -968,15 +978,11 @@ class _AppAvatar extends StatelessWidget {
         border: Border.all(color: t.line),
       ),
       child: icon == null
-          ? Text(
-              AppIcon.letterOf(name),
-              style: t.p(14, FontWeight.w700, t.ink),
-            )
+          ? Text(AppIcon.letterOf(name), style: t.p(14, FontWeight.w700, t.ink))
           : Icon(icon, size: 18, color: t.ink),
     );
   }
 }
-
 
 /// Asks for a new name and saves it on the app. Used by the row menu, so a
 /// draft (which has no page of its own) can be renamed from the list.
