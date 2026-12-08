@@ -78,4 +78,13 @@ void main() {
     expect(route.routeName, '/apps/a1/activity');
     expect(StoreRoute.parse('/apps/a1/nope'), isNull);
   });
+
+  test('the settings page is offered for every app too', () {
+    final app = _app('bare', const []);
+    expect(StorePageKind.settings.showsFor(app), isTrue);
+    final route = StoreRoute.parse('/apps/a1/settings');
+    expect(route, isNotNull);
+    expect(route!.kind, StorePageKind.settings);
+    expect(route.routeName, '/apps/a1/settings');
+  });
 }

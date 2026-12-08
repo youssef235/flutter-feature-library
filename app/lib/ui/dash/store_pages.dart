@@ -8,6 +8,7 @@ import '../../store_admin_api.dart';
 import '../pui.dart';
 import 'shell.dart';
 import 'audit_page.dart';
+import 'settings_page.dart';
 import 'owner_pages.dart';
 import 'store_banners_page.dart';
 import 'store_categories_page.dart';
@@ -27,7 +28,8 @@ enum StorePageKind {
   loyalty('loyalty', 'الولاء'),
   notifications('notifications', 'الإشعارات'),
   payments('payments', 'إعدادات الدفع'),
-  activity('activity', 'سجل النشاط');
+  activity('activity', 'سجل النشاط'),
+  settings('settings', 'إعدادات اللوحة');
 
   const StorePageKind(this.segment, this.label);
 
@@ -70,6 +72,8 @@ enum StorePageKind {
       StorePageKind.payments => true,
       // The device log every app writes to, so it is there for every app.
       StorePageKind.activity => true,
+      // The settings the owner changes are per app, so every app has them.
+      StorePageKind.settings => true,
     };
   }
 }
@@ -272,6 +276,11 @@ class _DashStorePageState extends State<DashStorePage> {
     ),
     StorePageKind.activity => DashAuditPage(
       t: Dash.of(context),
+      store: widget.store,
+    ),
+    StorePageKind.settings => DashSettingsPage(
+      t: Dash.of(context),
+      app: app,
       store: widget.store,
     ),
   };
