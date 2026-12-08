@@ -61,11 +61,12 @@ final class SpringBootStoreCatalogRepository implements StoreCatalogRepository {
   @override
   Future<List<StoreProduct>> search(String query, StoreSort sort) async {
     try {
+      // The published contract for this route carries the text only, so the
+      // sort the chips promise is applied here over the rows the server sent.
       final json = await _apiClient.getJson(
-        'store/search?q=${Uri.encodeQueryComponent(query)}'
-        '&sort=${sort.wire}',
+        'store/search?q=${Uri.encodeQueryComponent(query)}',
       );
-      return StoreProductListDto.fromJson(json).products;
+      return sortProducts(StoreProductListDto.fromJson(json).products, sort);
     } on ApiException catch (e) {
       throw _failure(e);
     }
