@@ -6,14 +6,17 @@ import 'package:material_ui/material_ui.dart';
 /// A repository the test owns: the carousel shows exactly what the server
 /// answers, and never invents a banner of its own.
 final class _FakeBanners implements HomeBannersRepository {
-  _FakeBanners(this.items, {this.fails = false});
+  _FakeBanners(this.items, {this.fails = false, this.code});
 
   final List<HomeBanner> items;
   final bool fails;
 
+  /// The server's code when the call fails, such as FEATURE_NOT_ENABLED.
+  final String? code;
+
   @override
   Future<List<HomeBanner>> home() async {
-    if (fails) throw const HomeBannersException('boom');
+    if (fails) throw HomeBannersException('boom', code: code);
     return items;
   }
 }
@@ -86,6 +89,31 @@ void main() {
     expect(find.text('إعادة المحاولة'), findsOneWidget);
     // The two states must never read the same.
     expect(find.text('مفيش عروض منشورة دلوقتي'), findsNothing);
+  });
+
+  testWidgets('an app without the feature draws nothing and says nothing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: HomeBannerCarousel(
+            repository: _FakeBanners(
+              const [],
+              fails: true,
+              code: 'FEATURE_NOT_ENABLED',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    // Not one word, and no retry: there is nothing for the owner to fix.
+    expect(find.text('تعذّر تحميل العروض'), findsNothing);
+    expect(find.text('إعادة المحاولة'), findsNothing);
+    expect(find.text('مفيش عروض منشورة دلوقتي'), findsNothing);
+    expect(find.byType(PageView), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a banner with no picture is dropped and the cap is the config', (

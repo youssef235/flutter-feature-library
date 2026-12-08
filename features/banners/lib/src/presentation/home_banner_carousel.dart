@@ -66,6 +66,22 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
     List<HomeBanner> items;
     try {
       items = await widget.repository.home();
+    } on HomeBannersException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'FEATURE_NOT_ENABLED') {
+        // The app did not pick the banners feature: there is no strip to show
+        // and nothing for the owner to fix, so no error line and no retry.
+        setState(() {
+          _items = const [];
+          _status = _StripStatus.hidden;
+        });
+        return;
+      }
+      setState(() {
+        _items = const [];
+        _status = _StripStatus.failed;
+      });
+      return;
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -129,6 +145,8 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
           actionLabel: 'إعادة المحاولة',
           onAction: _load,
         ),
+        // The feature is not in the app: nothing to show and nothing to say.
+        _StripStatus.hidden => const SizedBox.shrink(),
         _StripStatus.ready => const SizedBox.shrink(),
       };
     }
@@ -244,7 +262,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
   }
 }
 
-enum _StripStatus { loading, ready, empty, failed }
+enum _StripStatus { loading, ready, empty, failed, hidden }
 
 /// The soft block a home shows while the strip loads, so the page does not
 /// jump when the banners land.

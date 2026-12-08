@@ -107,6 +107,14 @@ Future<void> main() async {
   // A template preview shows the app's own data, and the template's sample
   // data only where the app has none yet (owner decision, 7 Dec).
   final previewMode = embed != null;
+  // The banners strip belongs only to an app that picked the feature. A
+  // generated app carries its list at build time; a preview carries the
+  // owner's selection in `?f=` (and a bare template preview carries none).
+  // Registering the module anyway made every home ask for banners an app does
+  // not have, and the owner saw «تعذّر تحميل العروض» on their own app.
+  final wantsBanners = BuildConfig.isGenerated
+      ? BuildConfig.enabledFeatures.contains('banners')
+      : (embed?.features?.contains('banners') ?? false);
   BuildConfig.applyTheme();
   if (embed != null) {
     BuildConfig.applyEmbedTheme(
@@ -234,8 +242,9 @@ Future<void> main() async {
     )..init(context),
     // The home strip the owner fills from the dashboard. It reads the app's
     // own token, fills the home slot of a store, a menu and a bookings home,
-    // and shows nothing when the app has no banners.
-    BannersFeature()..init(context),
+    // and shows nothing when the app has no banners. Only composed when the
+    // app actually picked it, so no home calls a path it has no right to.
+    if (wantsBanners) BannersFeature()..init(context),
     CatalogFeature(
       repository: previewRepository(
         preview: previewMode,

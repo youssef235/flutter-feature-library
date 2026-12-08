@@ -5,9 +5,15 @@ import '../domain/entities/home_banner.dart';
 /// A strip that could not be read. The home shows nothing rather than a broken
 /// picture, so this only ever reaches a caller that asked for it.
 final class HomeBannersException implements Exception {
-  const HomeBannersException(this.message);
+  const HomeBannersException(this.message, {this.code});
 
   final String message;
+
+  /// The server's machine-readable code from the body (`code`, else `error`),
+  /// such as FEATURE_NOT_ENABLED. Null when the body carries none. The status
+  /// alone cannot be trusted for that case: banners answer 409 and the other
+  /// paths 403, both with the same code.
+  final String? code;
 
   @override
   String toString() => message;
@@ -43,7 +49,7 @@ final class HttpHomeBannersRepository implements HomeBannersRepository {
             ),
       ];
     } on ApiException catch (e) {
-      throw HomeBannersException(e.message);
+      throw HomeBannersException(e.message, code: e.code);
     }
   }
 }
