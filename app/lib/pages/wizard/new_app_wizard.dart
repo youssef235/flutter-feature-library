@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart' hide AppIcon;
+
 import '../../platform_flags.dart';
 
 import 'dart:ui' as ui;
@@ -65,6 +66,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
   String? _error;
   String? _iconUrl;
   bool _uploadingIcon = false;
+  bool _advancedOpen = false;
+  bool _lookOpen = false;
 
   /// Picks a square image of at least 512px, uploads it, and keeps the URL to
   /// save on the app once it exists.
@@ -111,6 +114,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
       if (mounted) setState(() => _uploadingIcon = false);
     }
   }
+
   List<String> _autoAdded = const [];
 
   /// The app's look: light by default, with the template's own color until
@@ -321,9 +325,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
         child: compact
             ? Column(
                 children: [
-                  Expanded(
-                    child: SingleChildScrollView(child: capped(body)),
-                  ),
+                  Expanded(child: SingleChildScrollView(child: capped(body))),
                   _WizardActions(
                     t,
                     label: _step == _steps.length - 1
@@ -382,16 +384,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
           features: widget.features,
         );
       case 2:
-        // التخصيص: the look and the name on one page, as the approved
-        // design draws it, so the wizard asks four things, not five.
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _colorsStep(),
-            const SizedBox(height: 18),
-            _nameStep(),
-          ],
-        );
+        // التخصيص: the look and the identity on one page, the phone beside
+        // the form instead of above it.
+        return _colorsStep(after: _nameStep());
       default:
         final t = _template!;
         return Narrow(
@@ -422,235 +417,260 @@ class _NewAppWizardState extends State<NewAppWizard> {
     }
   }
 
-  /// The last thing asked before the review: the app's name. It gets a full
-  /// card and a large field, because it is the one word the owner's customers
-  /// read under the icon.
+  /// The identity card. The icon is the hero on a pastel block with the
+  /// name sitting under it exactly as it will sit on the phone, the name is
+  /// the first field, the icon upload is one secondary line, and the package
+  /// id is folded away under «متقدم». One accent, everything else neutral.
   Widget _nameStep() {
-    return Narrow(
-      child: PuiCard(
-        radius: 2,
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    final name = _name.text.trim();
+    return PuiCard(
+      key: const Key('wizard.identity.card'),
+      radius: 2,
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 22),
+            decoration: BoxDecoration(
+              color: Pui.accentSoft,
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Column(
               children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: Pui.accentSoft,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                  child: const Icon(
-                    Icons.badge_outlined,
-                    color: Pui.primary,
-                    size: 21,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'اسم تطبيقك',
-                        style: TextStyle(
-                          color: Pui.ink,
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        'الاسم اللي هيظهر تحت الأيقونة على الموبايل',
-                        style: TextStyle(color: Pui.muted, fontSize: 12),
-                      ),
-                    ],
+                AppIcon(name: name, iconUrl: _iconUrl, size: 76, square: true),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    name.isEmpty ? 'اسم تطبيقك' : name,
+                    key: const Key('wizard.name.preview'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: name.isEmpty ? Pui.muted : Pui.ink,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 18),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+          const SizedBox(height: 18),
+          Text(
+            'اسم تطبيقك',
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 15.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'الاسم اللي هيظهر تحت الأيقونة على الموبايل',
+            style: TextStyle(color: Pui.muted, fontSize: 12),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            key: const Key('wizard.name.field'),
+            // The theme leaves the caret its default teal; the dashboard's
+            // caret is ink.
+            cursorColor: Pui.ink,
+            controller: _name,
+            autofocus: true,
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+            ),
+            onChanged: (_) => setState(() => _error = null),
+            onSubmitted: (_) => _next(),
+            decoration: InputDecoration(
+              hintText: 'مثال: متجر يوسف',
+              hintStyle: TextStyle(
+                color: Pui.muted,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 18,
+              ),
+              filled: true,
+              fillColor: Pui.surface2,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(2),
+                borderSide: BorderSide(color: Pui.line),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(2),
+                borderSide: BorderSide(color: Pui.line),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(2),
+                borderSide: const BorderSide(color: Pui.accent, width: 1.6),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'حرفين على الأقل. تقدر تغيّره بعدين من صفحة التطبيق.',
+            style: TextStyle(color: Pui.muted, fontSize: 11.5),
+          ),
+          const SizedBox(height: 14),
+          // The icon is a secondary line, never a block above the name.
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Pui.surface2,
+              borderRadius: BorderRadius.circular(2),
+              border: Border.all(color: Pui.line),
+            ),
+            child: Row(
               children: [
-                AppIcon(
-                  name: _name.text,
-                  iconUrl: _iconUrl,
-                  size: 64,
-                  square: true,
-                ),
-                const SizedBox(width: 14),
+                Icon(Icons.image_outlined, size: 18, color: Pui.muted),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'أيقونة التطبيق',
-                        style: TextStyle(
-                          color: Pui.ink,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        _iconUrl == null
-                            ? 'من غير صورة بنعمل أيقونة بأول حرف من اسم تطبيقك. '
-                                  'ولو عندك صورة: مربعة 512×512 على الأقل، ولحد 5 ميجا.'
-                            : 'الأيقونة اترفعت. تقدر تغيّرها أو تحذفها وترجع للأيقونة المولّدة.',
-                        style: TextStyle(color: Pui.muted, fontSize: 12),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          OutlinedButton.icon(
-                            key: const Key('wizard.icon.pick'),
-                            // The dashboard's boxes are square; this button is
-                            // a box, not a pill.
-                            style: OutlinedButton.styleFrom(
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(2),
-                                ),
-                              ),
-                            ),
-                            onPressed: _uploadingIcon ? null : _pickIcon,
-                            icon: const Icon(Icons.image_outlined, size: 18),
-                            label: Text(
-                              _uploadingIcon
-                                  ? 'بنرفع…'
-                                  : _iconUrl == null
-                                  ? 'ارفع أيقونة'
-                                  : 'غيّر الأيقونة',
-                            ),
-                          ),
-                          if (_iconUrl != null)
-                            TextButton(
-                              key: const Key('wizard.icon.clear'),
-                              onPressed: () => setState(() => _iconUrl = null),
-                              child: const Text('احذف الأيقونة'),
-                            ),
-                        ],
-                      ),
-                    ],
+                  child: Text(
+                    _iconUrl == null
+                        ? 'أيقونة التطبيق: اختيارية، مربعة 512×512 لحد 5 ميجا'
+                        : 'أيقونة التطبيق اترفعت',
+                    maxLines: 2,
+                    style: TextStyle(color: Pui.muted, fontSize: 12),
                   ),
                 ),
+                TextButton(
+                  key: const Key('wizard.icon.pick'),
+                  onPressed: _uploadingIcon ? null : _pickIcon,
+                  child: Text(
+                    _uploadingIcon
+                        ? 'بنرفع…'
+                        : _iconUrl == null
+                        ? 'ارفع أيقونة'
+                        : 'غيّرها',
+                  ),
+                ),
+                if (_iconUrl != null)
+                  IconButton(
+                    key: const Key('wizard.icon.clear'),
+                    tooltip: 'احذف الأيقونة',
+                    onPressed: () => setState(() => _iconUrl = null),
+                    icon: Icon(Icons.close, size: 16, color: Pui.muted),
+                  ),
               ],
             ),
-            const SizedBox(height: 18),
-            TextField(
-              key: const Key('wizard.name.field'),
-              // The theme leaves the caret its default teal; the
-              // dashboard's caret is ink.
-              cursorColor: Pui.ink,
-              controller: _name,
-              autofocus: true,
-              style: TextStyle(
-                color: Pui.ink,
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-              ),
-              onChanged: (_) => setState(() => _error = null),
-              onSubmitted: (_) => _next(),
-              decoration: InputDecoration(
-                hintText: 'مثال: متجر يوسف',
-                hintStyle: TextStyle(
-                  color: Pui.muted,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-                prefixIcon: Icon(Icons.edit_outlined, size: 19, color: Pui.muted),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 20,
-                ),
-                filled: true,
-                fillColor: Pui.surface2,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(2),
-                  borderSide: BorderSide(color: Pui.line),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(2),
-                  borderSide: BorderSide(color: Pui.line),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(2),
-                  borderSide: const BorderSide(color: Pui.accent, width: 1.6),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'حرفين على الأقل. تقدر تغيّره بعدين من صفحة التطبيق.',
-              style: TextStyle(color: Pui.muted, fontSize: 11.5),
-            ),
-            const SizedBox(height: 22),
-            Text(
-              'معرّف التطبيق (اختياري)',
-              style: TextStyle(
-                color: Pui.ink,
-                fontSize: 14.5,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              'ده اللي بيتكتب في المتاجر وفي كود التطبيق. لو سيبته فاضي، بنكوّنه من اسم التطبيق.',
-              style: TextStyle(color: Pui.muted, fontSize: 12),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              key: const Key('wizard.packageId.field'),
-              cursorColor: Pui.ink,
-              controller: _pkg,
-              textDirection: TextDirection.ltr,
-              style: TextStyle(
-                color: Pui.ink,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
-              onChanged: (_) => setState(() => _error = null),
-              decoration: InputDecoration(
-                hintText: 'com.nourstore.app',
-                hintStyle: TextStyle(
-                  color: Pui.muted,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-                prefixIcon: Icon(Icons.tag, size: 18, color: Pui.muted),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
-                ),
-                filled: true,
-                fillColor: Pui.surface2,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(2),
-                  borderSide: BorderSide(color: Pui.line),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(2),
-                  borderSide: BorderSide(color: Pui.line),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(2),
-                  borderSide: const BorderSide(color: Pui.accent, width: 1.6),
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'حروف إنجليزي صغيرة وأرقام ونقط، جزأين على الأقل.',
-              style: TextStyle(color: Pui.muted, fontSize: 11.5),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 10),
+          _advancedSection(),
+        ],
       ),
+    );
+  }
+
+  /// The package id, folded away: most owners never touch it.
+  Widget _advancedSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          key: const Key('wizard.advanced.toggle'),
+          onTap: () => setState(() => _advancedOpen = !_advancedOpen),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: [
+                Icon(
+                  _advancedOpen ? Icons.expand_less : Icons.expand_more,
+                  size: 18,
+                  color: Pui.muted,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'متقدم',
+                  style: TextStyle(
+                    color: Pui.muted,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _advancedOpen ? '' : 'معرّف التطبيق (اختياري)',
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Pui.muted, fontSize: 11.5),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_advancedOpen) ...[
+          const SizedBox(height: 6),
+          Text(
+            'معرّف التطبيق (اختياري)',
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'ده اللي بيتكتب في المتاجر وفي كود التطبيق. لو سيبته فاضي، بنكوّنه من اسم التطبيق.',
+            style: TextStyle(color: Pui.muted, fontSize: 12),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('wizard.packageId.field'),
+            cursorColor: Pui.ink,
+            controller: _pkg,
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+            onChanged: (_) => setState(() => _error = null),
+            decoration: InputDecoration(
+              hintText: 'com.nourstore.app',
+              hintStyle: TextStyle(
+                color: Pui.muted,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
+              filled: true,
+              fillColor: Pui.surface2,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(2),
+                borderSide: BorderSide(color: Pui.line),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(2),
+                borderSide: BorderSide(color: Pui.line),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(2),
+                borderSide: const BorderSide(color: Pui.accent, width: 1.6),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'حروف إنجليزي صغيرة وأرقام ونقط، جزأين على الأقل.',
+            style: TextStyle(color: Pui.muted, fontSize: 11.5),
+          ),
+        ],
+      ],
     );
   }
 
@@ -724,7 +744,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
     _backgroundHex = null;
   });
 
-  Widget _colorsStep() {
+  Widget _colorsStep({Widget? after}) {
     Widget modeChip(String label, bool dark, Key key) {
       final on = _dark == dark;
       return InkWell(
@@ -761,7 +781,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
       );
     }
 
-    Widget presetCard(
+    Widget presetChip(
       String name,
       String note,
       bool dark,
@@ -788,54 +808,37 @@ class _NewAppWizardState extends State<NewAppWizard> {
         }),
         borderRadius: BorderRadius.circular(2),
         child: Container(
-          width: 132,
-          margin: const EdgeInsetsDirectional.only(end: 8),
-          padding: const EdgeInsets.all(10),
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 9),
           decoration: BoxDecoration(
             color: on ? Pui.accentSoft : Pui.surface2,
             borderRadius: BorderRadius.circular(2),
             border: Border.all(color: on ? Pui.primary : Pui.line),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [p, sec]),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: dark
-                          ? const Color(0xFF121110)
-                          : const Color(0xFFF6F2EA),
-                      borderRadius: BorderRadius.circular(2),
-                      border: Border.all(color: Pui.line),
-                    ),
-                  ),
-                  const Spacer(),
-                  if (on)
-                    Icon(Icons.check_circle, size: 16, color: Pui.primary),
-                ],
-              ),
-              const SizedBox(height: 7),
-              Text(
-                name,
-                style: TextStyle(
-                  color: Pui.ink,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+              Container(
+                width: 16,
+                height: 16,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [p, sec]),
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              Text(note, style: TextStyle(color: Pui.muted, fontSize: 11)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Pui.ink,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              if (on) Icon(Icons.check, size: 14, color: Pui.primary),
             ],
           ),
         ),
@@ -958,7 +961,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
 
     final card = PuiCard(
       radius: 2,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -981,46 +984,40 @@ class _NewAppWizardState extends State<NewAppWizard> {
               ),
             ],
           ),
-          Text(
-            'اختار شكل جاهز، أو ظبّط كل حاجة لوحدها. الشكل بيتحفظ على '
-            'التطبيق وبيتطبق في البناء الجاي.',
-            style: TextStyle(color: Pui.muted, fontSize: 12.5, height: 1.6),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 108,
-            child: ListView(
-              key: const Key('look_presets'),
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (var i = 0; i < _presets.length; i++)
-                  presetCard(
-                    _presets[i].$1,
-                    _presets[i].$2,
-                    _presets[i].$3,
-                    _presets[i].$4,
-                    _presets[i].$5,
-                    i,
+          const SizedBox(height: 4),
+          // One compact row of looks, not a shelf of colours: the identity is
+          // the subject of this step, the palette is a setting.
+          Row(
+            key: const Key('look_presets'),
+            children: [
+              for (var i = 0; i < _presets.length; i++)
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(start: i == 0 ? 0 : 6),
+                    child: presetChip(
+                      _presets[i].$1,
+                      _presets[i].$2,
+                      _presets[i].$3,
+                      _presets[i].$4,
+                      _presets[i].$5,
+                      i,
+                    ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            'الوضع',
-            style: TextStyle(
-              color: Pui.ink,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          Text(
-            'فاتح للنهار، غامق لليل. بيغيّر الخلفية ولون النص.',
-            style: TextStyle(color: Pui.muted, fontSize: 11.5),
-          ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             children: [
+              Text(
+                'الوضع',
+                style: TextStyle(
+                  color: Pui.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 10),
               modeChip('فاتح', false, const Key('theme_mode_light')),
               // Dark mode is hidden (platform_flags.dart): no dark chip.
               if (darkModeEnabled) ...[
@@ -1029,44 +1026,71 @@ class _NewAppWizardState extends State<NewAppWizard> {
               ],
             ],
           ),
-          const SizedBox(height: 16),
-          swatchBlock(
-            'اللون الأساسي',
-            'الأزرار والعناوين والأشرطة. تقدر تختار لون مخصص من عجلة الألوان.',
-            _primaryHex,
-            (v) => setState(() {
-              _primaryHex = v;
-              // One pick gives a matching pair: the secondary follows the
-              // primary unless the owner already chose one himself.
-              if (v != null) _secondaryHex ??= shadeOf(v, -0.14);
-            }),
-            'primary',
-            custom: true,
+          const SizedBox(height: 2),
+          InkWell(
+            key: const Key('look_advanced_toggle'),
+            onTap: () => setState(() => _lookOpen = !_lookOpen),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Icon(
+                    _lookOpen ? Icons.expand_less : Icons.expand_more,
+                    size: 18,
+                    color: Pui.muted,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'متقدم: ألوان مخصصة',
+                    style: TextStyle(
+                      color: Pui.muted,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 10),
-          swatchBlock(
-            'اللون الثانوي',
-            'بيكمّل الأول في التدرجات.',
-            _secondaryHex,
-            (v) => setState(() => _secondaryHex = v),
-            'secondary',
-          ),
-          const SizedBox(height: 10),
-          swatchBlock(
-            'لون الكارت',
-            'خلفية الكروت والقوائم.',
-            _cardHex,
-            (v) => setState(() => _cardHex = v),
-            'card',
-          ),
-          const SizedBox(height: 10),
-          swatchBlock(
-            'لون الخلفية',
-            'خلفية الشاشات.',
-            _backgroundHex,
-            (v) => setState(() => _backgroundHex = v),
-            'background',
-          ),
+          if (_lookOpen) ...[
+            swatchBlock(
+              'اللون الأساسي',
+              'الأزرار والعناوين والأشرطة. تقدر تختار لون مخصص من عجلة الألوان.',
+              _primaryHex,
+              (v) => setState(() {
+                _primaryHex = v;
+                // One pick gives a matching pair: the secondary follows the
+                // primary unless the owner already chose one himself.
+                if (v != null) _secondaryHex ??= shadeOf(v, -0.14);
+              }),
+              'primary',
+              custom: true,
+            ),
+            const SizedBox(height: 10),
+            swatchBlock(
+              'اللون الثانوي',
+              'بيكمّل الأول في التدرجات.',
+              _secondaryHex,
+              (v) => setState(() => _secondaryHex = v),
+              'secondary',
+            ),
+            const SizedBox(height: 10),
+            swatchBlock(
+              'لون الكارت',
+              'خلفية الكروت والقوائم.',
+              _cardHex,
+              (v) => setState(() => _cardHex = v),
+              'card',
+            ),
+            const SizedBox(height: 10),
+            swatchBlock(
+              'لون الخلفية',
+              'خلفية الشاشات.',
+              _backgroundHex,
+              (v) => setState(() => _backgroundHex = v),
+              'background',
+            ),
+          ],
         ],
       ),
     );
@@ -1125,6 +1149,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 card,
+                if (after != null) ...[const SizedBox(height: 14), after],
                 const SizedBox(height: 14),
                 previewCard,
               ],
@@ -1134,7 +1159,15 @@ class _NewAppWizardState extends State<NewAppWizard> {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: card),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  card,
+                  if (after != null) ...[const SizedBox(height: 16), after],
+                ],
+              ),
+            ),
             const SizedBox(width: 16),
             SizedBox(width: 380, child: previewCard),
           ],
@@ -1238,7 +1271,6 @@ class _WizardHeader extends StatelessWidget {
       ),
     ],
   );
-
 }
 
 /// The phone's pinned action bar: it sits under the scrolling body, so
@@ -1265,7 +1297,9 @@ class _WizardActions extends StatelessWidget {
     ),
     child: Row(
       children: [
-        Expanded(child: DashGhostButton(t, label: 'رجوع', onTap: onBack)),
+        Expanded(
+          child: DashGhostButton(t, label: 'رجوع', onTap: onBack),
+        ),
         const SizedBox(width: 12),
         Expanded(
           flex: 2,

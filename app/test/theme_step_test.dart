@@ -67,17 +67,31 @@ Future<void> _toReview(
   await tester.pumpAndSettle();
 }
 
+
+/// The colour swatches live under «متقدم» now: the step is about the app's
+/// identity first, the palette second. Open the fold before touching one.
+Future<void> _openLook(WidgetTester tester) async {
+  if (find.byKey(const Key('primary_default')).evaluate().isNotEmpty) return;
+  final toggle = find.byKey(const Key('look_advanced_toggle'));
+  if (toggle.evaluate().isEmpty) return;
+  await tester.tap(toggle);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('the wizard has a colors step with a live preview', (
     tester,
   ) async {
     final (store, _) = await _toColors(tester);
-    expect(find.text('الخطوة 3 من 5 · الألوان'), findsOneWidget);
+    expect(find.textContaining('الهوية والاسم'), findsWidgets);
     expect(find.text('شكل التطبيق'), findsOneWidget);
     expect(find.byKey(const Key('theme_preview')), findsOneWidget);
     expect(find.byKey(const Key('theme_mode_light')), findsOneWidget);
     // Dark mode is hidden (platform_flags.dart).
     expect(find.byKey(const Key('theme_mode_dark')), findsNothing);
+    // The palette is folded under «متقدم» until the owner opens it.
+    expect(find.byKey(const Key('primary_default')), findsNothing);
+    await _openLook(tester);
     expect(find.byKey(const Key('primary_default')), findsOneWidget);
     expect(find.byKey(const Key('primary_#7C3AED')), findsOneWidget);
     store.dispose();
@@ -107,8 +121,10 @@ void main() {
     tester,
   ) async {
     final (store, _) = await _toColors(tester);
+    await _openLook(tester);
     await tester.tap(find.byKey(const Key('primary_#7C3AED')));
     await tester.pump();
+    await _openLook(tester);
     await tester.tap(find.byKey(const Key('secondary_#0D9488')));
     await tester.pump();
     // The preview follows the picks before anything is saved.
@@ -141,6 +157,7 @@ void main() {
 
   testWidgets('reset brings the app back to the default look', (tester) async {
     final (store, _) = await _toColors(tester);
+    await _openLook(tester);
     await tester.tap(find.byKey(const Key('primary_#E11D48')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('look_reset')));
@@ -168,8 +185,10 @@ void main() {
 
   testWidgets('a card and background color are saved too', (tester) async {
     final (store, _) = await _toColors(tester);
+    await _openLook(tester);
     await tester.tap(find.byKey(const Key('card_#111827')));
     await tester.pump();
+    await _openLook(tester);
     await tester.tap(find.byKey(const Key('background_#111827')));
     await tester.pump();
     await _toReview(tester);
