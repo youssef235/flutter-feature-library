@@ -83,10 +83,15 @@ void main() {
     expect(find.text(AppTemplate.blank.title), findsNothing);
     expect(find.byKey(const Key('template.blank')), findsOneWidget);
 
-    // The cards the preset data carries are all in the wheel, in its order.
+    // Every type the guide lists is in the wheel, each with its own line, and
+    // the three that ship today come first.
+    expect(wheel.length, 14);
     for (final t in wheel) {
-      expect(t.pickerBackdrop, isNotNull, reason: t.id);
+      expect(t.title.isNotEmpty, isTrue, reason: t.id);
+      expect(t.blurb.isNotEmpty, isTrue, reason: t.id);
     }
+    expect(wheel.take(3).every((t) => t.available), isTrue);
+    expect(wheel.skip(3).every((t) => !t.available), isTrue);
     store.dispose();
   });
 
@@ -102,6 +107,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('القالب المختار'), findsOneWidget);
+
+    // The carousel opens on a type that is not built yet, so «التالي» waits.
+    // Five steps back reach the last of the three that are.
+    expect(find.text('هذا النوع قريبًا'), findsOneWidget);
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(find.byKey(const Key('template.prev')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('هذا النوع قريبًا'), findsNothing);
 
     await tester.tap(find.text('التالي — الفيتشرز'));
     await tester.pumpAndSettle();

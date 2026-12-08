@@ -26,6 +26,7 @@ class AppTemplate {
     this.pickerName,
     this.pickerBackdrop,
     this.pickerLines = const [],
+    this.available = true,
   });
 
   final String id;
@@ -59,6 +60,11 @@ class AppTemplate {
   /// Whether this template is offered in the picker at all.
   bool get inPicker => pickerName != null;
 
+  /// Whether the type can be built today. The types Youssef's guide lists but
+  /// the platform does not build yet are shown with «قريبًا» and cannot be
+  /// picked, so the carousel shows the whole map without promising it.
+  final bool available;
+
   // The templates are data (docs/presets/*.json, turned into
   // templates.g.dart by tools/gen_presets.py). These names stay so existing
   // callers and tests keep working.
@@ -67,7 +73,7 @@ class AppTemplate {
   static const bookings = bookingsTemplate;
   static const blank = blankTemplate;
 
-  static const all = builtInTemplates;
+  static const all = [...builtInTemplates, ...soonTemplates];
 
   /// Platform basics every template may use.
   static const core = [
@@ -94,6 +100,203 @@ class AppTemplate {
   static AppTemplate byId(String id) =>
       all.firstWhere((t) => t.id == id, orElse: () => blank);
 }
+
+/// The types Youssef's guide lists that the platform does not build yet, in
+/// the guide's order. Each one carries the guide's own line for it; the
+/// component count is the guide's MVP read as a feature count.
+const AppTemplate deliveryTemplate = AppTemplate(
+  id: 'delivery',
+  title: 'توصيل ومندوبين',
+  kind: 'توصيل ومندوبين',
+  blurb: 'ربط العملاء بمندوبين أو شركات توصيل لنقل الطعام أو الطرود أو المشتريات.',
+  screens: 22,
+  iconKey: 'delivery',
+  colorValue: 0xFF2E7DFF,
+  components: [
+    'auth',
+    'addresses',
+    'orders',
+    'rating',
+    'notifications',
+    'support',
+  ],
+  previewFeature: 'orders',
+  available: false,
+);
+
+const AppTemplate clinicTemplate = AppTemplate(
+  id: 'clinic',
+  title: 'طبي وحجز عيادات',
+  kind: 'طبي وحجز عيادات',
+  blurb: 'العثور على مقدم رعاية وحجز موعد وإدارة التواصل والخدمات غير الطارئة.',
+  screens: 24,
+  iconKey: 'clinic',
+  colorValue: 0xFF19A7A0,
+  components: [
+    'auth',
+    'profile',
+    'booking_catalog',
+    'booking_flow',
+    'my_bookings',
+    'booking_reminders',
+    'booking_rating',
+  ],
+  previewFeature: 'booking_catalog',
+  available: false,
+);
+
+const AppTemplate realEstateTemplate = AppTemplate(
+  id: 'realestate',
+  title: 'عقارات',
+  kind: 'عقارات',
+  blurb: 'عرض وحدات للبيع أو الإيجار وربط الباحثين بالملاك والوسطاء والمطورين.',
+  screens: 20,
+  iconKey: 'realestate',
+  colorValue: 0xFF7A5AF8,
+  components: ['auth', 'catalog', 'favorites', 'support', 'notifications'],
+  previewFeature: 'catalog',
+  available: false,
+);
+
+const AppTemplate educationTemplate = AppTemplate(
+  id: 'education',
+  title: 'تعليم وكورسات',
+  kind: 'تعليم وكورسات',
+  blurb: 'بيع أو تقديم محتوى تعليمي للطلاب والأفراد والمدارس والأكاديميات.',
+  screens: 23,
+  iconKey: 'education',
+  colorValue: 0xFFF59E0B,
+  components: ['auth', 'profile', 'catalog', 'orders', 'rating', 'notifications'],
+  previewFeature: 'catalog',
+  available: false,
+);
+
+const AppTemplate marketplaceTemplate = AppTemplate(
+  id: 'marketplace',
+  title: 'إعلانات مبوبة وسوق',
+  kind: 'إعلانات مبوبة وسوق',
+  blurb:
+      'منصة تجمع عروض البائعين والمشترين في المستعمل والسيارات والخدمات والمنتجات.',
+  screens: 21,
+  iconKey: 'marketplace',
+  colorValue: 0xFF0EA5E9,
+  components: ['auth', 'catalog', 'favorites', 'support', 'rating'],
+  previewFeature: 'catalog',
+  available: false,
+);
+
+const AppTemplate walletTemplate = AppTemplate(
+  id: 'wallet',
+  title: 'محفظة ومدفوعات',
+  kind: 'محفظة ومدفوعات',
+  blurb: 'إدارة رصيد ومدفوعات وتحويلات رقمية، من أكثر الأنواع حساسية تنظيميًا.',
+  screens: 18,
+  iconKey: 'wallet',
+  colorValue: 0xFF16A34A,
+  components: ['auth', 'profile', 'notifications', 'support'],
+  previewFeature: 'profile',
+  available: false,
+);
+
+const AppTemplate crmTemplate = AppTemplate(
+  id: 'crm',
+  title: 'إدارة أعمال CRM',
+  kind: 'إدارة أعمال CRM',
+  blurb: 'إدارة العملاء والمبيعات والمهام والفواتير والمخزون للشركات الصغيرة.',
+  screens: 25,
+  iconKey: 'crm',
+  colorValue: 0xFF6366F1,
+  components: ['auth', 'profile', 'orders', 'notifications', 'support'],
+  previewFeature: 'orders',
+  available: false,
+);
+
+const AppTemplate homeServicesTemplate = AppTemplate(
+  id: 'homeservices',
+  title: 'خدمات منزلية وصيانة',
+  kind: 'خدمات منزلية وصيانة',
+  blurb: 'ربط العملاء بفنيين وشركات للسباكة والكهرباء والتنظيف والتكييف.',
+  screens: 22,
+  iconKey: 'homeservices',
+  colorValue: 0xFFEA580C,
+  components: [
+    'auth',
+    'addresses',
+    'booking_catalog',
+    'booking_flow',
+    'my_bookings',
+    'rating',
+  ],
+  previewFeature: 'booking_catalog',
+  available: false,
+);
+
+const AppTemplate islamicTemplate = AppTemplate(
+  id: 'islamic',
+  title: 'إسلامي ومواقيت الصلاة',
+  kind: 'إسلامي ومواقيت الصلاة',
+  blurb: 'مواقيت صلاة وقرآن وأذكار وقبلة بإعدادات تختارها حسب موقعك.',
+  screens: 16,
+  iconKey: 'islamic',
+  colorValue: 0xFF0D9488,
+  components: ['auth', 'settings', 'notifications', 'profile'],
+  previewFeature: 'settings',
+  available: false,
+);
+
+const AppTemplate fitnessTemplate = AppTemplate(
+  id: 'fitness',
+  title: 'لياقة وجيم',
+  kind: 'لياقة وجيم',
+  blurb: 'متابعة التمارين والاشتراكات والحصص وربط الأعضاء بالنادي أو المدرب.',
+  screens: 20,
+  iconKey: 'fitness',
+  colorValue: 0xFFDB2777,
+  components: [
+    'auth',
+    'profile',
+    'booking_catalog',
+    'booking_flow',
+    'my_bookings',
+    'notifications',
+  ],
+  previewFeature: 'booking_catalog',
+  available: false,
+);
+
+const AppTemplate travelTemplate = AppTemplate(
+  id: 'travel',
+  title: 'سفر وحجوزات',
+  kind: 'سفر وحجوزات',
+  blurb: 'اكتشاف الرحلات والإقامة والأنشطة ومقارنة الخيارات والحجز.',
+  screens: 24,
+  iconKey: 'travel',
+  colorValue: 0xFF2563EB,
+  components: [
+    'auth',
+    'catalog',
+    'orders',
+    'favorites',
+    'support',
+    'notifications',
+  ],
+  previewFeature: 'catalog',
+  available: false,
+);
+
+const List<AppTemplate> soonTemplates = [
+  deliveryTemplate,
+  clinicTemplate,
+  realEstateTemplate,
+  educationTemplate,
+  marketplaceTemplate,
+  walletTemplate,
+  crmTemplate,
+  homeServicesTemplate,
+  islamicTemplate,
+  fitnessTemplate,
+  travelTemplate,
+];
 
 class AppProject {
   AppProject({

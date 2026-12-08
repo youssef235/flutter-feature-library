@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../apps_store.dart';
+import '../template_art.dart';
 import '../ui/dash/shell.dart' show dashDigits;
 import '../ui/pui.dart';
 
@@ -36,10 +37,6 @@ class TemplateStep extends StatefulWidget {
   State<TemplateStep> createState() => _TemplateStepState();
 }
 
-/// The templates that ship a picture. Everything else draws its own icon.
-bool _hasArt(AppTemplate t) =>
-    const {'bookings', 'store', 'restaurant'}.contains(t.id);
-
 class _TemplateStepState extends State<TemplateStep>
     with TickerProviderStateMixin {
   /// Every real template. The blank start is a button under the carousel, not
@@ -65,6 +62,11 @@ class _TemplateStepState extends State<TemplateStep>
 
   AnimationController? _snap;
 
+  /// True while a trackpad pan is moving the carousel. A trackpad reports the
+  /// movement of the content, not of the finger, so it needs the opposite sign
+  /// to a mouse drag and must not also be read as one.
+  bool _trackpad = false;
+
   @override
   void initState() {
     super.initState();
@@ -84,9 +86,8 @@ class _TemplateStepState extends State<TemplateStep>
     // The art is decoded off the frame clock the first time it is asked for,
     // which shows as a blank card for a beat. Warm it now.
     for (final t in _wheel) {
-      if (_hasArt(t)) {
-        precacheImage(AssetImage('assets/templates/${t.id}.webp'), context);
-      }
+      final art = templateArt[t.id];
+      if (art != null) precacheImage(AssetImage(art), context);
     }
   }
 
@@ -136,6 +137,7 @@ class _TemplateStepState extends State<TemplateStep>
   }
 
   void _dragUpdate(DragUpdateDetails d) {
+    if (_trackpad) return;
     final last = (_wheel.length - 1).toDouble();
     // The next card sits to the left in Arabic, so a drag to the left moves
     // the carousel forward.
@@ -239,12 +241,23 @@ class _TemplateStepState extends State<TemplateStep>
                   ),
                 );
               }
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onHorizontalDragStart: _dragStart,
-                onHorizontalDragUpdate: _dragUpdate,
-                onHorizontalDragEnd: _dragEnd,
-                child: Stack(clipBehavior: Clip.none, children: cards),
+              return Listener(
+                onPointerPanZoomStart: (_) => _trackpad = true,
+                onPointerPanZoomUpdate: (e) {
+                  final last = (_wheel.length - 1).toDouble();
+                  setState(() => _pos = (_pos + e.panDelta.dx / _step).clamp(0.0, last));
+                },
+                onPointerPanZoomEnd: (_) {
+                  _trackpad = false;
+                  _glideTo(_pos.roundToDouble());
+                },
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onHorizontalDragStart: _dragStart,
+                  onHorizontalDragUpdate: _dragUpdate,
+                  onHorizontalDragEnd: _dragEnd,
+                  child: Stack(clipBehavior: Clip.none, children: cards),
+                ),
               );
             },
           ),
@@ -412,25 +425,18 @@ class TypeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final art = _hasArt(template)
-        ? ClipPath(
-            clipper: const _WaveClipper(),
-            child: Image.asset(
-              'assets/templates/${template.id}.webp',
+    final path = templateArt[template.id];
+    final art = ClipPath(
+      clipper: const _WaveClipper(),
+      child: path != null
+          ? Image.asset(
+              path,
               height: double.infinity,
               width: double.infinity,
               fit: BoxFit.cover,
-            ),
-          )
-        : Container(
-            alignment: Alignment.center,
-            color: Pui.surface2,
-            child: const Icon(
-              Icons.widgets_outlined,
-              size: 42,
-              color: Pui.muted,
-            ),
-          );
+            )
+          : _ArtFallback(template: template),
+    );
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -454,7 +460,19 @@ class TypeCard extends StatelessWidget {
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: art),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: art),
+                        if (!template.available)
+                          const Positioned(
+                            top: 8,
+                            left: 8,
+                            child: _SoonChip(),
+                          ),
+                      ],
+                    ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                     child: Text(
@@ -478,24 +496,31 @@ class TypeCard extends StatelessWidget {
                     child: Stack(
                       children: [
                         Positioned.fill(child: art),
-                        Positioned(
-                          top: 12,
-                          left: 12,
-                          child: Container(
-                            width: 26,
-                            height: 26,
-                            alignment: Alignment.center,
-                            decoration: const BoxDecoration(
-                              color: Pui.accent,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.check_rounded,
-                              size: 16,
-                              color: Color(0xFFFFFFFF),
+                        if (!template.available)
+                          const Positioned(
+                            top: 12,
+                            left: 12,
+                            child: _SoonChip(),
+                          )
+                        else
+                          Positioned(
+                            top: 12,
+                            left: 12,
+                            child: Container(
+                              width: 26,
+                              height: 26,
+                              alignment: Alignment.center,
+                              decoration: const BoxDecoration(
+                                color: Pui.accent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.check_rounded,
+                                size: 16,
+                                color: Color(0xFFFFFFFF),
+                              ),
                             ),
                           ),
-                        ),
                         if (template.id == 'store')
                           const Positioned(
                             top: 12,
@@ -548,24 +573,38 @@ class TypeCard extends StatelessWidget {
                           ],
                         ),
                         const Spacer(),
-                        Container(
-                          height: 42,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: selected ? Pui.accent : Pui.accentSoft,
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                          child: Text(
-                            selected ? 'القالب المحدد' : 'اختر القالب',
-                            style: TextStyle(
-                              color: selected
-                                  ? const Color(0xFFFFFFFF)
-                                  : Pui.accent,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
+                        if (template.available)
+                          Container(
+                            height: 42,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: selected ? Pui.accent : Pui.accentSoft,
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                            child: Text(
+                              selected ? 'القالب المحدد' : 'اختر القالب',
+                              style: TextStyle(
+                                color: selected
+                                    ? const Color(0xFFFFFFFF)
+                                    : Pui.accent,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          )
+                        else
+                          Container(
+                            height: 42,
+                            alignment: Alignment.center,
+                            child: const Text(
+                              'قريبًا',
+                              style: TextStyle(
+                                color: Pui.muted,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -625,4 +664,68 @@ class _WaveClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_WaveClipper oldClipper) => false;
+}
+
+/// The soft gradient a type without a picture draws: its own colour washed
+/// out, its icon in the middle. Deliberate, not an empty square.
+class _ArtFallback extends StatelessWidget {
+  const _ArtFallback({required this.template});
+
+  final AppTemplate template;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Color(template.colorValue);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [
+            Color.alphaBlend(c.withValues(alpha: .22), Pui.surface),
+            Color.alphaBlend(c.withValues(alpha: .07), Pui.surface),
+          ],
+        ),
+      ),
+      child: Center(
+        child: Container(
+          width: 64,
+          height: 64,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Pui.surface.withValues(alpha: .92),
+            shape: BoxShape.circle,
+            border: Border.all(color: c.withValues(alpha: .22)),
+          ),
+          child: Icon(
+            templateGlyph[template.id] ?? Icons.widgets_outlined,
+            size: 30,
+            color: c,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «قريبًا»: the type is on the map, the platform does not build it yet.
+class _SoonChip extends StatelessWidget {
+  const _SoonChip();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+    decoration: BoxDecoration(
+      color: Pui.ink.withValues(alpha: .82),
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: const Text(
+      'قريبًا',
+      style: TextStyle(
+        color: Color(0xFFFFFFFF),
+        fontSize: 11,
+        fontWeight: FontWeight.w800,
+      ),
+    ),
+  );
 }

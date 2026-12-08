@@ -110,6 +110,28 @@ void main() {
     store.dispose();
   });
 
+  testWidgets('which way a drag moves the carousel', (tester) async {
+    final store = await _pump(tester);
+    String counter() =>
+        tester.widget<Text>(find.byKey(const Key('template.counter'))).data!;
+    debugPrint('START=${counter()}');
+    await tester.drag(
+      find.byType(TemplateStep),
+      const Offset(420, 0),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pumpAndSettle();
+    debugPrint('AFTER_RIGHT=${counter()}');
+    await tester.drag(
+      find.byType(TemplateStep),
+      const Offset(-420, 0),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pumpAndSettle();
+    debugPrint('AFTER_LEFT=${counter()}');
+    store.dispose();
+  });
+
   testWidgets('a mouse drag turns the wheel', (tester) async {
     final store = await _pump(tester);
     String counter() =>
