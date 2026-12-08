@@ -12,11 +12,9 @@ import '../apps_api.dart';
 import '../apps_store.dart';
 import '../ui/app_icon.dart';
 import 'build_outputs.dart';
-import 'design_section.dart';
 import '../broadcast_dialog.dart';
 import '../components_screen.dart';
 import '../component_requires.dart';
-import '../dashboard_customizer.dart';
 import '../local_runner.dart';
 import '../sent_notifications_dialog.dart';
 import '../shell/embed_route.dart';
@@ -249,15 +247,21 @@ class _AppDetailsBody extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
+            // The files are the point of this page: they sit above the
+            // build button, not at the bottom under everything else.
+            BuildOutputsSection(
+              app: app,
+              store: store,
+              wide: MediaQuery.sizeOf(context).width >= 900,
+            ),
+            const SizedBox(height: 14),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _BuildButton(store: store, app: app),
-                const SizedBox(height: 10),
                 // Local builds are off the platform UI (owner decision
                 // 2026-12-04): builds run on Codemagic only. LocalBuildPanel
                 // stays in the code, dormant, for a later return.
-                DashboardCustomizer(store: store, app: app),
               ],
             ),
             if (t.id == 'store') ...[
@@ -308,14 +312,6 @@ class _AppDetailsBody extends StatelessWidget {
                 appId: app.id,
                 lazy: true,
               ),
-            const SizedBox(height: 22),
-            DesignSection(store: store, app: app),
-            const SizedBox(height: 22),
-            BuildOutputsSection(
-              app: app,
-              store: store,
-              wide: MediaQuery.sizeOf(context).width >= 900,
-            ),
             const SizedBox(height: 22),
             Text(
               'المكوّنات المركّبة',

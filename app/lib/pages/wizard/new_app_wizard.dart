@@ -69,6 +69,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
   bool _uploadingIcon = false;
   bool _advancedOpen = false;
   bool _lookOpen = false;
+  String _font = '';
+  String _radius = '';
 
   /// Picks a square image of at least 512px, uploads it, and keeps the URL to
   /// save on the app once it exists.
@@ -209,6 +211,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
             'secondaryColor': ?_secondaryHex,
             'cardColor': ?_cardHex,
             'backgroundColor': ?_backgroundHex,
+            if (_font.isNotEmpty) 'fontFamily': _font,
+            if (_radius.isNotEmpty) 'radiusScale': _radius,
           },
         );
         if (_iconUrl != null) {
@@ -411,52 +415,6 @@ class _NewAppWizardState extends State<NewAppWizard> {
   /// of plain text.
   Widget _reviewStep() {
     final t = _template!;
-    final preview = LookPreview(
-      primary: _colorOf(_primaryHex) ?? _defaultPrimary,
-      secondary:
-          _colorOf(_secondaryHex) ?? _colorOf(_primaryHex) ?? _defaultPrimary,
-      dark: _dark,
-      card: _colorOf(_cardHex),
-      background: _colorOf(_backgroundHex),
-      title: _name.text.trim().isEmpty ? 'تطبيقك' : _name.text.trim(),
-    );
-    final previewCard = PuiCard(
-      key: const Key('review_preview_card'),
-      radius: 2,
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.phone_iphone_rounded, size: 16, color: Pui.primary),
-              const SizedBox(width: 6),
-              Text(
-                'معاينة حية',
-                style: TextStyle(
-                  color: Pui.ink,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'زي ما هيظهر للعميل',
-                  textAlign: TextAlign.end,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Pui.muted, fontSize: 11),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          preview,
-        ],
-      ),
-    );
-
     final art = templateArt[t.id];
     final cards = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -614,26 +572,9 @@ class _NewAppWizardState extends State<NewAppWizard> {
       ],
     );
 
-    return LayoutBuilder(
-      builder: (context, box) {
-        if (box.maxWidth < 860) {
-          return Narrow(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [previewCard, const SizedBox(height: 14), cards],
-            ),
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: cards),
-            const SizedBox(width: 16),
-            SizedBox(width: 380, child: previewCard),
-          ],
-        );
-      },
-    );
+    // The review is data only: the app's look was decided in the design step,
+    // so the phone and the palette do not stand here again.
+    return Narrow(child: cards);
   }
 
   /// One review section: a small icon, a title, a one-line summary and the
@@ -677,6 +618,36 @@ class _NewAppWizardState extends State<NewAppWizard> {
           Text(summary, style: TextStyle(color: Pui.muted, fontSize: 12)),
           if (body != null) ...[const SizedBox(height: 8), body],
         ],
+      ),
+    );
+  }
+
+  /// One compact chip in the look card.
+  Widget _lookChip(
+    String label, {
+    required bool chosen,
+    required VoidCallback onTap,
+    String? family,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(2),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: chosen ? Pui.accentSoft : Pui.surface2,
+          borderRadius: BorderRadius.circular(2),
+          border: Border.all(color: chosen ? Pui.primary : Pui.line),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: family,
+            color: chosen ? Pui.primary : Pui.ink,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }
@@ -951,6 +922,22 @@ class _NewAppWizardState extends State<NewAppWizard> {
   ];
 
   /// Ready-made looks, so a client can pick one in a tap.
+  /// The families the generated app can be built with (the same four the
+  /// build screen used to offer, moved here so the design step owns them).
+  static const _wizardFonts = <(String, String, String)>[
+    ('plex', 'IBM Plex', 'IBMPlexSansArabic'),
+    ('alexandria', 'Alexandria', 'Alexandria'),
+    ('cairo', 'Cairo', 'Cairo'),
+    ('noto', 'Noto', 'NotoSansArabic'),
+  ];
+
+  /// Corner choices, as the scale the generated app multiplies its radii by.
+  static const _wizardRadii = <(String, String)>[
+    ('0.6', 'حاد'),
+    ('1', 'عادي'),
+    ('1.6', 'دائري'),
+  ];
+
   /// The four palettes owners ask for most. The first is the platform
   /// default: no colour stored, so the template's own blue shows through.
   static const _presets = <(String, String, bool, String?, String?)>[
@@ -1290,6 +1277,51 @@ class _NewAppWizardState extends State<NewAppWizard> {
                 const SizedBox(width: 8),
                 modeChip('غامق', true, const Key('theme_mode_dark')),
               ],
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              Text(
+                'الخط',
+                style: TextStyle(
+                  color: Pui.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              for (final f in _wizardFonts)
+                _lookChip(
+                  f.$2,
+                  chosen: (_font.isEmpty ? 'plex' : _font) == f.$1,
+                  family: f.$3,
+                  onTap: () => setState(() => _font = f.$1),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              Text(
+                'الزوايا',
+                style: TextStyle(
+                  color: Pui.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              for (final r in _wizardRadii)
+                _lookChip(
+                  r.$2,
+                  chosen: (_radius.isEmpty ? '1' : _radius) == r.$1,
+                  onTap: () => setState(() => _radius = r.$1),
+                ),
             ],
           ),
           const SizedBox(height: 2),
