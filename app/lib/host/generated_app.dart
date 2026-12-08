@@ -190,7 +190,12 @@ class _GeneratedAppState extends State<GeneratedApp> {
       themeMode: _themeMode == ThemeMode.system
           ? (MidnightThemeConfig.light ? ThemeMode.light : ThemeMode.dark)
           : _themeMode,
-      locale: _locale,
+      // Arabic is the app's language: without delegates and a supported
+      // locale, Material's own words (the back button's label, pickers) stay
+      // English inside an Arabic app.
+      locale: _locale ?? const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       initialRoute: AuthFeature.loginRoute,
       routes: {
         ...routeMap,
