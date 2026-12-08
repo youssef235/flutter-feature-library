@@ -650,7 +650,13 @@ class _NewAppWizardState extends State<NewAppWizard> {
             ),
             child: Column(
               children: [
-                AppIcon(name: name, iconUrl: _iconUrl, size: 76, square: true),
+                AppIcon(
+                  name: name,
+                  iconUrl: _iconUrl,
+                  size: 76,
+                  square: true,
+                  color: _colorOf(_primaryHex) ?? _defaultPrimary,
+                ),
                 const SizedBox(height: 12),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -971,6 +977,22 @@ class _NewAppWizardState extends State<NewAppWizard> {
       if (r.$1 == id) return r.$2;
     }
     return _wizardRadii.first.$2;
+  }
+
+  /// The chosen corner scale, as the factor the preview multiplies its radii
+  /// by.
+  double get _radiusValue {
+    final id = _radius.isEmpty ? '1' : _radius;
+    return double.tryParse(id) ?? 1;
+  }
+
+  /// The font family name the app itself will use.
+  String get _fontFamily {
+    final id = _font.isEmpty ? 'plex' : _font;
+    for (final f in _wizardFonts) {
+      if (f.$1 == id) return f.$3;
+    }
+    return _wizardFonts.first.$3;
   }
 
   void _resetLook() => setState(() {
@@ -1376,14 +1398,19 @@ class _NewAppWizardState extends State<NewAppWizard> {
         ],
       ),
     );
-    final preview = LookPreview(
-      primary: _colorOf(_primaryHex) ?? _defaultPrimary,
-      secondary:
-          _colorOf(_secondaryHex) ?? _colorOf(_primaryHex) ?? _defaultPrimary,
-      dark: _dark,
-      card: _colorOf(_cardHex),
-      background: _colorOf(_backgroundHex),
-      title: _name.text.trim().isEmpty ? 'تطبيقك' : _name.text.trim(),
+    final preview = DefaultTextStyle.merge(
+      style: TextStyle(fontFamily: _fontFamily),
+      child: LookPreview(
+        primary: _colorOf(_primaryHex) ?? _defaultPrimary,
+        secondary:
+            _colorOf(_secondaryHex) ?? _colorOf(_primaryHex) ?? _defaultPrimary,
+        dark: _dark,
+        card: _colorOf(_cardHex),
+        background: _colorOf(_backgroundHex),
+        title: _name.text.trim().isEmpty ? 'تطبيقك' : _name.text.trim(),
+        fontFamily: _fontFamily,
+        radiusScale: _radiusValue,
+      ),
     );
     final previewCard = PuiCard(
       key: const Key('look_preview_card'),

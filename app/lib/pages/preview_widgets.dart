@@ -380,6 +380,8 @@ class LookPreview extends StatelessWidget {
     required this.title,
     this.card,
     this.background,
+    this.fontFamily,
+    this.radiusScale = 1,
   });
 
   final Color primary;
@@ -389,8 +391,15 @@ class LookPreview extends StatelessWidget {
   final Color? card;
   final Color? background;
 
+  /// The family the owner picked, so the preview draws in that font.
+  final String? fontFamily;
+
+  /// The owner's corner pick, as the factor the app's own radii are scaled by.
+  final double radiusScale;
+
   @override
   Widget build(BuildContext context) {
+    final k = radiusScale;
     final bg =
         background ??
         Midnight.bg;
@@ -407,7 +416,7 @@ class LookPreview extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14 * k),
         border: Border.all(color: line),
       ),
       child: child,
@@ -427,7 +436,7 @@ class LookPreview extends StatelessWidget {
                   secondary.withValues(alpha: 0.16),
                 ],
               ),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(10 * k),
             ),
             alignment: Alignment.center,
             child: Icon(Icons.image_outlined, size: 18, color: primary),
@@ -496,11 +505,11 @@ class LookPreview extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: dark ? const Color(0xFF0A0E18) : const Color(0xFFEDEFF7),
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(30 * k),
         border: Border.all(color: line),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24 * k),
         child: Container(
           color: bg,
           height: 600,
@@ -538,7 +547,7 @@ class LookPreview extends StatelessWidget {
                       height: 26,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(colors: [primary, secondary]),
-                        borderRadius: BorderRadius.circular(9),
+                        borderRadius: BorderRadius.circular(9 * k),
                       ),
                       child: Icon(Icons.storefront, size: 14, color: onAccent),
                     ),
@@ -578,7 +587,7 @@ class LookPreview extends StatelessWidget {
                             end: Alignment.bottomLeft,
                             colors: [primary, secondary],
                           ),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(16 * k),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -608,7 +617,7 @@ class LookPreview extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: onAccent,
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(8 * k),
                               ),
                               child: Text(
                                 'تسوّق دلوقتي',
@@ -645,9 +654,7 @@ class LookPreview extends StatelessWidget {
                                           color: primary.withValues(
                                             alpha: 0.16,
                                           ),
-                                          borderRadius: BorderRadius.circular(
-                                            7,
-                                          ),
+                                          borderRadius: BorderRadius.circular(7 * k),
                                         ),
                                         child: Icon(
                                           Icons.category_outlined,
@@ -738,7 +745,7 @@ class LookPreview extends StatelessWidget {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(colors: [primary, secondary]),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12 * k),
                         ),
                         child: Text(
                           'أضف للسلة',
