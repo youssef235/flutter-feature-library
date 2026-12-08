@@ -58,6 +58,31 @@ void main() {
     expect(identity.dx, isNot(template.dx), reason: 'the second column');
   });
 
+  testWidgets('the actions follow the cards instead of the page edge', (
+    tester,
+  ) async {
+    await openReview(tester, const Size(1280, 1400));
+    // The taller column decides where the block ends; the actions sit right
+    // under it, not pinned to the bottom of a stretched page.
+    final last = tester.getBottomLeft(find.byKey(const Key('review_features')));
+    final button = tester.getTopLeft(find.text('إنشاء التطبيق'));
+    expect(button.dy - last.dy, lessThan(60));
+    expect(button.dy, lessThan(1400 * 0.8));
+  });
+
+  testWidgets('the look card says the three choices as text', (tester) async {
+    await openReview(tester, const Size(1280, 1400));
+    final look = find.byKey(const Key('review_look'));
+    expect(
+      find.descendant(of: look, matching: find.textContaining('IBM Plex')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: look, matching: find.textContaining('افتراضي')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a phone review stacks the cards in one column', (tester) async {
     await openReview(tester, const Size(390, 2400));
     final template = tester.getTopLeft(find.byKey(const Key('review_template')));

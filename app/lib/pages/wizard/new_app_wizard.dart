@@ -285,6 +285,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
     // which is 1314 on screen once the sidebar is there; below that the bar
     // keeps one line and the actions go to the bottom.
     final compact = width < 1320;
+    final isReview = _step == _steps.length - 1;
     Widget shell(String name) {
       // The platform's approved content width: on a wide screen the step's
       // body stops at 1200 and centres, it does not stretch to the window.
@@ -334,11 +335,13 @@ class _NewAppWizardState extends State<NewAppWizard> {
               ? 'إنشاء التطبيق'
               : 'التالي — ${_steps[_step + 1]}',
           selected: _components.length,
-          narrow: compact,
+          narrow: compact || isReview,
           onBack: _back,
           onNext: _creating ? null : _next,
         ),
-        child: compact
+        child: isReview
+            ? _reviewPage(t, body)
+            : compact
             ? Column(
                 children: [
                   Expanded(child: SingleChildScrollView(child: capped(body))),
@@ -368,6 +371,45 @@ class _NewAppWizardState extends State<NewAppWizard> {
             : (session?.email ?? '');
         return shell(name);
       },
+    );
+  }
+
+  /// The review is the last step and its content is short: the cards sit in
+  /// the middle of the space the screen gives them and the two actions follow
+  /// them directly. The page ends where the content ends, instead of
+  /// stretching to the bottom with the buttons pinned to the edge.
+  Widget _reviewPage(Dash t, Widget body) {
+    final actions = Row(
+      children: [
+        Expanded(
+          flex: 2,
+          child: DashPrimaryButton(
+            t,
+            label: _creating ? 'بننشئ التطبيق…' : 'إنشاء التطبيق',
+            onTap: _creating ? () {} : _next,
+            enabled: !_creating,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: DashGhostButton(t, label: 'رجوع', onTap: _back)),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, c) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: c.maxHeight),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1200),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [body, const SizedBox(height: 18), actions],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -537,7 +579,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           id: 'look',
           icon: Icons.palette_outlined,
           title: 'الشكل',
-          summary: '$_fontLabel · $_radiusLabel',
+          summary: '$_colorLabel · $_fontLabel · $_radiusLabel',
           onEdit: () => setState(() => _step = 2),
         ),
     ];
@@ -980,6 +1022,21 @@ class _NewAppWizardState extends State<NewAppWizard> {
       _secondaryHex == null &&
       _cardHex == null &&
       _backgroundHex == null;
+
+  /// The chosen colour's name, the way the review says it: the preset's own
+  /// name when it is one of them, the hex the owner picked otherwise, and the
+  /// template's own colour before any choice. No swatches on the review.
+  String get _colorLabel {
+    final hex = _primaryHex;
+    if (hex == null) return 'افتراضي القالب';
+    for (final preset in _presets) {
+      final presetHex = preset.$4;
+      if (presetHex != null && presetHex.toUpperCase() == hex.toUpperCase()) {
+        return preset.$1;
+      }
+    }
+    return hex.toUpperCase();
+  }
 
   /// The chosen font's own name, the way the review says it.
   String get _fontLabel {
