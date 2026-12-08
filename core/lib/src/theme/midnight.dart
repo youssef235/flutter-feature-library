@@ -118,6 +118,16 @@ final class MidnightTint {
 abstract final class MidnightThemeConfig {
   /// Generated apps default to a light, neutral look; the platform stays dark.
   static bool light = false;
+
+  /// The two families the app draws with, chosen by the owner in the dashboard
+  /// and baked into the generated build.
+  static String displayFont = 'Alexandria';
+
+  /// How round the generated app's corners are. Banna's own dashboard draws
+  /// with the locked [MidnightRadius] values; a generated app is its owner's
+  /// identity, so it reads this scale instead.
+  static double radiusScale = 1;
+  static String textFont = 'IBMPlexSansArabic';
   static Color? primary;
   static Color? secondary;
 
@@ -306,7 +316,7 @@ abstract final class Midnight {
   static Color _darken(Color c, double amount) =>
       _mix(c, const Color(0xFF000000), amount);
 
-  static const String font = 'IBMPlexSansArabic';
+  static String get font => MidnightThemeConfig.textFont;
 
   static ThemeData theme(MidnightTint tint) {
     final base = ThemeData(
@@ -335,11 +345,11 @@ abstract final class Midnight {
 /// The Atelier type scale (mobile): the approved spec sizes, line heights,
 /// weights and tracking, set in the two families it names.
 abstract final class MidnightType {
-  static const String displayFamily = 'Alexandria';
-  static const String textFamily = 'IBMPlexSansArabic';
+  static String get displayFamily => MidnightThemeConfig.displayFont;
+  static String get textFamily => MidnightThemeConfig.textFont;
 
   /// Hero headline: 27 / 34, 700, -0.02em.
-  static const TextStyle displayXl = TextStyle(
+  static TextStyle get displayXl => TextStyle(
     fontFamily: displayFamily,
     fontSize: 27,
     height: 34 / 27,
@@ -348,7 +358,7 @@ abstract final class MidnightType {
   );
 
   /// The store's own name in the app bar: 24, 700, -0.02em.
-  static const TextStyle brand = TextStyle(
+  static TextStyle get brand => TextStyle(
     fontFamily: displayFamily,
     fontSize: 24,
     fontWeight: FontWeight.w700,
@@ -356,7 +366,7 @@ abstract final class MidnightType {
   );
 
   /// Section heading: 14.5 / 22, 600, -0.01em.
-  static const TextStyle section = TextStyle(
+  static TextStyle get section => TextStyle(
     fontFamily: textFamily,
     fontSize: 14.5,
     height: 22 / 14.5,
@@ -365,7 +375,7 @@ abstract final class MidnightType {
   );
 
   /// A product name or row title: 12.5 / 18, 600.
-  static const TextStyle bodyStrong = TextStyle(
+  static TextStyle get bodyStrong => TextStyle(
     fontFamily: textFamily,
     fontSize: 12.5,
     height: 18 / 12.5,
@@ -373,7 +383,7 @@ abstract final class MidnightType {
   );
 
   /// Running text: 12 / 17, 500.
-  static const TextStyle body = TextStyle(
+  static TextStyle get body => TextStyle(
     fontFamily: textFamily,
     fontSize: 12,
     height: 17 / 12,
@@ -381,14 +391,14 @@ abstract final class MidnightType {
   );
 
   /// Inline links ("عرض الكل"): 11.5, 500.
-  static const TextStyle link = TextStyle(
+  static TextStyle get link => TextStyle(
     fontFamily: textFamily,
     fontSize: 11.5,
     fontWeight: FontWeight.w500,
   );
 
   /// Field and nav labels: 10 / 14, 400.
-  static const TextStyle label = TextStyle(
+  static TextStyle get label => TextStyle(
     fontFamily: textFamily,
     fontSize: 10,
     height: 14 / 10,
@@ -399,7 +409,7 @@ abstract final class MidnightType {
   ///
   /// No tracking: Arabic joins its letters, and a Latin brand name inside an
   /// Arabic line inherited the tracking and read as "P a y m o b".
-  static const TextStyle micro = TextStyle(
+  static TextStyle get micro => TextStyle(
     fontFamily: textFamily,
     fontSize: 9.5,
     height: 13 / 9.5,
@@ -407,7 +417,7 @@ abstract final class MidnightType {
   );
 
   /// The app header's own name: 17 Alexandria 600, white on the brand.
-  static const TextStyle appBrand = TextStyle(
+  static TextStyle get appBrand => TextStyle(
     fontFamily: displayFamily,
     fontSize: 17,
     height: 22 / 17,
@@ -415,7 +425,7 @@ abstract final class MidnightType {
   );
 
   /// A section heading in the app: 15 Alexandria 600, with a count beside it.
-  static const TextStyle sectionTitle = TextStyle(
+  static TextStyle get sectionTitle => TextStyle(
     fontFamily: displayFamily,
     fontSize: 15,
     height: 20 / 15,
@@ -423,7 +433,7 @@ abstract final class MidnightType {
   );
 
   /// A product, dish or service name inside a card: 13/600, two lines.
-  static const TextStyle cardName = TextStyle(
+  static TextStyle get cardName => TextStyle(
     fontFamily: textFamily,
     fontSize: 13,
     height: 18 / 13,
@@ -431,7 +441,7 @@ abstract final class MidnightType {
   );
 
   /// Rating, time, colour count: 11/400, muted.
-  static const TextStyle meta = TextStyle(
+  static TextStyle get meta => TextStyle(
     fontFamily: textFamily,
     fontSize: 11,
     height: 15 / 11,
@@ -439,7 +449,7 @@ abstract final class MidnightType {
   );
 
   /// The price: 15/700 in the brand, tabular.
-  static const TextStyle price = TextStyle(
+  static TextStyle get price => TextStyle(
     fontFamily: textFamily,
     fontSize: 15,
     height: 20 / 15,
@@ -447,7 +457,7 @@ abstract final class MidnightType {
   );
 
   /// A filter chip: 12, 600 when it is the active one.
-  static const TextStyle chip = TextStyle(
+  static TextStyle get chip => TextStyle(
     fontFamily: textFamily,
     fontSize: 12,
     height: 16 / 12,
@@ -455,7 +465,7 @@ abstract final class MidnightType {
   );
 
   /// The search field's hint: 12.5.
-  static const TextStyle searchHint = TextStyle(
+  static TextStyle get searchHint => TextStyle(
     fontFamily: textFamily,
     fontSize: 12.5,
     height: 18 / 12.5,
@@ -463,7 +473,7 @@ abstract final class MidnightType {
   );
 
   /// A bottom-bar label. The one place under 11, per the reference.
-  static const TextStyle navLabel = TextStyle(
+  static TextStyle get navLabel => TextStyle(
     fontFamily: textFamily,
     fontSize: 10,
     height: 14 / 10,
@@ -471,7 +481,7 @@ abstract final class MidnightType {
   );
 
   /// A badge printed on a photo: 10/700.
-  static const TextStyle badge = TextStyle(
+  static TextStyle get badge => TextStyle(
     fontFamily: textFamily,
     fontSize: 10,
     height: 14 / 10,
@@ -501,6 +511,22 @@ abstract final class MidnightSpace {
 
 /// Radii. Images and badges are square; only swatches and the cart count are
 /// circles.
+/// The generated app's radii: [MidnightRadius] multiplied by the owner's
+/// scale, so one setting rounds (or squares) every card, photo and pill
+/// together without touching Banna's locked design layer.
+abstract final class MidnightAppRadius {
+  static double get _k => MidnightThemeConfig.radiusScale;
+
+  static double get x10 => MidnightRadius.x10 * _k;
+  static double get image => MidnightRadius.image * _k;
+  static double get card => MidnightRadius.card * _k;
+  static double get header => MidnightRadius.header * _k;
+  static double get badge => MidnightRadius.badge * _k;
+  static double get circle => MidnightRadius.circle;
+  static double get pill => MidnightRadius.pill;
+  static double get none => 0;
+}
+
 abstract final class MidnightRadius {
   /// The reference allows three radii and nothing else.
   ///
@@ -1079,4 +1105,33 @@ class SocialButton extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The owner's two look picks, shared by the platform preview and the
+/// generated app so both read one list of families and one corner rule.
+abstract final class MidnightLook {
+  /// The bundled families an owner can choose: id to the family Flutter draws.
+  static const Map<String, String> fonts = {
+    'plex': 'IBMPlexSansArabic',
+    'alexandria': 'Alexandria',
+    'cairo': 'Cairo',
+    'noto': 'NotoSansArabic',
+  };
+
+  /// Applies one font id to both type families. An unknown or empty id leaves
+  /// the defaults alone, so an app built before this setting keeps its look.
+  static void applyFont(String? id) {
+    final family = fonts[(id ?? '').trim().toLowerCase()];
+    if (family == null) return;
+    MidnightThemeConfig.displayFont = family;
+    MidnightThemeConfig.textFont = family;
+  }
+
+  /// 0.6 squares the corners off, 1 is the design's own rounding, 1.6 is soft.
+  /// An unreadable value falls back to the design's own rounding.
+  static void applyRadius(String? value) {
+    final parsed = double.tryParse((value ?? '').trim());
+    if (parsed == null) return;
+    MidnightThemeConfig.radiusScale = parsed.clamp(0.4, 2.0).toDouble();
+  }
 }

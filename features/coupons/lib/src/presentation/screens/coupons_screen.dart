@@ -23,14 +23,14 @@ String _arabicDigits(int value) {
 }
 
 /// The reference's two muted lines: the terms, then the validity under them.
-const _termsStyle = TextStyle(
+final _termsStyle = TextStyle(
   fontFamily: MidnightType.textFamily,
   fontSize: 10,
   height: 15 / 10,
   fontWeight: FontWeight.w400,
 );
 
-const _validityStyle = TextStyle(
+final _validityStyle = TextStyle(
   fontFamily: MidnightType.textFamily,
   fontSize: 9,
   height: 13 / 9,
@@ -38,7 +38,7 @@ const _validityStyle = TextStyle(
 );
 
 /// A section heading on this screen: 12.5/800, per the reference.
-const _headingStyle = TextStyle(
+final _headingStyle = TextStyle(
   fontFamily: MidnightType.textFamily,
   fontSize: 12.5,
   height: 18 / 12.5,
@@ -130,7 +130,7 @@ class _CouponCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
           color: Midnight.glass,
-          borderRadius: BorderRadius.circular(MidnightRadius.card),
+          borderRadius: BorderRadius.circular(MidnightAppRadius.card),
           border: Border.all(color: Midnight.line),
         ),
         clipBehavior: Clip.antiAlias,
@@ -293,7 +293,7 @@ class _ProgressCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
       decoration: BoxDecoration(
         color: Midnight.glass,
-        borderRadius: BorderRadius.circular(MidnightRadius.card),
+        borderRadius: BorderRadius.circular(MidnightAppRadius.card),
         border: Border.all(color: _green.withValues(alpha: .35)),
       ),
       child: Column(

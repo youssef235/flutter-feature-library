@@ -82,6 +82,8 @@ class BuildConfig {
       if (look['b'] != null) 'backgroundColor': '#${look['b']}',
     };
     MidnightThemeConfig.apply(colors);
+    MidnightLook.applyFont(look['f']);
+    MidnightLook.applyRadius(look['r']);
     // Dark mode is hidden (platform_flags.dart): a preview always renders the
     // light look, whatever an older app's saved theme says.
     final mode = darkModeEnabled ? look['m'] : 'light';

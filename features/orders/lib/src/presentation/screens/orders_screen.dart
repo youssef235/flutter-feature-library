@@ -117,7 +117,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   decoration: BoxDecoration(
                     gradient: on ? tint.gradient : null,
                     color: on ? null : Midnight.ink.withValues(alpha: .04),
-                    borderRadius: BorderRadius.circular(MidnightRadius.image),
+                    borderRadius: BorderRadius.circular(MidnightAppRadius.image),
                     border: on ? null : Border.all(color: Midnight.line),
                   ),
                   child: Text(

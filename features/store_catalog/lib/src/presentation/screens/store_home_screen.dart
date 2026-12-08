@@ -362,8 +362,8 @@ class _Bar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Midnight.brand,
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(MidnightRadius.header),
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(MidnightAppRadius.header),
         ),
       ),
       padding: const EdgeInsets.fromLTRB(
@@ -413,7 +413,7 @@ class _Bar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
                 color: Midnight.surface,
-                borderRadius: BorderRadius.circular(MidnightRadius.image),
+                borderRadius: BorderRadius.circular(MidnightAppRadius.image),
               ),
               child: Row(
                 children: [
@@ -468,7 +468,7 @@ class _BarIcon extends StatelessWidget {
               height: 36,
               decoration: BoxDecoration(
                 color: Midnight.brandInk.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(MidnightRadius.x10),
+                borderRadius: BorderRadius.circular(MidnightAppRadius.x10),
               ),
               child: Center(
                 child: AppIcon(iconKey, size: 20, color: Midnight.brandInk),
@@ -486,7 +486,7 @@ class _BarIcon extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: Midnight.brandInk,
-                    borderRadius: BorderRadius.circular(MidnightRadius.pill),
+                    borderRadius: BorderRadius.circular(MidnightAppRadius.pill),
                   ),
                   child: Text(
                     arabicDigits('$badge'),
@@ -525,7 +525,7 @@ class _Hero extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: Midnight.tint,
-          borderRadius: BorderRadius.circular(MidnightRadius.image),
+          borderRadius: BorderRadius.circular(MidnightAppRadius.image),
         ),
         child: Row(
           children: [
@@ -725,7 +725,7 @@ class _SortChips extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: e.key == value ? Midnight.tint : Colors.transparent,
-                    borderRadius: BorderRadius.circular(MidnightRadius.image),
+                    borderRadius: BorderRadius.circular(MidnightAppRadius.image),
                     border: Border.all(
                       color: e.key == value ? Midnight.tint : Midnight.line,
                     ),
@@ -944,7 +944,7 @@ class _ProductCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Midnight.surface,
-          borderRadius: BorderRadius.circular(MidnightRadius.card),
+          borderRadius: BorderRadius.circular(MidnightAppRadius.card),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -975,7 +975,7 @@ class _ProductCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Midnight.brand,
                           borderRadius: BorderRadius.circular(
-                            MidnightRadius.badge,
+                            MidnightAppRadius.badge,
                           ),
                         ),
                         child: Text(

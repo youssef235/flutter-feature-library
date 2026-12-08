@@ -84,6 +84,8 @@ class EmbedRoute {
 
   /// `look` keys and the settings keys they come from.
   static const lookKeys = <String, String>{
+    'f': 'fontFamily',
+    'r': 'radiusScale',
     'm': 'themeMode',
     'p': 'primaryColor',
     's': 'secondaryColor',

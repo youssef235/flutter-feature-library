@@ -27,6 +27,17 @@ class GeneratedConfig {
   static const _card = String.fromEnvironment('BANNA_CARD');
   static const _background = String.fromEnvironment('BANNA_BG');
 
+  /// The owner's font and corner picks, saved by the dashboard and passed into
+  /// the build by the platform's workflows.
+  static const _font = String.fromEnvironment('BANNA_FONT');
+  static const _radius = String.fromEnvironment('BANNA_RADIUS');
+
+  /// The families an owner can choose, and the corner rule, live in the theme
+  /// layer so the platform preview and the generated app read one list.
+  static void applyFont(String id) => MidnightLook.applyFont(id);
+
+  static void applyRadius(String value) => MidnightLook.applyRadius(value);
+
   /// A generated app always signs its customers in on the app pool
   /// `/api/v1/app-auth/{appId}` (D14); it never reads the auth-mode build define.
   static String authBasePathFor(String appId) =>
@@ -133,6 +144,8 @@ class GeneratedConfig {
   /// Applies the app's chosen colours before any feature builds. Generated
   /// apps default to a light, neutral look.
   static void applyTheme() {
+    applyFont(_font);
+    applyRadius(_radius);
     MidnightThemeConfig.apply({
       'primaryColor': _primary,
       'secondaryColor': _secondary,

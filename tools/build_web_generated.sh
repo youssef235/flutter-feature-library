@@ -26,7 +26,9 @@ flutter build web --release --no-wasm-dry-run --base-href / \
   --dart-define=BANNA_FEATURES="$FEATURES" \
   --dart-define=BANNA_THEME_MODE="$MODE" \
   --dart-define=BANNA_PRIMARY="$PRIMARY" \
-  --dart-define=BANNA_SECONDARY="$SECONDARY" \
+  --dart-define=BANNA_SECONDARY="$SECONDARY"
+  --dart-define=BANNA_FONT="${FONT:-}"
+  --dart-define=BANNA_RADIUS="${CORNER:-}" \
   --dart-define=APP_VERSION="$SHA"
 printf '%s' "$SHA" > build/web/version.txt
 "$ROOT/tools/check_web_version.sh" build/web "$SHA"

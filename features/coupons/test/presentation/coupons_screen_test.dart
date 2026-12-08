@@ -98,7 +98,7 @@ void main() {
       final decoration = card.decoration! as BoxDecoration;
       expect(
         decoration.borderRadius,
-        BorderRadius.circular(MidnightRadius.card),
+        BorderRadius.circular(MidnightAppRadius.card),
       );
     });
 

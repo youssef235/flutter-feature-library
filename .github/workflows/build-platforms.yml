@@ -23,6 +23,14 @@ on:
         description: "light | dark"
         required: false
         default: "light"
+      font_family:
+        description: "plex | alexandria | cairo | noto (empty = the design own family)"
+        required: false
+        default: ""
+      corner_scale:
+        description: "Corner scale for the generated app (empty = 1)"
+        required: false
+        default: ""
       primary:
         description: "Brand primary colour (#RRGGBB); empty = the template default"
         required: false
@@ -61,6 +69,8 @@ jobs:
           COMPOSITION: ${{ inputs.composition }}
           APP_NAME: ${{ inputs.app_name }}
           THEME_MODE: ${{ inputs.theme_mode }}
+          FONT: ${{ inputs.font_family }}
+          CORNER: ${{ inputs.corner_scale }}
           PRIMARY: ${{ inputs.primary }}
           SECONDARY: ${{ inputs.secondary }}
           APP_ID: "platforms-${{ inputs.composition }}"
@@ -109,6 +119,8 @@ jobs:
           COMPOSITION: ${{ inputs.composition }}
           APP_NAME: ${{ inputs.app_name }}
           THEME_MODE: ${{ inputs.theme_mode }}
+          FONT: ${{ inputs.font_family }}
+          CORNER: ${{ inputs.corner_scale }}
           PRIMARY: ${{ inputs.primary }}
           SECONDARY: ${{ inputs.secondary }}
           FEATURES: ${{ needs.prepare.outputs.features }}
@@ -124,6 +136,8 @@ jobs:
             --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
             --dart-define=BANNA_PRIMARY="$PRIMARY" \
             --dart-define=BANNA_SECONDARY="$SECONDARY"
+            --dart-define=BANNA_FONT="$FONT"
+            --dart-define=BANNA_RADIUS="$CORNER"
       - uses: actions/upload-artifact@v4
         with:
           name: android-${{ inputs.composition }}
@@ -150,6 +164,8 @@ jobs:
           COMPOSITION: ${{ inputs.composition }}
           APP_NAME: ${{ inputs.app_name }}
           THEME_MODE: ${{ inputs.theme_mode }}
+          FONT: ${{ inputs.font_family }}
+          CORNER: ${{ inputs.corner_scale }}
           PRIMARY: ${{ inputs.primary }}
           SECONDARY: ${{ inputs.secondary }}
           FEATURES: ${{ needs.prepare.outputs.features }}
@@ -165,6 +181,8 @@ jobs:
             --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
             --dart-define=BANNA_PRIMARY="$PRIMARY" \
             --dart-define=BANNA_SECONDARY="$SECONDARY"
+            --dart-define=BANNA_FONT="$FONT"
+            --dart-define=BANNA_RADIUS="$CORNER"
       - name: Pack unsigned .app
         run: tar czf ios-app.tar.gz -C app/build/ios/iphoneos Runner.app
       - uses: actions/upload-artifact@v4
@@ -195,6 +213,8 @@ jobs:
           COMPOSITION: ${{ inputs.composition }}
           APP_NAME: ${{ inputs.app_name }}
           THEME_MODE: ${{ inputs.theme_mode }}
+          FONT: ${{ inputs.font_family }}
+          CORNER: ${{ inputs.corner_scale }}
           PRIMARY: ${{ inputs.primary }}
           SECONDARY: ${{ inputs.secondary }}
           FEATURES: ${{ needs.prepare.outputs.features }}
@@ -213,6 +233,8 @@ jobs:
             --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
             --dart-define=BANNA_PRIMARY="$PRIMARY" \
             --dart-define=BANNA_SECONDARY="$SECONDARY"
+            --dart-define=BANNA_FONT="$FONT"
+            --dart-define=BANNA_RADIUS="$CORNER"
       - uses: actions/upload-artifact@v4
         with:
           name: windows-${{ inputs.composition }}
@@ -241,6 +263,8 @@ jobs:
           COMPOSITION: ${{ inputs.composition }}
           APP_NAME: ${{ inputs.app_name }}
           THEME_MODE: ${{ inputs.theme_mode }}
+          FONT: ${{ inputs.font_family }}
+          CORNER: ${{ inputs.corner_scale }}
           PRIMARY: ${{ inputs.primary }}
           SECONDARY: ${{ inputs.secondary }}
           FEATURES: ${{ needs.prepare.outputs.features }}
@@ -259,6 +283,8 @@ jobs:
             --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
             --dart-define=BANNA_PRIMARY="$PRIMARY" \
             --dart-define=BANNA_SECONDARY="$SECONDARY"
+            --dart-define=BANNA_FONT="$FONT"
+            --dart-define=BANNA_RADIUS="$CORNER"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-${{ inputs.composition }}
@@ -280,6 +306,8 @@ jobs:
           COMPOSITION: ${{ inputs.composition }}
           APP_NAME: ${{ inputs.app_name }}
           THEME_MODE: ${{ inputs.theme_mode }}
+          FONT: ${{ inputs.font_family }}
+          CORNER: ${{ inputs.corner_scale }}
           PRIMARY: ${{ inputs.primary }}
           SECONDARY: ${{ inputs.secondary }}
         run: |

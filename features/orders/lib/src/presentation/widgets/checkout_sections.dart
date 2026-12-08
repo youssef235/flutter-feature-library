@@ -238,7 +238,7 @@ class OrderCard extends StatelessWidget {
         margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(MidnightRadius.card),
+          borderRadius: BorderRadius.circular(MidnightAppRadius.card),
           border: Border.all(color: Midnight.line),
         ),
         child: Column(

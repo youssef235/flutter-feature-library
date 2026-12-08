@@ -255,7 +255,7 @@ class _SpecialtyTile extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
     decoration: BoxDecoration(
       color: Midnight.surface,
-      borderRadius: BorderRadius.circular(MidnightRadius.image),
+      borderRadius: BorderRadius.circular(MidnightAppRadius.image),
       border: Border.all(color: Midnight.line),
       boxShadow: Midnight.cardShadow,
     ),
@@ -294,7 +294,7 @@ class _SpecialistCard extends StatelessWidget {
     return SizedBox(
       width: 118,
       child: GlassCard(
-        radius: MidnightRadius.image,
+        radius: MidnightAppRadius.image,
         padding: const EdgeInsets.all(10),
         child: Column(
           children: [
@@ -386,7 +386,7 @@ class _VenueRow extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: Midnight.action.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(MidnightRadius.image),
+            borderRadius: BorderRadius.circular(MidnightAppRadius.image),
           ),
           clipBehavior: Clip.antiAlias,
           child: venue.imageUrl == null
@@ -566,7 +566,7 @@ class _PromoBanner extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(MidnightRadius.image),
+                    borderRadius: BorderRadius.circular(MidnightAppRadius.image),
                   ),
                   child: AppIcon(
                     'ui_ticket',

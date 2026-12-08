@@ -24,7 +24,7 @@ String _arabicDigits(num value) {
 /// line, 11.5/800 reward names over 9 muted subtitles, and 10.5 history rows.
 Color get _accent => Midnight.brand;
 
-const _heading = TextStyle(
+final _heading = TextStyle(
   fontFamily: MidnightType.textFamily,
   fontSize: 12.5,
   height: 18 / 12.5,
@@ -32,7 +32,7 @@ const _heading = TextStyle(
 );
 
 /// A reward's subtitle, the progress card's note: the reference's 9 muted.
-const _fine = TextStyle(
+final _fine = TextStyle(
   fontFamily: MidnightType.textFamily,
   fontSize: 9,
   height: 13 / 9,
@@ -121,7 +121,7 @@ class _HeroCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: Midnight.glass,
-        borderRadius: BorderRadius.circular(MidnightRadius.card),
+        borderRadius: BorderRadius.circular(MidnightAppRadius.card),
         border: Border.all(color: _accent.withValues(alpha: .40)),
       ),
       child: Column(
@@ -187,7 +187,7 @@ class _TierProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassCard(
-      radius: MidnightRadius.card,
+      radius: MidnightAppRadius.card,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,7 +244,7 @@ class _RewardRow extends StatelessWidget {
       child: GlassCard(
         key: Key('loyalty.reward.${reward.id}'),
         onTap: enabled ? onRedeem : null,
-        radius: MidnightRadius.card,
+        radius: MidnightAppRadius.card,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
           children: [
@@ -317,7 +317,7 @@ class _HistoryRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 5),
       child: GlassCard(
-        radius: MidnightRadius.card,
+        radius: MidnightAppRadius.card,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         child: Row(
           children: [

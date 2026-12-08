@@ -3,6 +3,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:app_core/app_core.dart' show MidnightThemeConfig;
+
 import '../tokens/design_tokens.dart';
 
 /// Keeps the generated host's existing light-theme entry point stable.
@@ -107,7 +109,7 @@ abstract final class DesignTheme {
         elevation: DesignElevation.card,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DesignRadius.large),
+          borderRadius: BorderRadius.circular(DesignRadius.large * MidnightThemeConfig.radiusScale),
           side: BorderSide(color: outline),
         ),
       ),

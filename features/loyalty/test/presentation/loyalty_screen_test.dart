@@ -68,7 +68,7 @@ void main() {
       final decoration = hero.decoration! as BoxDecoration;
       expect(
         decoration.borderRadius,
-        BorderRadius.circular(MidnightRadius.card),
+        BorderRadius.circular(MidnightAppRadius.card),
       );
     });
 

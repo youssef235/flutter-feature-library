@@ -196,7 +196,7 @@ class _BookingCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 9),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(MidnightRadius.card),
+          borderRadius: BorderRadius.circular(MidnightAppRadius.card),
           border: Border.all(color: Midnight.line),
         ),
         child: Column(

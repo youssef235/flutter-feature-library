@@ -11,6 +11,8 @@ on:
       primary_color:   { description: "Theme primary #RRGGBB", required: false, default: "" }
       secondary_color: { description: "Theme secondary #RRGGBB", required: false, default: "" }
       theme_mode:   { description: "light | dark", required: false, default: "light" }
+      font_family:  { description: "plex | alexandria | cairo | noto (empty = the design own family)", required: false, default: "" }
+      corner_scale: { description: "Corner scale for the generated app (empty = 1)", required: false, default: "" }
       api_base_url: { description: "Backend base URL", required: true }
       abi:          { description: "arm (phones, default) | emulator (arm + x86_64, for PC emulators) | universal (every ABI Flutter supports)", required: false, type: choice, default: arm, options: [arm, emulator, universal] }
       signing_url:  { description: "One-time per-app signing material URL from the backend; empty keeps the old debug signing", required: false, default: "" }
@@ -73,6 +75,8 @@ jobs:
           THEME_MODE: ${{ inputs.theme_mode }}
           PRIMARY: ${{ inputs.primary_color }}
           SECONDARY: ${{ inputs.secondary_color }}
+          FONT: ${{ inputs.font_family }}
+          CORNER: ${{ inputs.corner_scale }}
           COMPOSED: ${{ steps.path.outputs.composed }}
           LIB_SHA: ${{ steps.lib.outputs.sha }}
           RUN_NUMBER: ${{ github.run_number }}
@@ -111,6 +115,8 @@ jobs:
             --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
             --dart-define=BANNA_PRIMARY="$PRIMARY" \
             --dart-define=BANNA_SECONDARY="$SECONDARY"
+            --dart-define=BANNA_FONT="$FONT"
+            --dart-define=BANNA_RADIUS="$CORNER"
       - name: Build AAB (Play bundle)
         working-directory: app
         env:
@@ -122,6 +128,8 @@ jobs:
           THEME_MODE: ${{ inputs.theme_mode }}
           PRIMARY: ${{ inputs.primary_color }}
           SECONDARY: ${{ inputs.secondary_color }}
+          FONT: ${{ inputs.font_family }}
+          CORNER: ${{ inputs.corner_scale }}
           COMPOSED: ${{ steps.path.outputs.composed }}
           LIB_SHA: ${{ steps.lib.outputs.sha }}
           RUN_NUMBER: ${{ github.run_number }}
@@ -144,6 +152,8 @@ jobs:
             --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
             --dart-define=BANNA_PRIMARY="$PRIMARY" \
             --dart-define=BANNA_SECONDARY="$SECONDARY"
+            --dart-define=BANNA_FONT="$FONT"
+            --dart-define=BANNA_RADIUS="$CORNER"
       - name: Print proof (package id, label, versionName, size, library sha)
         env:
           APP_ID: ${{ inputs.app_id }}
@@ -180,6 +190,8 @@ jobs:
           THEME_MODE: ${{ inputs.theme_mode }}
           PRIMARY: ${{ inputs.primary_color }}
           SECONDARY: ${{ inputs.secondary_color }}
+          FONT: ${{ inputs.font_family }}
+          CORNER: ${{ inputs.corner_scale }}
         run: |
           # The same exporter the platform's source download is tested with
           # (tools/test_feature_strip.sh): unpicked features carry no code.

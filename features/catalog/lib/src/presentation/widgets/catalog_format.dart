@@ -33,13 +33,16 @@ class DishBlock extends StatelessWidget {
     required this.name,
     required this.width,
     required this.height,
-    this.radius = MidnightRadius.image,
+    this.radius = -1,
   });
 
   final String name;
   final double width;
   final double height;
+  /// Negative means the app's own photo rounding, set by the owner.
   final double radius;
+
+  double get _radius => radius < 0 ? MidnightAppRadius.image : radius;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +63,7 @@ class DishBlock extends StatelessWidget {
             Midnight.action.withValues(alpha: 0.17),
           ],
         ),
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(_radius),
         border: Border.all(color: Midnight.action.withValues(alpha: 0.16)),
       ),
       child: Icon(
@@ -79,13 +82,16 @@ class DishMedia extends StatelessWidget {
     required this.item,
     required this.width,
     required this.height,
-    this.radius = MidnightRadius.image,
+    this.radius = -1,
   });
 
   final MenuItem item;
   final double width;
   final double height;
+  /// Negative means the app's own photo rounding, set by the owner.
   final double radius;
+
+  double get _radius => radius < 0 ? MidnightAppRadius.image : radius;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +104,7 @@ class DishMedia extends StatelessWidget {
       );
     }
     return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
+      borderRadius: BorderRadius.circular(_radius),
       child: ContentImage(
         imageUrl: item.imageUrl,
         iconKey: item.iconKey,

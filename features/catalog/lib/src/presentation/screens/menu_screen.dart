@@ -170,9 +170,9 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(
         color: Midnight.brand,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(MidnightRadius.header),
-          bottomRight: Radius.circular(MidnightRadius.header),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(MidnightAppRadius.header),
+          bottomRight: Radius.circular(MidnightAppRadius.header),
         ),
       ),
       child: Row(
@@ -214,7 +214,7 @@ class _Header extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: Midnight.brandInk.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(MidnightRadius.x10),
+                  borderRadius: BorderRadius.circular(MidnightAppRadius.x10),
                 ),
                 child: AppIcon('ui_search', size: 20, color: Midnight.brandInk),
               ),
@@ -249,7 +249,7 @@ class _Facts extends StatelessWidget {
       height: 56,
       decoration: BoxDecoration(
         color: Midnight.surface,
-        borderRadius: BorderRadius.circular(MidnightRadius.image),
+        borderRadius: BorderRadius.circular(MidnightAppRadius.image),
         border: Border.all(color: Midnight.line),
       ),
       child: Row(
@@ -298,7 +298,7 @@ class _DefaultBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: Midnight.tint,
-        borderRadius: BorderRadius.circular(MidnightRadius.image),
+        borderRadius: BorderRadius.circular(MidnightAppRadius.image),
       ),
       child: Row(
         children: [
@@ -308,7 +308,7 @@ class _DefaultBanner extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: Midnight.brand,
-              borderRadius: BorderRadius.circular(MidnightRadius.x10),
+              borderRadius: BorderRadius.circular(MidnightAppRadius.x10),
             ),
             child: AppIcon('ui_bag', size: 20, color: Midnight.brandInk),
           ),
@@ -428,7 +428,7 @@ class _DishCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Midnight.surface,
-          borderRadius: BorderRadius.circular(MidnightRadius.card),
+          borderRadius: BorderRadius.circular(MidnightAppRadius.card),
           border: Border.all(color: Midnight.line),
         ),
         clipBehavior: Clip.antiAlias,
@@ -448,7 +448,7 @@ class _DishCard extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: Midnight.brand,
-                        borderRadius: BorderRadius.circular(MidnightRadius.badge),
+                        borderRadius: BorderRadius.circular(MidnightAppRadius.badge),
                       ),
                       child: Text(
                         item.badge!,
@@ -556,7 +556,7 @@ class _WideDishCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Midnight.surface,
-          borderRadius: BorderRadius.circular(MidnightRadius.card),
+          borderRadius: BorderRadius.circular(MidnightAppRadius.card),
           border: Border.all(color: Midnight.line),
         ),
         clipBehavior: Clip.antiAlias,
@@ -583,7 +583,7 @@ class _WideDishCard extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: Midnight.brand,
-                        borderRadius: BorderRadius.circular(MidnightRadius.badge),
+                        borderRadius: BorderRadius.circular(MidnightAppRadius.badge),
                       ),
                       child: Text(
                         item.badge!,

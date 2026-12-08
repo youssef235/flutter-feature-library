@@ -1,5 +1,6 @@
 // DESIGN-LAYER
 // Shared, value-only design tokens for Arabic-first feature interfaces.
+import 'package:app_core/app_core.dart' show MidnightThemeConfig;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -47,7 +48,10 @@ abstract final class DesignElevation {
 }
 
 abstract final class DesignTypography {
-  static const String arabicFontFamily = 'IBMPlexSansArabic';
+  /// The family the generated app draws with. The owner picks it in the
+  /// dashboard; [MidnightThemeConfig] carries the choice into the build, so
+  /// this reads it instead of naming one fixed family.
+  static String get arabicFontFamily => MidnightThemeConfig.textFont;
   static const double compactLineHeight = 1.45;
   static const double bodyLineHeight = 1.7;
   static const double headingLineHeight = 1.35;
