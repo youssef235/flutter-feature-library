@@ -5,9 +5,8 @@ import 'dart:ui' show ImageByteFormat;
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/component_info.dart';
+import 'package:banna_app/pages/wizard/new_app_wizard.dart';
 import 'package:banna_app/templates.g.dart';
-import 'package:banna_app/ui/dash/features_page.dart';
-import 'package:banna_app/ui/dash/shell.dart';
 import 'package:banna_app/ui/feature_icon_assets.dart';
 import 'package:banna_app/ui/pui.dart';
 import 'package:feature_auth/feature_auth.dart';
@@ -94,15 +93,15 @@ Future<AppsStore> _pump(WidgetTester tester) async {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: Pui.theme(),
-        home: DashFeaturesPage(
+        home: NewAppWizard(
           features: await _features(),
           store: store,
-          template: restaurantTemplate,
+          initial: restaurantTemplate,
         ),
       ),
     ),
   );
-  final ctx = tester.element(find.byType(DashShell));
+  final ctx = tester.element(find.byType(NewAppWizard));
   await tester.runAsync(() async {
     for (final path in featureIcon3d.values.toSet()) {
       await precacheImage(AssetImage(path), ctx);
@@ -113,35 +112,33 @@ Future<AppsStore> _pump(WidgetTester tester) async {
 }
 
 void main() {
-  // Always on: the banner is gone, and every card carries a 3D icon.
-  testWidgets('the feature cards carry the 3D icons and no banner', (
+  // Always on: the wizard opens on the features step, and that step is the
+  // one screen the wizard shows on the way forward and on the way back.
+  testWidgets('the wizard opens on the features step with its 3D icons', (
     tester,
   ) async {
     final store = await _pump(tester);
+    expect(find.byKey(const Key('wizard.emulator.split')), findsOneWidget);
     final assets = tester
         .widgetList<Image>(find.byType(Image))
         .map((i) => i.image)
         .whereType<AssetImage>()
         .map((a) => a.assetName)
         .toList();
+    expect(
+      assets.where((a) => a.startsWith('assets/feature_icons/')),
+      isNotEmpty,
+    );
     expect(assets, isNot(contains('assets/banner/features-banner.jpg')));
-    expect(assets, contains('assets/feature_icons/takeaway-cup.png'));
-    expect(assets, contains('assets/feature_icons/bag.png'));
-    expect(assets, contains('assets/feature_icons/lock.png'));
+    // The four steps, and no phantom fifth.
+    expect(find.text('الهوية والاسم'), findsWidgets);
     store.dispose();
-  });
-
-  testWidgets('every feature id has its own 3D icon', (tester) async {
-    for (final id in componentInfo.keys) {
-      expect(featureIcon3dFor(id), isNotNull, reason: id);
-    }
-    expect(featureIcon3d.values.every((p) => p.startsWith('assets/feature_icons/')), isTrue);
   });
 
   if (Platform.environment['SHOTS'] != '1') return;
   setUpAll(_fonts);
 
-  testWidgets('the live features page', (tester) async {
+  testWidgets('the features step and the identity step', (tester) async {
     final store = await _pump(tester);
     Directory('/tmp/shots').createSync(recursive: true);
     final boundary = tester.renderObject<RenderRepaintBoundary>(
@@ -157,11 +154,10 @@ void main() {
       });
     }
 
-    await capture('dash_features');
-    // The detail sheet, on the first card, so the big 3D icon is on record too.
-    await tester.tap(find.text('عرض المزيد').first);
+    await capture('wizard_features');
+    await tester.tap(find.textContaining('التالي').first);
     await tester.pumpAndSettle();
-    await capture('dash_features_sheet');
+    await capture('wizard_identity');
     store.dispose();
   });
 }

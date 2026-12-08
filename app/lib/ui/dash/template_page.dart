@@ -7,7 +7,7 @@ import '../../apps_store.dart';
 import '../../templates.g.dart';
 import '../../pages/account_page.dart';
 import '../../pages/templates_page.dart';
-import 'features_page.dart';
+import '../../pages/wizard/new_app_wizard.dart';
 import 'shell.dart';
 
 /// اختيار القالب, the dashboard's second screen: the step bar, the tabs, the
@@ -45,10 +45,10 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
     if (t == null) return;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => DashFeaturesPage(
+        builder: (_) => NewAppWizard(
           features: widget.features,
           store: widget.store,
-          template: t,
+          initial: t,
           initialComponents: _copyFrom?.components,
         ),
       ),

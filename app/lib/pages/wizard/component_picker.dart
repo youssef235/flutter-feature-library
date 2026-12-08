@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../apps_store.dart';
 import '../../components_screen.dart';
 import '../../component_info.dart';
+import '../../ui/feature_icon_assets.dart';
 import '../../component_requires.dart';
 import '../labels.dart';
 import '../page_frame.dart';
@@ -464,8 +465,9 @@ class _ComponentCard extends StatelessWidget {
         ],
       ],
     );
-    // A square box with the same line icon the rest of the dashboard
-    // draws, not the 3D art: the picker sits inside the wizard's shell now.
+    // The feature's 3D icon in the same square box; a feature with no art
+    // yet keeps the drawn line icon, so a card is never blank.
+    final iconPath = featureIcon3dFor(id);
     final art = Container(
       width: 36,
       height: 36,
@@ -474,12 +476,27 @@ class _ComponentCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(2),
         border: Border.all(color: on ? Pui.ink : Pui.line),
       ),
-      child: AppIcon(
-        id,
-        size: 17,
-        color: on ? Pui.ink : Pui.muted,
-        fallbackIcon: info?.icon ?? Icons.extension_rounded,
-      ),
+      child: iconPath == null
+          ? AppIcon(
+              id,
+              size: 17,
+              color: on ? Pui.ink : Pui.muted,
+              fallbackIcon: info?.icon ?? Icons.extension_rounded,
+            )
+          : Image.asset(
+              iconPath,
+              width: 30,
+              height: 30,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+              excludeFromSemantics: true,
+              errorBuilder: (_, _, _) => AppIcon(
+                id,
+                size: 17,
+                color: on ? Pui.ink : Pui.muted,
+                fallbackIcon: info?.icon ?? Icons.extension_rounded,
+              ),
+            ),
     );
     final hintText = hint == null
         ? null

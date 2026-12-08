@@ -13,7 +13,7 @@ import '../../shell/phone_frame.dart';
 import '../../pages/design_section.dart';
 import '../../pages/wizard/component_picker.dart';
 import '../../apps_store.dart';
-import 'features_page.dart';
+import '../../pages/wizard/new_app_wizard.dart';
 import 'store_pages.dart';
 import 'shell.dart';
 
@@ -536,10 +536,10 @@ class _Components extends StatelessWidget {
             InkWell(
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => DashFeaturesPage(
+                  builder: (_) => NewAppWizard(
                     features: features,
                     store: store,
-                    template: app.template,
+                    initial: app.template,
                     initialComponents: app.components,
                   ),
                 ),

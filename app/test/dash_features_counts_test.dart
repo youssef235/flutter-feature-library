@@ -1,14 +1,11 @@
 import 'package:app_core/app_core.dart';
-import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/component_info.dart';
+import 'package:banna_app/pages/wizard/component_picker.dart';
 import 'package:banna_app/templates.g.dart';
-import 'package:banna_app/ui/dash/features_page.dart';
 import 'package:banna_app/ui/dash/shell.dart';
-import 'package:feature_auth/feature_auth.dart';
+import 'package:banna_app/ui/pui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'support/memory_apps_api.dart';
 
 class _Stub extends FeatureModule {
   _Stub(this.id);
@@ -24,103 +21,88 @@ class _Stub extends FeatureModule {
   void init(FeatureContext context) {}
 }
 
-Future<AuthFeature> _auth() async {
-  final kv = InMemoryKeyValueStore();
-  kv.write(
-    AuthCubit.sessionKey,
-    '{"userId":"user-1","email":"y@b.app","displayName":"ي","token":"a.b.c"}',
-  );
-  final auth = AuthFeature()
-    ..init(FeatureContext(eventBus: EventBus(), storage: kv));
-  await auth.cubit.restoreSaved();
-  return auth;
-}
-
-/// The number above the rows has to be the number of rows that are on. Every
-/// case here reads the same two things off the screen and compares them.
+/// The features step is the one screen the wizard shows on the way forward and
+/// on the way back. Its chips have to agree with the cards: the number the
+/// chip prints is the number of rows that are on.
 void main() {
-  Future<Widget> page(WidgetTester tester, List<String>? start) async {
-    MidnightThemeConfig.reset();
-    MidnightThemeConfig.light = true;
-    tester.view.physicalSize = const Size(1440, 900);
+  Future<void> pump(WidgetTester tester, Set<String> selected) async {
+    tester.view.physicalSize = const Size(1440, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final api = MemoryAppsApi();
-    await api.create(
-      'user-1',
-      name: 'مطعم',
-      settings: {
-        'template': 'restaurant',
-        'features': ['auth', 'catalog', 'cart', 'addresses'],
-      },
-    );
-    final store = AppsStore.memory(api: api)..bindUser('user-1');
-    final auth = await tester.runAsync(_auth);
-    addTearDown(store.dispose);
-    return MaterialApp(
-      theme: Midnight.theme(MidnightTint.platform),
-      home: DashFeaturesPage(
-        features: <FeatureModule>[
-          auth!,
-          for (final id in componentInfo.keys)
-            if (id != 'auth') _Stub(id),
-        ],
-        store: store,
-        template: restaurantTemplate,
-        initialComponents: start,
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: Pui.theme(),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ComponentPicker(
+              features: <FeatureModule>[
+                for (final id in componentInfo.keys) _Stub(id),
+              ],
+              template: restaurantTemplate,
+              selected: selected,
+              onChanged: () {},
+            ),
+          ),
+        ),
       ),
     );
+    await tester.pumpAndSettle();
   }
 
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 6; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 60)),
-      );
-      await tester.pump(const Duration(milliseconds: 60));
-    }
-  }
-
-  String counter(WidgetTester tester) => tester
+  String chipLabel(WidgetTester tester, String prefix) => tester
       .widgetList<Text>(find.byType(Text))
       .map((t) => t.data ?? '')
-      .firstWhere((s) => s.contains('في التطبيق'), orElse: () => '');
+      .firstWhere((s) => s.startsWith(prefix), orElse: () => '');
 
-  void check(WidgetTester tester) {
-    // The cards mark a picked feature with a tick; the footer word «مضاف»
-    // went away with the reference redesign, the tick did not.
-    final on = find.byType(DashTick).evaluate().length;
-    final line = counter(tester);
-    expect(line, isNotEmpty);
-    expect(line.split(' ').first, dashDigitsOf(on), reason: line);
+  /// «٤» inside a chip label, as the chip prints it (Arabic-Indic digits).
+  int numberIn(String label) {
+    final latin = label.split('').map((c) {
+      final i = '٠١٢٣٤٥٦٧٨٩'.indexOf(c);
+      return i < 0 ? c : '$i';
+    }).join();
+    return int.parse(latin.replaceAll(RegExp(r'[^0-9]'), ''));
   }
 
   testWidgets('a template start counts every row it turns on', (tester) async {
-    await tester.pumpWidget(await page(tester, null));
-    await settle(tester);
-    check(tester);
-    // The chips are the groups, and they add up to «الكل»: one group each.
-    final chips = tester.widgetList<DashChip>(find.byType(DashChip)).toList();
-    final all = chips.firstWhere((c) => c.label == 'الكل').count;
-    expect(
-      chips.where((c) => c.label != 'الكل').fold<int>(0, (s, c) => s + c.count),
-      all,
-    );
+    final selected = <String>{
+      for (final id in restaurantTemplate.components)
+        if (componentInfo.containsKey(id)) id,
+    };
+    await pump(tester, selected);
+    final allowed = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .firstWhere((s) => s.startsWith('الكل ('), orElse: () => '');
+    expect(allowed, isNotEmpty);
+    final all = numberIn(allowed);
+    final chosen = numberIn(chipLabel(tester, 'المحدد ('));
+    final rest = numberIn(chipLabel(tester, 'غير المحدد ('));
+    expect(chosen, selected.length);
+    expect(chosen + rest, all);
+    // Every chosen row draws its tick, so the count and the cards agree.
+    expect(find.byType(DashTick).evaluate().length, chosen);
   });
 
   testWidgets('an app start counts the four it has', (tester) async {
-    await tester.pumpWidget(
-      await page(tester, const ['auth', 'catalog', 'cart', 'addresses']),
-    );
-    await settle(tester);
-    check(tester);
+    final selected = <String>{'auth', 'catalog', 'cart', 'addresses'};
+    await pump(tester, selected);
+    final allowed = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .firstWhere((s) => s.startsWith('الكل ('), orElse: () => '');
+    final all = numberIn(allowed);
+    final chosen = numberIn(chipLabel(tester, 'المحدد ('));
+    expect(chosen, 4);
+    expect(numberIn(chipLabel(tester, 'غير المحدد (')), all - 4);
     expect(find.byType(DashTick).evaluate().length, 4);
   });
-}
 
-/// The screen's own digit helper, spelled here so the test does not import
-/// the widget's internals just for one conversion.
-String dashDigitsOf(int n) => '$n'
-    .split('')
-    .map((d) => '٠١٢٣٤٥٦٧٨٩'[int.parse(d)])
-    .join();
+  testWidgets('the search narrows the same list the chips count', (
+    tester,
+  ) async {
+    await pump(tester, <String>{'auth'});
+    await tester.enterText(find.byKey(const Key('component-search')), 'السلة');
+    await tester.pumpAndSettle();
+    expect(find.text('مفيش مكوّن بالاسم ده.'), findsNothing);
+  });
+}

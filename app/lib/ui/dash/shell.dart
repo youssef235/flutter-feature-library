@@ -86,7 +86,7 @@ class DashStepBar extends StatelessWidget {
   /// Zero-based index of the step the person is on.
   final int current;
 
-  static const _steps = ['القالب', 'الفيتشرز', 'الهوية', 'الاسم', 'المراجعة'];
+  static const _steps = ['القالب', 'الفيتشرز', 'الهوية والاسم', 'المراجعة'];
 
   @override
   Widget build(BuildContext context) => Row(
