@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/pages/templates_page.dart';
-import 'package:banna_app/templates.g.dart';
 import 'package:banna_app/ui/dash/shell.dart';
 import 'package:banna_app/ui/dash/template_page.dart';
 import 'package:feature_auth/feature_auth.dart';

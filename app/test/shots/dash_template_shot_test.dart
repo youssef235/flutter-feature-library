@@ -5,7 +5,6 @@ import 'dart:ui' show ImageByteFormat;
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/pages/templates_page.dart';
-import 'package:banna_app/ui/dash/shell.dart';
 import 'package:banna_app/ui/dash/template_page.dart';
 import 'package:banna_app/ui/pui.dart';
 import 'package:feature_auth/feature_auth.dart';

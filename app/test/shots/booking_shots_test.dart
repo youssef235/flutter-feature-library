@@ -577,7 +577,6 @@ void main() {
       c,
       rc.MenuScreen(
         onItemTap: (_) {},
-        onSearch: () {},
         cartBar: Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
           child: PrimaryButton(

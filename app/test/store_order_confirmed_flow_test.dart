@@ -7,11 +7,11 @@ import 'package:app_core/app_core.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../lib/connectors/store_checkout_connector.dart';
-import '../lib/connectors/store_connector.dart';
+import 'package:banna_app/connectors/store_checkout_connector.dart';
+import 'package:banna_app/connectors/store_connector.dart';
 
 void main() {
   late EventBus bus;
@@ -99,7 +99,7 @@ void main() {
     tester,
   ) async {
     final navKey = GlobalKey<NavigatorState>();
-    final (cart, _, __) = await mountStore(navKey, tester);
+    final (cart, _, other) = await mountStore(navKey, tester);
 
     // The gateway read PAID: the payment feature announces the completion and
     // the host places the order, exactly as it does after Paymob returns.

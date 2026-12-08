@@ -252,8 +252,9 @@ class PaymentFieldStatus {
   final String? last4;
 
   static PaymentFieldStatus fromJson(Object? v) {
-    if (v is! Map)
+    if (v is! Map) {
       return const PaymentFieldStatus(configured: false, last4: null);
+    }
     return PaymentFieldStatus(
       configured: v['configured'] == true,
       last4: v['last4'] is String ? v['last4'] as String : null,

@@ -150,8 +150,9 @@ class _TemplateStepState extends State<TemplateStep>
     final v = -d.velocity.pixelsPerSecond.dx / _step;
     var target = _pos.roundToDouble();
     // A flick carries to the next card even if the drag stopped short.
-    if (v.abs() > 1.2)
+    if (v.abs() > 1.2) {
       target = v > 0 ? _pos.ceilToDouble() : _pos.floorToDouble();
+    }
     _glideTo(target);
   }
 
