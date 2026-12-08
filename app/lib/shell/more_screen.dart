@@ -156,16 +156,31 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      // core-8 menu row: a 36 tile at 12 radius, the label at 13.5/700.
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 15),
+        padding: const EdgeInsets.symmetric(vertical: 13),
         child: Row(
           children: [
-            Icon(icon, size: 19, color: Midnight.muted),
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Midnight.ink.withValues(alpha: .05),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Midnight.line),
+              ),
+              child: Icon(icon, size: 18, color: Midnight.ink),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 label,
-                style: MidnightType.body.copyWith(color: Midnight.ink),
+                style: MidnightType.bodyStrong.copyWith(
+                  color: Midnight.ink,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             // The package draws chevron_left as ">" here, so flip it: in RTL
