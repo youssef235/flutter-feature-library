@@ -1,0 +1,192 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/booking_admin_api.dart';
+import 'package:banna_app/ui/dash/booking_admin_pages.dart';
+import 'package:banna_app/ui/dash/shell.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/memory_apps_api.dart';
+
+class _Fake implements BookingAdminApi {
+  _Fake(this.items);
+
+  List<BookingSpecialty> items;
+  final List<String> calls = [];
+
+  /// Thrown by the next call when set, once.
+  Object? failOnce;
+
+  void _maybeFail() {
+    final e = failOnce;
+    if (e != null) {
+      failOnce = null;
+      throw e;
+    }
+  }
+
+  @override
+  Future<List<BookingSpecialty>> specialties(String appId) async {
+    calls.add('list');
+    _maybeFail();
+    return items;
+  }
+
+  @override
+  Future<BookingSpecialty> createSpecialty(
+    String appId, {
+    required String name,
+  }) async {
+    calls.add('create:$name');
+    _maybeFail();
+    final made = BookingSpecialty(
+      id: 'sp${items.length + 1}',
+      name: name,
+      position: items.length + 1,
+    );
+    items = [...items, made];
+    return made;
+  }
+
+  @override
+  Future<BookingSpecialty> renameSpecialty(
+    String appId,
+    String specialtyId, {
+    required String name,
+  }) async {
+    calls.add('rename:$specialtyId:$name');
+    _maybeFail();
+    items = [
+      for (final s in items)
+        s.id == specialtyId
+            ? BookingSpecialty(id: s.id, name: name, position: s.position)
+            : s,
+    ];
+    return items.firstWhere((s) => s.id == specialtyId);
+  }
+
+  @override
+  Future<void> deleteSpecialty(String appId, String specialtyId) async {
+    calls.add('delete:$specialtyId');
+    _maybeFail();
+    items = [
+      for (final s in items)
+        if (s.id != specialtyId) s,
+    ];
+  }
+}
+
+AppProject _app() => AppProject(
+  id: 'app-1',
+  name: 'صالون سارة',
+  templateId: 'bookings',
+  components: const ['booking_catalog', 'my_bookings'],
+  createdAt: 0,
+);
+
+Widget _page(_Fake api) => MaterialApp(
+  home: Builder(
+    builder: (context) => Scaffold(
+      body: SingleChildScrollView(
+        child: DashSpecialtiesAdminPage(
+          t: Dash.of(context),
+          app: _app(),
+          store: AppsStore.memory(api: MemoryAppsApi()),
+          api: api,
+        ),
+      ),
+    ),
+  ),
+);
+
+void main() {
+  testWidgets('the list shows the names the server sent', (tester) async {
+    final api = _Fake(const [
+      BookingSpecialty(id: 'sp1', name: 'قص شعر', position: 1),
+      BookingSpecialty(id: 'sp2', name: 'صبغة', position: 2),
+    ]);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, ['list']);
+    expect(find.text('قص شعر'), findsOneWidget);
+    expect(find.text('صبغة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an empty list says so instead of a blank page', (tester) async {
+    await tester.pumpWidget(_page(_Fake(const [])));
+    await tester.pumpAndSettle();
+    expect(find.text('مفيش تخصصات على التطبيق ده لسه.'), findsOneWidget);
+  });
+
+  testWidgets('adding sends the typed name and reloads the list', (
+    tester,
+  ) async {
+    final api = _Fake(const []);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('specialty.name.field')),
+      'مكياج',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('specialty.add')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('create:مكياج'));
+    expect(api.calls.last, 'list');
+    expect(find.text('مكياج'), findsOneWidget);
+  });
+
+  testWidgets('renaming goes through the dialog to the server', (tester) async {
+    final api = _Fake(const [
+      BookingSpecialty(id: 'sp1', name: 'قص شعر', position: 1),
+    ]);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('specialty.rename.sp1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('specialty.rename.field')),
+      'قص وتصفيف',
+    );
+    await tester.tap(find.byKey(const Key('specialty.rename.save')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('rename:sp1:قص وتصفيف'));
+    expect(find.text('قص وتصفيف'), findsOneWidget);
+  });
+
+  testWidgets('a refused delete shows the server sentence, keeps the row', (
+    tester,
+  ) async {
+    final api = _Fake(const [
+      BookingSpecialty(id: 'sp1', name: 'قص شعر', position: 1),
+    ]);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    api.failOnce = const ApiException(
+      'التخصص عليه خدمات، مش هينفع يتمسح.',
+      statusCode: 409,
+      code: 'SPECIALTY_IN_USE',
+    );
+    await tester.tap(find.byKey(const Key('specialty.delete.sp1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('specialty.delete.confirm')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('specialty.notice')), findsOneWidget);
+    expect(find.text('قص شعر'), findsOneWidget);
+  });
+
+  testWidgets('a failed list offers a retry', (tester) async {
+    final api = _Fake(const [])..failOnce = Exception('boom');
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+    expect(find.text('جرّب تاني'), findsOneWidget);
+  });
+}

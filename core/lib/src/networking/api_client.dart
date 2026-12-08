@@ -205,6 +205,18 @@ final class HttpApiClient implements ApiClient, MultipartApiClient {
     return {'authorization': 'Bearer $token', ...?headers};
   }
 
+  /// DELETE that answers 204 with no body: the status code alone is the
+  /// answer, so an empty body is not read as an unreadable one. An error
+  /// status still raises the server's own message and code.
+  Future<void> deleteVoid(String path, {Map<String, String>? headers}) async {
+    final response = await _client.delete(
+      _resolve(path),
+      headers: _headers(headers),
+    );
+    if (response.statusCode >= 200 && response.statusCode < 300) return;
+    _decodeAny(response);
+  }
+
   Map<String, dynamic> _decode(http.Response response) {
     final decoded = _decodeAny(response);
     if (decoded is Map<String, dynamic>) return decoded;

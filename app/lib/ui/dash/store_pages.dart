@@ -9,6 +9,7 @@ import '../pui.dart';
 import 'shell.dart';
 import 'admin_pages.dart';
 import 'audit_page.dart';
+import 'booking_admin_pages.dart';
 import 'settings_page.dart';
 import 'owner_pages.dart';
 import 'store_banners_page.dart';
@@ -25,6 +26,7 @@ enum StorePageKind {
   categories('categories', 'الأقسام'),
   banners('banners', 'البنرات'),
   bookings('bookings', 'الحجوزات'),
+  specialties('specialties', 'التخصصات'),
   coupons('coupons', 'الكوبونات'),
   loyalty('loyalty', 'الولاء'),
   notifications('notifications', 'الإشعارات'),
@@ -86,6 +88,10 @@ enum StorePageKind {
       // The bookings the app took: the booking features, whatever set of them
       // it composed.
       StorePageKind.bookings =>
+        app.components.contains('my_bookings') ||
+            app.components.any((c) => c.startsWith('booking')),
+      // What the booking app offers, for the same apps that take bookings.
+      StorePageKind.specialties =>
         app.components.contains('my_bookings') ||
             app.components.any((c) => c.startsWith('booking')),
       StorePageKind.coupons =>
@@ -284,6 +290,11 @@ class _DashStorePageState extends State<DashStorePage> {
       store: widget.store,
     ),
     StorePageKind.banners => DashStoreBannersPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.specialties => DashSpecialtiesAdminPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,

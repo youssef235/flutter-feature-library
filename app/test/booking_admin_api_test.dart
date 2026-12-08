@@ -1,0 +1,103 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/booking_admin_api.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// The specialties route over a real socket: the path and body each call
+/// sends, and what the page gets back for a list, a create, a rename, a delete
+/// that answers 204, and a delete the server refuses with 409.
+void main() {
+  late HttpServer server;
+  late List<String> seen;
+  late List<String> bodies;
+  late HttpBookingAdminApi api;
+  late Object? reply;
+  late int status;
+
+  setUp(() async {
+    server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    seen = <String>[];
+    bodies = <String>[];
+    reply = const [];
+    status = 200;
+    server.listen((req) async {
+      seen.add('${req.method} ${req.uri.path}');
+      bodies.add(await utf8.decoder.bind(req).join());
+      req.response.statusCode = status;
+      if (status == 204) {
+        await req.response.close();
+        return;
+      }
+      req.response
+        ..headers.contentType = ContentType.json
+        ..write(jsonEncode(reply));
+      await req.response.close();
+    });
+    api = HttpBookingAdminApi(
+      HttpApiClient(baseUrl: 'http://127.0.0.1:${server.port}'),
+    );
+  });
+
+  tearDown(() => server.close(force: true));
+
+  test('the list is a bare array read by its published names', () async {
+    reply = [
+      {'id': 'sp1', 'name': 'قص شعر', 'position': 1},
+      {'id': 'sp2', 'name': 'صبغة', 'position': 2},
+    ];
+    final list = await api.specialties('app-1');
+    expect(seen.single, 'GET /api/v1/booking-admin/app-1/specialties');
+    expect(list.map((s) => s.name), ['قص شعر', 'صبغة']);
+    expect(list.first.position, 1);
+  });
+
+  test('a specialty the server left a field out of reads as empty', () async {
+    reply = [
+      {'id': 'sp3'},
+    ];
+    final list = await api.specialties('app-1');
+    expect(list.single.name, '');
+    expect(list.single.position, 0);
+  });
+
+  test('create sends only the name', () async {
+    reply = {'id': 'sp4', 'name': 'مكياج', 'position': 3};
+    status = 201;
+    final made = await api.createSpecialty('app-1', name: 'مكياج');
+    expect(seen.single, 'POST /api/v1/booking-admin/app-1/specialties');
+    expect(jsonDecode(bodies.single), {'name': 'مكياج'});
+    expect(made.id, 'sp4');
+  });
+
+  test('rename is a PUT on the one specialty', () async {
+    reply = {'id': 'sp1', 'name': 'قص وتصفيف', 'position': 1};
+    await api.renameSpecialty('app-1', 'sp1', name: 'قص وتصفيف');
+    expect(seen.single, 'PUT /api/v1/booking-admin/app-1/specialties/sp1');
+    expect(jsonDecode(bodies.single), {'name': 'قص وتصفيف'});
+  });
+
+  test('a delete that answers 204 with no body is a success', () async {
+    status = 204;
+    await api.deleteSpecialty('app-1', 'sp1');
+    expect(seen.single, 'DELETE /api/v1/booking-admin/app-1/specialties/sp1');
+  });
+
+  test('a 409 keeps the server code and sentence', () async {
+    status = 409;
+    reply = {
+      'message': 'التخصص عليه خدمات، مش هينفع يتمسح.',
+      'code': 'SPECIALTY_IN_USE',
+    };
+    await expectLater(
+      api.deleteSpecialty('app-1', 'sp1'),
+      throwsA(
+        isA<ApiException>()
+            .having((e) => e.code, 'code', 'SPECIALTY_IN_USE')
+            .having((e) => e.statusCode, 'status', 409)
+            .having((e) => e.message, 'message', contains('خدمات')),
+      ),
+    );
+  });
+}

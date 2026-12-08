@@ -78,5 +78,7 @@ void main() {
       'features': ['booking_catalog', 'booking_branches', 'my_bookings'],
     });
     expect(pages, contains('bookings'));
+    // The booking app manages what its customers book, not only the bookings.
+    expect(pages, contains('specialties'));
   });
 }
