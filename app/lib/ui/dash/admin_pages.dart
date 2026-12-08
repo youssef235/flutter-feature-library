@@ -657,3 +657,122 @@ class _DashReportsAdminPageState extends State<DashReportsAdminPage> {
     );
   }
 }
+
+/// المراجعات: the server publishes the reviews envelope and nothing inside it
+/// yet, so this page shows the count it does send and says plainly that the
+/// rows have no fields to draw. No column is invented to fill the gap.
+class DashReviewsAdminPage extends StatefulWidget {
+  const DashReviewsAdminPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+
+  /// A test's fake; a real build reads the app's own connection.
+  final OwnerAdminApi? api;
+
+  @override
+  State<DashReviewsAdminPage> createState() => _DashReviewsAdminPageState();
+}
+
+class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
+  int? _total;
+  bool _loading = true;
+  String? _error;
+
+  OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final page = await api.reviews(widget.app.id);
+      if (!mounted) return;
+      setState(() {
+        _total = page.total;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = friendlyApiMessage(e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    final error = _error;
+    if (error != null) {
+      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('المراجعات', style: t.a(19, FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text(
+          'عدد المراجعات اللي السيرفر عدّها للتطبيق.',
+          style: t.p(11.5, FontWeight.w500, t.muted),
+        ),
+        const SizedBox(height: 16),
+        OwnerTable(
+          t: t,
+          headers: const [
+            (4, 'البند'),
+            (2, 'العدد'),
+          ],
+          rows: [
+            OwnerRow(
+              t: t,
+              cells: [
+                ownerCell(t, 'المراجعات', flex: 4, strong: true),
+                ownerCell(t, dashDigits('${_total ?? 0}'), flex: 2),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: t.panel,
+            border: Border.all(color: t.line),
+            borderRadius: BorderRadius.circular(2),
+          ),
+          child: Text(
+            'السيرفر بيرجّع عدد المراجعات بس. حقول المراجعة نفسها '
+            '(النص، النجوم، صاحبها) لسه مش منشورة، فمفيش جدول بيتعرض هنا '
+            'ومفيش عمود متخمّن.',
+            style: t.p(11.5, FontWeight.w500, t.muted),
+          ),
+        ),
+      ],
+    );
+  }
+}

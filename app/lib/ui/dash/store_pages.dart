@@ -34,6 +34,7 @@ enum StorePageKind {
   ordersAdmin('orders-admin', 'الطلبات'),
   customersAdmin('customers', 'العملاء'),
   reportsAdmin('reports', 'التقارير'),
+  reviewsAdmin('reviews', 'المراجعات'),
   settings('settings', 'إعدادات اللوحة');
 
   const StorePageKind(this.segment, this.label);
@@ -87,6 +88,8 @@ enum StorePageKind {
       StorePageKind.customersAdmin => true,
       // The counts the owner reports on, for every app.
       StorePageKind.reportsAdmin => true,
+      // What customers said, for every app.
+      StorePageKind.reviewsAdmin => true,
     };
   }
 }
@@ -289,6 +292,11 @@ class _DashStorePageState extends State<DashStorePage> {
     ),
     StorePageKind.activity => DashAuditPage(
       t: Dash.of(context),
+      store: widget.store,
+    ),
+    StorePageKind.reviewsAdmin => DashReviewsAdminPage(
+      t: Dash.of(context),
+      app: app,
       store: widget.store,
     ),
     StorePageKind.reportsAdmin => DashReportsAdminPage(
