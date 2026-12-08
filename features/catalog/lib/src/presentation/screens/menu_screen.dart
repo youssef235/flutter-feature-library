@@ -19,7 +19,6 @@ class MenuScreen extends StatelessWidget {
     super.key,
     this.config = const CatalogConfig(),
     required this.onItemTap,
-    this.onSearch,
     this.cartBar,
   });
 
@@ -28,9 +27,6 @@ class MenuScreen extends StatelessWidget {
   /// Host navigation to the dish detail route; the cubit's selection is
   /// already open when this fires.
   final ValueChanged<String> onItemTap;
-
-  /// Host hook for the search button (shown only when provided).
-  final VoidCallback? onSearch;
 
   /// Pinned cart summary bar ("عرض السلة — ٣ أصناف"), built by the host
   /// from the cart feature's events (features never import each other,
@@ -57,7 +53,6 @@ class MenuScreen extends StatelessWidget {
               state: state,
               inset: inset,
               showRating: config.showRatings,
-              onSearch: onSearch,
               onItemTap: (id) {
                 context.read<CatalogCubit>().openItem(id);
                 onItemTap(id);
@@ -75,23 +70,31 @@ class _Ready extends StatelessWidget {
     required this.state,
     required this.inset,
     required this.showRating,
-    required this.onSearch,
     required this.onItemTap,
   });
 
   final CatalogState state;
   final double inset;
   final bool showRating;
-  final VoidCallback? onSearch;
   final ValueChanged<String> onItemTap;
 
   @override
   Widget build(BuildContext context) {
     final restaurant = state.menu!.restaurant;
     final items = state.visibleItems;
+    // The shelves read the whole menu, not the open tab: a discount or a new
+    // dish belongs on the home even when the customer is inside a section.
+    final all = state.menu!.items;
+    final discounted = all
+        .where((i) => i.originalPrice != null && i.originalPrice! > i.price)
+        .toList();
+    // The menu arrives in the owner's order, newest last, so the tail of the
+    // list is what was added most recently. The API sends no creation date
+    // yet, so this is order, not a timestamp.
+    final newest = all.reversed.take(2).toList();
     return Column(
       children: [
-        _Header(restaurant: restaurant, onSearch: onSearch),
+        _Header(restaurant: restaurant),
         Padding(
           padding: EdgeInsets.fromLTRB(inset, 12, inset, 0),
           child: _Facts(
@@ -121,7 +124,7 @@ class _Ready extends StatelessWidget {
         ),
         Expanded(
           child: items.isEmpty
-              ? const _MenuEmpty()
+              ? (state.isSearching ? const _NoResults() : const _MenuEmpty())
               : ListView(
                   padding: EdgeInsets.fromLTRB(
                     inset,
@@ -130,7 +133,32 @@ class _Ready extends StatelessWidget {
                     MidnightSize.navBar + 16,
                   ),
                   children: [
-                    if (items.length > 3) ...[
+                    if (state.isSearching) ...[
+                      _SectionTitle('نتائج البحث'),
+                      for (final item in items)
+                        MenuItemCard(
+                          item: item,
+                          onTap: () => onItemTap(item.id),
+                        ),
+                    ] else if (all.length > 3) ...[
+                      if (discounted.isNotEmpty) ...[
+                        _SectionTitle('خصومات'),
+                        _DishGrid(
+                          items: discounted.take(2).toList(),
+                          showRating: showRating,
+                          onTap: onItemTap,
+                          keyPrefix: 'catalog.deal.',
+                        ),
+                        const SizedBox(height: 18),
+                      ],
+                      _SectionTitle('أضيف حديثًا'),
+                      _DishGrid(
+                        items: newest,
+                        showRating: showRating,
+                        onTap: onItemTap,
+                        keyPrefix: 'catalog.new.',
+                      ),
+                      const SizedBox(height: 18),
                       _SectionTitle('الأكثر طلبًا'),
                       _DishGrid(
                         items: items.take(2).toList(),
@@ -168,10 +196,9 @@ class _Ready extends StatelessWidget {
 /// The brand block: the restaurant's name over its cuisines, with the one
 /// search affordance. No wave, no decoration.
 class _Header extends StatelessWidget {
-  const _Header({required this.restaurant, required this.onSearch});
+  const _Header({required this.restaurant});
 
   final Restaurant restaurant;
-  final VoidCallback? onSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -185,51 +212,97 @@ class _Header extends StatelessWidget {
           bottomRight: Radius.circular(MidnightAppRadius.header),
         ),
       ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      restaurant.name,
+                      key: const Key('catalog.brand'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: MidnightType.appBrand.copyWith(
+                        color: Midnight.brandInk,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      restaurant.cuisines,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: MidnightType.meta.copyWith(
+                        color: Midnight.brandInk.withValues(alpha: 0.85),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const _SearchField(),
+        ],
+      ),
+    );
+  }
+}
+
+/// The one search box on the home screen. It types straight into the cubit,
+/// so the list under it narrows while the customer types, and the tabs step
+/// aside until the box is cleared.
+class _SearchField extends StatefulWidget {
+  const _SearchField();
+
+  @override
+  State<_SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<_SearchField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: context.read<CatalogCubit>().state.query,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Midnight.brandInk.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(MidnightAppRadius.x10),
+      ),
       child: Row(
         children: [
+          AppIcon('ui_search', size: 18, color: Midnight.brandInk),
+          const SizedBox(width: 8),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  restaurant.name,
-                  key: const Key('catalog.brand'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: MidnightType.appBrand.copyWith(
-                    color: Midnight.brandInk,
-                  ),
+            child: TextField(
+              key: const Key('catalog.searchField'),
+              controller: _controller,
+              onChanged: context.read<CatalogCubit>().search,
+              textInputAction: TextInputAction.search,
+              style: MidnightType.meta.copyWith(color: Midnight.brandInk),
+              decoration: InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                hintText: 'دوّر على صنف',
+                hintStyle: MidnightType.meta.copyWith(
+                  color: Midnight.brandInk.withValues(alpha: 0.75),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  restaurant.cuisines,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: MidnightType.meta.copyWith(
-                    color: Midnight.brandInk.withValues(alpha: 0.85),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (onSearch != null) ...[
-            const SizedBox(width: 12),
-            GestureDetector(
-              key: const Key('catalog.search'),
-              onTap: onSearch,
-              behavior: HitTestBehavior.opaque,
-              child: Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Midnight.brandInk.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(MidnightAppRadius.x10),
-                ),
-                child: AppIcon('ui_search', size: 20, color: Midnight.brandInk),
               ),
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -694,6 +767,36 @@ class _WideDishCard extends StatelessWidget {
 /// The empty category block
 
 /// The empty category block: two lines, no illustration, no card.
+/// What the list says when the search box holds a word nothing matches.
+class _NoResults extends StatelessWidget {
+  const _NoResults();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'مفيش صنف بالاسم ده.',
+              textAlign: TextAlign.center,
+              style: MidnightType.sectionTitle.copyWith(color: Midnight.ink),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'جرّب كلمة تانية أو امسح البحث',
+              textAlign: TextAlign.center,
+              style: MidnightType.meta.copyWith(color: Midnight.muted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _MenuEmpty extends StatelessWidget {
   const _MenuEmpty();
 

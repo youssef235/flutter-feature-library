@@ -111,6 +111,7 @@ final class MenuItem {
     required this.name,
     required this.description,
     required this.price,
+    this.originalPrice,
     this.badge,
     this.rating,
     this.ratingCount,
@@ -126,6 +127,11 @@ final class MenuItem {
   final String name;
   final String description;
   final double price;
+
+  /// The price before the discount. Null when the dish is not discounted,
+  /// and null for every dish until the backend sends the field.
+  final double? originalPrice;
+
   final String? iconKey;
   final String? imageUrl;
   final String? badge;

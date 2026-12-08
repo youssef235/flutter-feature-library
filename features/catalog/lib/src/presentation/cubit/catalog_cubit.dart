@@ -60,6 +60,10 @@ final class CatalogCubit extends Cubit<CatalogState> {
   void selectCategory(String categoryId) =>
       emit(state.copyWith(selectedCategoryId: categoryId));
 
+  /// The menu screen's search box. An empty [query] hands the list back to
+  /// the category tabs.
+  void search(String query) => emit(state.copyWith(query: query));
+
   /// Opens the dish detail for [itemId] with a fresh selection.
   void openItem(String itemId) {
     final menu = state.menu;

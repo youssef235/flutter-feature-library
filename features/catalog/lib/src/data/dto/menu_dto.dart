@@ -41,6 +41,7 @@ final class MenuDto {
     name: json['name'] as String,
     description: json['description'] as String,
     price: (json['price'] as num).toDouble(),
+    originalPrice: (json['originalPrice'] as num?)?.toDouble(),
     badge: json['badge'] as String?,
     rating: (json['rating'] as num?)?.toDouble(),
     ratingCount: json['ratingCount'] as int?,

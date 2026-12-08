@@ -11,6 +11,7 @@ final class CatalogState {
     this.selectedCategoryId,
     this.selection,
     this.errorMessage,
+    this.query = '',
   });
 
   final CatalogStatus status;
@@ -24,9 +25,28 @@ final class CatalogState {
 
   final String? errorMessage;
 
-  /// Items of the selected category (empty before load).
-  List<MenuItem> get visibleItems =>
-      menu?.itemsOf(selectedCategoryId) ?? const [];
+  /// What the search box holds. Empty means the category tabs drive the list.
+  final String query;
+
+  /// True while the search box has something in it.
+  bool get isSearching => query.trim().isNotEmpty;
+
+  /// Items of the selected category (empty before load). While a search is
+  /// running the whole menu is searched, not only the open category, so a
+  /// dish is never hidden behind a tab the customer is not on.
+  List<MenuItem> get visibleItems {
+    final menu = this.menu;
+    if (menu == null) return const [];
+    final needle = query.trim().toLowerCase();
+    if (needle.isEmpty) return menu.itemsOf(selectedCategoryId);
+    return menu.items
+        .where(
+          (item) =>
+              item.name.toLowerCase().contains(needle) ||
+              item.description.toLowerCase().contains(needle),
+        )
+        .toList();
+  }
 
   CatalogState copyWith({
     CatalogStatus? status,
@@ -34,11 +54,13 @@ final class CatalogState {
     String? selectedCategoryId,
     DishSelection? Function()? selection,
     String? errorMessage,
+    String? query,
   }) => CatalogState(
     status: status ?? this.status,
     menu: menu ?? this.menu,
     selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
     selection: selection == null ? this.selection : selection(),
     errorMessage: errorMessage,
+    query: query ?? this.query,
   );
 }
