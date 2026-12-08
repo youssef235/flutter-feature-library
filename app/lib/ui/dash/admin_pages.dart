@@ -532,3 +532,128 @@ class _DashCustomersAdminPageState extends State<DashCustomersAdminPage> {
     );
   }
 }
+
+/// التقارير: the four counts the server keeps, laid out as a report rather
+/// than as cards. Nothing here is computed on the dashboard.
+class DashReportsAdminPage extends StatefulWidget {
+  const DashReportsAdminPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+
+  /// A test's fake; a real build reads the app's own connection.
+  final OwnerAdminApi? api;
+
+  @override
+  State<DashReportsAdminPage> createState() => _DashReportsAdminPageState();
+}
+
+class _DashReportsAdminPageState extends State<DashReportsAdminPage> {
+  OwnerSummary? _summary;
+  bool _loading = true;
+  String? _error;
+
+  OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final summary = await api.summary(widget.app.id);
+      if (!mounted) return;
+      setState(() {
+        _summary = summary;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = friendlyApiMessage(e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    final error = _error;
+    if (error != null) {
+      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+    }
+    final s = _summary!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('التقارير', style: t.a(19, FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text(
+          'أعداد التطبيق زي ما السيرفر راجعها دلوقتي. مفيش رقم محسوب هنا.',
+          style: t.p(11.5, FontWeight.w500, t.muted),
+        ),
+        const SizedBox(height: 16),
+        OwnerTable(
+          t: t,
+          headers: const [
+            (4, 'البند'),
+            (2, 'العدد'),
+          ],
+          rows: [
+            OwnerRow(
+              t: t,
+              cells: [
+                ownerCell(t, 'العملاء', flex: 4, strong: true),
+                ownerCell(t, dashDigits('${s.customers}'), flex: 2),
+              ],
+            ),
+            OwnerRow(
+              t: t,
+              cells: [
+                ownerCell(t, 'الطلبات', flex: 4, strong: true),
+                ownerCell(t, dashDigits('${s.orders}'), flex: 2),
+              ],
+            ),
+            OwnerRow(
+              t: t,
+              cells: [
+                ownerCell(t, 'الحجوزات', flex: 4, strong: true),
+                ownerCell(t, dashDigits('${s.bookings}'), flex: 2),
+              ],
+            ),
+            OwnerRow(
+              t: t,
+              cells: [
+                ownerCell(t, 'المراجعات', flex: 4, strong: true),
+                ownerCell(t, dashDigits('${s.reviews}'), flex: 2),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
