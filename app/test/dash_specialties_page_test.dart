@@ -74,6 +74,46 @@ class _Fake implements BookingAdminApi {
         if (s.id != specialtyId) s,
     ];
   }
+
+  // The venues side of the same client, unused by these tests.
+  @override
+  Future<List<BookingVenue>> venues(String appId) async => const [];
+
+  @override
+  Future<BookingVenue> createVenue(
+    String appId, {
+    required String name,
+    required String tags,
+    required double distanceKm,
+    required int priceFrom,
+  }) async => BookingVenue(
+    id: 'v1',
+    name: name,
+    tags: tags,
+    distanceKm: distanceKm,
+    priceFrom: priceFrom,
+    position: 1,
+  );
+
+  @override
+  Future<BookingVenue> updateVenue(
+    String appId,
+    String venueId, {
+    String? name,
+    String? tags,
+    double? distanceKm,
+    int? priceFrom,
+  }) async => BookingVenue(
+    id: venueId,
+    name: name ?? '',
+    tags: tags ?? '',
+    distanceKm: distanceKm ?? 0,
+    priceFrom: priceFrom ?? 0,
+    position: 1,
+  );
+
+  @override
+  Future<void> deleteVenue(String appId, String venueId) async {}
 }
 
 AppProject _app() => AppProject(

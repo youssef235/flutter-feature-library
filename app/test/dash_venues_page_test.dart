@@ -1,0 +1,224 @@
+import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/booking_admin_api.dart';
+import 'package:banna_app/ui/dash/booking_admin_pages.dart';
+import 'package:banna_app/ui/dash/shell.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/memory_apps_api.dart';
+
+class _Fake implements BookingAdminApi {
+  _Fake(this.items);
+
+  List<BookingVenue> items;
+  final List<String> calls = [];
+
+  @override
+  Future<List<BookingVenue>> venues(String appId) async {
+    calls.add('list');
+    return items;
+  }
+
+  @override
+  Future<BookingVenue> createVenue(
+    String appId, {
+    required String name,
+    required String tags,
+    required double distanceKm,
+    required int priceFrom,
+  }) async {
+    calls.add('create:$name:$tags:$distanceKm:$priceFrom');
+    final made = BookingVenue(
+      id: 'v${items.length + 1}',
+      name: name,
+      tags: tags,
+      distanceKm: distanceKm,
+      priceFrom: priceFrom,
+      position: items.length + 1,
+    );
+    items = [...items, made];
+    return made;
+  }
+
+  @override
+  Future<BookingVenue> updateVenue(
+    String appId,
+    String venueId, {
+    String? name,
+    String? tags,
+    double? distanceKm,
+    int? priceFrom,
+  }) async {
+    calls.add('update:$venueId:$name:$priceFrom');
+    items = [
+      for (final v in items)
+        v.id == venueId
+            ? BookingVenue(
+                id: v.id,
+                name: name ?? v.name,
+                tags: tags ?? v.tags,
+                distanceKm: distanceKm ?? v.distanceKm,
+                priceFrom: priceFrom ?? v.priceFrom,
+                position: v.position,
+              )
+            : v,
+    ];
+    return items.firstWhere((v) => v.id == venueId);
+  }
+
+  @override
+  Future<void> deleteVenue(String appId, String venueId) async {
+    calls.add('delete:$venueId');
+    items = [
+      for (final v in items)
+        if (v.id != venueId) v,
+    ];
+  }
+
+  @override
+  Future<List<BookingSpecialty>> specialties(String appId) async => const [];
+
+  @override
+  Future<BookingSpecialty> createSpecialty(
+    String appId, {
+    required String name,
+  }) async => BookingSpecialty(id: 'x', name: name, position: 0);
+
+  @override
+  Future<BookingSpecialty> renameSpecialty(
+    String appId,
+    String specialtyId, {
+    required String name,
+  }) async => BookingSpecialty(id: specialtyId, name: name, position: 0);
+
+  @override
+  Future<void> deleteSpecialty(String appId, String specialtyId) async {}
+}
+
+AppProject _app() => AppProject(
+  id: 'app-1',
+  name: 'صالون سارة',
+  templateId: 'bookings',
+  components: const ['booking_catalog', 'my_bookings'],
+  createdAt: 0,
+);
+
+Widget _page(_Fake api) => MaterialApp(
+  home: Builder(
+    builder: (context) => Scaffold(
+      body: SingleChildScrollView(
+        child: DashVenuesAdminPage(
+          t: Dash.of(context),
+          app: _app(),
+          store: AppsStore.memory(api: MemoryAppsApi()),
+          api: api,
+        ),
+      ),
+    ),
+  ),
+);
+
+BookingVenue _venue({
+  String id = 'v1',
+  String name = 'فرع المهندسين',
+  String tags = 'موقف',
+  double km = 2.5,
+  int price = 100,
+}) => BookingVenue(
+  id: id,
+  name: name,
+  tags: tags,
+  distanceKm: km,
+  priceFrom: price,
+  position: 1,
+);
+
+void main() {
+  testWidgets('a venue reads its tags, distance and price in Arabic digits', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_page(_Fake([_venue()])));
+    await tester.pumpAndSettle();
+
+    expect(find.text('فرع المهندسين'), findsOneWidget);
+    expect(find.text('موقف · ٢٫٥ كم · من ١٠٠ ج'), findsOneWidget);
+  });
+
+  testWidgets('adding a venue sends the four fields to the server', (
+    tester,
+  ) async {
+    final api = _Fake(const []);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('venue.add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('venue.field.name')), 'فرع الدقي');
+    await tester.enterText(find.byKey(const Key('venue.field.tags')), 'واي فاي');
+    await tester.enterText(find.byKey(const Key('venue.field.km')), '1.5');
+    await tester.enterText(find.byKey(const Key('venue.field.price')), '80');
+    await tester.tap(find.byKey(const Key('venue.save')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('create:فرع الدقي:واي فاي:1.5:80'));
+    expect(api.calls.last, 'list');
+    expect(find.text('فرع الدقي'), findsOneWidget);
+  });
+
+  testWidgets('a distance that is not a number never reaches the server', (
+    tester,
+  ) async {
+    final api = _Fake(const []);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('venue.add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('venue.field.name')), 'فرع');
+    await tester.enterText(find.byKey(const Key('venue.field.km')), 'بعيد');
+    await tester.enterText(find.byKey(const Key('venue.field.price')), '50');
+    await tester.tap(find.byKey(const Key('venue.save')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('venue.dialog.problem')), findsOneWidget);
+    expect(api.calls, ['list']);
+  });
+
+  testWidgets('editing opens with the venue filled in and saves the change', (
+    tester,
+  ) async {
+    final api = _Fake([_venue()]);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('venue.edit.v1')));
+    await tester.pumpAndSettle();
+    expect(find.text('تعديل الفرع'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('venue.field.price')), '120');
+    await tester.tap(find.byKey(const Key('venue.save')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('update:v1:فرع المهندسين:120'));
+    expect(find.text('موقف · ٢٫٥ كم · من ١٢٠ ج'), findsOneWidget);
+  });
+
+  testWidgets('deleting asks first, then removes the row', (tester) async {
+    final api = _Fake([_venue()]);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('venue.delete.v1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('venue.delete.confirm')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('delete:v1'));
+    expect(find.text('مفيش فروع على التطبيق ده لسه.'), findsOneWidget);
+  });
+
+  testWidgets('an empty list says so instead of a blank page', (tester) async {
+    await tester.pumpWidget(_page(_Fake(const [])));
+    await tester.pumpAndSettle();
+    expect(find.text('مفيش فروع على التطبيق ده لسه.'), findsOneWidget);
+  });
+}

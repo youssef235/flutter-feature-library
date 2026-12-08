@@ -84,6 +84,57 @@ void main() {
     expect(seen.single, 'DELETE /api/v1/booking-admin/app-1/specialties/sp1');
   });
 
+  test('venues come back with tags, distance and price', () async {
+    reply = [
+      {
+        'id': 'v1',
+        'name': 'فرع المهندسين',
+        'tags': 'موقف · واي فاي',
+        'distanceKm': 2.5,
+        'priceFrom': 100,
+        'position': 1,
+      },
+    ];
+    final list = await api.venues('app-1');
+    expect(seen.single, 'GET /api/v1/booking-admin/app-1/venues');
+    expect(list.single.name, 'فرع المهندسين');
+    expect(list.single.tags, 'موقف · واي فاي');
+    expect(list.single.distanceKm, 2.5);
+    expect(list.single.priceFrom, 100);
+  });
+
+  test('creating a venue sends its four fields', () async {
+    reply = {'id': 'v2', 'name': 'فرع الدقي', 'position': 2};
+    status = 201;
+    await api.createVenue(
+      'app-1',
+      name: 'فرع الدقي',
+      tags: 'موقف',
+      distanceKm: 1.5,
+      priceFrom: 80,
+    );
+    expect(seen.single, 'POST /api/v1/booking-admin/app-1/venues');
+    expect(jsonDecode(bodies.single), {
+      'name': 'فرع الدقي',
+      'tags': 'موقف',
+      'distanceKm': 1.5,
+      'priceFrom': 80,
+    });
+  });
+
+  test('a partial venue update sends only what changed', () async {
+    reply = {'id': 'v1', 'name': 'فرع المهندسين', 'position': 1};
+    await api.updateVenue('app-1', 'v1', priceFrom: 120);
+    expect(seen.single, 'PUT /api/v1/booking-admin/app-1/venues/v1');
+    expect(jsonDecode(bodies.single), {'priceFrom': 120});
+  });
+
+  test('a venue delete that answers 204 is a success', () async {
+    status = 204;
+    await api.deleteVenue('app-1', 'v1');
+    expect(seen.single, 'DELETE /api/v1/booking-admin/app-1/venues/v1');
+  });
+
   test('a 409 keeps the server code and sentence', () async {
     status = 409;
     reply = {

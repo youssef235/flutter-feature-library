@@ -80,5 +80,6 @@ void main() {
     expect(pages, contains('bookings'));
     // The booking app manages what its customers book, not only the bookings.
     expect(pages, contains('specialties'));
+    expect(pages, contains('venues'));
   });
 }
