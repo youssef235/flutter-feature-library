@@ -150,7 +150,7 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
                 : 'مفيش حجوزات بحالة «${_filter!.label}».',
           )
         else ...[
-          _Table(
+          OwnerTable(
             t: t,
             headers: const [
               (2, 'رقم الحجز'),
@@ -162,14 +162,14 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
             ],
             rows: [
               for (final b in _items)
-                _Row(
+                OwnerRow(
                   t: t,
                   cells: [
-                    _cell(t, _orDash(b.id), flex: 2, strong: true),
-                    _cell(t, _orDash(b.customerId), flex: 3),
-                    _cell(t, _orDash(b.serviceName), flex: 3),
-                    _cell(t, b.when, flex: 4),
-                    _cell(t, '${dashDigits('${b.remainingEgp}')} ج', flex: 2),
+                    ownerCell(t, _orDash(b.id), flex: 2, strong: true),
+                    ownerCell(t, _orDash(b.customerId), flex: 3),
+                    ownerCell(t, _orDash(b.serviceName), flex: 3),
+                    ownerCell(t, b.when, flex: 4),
+                    ownerCell(t, '${dashDigits('${b.remainingEgp}')} ج', flex: 2),
                     (2, _StateChip(t: t, state: b.state)),
                   ],
                   onTap: () => _open(b),
@@ -262,7 +262,7 @@ class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
     if (_items.isEmpty) {
       return _Empty(t: t, text: 'مفيش كوبونات على التطبيق ده لحد دلوقتي.');
     }
-    return _Table(
+    return OwnerTable(
       t: t,
       headers: const [
         (2, 'الكود'),
@@ -272,13 +272,13 @@ class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
       ],
       rows: [
         for (final c in _items)
-          _Row(
+          OwnerRow(
             t: t,
             cells: [
-              _cell(t, c.code, flex: 2, strong: true, ltr: true),
-              _cell(t, _orDash(c.title), flex: 4),
-              _cell(t, _orDash(c.validityLabel), flex: 4),
-              _cell(t, dashDigits('${c.uses}'), flex: 2),
+              ownerCell(t, c.code, flex: 2, strong: true, ltr: true),
+              ownerCell(t, _orDash(c.title), flex: 4),
+              ownerCell(t, _orDash(c.validityLabel), flex: 4),
+              ownerCell(t, dashDigits('${c.uses}'), flex: 2),
             ],
             onTap: () => showDialog<void>(
               context: context,
@@ -390,7 +390,7 @@ class _DashOwnerLoyaltyPageState extends State<DashOwnerLoyaltyPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Table(
+        OwnerTable(
           t: t,
           headers: const [
             (4, 'العميل'),
@@ -399,12 +399,12 @@ class _DashOwnerLoyaltyPageState extends State<DashOwnerLoyaltyPage> {
           ],
           rows: [
             for (final m in _items)
-              _Row(
+              OwnerRow(
                 t: t,
                 cells: [
-                  _cell(t, _orDash(m.customerId), flex: 4, strong: true),
-                  _cell(t, dashDigits('${m.points}'), flex: 2),
-                  _cell(t, dashDigits('${m.lifetimePoints}'), flex: 2),
+                  ownerCell(t, _orDash(m.customerId), flex: 4, strong: true),
+                  ownerCell(t, dashDigits('${m.points}'), flex: 2),
+                  ownerCell(t, dashDigits('${m.lifetimePoints}'), flex: 2),
                 ],
                 onTap: () => _open(m),
               ),
@@ -429,7 +429,7 @@ class _DashOwnerLoyaltyPageState extends State<DashOwnerLoyaltyPage> {
 // ------------------------------------------------------------------ widgets
 
 /// One table cell: the column's flex and the text in it.
-(int, Widget) _cell(
+(int, Widget) ownerCell(
   Dash t,
   String text, {
   int flex = 1,
@@ -466,8 +466,9 @@ String _day(String raw) {
 }
 
 /// One header row and its rows, inside the panel every admin table sits in.
-class _Table extends StatelessWidget {
-  const _Table({
+class OwnerTable extends StatelessWidget {
+  const OwnerTable({
+    super.key,
     required this.t,
     required this.headers,
     required this.rows,
@@ -477,7 +478,7 @@ class _Table extends StatelessWidget {
 
   /// `(flex, label)` per column, in reading order (right to left).
   final List<(int, String)> headers;
-  final List<_Row> rows;
+  final List<OwnerRow> rows;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -514,8 +515,13 @@ class _Table extends StatelessWidget {
   );
 }
 
-class _Row extends StatelessWidget {
-  const _Row({required this.t, required this.cells, this.onTap});
+class OwnerRow extends StatelessWidget {
+  const OwnerRow({
+    super.key,
+    required this.t,
+    required this.cells,
+    this.onTap,
+  });
 
   final Dash t;
 

@@ -7,6 +7,7 @@ import '../../apps_store.dart';
 import '../../store_admin_api.dart';
 import '../pui.dart';
 import 'shell.dart';
+import 'admin_pages.dart';
 import 'audit_page.dart';
 import 'settings_page.dart';
 import 'owner_pages.dart';
@@ -29,6 +30,7 @@ enum StorePageKind {
   notifications('notifications', 'الإشعارات'),
   payments('payments', 'إعدادات الدفع'),
   activity('activity', 'سجل النشاط'),
+  overview('overview', 'المتابعة'),
   settings('settings', 'إعدادات اللوحة');
 
   const StorePageKind(this.segment, this.label);
@@ -74,6 +76,8 @@ enum StorePageKind {
       StorePageKind.activity => true,
       // The settings the owner changes are per app, so every app has them.
       StorePageKind.settings => true,
+      // The numbers the owner reads first, for every app.
+      StorePageKind.overview => true,
     };
   }
 }
@@ -276,6 +280,11 @@ class _DashStorePageState extends State<DashStorePage> {
     ),
     StorePageKind.activity => DashAuditPage(
       t: Dash.of(context),
+      store: widget.store,
+    ),
+    StorePageKind.overview => DashOverviewPage(
+      t: Dash.of(context),
+      app: app,
       store: widget.store,
     ),
     StorePageKind.settings => DashSettingsPage(
