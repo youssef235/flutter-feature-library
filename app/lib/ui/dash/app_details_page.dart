@@ -963,13 +963,19 @@ class _Card extends StatelessWidget {
             ],
           ),
         ),
-        InkWell(
-          onTap: () => onTap(),
-          child: Text(
-            action,
-            style: t
-                .p(11.5, FontWeight.w600, t.ink)
-                .copyWith(decoration: TextDecoration.underline),
+        // Flexible so a longer action label wraps instead of pushing the row
+        // past the card: a new card must not cost a pixel anywhere.
+        Flexible(
+          child: InkWell(
+            onTap: () => onTap(),
+            child: Text(
+              action,
+              maxLines: 2,
+              textAlign: TextAlign.end,
+              style: t
+                  .p(11.5, FontWeight.w600, t.ink)
+                  .copyWith(decoration: TextDecoration.underline),
+            ),
           ),
         ),
       ],
