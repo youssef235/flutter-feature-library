@@ -1,0 +1,382 @@
+import 'package:app_core/app_core.dart';
+import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/owner_admin_api.dart';
+import 'package:banna_app/store_admin_api.dart' show Paged;
+import 'package:banna_app/ui/dash/owner_pages.dart';
+import 'package:banna_app/ui/dash/shell.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/memory_apps_api.dart';
+
+/// A page over a fake: what it asks for, what it shows, and what a failure
+/// reads like. The real routes are not live yet, so the page's own behaviour is
+/// what is proven here.
+class _FakeApi implements OwnerAdminApi {
+  final List<String> calls = [];
+
+  Paged<OwnerBooking> bookingsPage = const Paged(
+    items: [],
+    page: 0,
+    size: 20,
+    total: 0,
+  );
+  Paged<LoyaltyMember> membersPage = const Paged(
+    items: [],
+    page: 0,
+    size: 20,
+    total: 0,
+  );
+  List<OwnerCoupon> couponsList = const [];
+  List<CouponUse> uses = const [];
+  OwnerBooking? detail;
+
+  /// Thrown by every call when set.
+  Object? error;
+
+  void _maybeThrow() {
+    final e = error;
+    if (e != null) throw e;
+  }
+
+  @override
+  Future<Paged<OwnerBooking>> bookings(
+    String appId, {
+    BookingState? state,
+    int page = 0,
+    int size = 20,
+  }) async {
+    calls.add('bookings:${state?.wire ?? 'all'}:$page');
+    _maybeThrow();
+    return bookingsPage;
+  }
+
+  @override
+  Future<OwnerBooking> booking(String appId, String bookingId) async {
+    calls.add('booking:$bookingId');
+    _maybeThrow();
+    return detail ?? bookingsPage.items.first;
+  }
+
+  @override
+  Future<List<OwnerCoupon>> coupons(String appId) async {
+    calls.add('coupons');
+    _maybeThrow();
+    return couponsList;
+  }
+
+  @override
+  Future<List<CouponUse>> couponUses(
+    String appId,
+    String code, {
+    int limit = 50,
+  }) async {
+    calls.add('uses:$code');
+    _maybeThrow();
+    return uses;
+  }
+
+  @override
+  Future<Paged<LoyaltyMember>> members(
+    String appId, {
+    int page = 0,
+    int size = 20,
+  }) async {
+    calls.add('members:$page');
+    _maybeThrow();
+    return membersPage;
+  }
+
+  @override
+  Future<LoyaltyMember> member(String appId, String userId) async {
+    calls.add('member:$userId');
+    _maybeThrow();
+    return membersPage.items.first;
+  }
+}
+
+AppProject _app() => AppProject(
+  id: 'app-1234',
+  name: 'متجر ورد',
+  templateId: 'store',
+  components: const ['store_catalog', 'store_cart', 'loyalty'],
+  createdAt: 0,
+);
+
+OwnerBooking _booking({
+  String number = 'BK-1042',
+  String customerName = 'منة',
+  BookingState state = BookingState.confirmed,
+  int remaining = 225,
+}) => OwnerBooking(
+  id: 'b1',
+  number: number,
+  customerId: 'u9',
+  customerName: customerName,
+  serviceName: 'قص شعر',
+  specialistName: 'سارة',
+  venueName: 'فرع المهندسين',
+  dateLabel: 'الخميس ٢٧ نوفمبر',
+  timeLabel: '١١:٣٠',
+  period: 'morning',
+  durationMin: 30,
+  priceEgp: 300,
+  payNowEgp: 75,
+  remainingEgp: remaining,
+  paymentChoice: 'deposit',
+  state: state,
+  createdAt: '2026-11-24T10:00:00Z',
+);
+
+/// A page inside a scrollable body, with the dashboard's own tokens.
+Widget _host(Widget Function(BuildContext) build) => MaterialApp(
+  theme: Midnight.theme(MidnightTint.platform),
+  home: Scaffold(
+    body: SingleChildScrollView(
+      child: Builder(builder: (ctx) => build(ctx)),
+    ),
+  ),
+);
+
+AppsStore _store() {
+  final store = AppsStore.memory(api: MemoryAppsApi());
+  addTearDown(store.dispose);
+  return store;
+}
+
+void main() {
+  testWidgets('the bookings table shows a row per booking, and a filter asks '
+      'the server for that state', (tester) async {
+    final fake = _FakeApi()
+      ..bookingsPage = Paged(
+        items: [_booking()],
+        page: 0,
+        size: 20,
+        total: 1,
+      );
+    tester.view.physicalSize = const Size(1100, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _host(
+        (ctx) => DashOwnerBookingsPage(
+          t: Dash.of(ctx),
+          app: _app(),
+          store: _store(),
+          api: fake,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('BK-1042'), findsOneWidget);
+    expect(find.text('منة'), findsOneWidget);
+    expect(find.text('قص شعر'), findsOneWidget);
+    expect(find.text('الخميس ٢٧ نوفمبر — ١١:٣٠ ص'), findsOneWidget);
+    expect(find.text('مؤكد'), findsWidgets);
+    expect(fake.calls, ['bookings:all:0']);
+
+    // «ملغي» asks the server for that one state, not for everything.
+    await tester.tap(find.text('ملغي'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(fake.calls, ['bookings:all:0', 'bookings:canceled:0']);
+  });
+
+  testWidgets('an app with no bookings says so instead of showing a table', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        (ctx) => DashOwnerBookingsPage(
+          t: Dash.of(ctx),
+          app: _app(),
+          store: _store(),
+          api: _FakeApi(),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('مفيش حجوزات على التطبيق ده لحد دلوقتي.'), findsOneWidget);
+  });
+
+  testWidgets('a booking opens in full from its own route', (tester) async {
+    final fake = _FakeApi()
+      ..bookingsPage = Paged(
+        items: [_booking()],
+        page: 0,
+        size: 20,
+        total: 1,
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: Midnight.theme(MidnightTint.platform),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Builder(
+              builder: (ctx) => DashOwnerBookingsPage(
+                t: Dash.of(ctx),
+                app: _app(),
+                store: AppsStore.memory(api: MemoryAppsApi()),
+                api: fake,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.tap(find.text('BK-1042'));
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(fake.calls, contains('booking:b1'));
+    expect(find.text('حجز BK-1042'), findsOneWidget);
+    expect(find.text('فرع المهندسين'), findsOneWidget);
+    expect(find.text('٢٢٥ ج'), findsWidgets);
+  });
+
+  testWidgets('the coupons table shows the use count, and a coupon opens its '
+      'uses', (tester) async {
+    final fake = _FakeApi()
+      ..couponsList = const [
+        OwnerCoupon(
+          code: 'SEASON30',
+          title: '٣٠٪ خصم',
+          terms: 'على كل الأحذية',
+          validityLabel: 'ينتهي ١٥ ديسمبر',
+          validUntil: '2026-12-15',
+          uses: 4,
+        ),
+        OwnerCoupon(
+          code: 'FREESHIP',
+          title: 'شحن مجاني',
+          terms: '',
+          validityLabel: '',
+          validUntil: '',
+          uses: null,
+        ),
+      ]
+      ..uses = const [
+        CouponUse(customerId: 'u1', usedAt: '2026-11-20T09:00:00Z'),
+      ];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: Midnight.theme(MidnightTint.platform),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Builder(
+              builder: (ctx) => DashOwnerCouponsPage(
+                t: Dash.of(ctx),
+                app: _app(),
+                store: AppsStore.memory(api: MemoryAppsApi()),
+                api: fake,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('SEASON30'), findsOneWidget);
+    expect(find.text('٤'), findsOneWidget);
+    // A coupon with no count in the answer prints a dash, never a zero.
+    expect(find.text('—'), findsWidgets);
+
+    await tester.tap(find.text('SEASON30'));
+    await tester.pump(const Duration(milliseconds: 50));
+    // The dialog opens on its spinner, then draws what the route returned.
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(fake.calls, contains('uses:SEASON30'));
+    expect(find.text('u1'), findsOneWidget);
+    expect(find.text('2026-11-20'), findsOneWidget);
+  });
+
+  testWidgets('the loyalty table shows each member with their balance', (
+    tester,
+  ) async {
+    final fake = _FakeApi()
+      ..membersPage = const Paged(
+        items: [
+          LoyaltyMember(
+            customerId: 'u1',
+            customerName: 'منة',
+            points: 120,
+            lifetimePoints: 400,
+            tierLabel: 'فضي',
+            updatedAt: '2026-12-01T10:00:00Z',
+          ),
+        ],
+        page: 0,
+        size: 20,
+        total: 1,
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: Midnight.theme(MidnightTint.platform),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Builder(
+              builder: (ctx) => DashOwnerLoyaltyPage(
+                t: Dash.of(ctx),
+                app: _app(),
+                store: AppsStore.memory(api: MemoryAppsApi()),
+                api: fake,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('منة'), findsOneWidget);
+    expect(find.text('١٢٠'), findsOneWidget);
+    expect(find.text('٤٠٠'), findsOneWidget);
+    expect(find.text('فضي'), findsOneWidget);
+    expect(fake.calls, ['members:0']);
+  });
+
+  testWidgets('a refused route shows the server\'s own words and retries', (
+    tester,
+  ) async {
+    final fake = _FakeApi()
+      ..error = const ApiException(
+        'التطبيق ده مش ملكك.',
+        statusCode: 403,
+        code: 'FORBIDDEN',
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: Midnight.theme(MidnightTint.platform),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Builder(
+              builder: (ctx) => DashOwnerBookingsPage(
+                t: Dash.of(ctx),
+                app: _app(),
+                store: AppsStore.memory(api: MemoryAppsApi()),
+                api: fake,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('التطبيق ده مش ملكك.'), findsOneWidget);
+
+    fake.error = null;
+    fake.bookingsPage = Paged(
+      items: [_booking()],
+      page: 0,
+      size: 20,
+      total: 1,
+    );
+    await tester.tap(find.text('حاول تاني'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(fake.calls.length, 2);
+    expect(find.text('BK-1042'), findsOneWidget);
+  });
+}

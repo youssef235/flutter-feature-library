@@ -37,4 +37,29 @@ void main() {
     // The single legacy banner belongs to a catalog app, not to this one.
     expect(StorePageKind.banners.showsFor(app), isFalse);
   });
+
+  test('a bookings app gets the bookings page, and no coupon or loyalty page',
+      () {
+    final app = _app('bookings', [
+      'booking_catalog',
+      'booking_flow',
+      'my_bookings',
+    ]);
+    expect(StorePageKind.bookings.showsFor(app), isTrue);
+    expect(StorePageKind.coupons.showsFor(app), isFalse);
+    expect(StorePageKind.loyalty.showsFor(app), isFalse);
+  });
+
+  test('a restaurant app with the coupons and loyalty features gets both', () {
+    final app = _app('restaurant', ['catalog', 'cart', 'coupons', 'loyalty']);
+    expect(StorePageKind.coupons.showsFor(app), isTrue);
+    expect(StorePageKind.loyalty.showsFor(app), isTrue);
+    expect(StorePageKind.bookings.showsFor(app), isFalse);
+  });
+
+  test('a store app reaches its coupon page from the store feature too', () {
+    final app = _app('store', ['store_catalog', 'store_coupons']);
+    expect(StorePageKind.coupons.showsFor(app), isTrue);
+    expect(StorePageKind.loyalty.showsFor(app), isFalse);
+  });
 }

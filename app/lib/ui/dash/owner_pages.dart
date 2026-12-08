@@ -1,0 +1,1021 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../apps_store.dart';
+import '../../owner_admin_api.dart';
+import '../../store_admin_api.dart' show Paged;
+import '../pui.dart';
+import 'shell.dart';
+import 'store_pages.dart';
+
+/// The app's own data, read-only: the bookings it took, the coupons it offers
+/// and the loyalty members it has. The three endpoints behind these pages are
+/// scoped to the app's owner; a route that is not the owner's answers 403 and
+/// the page shows the server's own words instead of an empty table.
+///
+/// Nothing here writes: changing a booking's status, editing a coupon or
+/// adjusting points is not in the endpoints yet, so no button offers it.
+
+/// `حجوزات التطبيق`: one row per booking, filtered by the three states the
+/// endpoint accepts.
+class DashOwnerBookingsPage extends StatefulWidget {
+  const DashOwnerBookingsPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+
+  /// Injected by tests; the page otherwise reads the dashboard's own client.
+  final OwnerAdminApi? api;
+
+  @override
+  State<DashOwnerBookingsPage> createState() => _DashOwnerBookingsPageState();
+}
+
+class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
+  static const _size = 20;
+
+  BookingState? _filter;
+  List<OwnerBooking> _items = const [];
+  int _page = 0;
+  int _total = 0;
+  bool _loading = true;
+  String? _error;
+
+  OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final paged = await api.bookings(
+        widget.app.id,
+        state: _filter,
+        page: _page,
+        size: _size,
+      );
+      if (!mounted) return;
+      setState(() {
+        _items = paged.items;
+        _total = paged.total;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = storeErrorMessage(e);
+      });
+    }
+  }
+
+  void _pick(BookingState? state) {
+    if (_filter == state) return;
+    setState(() {
+      _filter = state;
+      _page = 0;
+    });
+    _load();
+  }
+
+  Future<void> _open(OwnerBooking booking) async {
+    final api = _api;
+    if (api == null) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _BookingDialog(t: widget.t, api: api, appId: widget.app.id, booking: booking),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _FilterChip(
+              t: t,
+              label: 'الكل',
+              on: _filter == null,
+              onTap: () => _pick(null),
+            ),
+            for (final s in [
+              BookingState.confirmed,
+              BookingState.canceled,
+              BookingState.completed,
+            ])
+              _FilterChip(
+                t: t,
+                label: s.label,
+                on: _filter == s,
+                onTap: () => _pick(s),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        if (_loading)
+          _Loading(t: t)
+        else if (_error != null)
+          _Notice(t: t, text: _error!, onRetry: _load)
+        else if (_items.isEmpty)
+          _Empty(
+            t: t,
+            text: _filter == null
+                ? 'مفيش حجوزات على التطبيق ده لحد دلوقتي.'
+                : 'مفيش حجوزات بحالة «${_filter!.label}».',
+          )
+        else ...[
+          _Table(
+            t: t,
+            headers: const [
+              (2, 'رقم الحجز'),
+              (3, 'العميل'),
+              (3, 'الخدمة'),
+              (4, 'الموعد'),
+              (2, 'المتبقي'),
+              (2, 'الحالة'),
+            ],
+            rows: [
+              for (final b in _items)
+                _Row(
+                  t: t,
+                  cells: [
+                    _cell(t, _orDash(b.number), flex: 2, strong: true),
+                    _cell(t, b.customer, flex: 3),
+                    _cell(t, _orDash(b.serviceName), flex: 3),
+                    _cell(t, b.when, flex: 4),
+                    _cell(t, '${dashDigits('${b.remainingEgp}')} ج', flex: 2),
+                    (2, _StateChip(t: t, state: b.state)),
+                  ],
+                  onTap: () => _open(b),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          StorePager(
+            t: t,
+            page: _page,
+            size: _size,
+            total: _total,
+            onPage: (p) {
+              setState(() => _page = p);
+              _load();
+            },
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// `الكوبونات`: every coupon the app offers and how many times it was used.
+class DashOwnerCouponsPage extends StatefulWidget {
+  const DashOwnerCouponsPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+  final OwnerAdminApi? api;
+
+  @override
+  State<DashOwnerCouponsPage> createState() => _DashOwnerCouponsPageState();
+}
+
+class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
+  List<OwnerCoupon> _items = const [];
+  bool _loading = true;
+  String? _error;
+
+  OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final items = await api.coupons(widget.app.id);
+      if (!mounted) return;
+      setState(() {
+        _items = items;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = storeErrorMessage(e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (_loading) return _Loading(t: t);
+    if (_error != null) return _Notice(t: t, text: _error!, onRetry: _load);
+    if (_items.isEmpty) {
+      return _Empty(t: t, text: 'مفيش كوبونات على التطبيق ده لحد دلوقتي.');
+    }
+    return _Table(
+      t: t,
+      headers: const [
+        (2, 'الكود'),
+        (4, 'العرض'),
+        (4, 'الصلاحية'),
+        (2, 'الاستخدامات'),
+      ],
+      rows: [
+        for (final c in _items)
+          _Row(
+            t: t,
+            cells: [
+              _cell(t, c.code, flex: 2, strong: true, ltr: true),
+              _cell(t, _orDash(c.title), flex: 4),
+              _cell(t, _orDash(c.validityLabel), flex: 4),
+              _cell(
+                t,
+                c.uses == null ? '—' : dashDigits('${c.uses}'),
+                flex: 2,
+              ),
+            ],
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (_) => _CouponUsesDialog(
+                t: t,
+                api: _api!,
+                appId: widget.app.id,
+                coupon: c,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// `الولاء`: the members of the app's loyalty programme, highest balance first.
+class DashOwnerLoyaltyPage extends StatefulWidget {
+  const DashOwnerLoyaltyPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+  final OwnerAdminApi? api;
+
+  @override
+  State<DashOwnerLoyaltyPage> createState() => _DashOwnerLoyaltyPageState();
+}
+
+class _DashOwnerLoyaltyPageState extends State<DashOwnerLoyaltyPage> {
+  static const _size = 20;
+
+  List<LoyaltyMember> _items = const [];
+  int _page = 0;
+  int _total = 0;
+  bool _loading = true;
+  String? _error;
+
+  OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final Paged<LoyaltyMember> paged = await api.members(
+        widget.app.id,
+        page: _page,
+        size: _size,
+      );
+      if (!mounted) return;
+      setState(() {
+        _items = paged.items;
+        _total = paged.total;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = storeErrorMessage(e);
+      });
+    }
+  }
+
+  Future<void> _open(LoyaltyMember m) async {
+    final api = _api;
+    if (api == null) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _MemberDialog(
+        t: widget.t,
+        api: api,
+        appId: widget.app.id,
+        member: m,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (_loading) return _Loading(t: t);
+    if (_error != null) return _Notice(t: t, text: _error!, onRetry: _load);
+    if (_items.isEmpty) {
+      return _Empty(t: t, text: 'مفيش أعضاء في برنامج الولاء لحد دلوقتي.');
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Table(
+          t: t,
+          headers: const [
+            (4, 'العميل'),
+            (2, 'الرصيد'),
+            (2, 'الإجمالي'),
+            (2, 'الفئة'),
+            (3, 'آخر نشاط'),
+          ],
+          rows: [
+            for (final m in _items)
+              _Row(
+                t: t,
+                cells: [
+                  _cell(t, m.customer, flex: 4, strong: true),
+                  _cell(t, dashDigits('${m.points}'), flex: 2),
+                  _cell(t, dashDigits('${m.lifetimePoints}'), flex: 2),
+                  _cell(t, _orDash(m.tierLabel), flex: 2),
+                  _cell(t, _day(m.updatedAt), flex: 3),
+                ],
+                onTap: () => _open(m),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        StorePager(
+          t: t,
+          page: _page,
+          size: _size,
+          total: _total,
+          onPage: (p) {
+            setState(() => _page = p);
+            _load();
+          },
+        ),
+      ],
+    );
+  }
+}
+
+// ------------------------------------------------------------------ widgets
+
+/// One table cell: the column's flex and the text in it.
+(int, Widget) _cell(
+  Dash t,
+  String text, {
+  int flex = 1,
+  bool strong = false,
+  bool ltr = false,
+}) {
+  final style = strong
+      ? t.p(12.5, FontWeight.w600, t.ink)
+      : t.p(12, FontWeight.w400, t.muted);
+  final label = Text(
+    text,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: style,
+  );
+  // A code is a value, not Arabic prose: an isolate keeps its letters and
+  // digits in order inside a right-to-left row.
+  return (
+    flex,
+    ltr ? Directionality(textDirection: TextDirection.ltr, child: label) : label,
+  );
+}
+
+String _orDash(String s) => s.isEmpty ? '—' : s;
+
+/// The day part of an ISO instant, or the label the server sent as it is.
+String _day(String raw) {
+  final s = raw.trim();
+  if (s.length >= 10 &&
+      RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(s)) {
+    return s.substring(0, 10);
+  }
+  return _orDash(s);
+}
+
+/// One header row and its rows, inside the panel every admin table sits in.
+class _Table extends StatelessWidget {
+  const _Table({
+    required this.t,
+    required this.headers,
+    required this.rows,
+  });
+
+  final Dash t;
+
+  /// `(flex, label)` per column, in reading order (right to left).
+  final List<(int, String)> headers;
+  final List<_Row> rows;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: t.panel,
+      border: Border.all(color: t.line),
+      borderRadius: BorderRadius.circular(2),
+    ),
+    child: Column(
+      children: [
+        Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: t.field,
+            border: Border(bottom: BorderSide(color: t.line)),
+          ),
+          child: Row(
+            children: [
+              for (final (flex, label) in headers)
+                Expanded(
+                  flex: flex,
+                  child: Text(
+                    label,
+                    style: t.p(11.5, FontWeight.w600, t.muted),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        for (final r in rows) r,
+      ],
+    ),
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row({required this.t, required this.cells, this.onTap});
+
+  final Dash t;
+
+  /// `(flex, cell)` per column, in the same order and flex as the header.
+  final List<(int, Widget)> cells;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Container(
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: t.line)),
+      ),
+      child: Row(
+        children: [
+          for (final (flex, cell) in cells) Expanded(flex: flex, child: cell),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The state word, in a tone that matches it.
+class _StateChip extends StatelessWidget {
+  const _StateChip({required this.t, required this.state});
+
+  final Dash t;
+  final BookingState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = switch (state) {
+      BookingState.confirmed => t.accent,
+      BookingState.completed => const Color(0xFF1F6F4A),
+      BookingState.canceled => const Color(0xFF8C1D18),
+      BookingState.unknown => t.muted,
+    };
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: tone.withValues(alpha: .12),
+          borderRadius: BorderRadius.circular(2),
+        ),
+        child: Text(state.label, style: t.p(11, FontWeight.w600, tone)),
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.t,
+    required this.label,
+    required this.on,
+    required this.onTap,
+  });
+
+  final Dash t;
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Container(
+      height: 34,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: on ? t.field : null,
+        border: Border.all(color: on ? t.ink : t.line),
+        borderRadius: BorderRadius.circular(2),
+      ),
+      child: Text(
+        label,
+        style: t.p(
+          12,
+          on ? FontWeight.w600 : FontWeight.w400,
+          on ? t.ink : t.muted,
+        ),
+      ),
+    ),
+  );
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading({required this.t});
+
+  final Dash t;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 40),
+    child: Center(
+      child: SizedBox(
+        width: 20,
+        height: 20,
+        child: CircularProgressIndicator(strokeWidth: 2, color: t.accent),
+      ),
+    ),
+  );
+}
+
+/// A failure with the server's own words and one way to try again.
+class _Notice extends StatelessWidget {
+  const _Notice({required this.t, required this.text, required this.onRetry});
+
+  final Dash t;
+  final String text;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: t.panel,
+      border: Border.all(color: t.line),
+      borderRadius: BorderRadius.circular(2),
+    ),
+    child: Row(
+      children: [
+        Expanded(child: Text(text, style: t.p(12.5, FontWeight.w400, t.ink))),
+        const SizedBox(width: 12),
+        PuiButton(label: 'حاول تاني', onPressed: onRetry, ghost: true),
+      ],
+    ),
+  );
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty({required this.t, required this.text});
+
+  final Dash t;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: t.panel,
+      border: Border.all(color: t.line),
+      borderRadius: BorderRadius.circular(2),
+    ),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: t.p(12.5, FontWeight.w400, t.muted),
+    ),
+  );
+}
+
+/// One booking in full: the row's facts plus what the customer paid and what
+/// is left, read again from the booking's own route.
+class _BookingDialog extends StatefulWidget {
+  const _BookingDialog({
+    required this.t,
+    required this.api,
+    required this.appId,
+    required this.booking,
+  });
+
+  final Dash t;
+  final OwnerAdminApi api;
+  final String appId;
+  final OwnerBooking booking;
+
+  @override
+  State<_BookingDialog> createState() => _BookingDialogState();
+}
+
+class _BookingDialogState extends State<_BookingDialog> {
+  OwnerBooking? _full;
+  String? _error;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (widget.booking.id.isEmpty) {
+      setState(() => _loading = false);
+      return;
+    }
+    try {
+      final full = await widget.api.booking(widget.appId, widget.booking.id);
+      if (!mounted) return;
+      setState(() {
+        _full = full;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = storeErrorMessage(e);
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    final b = _full ?? widget.booking;
+    return _Sheet(
+      t: t,
+      title: 'حجز ${_orDash(b.number)}',
+      loading: _loading,
+      error: _error,
+      rows: [
+        ('الحالة', b.state.label),
+        ('العميل', b.customer),
+        ('الخدمة', _orDash(b.serviceName)),
+        ('الأخصائي', _orDash(b.specialistName)),
+        ('الفرع', _orDash(b.venueName)),
+        ('الموعد', b.when),
+        ('المدة', b.durationMin == 0 ? '—' : '${dashDigits('${b.durationMin}')} دقيقة'),
+        ('السعر', '${dashDigits('${b.priceEgp}')} ج'),
+        ('اتدفع', '${dashDigits('${b.payNowEgp}')} ج'),
+        ('المتبقي', '${dashDigits('${b.remainingEgp}')} ج'),
+        ('طريقة الدفع', _orDash(b.paymentChoice)),
+        ('اتعمل', _day(b.createdAt)),
+      ],
+    );
+  }
+}
+
+/// One member in full: the balance, the lifetime total and the tier.
+class _MemberDialog extends StatefulWidget {
+  const _MemberDialog({
+    required this.t,
+    required this.api,
+    required this.appId,
+    required this.member,
+  });
+
+  final Dash t;
+  final OwnerAdminApi api;
+  final String appId;
+  final LoyaltyMember member;
+
+  @override
+  State<_MemberDialog> createState() => _MemberDialogState();
+}
+
+class _MemberDialogState extends State<_MemberDialog> {
+  LoyaltyMember? _full;
+  String? _error;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (widget.member.customerId.isEmpty) {
+      setState(() => _loading = false);
+      return;
+    }
+    try {
+      final full = await widget.api.member(widget.appId, widget.member.customerId);
+      if (!mounted) return;
+      setState(() {
+        _full = full;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = storeErrorMessage(e);
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = _full ?? widget.member;
+    return _Sheet(
+      t: widget.t,
+      title: 'عضو ${m.customer}',
+      loading: _loading,
+      error: _error,
+      rows: [
+        ('العميل', m.customer),
+        ('الرصيد', dashDigits('${m.points}')),
+        ('الإجمالي', dashDigits('${m.lifetimePoints}')),
+        ('الفئة', _orDash(m.tierLabel)),
+        ('آخر نشاط', _day(m.updatedAt)),
+      ],
+    );
+  }
+}
+
+/// The uses behind one coupon code.
+class _CouponUsesDialog extends StatefulWidget {
+  const _CouponUsesDialog({
+    required this.t,
+    required this.api,
+    required this.appId,
+    required this.coupon,
+  });
+
+  final Dash t;
+  final OwnerAdminApi api;
+  final String appId;
+  final OwnerCoupon coupon;
+
+  @override
+  State<_CouponUsesDialog> createState() => _CouponUsesDialogState();
+}
+
+class _CouponUsesDialogState extends State<_CouponUsesDialog> {
+  List<CouponUse> _uses = const [];
+  String? _error;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final uses = await widget.api.couponUses(
+        widget.appId,
+        widget.coupon.code,
+      );
+      if (!mounted) return;
+      setState(() {
+        _uses = uses;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = storeErrorMessage(e);
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: AlertDialog(
+        backgroundColor: t.panel,
+        title: Row(
+          children: [
+            Expanded(
+              child: Text(widget.coupon.code, style: t.a(16)),
+            ),
+            IconButton(
+              key: const Key('owner.dialog.close'),
+              onPressed: () => Navigator.of(context).pop(),
+              icon: Icon(Icons.close, size: 18, color: t.muted),
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: 420,
+          child: _loading
+              ? _Loading(t: t)
+              : _error != null
+              ? Text(_error!, style: t.p(12.5, FontWeight.w400, t.ink))
+              : _uses.isEmpty
+              ? Text(
+                  'الكود ده ما اتستعملش لسه.',
+                  style: t.p(12.5, FontWeight.w400, t.muted),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final u in _uses)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _orDash(u.customerId),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.p(12.5, FontWeight.w400, t.ink),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              _day(u.usedAt),
+                              style: t.p(11.5, FontWeight.w400, t.muted),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A titled sheet of label/value rows, the shape every detail opens in.
+class _Sheet extends StatelessWidget {
+  const _Sheet({
+    required this.t,
+    required this.title,
+    required this.rows,
+    required this.loading,
+    this.error,
+  });
+
+  final Dash t;
+  final String title;
+  final List<(String, String)> rows;
+  final bool loading;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: AlertDialog(
+      backgroundColor: t.panel,
+      title: Row(
+        children: [
+          Expanded(child: Text(title, style: t.a(16))),
+          if (loading)
+            SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2, color: t.accent),
+            ),
+          IconButton(
+            key: const Key('owner.dialog.close'),
+            onPressed: () => Navigator.of(context).pop(),
+            icon: Icon(Icons.close, size: 18, color: t.muted),
+          ),
+        ],
+      ),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(
+                    error!,
+                    style: t.p(12, FontWeight.w400, const Color(0xFF8C1D18)),
+                  ),
+                ),
+              for (final (label, value) in rows)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 110,
+                        child: Text(
+                          label,
+                          style: t.p(11.5, FontWeight.w400, t.muted),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          value,
+                          style: t.p(12.5, FontWeight.w400, t.ink),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

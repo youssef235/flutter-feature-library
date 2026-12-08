@@ -7,17 +7,23 @@ import '../../apps_store.dart';
 import '../../store_admin_api.dart';
 import '../pui.dart';
 import 'shell.dart';
+import 'owner_pages.dart';
 import 'store_banners_page.dart';
 import 'store_categories_page.dart';
 import 'store_notifications_page.dart';
 import 'store_payments_page.dart';
 import 'store_products_page.dart';
 
-/// The five screens the dashboard gained over the store-admin endpoints.
+/// The screens the dashboard gained over the app's own admin endpoints: the
+/// store's content, the bookings it took, its coupons and its loyalty members,
+/// and the two settings pages.
 enum StorePageKind {
   products('products', 'المنتجات'),
   categories('categories', 'الأقسام'),
   banners('banners', 'البنرات'),
+  bookings('bookings', 'الحجوزات'),
+  coupons('coupons', 'الكوبونات'),
+  loyalty('loyalty', 'الولاء'),
   notifications('notifications', 'الإشعارات'),
   payments('payments', 'إعدادات الدفع');
 
@@ -48,6 +54,15 @@ enum StorePageKind {
       // The list when the app picked the feature; the older single banner
       // otherwise, which is what a catalog app still carries.
       StorePageKind.banners => app.components.contains('banners') || hasCatalog,
+      // The bookings the app took: the booking features, whatever set of them
+      // it composed.
+      StorePageKind.bookings =>
+        app.components.contains('my_bookings') ||
+            app.components.any((c) => c.startsWith('booking')),
+      StorePageKind.coupons =>
+        app.components.contains('coupons') ||
+            app.components.contains('store_coupons'),
+      StorePageKind.loyalty => app.components.contains('loyalty'),
       StorePageKind.notifications => app.components.contains('notifications'),
       // Payment is per app, so this page is always there.
       StorePageKind.payments => true,
@@ -222,6 +237,21 @@ class _DashStorePageState extends State<DashStorePage> {
       store: widget.store,
     ),
     StorePageKind.banners => DashStoreBannersPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.bookings => DashOwnerBookingsPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.coupons => DashOwnerCouponsPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.loyalty => DashOwnerLoyaltyPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,
