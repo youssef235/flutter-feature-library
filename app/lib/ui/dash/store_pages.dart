@@ -7,13 +7,15 @@ import '../../apps_store.dart';
 import '../../store_admin_api.dart';
 import '../pui.dart';
 import 'shell.dart';
+import 'store_banners_page.dart';
 import 'store_categories_page.dart';
 import 'store_products_page.dart';
 
 /// The five screens the dashboard gained over the store-admin endpoints.
 enum StorePageKind {
   products('products', 'المنتجات'),
-  categories('categories', 'الأقسام');
+  categories('categories', 'الأقسام'),
+  banners('banners', 'البنرات');
 
   const StorePageKind(this.segment, this.label);
 
@@ -35,6 +37,10 @@ enum StorePageKind {
     final hasCatalog = app.components.contains('store_catalog');
     return switch (this) {
       StorePageKind.products || StorePageKind.categories => hasCatalog,
+      // The list when the app picked the feature; the older single banner
+      // otherwise, which is what a catalog app still carries.
+      StorePageKind.banners =>
+        app.components.contains('banners') || hasCatalog,
     };
   }
 }
@@ -206,6 +212,11 @@ class _DashStorePageState extends State<DashStorePage> {
       categoryFilter: widget.route.category,
     ),
     StorePageKind.categories => DashStoreCategoriesPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.banners => DashStoreBannersPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,
