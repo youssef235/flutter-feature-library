@@ -6,6 +6,7 @@ import 'composition_closure.dart';
 import 'presets/presets.dart';
 import 'api_base.dart';
 import 'apps_store.dart';
+import 'ui/dash/store_pages.dart';
 import 'feature_groups.dart';
 import 'version_guard.dart';
 import 'push/push_service.dart';
@@ -1139,7 +1140,20 @@ class _BannaAppState extends State<BannaApp> {
       // end user never meets an error screen for a screen that is off.
       onGenerateRoute: BuildConfig.isGenerated
           ? (settings) => _homeInsteadOf(settings, routeMap)
-          : _platformRoute,
+          : (settings) {
+              // The app's admin pages are linkable: #/apps/<appId>/<page>.
+              final storeRoute = StoreRoute.parse(settings.name);
+              if (storeRoute != null) {
+                return MaterialPageRoute<void>(
+                  settings: settings,
+                  builder: (_) => DashStorePage(
+                    route: storeRoute,
+                    store: AppsStore.instance,
+                  ),
+                );
+              }
+              return _platformRoute(settings);
+            },
       routes: {
         ..._guarded(routeMap),
         // Deep link to a preview: the same iframe panel, on its own page.

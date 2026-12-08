@@ -1,0 +1,771 @@
+import 'package:app_core/app_core.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../apps_api.dart';
+import '../../apps_store.dart';
+import '../../store_admin_api.dart';
+import '../pui.dart';
+import 'shell.dart';
+import 'store_products_page.dart';
+
+/// The five screens the dashboard gained over the store-admin endpoints.
+enum StorePageKind {
+  products('products', 'المنتجات');
+
+  const StorePageKind(this.segment, this.label);
+
+  final String segment;
+  final String label;
+
+  static StorePageKind? bySegment(String s) {
+    for (final k in values) {
+      if (k.segment == s) return k;
+    }
+    return null;
+  }
+
+  /// Whether the app has the surface behind this page. A hidden page is not
+  /// reachable by a direct link either: the address answers «مش موجودة».
+  bool showsFor(AppProject app) {
+    // Data-driven, never the template's name: the pages exist when the app
+    // carries the catalog feature the endpoints serve.
+    final hasCatalog = app.components.contains('store_catalog');
+    return switch (this) {
+      StorePageKind.products => hasCatalog,
+    };
+  }
+}
+
+/// `#/apps/<appId>/<page>`. Anything else is not a store page.
+class StoreRoute {
+  const StoreRoute(this.appId, this.kind);
+
+  final String appId;
+  final StorePageKind kind;
+
+  String get routeName => '/apps/$appId/${kind.segment}';
+
+  static StoreRoute? parse(String? name) {
+    if (name == null) return null;
+    final path = name.split('?').first;
+    final parts = path.split('/').where((s) => s.isNotEmpty).toList();
+    if (parts.length != 3 || parts[0] != 'apps') return null;
+    final kind = StorePageKind.bySegment(parts[2]);
+    if (kind == null) return null;
+    return StoreRoute(parts[1], kind);
+  }
+}
+
+/// The shell every store page opens in: the app's name on top, the five pages
+/// down the side, the page itself in the middle.
+class DashStorePage extends StatefulWidget {
+  const DashStorePage({
+    super.key,
+    required this.route,
+    required this.store,
+  });
+
+  final StoreRoute route;
+  final AppsStore store;
+
+  @override
+  State<DashStorePage> createState() => _DashStorePageState();
+}
+
+class _DashStorePageState extends State<DashStorePage> {
+  @override
+  void initState() {
+    super.initState();
+    final store = widget.store;
+    if (!store.loaded && !store.loading) {
+      Future.microtask(store.load);
+    }
+  }
+
+  void _go(StorePageKind kind) {
+    Navigator.of(context).pushReplacementNamed(
+      StoreRoute(widget.route.appId, kind).routeName,
+    );
+  }
+
+  void _back(AppProject? app) {
+    if (app == null) {
+      Navigator.of(context).pushNamedAndRemoveUntil('/apps', (_) => false);
+      return;
+    }
+    Navigator.of(context).pushReplacementNamed('/apps/${app.id}');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Dash.of(context);
+    return ListenableBuilder(
+      listenable: widget.store,
+      builder: (context, _) {
+        final store = widget.store;
+        final app = store.byId(widget.route.appId);
+        if (app == null) {
+          return PuiScaffold(
+            child: Center(
+              child: store.loading || !store.loaded
+                  ? const CircularProgressIndicator()
+                  : StoreMessage(
+                      t: t,
+                      text: store.loadError ?? 'التطبيق ده مش موجود في حسابك.',
+                      action: 'رجوع',
+                      onAction: () => _back(null),
+                    ),
+            ),
+          );
+        }
+        if (!widget.route.kind.showsFor(app)) {
+          return PuiScaffold(
+            child: Center(
+              child: StoreMessage(
+                t: t,
+                text: 'الصفحة دي مش موجودة في التطبيق ده.',
+                action: 'رجوع للتطبيق',
+                onAction: () => _back(app),
+              ),
+            ),
+          );
+        }
+        final width = MediaQuery.sizeOf(context).width;
+        final wide = width >= 900;
+        final body = _bodyFor(app);
+        return PuiScaffold(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 48),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _TopBar(
+                  t: t,
+                  app: app,
+                  kind: widget.route.kind,
+                  onBack: () => _back(app),
+                ),
+                const SizedBox(height: 20),
+                if (wide)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 220,
+                        child: _Nav(
+                          t: t,
+                          app: app,
+                          current: widget.route.kind,
+                          onGo: _go,
+                          onApp: () => _back(app),
+                        ),
+                      ),
+                      const SizedBox(width: 28),
+                      Expanded(child: body),
+                    ],
+                  )
+                else ...[
+                  _Nav(
+                    t: t,
+                    app: app,
+                    current: widget.route.kind,
+                    onGo: _go,
+                    onApp: () => _back(app),
+                  ),
+                  const SizedBox(height: 20),
+                  body,
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _bodyFor(AppProject app) => switch (widget.route.kind) {
+    StorePageKind.products => DashStoreProductsPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+  };
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.t,
+    required this.app,
+    required this.kind,
+    required this.onBack,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final StorePageKind kind;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      InkWell(
+        onTap: onBack,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Icon(Icons.arrow_forward, size: 20, color: t.muted),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(app.name, style: t.a(22)),
+            const SizedBox(height: 4),
+            Text(kind.label, style: t.p(12, FontWeight.w400, t.muted)),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _Nav extends StatelessWidget {
+  const _Nav({
+    required this.t,
+    required this.app,
+    required this.current,
+    required this.onGo,
+    required this.onApp,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final StorePageKind current;
+  final void Function(StorePageKind) onGo;
+  final VoidCallback onApp;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      for (final k in StorePageKind.values)
+        if (k.showsFor(app)) k,
+    ];
+    return Container(
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line),
+        borderRadius: BorderRadius.circular(2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _row('التطبيق', current: false, onTap: onApp),
+          for (final k in items)
+            _row(k.label, current: k == current, onTap: () => onGo(k)),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(String label, {required bool current, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: current ? null : onTap,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: t.line)),
+          color: current ? t.field : null,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.p(
+                  12.5,
+                  current ? FontWeight.w600 : FontWeight.w400,
+                  current ? t.ink : t.muted,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A centered sentence with one way out. Used for the pages that cannot show
+/// their content (a missing app, a page the app does not have).
+class StoreMessage extends StatelessWidget {
+  const StoreMessage({
+    super.key,
+    required this.t,
+    required this.text,
+    this.action,
+    this.onAction,
+  });
+
+  final Dash t;
+  final String text;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(text, textAlign: TextAlign.center, style: t.p(12.5, FontWeight.w400, t.muted)),
+      if (action != null && onAction != null) ...[
+        const SizedBox(height: 14),
+        PuiButton(label: action!, onPressed: onAction, ghost: true),
+      ],
+    ],
+  );
+}
+
+/// A red bar with the server's own message. Every page uses it for a failure,
+/// and the caller decides what to reload.
+void storeSnack(BuildContext context, String message, {bool ok = false}) {
+  final t = Dash.of(context);
+  ScaffoldMessenger.of(context)
+    ..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(
+        backgroundColor: ok ? const Color(0xFF1F6F4A) : const Color(0xFF8C1D18),
+        duration: const Duration(seconds: 4),
+        content: Text(
+          message,
+          style: t.p(12.5, FontWeight.w400, const Color(0xFFFFFFFF)),
+        ),
+      ),
+    );
+}
+
+/// The server's message for a failed call, verbatim, and the code for the
+/// caller that needs to branch on it.
+String storeErrorMessage(Object e) => e is ApiException
+    ? (e.message.isEmpty ? 'حصل خطأ غير متوقع.' : e.message)
+    : 'مش قادر أوصل للسيرفر. جرّب تاني.';
+
+String? storeErrorCode(Object e) => e is ApiException ? e.code : null;
+
+/// `حذف ...؟` behind a confirm. True only when the person pressed the
+/// destructive word.
+Future<bool> storeConfirm(
+  BuildContext context, {
+  required String title,
+  required String confirm,
+  String cancel = 'إلغاء',
+}) async {
+  final t = Dash.of(context);
+  final answer = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: AlertDialog(
+        backgroundColor: t.panel,
+        title: Text(title, style: t.a(16)),
+        content: const SizedBox.shrink(),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(cancel, style: t.p(12.5, FontWeight.w400, t.muted)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(
+              confirm,
+              style: t.p(12.5, FontWeight.w600, const Color(0xFF8C1D18)),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+  return answer ?? false;
+}
+
+/// The pager under every list: `‹ 1 2 3 ›` and «عرض X من Y».
+class StorePager extends StatelessWidget {
+  const StorePager({
+    super.key,
+    required this.t,
+    required this.page,
+    required this.size,
+    required this.total,
+    required this.onPage,
+  });
+
+  final Dash t;
+  final int page;
+  final int size;
+  final int total;
+  final void Function(int) onPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = total <= 0 ? 1 : ((total + size - 1) ~/ size);
+    final first = total == 0 ? 0 : page * size + 1;
+    final last = (page * size + size).clamp(0, total);
+    return Row(
+      children: [
+        Text(
+          'عرض ${dashDigits('$first')} من ${dashDigits('$total')}',
+          style: t.p(11.5, FontWeight.w400, t.muted),
+        ),
+        const Spacer(),
+        if (pages > 1) ...[
+          _pageButton(t, '‹', page > 0 ? () => onPage(page - 1) : null),
+          for (var i = 0; i < pages; i++)
+            if (i == page || (i - page).abs() <= 1 || i == pages - 1)
+              _pageButton(
+                t,
+                dashDigits('${i + 1}'),
+                i == page ? null : () => onPage(i),
+                current: i == page,
+              ),
+          _pageButton(
+            t,
+            '›',
+            last < total ? () => onPage(page + 1) : null,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _pageButton(
+    Dash t,
+    String label,
+    VoidCallback? onTap, {
+    bool current = false,
+  }) => InkWell(
+    onTap: onTap,
+    child: Container(
+      width: 30,
+      height: 30,
+      margin: const EdgeInsets.symmetric(horizontal: 2),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: current ? t.field : null,
+        border: Border.all(color: t.line),
+        borderRadius: BorderRadius.circular(2),
+      ),
+      child: Text(
+        label,
+        style: t.p(
+          11.5,
+          current ? FontWeight.w600 : FontWeight.w400,
+          current ? t.ink : t.muted,
+        ),
+      ),
+    ),
+  );
+}
+
+/// A labelled field for the page forms. The error line under it is the
+/// server's own message, so the person sees the same words the API used.
+class StoreField extends StatelessWidget {
+  const StoreField({
+    super.key,
+    required this.t,
+    required this.label,
+    required this.controller,
+    this.hint,
+    this.error,
+    this.multiline = false,
+    this.keyboard,
+    this.required = false,
+  });
+
+  final Dash t;
+  final String label;
+  final TextEditingController controller;
+  final String? hint;
+  final String? error;
+  final bool multiline;
+  final TextInputType? keyboard;
+  final bool required;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        children: [
+          Text(label, style: t.p(11.5, FontWeight.w600, t.ink)),
+          if (required)
+            Text(' *', style: t.p(11.5, FontWeight.w600, t.accent)),
+        ],
+      ),
+      const SizedBox(height: 6),
+      Container(
+        decoration: BoxDecoration(
+          color: t.field,
+          border: Border.all(
+            color: error == null ? t.line : const Color(0xFF8C1D18),
+          ),
+          borderRadius: BorderRadius.circular(2),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+        child: TextField(
+          controller: controller,
+          maxLines: multiline ? 4 : 1,
+          keyboardType: keyboard,
+          style: t.p(12.5, FontWeight.w400, t.ink),
+          decoration: InputDecoration(
+            border: InputBorder.none,
+            isDense: true,
+            hintText: hint,
+            hintStyle: t.p(12, FontWeight.w400, t.muted),
+          ),
+        ),
+      ),
+      if (error != null) ...[
+        const SizedBox(height: 4),
+        Text(error!, style: t.p(11, FontWeight.w400, const Color(0xFF8C1D18))),
+      ],
+    ],
+  );
+}
+
+/// The image field: pick a file, upload it first, keep the returned URL. The
+/// picture the server would serve is what the preview shows.
+class StoreImageField extends StatefulWidget {
+  const StoreImageField({
+    super.key,
+    required this.t,
+    required this.label,
+    required this.url,
+    required this.onChanged,
+    required this.upload,
+    this.ratio,
+  });
+
+  final Dash t;
+  final String label;
+  final String? url;
+  final ValueChanged<String?> onChanged;
+
+  /// Uploads the bytes and answers the URL the record stores.
+  final Future<String> Function(List<int> bytes, String filename, String contentType)
+  upload;
+  final double? ratio;
+
+  @override
+  State<StoreImageField> createState() => _StoreImageFieldState();
+}
+
+class _StoreImageFieldState extends State<StoreImageField> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _pick() async {
+    if (_busy) return;
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (picked == null) return;
+    final bytes = await picked.readAsBytes();
+    if (bytes.length > 5 * 1024 * 1024) {
+      setState(() => _error = 'الصورة أكبر من ٥ ميجا. اختار صورة أصغر.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final name = picked.name.isEmpty ? 'image.png' : picked.name;
+      final type = picked.mimeType ?? _typeOf(name);
+      final url = await widget.upload(bytes, name, type);
+      if (!mounted) return;
+      widget.onChanged(url);
+      setState(() => _busy = false);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = storeErrorMessage(e);
+      });
+    }
+  }
+
+  static String _typeOf(String name) {
+    final lower = name.toLowerCase();
+    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    if (lower.endsWith('.gif')) return 'image/gif';
+    return 'image/png';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    final url = widget.url ?? '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(widget.label, style: t.p(11.5, FontWeight.w600, t.ink)),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Container(
+              width: widget.ratio == null ? 48 : 96,
+              height: widget.ratio == null ? 48 : 96 / (widget.ratio ?? 1),
+              decoration: BoxDecoration(
+                color: t.field,
+                border: Border.all(color: t.line),
+                borderRadius: BorderRadius.circular(2),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: url.isEmpty
+                  ? Icon(Icons.image_outlined, size: 20, color: t.muted)
+                  : Image.network(
+                      url,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) =>
+                          Icon(Icons.broken_image_outlined, size: 18, color: t.muted),
+                    ),
+            ),
+            const SizedBox(width: 12),
+            PuiButton(
+              label: url.isEmpty ? 'اختار صورة' : 'تغيير',
+              onPressed: _busy ? null : _pick,
+              loading: _busy,
+              ghost: true,
+            ),
+            if (url.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              PuiButton(
+                label: 'إزالة',
+                onPressed: _busy ? null : () => widget.onChanged(null),
+                ghost: true,
+              ),
+            ],
+          ],
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 4),
+          Text(_error!, style: t.p(11, FontWeight.w400, const Color(0xFF8C1D18))),
+        ],
+      ],
+    );
+  }
+}
+
+/// A list of short strings typed one at a time and added with Enter.
+class StoreChipsField extends StatefulWidget {
+  const StoreChipsField({
+    super.key,
+    required this.t,
+    required this.label,
+    required this.values,
+    required this.onChanged,
+    this.hint,
+  });
+
+  final Dash t;
+  final String label;
+  final List<String> values;
+  final ValueChanged<List<String>> onChanged;
+  final String? hint;
+
+  @override
+  State<StoreChipsField> createState() => _StoreChipsFieldState();
+}
+
+class _StoreChipsFieldState extends State<StoreChipsField> {
+  final _c = TextEditingController();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _add() {
+    final v = _c.text.trim();
+    if (v.isEmpty) return;
+    if (widget.values.contains(v)) {
+      _c.clear();
+      return;
+    }
+    widget.onChanged([...widget.values, v]);
+    _c.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(widget.label, style: t.p(11.5, FontWeight.w600, t.ink)),
+        const SizedBox(height: 6),
+        Container(
+          decoration: BoxDecoration(
+            color: t.field,
+            border: Border.all(color: t.line),
+            borderRadius: BorderRadius.circular(2),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          child: TextField(
+            controller: _c,
+            style: t.p(12.5, FontWeight.w400, t.ink),
+            onSubmitted: (_) => _add(),
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              isDense: true,
+              hintText: widget.hint ?? 'اكتب واضغط Enter',
+              hintStyle: t.p(12, FontWeight.w400, t.muted),
+            ),
+          ),
+        ),
+        if (widget.values.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final v in widget.values)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: t.shade,
+                    border: Border.all(color: t.line),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(v, style: t.p(11.5, FontWeight.w400, t.ink)),
+                      const SizedBox(width: 6),
+                      InkWell(
+                        onTap: () => widget.onChanged(
+                          [...widget.values]..remove(v),
+                        ),
+                        child: Icon(Icons.close, size: 14, color: t.muted),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The admin endpoints, over the same client and session token the rest of the
+/// dashboard uses. Null when the store has no HTTP api (a memory-only test
+/// store), so a page can say so instead of throwing.
+StoreAdminApi? adminApiOf(AppsStore store) {
+  final api = store.api;
+  return api is HttpAppsApi ? StoreAdminApi(api.client) : null;
+}
