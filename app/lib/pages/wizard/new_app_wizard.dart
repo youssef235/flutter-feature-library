@@ -358,11 +358,18 @@ class _NewAppWizardState extends State<NewAppWizard> {
                           0.0,
                           double.infinity,
                         );
-                        return SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(vertical: gap),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(minHeight: room),
-                            child: Center(child: capped(body)),
+                        return Scrollbar(
+                          // A visible bar: at a laptop height the step scrolls,
+                          // and without it the last field looked like the end of
+                          // the page instead of something below the fold.
+                          thumbVisibility: true,
+                          child: SingleChildScrollView(
+                            primary: true,
+                            padding: const EdgeInsets.symmetric(vertical: gap),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: room),
+                              child: Center(child: capped(body)),
+                            ),
                           ),
                         );
                       },
