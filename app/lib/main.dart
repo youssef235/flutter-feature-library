@@ -681,6 +681,19 @@ class _BannaAppState extends State<BannaApp> {
         setState(() {
           _themeMode = mode;
           _locale = locale;
+          // The preview has to behave exactly like the shipped app: without
+          // theme_mode composed, the Settings picker owns the Midnight
+          // tokens (host/generated_app.dart does the same). Setting only
+          // ThemeMode left a chosen "داكن" with a light app.
+          if (!widget.features.any((f) => f.id == 'theme_mode')) {
+            MidnightThemeConfig.light = switch (mode) {
+              ThemeMode.light => true,
+              ThemeMode.dark => false,
+              ThemeMode.system => WidgetsBinding
+                      .instance.platformDispatcher.platformBrightness ==
+                  Brightness.light,
+            };
+          }
         });
       },
       onLightChanged: (light) {
@@ -868,7 +881,10 @@ class _BannaAppState extends State<BannaApp> {
       scaffoldMessengerKey: PushService.instance.messengerKey,
       theme: theme,
       darkTheme: theme,
-      themeMode: ThemeMode.light,
+      // The tokens draw light and dark, so the Material theme follows them.
+      themeMode: _themeMode == ThemeMode.system
+          ? (MidnightThemeConfig.light ? ThemeMode.light : ThemeMode.dark)
+          : _themeMode,
       // Arabic is the app's language: without delegates and a supported
       // locale, Material's own words (the back button's label, pickers) stay
       // English inside an Arabic screen.
@@ -1130,6 +1146,9 @@ class _BannaAppState extends State<BannaApp> {
     // The wide details page shows the preview beside it, built exactly like
     // the framed full-page one.
     if (embed != null) return _embedApp(embed.templateId!, routeMap);
+    // Back on the builder: a preview's dark pick must not tint the builder's
+    // own screens (darkModeEnabled = false keeps the platform light).
+    MidnightThemeConfig.light = true;
     return MaterialApp(
       title: BuildConfig.title,
       navigatorKey: _navigatorKey,
