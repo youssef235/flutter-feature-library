@@ -4,7 +4,6 @@ import 'package:app_core/app_core.dart';
 import '../platform_flags.dart';
 
 import '../apps_store.dart';
-import '../build_config.dart';
 import '../ui/pui.dart';
 import 'wizard/custom_color_dialog.dart';
 
@@ -29,7 +28,6 @@ class _DesignSectionState extends State<DesignSection> {
   String? _card;
   String? _background;
   bool _dark = false;
-  String _font = '';
   bool _saving = false;
   bool _saved = false;
 
@@ -56,8 +54,6 @@ class _DesignSectionState extends State<DesignSection> {
     _card = hex('cardColor');
     _background = hex('backgroundColor');
     _dark = widget.app.settings['themeMode'] == 'dark';
-    final font = widget.app.settings['fontFamily'];
-    _font = font is String ? font : '';
   }
 
   Color? _color(String? hex) =>
@@ -71,7 +67,6 @@ class _DesignSectionState extends State<DesignSection> {
     await widget.store.setTheme(
       widget.app.id,
       themeMode: _dark ? 'dark' : 'light',
-      fontFamily: _font,
       primaryColor: _primary,
       secondaryColor: _secondary,
       cardColor: _card,
@@ -139,20 +134,6 @@ class _DesignSectionState extends State<DesignSection> {
                 const SizedBox(width: 8),
                 _modeChip('غامق', true, const Key('design.mode.dark')),
               ],
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'الخط',
-            style: TextStyle(color: Pui.ink, fontSize: 12, height: 1.4),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final entry in BuildConfig.fonts.entries)
-                _fontChip(entry.key, entry.value.$1),
             ],
           ),
           const SizedBox(height: 16),
@@ -278,39 +259,6 @@ class _DesignSectionState extends State<DesignSection> {
               ),
             ),
         ],
-      ),
-    );
-  }
-
-  /// One font the owner can pick. The chip itself is drawn in that family, so
-  /// the choice is read before it is made.
-  Widget _fontChip(String id, String label) {
-    final chosen = _font == id || (_font.isEmpty && id == 'plex');
-    final family = BuildConfig.fonts[id]!.$2;
-    return InkWell(
-      key: Key('design.font.$id'),
-      onTap: () async {
-        if (chosen) return;
-        setState(() => _font = id);
-        await _save();
-      },
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: chosen ? Pui.surface2 : Pui.surface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: chosen ? Pui.accent : Pui.line),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: family,
-            color: chosen ? Pui.accent : Pui.ink,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
       ),
     );
   }

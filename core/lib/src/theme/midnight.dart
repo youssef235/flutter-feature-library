@@ -118,13 +118,6 @@ final class MidnightTint {
 abstract final class MidnightThemeConfig {
   /// Generated apps default to a light, neutral look; the platform stays dark.
   static bool light = false;
-
-  /// The two families the app draws with. An owner picks them in the dashboard
-  /// and the generated app is built with the choice; the Atelier type scale
-  /// reads these instead of hard-coding a family, so one pick moves every
-  /// heading and every line of body text together.
-  static String displayFont = 'Alexandria';
-  static String textFont = 'IBMPlexSansArabic';
   static Color? primary;
   static Color? secondary;
 
@@ -313,7 +306,7 @@ abstract final class Midnight {
   static Color _darken(Color c, double amount) =>
       _mix(c, const Color(0xFF000000), amount);
 
-  static String get font => MidnightThemeConfig.textFont;
+  static const String font = 'IBMPlexSansArabic';
 
   static ThemeData theme(MidnightTint tint) {
     final base = ThemeData(
@@ -342,11 +335,11 @@ abstract final class Midnight {
 /// The Atelier type scale (mobile): the approved spec sizes, line heights,
 /// weights and tracking, set in the two families it names.
 abstract final class MidnightType {
-  static String get displayFamily => MidnightThemeConfig.displayFont;
-  static String get textFamily => MidnightThemeConfig.textFont;
+  static const String displayFamily = 'Alexandria';
+  static const String textFamily = 'IBMPlexSansArabic';
 
   /// Hero headline: 27 / 34, 700, -0.02em.
-  static TextStyle get displayXl => TextStyle(
+  static const TextStyle displayXl = TextStyle(
     fontFamily: displayFamily,
     fontSize: 27,
     height: 34 / 27,
@@ -355,7 +348,7 @@ abstract final class MidnightType {
   );
 
   /// The store's own name in the app bar: 24, 700, -0.02em.
-  static TextStyle get brand => TextStyle(
+  static const TextStyle brand = TextStyle(
     fontFamily: displayFamily,
     fontSize: 24,
     fontWeight: FontWeight.w700,
@@ -363,7 +356,7 @@ abstract final class MidnightType {
   );
 
   /// Section heading: 14.5 / 22, 600, -0.01em.
-  static TextStyle get section => TextStyle(
+  static const TextStyle section = TextStyle(
     fontFamily: textFamily,
     fontSize: 14.5,
     height: 22 / 14.5,
@@ -372,7 +365,7 @@ abstract final class MidnightType {
   );
 
   /// A product name or row title: 12.5 / 18, 600.
-  static TextStyle get bodyStrong => TextStyle(
+  static const TextStyle bodyStrong = TextStyle(
     fontFamily: textFamily,
     fontSize: 12.5,
     height: 18 / 12.5,
@@ -380,7 +373,7 @@ abstract final class MidnightType {
   );
 
   /// Running text: 12 / 17, 500.
-  static TextStyle get body => TextStyle(
+  static const TextStyle body = TextStyle(
     fontFamily: textFamily,
     fontSize: 12,
     height: 17 / 12,
@@ -388,14 +381,14 @@ abstract final class MidnightType {
   );
 
   /// Inline links ("عرض الكل"): 11.5, 500.
-  static TextStyle get link => TextStyle(
+  static const TextStyle link = TextStyle(
     fontFamily: textFamily,
     fontSize: 11.5,
     fontWeight: FontWeight.w500,
   );
 
   /// Field and nav labels: 10 / 14, 400.
-  static TextStyle get label => TextStyle(
+  static const TextStyle label = TextStyle(
     fontFamily: textFamily,
     fontSize: 10,
     height: 14 / 10,
@@ -406,7 +399,7 @@ abstract final class MidnightType {
   ///
   /// No tracking: Arabic joins its letters, and a Latin brand name inside an
   /// Arabic line inherited the tracking and read as "P a y m o b".
-  static TextStyle get micro => TextStyle(
+  static const TextStyle micro = TextStyle(
     fontFamily: textFamily,
     fontSize: 9.5,
     height: 13 / 9.5,
@@ -414,7 +407,7 @@ abstract final class MidnightType {
   );
 
   /// The app header's own name: 17 Alexandria 600, white on the brand.
-  static TextStyle get appBrand => TextStyle(
+  static const TextStyle appBrand = TextStyle(
     fontFamily: displayFamily,
     fontSize: 17,
     height: 22 / 17,
@@ -422,7 +415,7 @@ abstract final class MidnightType {
   );
 
   /// A section heading in the app: 15 Alexandria 600, with a count beside it.
-  static TextStyle get sectionTitle => TextStyle(
+  static const TextStyle sectionTitle = TextStyle(
     fontFamily: displayFamily,
     fontSize: 15,
     height: 20 / 15,
@@ -430,7 +423,7 @@ abstract final class MidnightType {
   );
 
   /// A product, dish or service name inside a card: 13/600, two lines.
-  static TextStyle get cardName => TextStyle(
+  static const TextStyle cardName = TextStyle(
     fontFamily: textFamily,
     fontSize: 13,
     height: 18 / 13,
@@ -438,7 +431,7 @@ abstract final class MidnightType {
   );
 
   /// Rating, time, colour count: 11/400, muted.
-  static TextStyle get meta => TextStyle(
+  static const TextStyle meta = TextStyle(
     fontFamily: textFamily,
     fontSize: 11,
     height: 15 / 11,
@@ -446,7 +439,7 @@ abstract final class MidnightType {
   );
 
   /// The price: 15/700 in the brand, tabular.
-  static TextStyle get price => TextStyle(
+  static const TextStyle price = TextStyle(
     fontFamily: textFamily,
     fontSize: 15,
     height: 20 / 15,
@@ -454,7 +447,7 @@ abstract final class MidnightType {
   );
 
   /// A filter chip: 12, 600 when it is the active one.
-  static TextStyle get chip => TextStyle(
+  static const TextStyle chip = TextStyle(
     fontFamily: textFamily,
     fontSize: 12,
     height: 16 / 12,
@@ -462,7 +455,7 @@ abstract final class MidnightType {
   );
 
   /// The search field's hint: 12.5.
-  static TextStyle get searchHint => TextStyle(
+  static const TextStyle searchHint = TextStyle(
     fontFamily: textFamily,
     fontSize: 12.5,
     height: 18 / 12.5,
@@ -470,7 +463,7 @@ abstract final class MidnightType {
   );
 
   /// A bottom-bar label. The one place under 11, per the reference.
-  static TextStyle get navLabel => TextStyle(
+  static const TextStyle navLabel = TextStyle(
     fontFamily: textFamily,
     fontSize: 10,
     height: 14 / 10,
@@ -478,7 +471,7 @@ abstract final class MidnightType {
   );
 
   /// A badge printed on a photo: 10/700.
-  static TextStyle get badge => TextStyle(
+  static const TextStyle badge = TextStyle(
     fontFamily: textFamily,
     fontSize: 10,
     height: 14 / 10,

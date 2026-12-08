@@ -555,7 +555,6 @@ class AppsStore extends ChangeNotifier {
   Future<void> setTheme(
     String id, {
     String? themeMode,
-    String? fontFamily,
     String? primaryColor,
     String? secondaryColor,
     String? cardColor,
@@ -567,13 +566,6 @@ class AppsStore extends ChangeNotifier {
     if (app == null || uid == null || api == null) return;
     final settings = _settingsWith(app, app.components);
     if (themeMode != null) settings['themeMode'] = themeMode;
-    if (fontFamily != null) {
-      if (fontFamily.isEmpty) {
-        settings.remove('fontFamily');
-      } else {
-        settings['fontFamily'] = fontFamily;
-      }
-    }
     settings['primaryColor'] = primaryColor ?? '';
     settings['secondaryColor'] = secondaryColor ?? '';
     settings['cardColor'] = cardColor ?? '';

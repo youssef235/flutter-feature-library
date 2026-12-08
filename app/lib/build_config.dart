@@ -62,28 +62,6 @@ class BuildConfig {
   static const _card = String.fromEnvironment('BANNA_CARD');
   static const _background = String.fromEnvironment('BANNA_BG');
 
-  /// The owner's font pick, as the dashboard saves it. The generated app is
-  /// built with it and draws every heading and body line in that family.
-  static const _font = String.fromEnvironment('BANNA_FONT');
-
-  /// The bundled families an owner can choose, in the order the dashboard
-  /// shows them: id, the name in the picker, and the family Flutter draws.
-  static const Map<String, (String, String)> fonts = {
-    'plex': ('IBM Plex Sans Arabic', 'IBMPlexSansArabic'),
-    'alexandria': ('Alexandria', 'Alexandria'),
-    'cairo': ('Cairo', 'Cairo'),
-    'noto': ('Noto Sans Arabic', 'NotoSansArabic'),
-  };
-
-  /// Applies one font id to both type families. An unknown or empty id leaves
-  /// the Atelier defaults alone, so an old app keeps the look it shipped with.
-  static void applyFont(String id) {
-    final pick = fonts[id.trim().toLowerCase()];
-    if (pick == null) return;
-    MidnightThemeConfig.displayFont = pick.$2;
-    MidnightThemeConfig.textFont = pick.$2;
-  }
-
   /// The embedded preview (its own page in an iframe) looks the way the
   /// generated app does: light, in the template's colour. It sets this for
   /// its own process only; the platform page never calls it.
@@ -104,7 +82,6 @@ class BuildConfig {
       if (look['b'] != null) 'backgroundColor': '#${look['b']}',
     };
     MidnightThemeConfig.apply(colors);
-    if (look['f'] != null) applyFont(look['f']!);
     // Dark mode is hidden (platform_flags.dart): a preview always renders the
     // light look, whatever an older app's saved theme says.
     final mode = darkModeEnabled ? look['m'] : 'light';
@@ -117,7 +94,6 @@ class BuildConfig {
 
   /// Applies the app's chosen colors before any feature builds.
   static void applyTheme() {
-    applyFont(_font);
     MidnightThemeConfig.apply({
       'primaryColor': _primary,
       'secondaryColor': _secondary,

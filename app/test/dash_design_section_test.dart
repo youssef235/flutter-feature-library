@@ -139,17 +139,4 @@ void main() {
       EmbedRoute.lookOf(store.byId(id)!.settings, name: store.byId(id)!.name),
     );
   });
-
-  testWidgets('a font pick saves on the app so the next build draws it', (
-    tester,
-  ) async {
-    final (store, id) = await _pumpDetails(tester);
-    expect(store.byId(id)!.settings['fontFamily'], isNull);
-    await tester.tap(find.byKey(const Key('design.font.cairo')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(store.byId(id)!.settings['fontFamily'], 'cairo');
-    final chip = tester.widget<Text>(find.text('Cairo'));
-    expect(chip.style?.fontFamily, 'Cairo');
-  });
 }
