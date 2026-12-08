@@ -12,44 +12,44 @@
 /// Feature id -> 3D icon asset, one file per icon (two features may share).
 const Map<String, String> featureIcon3d = <String, String>{
   // الحساب والإعدادات
-  'auth': 'assets/feature_icons/lock.png',
-  'profile': 'assets/feature_icons/boy.png',
-  'settings': 'assets/feature_icons/setting.png',
-  'notifications': 'assets/feature_icons/megaphone.png',
-  'theme_mode': 'assets/feature_icons/moon.png',
-  'addresses': 'assets/feature_icons/location.png',
+  'auth': 'assets/feature_icons/lock.webp',
+  'profile': 'assets/feature_icons/boy.webp',
+  'settings': 'assets/feature_icons/setting.webp',
+  'notifications': 'assets/feature_icons/megaphone.webp',
+  'theme_mode': 'assets/feature_icons/moon.webp',
+  'addresses': 'assets/feature_icons/location.webp',
 
   // الحجز
-  'booking_branches': 'assets/feature_icons/map-pin.png',
-  'booking_catalog': 'assets/feature_icons/notebook.png',
-  'booking_chat': 'assets/feature_icons/chat-bubble.png',
-  'booking_flow': 'assets/feature_icons/calender.png',
-  'booking_rating': 'assets/feature_icons/star.png',
-  'booking_reminders': 'assets/feature_icons/clock.png',
-  'booking_search': 'assets/feature_icons/zoom.png',
-  'my_bookings': 'assets/feature_icons/file-text.png',
-  'orders': 'assets/feature_icons/file-text.png',
-  'rating': 'assets/feature_icons/star.png',
+  'booking_branches': 'assets/feature_icons/map-pin.webp',
+  'booking_catalog': 'assets/feature_icons/notebook.webp',
+  'booking_chat': 'assets/feature_icons/chat-bubble.webp',
+  'booking_flow': 'assets/feature_icons/calender.webp',
+  'booking_rating': 'assets/feature_icons/star.webp',
+  'booking_reminders': 'assets/feature_icons/clock.webp',
+  'booking_search': 'assets/feature_icons/zoom.webp',
+  'my_bookings': 'assets/feature_icons/file-text.webp',
+  'orders': 'assets/feature_icons/file-text.webp',
+  'rating': 'assets/feature_icons/star.webp',
 
   // المطعم
-  'catalog': 'assets/feature_icons/takeaway-cup.png',
-  'cart': 'assets/feature_icons/bag.png',
-  'favorites': 'assets/feature_icons/heart.png',
-  'coupons': 'assets/feature_icons/card.png',
-  'loyalty': 'assets/feature_icons/medal.png',
-  'support': 'assets/feature_icons/chat-text.png',
+  'catalog': 'assets/feature_icons/takeaway-cup.webp',
+  'cart': 'assets/feature_icons/bag.webp',
+  'favorites': 'assets/feature_icons/heart.webp',
+  'coupons': 'assets/feature_icons/card.webp',
+  'loyalty': 'assets/feature_icons/medal.webp',
+  'support': 'assets/feature_icons/chat-text.webp',
 
   // المتجر
-  'store_catalog': 'assets/feature_icons/cube.png',
-  'store_cart': 'assets/feature_icons/bag.png',
-  'store_coupons': 'assets/feature_icons/card.png',
-  'store_favorites': 'assets/feature_icons/heart.png',
-  'store_orders': 'assets/feature_icons/file-text.png',
-  'store_payment': 'assets/feature_icons/wallet.png',
-  'store_support': 'assets/feature_icons/chat-text.png',
+  'store_catalog': 'assets/feature_icons/cube.webp',
+  'store_cart': 'assets/feature_icons/bag.webp',
+  'store_coupons': 'assets/feature_icons/card.webp',
+  'store_favorites': 'assets/feature_icons/heart.webp',
+  'store_orders': 'assets/feature_icons/file-text.webp',
+  'store_payment': 'assets/feature_icons/wallet.webp',
+  'store_support': 'assets/feature_icons/chat-text.webp',
 
   // الرئيسية
-  'banners': 'assets/feature_icons/picture.png',
+  'banners': 'assets/feature_icons/picture.webp',
 };
 
 /// The icon asset for a feature id, or null when it has none yet.

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../apps_store.dart';
 import '../template_art.dart';
 import '../ui/dash/shell.dart' show dashDigits;
+import '../ui/fade_image.dart';
 import '../ui/pui.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -428,10 +429,10 @@ class TypeCard extends StatelessWidget {
     final art = ClipPath(
       clipper: const _WaveClipper(),
       child: path != null
-          ? Image.asset(
+          ? FadeImage(
               path,
-              height: double.infinity,
               width: double.infinity,
+              height: double.infinity,
               fit: BoxFit.cover,
             )
           : _ArtFallback(template: template),

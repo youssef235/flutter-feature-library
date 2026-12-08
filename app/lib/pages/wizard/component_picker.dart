@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../apps_store.dart';
 import '../../components_screen.dart';
 import '../../component_info.dart';
+import '../../ui/fade_image.dart';
 import '../../ui/feature_icon_assets.dart';
 import '../../component_requires.dart';
 import '../labels.dart';
@@ -33,6 +34,7 @@ enum _PickFilter { all, chosen, notChosen }
 
 class ComponentPickerState extends State<ComponentPicker> {
   String _query = '';
+  bool _warmed = false;
   _PickFilter _filter = _PickFilter.all;
   final Set<String> _collapsed = {};
 
@@ -67,6 +69,17 @@ class ComponentPickerState extends State<ComponentPicker> {
       if (!widget.selected.remove(id)) widget.selected.add(id);
     });
     widget.onChanged();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_warmed) return;
+    _warmed = true;
+    for (final f in _allowed) {
+      final path = featureIcon3dFor(f.id);
+      if (path != null) precacheImage(AssetImage(path), context);
+    }
   }
 
   @override
@@ -422,14 +435,11 @@ class _ComponentCard extends StatelessWidget {
     );
     final mark = iconPath == null
         ? fallback
-        : Image.asset(
+        : FadeImage(
             iconPath,
             width: 68,
             height: 68,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.medium,
-            excludeFromSemantics: true,
-            errorBuilder: (_, _, _) => fallback,
+            errorBuilder: (_) => fallback,
           );
     final meta = [
       'بيضيف: ${screensLabel(screens)}',
@@ -453,19 +463,25 @@ class _ComponentCard extends StatelessWidget {
             ),
           );
     final button = Container(
-      height: 32,
+      height: 34,
       padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: BoxDecoration(
-        color: on ? const Color(0xFFF1F5F9) : const Color(0xFF2563EB),
+        color: on ? const Color(0xFFE2E8F0) : const Color(0xFF2563EB),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
-        on ? 'مضاف ✓' : 'إضافة',
-        style: TextStyle(
-          color: on ? const Color(0xFF0F172A) : Colors.white,
-          fontSize: 12.5,
-          fontWeight: FontWeight.w800,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            on ? 'مضاف ✓' : 'إضافة',
+            style: TextStyle(
+              color: on ? const Color(0xFF0F172A) : Colors.white,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              height: 1,
+            ),
+          ),
+        ],
       ),
     );
     return Semantics(
@@ -534,6 +550,12 @@ class _ComponentCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      SizedBox(
+                        height: 96,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                       Text(
                         title,
                         maxLines: 2,
@@ -567,6 +589,9 @@ class _ComponentCard extends StatelessWidget {
                           color: Color(0xFF94A3B8),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                          ],
                         ),
                       ),
                       if (hintText != null) ...[
