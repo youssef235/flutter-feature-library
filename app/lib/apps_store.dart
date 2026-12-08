@@ -889,6 +889,33 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
+  /// Hands the app's own signing key to the owner. The server's link works
+  /// once and dies after five minutes, so the file is fetched and saved in the
+  /// same press; a second try on the same link comes back 410.
+  Future<KeystoreDownload> downloadKeystore(String id) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    if (app == null || uid == null || api == null) {
+      throw const AppsFailure('مفيش تطبيق نصدّر له مفتاح.');
+    }
+    try {
+      final file = await api.exportKeystore(uid, id);
+      // A browser that cannot save the file still has to show the passwords:
+      // they are the only copy the owner will ever get.
+      final saved = await saveBytes(file.bytes, file.fileName);
+      return KeystoreDownload(file, saved: saved);
+    } on ApiException catch (e) {
+      if (e.statusCode == 410 || e.code == 'SIGNING_LINK_INVALID') {
+        throw const AppsFailure('اللينك انتهى، اضغط تاني.');
+      }
+      if (e.statusCode == 404 || e.statusCode == 401 || e.statusCode == 501) {
+        throw const AppsFailure('المفتاح مش متاح.');
+      }
+      throw AppsFailure(friendlyApiMessage(e));
+    }
+  }
+
   /// Same as [downloadApk] for an unsigned iOS build: the file is a zip that
   /// holds the app without a signature, so it cannot be installed on an
   /// iPhone until someone signs it with an Apple Developer account.
@@ -1132,4 +1159,13 @@ class AppsFailure implements Exception {
 
   @override
   String toString() => message;
+}
+
+/// A signing key the server handed over, plus whether this platform could put
+/// the file on disk. The passwords inside [file] are shown once either way.
+class KeystoreDownload {
+  const KeystoreDownload(this.file, {required this.saved});
+
+  final KeystoreFile file;
+  final bool saved;
 }

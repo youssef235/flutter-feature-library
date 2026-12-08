@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' as http_parser;
@@ -64,9 +65,19 @@ abstract interface class MultipartApiClient {
   });
 }
 
+/// Optional capability: download a binary body (the app's signing key) with
+/// the same bearer token every other call carries. Kept apart from
+/// [ApiClient] so existing implementers are unaffected.
+abstract interface class BinaryApiClient {
+  /// GETs [path] and returns the raw bytes. A non-2xx answer is raised as an
+  /// [ApiException] with its status and code, exactly like [ApiClient.getJson].
+  Future<Uint8List> getBytes(String path, {Map<String, String>? headers});
+}
+
 /// `package:http` backed implementation. Features receive whichever
 /// implementation the host configures; they never construct their own.
-final class HttpApiClient implements ApiClient, MultipartApiClient {
+final class HttpApiClient
+    implements ApiClient, MultipartApiClient, BinaryApiClient {
   HttpApiClient({required String baseUrl, http.Client? client})
     : _baseUri = Uri.parse(baseUrl),
       _client = _GuardedClient(client ?? http.Client());
@@ -114,6 +125,24 @@ final class HttpApiClient implements ApiClient, MultipartApiClient {
       headers: _headers(headers),
     );
     return _decodeAny(response);
+  }
+
+  @override
+  Future<Uint8List> getBytes(
+    String path, {
+    Map<String, String>? headers,
+  }) async {
+    final response = await _client.get(
+      _resolve(path),
+      headers: _headers(headers),
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      // Reuse the JSON error mapping so 410/SIGNING_LINK_INVALID keeps its
+      // message and machine code; it always throws for a non-2xx answer.
+      _decodeAny(response);
+      throw ApiException(_genericMessage, statusCode: response.statusCode);
+    }
+    return response.bodyBytes;
   }
 
   @override

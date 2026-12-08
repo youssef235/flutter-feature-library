@@ -524,6 +524,11 @@ abstract interface class AppsApi {
   /// only the alias and the certificate fingerprint.
   Future<SigningInfo> signing(String userId, String appId);
 
+  /// Hands the app's signing key over. The server answers with a link that
+  /// lives five minutes and works a single time, so the bytes are fetched
+  /// right away with the owner's own token.
+  Future<KeystoreFile> exportKeystore(String userId, String appId);
+
   /// The owner's Paymob keys, masked: the server never returns a full secret.
   Future<PaymobSettings> paymobSettings(String userId);
 
@@ -739,6 +744,55 @@ class HttpAppsApi implements AppsApi {
       );
 
   @override
+  Future<KeystoreFile> exportKeystore(String userId, String appId) async {
+    final body = await _client.postJson('${_app(userId, appId)}/keystore/export');
+    final url = body['url'];
+    if (url is! String || url.isEmpty) {
+      throw const ApiException('رد غير متوقع من السيرفر');
+    }
+    final token = _exportToken(url);
+    // The passwords come first: a keystore file nobody can open is not worth
+    // spending the one-time link on. A backend without the password route yet
+    // answers 404 and the card says so instead of pretending.
+    String? storePassword;
+    String? keyPassword;
+    String? passwordError;
+    try {
+      final secrets = await _client.getJson('keystore-export/$token/password');
+      storePassword = secrets['storePassword'] as String?;
+      keyPassword = secrets['keyPassword'] as String?;
+      if (storePassword == null || keyPassword == null) {
+        passwordError = 'السيرفر رجّع باسوردات ناقصة.';
+      }
+    } on ApiException catch (e) {
+      if (e.statusCode == 404 || e.statusCode == 501) {
+        passwordError = 'باسوردات المفتاح لسه مش متاحة من السيرفر.';
+      } else {
+        rethrow;
+      }
+    }
+    return KeystoreFile(
+      bytes: await _client.getBytes('keystore-export/$token'),
+      keyAlias: (body['keyAlias'] as String?) ?? '',
+      expiresAt: DateTime.tryParse((body['expiresAt'] as String?) ?? ''),
+      storePassword: storePassword,
+      keyPassword: keyPassword,
+      passwordError: passwordError,
+    );
+  }
+
+  /// The export link ends in the one-time token the password route also takes,
+  /// so the token is read back out of the URL the server handed over.
+  String _exportToken(String url) {
+    final path = Uri.tryParse(url)?.path ?? url;
+    final trimmed = path.endsWith('/')
+        ? path.substring(0, path.length - 1)
+        : path;
+    final at = trimmed.lastIndexOf('/');
+    return at >= 0 ? trimmed.substring(at + 1) : trimmed;
+  }
+
+  @override
   Future<PaymobSettings> paymobSettings(String userId) async =>
       PaymobSettings.fromJson(
         await _client.getJson('payments/settings/${Uri.encodeComponent(userId)}'),
@@ -819,4 +873,32 @@ class ApkLink {
 
   final String url;
   final String fileName;
+}
+
+/// The app's own signing key, already fetched: the server hands it over once
+/// and never again, so the caller must save these bytes immediately.
+class KeystoreFile {
+  const KeystoreFile({
+    required this.bytes,
+    required this.keyAlias,
+    required this.expiresAt,
+    this.storePassword,
+    this.keyPassword,
+    this.passwordError,
+  });
+
+  final List<int> bytes;
+  final String keyAlias;
+  final DateTime? expiresAt;
+
+  /// The two passwords Play asks for when the key is uploaded. Shown once and
+  /// never kept: the caller displays them and drops them.
+  final String? storePassword;
+  final String? keyPassword;
+
+  /// Why the passwords are missing, when the server has no route for them yet.
+  final String? passwordError;
+
+  /// PKCS#12 keystore, named after the key the server keeps.
+  String get fileName => '${keyAlias.isEmpty ? 'keystore' : keyAlias}.p12';
 }

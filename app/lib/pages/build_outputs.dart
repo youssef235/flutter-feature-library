@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
 import '../apps_api.dart';
@@ -28,6 +29,12 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
   bool _loadingSigning = true;
   String? _fileName;
   bool _probing = true;
+
+  /// The signing-key card: a press hands the key over once, so the card keeps
+  /// what came back (a file name or the server's refusal) instead of guessing.
+  bool _exporting = false;
+  String? _keystoreSaved;
+  String? _keystoreError;
 
   @override
   void initState() {
@@ -66,6 +73,50 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
       _signing = info;
       _loadingSigning = false;
     });
+  }
+
+  /// One press: export the key, fetch it and save it. The link lives five
+  /// minutes and works once, so a failure leaves an explicit state instead of
+  /// a button that looks like it worked.
+  Future<void> _exportKeystore() async {
+    if (_exporting) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    setState(() {
+      _exporting = true;
+      _keystoreError = null;
+    });
+    try {
+      final result = await widget.store.downloadKeystore(widget.app.id);
+      final file = result.file;
+      if (!mounted) return;
+      setState(() {
+        _exporting = false;
+        _keystoreSaved = file.fileName;
+      });
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            result.saved
+                ? 'نزل مفتاح التوقيع: ${file.fileName}'
+                : 'المتصفح مش قادر يحفظ الملف — انسخ الباسوردات من اللي جاي.',
+          ),
+        ),
+      );
+      // The passwords are handed straight to the dialog and never stored on
+      // this page: closing it drops them for good.
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => _KeystoreSecretsDialog(file: file),
+      );
+    } on AppsFailure catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _exporting = false;
+        _keystoreError = e.message;
+      });
+      messenger?.showSnackBar(SnackBar(content: Text(e.message)));
+    }
   }
 
   Future<void> _run(Future<bool> Function() action, String done) async {
@@ -166,6 +217,33 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
       ),
       _OutputCard(
         key: const Key('output.signing'),
+        title: 'تحميل مفتاح التوقيع',
+        line: _loadingSigning
+            ? 'بنسأل السيرفر عن مفتاح التوقيع…'
+            : !_signing.configured
+            ? 'المفتاح مش متاح: التطبيق لسه من غير مفتاح توقيع على السيرفر.'
+            : _exporting
+            ? 'بنصدّر المفتاح وبننزّله…'
+            : _keystoreSaved != null
+            ? 'نزل الملف: $_keystoreSaved — احفظه في مكان آمن.'
+            : _keystoreError != null
+            ? _keystoreError!
+            : 'المفتاح موجود على السيرفر ومستعد للتصدير.',
+        note: _signing.configured
+            ? 'المفتاح بيتحمّل مرة واحدة بس، واللينك صالح ٥ دقايق. '
+                  'احفظ الملف بعد التحميل — من غيره مش هتقدر تحدّث التطبيق على Play.'
+            : null,
+        action: _signing.configured && !_exporting
+            ? _Action(
+                _keystoreError != null
+                    ? 'إعادة تصدير المفتاح'
+                    : 'تحميل مفتاح التوقيع',
+                _exportKeystore,
+              )
+            : null,
+      ),
+      _OutputCard(
+        key: const Key('output.signing_fingerprint'),
         title: 'بصمة مفتاح التوقيع',
         line: _loadingSigning
             ? 'بنسأل السيرفر عن مفتاح التوقيع…'
@@ -228,11 +306,15 @@ class _OutputCard extends StatelessWidget {
     required this.title,
     required this.line,
     required this.action,
+    this.note,
   });
 
   final String title;
   final String line;
   final _Action? action;
+
+  /// A standing warning that stays on the card whether or not it was pressed.
+  final String? note;
 
   @override
   Widget build(BuildContext context) => PuiCard(
@@ -251,6 +333,10 @@ class _OutputCard extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(line, style: PuiText.mut),
+        if (note != null) ...[
+          const SizedBox(height: 6),
+          Text(note!, style: PuiText.mut.copyWith(color: Pui.warn)),
+        ],
         if (action != null) ...[
           const SizedBox(height: 10),
           OutlinedButton.icon(
@@ -261,5 +347,120 @@ class _OutputCard extends StatelessWidget {
         ],
       ],
     ),
+  );
+}
+
+/// The two passwords Play asks for when the signing key is uploaded. They are
+/// shown once, they are not written anywhere, and closing this dialog throws
+/// them away: the server will never hand them out again.
+class _KeystoreSecretsDialog extends StatefulWidget {
+  const _KeystoreSecretsDialog({required this.file});
+
+  final KeystoreFile file;
+
+  @override
+  State<_KeystoreSecretsDialog> createState() => _KeystoreSecretsDialogState();
+}
+
+class _KeystoreSecretsDialogState extends State<_KeystoreSecretsDialog> {
+  String? _copied;
+
+  Future<void> _copy(String label, String value) async {
+    await Clipboard.setData(ClipboardData(text: value));
+    if (!mounted) return;
+    setState(() => _copied = label);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = widget.file.storePassword;
+    final key = widget.file.keyPassword;
+    return AlertDialog(
+      key: const Key('keystore.secrets'),
+      title: const Text('باسوردات مفتاح التوقيع'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'دول بيتظهروا مرة واحدة بس. انسخهم وحطهم في مكان آمن قبل ما تقفل، '
+              'ومن غيرهم مش هتقدر ترفع المفتاح على Play.',
+              style: PuiText.mut.copyWith(color: Pui.warn),
+            ),
+            const SizedBox(height: 12),
+            if (store != null && key != null) ...[
+              _SecretRow(
+                label: 'باسورد الـkeystore',
+                value: store,
+                copied: _copied == 'store',
+                onCopy: () => _copy('store', store),
+              ),
+              const SizedBox(height: 10),
+              _SecretRow(
+                label: 'باسورد المفتاح',
+                value: key,
+                copied: _copied == 'key',
+                onCopy: () => _copy('key', key),
+              ),
+            ] else
+              Text(
+                widget.file.passwordError ?? 'الباسوردات مش متاحة من السيرفر.',
+                style: PuiText.mut,
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('قفلت، حفظتهم'),
+        ),
+      ],
+    );
+  }
+}
+
+/// One password with its own copy button, so each can be taken on its own.
+class _SecretRow extends StatelessWidget {
+  const _SecretRow({
+    required this.label,
+    required this.value,
+    required this.copied,
+    required this.onCopy,
+  });
+
+  final String label;
+  final String value;
+  final bool copied;
+  final VoidCallback onCopy;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: PuiText.mut),
+            const SizedBox(height: 2),
+            SelectableText(
+              value,
+              style: const TextStyle(
+                color: Pui.ink,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(width: 8),
+      TextButton.icon(
+        onPressed: onCopy,
+        icon: Icon(copied ? Icons.check_rounded : Icons.copy_rounded, size: 16),
+        label: Text(copied ? 'اتنسخ' : 'انسخ'),
+      ),
+    ],
   );
 }

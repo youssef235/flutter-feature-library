@@ -287,6 +287,26 @@ class MemoryAppsApi implements AppsApi {
   /// What [signing] answers. Defaults to no key configured.
   SigningInfo signingInfo = const SigningInfo.notConfigured();
 
+  /// What the next [exportKeystore] hands over.
+  List<int> keystoreBytes = const [1, 2, 3];
+  String keystoreAlias = 'banna';
+  String keystoreStorePassword = 'store-pass';
+  String keystoreKeyPassword = 'key-pass';
+  int keystoreExports = 0;
+
+  @override
+  Future<KeystoreFile> exportKeystore(String userId, String appId) async {
+    keystoreExports++;
+    _maybeFail('exportKeystore');
+    return KeystoreFile(
+      bytes: keystoreBytes,
+      keyAlias: keystoreAlias,
+      expiresAt: null,
+      storePassword: keystoreStorePassword,
+      keyPassword: keystoreKeyPassword,
+    );
+  }
+
   @override
   Future<SigningInfo> signing(String userId, String appId) async {
     _maybeFail('signing');

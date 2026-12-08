@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart' show ApiException;
 import 'package:banna_app/apps_api.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/pages/build_outputs.dart';
@@ -128,5 +129,84 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.textContaining('SHA-256: AB:CD:EF'), findsOneWidget);
+  });
+
+  testWidgets('the key card warns it is once-only and exports on a press', (
+    tester,
+  ) async {
+    final api = MemoryAppsApi()
+      ..signingInfo = const SigningInfo(
+        configured: true,
+        keyAlias: 'banna',
+        certificateSha256: 'AA:BB',
+      );
+    late AppsStore store;
+    await tester.runAsync(() async => store = await storeWith(api));
+    await tester.pumpWidget(wrap(store));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    final button = find.widgetWithText(OutlinedButton, 'تحميل مفتاح التوقيع');
+    expect(button, findsOneWidget);
+    expect(find.textContaining('مرة واحدة بس'), findsOneWidget);
+    expect(find.textContaining('٥ دقايق'), findsOneWidget);
+    await tester.tap(button);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(api.keystoreExports, 1);
+    // The passwords are the only copy the owner gets, so they are shown even
+    // when this platform has no browser to save the file with.
+    expect(find.byKey(const Key('keystore.secrets')), findsOneWidget);
+    expect(find.text('store-pass'), findsOneWidget);
+    expect(find.text('key-pass'), findsOneWidget);
+  });
+
+  testWidgets('an expired link is named and the card offers a re-export', (
+    tester,
+  ) async {
+    final api = MemoryAppsApi()
+      ..signingInfo = const SigningInfo(configured: true, keyAlias: 'banna')
+      ..failNext['exportKeystore'] = const ApiException(
+        'انتهى',
+        statusCode: 410,
+        code: 'SIGNING_LINK_INVALID',
+      );
+    late AppsStore store;
+    await tester.runAsync(() async => store = await storeWith(api));
+    await tester.pumpWidget(wrap(store));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(
+      find.widgetWithText(OutlinedButton, 'تحميل مفتاح التوقيع'),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.textContaining('اللينك انتهى، اضغط تاني'), findsWidgets);
+    expect(find.text('إعادة تصدير المفتاح'), findsOneWidget);
+  });
+
+  testWidgets('a server without the route says the key is unavailable', (
+    tester,
+  ) async {
+    final api = MemoryAppsApi()
+      ..signingInfo = const SigningInfo(configured: true, keyAlias: 'banna')
+      ..failNext['exportKeystore'] = const ApiException(
+        'غير موجود',
+        statusCode: 404,
+      );
+    late AppsStore store;
+    await tester.runAsync(() async => store = await storeWith(api));
+    await tester.pumpWidget(wrap(store));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(
+      find.widgetWithText(OutlinedButton, 'تحميل مفتاح التوقيع'),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.textContaining('المفتاح مش متاح.'), findsWidgets);
+    expect(find.textContaining('نزل الملف'), findsNothing);
   });
 }
