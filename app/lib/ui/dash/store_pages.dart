@@ -43,8 +43,7 @@ enum StorePageKind {
       StorePageKind.products || StorePageKind.categories => hasCatalog,
       // The list when the app picked the feature; the older single banner
       // otherwise, which is what a catalog app still carries.
-      StorePageKind.banners =>
-        app.components.contains('banners') || hasCatalog,
+      StorePageKind.banners => app.components.contains('banners') || hasCatalog,
       StorePageKind.notifications => app.components.contains('notifications'),
       // Payment is per app, so this page is always there.
       StorePageKind.payments => true,
@@ -87,11 +86,7 @@ class StoreRoute {
 /// The shell every store page opens in: the app's name on top, the five pages
 /// down the side, the page itself in the middle.
 class DashStorePage extends StatefulWidget {
-  const DashStorePage({
-    super.key,
-    required this.route,
-    required this.store,
-  });
+  const DashStorePage({super.key, required this.route, required this.store});
 
   final StoreRoute route;
   final AppsStore store;
@@ -111,9 +106,8 @@ class _DashStorePageState extends State<DashStorePage> {
   }
 
   void _go(StorePageKind kind) {
-    Navigator.of(context).pushReplacementNamed(
-      StoreRoute(widget.route.appId, kind).routeName,
-    );
+    Navigator.of(context)
+        .pushReplacementNamed(StoreRoute(widget.route.appId, kind).routeName);
   }
 
   void _back(AppProject? app) {
@@ -317,7 +311,11 @@ class _Nav extends StatelessWidget {
     );
   }
 
-  Widget _row(String label, {required bool current, required VoidCallback onTap}) {
+  Widget _row(
+    String label, {
+    required bool current,
+    required VoidCallback onTap,
+  }) {
     return InkWell(
       onTap: current ? null : onTap,
       child: Container(
@@ -368,7 +366,11 @@ class StoreMessage extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text(text, textAlign: TextAlign.center, style: t.p(12.5, FontWeight.w400, t.muted)),
+      Text(
+        text,
+        textAlign: TextAlign.center,
+        style: t.p(12.5, FontWeight.w400, t.muted),
+      ),
       if (action != null && onAction != null) ...[
         const SizedBox(height: 14),
         PuiButton(label: action!, onPressed: onAction, ghost: true),
@@ -397,9 +399,16 @@ void storeSnack(BuildContext context, String message, {bool ok = false}) {
 
 /// The server's message for a failed call, verbatim, and the code for the
 /// caller that needs to branch on it.
-String storeErrorMessage(Object e) => e is ApiException
-    ? (e.message.isEmpty ? 'حصل خطأ غير متوقع.' : e.message)
-    : 'مش قادر أوصل للسيرفر. جرّب تاني.';
+/// The line the page shows for a failure. A server answer carries a `code`, so
+/// its `message` goes through as written; anything without one (a parse or a
+/// transport failure) is ours, and an internal English string never reaches the
+/// screen.
+String storeErrorMessage(Object e) {
+  if (e is! ApiException) return 'مش قادر أوصل للسيرفر. جرّب تاني.';
+  final code = e.code ?? '';
+  if (code.isEmpty || e.message.isEmpty) return 'حصل خطأ غير متوقع. جرّب تاني.';
+  return e.message;
+}
 
 String? storeErrorCode(Object e) => e is ApiException ? e.code : null;
 
@@ -478,11 +487,7 @@ class StorePager extends StatelessWidget {
                 i == page ? null : () => onPage(i),
                 current: i == page,
               ),
-          _pageButton(
-            t,
-            '›',
-            last < total ? () => onPage(page + 1) : null,
-          ),
+          _pageButton(t, '›', last < total ? () => onPage(page + 1) : null),
         ],
       ],
     );
@@ -548,8 +553,7 @@ class StoreField extends StatelessWidget {
       Row(
         children: [
           Text(label, style: t.p(11.5, FontWeight.w600, t.ink)),
-          if (required)
-            Text(' *', style: t.p(11.5, FontWeight.w600, t.accent)),
+          if (required) Text(' *', style: t.p(11.5, FontWeight.w600, t.accent)),
         ],
       ),
       const SizedBox(height: 6),
@@ -602,7 +606,11 @@ class StoreImageField extends StatefulWidget {
   final ValueChanged<String?> onChanged;
 
   /// Uploads the bytes and answers the URL the record stores.
-  final Future<String> Function(List<int> bytes, String filename, String contentType)
+  final Future<String> Function(
+    List<int> bytes,
+    String filename,
+    String contentType,
+  )
   upload;
   final double? ratio;
 
@@ -676,8 +684,11 @@ class _StoreImageFieldState extends State<StoreImageField> {
                   : Image.network(
                       url,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) =>
-                          Icon(Icons.broken_image_outlined, size: 18, color: t.muted),
+                      errorBuilder: (_, _, _) => Icon(
+                        Icons.broken_image_outlined,
+                        size: 18,
+                        color: t.muted,
+                      ),
                     ),
             ),
             const SizedBox(width: 12),
@@ -699,7 +710,10 @@ class _StoreImageFieldState extends State<StoreImageField> {
         ),
         if (_error != null) ...[
           const SizedBox(height: 4),
-          Text(_error!, style: t.p(11, FontWeight.w400, const Color(0xFF8C1D18))),
+          Text(
+            _error!,
+            style: t.p(11, FontWeight.w400, const Color(0xFF8C1D18)),
+          ),
         ],
       ],
     );
@@ -782,7 +796,10 @@ class _StoreChipsFieldState extends State<StoreChipsField> {
             children: [
               for (final v in widget.values)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: t.shade,
                     border: Border.all(color: t.line),
@@ -794,9 +811,8 @@ class _StoreChipsFieldState extends State<StoreChipsField> {
                       Text(v, style: t.p(11.5, FontWeight.w400, t.ink)),
                       const SizedBox(width: 6),
                       InkWell(
-                        onTap: () => widget.onChanged(
-                          [...widget.values]..remove(v),
-                        ),
+                        onTap: () =>
+                            widget.onChanged([...widget.values]..remove(v)),
                         child: Icon(Icons.close, size: 14, color: t.muted),
                       ),
                     ],

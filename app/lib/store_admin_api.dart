@@ -36,8 +36,12 @@ int _int(Object? v) => switch (v) {
 
 String _str(Object? v) => v is String ? v : '';
 
-List<String> _strings(Object? v) =>
-    v is List ? [for (final e in v) if (e is String) e] : const <String>[];
+List<String> _strings(Object? v) => v is List
+    ? [
+        for (final e in v)
+          if (e is String) e,
+      ]
+    : const <String>[];
 
 /// A product as `store-admin` returns it. `rating`, `ratingCount` and
 /// `soldCount` are produced by customers: the page shows them and never sends
@@ -175,12 +179,13 @@ class StoreLegacyBanner {
 
   bool get isEmpty => imageUrl.isEmpty;
 
-  static StoreLegacyBanner fromJson(Map<String, dynamic> j) => StoreLegacyBanner(
-    imageUrl: _str(j['imageUrl']),
-    title: _str(j['title']),
-    subtitle: _str(j['subtitle']),
-    ctaLabel: _str(j['ctaLabel']),
-  );
+  static StoreLegacyBanner fromJson(Map<String, dynamic> j) =>
+      StoreLegacyBanner(
+        imageUrl: _str(j['imageUrl']),
+        title: _str(j['title']),
+        subtitle: _str(j['subtitle']),
+        ctaLabel: _str(j['ctaLabel']),
+      );
 }
 
 /// A notification the owner already sent.
@@ -247,7 +252,8 @@ class PaymentFieldStatus {
   final String? last4;
 
   static PaymentFieldStatus fromJson(Object? v) {
-    if (v is! Map) return const PaymentFieldStatus(configured: false, last4: null);
+    if (v is! Map)
+      return const PaymentFieldStatus(configured: false, last4: null);
     return PaymentFieldStatus(
       configured: v['configured'] == true,
       last4: v['last4'] is String ? v['last4'] as String : null,
@@ -314,12 +320,13 @@ class PaymentTestResult {
   final int status;
   final String message;
 
-  static PaymentTestResult fromJson(Map<String, dynamic> j) => PaymentTestResult(
-    ok: j['ok'] == true,
-    provider: _str(j['provider']),
-    status: _int(j['status']),
-    message: _str(j['message']),
-  );
+  static PaymentTestResult fromJson(Map<String, dynamic> j) =>
+      PaymentTestResult(
+        ok: j['ok'] == true,
+        provider: _str(j['provider']),
+        status: _int(j['status']),
+        message: _str(j['message']),
+      );
 }
 
 /// The store-admin, banner, notification and payment endpoints the dashboard
@@ -350,7 +357,9 @@ class StoreAdminApi {
       items: items,
       page: body['page'] is num ? (body['page'] as num).toInt() : page,
       size: body['size'] is num ? (body['size'] as num).toInt() : size,
-      total: body['total'] is num ? (body['total'] as num).toInt() : items.length,
+      total: body['total'] is num
+          ? (body['total'] as num).toInt()
+          : items.length,
     );
   }
 
@@ -433,7 +442,11 @@ class StoreAdminApi {
   Future<List<String>> iconKeys() async {
     final body = await _client.getJson('/api/v1/icon-keys');
     final raw = body['keys'];
-    return [if (raw is List) for (final e in raw) if (e is String) e];
+    return [
+      if (raw is List)
+        for (final e in raw)
+          if (e is String) e,
+    ];
   }
 
   /// Loads the demo catalog. Only works while the store is empty; a second call
@@ -448,7 +461,10 @@ class StoreAdminApi {
 
   // ----------------------------------------------------------------- banners
 
-  Future<(List<StoreBanner>, String)> banners(String userId, String appId) async {
+  Future<(List<StoreBanner>, String)> banners(
+    String userId,
+    String appId,
+  ) async {
     final body = await _client.getJson(
       '/api/v1/apps/${Uri.encodeComponent(userId)}'
       '/${Uri.encodeComponent(appId)}/banners',
@@ -509,18 +525,25 @@ class StoreAdminApi {
     ];
   }
 
-  Future<void> deleteBanner(String userId, String appId, String bannerId) async {
+  Future<void> deleteBanner(
+    String userId,
+    String appId,
+    String bannerId,
+  ) async {
     await _client.deleteJson(
       '/api/v1/apps/${Uri.encodeComponent(userId)}'
       '/${Uri.encodeComponent(appId)}/banners/${Uri.encodeComponent(bannerId)}',
     );
   }
 
-  /// The store template's older single banner; an empty body means none is set.
-  Future<StoreLegacyBanner> legacyBanner(String appId) async =>
-      StoreLegacyBanner.fromJson(
-        await _client.getJson('${_app(appId)}/banner'),
-      );
+  /// The store template's older single banner. The server answers `null` when
+  /// none is set, which is «no banner», not a failure: anything that is not an
+  /// object reads as the empty banner.
+  Future<StoreLegacyBanner> legacyBanner(String appId) async {
+    final body = await _client.getJsonAny('${_app(appId)}/banner');
+    if (body is! Map<String, dynamic>) return const StoreLegacyBanner.empty();
+    return StoreLegacyBanner.fromJson(body);
+  }
 
   Future<StoreLegacyBanner> saveLegacyBanner(
     String appId,
