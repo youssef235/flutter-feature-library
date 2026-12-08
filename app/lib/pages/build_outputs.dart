@@ -166,7 +166,7 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
             : isBundle
             ? 'جاهز للتحميل — حزمة جوجل بلاي من البناء ده.'
             : built && !ios
-            ? 'غير متاح: البناء الحالي ملف APK. اطلب نسخة AAB لو محتاجها.'
+            ? 'غير متاح: البناء الحالي ملف APK. الزرار ده بيبدأ بناء جديد بحزمة AAB.'
             : 'غير متاح: محتاج بناء ناجح الأول.',
         action: isBundle
             ? _Action('حمّل AAB', () => _run(
