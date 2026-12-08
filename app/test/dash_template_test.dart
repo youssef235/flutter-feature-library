@@ -64,7 +64,7 @@ void main() {
     // The carousel opens on its middle card, and that card is the pick: the
     // dashboard's own note says so without anyone tapping a card. The
     // neighbours carry only their name.
-    final centred = wheel[wheel.length ~/ 2];
+    final centred = wheel.first;
     expect(find.text(centred.blurb), findsOneWidget);
     expect(find.textContaining('القالب المختار'), findsOneWidget);
     for (final t in wheel.where((t) => t.id != centred.id)) {
@@ -77,8 +77,7 @@ void main() {
     );
     expect(
       counter.data,
-      '${dashDigits('${wheel.length ~/ 2 + 1}')} من '
-      '${dashDigits('${wheel.length}')}',
+      '${dashDigits('1')} من ${dashDigits('${wheel.length}')}',
     );
     expect(find.text(AppTemplate.blank.title), findsNothing);
     expect(find.byKey(const Key('template.blank')), findsOneWidget);
@@ -108,10 +107,15 @@ void main() {
 
     expect(find.textContaining('القالب المختار'), findsOneWidget);
 
-    // The carousel opens on a type that is not built yet, so «التالي» waits.
-    // Five steps back reach the last of the three that are.
+    // It opens on the first type, which is one the platform builds, so
+    // «التالي» is live. Three steps on reaches the first type that is not.
+    expect(find.text('هذا النوع قريبًا'), findsNothing);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byKey(const Key('template.next')));
+      await tester.pumpAndSettle();
+    }
     expect(find.text('هذا النوع قريبًا'), findsOneWidget);
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < 3; i++) {
       await tester.tap(find.byKey(const Key('template.prev')));
       await tester.pumpAndSettle();
     }

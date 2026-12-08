@@ -47,9 +47,9 @@ class _TemplateStepState extends State<TemplateStep>
 
   late int _index = () {
     final at = _wheel.indexWhere((t) => t.id == widget.selected?.id);
-    // Opening on the middle card leaves a neighbour on both sides, the way
-    // the reference shows the carousel; the ends are one arrow away.
-    return at < 0 ? _wheel.length ~/ 2 : at;
+    // The carousel opens on the first card: the first type is the one the
+    // page offers.
+    return at < 0 ? 0 : at;
   }();
 
   /// Where the carousel is, in cards: 0 is the first card centred, 1.4 is a
@@ -210,7 +210,7 @@ class _TemplateStepState extends State<TemplateStep>
                 // Spacing shrinks with distance, the way perspective does.
                 final shift =
                     dir * d.sign * cardW * (0.78 * away - 0.08 * math.min(away, 2.5) * math.min(away, 2.5));
-                final fade = (1 - 0.35 * away).clamp(0.0, 1.0);
+                final fade = (1 - 0.18 * away).clamp(0.0, 1.0);
                 final angle = -dir * d.sign * math.min(away, 2.2) * 0.34;
                 final isCentre = away < 0.5;
                 cards.add(
@@ -445,7 +445,7 @@ class TypeCard extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: compact ? Pui.surface2 : Pui.surface,
+          color: Pui.surface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: Pui.line),
           boxShadow: [

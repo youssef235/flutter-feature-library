@@ -181,22 +181,34 @@ class _Head extends StatelessWidget {
       children: [
         Row(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DashGhostButton(t, label: 'رجوع', onTap: onBack),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: DashGhostButton(t, label: 'رجوع', onTap: onBack),
+            ),
             const SizedBox(width: 12),
-            DashPrimaryButton(
-              t,
-              label: 'التالي — الفيتشرز',
-              onTap: onNext,
-              // A type that is not built yet cannot be carried forward.
-              enabled: canGo,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                DashPrimaryButton(
+                  t,
+                  label: 'التالي — الفيتشرز',
+                  onTap: onNext,
+                  // A type that is not built yet cannot be carried forward.
+                  enabled: canGo,
+                ),
+                if (soon) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'هذا النوع قريبًا',
+                    style: t.p(11, FontWeight.w600, t.muted),
+                  ),
+                ],
+              ],
             ),
           ],
         ),
-        if (soon) ...[
-          const SizedBox(height: 6),
-          Text('هذا النوع قريبًا', style: t.p(11, FontWeight.w600, t.muted)),
-        ],
       ],
     );
     // A phone row of title + two buttons overflows; the buttons take their own

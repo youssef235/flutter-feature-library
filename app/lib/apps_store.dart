@@ -153,7 +153,14 @@ const AppTemplate realEstateTemplate = AppTemplate(
   screens: 20,
   iconKey: 'realestate',
   colorValue: 0xFF7A5AF8,
-  components: ['auth', 'catalog', 'favorites', 'support', 'notifications'],
+  components: [
+    'auth',
+    'catalog',
+    'favorites',
+    'support',
+    'notifications',
+    'rating'
+  ],
   previewFeature: 'catalog',
   available: false,
 );
@@ -180,7 +187,14 @@ const AppTemplate marketplaceTemplate = AppTemplate(
   screens: 21,
   iconKey: 'marketplace',
   colorValue: 0xFF0EA5E9,
-  components: ['auth', 'catalog', 'favorites', 'support', 'rating'],
+  components: [
+    'auth',
+    'catalog',
+    'favorites',
+    'support',
+    'rating',
+    'notifications'
+  ],
   previewFeature: 'catalog',
   available: false,
 );
@@ -193,7 +207,14 @@ const AppTemplate walletTemplate = AppTemplate(
   screens: 18,
   iconKey: 'wallet',
   colorValue: 0xFF16A34A,
-  components: ['auth', 'profile', 'notifications', 'support'],
+  components: [
+    'auth',
+    'profile',
+    'notifications',
+    'support',
+    'settings',
+    'orders'
+  ],
   previewFeature: 'profile',
   available: false,
 );
@@ -206,7 +227,14 @@ const AppTemplate crmTemplate = AppTemplate(
   screens: 25,
   iconKey: 'crm',
   colorValue: 0xFF6366F1,
-  components: ['auth', 'profile', 'orders', 'notifications', 'support'],
+  components: [
+    'auth',
+    'profile',
+    'orders',
+    'notifications',
+    'support',
+    'settings'
+  ],
   previewFeature: 'orders',
   available: false,
 );
@@ -239,7 +267,14 @@ const AppTemplate islamicTemplate = AppTemplate(
   screens: 16,
   iconKey: 'islamic',
   colorValue: 0xFF0D9488,
-  components: ['auth', 'settings', 'notifications', 'profile'],
+  components: [
+    'auth',
+    'settings',
+    'notifications',
+    'profile',
+    'theme_mode',
+    'support'
+  ],
   previewFeature: 'settings',
   available: false,
 );

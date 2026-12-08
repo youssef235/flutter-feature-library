@@ -107,6 +107,19 @@ void main() {
         data!.buffer.asUint8List(),
       );
     });
+    // One more frame with a type that is not built yet in the middle, so the
+    // «قريبًا» state is on record too.
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byKey(const Key('template.next')));
+      await tester.pumpAndSettle();
+    }
+    await tester.runAsync(() async {
+      final image = await boundary.toImage(pixelRatio: 1);
+      final data = await image.toByteData(format: ImageByteFormat.png);
+      await File('/tmp/shots/dash_template_soon.png').writeAsBytes(
+        data!.buffer.asUint8List(),
+      );
+    });
     store.dispose();
   });
 
