@@ -110,6 +110,22 @@ class BookingSearchScreen extends StatelessWidget {
                           padding: EdgeInsets.all(24),
                           child: Center(child: CircularProgressIndicator()),
                         ),
+                      if (state.status == BookingSearchStatus.ready &&
+                          state.venues.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 26),
+                          child: Text(
+                            state.query.trim().isEmpty
+                                ? 'مفيش أماكن قريبة منك دلوقتي.'
+                                : 'مفيش نتايج لـ«${state.query.trim()}». جرّب كلمة تانية.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Midnight.muted,
+                            ),
+                          ),
+                        ),
                       if (state.status == BookingSearchStatus.failure)
                         ErrorRetry(
                           message: state.errorMessage ?? 'حصل خطأ',
