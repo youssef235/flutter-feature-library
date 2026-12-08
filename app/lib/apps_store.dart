@@ -495,6 +495,28 @@ class AppsStore extends ChangeNotifier {
   /// How often a running build is checked.
   Duration pollEvery = const Duration(seconds: 4);
 
+  /// The newest log line of each running build, keyed by build id, read from
+  /// the server on every poll. The screen shows it so the wait has a face
+  /// instead of a frozen percentage.
+  final Map<String, String> _logTails = {};
+
+  /// The newest log line the server sent for [buildId], null before any.
+  String? logTailFor(String? buildId) =>
+      buildId == null ? null : _logTails[buildId];
+
+  /// The last line worth showing from a build log: the newest non-empty one,
+  /// trimmed and capped. Null when the log is empty or absent.
+  static String? _lastLogLine(String? log) {
+    if (log == null) return null;
+    final lines = [
+      for (final l in log.split('\n'))
+        if (l.trim().isNotEmpty) l.trim(),
+    ];
+    if (lines.isEmpty) return null;
+    final last = lines.last;
+    return last.length > 160 ? last.substring(0, 160) : last;
+  }
+
   static const _keyBase = 'banna.apps.v2';
   String? _userId;
   String get _key => '$_keyBase.${_userId ?? 'anonymous'}';
@@ -1131,6 +1153,10 @@ class AppsStore extends ChangeNotifier {
         app.buildTarget = BuildTarget.ios;
       }
       final b = app.build;
+      if (b != null && !b.status.terminal) {
+        final tail = _lastLogLine(await api.buildLog(uid, app.id, b.buildId));
+        if (tail != null) _logTails[b.buildId] = tail;
+      }
       if (b != null &&
           current != null &&
           !current.status.terminal &&

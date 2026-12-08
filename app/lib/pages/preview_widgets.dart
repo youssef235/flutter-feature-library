@@ -18,12 +18,14 @@ import '../components_screen.dart';
 import '../shell/inline_preview.dart';
 import 'labels.dart';
 
-String _clock(int seconds) {
+/// How long a build has been running, in words: the screen says "شغال من
+/// ١٢ دقيقة" instead of a clock nobody asked for, and says "أقل من دقيقة" for
+/// the first minute rather than "٠".
+String _sinceLabel(int seconds) {
+  if (seconds < 60) return 'أقل من دقيقة';
   final m = seconds ~/ 60;
-  final r = seconds % 60;
-  return arabicDigits(
-    '${m.toString().padLeft(2, '0')}:${r.toString().padLeft(2, '0')}',
-  );
+  final word = (m >= 3 && m <= 10) ? 'دقايق' : 'دقيقة';
+  return '${arabicDigits('$m')} $word';
 }
 
 /// The build's stages, one row each, in the order the server sent them. The
@@ -118,6 +120,8 @@ class BuildProgressView extends StatelessWidget {
     super.key,
     required this.progress,
     this.stages = const [],
+    this.startedAt,
+    this.logLine,
   });
 
   final BuildProgress? progress;
@@ -127,10 +131,26 @@ class BuildProgressView extends StatelessWidget {
   /// and never invents a step.
   final List<BuildStage> stages;
 
+  /// When the server accepted the build. Used for the running time when the
+  /// server sends no progress, so the wait shown is the real one.
+  final DateTime? startedAt;
+
+  /// The newest line of the build's log, straight from the server. Null when
+  /// there is none yet: the screen then says nothing about the log.
+  final String? logLine;
+
   @override
   Widget build(BuildContext context) {
     const amber = Pui.warn;
     final p = progress;
+    // The wait the screen shows: the server's own elapsed count when it sends
+    // one, else the time since the build was accepted. Never a percentage
+    // worked out here.
+    final elapsed =
+        p?.elapsedSeconds ??
+        (startedAt == null
+            ? null
+            : DateTime.now().difference(startedAt!).inSeconds);
     if (p != null && p.phase == 'DONE') {
       // The backend's time numbers are not reliable for finished builds,
       // so a DONE build shows only the outcome.
@@ -165,9 +185,16 @@ class BuildProgressView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (p == null)
-          const Text(
-            'البناء بياخد كام دقيقة. بنتابع حالته من السيرفر وهتتحدّث الصفحة لوحدها.',
-            style: TextStyle(color: amber, fontSize: 12),
+          Text(
+            elapsed == null
+                ? 'بنقرا حالة البناء من السيرفر، والصفحة بتتحدّث لوحدها.'
+                : 'البناء شغال من ${_sinceLabel(elapsed)}',
+            key: const Key('build_elapsed'),
+            style: const TextStyle(
+              color: amber,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           )
         else ...[
           Text(
@@ -189,7 +216,7 @@ class BuildProgressView extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                'الوقت: ${_clock(p.elapsedSeconds)}',
+                'البناء شغال من ${_sinceLabel(p.elapsedSeconds)}',
                 key: const Key('build_elapsed'),
                 style: TextStyle(color: Pui.muted, fontSize: 12),
               ),
@@ -199,11 +226,28 @@ class BuildProgressView extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 3),
               child: Text(
-                'الشريط تقدير تقريبي (${arabicDigits(p.percent)}٪)',
+                'الشريط ده تقدير، مش نسبة دقيقة',
                 key: const Key('build_estimate'),
-                style: TextStyle(color: Pui.muted, fontSize: 11),
+                style: TextStyle(color: Pui.muted, fontSize: 11.5),
               ),
             ),
+        ],
+        if (logLine != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            'آخر سطر في لوج البناء',
+            style: TextStyle(color: Pui.muted, fontSize: 11.5),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            logLine!,
+            key: const Key('build_log_tail'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.left,
+            style: TextStyle(color: Pui.ink, fontSize: 11.5, height: 1.5),
+          ),
         ],
       ],
     );

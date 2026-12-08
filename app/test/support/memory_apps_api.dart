@@ -163,6 +163,7 @@ class MemoryAppsApi implements AppsApi {
       appId: appId,
       status: BuildStatus.queued,
       target: echoesTarget ? target : BuildTarget.android,
+      createdAt: buildCreatedAt ?? DateTime.now(),
     );
     (_builds[appId] ??= []).insert(0, b);
     return b;
@@ -176,11 +177,14 @@ class MemoryAppsApi implements AppsApi {
       (b) => b.buildId == buildId,
     );
     if (steps == null || steps.isEmpty) return current;
+    final status = steps.removeAt(0);
     final next = AppBuild(
       buildId: buildId,
       appId: appId,
-      status: steps.removeAt(0),
+      status: status,
       target: current.target,
+      createdAt: current.createdAt,
+      progress: status.terminal ? null : runningProgress,
     );
     final list = _builds[appId]!;
     list[list.indexWhere((b) => b.buildId == buildId)] = next;
@@ -344,6 +348,23 @@ class MemoryAppsApi implements AppsApi {
     list[i] = next;
     return next;
   }
+
+  /// What the fake server returns for the build log; null means "no log yet".
+  String? buildLogText;
+
+  /// The progress a running build reports, so a screen that shows the step
+  /// and the wait can be rendered without a real backend.
+  BuildProgress? runningProgress;
+
+  /// The time the fake server accepted the build; defaults to now.
+  DateTime? buildCreatedAt;
+
+  @override
+  Future<String?> buildLog(
+    String userId,
+    String appId,
+    String buildId,
+  ) async => buildLogText;
 
   @override
   Future<List<AppBuild>> builds(String userId, String appId) async {

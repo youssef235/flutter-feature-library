@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:app_core/app_core.dart';
 
 /// Build states the backend reports. Anything not terminal means the build
@@ -185,6 +187,7 @@ class AppBuild {
     this.progress,
     this.stages = const [],
     this.target = BuildTarget.android,
+    this.createdAt,
   });
 
   final String buildId;
@@ -204,6 +207,11 @@ class AppBuild {
   /// Older servers do not report it, so it defaults to Android.
   final BuildTarget target;
 
+  /// When the server accepted the build. The screen counts the running time
+  /// from it, so the wait it shows is real even when the server sends no
+  /// progress for the build.
+  final DateTime? createdAt;
+
   factory AppBuild.fromJson(Map<String, dynamic> j) => AppBuild(
     buildId: j['buildId'] as String,
     appId: (j['appId'] as String?) ?? '',
@@ -214,6 +222,7 @@ class AppBuild {
     progress: BuildProgress.fromJson(j['progress']),
     stages: BuildStage.listFromJson(j['stages']),
     target: BuildTarget.parse(j['platform'] as String?),
+    createdAt: DateTime.tryParse('${j['createdAt']}'),
   );
 }
 
@@ -507,6 +516,11 @@ abstract interface class AppsApi {
   /// Newest first.
   Future<List<AppBuild>> builds(String userId, String appId);
 
+  /// The build job's log as plain text, oldest line first. Null when the
+  /// server has no log for it yet, so the screen shows nothing rather than an
+  /// invented line.
+  Future<String?> buildLog(String userId, String appId, String buildId);
+
   /// A time-limited signed URL for the APK of a successful build. Ask for it
   /// at click time and never keep it: it expires.
   Future<ApkLink> downloadLink(String userId, String appId, String buildId);
@@ -697,6 +711,24 @@ class HttpAppsApi implements AppsApi {
     final body = await _client.getJsonAny('${_app(userId, appId)}/builds');
     if (body is! List) throw const ApiException('رد غير متوقع من السيرفر');
     return [for (final e in body) AppBuild.fromJson(e as Map<String, dynamic>)];
+  }
+
+  @override
+  Future<String?> buildLog(
+    String userId,
+    String appId,
+    String buildId,
+  ) async {
+    try {
+      final bytes = await _client.getBytes(
+        '${_app(userId, appId)}/builds/${Uri.encodeComponent(buildId)}/log',
+      );
+      return utf8.decode(bytes, allowMalformed: true);
+    } on ApiException {
+      // A build that has not written a log yet answers with an error; that is
+      // "no log", not a failure the screen should shout about.
+      return null;
+    }
   }
 
   @override

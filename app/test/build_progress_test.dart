@@ -53,12 +53,17 @@ void main() {
     ),
   );
 
-  testWidgets('shows step, count, elapsed and the estimate label', (t) async {
+  testWidgets('shows step, count, how long it has run, and no percentage', (
+    t,
+  ) async {
     await pump(t, BuildProgress.fromJson(_json()));
     expect(find.byKey(const Key('build_step')), findsOneWidget);
     expect(find.text('الخطوة 6 من 11'), findsOneWidget);
-    expect(find.text('الوقت: 05:12'), findsOneWidget);
-    expect(find.textContaining('تقدير تقريبي'), findsOneWidget);
+    expect(find.text('البناء شغال من 5 دقايق'), findsOneWidget);
+    expect(find.textContaining('مش نسبة دقيقة'), findsOneWidget);
+    // The number the server sends can sit still for half an hour, so it is
+    // never printed as if it were the real progress.
+    expect(find.textContaining('٪'), findsNothing);
     final bar = t.widget<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),
     );
@@ -74,6 +79,56 @@ void main() {
       find.byType(LinearProgressIndicator),
     );
     expect(bar.value, isNull);
+  });
+
+  testWidgets('with no progress the wait is counted from the start time', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: BuildProgressView(
+              progress: null,
+              startedAt: DateTime.now().subtract(const Duration(minutes: 12)),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('البناء شغال من 12 دقيقة'), findsOneWidget);
+    expect(find.byKey(const Key('build_step')), findsNothing);
+    expect(find.textContaining('٪'), findsNothing);
+  });
+
+  testWidgets('the last log line shows when the server sends one', (t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: BuildProgressView(
+              progress: BuildProgress.fromJson(_json()),
+              logLine: 'Running Gradle task assembleRelease',
+            ),
+          ),
+        ),
+      ),
+    );
+    final line = t.widget<Text>(find.byKey(const Key('build_log_tail')));
+    expect(line.data, 'Running Gradle task assembleRelease');
+    expect(find.text('آخر سطر في لوج البناء'), findsOneWidget);
+  });
+
+  test('a build carries the time the server accepted it', () {
+    final b = AppBuild.fromJson({
+      'buildId': 'b',
+      'appId': 'a',
+      'status': 'IN_PROGRESS',
+      'createdAt': '2026-12-08T16:14:12.960517Z',
+    });
+    expect(b.createdAt, DateTime.utc(2026, 12, 8, 16, 14, 12, 960, 517));
   });
 
   testWidgets('a DONE build shows only the outcome, no time numbers', (

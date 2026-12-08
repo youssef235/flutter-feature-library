@@ -220,6 +220,8 @@ class _AppDetailsBody extends StatelessWidget {
                     BuildProgressView(
                       progress: build?.progress,
                       stages: build?.stages ?? const [],
+                      startedAt: build?.createdAt,
+                      logLine: store.logTailFor(build?.buildId),
                     ),
                   ],
                   if (failed) ...[
