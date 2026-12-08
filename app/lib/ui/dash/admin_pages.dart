@@ -92,14 +92,45 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 16),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
+        // One row across the whole content width: the number is the card, the
+        // label sits under it. Four fixed-width cards left the page half empty.
+        Row(
           children: [
-            _Kpi(t: t, label: 'العملاء', value: s.customers, icon: Icons.group_outlined),
-            _Kpi(t: t, label: 'الطلبات', value: s.orders, icon: Icons.receipt_long_outlined),
-            _Kpi(t: t, label: 'الحجوزات', value: s.bookings, icon: Icons.calendar_month_outlined),
-            _Kpi(t: t, label: 'المراجعات', value: s.reviews, icon: Icons.star_outline),
+            Expanded(
+              child: _Kpi(
+                t: t,
+                label: 'العملاء',
+                value: s.customers,
+                icon: Icons.group_outlined,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _Kpi(
+                t: t,
+                label: 'الطلبات',
+                value: s.orders,
+                icon: Icons.receipt_long_outlined,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _Kpi(
+                t: t,
+                label: 'الحجوزات',
+                value: s.bookings,
+                icon: Icons.calendar_month_outlined,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _Kpi(
+                t: t,
+                label: 'المراجعات',
+                value: s.reviews,
+                icon: Icons.star_outline,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 22),
@@ -176,8 +207,7 @@ class _Kpi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 168,
-    padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
     decoration: BoxDecoration(
       color: t.panel,
       border: Border.all(color: t.line),
@@ -185,16 +215,29 @@ class _Kpi extends StatelessWidget {
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
+        // The number is the star of the card: 30px at the heaviest weight.
+        Text(
+          dashDigits('$value'),
+          maxLines: 1,
+          style: t.a(30, FontWeight.w800),
+        ),
+        const SizedBox(height: 6),
         Row(
           children: [
-            Icon(icon, size: 15, color: t.muted),
-            const SizedBox(width: 7),
-            Text(label, style: t.p(11, FontWeight.w500, t.muted)),
+            Icon(icon, size: 13, color: t.muted),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.p(11, FontWeight.w500, t.muted),
+              ),
+            ),
           ],
         ),
-        const SizedBox(height: 8),
-        Text(dashDigits('$value'), style: t.a(22, FontWeight.w700)),
       ],
     ),
   );
