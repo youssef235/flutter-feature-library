@@ -1484,6 +1484,9 @@ String friendlyApiMessage(Object e) {
   const byCode = <String, String>{
     'DOWNLOAD_MOVED': 'صفحتك قديمة. حدّث الصفحة وجرّب التحميل تاني.',
     'BUILD_NOT_READY': 'البناء لسه ما اكتملش.',
+    'BUILD_LIMIT_REACHED':
+        'خلص عدد مرات البناء المتاح الشهر ده. بيتجدد أول الشهر الجاي.',
+    'ENGINE_REQUIRED': 'الطلب محتاج يحدد محرك البناء. حدّث الصفحة وجرّب تاني.',
     'BUILD_ALREADY_RUNNING': 'في بناء شغال دلوقتي لهذا التطبيق. بنتابعه.',
     'CLOUD_BUILD_BUSY': 'فيه بناء شغال بالفعل على حسابك. استنى يخلص وبعدها ابدأ البناء.',
     'APP_NOT_FOUND': 'التطبيق ده مش موجود. يمكن اتحذف. حدّث الصفحة.',

@@ -6,7 +6,7 @@ import 'package:banna_app/apps_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('the HTTP client posts the abi value the workflow expects', () async {
+  test('the HTTP client posts the abi and the local engine', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     final seen = <String>[];
@@ -28,12 +28,14 @@ void main() {
     }
     await api.startBuild('u1', 'a1');
     await api.startBuild('u1', 'a1', target: BuildTarget.ios);
+    // The engine is always named: a build without it used to fall through to
+    // the cloud builder, which has its own monthly limit.
     expect(seen, [
-      'POST /apps/u1/a1/build {"abi":"arm"}',
-      'POST /apps/u1/a1/build {"abi":"emulator"}',
-      'POST /apps/u1/a1/build {"abi":"universal"}',
-      'POST /apps/u1/a1/build {"abi":"arm"}',
-      'POST /apps/u1/a1/build {"abi":"arm","platform":"ios"}',
+      'POST /apps/u1/a1/build {"engine":"local","abi":"arm"}',
+      'POST /apps/u1/a1/build {"engine":"local","abi":"emulator"}',
+      'POST /apps/u1/a1/build {"engine":"local","abi":"universal"}',
+      'POST /apps/u1/a1/build {"engine":"local","abi":"arm"}',
+      'POST /apps/u1/a1/build {"engine":"local","abi":"arm","platform":"ios"}',
     ]);
   });
 }

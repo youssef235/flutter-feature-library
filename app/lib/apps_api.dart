@@ -676,6 +676,9 @@ class HttpAppsApi implements AppsApi {
     await _client.postJson(
       '${_app(userId, appId)}/build',
       body: {
+        // The build runs on the app's own engine. Saying so explicitly keeps
+        // the request off the cloud builder, which has its own monthly limit.
+        'engine': 'local',
         'abi': abi.wire,
         // Android is the default, so the field only goes out when it differs.
         if (target != BuildTarget.android) 'platform': target.wire,
