@@ -186,8 +186,29 @@ abstract interface class BookingAdminApi {
 
   Future<void> deleteService(String appId, String serviceId);
 
-  /// Read only here: the services page needs the names to pick from.
   Future<List<BookingSpecialist>> specialists(String appId);
+
+  /// `rating` is never sent: the server returns it and decides it.
+  Future<BookingSpecialist> createSpecialist(
+    String appId, {
+    required String name,
+    required String title,
+    required String venueId,
+    required String specialtyId,
+    required int yearsExperience,
+  });
+
+  Future<BookingSpecialist> updateSpecialist(
+    String appId,
+    String specialistId, {
+    String? name,
+    String? title,
+    String? venueId,
+    String? specialtyId,
+    int? yearsExperience,
+  });
+
+  Future<void> deleteSpecialist(String appId, String specialistId);
 }
 
 /// The real client.
@@ -349,6 +370,55 @@ final class HttpBookingAdminApi implements BookingAdminApi {
     await _client.getJsonAny('${_base(appId)}/specialists'),
     BookingSpecialist.fromJson,
   );
+
+  @override
+  Future<BookingSpecialist> createSpecialist(
+    String appId, {
+    required String name,
+    required String title,
+    required String venueId,
+    required String specialtyId,
+    required int yearsExperience,
+  }) async => BookingSpecialist.fromJson(
+    await _client.postJson(
+      '${_base(appId)}/specialists',
+      body: {
+        'name': name,
+        'title': title,
+        'venueId': venueId,
+        'specialtyId': specialtyId,
+        'yearsExperience': yearsExperience,
+      },
+    ),
+  );
+
+  @override
+  Future<BookingSpecialist> updateSpecialist(
+    String appId,
+    String specialistId, {
+    String? name,
+    String? title,
+    String? venueId,
+    String? specialtyId,
+    int? yearsExperience,
+  }) async => BookingSpecialist.fromJson(
+    await _client.putJson(
+      '${_base(appId)}/specialists/${Uri.encodeComponent(specialistId)}',
+      body: {
+        'name': ?name,
+        'title': ?title,
+        'venueId': ?venueId,
+        'specialtyId': ?specialtyId,
+        'yearsExperience': ?yearsExperience,
+      },
+    ),
+  );
+
+  @override
+  Future<void> deleteSpecialist(String appId, String specialistId) =>
+      _client.deleteVoid(
+        '${_base(appId)}/specialists/${Uri.encodeComponent(specialistId)}',
+      );
 }
 
 /// The booking-admin endpoints over the dashboard's own client, so they carry

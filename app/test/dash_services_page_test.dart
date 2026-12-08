@@ -95,6 +95,46 @@ class _Fake implements BookingAdminApi {
       specialistList;
 
   @override
+  Future<BookingSpecialist> createSpecialist(
+    String appId, {
+    required String name,
+    required String title,
+    required String venueId,
+    required String specialtyId,
+    required int yearsExperience,
+  }) async => BookingSpecialist(
+    id: 'p',
+    name: name,
+    title: title,
+    venueId: venueId,
+    specialtyId: specialtyId,
+    rating: 0,
+    yearsExperience: yearsExperience,
+  );
+
+  @override
+  Future<BookingSpecialist> updateSpecialist(
+    String appId,
+    String specialistId, {
+    String? name,
+    String? title,
+    String? venueId,
+    String? specialtyId,
+    int? yearsExperience,
+  }) async => BookingSpecialist(
+    id: specialistId,
+    name: name ?? '',
+    title: title ?? '',
+    venueId: venueId ?? '',
+    specialtyId: specialtyId ?? '',
+    rating: 0,
+    yearsExperience: yearsExperience ?? 0,
+  );
+
+  @override
+  Future<void> deleteSpecialist(String appId, String specialistId) async {}
+
+  @override
   Future<List<BookingSpecialty>> specialties(String appId) async => const [];
 
   @override

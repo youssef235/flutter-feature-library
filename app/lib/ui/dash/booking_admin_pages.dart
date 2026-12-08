@@ -1369,3 +1369,554 @@ class _ServiceDialogState extends State<_ServiceDialog> {
     );
   }
 }
+
+/// الأخصائيين: the people who take the bookings, over
+/// `booking-admin/{appId}/specialists`. `rating` is the server's to decide, so
+/// it is shown and never sent.
+class DashSpecialistsAdminPage extends StatefulWidget {
+  const DashSpecialistsAdminPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+
+  /// A test's fake; a real build reads the app's own connection.
+  final BookingAdminApi? api;
+
+  @override
+  State<DashSpecialistsAdminPage> createState() =>
+      _DashSpecialistsAdminPageState();
+}
+
+class _DashSpecialistsAdminPageState extends State<DashSpecialistsAdminPage> {
+  List<BookingSpecialist> _items = const [];
+  List<BookingVenue> _venues = const [];
+  List<BookingSpecialty> _specialties = const [];
+  bool _loading = true;
+  bool _busy = false;
+  String? _error;
+  String? _notice;
+
+  BookingAdminApi? get _api => widget.api ?? bookingApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final items = await api.specialists(widget.app.id);
+      final venues = await api.venues(widget.app.id);
+      final specialties = await api.specialties(widget.app.id);
+      if (!mounted) return;
+      setState(() {
+        _items = items;
+        _venues = venues;
+        _specialties = specialties;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = friendlyApiMessage(e);
+      });
+    }
+  }
+
+  String _venueName(String id) {
+    for (final v in _venues) {
+      if (v.id == id) return v.name;
+    }
+    return id.isEmpty ? '—' : id;
+  }
+
+  String _specialtyName(String id) {
+    for (final s in _specialties) {
+      if (s.id == id) return s.name;
+    }
+    return id.isEmpty ? '—' : id;
+  }
+
+  Future<void> _add() async {
+    final api = _api;
+    if (api == null || _busy) return;
+    if (_venues.isEmpty) {
+      setState(() => _notice = 'زوّد فرع الأول، الأخصائي لازم يتربط بفرع.');
+      return;
+    }
+    if (_specialties.isEmpty) {
+      setState(
+        () => _notice = 'زوّد تخصص الأول، الأخصائي لازم يتربط بتخصص.',
+      );
+      return;
+    }
+    final draft = await showDialog<_SpecialistDraft>(
+      context: context,
+      builder: (ctx) => _SpecialistDialog(
+        t: widget.t,
+        venues: _venues,
+        specialties: _specialties,
+      ),
+    );
+    if (draft == null) return;
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      await api.createSpecialist(
+        widget.app.id,
+        name: draft.name,
+        title: draft.title,
+        venueId: draft.venueId,
+        specialtyId: draft.specialtyId,
+        yearsExperience: draft.yearsExperience,
+      );
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _notice = friendlyApiMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _edit(BookingSpecialist person) async {
+    final api = _api;
+    if (api == null || _busy) return;
+    final draft = await showDialog<_SpecialistDraft>(
+      context: context,
+      builder: (ctx) => _SpecialistDialog(
+        t: widget.t,
+        venues: _venues,
+        specialties: _specialties,
+        from: person,
+      ),
+    );
+    if (draft == null) return;
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      await api.updateSpecialist(
+        widget.app.id,
+        person.id,
+        name: draft.name,
+        title: draft.title,
+        venueId: draft.venueId,
+        specialtyId: draft.specialtyId,
+        yearsExperience: draft.yearsExperience,
+      );
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _notice = friendlyApiMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _delete(BookingSpecialist person) async {
+    final api = _api;
+    if (api == null || _busy) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: widget.t.panel,
+          title: Text('مسح الأخصائي', style: widget.t.a(16)),
+          content: Text(
+            'هيتشال «${person.name}» من التطبيق.',
+            style: widget.t.p(12.5, FontWeight.w400, widget.t.ink),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(
+                'إلغاء',
+                style: widget.t.p(12.5, FontWeight.w400, widget.t.muted),
+              ),
+            ),
+            TextButton(
+              key: const Key('specialist.delete.confirm'),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(
+                'امسح',
+                style: widget.t.p(12.5, FontWeight.w600, widget.t.accent),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      await api.deleteSpecialist(widget.app.id, person.id);
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _notice = friendlyApiMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    final error = _error;
+    if (error != null) {
+      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Text('الأخصائيين', style: t.a(19, FontWeight.w700)),
+            const Spacer(),
+            TextButton(
+              key: const Key('specialist.add'),
+              onPressed: _busy ? null : _add,
+              child: Text('إضافة أخصائي', style: t.p(12.5, FontWeight.w600)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'الأخصائيين اللي بياخدوا الحجوزات، بفرعهم وتخصصهم، زي ما السيرفر رجّعهم.',
+          style: t.p(11.5, FontWeight.w500, t.muted),
+        ),
+        if (_notice != null) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              _notice!,
+              key: const Key('specialist.notice'),
+              style: t.p(11.5, FontWeight.w500, t.ink),
+            ),
+          ),
+        ],
+        const SizedBox(height: 16),
+        if (_items.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              'مفيش أخصائيين على التطبيق ده لسه.',
+              style: t.p(11.5, FontWeight.w500, t.muted),
+            ),
+          )
+        else
+          Container(
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Column(
+              children: [
+                for (var i = 0; i < _items.length; i++)
+                  _row(t, _items[i], last: i == _items.length - 1),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _row(Dash t, BookingSpecialist p, {required bool last}) {
+    final facts = <String>[
+      if (p.title.isNotEmpty) p.title,
+      _venueName(p.venueId),
+      _specialtyName(p.specialtyId),
+      p.rating > 0
+          ? '★ ${dashDigits(p.rating.toStringAsFixed(1))}'
+          : 'بدون تقييم',
+      '${dashDigits('${p.yearsExperience}')} سنة خبرة',
+    ];
+    return Container(
+      key: Key('specialist.row.${p.id}'),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      decoration: BoxDecoration(
+        border: last ? null : Border(bottom: BorderSide(color: t.line)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  p.name.isEmpty ? '—' : p.name,
+                  style: t.p(12.5, FontWeight.w600),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  facts.join(' · '),
+                  style: t.p(11, FontWeight.w500, t.muted),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            key: Key('specialist.edit.${p.id}'),
+            onPressed: _busy ? null : () => _edit(p),
+            child: Text('تعديل', style: t.p(11.5, FontWeight.w600)),
+          ),
+          TextButton(
+            key: Key('specialist.delete.${p.id}'),
+            onPressed: _busy ? null : () => _delete(p),
+            child: Text('امسح', style: t.p(11.5, FontWeight.w600, t.accent)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What the specialist dialog hands back.
+class _SpecialistDraft {
+  const _SpecialistDraft({
+    required this.name,
+    required this.title,
+    required this.venueId,
+    required this.specialtyId,
+    required this.yearsExperience,
+  });
+
+  final String name;
+  final String title;
+  final String venueId;
+  final String specialtyId;
+  final int yearsExperience;
+}
+
+/// Add or edit one specialist. The branch and the specialty are picked from
+/// what the server returned, never typed as an id.
+class _SpecialistDialog extends StatefulWidget {
+  const _SpecialistDialog({
+    required this.t,
+    required this.venues,
+    required this.specialties,
+    this.from,
+  });
+
+  final Dash t;
+  final List<BookingVenue> venues;
+  final List<BookingSpecialty> specialties;
+  final BookingSpecialist? from;
+
+  @override
+  State<_SpecialistDialog> createState() => _SpecialistDialogState();
+}
+
+class _SpecialistDialogState extends State<_SpecialistDialog> {
+  late final TextEditingController _name = TextEditingController(
+    text: widget.from?.name ?? '',
+  );
+  late final TextEditingController _title = TextEditingController(
+    text: widget.from?.title ?? '',
+  );
+  late final TextEditingController _years = TextEditingController(
+    text: widget.from == null ? '' : '${widget.from!.yearsExperience}',
+  );
+  late String _venueId = widget.from?.venueId ?? widget.venues.first.id;
+  late String _specialtyId =
+      widget.from?.specialtyId ?? widget.specialties.first.id;
+  String? _problem;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _title.dispose();
+    _years.dispose();
+    super.dispose();
+  }
+
+  static String _latin(String s) {
+    const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    var out = s;
+    for (var i = 0; i < arabic.length; i++) {
+      out = out.replaceAll(arabic[i], '$i');
+    }
+    return out;
+  }
+
+  void _save() {
+    final name = _name.text.trim();
+    final years = int.tryParse(_latin(_years.text.trim()));
+    if (name.isEmpty) {
+      setState(() => _problem = 'اسم الأخصائي مطلوب.');
+      return;
+    }
+    if (years == null) {
+      setState(() => _problem = 'سنين الخبرة لازم رقم صحيح.');
+      return;
+    }
+    Navigator.of(context).pop(
+      _SpecialistDraft(
+        name: name,
+        title: _title.text.trim(),
+        venueId: _venueId,
+        specialtyId: _specialtyId,
+        yearsExperience: years,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    Widget field(String label, TextEditingController c, {Key? key}) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextField(
+        key: key,
+        controller: c,
+        style: t.p(13),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: t.p(11.5, FontWeight.w500, t.muted),
+          isDense: true,
+          filled: true,
+          fillColor: t.field,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(2),
+            borderSide: BorderSide(color: t.line),
+          ),
+        ),
+      ),
+    );
+    Widget picker(
+      String label,
+      String value,
+      List<(String, String)> options,
+      ValueChanged<String?> onChanged,
+      Key key,
+    ) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: DropdownButtonFormField<String>(
+        key: key,
+        initialValue: value.isEmpty ? null : value,
+        style: t.p(13),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: t.p(11.5, FontWeight.w500, t.muted),
+          isDense: true,
+          filled: true,
+          fillColor: t.field,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(2),
+            borderSide: BorderSide(color: t.line),
+          ),
+        ),
+        items: [
+          for (final (id, name) in options)
+            DropdownMenuItem(value: id, child: Text(name, style: t.p(13))),
+        ],
+        onChanged: onChanged,
+      ),
+    );
+    final from = widget.from;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: AlertDialog(
+        backgroundColor: t.panel,
+        title: Text(from == null ? 'أخصائي جديد' : 'تعديل الأخصائي', style: t.a(16)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              field('اسم الأخصائي', _name, key: const Key('specialist.field.name')),
+              field('المسمى', _title, key: const Key('specialist.field.title')),
+              picker(
+                'الفرع',
+                _venueId,
+                [for (final v in widget.venues) (v.id, v.name)],
+                (v) => setState(() => _venueId = v ?? _venueId),
+                const Key('specialist.field.venue'),
+              ),
+              picker(
+                'التخصص',
+                _specialtyId,
+                [for (final s in widget.specialties) (s.id, s.name)],
+                (s) => setState(() => _specialtyId = s ?? _specialtyId),
+                const Key('specialist.field.specialty'),
+              ),
+              field('سنين الخبرة', _years, key: const Key('specialist.field.years')),
+              if (from != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    from.rating > 0
+                        ? 'التقييم ${dashDigits(from.rating.toStringAsFixed(1))} من السيرفر، مش بيتعدّل من هنا.'
+                        : 'مفيش تقييم لسه، والسيرفر هو اللي بيحسبه.',
+                    key: const Key('specialist.dialog.rating'),
+                    style: t.p(11, FontWeight.w500, t.muted),
+                  ),
+                ),
+              if (_problem != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    _problem!,
+                    key: const Key('specialist.dialog.problem'),
+                    style: t.p(11.5, FontWeight.w500, t.accent),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text('إلغاء', style: t.p(12.5, FontWeight.w400, t.muted)),
+          ),
+          TextButton(
+            key: const Key('specialist.save'),
+            onPressed: _save,
+            child: Text('حفظ', style: t.p(12.5, FontWeight.w600, t.accent)),
+          ),
+        ],
+      ),
+    );
+  }
+}
