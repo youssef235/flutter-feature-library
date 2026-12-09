@@ -244,6 +244,14 @@ String renderRegistry(List<String> ids, Map<String, dynamic> factories) {
   String arg(String name, dynamic v) {
     if (v is String) return '$name: env.$v';
     final m = v as Map<String, dynamic>;
+    // A fixed expression the host passes only when another feature is absent:
+    // settings hides its notifications switch in an app composed without the
+    // notifications feature.
+    if (m.containsKey('expression')) {
+      final without = m['without'] as String?;
+      if (without != null && selected.contains(without)) return '';
+      return '$name: ${m['expression']}';
+    }
     // An env field typed Object? in RegistryEnv, cast where the feature
     // that owns the type is composed.
     if (m.containsKey('cast')) return '$name: env.${m['env']} as ${m['cast']}';

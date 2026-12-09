@@ -30,7 +30,12 @@
    "class": "SettingsFeature",
    "repository": "SpringBootSettingsRepository",
    "group": "shared",
-   "args": {},
+   "args": {
+    "config": {
+     "without": "notifications",
+     "expression": "const SettingsConfig(notificationsToggle: false)"
+    }
+   },
    "repository_args": {}
   },
   "notifications": {
