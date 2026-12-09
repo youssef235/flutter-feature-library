@@ -70,10 +70,11 @@ void main() {
     });
     expect(branches.first.hasPin, isTrue);
     final spots = branchPinSpots(branches);
-    expect(spots['a']!.x, 0);
-    expect(spots['a']!.y, 1);
-    expect(spots['b']!.x, 1);
-    expect(spots['b']!.y, 0);
+    // Inset by the edge pad so the outermost pin stays inside the map box.
+    expect(spots['a']!.x, closeTo(.08, 1e-9));
+    expect(spots['a']!.y, closeTo(.92, 1e-9));
+    expect(spots['b']!.x, closeTo(.92, 1e-9));
+    expect(spots['b']!.y, closeTo(.08, 1e-9));
   });
 
   test('a branch without lat/lon keeps the legacy mapX/mapY spot', () {
