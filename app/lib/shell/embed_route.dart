@@ -133,8 +133,15 @@ class EmbedRoute {
     final preset = Presets.byId(templateId);
     if (preset == null) return null;
     // The template's own components and the platform basics every template
-    // may use (the wizard offers both, so the preview must accept both).
-    final allowed = {...preset.components, ...coreFeatures};
+    // may use (the wizard offers both, so the preview must accept both), plus
+    // the optional features an owner may add to any template. Without that
+    // last group the preview silently dropped a feature the app really has,
+    // so an owner who added banners saw no strip and no error.
+    final allowed = {
+      ...preset.components,
+      ...coreFeatures,
+      ...anyTemplateFeatures,
+    };
     final out = <String>[];
     for (final id in raw) {
       if (_featureId.hasMatch(id) &&
@@ -145,6 +152,10 @@ class EmbedRoute {
     }
     return out.isEmpty ? null : out;
   }
+
+  /// Optional features the wizard offers on every template. An app that has
+  /// one keeps it in the preview whatever its template's own components are.
+  static const List<String> anyTemplateFeatures = ['banners'];
 
   /// The platform basics every template may use (same list as
   /// AppTemplate.core, kept equal by a test).
