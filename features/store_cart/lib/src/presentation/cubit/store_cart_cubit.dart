@@ -152,6 +152,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
         state.copyWith(
           addressLabel: saved.details,
           addresses: [...state.addresses, saved],
+          errorMessage: () => null,
         ),
       );
     } on StoreCartException catch (e) {
@@ -183,7 +184,9 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   /// re-read instead of a price being worked out here.
   Future<void> selectCity(StoreShippingCity? city) async {
     final userId = state.userId;
-    emit(state.copyWith(selectedCity: () => city));
+    emit(
+      state.copyWith(selectedCity: () => city, errorMessage: () => null),
+    );
     if (userId == null) return;
     await _refresh(userId);
   }
@@ -383,7 +386,12 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     }
   }
 
-  void selectAddress(String label) => emit(state.copyWith(addressLabel: label));
+  /// Picking an address answers the "write an address first" line: the
+  /// reason is gone the moment the requirement is met, so the customer never
+  /// reads a complaint about something they just fixed.
+  void selectAddress(String label) => emit(
+    state.copyWith(addressLabel: label, errorMessage: () => null),
+  );
 
   void selectPayment(String label) => emit(state.copyWith(paymentLabel: label));
 

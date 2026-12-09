@@ -256,6 +256,20 @@ void main() {
     expect(cubit.state.lastOrder, isNull);
     expect(cubit.state.errorMessage, 'السلة فاضية');
   });
+  test('picking the missing city clears the line that asked for it', () async {
+    // The reason under the button must disappear the moment the requirement
+    // is met, otherwise the customer reads a complaint about what they just
+    // did (seen live on the store checkout).
+    await cubit.loadFor('u1');
+    cubit.selectAddress('١٢ شارع ٩، المعادي، القاهرة');
+    cubit.startCheckout();
+    expect(cubit.state.errorMessage, 'اختار مدينة التوصيل الأول.');
+    await cubit.selectCity(
+      const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 45),
+    );
+    expect(cubit.state.errorMessage, isNull);
+  });
+
   test('a confirm tap with no shipping address says why', () async {
     await cubit.loadFor('u1');
     await cubit.selectCity(
