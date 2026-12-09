@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/store_product.dart';
@@ -23,6 +24,10 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   /// Host-supplied route of the cart (rule 11: no import of the cart
   /// feature). Null hides the cart shortcut on the product screen.
   final String? cartRoute;
+
+  /// The host's live cart count, so every screen with a bag shows the same
+  /// number at the same moment. Null hides the badge.
+  ValueListenable<int>? cartCount;
 
   final StoreCatalogRepository _repository;
   final EventBus _eventBus;

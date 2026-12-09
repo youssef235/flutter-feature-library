@@ -32,7 +32,14 @@ final class StoreCatalogFeature extends FeatureModule {
 
   /// The host's cart count, passed down the way it passes the cart bar: the
   /// catalog never imports the cart feature (rule 11). Null hides the badge.
-  ValueListenable<int>? cartCount;
+  /// Every screen that shows a bag reads it, so one add moves them all.
+  ValueListenable<int>? get cartCount => _cartCount;
+  set cartCount(ValueListenable<int>? value) {
+    _cartCount = value;
+    _cubit.cartCount = value;
+  }
+
+  ValueListenable<int>? _cartCount;
 
   /// The host's add-to-cart. Null means the card shows no button at all: a
   /// button that does nothing is worse than no button.
@@ -85,7 +92,7 @@ final class StoreCatalogFeature extends FeatureModule {
       repository: _repository,
       eventBus: context.eventBus,
       cartRoute: cartRoute,
-    );
+    )..cartCount = _cartCount;
     _reviewsCubit = StoreReviewsCubit(
       repository: _repository,
       eventBus: context.eventBus,

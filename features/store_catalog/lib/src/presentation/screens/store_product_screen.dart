@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -93,7 +94,10 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           ),
           child: Column(
             children: [
-              _Bar(cartRoute: context.read<StoreCatalogCubit>().cartRoute),
+              _Bar(
+                cartRoute: context.read<StoreCatalogCubit>().cartRoute,
+                cartCount: context.read<StoreCatalogCubit>().cartCount,
+              ),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, box) {
@@ -379,9 +383,10 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
 /// The product app bar: the title in the text face, a plain cart glyph, and
 /// the hairline rule that separates it from the page.
 class _Bar extends StatelessWidget {
-  const _Bar({this.cartRoute});
+  const _Bar({this.cartRoute, this.cartCount});
 
   final String? cartRoute;
+  final ValueListenable<int>? cartCount;
 
   @override
   Widget build(BuildContext context) {
@@ -429,10 +434,42 @@ class _Bar extends StatelessWidget {
                 child: SizedBox(
                   width: 44,
                   height: 44,
-                  child: Icon(
-                    Icons.shopping_cart_outlined,
-                    size: 20,
-                    color: Midnight.ink,
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: cartCount ?? ValueNotifier<int>(0),
+                    builder: (context, count, child) => Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Icon(
+                          Icons.shopping_cart_outlined,
+                          size: 20,
+                          color: Midnight.ink,
+                        ),
+                        if (count > 0)
+                          PositionedDirectional(
+                            top: 8,
+                            end: 6,
+                            child: Container(
+                              key: const Key('store_product.cart_badge'),
+                              constraints: const BoxConstraints(minWidth: 16),
+                              height: 16,
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Midnight.brandInk,
+                                borderRadius:
+                                    BorderRadius.circular(MidnightAppRadius.pill),
+                              ),
+                              child: Text(
+                                arabicDigits('$count'),
+                                style: MidnightType.badge.copyWith(
+                                  height: 1,
+                                  color: Midnight.brand,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -283,6 +283,36 @@ void main() {
     expect(find.text('CART'), findsOneWidget);
   });
 
+  testWidgets('the product bag carries the host cart count and moves the '
+      'moment the host changes it', (tester) async {
+    final count = ValueNotifier<int>(1);
+    addTearDown(count.dispose);
+    final c = StoreCatalogCubit(
+      repository: FakeStoreCatalogRepository(),
+      eventBus: eventBus,
+      cartRoute: '/store-cart',
+    )..cartCount = count;
+    await pumpProduct(tester, c);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('store_product.cart')),
+        matching: find.text(arabicDigits('1')),
+      ),
+      findsOneWidget,
+    );
+
+    count.value = 2;
+    await tester.pump();
+
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('store_product.cart')),
+        matching: find.text(arabicDigits('2')),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the product heart flips at once and asks the host to persist '
       'it; the host can push the real set back', (tester) async {
     await tester.runAsync(() => cubit.openProduct('sp-air-runner'));
