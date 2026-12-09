@@ -11,6 +11,7 @@ import '../connectors/core_connector_base.dart' show PlainCoreConnector;
 import '../connectors/connector_host.dart';
 import '../connectors/connectors.g.dart';
 import '../push/push_service.dart';
+import '../preview_session.dart';
 import '../shell/more_screen.dart';
 import '../shell/preview_shell.dart';
 import 'feature_hooks.g.dart';
@@ -59,7 +60,11 @@ class _GeneratedAppState extends State<GeneratedApp> {
       ConnectorEnv(
         eventBus: widget.eventBus,
         features: widget.features,
-        sessionUserId: () => _sessionUserId,
+        // A preview signs in as a customer of the app (an `au_` id) and never
+        // runs the platform's own sign-in, so the id has to come from the
+        // preview session too: without it the cart, favourites and orders had
+        // no user, and «أضف للسلة» was dropped while the cart stayed empty.
+        sessionUserId: () => PreviewSession.userId ?? _sessionUserId,
         navigator: () => _navigatorKey.currentState,
         customerName: () => _customerName,
         apiClient: widget.apiClient,
