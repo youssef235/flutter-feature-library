@@ -193,7 +193,9 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
   }
 }
 
-/// `الكوبونات`: every coupon the app offers and how many times it was used.
+/// `الكوبونات`: every coupon the app offers, how many times it was used, and
+/// the owner's own create / edit / delete. The code is the coupon's identity,
+/// so it is written once and never changed; everything else can be edited.
 class DashOwnerCouponsPage extends StatefulWidget {
   const DashOwnerCouponsPage({
     super.key,
@@ -213,16 +215,44 @@ class DashOwnerCouponsPage extends StatefulWidget {
 }
 
 class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
+  final _code = TextEditingController();
+  final _title = TextEditingController();
+  final _terms = TextEditingController();
+  final _until = TextEditingController();
+  final _percent = TextEditingController();
+  final _cap = TextEditingController();
+
   List<OwnerCoupon> _items = const [];
   bool _loading = true;
+  bool _saving = false;
   String? _error;
 
+  /// The coupon whose row is mid-delete; its row takes no second press.
+  String? _removing;
+
   OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
+
+  /// Which app reads the coupon. The server answers `food` when the field is
+  /// left out, and a store app then never shows the coupon at all, so the
+  /// owner's template decides it here.
+  String get _kind =>
+      widget.app.components.contains('store_catalog') ? 'store' : 'food';
 
   @override
   void initState() {
     super.initState();
+    for (final c in [_code, _title, _terms, _until, _percent, _cap]) {
+      c.addListener(() => setState(() {}));
+    }
     _load();
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_code, _title, _terms, _until, _percent, _cap]) {
+      c.dispose();
+    }
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -254,42 +284,617 @@ class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
     }
   }
 
+  /// A code the server will take: 2 to 24 letters, digits, `-` or `_`.
+  bool get _codeLooksRight =>
+      RegExp(r'^[A-Za-z0-9_-]{2,24}$').hasMatch(_code.text.trim());
+
+  num? _number(TextEditingController c) {
+    final raw = c.text.trim();
+    if (raw.isEmpty) return null;
+    final value = num.tryParse(raw);
+    if (value == null || value < 0) return null;
+    return value;
+  }
+
+  /// `YYYY-MM-DD`, the shape the server stores, or null when the box is empty.
+  String? get _untilValue {
+    final raw = _until.text.trim();
+    if (raw.isEmpty) return null;
+    final ok = RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(raw) &&
+        DateTime.tryParse(raw) != null;
+    return ok ? raw : null;
+  }
+
+  bool get _untilBroken =>
+      _until.text.trim().isNotEmpty && _untilValue == null;
+
+  bool get _percentBroken =>
+      _percent.text.trim().isNotEmpty && _number(_percent) == null;
+
+  bool get _capBroken => _cap.text.trim().isNotEmpty && _number(_cap) == null;
+
+  bool get _canAdd =>
+      !_saving &&
+      _codeLooksRight &&
+      _title.text.trim().isNotEmpty &&
+      !_untilBroken &&
+      !_percentBroken &&
+      !_capBroken;
+
+  Future<void> _add() async {
+    final api = _api;
+    if (api == null || !_canAdd) return;
+    final code = _code.text.trim();
+    setState(() => _saving = true);
+    try {
+      await api.createCoupon(
+        widget.app.id,
+        code: code,
+        title: _title.text.trim(),
+        kind: _kind,
+        terms: _terms.text.trim().isEmpty ? null : _terms.text.trim(),
+        validUntil: _untilValue,
+        percentOff: _number(_percent),
+        maxDiscount: _number(_cap),
+      );
+      if (!mounted) return;
+      for (final c in [_code, _title, _terms, _until, _percent, _cap]) {
+        c.clear();
+      }
+      setState(() => _saving = false);
+      storeSnack(context, 'الكوبون «$code» اتضاف.', ok: true);
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      storeSnack(context, storeErrorMessage(e));
+    }
+  }
+
+  Future<void> _edit(OwnerCoupon coupon) async {
+    final api = _api;
+    if (api == null || _saving) return;
+    final answer = await showDialog<_CouponDraft>(
+      context: context,
+      builder: (_) => _CouponEditDialog(t: widget.t, coupon: coupon),
+    );
+    if (answer == null || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await api.updateCoupon(
+        widget.app.id,
+        coupon.code,
+        title: answer.title == coupon.title ? null : answer.title,
+        kind: _kind,
+        terms: answer.terms == coupon.terms ? null : answer.terms,
+        validUntil:
+            answer.validUntil == coupon.validUntil ? null : answer.validUntil,
+        percentOff: answer.percentOff == coupon.percentOff
+            ? null
+            : answer.percentOff,
+        maxDiscount: answer.maxDiscount == coupon.maxDiscount
+            ? null
+            : answer.maxDiscount,
+      );
+      if (!mounted) return;
+      setState(() => _saving = false);
+      storeSnack(context, 'الكوبون «${coupon.code}» اتعدّل.', ok: true);
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      storeSnack(context, storeErrorMessage(e));
+    }
+  }
+
+  Future<void> _remove(OwnerCoupon coupon) async {
+    final api = _api;
+    if (api == null || _removing != null) return;
+    final go = await storeConfirm(
+      context,
+      title: 'حذف كوبون «${coupon.code}»؟ العميل اللي معاه الكود مش هيقدر '
+          'يستخدمه بعد كده، والاستخدامات اللي فاتت بتفضل في السجل.',
+      confirm: 'احذف الكوبون',
+    );
+    if (go != true || !mounted) return;
+    setState(() => _removing = coupon.code);
+    try {
+      await api.deleteCoupon(widget.app.id, coupon.code);
+      if (!mounted) return;
+      setState(() => _removing = null);
+      // The server is the only thing that knows: a 204 that left the coupon
+      // behind must not read as «اتشال».
+      final left = await api.coupons(widget.app.id);
+      if (!mounted) return;
+      final still = left.any((c) => c.code == coupon.code);
+      storeSnack(
+        context,
+        still
+            ? 'الكوبون «${coupon.code}» لسه موجود، متحذفش.'
+            : 'الكوبون «${coupon.code}» اتشال.',
+        ok: !still,
+      );
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _removing = null);
+      storeSnack(context, storeErrorMessage(e));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = widget.t;
     if (_loading) return _Loading(t: t);
-    if (_error != null) return _Notice(t: t, text: _error!, onRetry: _load);
-    if (_items.isEmpty) {
-      return _Empty(t: t, text: 'مفيش كوبونات على التطبيق ده لحد دلوقتي.');
-    }
-    return OwnerTable(
-      t: t,
-      headers: const [
-        (2, 'الكود'),
-        (4, 'العرض'),
-        (4, 'الصلاحية'),
-        (2, 'الاستخدامات'),
-      ],
-      rows: [
-        for (final c in _items)
-          OwnerRow(
-            t: t,
-            cells: [
-              ownerCell(t, c.code, flex: 2, strong: true, ltr: true),
-              ownerCell(t, _orDash(c.title), flex: 4),
-              ownerCell(t, _orDash(c.validityLabel), flex: 4),
-              ownerCell(t, dashDigits('${c.uses}'), flex: 2),
-            ],
-            onTap: () => showDialog<void>(
-              context: context,
-              builder: (_) => _CouponUsesDialog(
-                t: t,
-                api: _api!,
-                appId: widget.app.id,
-                coupon: c,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_error != null) ...[
+          _Notice(t: t, text: _error!, onRetry: _load),
+          const SizedBox(height: 16),
+        ],
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: t.panel,
+            border: Border.all(color: t.line),
+            borderRadius: BorderRadius.circular(2),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('كوبون جديد', style: t.a(15)),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: _CouponField(
+                      t: t,
+                      label: 'الكود',
+                      controller: _code,
+                      hint: 'SAVE20',
+                      keyName: 'coupon.code',
+                      enabled: !_saving,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 3,
+                    child: _CouponField(
+                      t: t,
+                      label: 'العنوان',
+                      controller: _title,
+                      hint: 'خصم ٢٠٪ على الأوردر',
+                      keyName: 'coupon.title',
+                      enabled: !_saving,
+                    ),
+                  ),
+                ],
               ),
+              const SizedBox(height: 12),
+              _CouponField(
+                t: t,
+                label: 'الشروط (اختياري)',
+                controller: _terms,
+                hint: 'حد أدنى ٢٠٠ ج.م',
+                keyName: 'coupon.terms',
+                enabled: !_saving,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: _CouponField(
+                      t: t,
+                      label: 'نسبة الخصم ٪ (اختياري)',
+                      controller: _percent,
+                      hint: '20',
+                      keyName: 'coupon.percent',
+                      numeric: true,
+                      enabled: !_saving,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: _CouponField(
+                      t: t,
+                      label: 'أقصى خصم ج.م (اختياري)',
+                      controller: _cap,
+                      hint: '100',
+                      keyName: 'coupon.maxDiscount',
+                      numeric: true,
+                      enabled: !_saving,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: _CouponField(
+                      t: t,
+                      label: 'صالح حتى (اختياري)',
+                      controller: _until,
+                      hint: '2027-01-31',
+                      keyName: 'coupon.validUntil',
+                      enabled: !_saving,
+                    ),
+                  ),
+                ],
+              ),
+              if (_code.text.trim().isNotEmpty && !_codeLooksRight) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'الكود من ٢ لـ٢٤ حرف أو رقم أو - أو _.',
+                  style: t.p(11, FontWeight.w400, const Color(0xFF8C1D18)),
+                ),
+              ],
+              if (_untilBroken || _percentBroken || _capBroken) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'التاريخ لازم يكون بالشكل 2027-01-31، والأرقام لازم تكون '
+                  'صفر أو أكبر.',
+                  style: t.p(11, FontWeight.w400, const Color(0xFF8C1D18)),
+                ),
+              ],
+              const SizedBox(height: 14),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: PuiButton(
+                  key: const Key('coupon.create'),
+                  label: 'أضف الكوبون',
+                  onPressed: _canAdd ? _add : null,
+                  loading: _saving,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (_items.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              'مفيش كوبونات على التطبيق ده لحد دلوقتي.',
+              style: t.p(12.5, FontWeight.w600, t.ink),
+            ),
+          )
+        else
+          OwnerTable(
+            t: t,
+            headers: const [
+              (2, 'الكود'),
+              (3, 'العرض'),
+              (3, 'الصلاحية'),
+              (2, 'الاستخدامات'),
+              (2, 'إجراء'),
+            ],
+            rows: [
+              for (final c in _items)
+                OwnerRow(
+                  t: t,
+                  cells: [
+                    ownerCell(t, c.code, flex: 2, strong: true, ltr: true),
+                    ownerCell(t, _orDash(c.title), flex: 3),
+                    ownerCell(t, _orDash(c.validityLabel), flex: 3),
+                    ownerCell(t, dashDigits('${c.uses}'), flex: 2),
+                    (
+                      3,
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          _CouponAction(
+                            keyName: 'coupon.edit.${c.code}',
+                            tooltip: 'تعديل',
+                            icon: Icons.edit_outlined,
+                            color: t.ink,
+                            onPressed: _saving ? null : () => _edit(c),
+                          ),
+                          if (_removing == c.code)
+                            const Padding(
+                              padding: EdgeInsets.all(8),
+                              child: SizedBox(
+                                width: 14,
+                                height: 14,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            )
+                          else
+                            _CouponAction(
+                              keyName: 'coupon.delete.${c.code}',
+                              tooltip: 'حذف',
+                              icon: Icons.delete_outline_rounded,
+                              color: const Color(0xFF8C1D18),
+                              onPressed: _removing == null
+                                  ? () => _remove(c)
+                                  : null,
+                            ),
+                          _CouponAction(
+                            keyName: 'coupon.uses.${c.code}',
+                            tooltip: 'الاستخدامات',
+                            icon: Icons.receipt_long_rounded,
+                            color: t.muted,
+                            onPressed: () => showDialog<void>(
+                              context: context,
+                              builder: (_) => _CouponUsesDialog(
+                                t: t,
+                                api: _api!,
+                                appId: widget.app.id,
+                                coupon: c,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// One compact row action: an icon a narrow table cell can still hold.
+class _CouponAction extends StatelessWidget {
+  const _CouponAction({
+    required this.keyName,
+    required this.tooltip,
+    required this.icon,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final String keyName;
+  final String tooltip;
+  final IconData icon;
+  final Color color;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      key: Key(keyName),
+      tooltip: tooltip,
+      onPressed: onPressed,
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.all(6),
+      constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+      icon: Icon(icon, size: 18, color: color),
+    );
+  }
+}
+
+/// What the edit dialog hands back: the fields the owner left there.
+class _CouponDraft {
+  const _CouponDraft({
+    required this.title,
+    required this.terms,
+    required this.validUntil,
+    required this.percentOff,
+    required this.maxDiscount,
+  });
+
+  final String title;
+  final String terms;
+  final String validUntil;
+  final num? percentOff;
+  final num? maxDiscount;
+}
+
+/// تعديل كوبون: everything but the code, which is the coupon's identity.
+class _CouponEditDialog extends StatefulWidget {
+  const _CouponEditDialog({required this.t, required this.coupon});
+
+  final Dash t;
+  final OwnerCoupon coupon;
+
+  @override
+  State<_CouponEditDialog> createState() => _CouponEditDialogState();
+}
+
+class _CouponEditDialogState extends State<_CouponEditDialog> {
+  late final _title = TextEditingController(text: widget.coupon.title);
+  late final _terms = TextEditingController(text: widget.coupon.terms);
+  late final _until = TextEditingController(text: widget.coupon.validUntil);
+  late final _percent = TextEditingController(
+    text: widget.coupon.percentOff == 0 ? '' : '${widget.coupon.percentOff}',
+  );
+  late final _cap = TextEditingController(
+    text: widget.coupon.maxDiscount == 0 ? '' : '${widget.coupon.maxDiscount}',
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in [_title, _terms, _until, _percent, _cap]) {
+      c.addListener(() => setState(() {}));
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_title, _terms, _until, _percent, _cap]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  num? _number(TextEditingController c) {
+    final raw = c.text.trim();
+    if (raw.isEmpty) return null;
+    final value = num.tryParse(raw);
+    if (value == null || value < 0) return null;
+    return value;
+  }
+
+  bool get _untilBroken {
+    final raw = _until.text.trim();
+    if (raw.isEmpty) return false;
+    return !(RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(raw) &&
+        DateTime.tryParse(raw) != null);
+  }
+
+  bool get _numbersBroken =>
+      (_percent.text.trim().isNotEmpty && _number(_percent) == null) ||
+      (_cap.text.trim().isNotEmpty && _number(_cap) == null);
+
+  bool get _canSave =>
+      _title.text.trim().isNotEmpty && !_untilBroken && !_numbersBroken;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    return AlertDialog(
+      backgroundColor: t.panel,
+      title: Text('تعديل كوبون ${widget.coupon.code}', style: t.a(14)),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _CouponField(
+              t: t,
+              label: 'العنوان',
+              controller: _title,
+              hint: 'خصم ٢٠٪ على الأوردر',
+              keyName: 'coupon.edit.title',
+            ),
+            const SizedBox(height: 10),
+            _CouponField(
+              t: t,
+              label: 'الشروط',
+              controller: _terms,
+              hint: 'حد أدنى ٢٠٠ ج.م',
+              keyName: 'coupon.edit.terms',
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _CouponField(
+                    t: t,
+                    label: 'نسبة الخصم ٪',
+                    controller: _percent,
+                    hint: '20',
+                    keyName: 'coupon.edit.percent',
+                    numeric: true,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _CouponField(
+                    t: t,
+                    label: 'أقصى خصم ج.م',
+                    controller: _cap,
+                    hint: '100',
+                    keyName: 'coupon.edit.maxDiscount',
+                    numeric: true,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            _CouponField(
+              t: t,
+              label: 'صالح حتى',
+              controller: _until,
+              hint: '2027-01-31',
+              keyName: 'coupon.edit.validUntil',
+            ),
+            if (_untilBroken || _numbersBroken) ...[
+              const SizedBox(height: 8),
+              Text(
+                'التاريخ لازم يكون بالشكل 2027-01-31، والأرقام لازم تكون '
+                'صفر أو أكبر.',
+                style: t.p(11, FontWeight.w400, const Color(0xFF8C1D18)),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text('إلغاء', style: t.p(12)),
+        ),
+        TextButton(
+          key: const Key('coupon.edit.save'),
+          onPressed: _canSave
+              ? () => Navigator.of(context).pop(
+                    _CouponDraft(
+                      title: _title.text.trim(),
+                      terms: _terms.text.trim(),
+                      validUntil: _until.text.trim(),
+                      percentOff: _number(_percent) ?? 0,
+                      maxDiscount: _number(_cap) ?? 0,
+                    ),
+                  )
+              : null,
+          child: Text('احفظ', style: t.p(12, FontWeight.w700)),
+        ),
+      ],
+    );
+  }
+}
+
+/// One labelled box, in the dashboard's own field language.
+class _CouponField extends StatelessWidget {
+  const _CouponField({
+    required this.t,
+    required this.label,
+    required this.controller,
+    required this.keyName,
+    this.hint,
+    this.numeric = false,
+    this.enabled = true,
+  });
+
+  final Dash t;
+  final String label;
+  final TextEditingController controller;
+  final String keyName;
+  final String? hint;
+  final bool numeric;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: t.p(11.5, FontWeight.w600, t.muted)),
+        const SizedBox(height: 6),
+        TextField(
+          key: Key(keyName),
+          controller: controller,
+          enabled: enabled,
+          keyboardType: numeric ? TextInputType.number : TextInputType.text,
+          style: t.p(13, FontWeight.w600, t.ink),
+          decoration: InputDecoration(
+            hintText: hint,
+            isDense: true,
+            filled: true,
+            fillColor: t.bg,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(2),
+              borderSide: BorderSide(color: t.line),
             ),
           ),
+        ),
       ],
     );
   }

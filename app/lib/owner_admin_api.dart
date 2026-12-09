@@ -84,6 +84,36 @@ abstract interface class OwnerAdminApi {
     int limit = 50,
   });
 
+  /// `POST /api/v1/store-admin/{appId}/coupons` — creates one coupon.
+  ///
+  /// [kind] decides which app reads it (`store` / `food`); the server answers
+  /// `food` when it is left out, and a store app then never shows the coupon.
+  Future<OwnerCoupon> createCoupon(
+    String appId, {
+    required String code,
+    required String title,
+    required String kind,
+    String? terms,
+    String? validUntil,
+    num? percentOff,
+    num? maxDiscount,
+  });
+
+  /// `PUT /api/v1/store-admin/{appId}/coupons/{code}` — only the fields given.
+  Future<OwnerCoupon> updateCoupon(
+    String appId,
+    String code, {
+    String? title,
+    String? kind,
+    String? terms,
+    String? validUntil,
+    num? percentOff,
+    num? maxDiscount,
+  });
+
+  /// `DELETE /api/v1/store-admin/{appId}/coupons/{code}` — 204 on success.
+  Future<void> deleteCoupon(String appId, String code);
+
   /// `GET /api/v1/loyalty-admin/{appId}/members?page=&size=`.
   Future<Paged<LoyaltyMember>> members(
     String appId, {
@@ -749,6 +779,65 @@ final class HttpOwnerAdminApi implements OwnerAdminApi {
         '${_base('store-admin', appId)}/shipping-cities/'
         '${Uri.encodeComponent(cityId)}',
       );
+
+  @override
+  Future<OwnerCoupon> createCoupon(
+    String appId, {
+    required String code,
+    required String title,
+    required String kind,
+    String? terms,
+    String? validUntil,
+    num? percentOff,
+    num? maxDiscount,
+  }) async => OwnerCoupon.fromJson(
+    await _client.postJson(
+      '${_base('store-admin', appId)}/coupons',
+      body: {
+        'code': code,
+        'title': title,
+        'kind': kind,
+        ..._couponFields(
+          terms: terms,
+          validUntil: validUntil,
+          percentOff: percentOff,
+          maxDiscount: maxDiscount,
+        ),
+      },
+    ),
+  );
+
+  @override
+  Future<OwnerCoupon> updateCoupon(
+    String appId,
+    String code, {
+    String? title,
+    String? kind,
+    String? terms,
+    String? validUntil,
+    num? percentOff,
+    num? maxDiscount,
+  }) async => OwnerCoupon.fromJson(
+    await _client.putJson(
+      '${_base('store-admin', appId)}/coupons/${Uri.encodeComponent(code)}',
+      body: {
+        if (title != null) 'title': title,
+        if (kind != null) 'kind': kind,
+        ..._couponFields(
+          terms: terms,
+          validUntil: validUntil,
+          percentOff: percentOff,
+          maxDiscount: maxDiscount,
+        ),
+      },
+    ),
+  );
+
+  @override
+  Future<void> deleteCoupon(String appId, String code) async =>
+      _client.deleteVoid(
+        '${_base('store-admin', appId)}/coupons/${Uri.encodeComponent(code)}',
+      );
 }
 
 /// Only the fields the owner actually changed: a partial PUT keeps the rest.
@@ -756,6 +845,21 @@ Map<String, Object?> _partialCityBody({String? name, num? price}) {
   final body = <String, Object?>{};
   if (name != null) body['name'] = name;
   if (price != null) body['price'] = price;
+  return body;
+}
+
+/// The coupon fields that are optional: an empty box means «don't change».
+Map<String, Object?> _couponFields({
+  String? terms,
+  String? validUntil,
+  num? percentOff,
+  num? maxDiscount,
+}) {
+  final body = <String, Object?>{};
+  if (terms != null) body['terms'] = terms;
+  if (validUntil != null) body['validUntil'] = validUntil;
+  if (percentOff != null) body['percentOff'] = percentOff;
+  if (maxDiscount != null) body['maxDiscount'] = maxDiscount;
   return body;
 }
 

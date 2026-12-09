@@ -175,6 +175,77 @@ class FakeOwnerAdminApi implements OwnerAdminApi {
   }
 
   @override
+  Future<OwnerCoupon> createCoupon(
+    String appId, {
+    required String code,
+    required String title,
+    required String kind,
+    String? terms,
+    String? validUntil,
+    num? percentOff,
+    num? maxDiscount,
+  }) async {
+    calls.add('createCoupon:$code:$kind');
+    _maybeThrow();
+    final coupon = OwnerCoupon(
+      code: code,
+      kind: kind,
+      title: title,
+      terms: terms ?? '',
+      validUntil: validUntil ?? '',
+      validityLabel: '',
+      percentOff: percentOff ?? 0,
+      maxDiscount: maxDiscount ?? 0,
+      position: couponsList.length,
+      uses: 0,
+    );
+    couponsList = [...couponsList, coupon];
+    return coupon;
+  }
+
+  @override
+  Future<OwnerCoupon> updateCoupon(
+    String appId,
+    String code, {
+    String? title,
+    String? kind,
+    String? terms,
+    String? validUntil,
+    num? percentOff,
+    num? maxDiscount,
+  }) async {
+    calls.add('updateCoupon:$code');
+    _maybeThrow();
+    final old = couponsList.firstWhere((c) => c.code == code);
+    final coupon = OwnerCoupon(
+      code: old.code,
+      kind: kind ?? old.kind,
+      title: title ?? old.title,
+      terms: terms ?? old.terms,
+      validUntil: validUntil ?? old.validUntil,
+      validityLabel: old.validityLabel,
+      percentOff: percentOff ?? old.percentOff,
+      maxDiscount: maxDiscount ?? old.maxDiscount,
+      position: old.position,
+      uses: old.uses,
+    );
+    couponsList = [
+      for (final c in couponsList) c.code == code ? coupon : c,
+    ];
+    return coupon;
+  }
+
+  @override
+  Future<void> deleteCoupon(String appId, String code) async {
+    calls.add('deleteCoupon:$code');
+    _maybeThrow();
+    couponsList = [
+      for (final c in couponsList)
+        if (c.code != code) c,
+    ];
+  }
+
+  @override
   Future<Paged<LoyaltyMember>> members(
     String appId, {
     int page = 0,
