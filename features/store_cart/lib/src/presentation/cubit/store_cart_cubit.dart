@@ -141,7 +141,18 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
         ),
       );
     } on StoreCartException catch (e) {
-      emit(state.copyWith(errorMessage: () => e.message));
+      if (isClosed) return;
+      // A store app cannot carry the saved-addresses feature (the server's
+      // resolver rejects it for the store template), yet the order still needs
+      // an address. The typed one rides the order and the customer is told it
+      // did not join the saved list.
+      emit(
+        state.copyWith(
+          addressLabel: text,
+          errorMessage: () =>
+              'العنوان اتحط للأوردر ده، بس مش اتحفظ في قايمة العناوين (${e.message})',
+        ),
+      );
     }
   }
 

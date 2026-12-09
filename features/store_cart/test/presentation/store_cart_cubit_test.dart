@@ -127,6 +127,15 @@ void main() {
     expect(cubit.state.addresses.single.cityName, 'الجيزة');
   });
 
+  test('an app without saved addresses still takes the typed address', () async {
+    repository.failAddressSave = true;
+    await cubit.loadFor('u1');
+    await cubit.saveAddress('١٢ شارع الهرم');
+    expect(cubit.state.addressLabel, '١٢ شارع الهرم');
+    expect(cubit.state.addresses, isEmpty);
+    expect(cubit.state.errorMessage, contains('قايمة العناوين'));
+  });
+
   test('picking a saved address brings its city with it', () async {
     await cubit.loadFor('u1');
     await cubit.selectCity(

@@ -21,6 +21,10 @@ final class FakeStoreCartRepository implements StoreCartRepository {
   final List<StoreShippingCity> _cities;
 
   final List<StoreAddress> _addresses = [];
+
+  /// Set when the test wants the server to refuse a typed address, as a store
+  /// app's does while the saved-addresses feature is closed to it.
+  bool failAddressSave = false;
   var _nextAddress = 1;
 
   @override
@@ -36,6 +40,12 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     String? cityId,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 10));
+    if (failAddressSave) {
+      throw const StoreCartException(
+        'FEATURE_NOT_ENABLED',
+        'الخاصية دي مش مفعّلة في التطبيق ده.',
+      );
+    }
     final city = _cities.where((c) => c.id == cityId).firstOrNull;
     final address = StoreAddress(
       id: 'adr-${_nextAddress++}',
