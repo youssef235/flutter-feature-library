@@ -363,6 +363,9 @@ class PreviewBookingCatalogRepository implements BookingCatalogRepository {
       try {
         return await live!.serviceDetail(serviceId);
       } catch (_) {
+        // The live call failed, so the sample below is not the app's own
+        // data: mark it, or the screen claims to work while showing a sample.
+        _markSampleShown();
         // Not one of the app's services: it is a sample card.
       }
     }
@@ -375,6 +378,9 @@ class PreviewBookingCatalogRepository implements BookingCatalogRepository {
       try {
         return await live!.specialist(specialistId);
       } catch (_) {
+        // The live call failed, so the sample below is not the app's own
+        // data: mark it, or the screen claims to work while showing a sample.
+        _markSampleShown();
         // Not one of the app's specialists: it is a sample card.
       }
     }
@@ -387,6 +393,9 @@ class PreviewBookingCatalogRepository implements BookingCatalogRepository {
       try {
         return await live!.venueDetail(venueId);
       } catch (_) {
+        // The live call failed, so the sample below is not the app's own
+        // data: mark it, or the screen claims to work while showing a sample.
+        _markSampleShown();
         // Not one of the app's venues: it is a sample card.
       }
     }

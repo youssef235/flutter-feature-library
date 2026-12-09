@@ -204,4 +204,23 @@ void main() {
         await PreviewBookingBranchesRepository(live: _NoBranches()).list();
     expect(branches, isNotEmpty);
   });
+
+  test('a detail the live call failed to load is marked as a sample', () async {
+    final repo = PreviewBookingCatalogRepository(live: _NoBookings());
+    // The sample may not hold this id and throw; the mark is the point.
+    Future<void> call(Future<void> Function() f) async {
+      try {
+        await f();
+      } catch (_) {}
+    }
+
+    await call(() => repo.serviceDetail('svc-x'));
+    expect(previewSampleShown.value, isTrue);
+    previewSampleShown.value = false;
+    await call(() => repo.specialist('sp-x'));
+    expect(previewSampleShown.value, isTrue);
+    previewSampleShown.value = false;
+    await call(() => repo.venueDetail('vn-x'));
+    expect(previewSampleShown.value, isTrue);
+  });
 }
