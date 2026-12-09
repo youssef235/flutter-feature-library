@@ -81,6 +81,41 @@ final class StoreShippingCity {
   );
 }
 
+/// One address the customer saved for delivery, as the server holds it:
+/// `GET /api/v1/addresses/{userId}`.
+final class StoreAddress {
+  const StoreAddress({
+    required this.id,
+    required this.label,
+    required this.details,
+    this.cityId = '',
+    this.cityName = '',
+  });
+
+  final String id;
+
+  /// «المنزل» / «الشغل» — the name the customer gave it.
+  final String label;
+
+  /// The street line the courier reads.
+  final String details;
+
+  /// The city this address sits in; empty when it was saved before cities.
+  final String cityId;
+  final String cityName;
+
+  /// `المنزل — ١٢ شارع التحرير` for a picker row.
+  String get line => details.isEmpty ? label : '$label — $details';
+
+  static StoreAddress fromJson(Map<String, dynamic> j) => StoreAddress(
+    id: '${j['id'] ?? ''}',
+    label: '${j['label'] ?? ''}',
+    details: '${j['details'] ?? ''}',
+    cityId: '${j['cityId'] ?? ''}',
+    cityName: '${j['cityName'] ?? ''}',
+  );
+}
+
 /// The s6 screen model: entries plus the summary block.
 final class StoreCartView {
   const StoreCartView({

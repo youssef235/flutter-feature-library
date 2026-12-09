@@ -16,6 +16,17 @@ abstract interface class StoreCartRepository {
   /// priced at all.
   Future<List<StoreShippingCity>> cities();
 
+  /// `GET /api/v1/addresses/{userId}` — the addresses this user saved.
+  Future<List<StoreAddress>> addresses(String userId);
+
+  /// `POST /api/v1/addresses/{userId}` with the street line and the city it
+  /// belongs to. The server keeps it, so the next checkout can pick it.
+  Future<StoreAddress> saveAddress(
+    String userId, {
+    required String details,
+    String? cityId,
+  });
+
   Future<StoreCartView> add(
     String userId, {
     required String productId,

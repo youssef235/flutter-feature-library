@@ -140,6 +140,44 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
   }
 
   @override
+  Future<List<StoreAddress>> addresses(String userId) async {
+    try {
+      final json = await _apiClient.getJson(
+        'addresses/${Uri.encodeComponent(userId)}',
+      );
+      final raw = json['addresses'];
+      return [
+        if (raw is List)
+          for (final e in raw)
+            if (e is Map<String, dynamic>) StoreAddress.fromJson(e),
+      ];
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
+  Future<StoreAddress> saveAddress(
+    String userId, {
+    required String details,
+    String? cityId,
+  }) async {
+    try {
+      final json = await _apiClient.postJson(
+        'addresses/${Uri.encodeComponent(userId)}',
+        body: {
+          'label': 'المنزل',
+          'details': details,
+          if (cityId != null && cityId.isNotEmpty) 'cityId': cityId,
+        },
+      );
+      return StoreAddress.fromJson(json);
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
   Future<StoreCheckoutResult> checkout(
     String userId, {
     required String addressLabel,

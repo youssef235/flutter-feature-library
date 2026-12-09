@@ -208,11 +208,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                             ),
                             TextButton(
                               key: const Key('checkout.change-address'),
-                              onPressed: () => _editAddress(
-                                context,
-                                cubit,
-                                state.addressLabel,
-                              ),
+                              onPressed: () => _editAddress(context, cubit),
                               style: TextButton.styleFrom(
                                 minimumSize: const Size(44, 36),
                                 padding: const EdgeInsets.symmetric(
@@ -608,26 +604,38 @@ class _CityDialog extends StatelessWidget {
   );
 }
 
-/// The shipping address belongs to the user: the sheet writes it back to the
-/// cart, and the order posts that exact text.
-Future<void> _editAddress(
-  BuildContext context,
-  StoreCartCubit cubit,
-  String current,
-) async {
-  final value = await showDialog<String>(
+/// The shipping address belongs to the user: it is picked from the addresses
+/// the server already holds, or typed once and saved to the server with the
+/// city it belongs to, so the next order does not type it again.
+Future<void> _editAddress(BuildContext context, StoreCartCubit cubit) async {
+  final answer = await showDialog<(String, String)>(
     context: context,
-    builder: (_) => _AddressDialog(initial: current),
+    builder: (_) => _AddressDialog(
+      initial: cubit.state.addressLabel,
+      saved: cubit.state.addresses,
+    ),
   );
-  if (value != null && value.isNotEmpty) cubit.selectAddress(value);
+  if (answer == null) return;
+  final (kind, value) = answer;
+  if (kind == 'saved') {
+    final match = cubit.state.addresses
+        .where((a) => a.id == value)
+        .firstOrNull;
+    if (match != null) await cubit.selectSavedAddress(match);
+  } else {
+    await cubit.saveAddress(value);
+  }
 }
 
 /// Owns its text controller: the field outlives the future the caller awaits,
 /// so the dialog disposes it, not the caller.
 class _AddressDialog extends StatefulWidget {
-  const _AddressDialog({required this.initial});
+  const _AddressDialog({required this.initial, required this.saved});
 
   final String initial;
+
+  /// The addresses the server holds; tapping one picks it as it is.
+  final List<StoreAddress> saved;
 
   @override
   State<_AddressDialog> createState() => _AddressDialogState();
@@ -644,22 +652,66 @@ class _AddressDialogState extends State<_AddressDialog> {
     super.dispose();
   }
 
-  void _save() => Navigator.of(context).pop(_controller.text.trim());
+  void _save() {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    Navigator.of(context).pop(('new', text));
+  }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('عنوان الشحن'),
-    content: TextField(
-      key: const Key('checkout.address-field'),
-      controller: _controller,
-      autofocus: true,
-      minLines: 1,
-      maxLines: 3,
-      textInputAction: TextInputAction.done,
-      decoration: const InputDecoration(
-        hintText: 'الشارع، رقم المبنى، علامة مميزة',
+    content: SizedBox(
+      width: 340,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final address in widget.saved)
+            InkWell(
+              key: Key('checkout.address.saved.${address.id}'),
+              onTap: () => Navigator.of(context).pop(('saved', address.id)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      address.label,
+                      style: MidnightType.bodyStrong.copyWith(
+                        color: Midnight.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      address.cityName.isEmpty
+                          ? address.details
+                          : '${address.details} · ${address.cityName}',
+                      style: MidnightType.label.copyWith(
+                        color: Midnight.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (widget.saved.isNotEmpty)
+            Divider(height: 1, thickness: 1, color: Midnight.line),
+          const SizedBox(height: 10),
+          TextField(
+            key: const Key('checkout.address-field'),
+            controller: _controller,
+            autofocus: true,
+            minLines: 1,
+            maxLines: 3,
+            textInputAction: TextInputAction.done,
+            decoration: const InputDecoration(
+              hintText: 'عنوان جديد: الشارع، رقم المبنى، علامة مميزة',
+            ),
+            onSubmitted: (_) => _save(),
+          ),
+        ],
       ),
-      onSubmitted: (_) => _save(),
     ),
     actions: [
       TextButton(

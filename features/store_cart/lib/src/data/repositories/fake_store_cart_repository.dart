@@ -20,6 +20,34 @@ final class FakeStoreCartRepository implements StoreCartRepository {
 
   final List<StoreShippingCity> _cities;
 
+  final List<StoreAddress> _addresses = [];
+  var _nextAddress = 1;
+
+  @override
+  Future<List<StoreAddress>> addresses(String userId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    return List.unmodifiable(_addresses);
+  }
+
+  @override
+  Future<StoreAddress> saveAddress(
+    String userId, {
+    required String details,
+    String? cityId,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    final city = _cities.where((c) => c.id == cityId).firstOrNull;
+    final address = StoreAddress(
+      id: 'adr-${_nextAddress++}',
+      label: 'المنزل',
+      details: details,
+      cityId: city?.id ?? '',
+      cityName: city?.name ?? '',
+    );
+    _addresses.add(address);
+    return address;
+  }
+
   @override
   Future<List<StoreShippingCity>> cities() async {
     await Future<void>.delayed(const Duration(milliseconds: 10));

@@ -58,6 +58,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     );
     await _refresh(userId);
     await _loadCities();
+    await _loadAddresses();
     await _loadPaymentMethods();
   }
 
@@ -103,6 +104,54 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
         selectedCity: () => stillThere,
       ),
     );
+  }
+
+  /// The addresses the server already holds. A failure leaves the list empty:
+  /// the customer can still type a new one.
+  Future<void> _loadAddresses() async {
+    final userId = state.userId;
+    if (userId == null) return;
+    List<StoreAddress> saved;
+    try {
+      saved = await _repository.addresses(userId);
+    } catch (_) {
+      return;
+    }
+    if (isClosed) return;
+    emit(state.copyWith(addresses: saved));
+  }
+
+  /// Saves the address the customer typed, with the city it belongs to, and
+  /// makes it the one this order ships to.
+  Future<void> saveAddress(String details) async {
+    final userId = state.userId;
+    final text = details.trim();
+    if (userId == null || text.isEmpty) return;
+    try {
+      final saved = await _repository.saveAddress(
+        userId,
+        details: text,
+        cityId: state.selectedCity?.id,
+      );
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          addressLabel: saved.details,
+          addresses: [...state.addresses, saved],
+        ),
+      );
+    } on StoreCartException catch (e) {
+      emit(state.copyWith(errorMessage: () => e.message));
+    }
+  }
+
+  /// Picks an address the server holds; its city comes with it when the app
+  /// still offers that city.
+  Future<void> selectSavedAddress(StoreAddress address) async {
+    emit(state.copyWith(addressLabel: address.details));
+    if (address.cityId.isEmpty) return;
+    final city = state.cities.where((c) => c.id == address.cityId).firstOrNull;
+    if (city != null) await selectCity(city);
   }
 
   /// The s7 city pick: the server prices the delivery for it, so the cart is

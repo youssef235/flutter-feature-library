@@ -116,6 +116,32 @@ void main() {
     },
   );
 
+  test('a typed address is saved with the city and becomes the order one', () async {
+    await cubit.loadFor('u1');
+    await cubit.selectCity(
+      const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+    );
+    await cubit.saveAddress('١٢ شارع الهرم');
+    expect(cubit.state.addressLabel, '١٢ شارع الهرم');
+    expect(cubit.state.addresses.single.cityId, 'cty-giza');
+    expect(cubit.state.addresses.single.cityName, 'الجيزة');
+  });
+
+  test('picking a saved address brings its city with it', () async {
+    await cubit.loadFor('u1');
+    await cubit.selectCity(
+      const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+    );
+    await cubit.saveAddress('٥ شارع التحرير');
+    await cubit.selectCity(null);
+    expect(cubit.state.cart!.needsCity, isTrue);
+    final saved = cubit.state.addresses.single;
+    await cubit.selectSavedAddress(saved);
+    expect(cubit.state.addressLabel, '٥ شارع التحرير');
+    expect(cubit.state.selectedCity!.name, 'الجيزة');
+    expect(cubit.state.cart!.shippingCost, 30);
+  });
+
   test('a confirm tap without a user says why instead of doing nothing', () async {
     // The store app has not restored a session: the tap must still answer.
     await cubit.confirmOrder();

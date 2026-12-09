@@ -14,6 +14,7 @@ final class StoreCartState {
     this.paymentLabel = 'الدفع عند الاستلام',
     this.paymentMethods = const [],
     this.cities = const [],
+    this.addresses = const [],
     this.selectedCity,
     this.checkingOut = false,
     this.lastOrder,
@@ -37,6 +38,10 @@ final class StoreCartState {
   /// the owner has not added one yet, and delivery has no price.
   final List<StoreShippingCity> cities;
 
+  /// The addresses the server holds for this user; a checkout picks one of
+  /// them or saves a new one.
+  final List<StoreAddress> addresses;
+
   /// The city the customer picked; the delivery price is the server's for it.
   final StoreShippingCity? selectedCity;
 
@@ -52,6 +57,7 @@ final class StoreCartState {
     String? paymentLabel,
     List<String>? paymentMethods,
     List<StoreShippingCity>? cities,
+    List<StoreAddress>? addresses,
     StoreShippingCity? Function()? selectedCity,
     bool? checkingOut,
     StoreCheckoutResult? Function()? lastOrder,
@@ -64,6 +70,7 @@ final class StoreCartState {
     paymentLabel: paymentLabel ?? this.paymentLabel,
     paymentMethods: paymentMethods ?? this.paymentMethods,
     cities: cities ?? this.cities,
+    addresses: addresses ?? this.addresses,
     selectedCity: selectedCity != null ? selectedCity() : this.selectedCity,
     checkingOut: checkingOut ?? this.checkingOut,
     lastOrder: lastOrder != null ? lastOrder() : this.lastOrder,
