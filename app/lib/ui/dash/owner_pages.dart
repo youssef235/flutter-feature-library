@@ -1029,6 +1029,8 @@ class _DashOwnerLoyaltyPageState extends State<DashOwnerLoyaltyPage> {
         member: m,
       ),
     );
+    // The sheet may have moved points; the list shows the balance as it is now.
+    if (mounted) await _load();
   }
 
   @override
@@ -1480,6 +1482,8 @@ class _MemberDialog extends StatefulWidget {
 class _MemberDialogState extends State<_MemberDialog> {
   LoyaltyMember? _full;
   String? _error;
+  String? _notice;
+  bool _busy = false;
   bool _loading = true;
 
   @override
@@ -1522,7 +1526,46 @@ class _MemberDialogState extends State<_MemberDialog> {
         ('الرصيد', dashDigits('${m.points}')),
         ('الإجمالي', dashDigits('${m.lifetimePoints}')),
       ],
+      footer: _PointsEditor(
+        t: widget.t,
+        member: m,
+        onSave: _movePoints,
+        notice: _notice,
+        busy: _busy,
+      ),
     );
+  }
+
+  /// Adds ([sign] positive) or deducts points, then shows the balance the
+  /// server answered with — never one worked out here.
+  Future<void> _movePoints(int delta, String note) async {
+    if (_busy || delta == 0) return;
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      final saved = await widget.api.addMemberPoints(
+        widget.appId,
+        widget.member.customerId,
+        delta: delta,
+        note: note,
+      );
+      if (!mounted) return;
+      setState(() {
+        _full = saved;
+        _notice = delta > 0
+            ? 'تمت الإضافة. الرصيد بقى ${dashDigits('${saved.points}')}.'
+            : 'تم الخصم. الرصيد بقى ${dashDigits('${saved.points}')}.';
+        _busy = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _notice = storeErrorMessage(e);
+        _busy = false;
+      });
+    }
   }
 }
 
@@ -1645,6 +1688,7 @@ class _Sheet extends StatelessWidget {
     required this.rows,
     required this.loading,
     this.error,
+    this.footer,
   });
 
   final Dash t;
@@ -1652,6 +1696,9 @@ class _Sheet extends StatelessWidget {
   final List<(String, String)> rows;
   final bool loading;
   final String? error;
+
+  /// What the sheet can do about the member, under the facts.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) => Directionality(
@@ -1709,10 +1756,111 @@ class _Sheet extends StatelessWidget {
                     ],
                   ),
                 ),
+              if (footer != null) ...[
+                const SizedBox(height: 12),
+                footer!,
+              ],
             ],
           ),
         ),
       ),
     ),
   );
+}
+
+/// إضافة أو خصم نقاط لعضو: the owner's half of the loyalty programme. The
+/// amount and the note go to the server, and the sheet shows what came back.
+class _PointsEditor extends StatefulWidget {
+  const _PointsEditor({
+    required this.t,
+    required this.member,
+    required this.onSave,
+    required this.busy,
+    this.notice,
+  });
+
+  final Dash t;
+  final LoyaltyMember member;
+  final void Function(int delta, String note) onSave;
+  final bool busy;
+  final String? notice;
+
+  @override
+  State<_PointsEditor> createState() => _PointsEditorState();
+}
+
+class _PointsEditorState extends State<_PointsEditor> {
+  final _amount = TextEditingController();
+  final _note = TextEditingController();
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _submit(int sign) {
+    final value = int.tryParse(_amount.text.trim());
+    if (value == null || value == 0) return;
+    widget.onSave(sign * value.abs(), _note.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    Widget button(String label, int sign, Key key) => TextButton(
+      key: key,
+      onPressed: widget.busy ? null : () => _submit(sign),
+      child: Text(label, style: t.p(12, FontWeight.w700)),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(height: 1, color: t.line),
+        const SizedBox(height: 10),
+        Text('تعديل النقاط', style: t.p(12.5, FontWeight.w700, t.ink)),
+        const SizedBox(height: 8),
+        TextField(
+          key: const Key('owner.loyalty.amount'),
+          controller: _amount,
+          keyboardType: TextInputType.number,
+          style: t.p(13),
+          decoration: InputDecoration(
+            labelText: 'عدد النقاط',
+            labelStyle: t.p(11.5, FontWeight.w400, t.muted),
+            isDense: true,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          key: const Key('owner.loyalty.note'),
+          controller: _note,
+          style: t.p(13),
+          maxLength: 80,
+          decoration: InputDecoration(
+            labelText: 'ملاحظة (اختياري)',
+            labelStyle: t.p(11.5, FontWeight.w400, t.muted),
+            isDense: true,
+          ),
+        ),
+        Row(
+          children: [
+            button('إضافة', 1, const Key('owner.loyalty.add')),
+            const SizedBox(width: 8),
+            button('خصم', -1, const Key('owner.loyalty.deduct')),
+          ],
+        ),
+        if (widget.notice != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              widget.notice!,
+              key: const Key('owner.loyalty.notice'),
+              style: t.p(11.5, FontWeight.w500, t.ink),
+            ),
+          ),
+      ],
+    );
+  }
 }

@@ -287,6 +287,26 @@ class FakeOwnerAdminApi implements OwnerAdminApi {
     return membersPage.items.first;
   }
 
+  /// The member as the points call left them.
+  LoyaltyMember? pointsResult;
+
+  @override
+  Future<LoyaltyMember> addMemberPoints(
+    String appId,
+    String userId, {
+    required int delta,
+    String? note,
+  }) async {
+    calls.add('points:$userId:$delta:${note ?? ''}');
+    _maybeThrow();
+    return pointsResult ??
+        LoyaltyMember(
+          customerId: userId,
+          points: membersPage.items.first.points + delta,
+          lifetimePoints: membersPage.items.first.lifetimePoints,
+        );
+  }
+
   List<ShippingCity> citiesList = const [];
 
   @override

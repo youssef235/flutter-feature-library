@@ -141,6 +141,16 @@ abstract interface class OwnerAdminApi {
   /// `GET /api/v1/loyalty-admin/{appId}/members/{userId}`.
   Future<LoyaltyMember> member(String appId, String userId);
 
+  /// `POST /api/v1/loyalty-admin/{appId}/members/{userId}/points` — the owner
+  /// adds ([delta] positive) or deducts (negative) a member's points. The
+  /// movement is written to their history. Answers the balance after it.
+  Future<LoyaltyMember> addMemberPoints(
+    String appId,
+    String userId, {
+    required int delta,
+    String? note,
+  });
+
   /// `GET /api/v1/store-admin/{appId}/shipping-cities` — a bare array of
   /// `{id, name, price, position}`, in the order the owner added them. An
   /// empty array means no city yet, and delivery then has no price to charge.
@@ -831,6 +841,23 @@ final class HttpOwnerAdminApi implements OwnerAdminApi {
           '${Uri.encodeComponent(userId)}',
         ),
       );
+
+  @override
+  Future<LoyaltyMember> addMemberPoints(
+    String appId,
+    String userId, {
+    required int delta,
+    String? note,
+  }) async {
+    final trimmed = note?.trim() ?? '';
+    return LoyaltyMember.fromJson(
+      await _client.postJson(
+        '${_base('loyalty-admin', appId)}/members/'
+        '${Uri.encodeComponent(userId)}/points',
+        body: {'delta': delta, if (trimmed.isNotEmpty) 'note': trimmed},
+      ),
+    );
+  }
 
   @override
   Future<List<ShippingCity>> shippingCities(String appId) async => _bareList(

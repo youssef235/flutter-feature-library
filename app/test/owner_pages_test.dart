@@ -311,6 +311,21 @@ class _FakeApi implements OwnerAdminApi {
     _maybeThrow();
     return membersPage.items.first;
   }
+
+  /// The member as the points call left them.
+  LoyaltyMember? pointsResult;
+
+  @override
+  Future<LoyaltyMember> addMemberPoints(
+    String appId,
+    String userId, {
+    required int delta,
+    String? note,
+  }) async {
+    calls.add('points:$userId:$delta:${note ?? ''}');
+    _maybeThrow();
+    return pointsResult ?? membersPage.items.first;
+  }
 }
 
 AppProject _app() => AppProject(
@@ -728,6 +743,67 @@ void main() {
     expect(find.text('١٢٠'), findsOneWidget);
     expect(find.text('٤٠٠'), findsOneWidget);
     expect(fake.calls, ['members:0']);
+  });
+
+  testWidgets('the owner adds points to a member from the sheet', (
+    tester,
+  ) async {
+    final fake = _FakeApi()
+      ..membersPage = const Paged(
+        items: [
+          LoyaltyMember(customerId: 'u1', points: 120, lifetimePoints: 400),
+        ],
+        page: 0,
+        size: 20,
+        total: 1,
+      )
+      ..pointsResult = const LoyaltyMember(
+        customerId: 'u1',
+        points: 170,
+        lifetimePoints: 450,
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: Midnight.theme(MidnightTint.platform),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Builder(
+              builder: (ctx) => DashOwnerLoyaltyPage(
+                t: Dash.of(ctx),
+                app: _app(),
+                store: AppsStore.memory(api: MemoryAppsApi()),
+                api: fake,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.tap(find.text('u1'));
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.enterText(
+      find.byKey(const Key('owner.loyalty.amount')),
+      '50',
+    );
+    await tester.enterText(
+      find.byKey(const Key('owner.loyalty.note')),
+      'مكافأة',
+    );
+    await tester.tap(find.byKey(const Key('owner.loyalty.add')));
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(fake.calls, contains('points:u1:50:مكافأة'));
+    // The balance on screen is the one the server answered with.
+    expect(find.text('تمت الإضافة. الرصيد بقى ١٧٠.'), findsOneWidget);
+
+    // A deduction goes out as a negative delta on the same route.
+    await tester.enterText(find.byKey(const Key('owner.loyalty.amount')), '30');
+    await tester.tap(find.byKey(const Key('owner.loyalty.deduct')));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(fake.calls, contains('points:u1:-30:مكافأة'));
   });
 
   testWidgets('a refused route shows the server\'s own words and retries', (
