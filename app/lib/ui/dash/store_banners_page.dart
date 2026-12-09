@@ -384,17 +384,28 @@ class _LegacyBannerCardState extends State<_LegacyBannerCard> {
 
   Future<void> _save() async {
     if (_saving) return;
+    final url = (_imageUrl ?? '').trim();
+    if (url.isEmpty) {
+      // The server hides a banner whose imageUrl is empty, so saving without an
+      // image would report success while nothing shows. Say it instead.
+      storeSnack(context, 'لازم ترفع صورة للبانر قبل الحفظ');
+      return;
+    }
     setState(() => _saving = true);
     try {
       final saved = await widget.api.saveLegacyBanner(widget.appId, {
-        'imageUrl': _imageUrl ?? '',
+        'imageUrl': url,
         'title': _title.text.trim(),
         'subtitle': _subtitle.text.trim(),
         'ctaLabel': _cta.text.trim(),
       });
       if (!mounted) return;
-      widget.onSaved(saved);
       setState(() => _saving = false);
+      if (saved.isEmpty) {
+        storeSnack(context, 'البنر مش اتحفظ: الصورة ناقصة');
+        return;
+      }
+      widget.onSaved(saved);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
