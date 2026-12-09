@@ -269,6 +269,8 @@ Future<void> main() async {
           ? null
           : SpringBootOrdersRepository(apiClient: apiClient),
       changeAddressRoute: AddressesFeature.addressesRoute,
+      // The rating form the «قيم» action on a delivered order opens.
+      ratingRoute: RatingFeature.ratingRoute,
     )..init(context),
     FavoritesFeature(
       repository: apiClient == null

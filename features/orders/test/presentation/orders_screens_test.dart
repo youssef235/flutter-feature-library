@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_orders/feature_orders.dart';
+import 'package:feature_orders/src/presentation/widgets/checkout_sections.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,6 +108,44 @@ void main() {
       await tester.tap(find.text('سابقة'));
       await tester.pumpAndSettle();
       expect(find.text('مفيش طلبات هنا لسه'), findsOneWidget);
+    });
+
+    testWidgets('a delivered order offers قيم only when the host wires it', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var rated = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: OrderCard(
+              order: deliveredOrder(),
+              onTap: () {},
+              onRate: () => rated++,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('قيم'), findsOneWidget);
+      await tester.tap(find.text('قيم'));
+      expect(rated, 1);
+
+      // Without the host's callback the action is not drawn at all: no dead
+      // button on a delivered order.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: OrderCard(order: deliveredOrder(), onTap: () {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('قيم'), findsNothing);
     });
 
     testWidgets('tapping a card reports it for host navigation', (

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'domain/repositories/orders_repository.dart';
 import 'data/repositories/fake_orders_repository.dart';
 import 'orders_config.dart';
+import 'orders_events.dart';
 import 'domain/entities/checkout.dart';
 import 'presentation/cubit/orders_cubit.dart';
 import 'presentation/screens/checkout_screen.dart';
@@ -27,11 +28,16 @@ final class OrdersFeature extends FeatureModule {
     OrdersRepository? repository,
     this.config = const OrdersConfig(),
     this.changeAddressRoute,
+    this.ratingRoute,
   }) : _repositoryOverride = repository;
 
   /// Route the host maps to the address book (rule 11: a route name, not an
   /// import). Null hides the change link.
   final String? changeAddressRoute;
+
+  /// Route the host maps to its rating form (rule 11). Null hides the
+  /// «قيم» action on a delivered order, so the button never appears dead.
+  final String? ratingRoute;
 
   static const String checkoutRoute = '/orders/checkout';
   static const String confirmRoute = '/orders/confirm';
@@ -45,6 +51,7 @@ final class OrdersFeature extends FeatureModule {
   final OrdersRepository? _repositoryOverride;
   late final OrdersRepository _repository;
   late final OrdersCubit _cubit;
+  late final EventBus _eventBus;
 
   /// The live cubit, available after [init].
   OrdersCubit get cubit => _cubit;
@@ -61,7 +68,8 @@ final class OrdersFeature extends FeatureModule {
   @override
   void init(FeatureContext context) {
     _repository = _repositoryOverride ?? FakeOrdersRepository.demo();
-    _cubit = OrdersCubit(repository: _repository, eventBus: context.eventBus);
+    _eventBus = context.eventBus;
+    _cubit = OrdersCubit(repository: _repository, eventBus: _eventBus);
   }
 
   /// Entry point for hosts: loads the signed-in user's order history.
@@ -101,6 +109,14 @@ final class OrdersFeature extends FeatureModule {
           _cubit.selectOrder(order);
           Navigator.of(context).pushNamed(detailRoute);
         },
+        onRate: ratingRoute == null
+            ? null
+            : (order) {
+                // The rating screen reads the order from the host's own
+                // wiring: the orders feature only says which order.
+                _eventBus.emit(OrderRateRequested(order: order));
+                Navigator.of(context).pushNamed(ratingRoute!);
+              },
       ),
     ),
     detailRoute: (context) => BlocProvider.value(

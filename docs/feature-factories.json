@@ -480,7 +480,8 @@
      "class": "RestaurantOrdersPart",
      "file": "restaurant/restaurant_orders_part.dart",
      "requires": [
-      "orders"
+      "orders",
+      "rating"
      ]
     },
     {

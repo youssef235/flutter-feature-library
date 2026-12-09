@@ -10,3 +10,12 @@ final class OrderPlaced extends AppEvent {
 
   final Order order;
 }
+
+/// Emitted when the customer taps «قيم» on a delivered order. The host
+/// opens its rating screen for [order]; the orders feature never imports
+/// the rating feature.
+final class OrderRateRequested extends AppEvent {
+  const OrderRateRequested({required this.order});
+
+  final Order order;
+}
