@@ -5,7 +5,8 @@ import '../../domain/repositories/coupons_repository.dart';
 import '../dto/coupon_dto.dart';
 
 /// Coupons repository against the platform backend
-/// (`/api/v1/coupons/{userId}`).
+/// (`/api/v1/restaurant-coupons/{userId}`): the restaurant's own coupons, not
+/// the platform's shared ones.
 final class SpringBootCouponsRepository implements CouponsRepository {
   const SpringBootCouponsRepository({required ApiClient apiClient})
     : _apiClient = apiClient;
@@ -22,7 +23,7 @@ final class SpringBootCouponsRepository implements CouponsRepository {
   @override
   Future<CouponWallet> wallet(String userId) async {
     try {
-      final json = await _apiClient.getJson('coupons/$userId');
+      final json = await _apiClient.getJson('restaurant-coupons/$userId');
       return CouponWalletDto.fromJson(json).wallet;
     } on ApiException catch (e) {
       throw _failure(e);
@@ -32,7 +33,9 @@ final class SpringBootCouponsRepository implements CouponsRepository {
   @override
   Future<Coupon> use(String userId, String code) async {
     try {
-      final json = await _apiClient.postJson('coupons/$userId/$code/use');
+      final json = await _apiClient.postJson(
+        'restaurant-coupons/$userId/$code/use',
+      );
       return CouponDto.fromJson(json).coupon;
     } on ApiException catch (e) {
       throw _failure(e);
