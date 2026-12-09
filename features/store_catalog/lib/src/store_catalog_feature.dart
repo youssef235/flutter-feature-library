@@ -27,6 +27,7 @@ final class StoreCatalogFeature extends FeatureModule {
     StoreCatalogRepository? repository,
     this.config = const StoreCatalogConfig(),
     this.cartRoute,
+    this.onEmptyStoreAction,
   }) : _repositoryOverride = repository;
 
   /// The host's cart count, passed down the way it passes the cart bar: the
@@ -36,6 +37,10 @@ final class StoreCatalogFeature extends FeatureModule {
   /// The host's add-to-cart. Null means the card shows no button at all: a
   /// button that does nothing is worse than no button.
   void Function(StoreProduct product)? onAddToCart;
+
+  /// The host's way to the products page, for an empty store in the owner's
+  /// own preview. Null keeps the customer-facing empty state as it is.
+  void Function()? onEmptyStoreAction;
 
   /// Set by a host that previews the template under another name (the
   /// platform preview shows the owner's app name). Null shows the store's own.
@@ -101,6 +106,7 @@ final class StoreCatalogFeature extends FeatureModule {
         config: config,
         cartCount: cartCount,
         onAddToCart: onAddToCart,
+        onEmptyStoreAction: onEmptyStoreAction,
       ),
     ),
     categoriesRoute: (context) =>

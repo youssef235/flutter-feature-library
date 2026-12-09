@@ -123,7 +123,11 @@ void main() {
   setUp(() => bus = EventBus());
   tearDown(() => bus.dispose());
 
-  Future<void> pumpHome(WidgetTester tester, StoreCatalogCubit cubit) async {
+  Future<void> pumpHome(
+    WidgetTester tester,
+    StoreCatalogCubit cubit, {
+    VoidCallback? onEmptyStoreAction,
+  }) async {
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -132,7 +136,10 @@ void main() {
       MaterialApp(
         home: BlocProvider.value(
           value: cubit,
-          child: const StoreHomeScreen(config: StoreCatalogConfig()),
+          child: StoreHomeScreen(
+            config: StoreCatalogConfig(),
+            onEmptyStoreAction: onEmptyStoreAction,
+          ),
         ),
       ),
     );
@@ -238,6 +245,26 @@ void main() {
 
     expect(find.text('لسه مفيش منتجات'), findsOneWidget);
     expect(find.text('المنتجات'), findsNothing);
+  });
+
+  testWidgets('an empty store in the owner own preview speaks to the owner '
+      'and offers the page where the first product is added', (tester) async {
+    var opened = 0;
+    final cubit = StoreCatalogCubit(
+      repository: _NoNewHome(const []),
+      eventBus: bus,
+    );
+    addTearDown(cubit.close);
+    await pumpHome(tester, cubit, onEmptyStoreAction: () => opened++);
+
+    // The owner's words, not the customer's «ارجع تاني قريب».
+    expect(find.text('المتجر لسه مفيش فيه منتجات'), findsOneWidget);
+    expect(find.text('ارجع تاني قريب، أو اتفرج على الأقسام فوق.'), findsNothing);
+
+    // And the button really goes somewhere.
+    await tester.tap(find.text('افتح صفحة المنتجات'));
+    await tester.pump();
+    expect(opened, 1);
   });
 
   testWidgets('a dashboard banner wins over the built-in one', (tester) async {

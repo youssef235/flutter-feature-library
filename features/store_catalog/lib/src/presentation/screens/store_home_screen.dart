@@ -25,9 +25,16 @@ class StoreHomeScreen extends StatefulWidget {
     required this.config,
     this.cartCount,
     this.onAddToCart,
+    this.onEmptyStoreAction,
   });
 
   final StoreCatalogConfig config;
+
+  /// The host's way to the page where the owner adds the store's first
+  /// product, when this is a preview of the owner's own app. Null leaves the
+  /// customer-facing empty state exactly as it is: a customer has no such
+  /// page, so the button only exists where it really goes somewhere.
+  final VoidCallback? onEmptyStoreAction;
 
   /// The host's cart count; null keeps the icon bare.
   final ValueListenable<int>? cartCount;
@@ -224,17 +231,28 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                       context.read<StoreCatalogCubit>().toggleFavorite(p),
                 ),
               ] else if (hero == null)
-                const Padding(
-                  padding: EdgeInsets.symmetric(
+                Padding(
+                  padding: const EdgeInsets.symmetric(
                     horizontal: MidnightSpace.x4,
                     vertical: MidnightSpace.x8,
                   ),
-                  child: EmptyState(
-                    icon: Icons.storefront_outlined,
-                    title: 'لسه مفيش منتجات',
-                    message: 'المتجر لسه بيجهّز أول منتجاته.',
-                    hint: 'ارجع تاني قريب، أو اتفرج على الأقسام فوق.',
-                  ),
+                  child: widget.onEmptyStoreAction == null
+                      ? const EmptyState(
+                          icon: Icons.storefront_outlined,
+                          title: 'لسه مفيش منتجات',
+                          message: 'المتجر لسه بيجهّز أول منتجاته.',
+                          hint: 'ارجع تاني قريب، أو اتفرج على الأقسام فوق.',
+                        )
+                      : EmptyState(
+                          keyName: 'store_home.empty',
+                          icon: Icons.storefront_outlined,
+                          title: 'المتجر لسه مفيش فيه منتجات',
+                          message:
+                              'ضيف أول منتج من لوحة التحكم، وهيظهر هنا '
+                              'للعملاء على طول.',
+                          actionLabel: 'افتح صفحة المنتجات',
+                          onAction: widget.onEmptyStoreAction,
+                        ),
                 ),
               if (config.flashSaleEnabled && flash.isNotEmpty) ...[
                 const SizedBox(height: MidnightSpace.section),

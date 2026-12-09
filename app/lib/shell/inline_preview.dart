@@ -145,6 +145,14 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
       // The frame shows its own failure and retry; stop waiting for it.
       _timer?.cancel();
       setState(() => _phase = _Phase.ready);
+    } else if (event == EmbedMessage.openProducts) {
+      // The owner pressed the empty store's button: leave the preview and
+      // open the page where the store's first product is added.
+      final appId = widget.appId;
+      if (appId == null) return;
+      Navigator.of(
+        context,
+      ).pushReplacementNamed('/apps/${Uri.encodeComponent(appId)}/products');
     }
   }
 

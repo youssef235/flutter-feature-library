@@ -279,7 +279,17 @@ abstract final class EmbedMessage {
   /// reason. The preview shows that and stops waiting: it never falls back
   /// to the template's data.
   static const String sessionFailed = 'session_failed';
-  static const Set<String> allowedEvents = {ready, failed, hello};
+
+  /// The preview's owner pressed the empty store's button: take the page to
+  /// the dashboard's products screen for that app. Only a preview of the
+  /// owner's own app sends it, and only the page around it acts on it.
+  static const String openProducts = 'open_products';
+  static const Set<String> allowedEvents = {
+    ready,
+    failed,
+    hello,
+    openProducts,
+  };
 
   /// The event of a received message, or null when it must be ignored:
   /// wrong origin, wrong shape, wrong type or an event outside the list.

@@ -55,6 +55,7 @@ import 'shell/more_screen.dart';
 import 'shell/preview_shell.dart';
 import 'shell/inline_preview.dart';
 import 'shell/embed_host.dart';
+import 'shell/embed_frame.dart';
 import 'shell/embed_route.dart';
 import 'shell/app_config.dart';
 import 'shell/embed_session.dart';
@@ -310,6 +311,12 @@ Future<void> main() async {
           sampleWhenEmpty: embed?.ownerAppId == null,
         ),
       ),
+      // Only a preview of the owner's OWN app: its empty store offers the
+      // page where he adds the first product. The page around the preview
+      // catches the message and opens that page.
+      onEmptyStoreAction: embed?.ownerAppId == null
+          ? null
+          : () => notifyParent(EmbedMessage.openProducts),
     )..init(context),
     StoreCartFeature(
       // A preview has no signed-in user, so its cart runs on the in-memory
