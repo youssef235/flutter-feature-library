@@ -12,11 +12,12 @@ final class BranchesDto {
               id: m['id'] as String,
               name: m['name'] as String,
               address: m['address'] as String,
-              distanceKm: (m['distanceKm'] as num).toDouble(),
+              // The backend sends null for a branch with no coordinates yet.
+              distanceKm: (m['distanceKm'] as num?)?.toDouble() ?? 0,
               closesAt: m['closesAt'] as String,
               open: m['open'] as bool,
-              mapX: (m['mapX'] as num).toDouble(),
-              mapY: (m['mapY'] as num).toDouble(),
+              mapX: (m['mapX'] as num?)?.toDouble() ?? 0,
+              mapY: (m['mapY'] as num?)?.toDouble() ?? 0,
             );
           })
           .toList(growable: false);

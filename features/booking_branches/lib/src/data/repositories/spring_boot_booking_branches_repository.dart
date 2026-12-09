@@ -18,6 +18,10 @@ final class SpringBootBookingBranchesRepository
       return BranchesDto.fromJson(await _apiClient.getJson('booking-branches'));
     } on ApiException catch (e) {
       throw BookingBranchesException(e.message);
+    } catch (_) {
+      // A malformed payload must land on the retry state, never on a
+      // spinner that never stops.
+      throw const BookingBranchesException(genericServerMessage);
     }
   }
 }
