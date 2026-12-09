@@ -92,6 +92,7 @@ class BookingConfirmScreen extends StatelessWidget {
                         dateLabel: dateLabel,
                         timeLabel: timeLabel,
                         period: state.selectedPeriod ?? '',
+                        periodLabel: state.selectedPeriodLabel ?? '',
                       ),
                       const SizedBox(height: 20),
                       _PaymentChoice(
@@ -200,6 +201,7 @@ class _DetailsCard extends StatelessWidget {
     required this.dateLabel,
     required this.timeLabel,
     required this.period,
+    required this.periodLabel,
   });
 
   final BookingFlowState state;
@@ -208,6 +210,9 @@ class _DetailsCard extends StatelessWidget {
 
   /// "morning" or "night" from the slot the customer picked.
   final String period;
+
+  /// The server's own word for the half of the day, when it sends one.
+  final String periodLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -222,7 +227,12 @@ class _DetailsCard extends StatelessWidget {
         ),
         _DetailLine(
           label: 'الموعد',
-          value: flowArabicSlot(dateLabel, timeLabel, period),
+          value: flowArabicSlot(
+            dateLabel,
+            timeLabel,
+            period,
+            periodLabel: periodLabel,
+          ),
           accent: true,
         ),
         _DetailLine(label: 'المدة', value: flowArabicDuration(state.durationMin)),
@@ -470,7 +480,12 @@ class _ConfirmedPane extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          flowArabicSlot(booking.dateLabel, booking.timeLabel, booking.period),
+          flowArabicSlot(
+            booking.dateLabel,
+            booking.timeLabel,
+            booking.period,
+            periodLabel: booking.periodLabel,
+          ),
           style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
         ),
         const SizedBox(height: 6),

@@ -31,6 +31,7 @@ final class BookingAvailabilityDto {
                       return BookingSlot(
                         timeLabel: sm['timeLabel'] as String,
                         period: sm['period'] as String,
+                        periodLabel: (sm['periodLabel'] as String?) ?? '',
                         available: sm['available'] as bool,
                       );
                     })
@@ -62,6 +63,7 @@ final class ConfirmedBookingDto {
         dateLabel: json['dateLabel'] as String,
         timeLabel: json['timeLabel'] as String,
         period: json['period'] as String,
+        periodLabel: (json['periodLabel'] as String?) ?? '',
         durationMin: (json['durationMin'] as num).toInt(),
         priceEgp: (json['priceEgp'] as num).toInt(),
         paymentChoice: json['paymentChoice'] as String,

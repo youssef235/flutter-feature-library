@@ -11,6 +11,7 @@ final class ConfirmedBooking {
     required this.dateLabel,
     required this.timeLabel,
     required this.period,
+    this.periodLabel = '',
     required this.durationMin,
     required this.priceEgp,
     required this.paymentChoice,
@@ -28,6 +29,9 @@ final class ConfirmedBooking {
   final String dateLabel;
   final String timeLabel;
   final String period;
+
+  /// The server's own word for the half of the day when it sends one.
+  final String periodLabel;
   final int durationMin;
   final int priceEgp;
 

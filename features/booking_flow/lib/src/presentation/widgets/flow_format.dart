@@ -26,7 +26,13 @@ String flowArabicPeriod(String period) => switch (period) {
 
 /// "خميس ١٠ ديسمبر — ١٠:٠٠ صباحًا": the one way a booking's time is written,
 /// so the slots, confirm and my-bookings screens can never disagree.
-String flowArabicSlot(String dateLabel, String timeLabel, String period) {
-  final word = flowArabicPeriod(period);
+String flowArabicSlot(
+  String dateLabel,
+  String timeLabel,
+  String period, {
+  String periodLabel = '',
+}) {
+  final label = periodLabel.trim();
+  final word = label.isEmpty ? flowArabicPeriod(period) : label;
   return word.isEmpty ? '$dateLabel — $timeLabel' : '$dateLabel — $timeLabel $word';
 }

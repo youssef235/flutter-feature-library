@@ -16,6 +16,7 @@ final class BookingFlowState {
     this.selectedDateId,
     this.selectedTimeLabel,
     this.selectedPeriod,
+    this.selectedPeriodLabel,
     this.paymentChoice = 'onsite',
     this.settings = BookingSettings.defaults,
     this.confirming = false,
@@ -41,6 +42,10 @@ final class BookingFlowState {
 
   /// "morning" or "night" for the slot above, straight from the server.
   final String? selectedPeriod;
+
+  /// The server's own word for the half of the day («ظهرًا»), when it sends
+  /// one; empty means the app words [selectedPeriod] itself.
+  final String? selectedPeriodLabel;
 
   /// "deposit" (العربون), "full" or "onsite" (ادفع في المكان).
   final String paymentChoice;
@@ -69,6 +74,7 @@ final class BookingFlowState {
     String? selectedDateId,
     String? Function()? selectedTimeLabel,
     String? Function()? selectedPeriod,
+    String? Function()? selectedPeriodLabel,
     String? paymentChoice,
     BookingSettings? settings,
     bool? confirming,
@@ -91,6 +97,9 @@ final class BookingFlowState {
     selectedPeriod: selectedPeriod != null
         ? selectedPeriod()
         : this.selectedPeriod,
+    selectedPeriodLabel: selectedPeriodLabel != null
+        ? selectedPeriodLabel()
+        : this.selectedPeriodLabel,
     paymentChoice: paymentChoice ?? this.paymentChoice,
     settings: settings ?? this.settings,
     confirming: confirming ?? this.confirming,

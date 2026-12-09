@@ -4,12 +4,17 @@ final class BookingSlot {
     required this.timeLabel,
     required this.period,
     required this.available,
+    this.periodLabel = '',
   });
 
   final String timeLabel;
 
   /// "morning" (الصبح) or "night" (بليل).
   final String period;
+
+  /// The server's own word for the half of the day («ظهرًا») when it sends
+  /// one. Empty means the app words [period] itself.
+  final String periodLabel;
   final bool available;
 
   @override

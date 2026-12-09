@@ -203,6 +203,7 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
         selectedDateId: dateId,
         selectedTimeLabel: () => null,
         selectedPeriod: () => null,
+        selectedPeriodLabel: () => null,
       ),
     );
   }
@@ -217,6 +218,7 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
       state.copyWith(
         selectedTimeLabel: () => timeLabel,
         selectedPeriod: () => slot.period,
+        selectedPeriodLabel: () => slot.periodLabel,
       ),
     );
   }
