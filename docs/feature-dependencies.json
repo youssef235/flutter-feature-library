@@ -610,7 +610,8 @@
    "store_support",
    "notifications",
    "profile",
-   "settings"
+   "settings",
+   "addresses"
   ],
   "bookings": [
    "auth",
