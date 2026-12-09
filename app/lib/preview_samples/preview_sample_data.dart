@@ -143,10 +143,16 @@ void _markSampleShown() => previewSampleShown.value = true;
 /// The store catalog of a preview: the app's own products, or the template's
 /// sample store when the app has none yet.
 class PreviewStoreCatalogRepository implements StoreCatalogRepository {
-  PreviewStoreCatalogRepository({this.live});
+  PreviewStoreCatalogRepository({this.live, this.sampleWhenEmpty = true});
 
   /// The app's own catalog, null in a host with no backend.
   final StoreCatalogRepository? live;
+
+  /// Whether an app with nothing of its own falls back to the template's
+  /// sample store. True for the template gallery, which has no app and no
+  /// data to show. False for a preview of the owner's OWN app: an empty app
+  /// must say it is empty, not wear the template's catalogue under its name.
+  final bool sampleWhenEmpty;
 
   final FakeStoreCatalogRepository _sample = FakeStoreCatalogRepository();
 
@@ -154,6 +160,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
   Future<StoreHome> home() async {
     final own = await live?.home();
     if (own == null) {
+      if (!sampleWhenEmpty) return _emptyHome('');
       _markSampleShown();
       final sample = await _sample.home();
       return StoreHome(
@@ -173,6 +180,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
         own.newProducts.isEmpty &&
         own.flashProducts.isEmpty &&
         own.featuredProducts.isEmpty) {
+      if (!sampleWhenEmpty) return own;
       final sample = await _sample.home();
       _markSampleShown();
       return StoreHome(
@@ -192,6 +200,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
   Future<List<StoreProduct>> products(String categoryId, StoreSort sort) async {
     final own = await live?.products(categoryId, sort);
     if (own != null && own.isNotEmpty) return own;
+    if (!sampleWhenEmpty) return own ?? const <StoreProduct>[];
     final sample = await _sample.products(categoryId, sort);
     if (sample.isNotEmpty) _markSampleShown();
     return _dressedAll(sample);
@@ -201,6 +210,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
   Future<List<StoreProduct>> allProducts(StoreSort sort) async {
     final own = await live?.allProducts(sort);
     if (own != null && own.isNotEmpty) return own;
+    if (!sampleWhenEmpty) return own ?? const <StoreProduct>[];
     _markSampleShown();
     return _dressedAll(await _sample.allProducts(sort));
   }
@@ -213,9 +223,20 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
     // a store that has nothing at all searches the sample.
     final hasOwn = await _ownsAnyProduct();
     if (hasOwn) return own ?? const <StoreProduct>[];
+    if (!sampleWhenEmpty) return own ?? const <StoreProduct>[];
     _markSampleShown();
     return _dressedAll(await _sample.search(query, sort));
   }
+
+  /// The honest empty answer: the app's own name and nothing else, so the
+  /// store screens draw their own empty state instead of the template's.
+  StoreHome _emptyHome(String storeName) => StoreHome(
+    storeName: storeName,
+    categories: const [],
+    flashProducts: const [],
+    flashEndsAt: DateTime.now(),
+    newProducts: const [],
+  );
 
   @override
   Future<StoreProduct> product(String productId) async {

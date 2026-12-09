@@ -303,7 +303,12 @@ Future<void> main() async {
         live: apiClient == null
             ? null
             : SpringBootStoreCatalogRepository(apiClient: apiClient),
-        sample: (live) => PreviewStoreCatalogRepository(live: live),
+        sample: (live) => PreviewStoreCatalogRepository(
+          live: live,
+          // The template gallery shows the sample store; a preview of the
+          // owner's own app must show that app's real (even empty) store.
+          sampleWhenEmpty: embed?.ownerAppId == null,
+        ),
       ),
     )..init(context),
     StoreCartFeature(
