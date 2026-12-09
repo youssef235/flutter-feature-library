@@ -143,7 +143,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('PREPARING'), findsOneWidget);
+    expect(find.text('بيتراجع'), findsOneWidget);
 
     // The row's own action, then the cancel entry inside it.
     await tester.tap(find.byKey(const Key('orders.status.o-#1001')));
@@ -159,7 +159,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.calls, contains('setOrderStatus:o-#1001:CANCELED'));
-    expect(find.text('CANCELED'), findsOneWidget);
-    expect(find.text('PREPARING'), findsNothing);
+    expect(find.text('ملغية'), findsOneWidget);
+    expect(find.text('بيتراجع'), findsNothing);
   });
 }
