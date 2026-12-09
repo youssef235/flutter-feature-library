@@ -12,6 +12,7 @@ import 'audit_page.dart';
 import 'booking_admin_pages.dart';
 import 'settings_page.dart';
 import 'owner_pages.dart';
+import 'menu_admin_pages.dart';
 import 'store_banners_page.dart';
 import 'store_categories_page.dart';
 import 'store_notifications_page.dart';
@@ -208,6 +209,14 @@ bool takesBookings(AppProject app) =>
     app.components.contains('my_bookings') ||
     app.components.any((c) => c.startsWith('booking'));
 
+/// The app keeps a restaurant menu: it carries `catalog` and not the store's
+/// `store_catalog`. The menu lives on the `restaurant-admin` endpoints, which
+/// are not the tables a store app writes, so the pages pick by this, never by
+/// the template's name.
+bool keepsMenu(AppProject app) =>
+    app.components.contains('catalog') &&
+    !app.components.contains('store_catalog');
+
 /// The shell every store page opens in: the app's name on top, the five pages
 /// down the side, the page itself in the middle.
 class DashStorePage extends StatefulWidget {
@@ -331,17 +340,30 @@ class _DashStorePageState extends State<DashStorePage> {
   }
 
   Widget _bodyFor(AppProject app) => switch (widget.route.kind) {
-    StorePageKind.products => DashStoreProductsPage(
-      t: Dash.of(context),
-      app: app,
-      store: widget.store,
-      categoryFilter: widget.route.category,
-    ),
-    StorePageKind.categories => DashStoreCategoriesPage(
-      t: Dash.of(context),
-      app: app,
-      store: widget.store,
-    ),
+    StorePageKind.products => keepsMenu(app)
+        ? DashMenuItemsPage(
+            t: Dash.of(context),
+            app: app,
+            store: widget.store,
+            categoryFilter: widget.route.category,
+          )
+        : DashStoreProductsPage(
+            t: Dash.of(context),
+            app: app,
+            store: widget.store,
+            categoryFilter: widget.route.category,
+          ),
+    StorePageKind.categories => keepsMenu(app)
+        ? DashMenuCategoriesPage(
+            t: Dash.of(context),
+            app: app,
+            store: widget.store,
+          )
+        : DashStoreCategoriesPage(
+            t: Dash.of(context),
+            app: app,
+            store: widget.store,
+          ),
     StorePageKind.banners => DashStoreBannersPage(
       t: Dash.of(context),
       app: app,

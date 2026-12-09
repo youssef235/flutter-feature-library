@@ -124,4 +124,17 @@ void main() {
     expect(StorePageKind.services.showsFor(app), isTrue);
     expect(StorePageKind.specialists.showsFor(app), isTrue);
   });
+
+  test('a restaurant app keeps its menu on the restaurant endpoints', () {
+    final restaurant = _app('restaurant', ['catalog', 'cart', 'orders']);
+    final store = _app('store', ['store_catalog', 'notifications']);
+    final bookings = _app('bookings', ['booking_catalog', 'my_bookings']);
+    expect(keepsMenu(restaurant), isTrue);
+    expect(keepsMenu(store), isFalse);
+    expect(keepsMenu(bookings), isFalse);
+    // The words follow the same rule: a menu, not products.
+    expect(StorePageKind.products.labelFor(restaurant), 'المنيو');
+    expect(StorePageKind.categories.labelFor(restaurant), 'أقسام المنيو');
+    expect(StorePageKind.products.labelFor(store), 'المنتجات');
+  });
 }
