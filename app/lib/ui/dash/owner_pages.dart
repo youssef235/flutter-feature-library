@@ -1838,6 +1838,18 @@ class _PointsEditorState extends State<_PointsEditor> {
           controller: _note,
           style: t.p(13),
           maxLength: 80,
+          // Flutter's own counter reads "80 characters remaining" in English;
+          // the rest of the sheet is Arabic, so the count is ours.
+          buildCounter:
+              (
+                context, {
+                required int currentLength,
+                required bool isFocused,
+                required int? maxLength,
+              }) => Text(
+                'باقي ${dashDigits('${(maxLength ?? 80) - currentLength}')} حرف',
+                style: t.p(11, FontWeight.w400, t.muted),
+              ),
           decoration: InputDecoration(
             labelText: 'ملاحظة (اختياري)',
             labelStyle: t.p(11.5, FontWeight.w400, t.muted),
