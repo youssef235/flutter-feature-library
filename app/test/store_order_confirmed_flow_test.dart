@@ -24,9 +24,13 @@ void main() {
 
   Future<(StoreCartFeature, StorePaymentFeature, StoreOrdersFeature)>
   mountStore(GlobalKey<NavigatorState> navKey, WidgetTester tester) async {
-    final cart = StoreCartFeature()..init(ctx);
-    final payment = StorePaymentFeature()..init(ctx);
-    final orders = StoreOrdersFeature()..init(ctx);
+    final cart = StoreCartFeature(repository: FakeStoreCartRepository())
+      ..init(ctx);
+    final payment = StorePaymentFeature(
+      repository: FakeStorePaymentRepository(),
+    )..init(ctx);
+    final orders = StoreOrdersFeature(repository: FakeStoreOrdersRepository())
+      ..init(ctx);
     StoreConnector(
       eventBus: bus,
       features: [cart, payment, orders],
@@ -69,6 +73,13 @@ void main() {
       );
     });
     cart.cubit.selectAddress('١٢ شارع التحرير، القاهرة');
+    // The cart cannot price delivery without a city, and checkout refuses to
+    // start without one: the flow test has to pick it like a customer does.
+    await tester.runAsync(
+      () => cart.cubit.selectCity(
+        const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 45),
+      ),
+    );
     return (cart, payment, orders);
   }
 
@@ -91,8 +102,13 @@ void main() {
     expect(find.byType(StoreOrderConfirmedScreen), findsOneWidget);
     final order = cart.cubit.state.lastOrder!;
     expect(find.text(order.orderNumber), findsOneWidget);
-    expect(find.text('شكرًا يا يوسف نادر، هنجهز طلبك ونشحنه في أقرب وقت، '
-        'وهيوصلك إشعار أول ما يتحرك.'), findsOneWidget);
+    expect(
+      find.text(
+        'شكرًا يا يوسف نادر، هنجهز طلبك ونشحنه في أقرب وقت، '
+        'وهيوصلك إشعار أول ما يتحرك.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a paid card order lands on the same confirmation', (
@@ -119,9 +135,13 @@ void main() {
     tester,
   ) async {
     final navKey = GlobalKey<NavigatorState>();
-    final cart = StoreCartFeature()..init(ctx);
-    final payment = StorePaymentFeature()..init(ctx);
-    final orders = StoreOrdersFeature()..init(ctx);
+    final cart = StoreCartFeature(repository: FakeStoreCartRepository())
+      ..init(ctx);
+    final payment = StorePaymentFeature(
+      repository: FakeStorePaymentRepository(),
+    )..init(ctx);
+    final orders = StoreOrdersFeature(repository: FakeStoreOrdersRepository())
+      ..init(ctx);
     StoreConnector(
       eventBus: bus,
       features: [cart, payment, orders],
@@ -149,13 +169,22 @@ void main() {
       await cart.cubit.loadFor('u1');
     });
     cart.cubit.selectAddress('١٢ شارع التحرير، القاهرة');
+    // The cart cannot price delivery without a city, and checkout refuses to
+    // start without one: the flow test has to pick it like a customer does.
+    await tester.runAsync(
+      () => cart.cubit.selectCity(
+        const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 45),
+      ),
+    );
     await tester.runAsync(cart.cubit.confirmOrder);
     await tester.pumpAndSettle();
 
     expect(find.byType(StoreOrderConfirmedScreen), findsOneWidget);
     expect(
-      find.text('شكرًا! هنجهز طلبك ونشحنه في أقرب وقت، '
-          'وهيوصلك إشعار أول ما يتحرك.'),
+      find.text(
+        'شكرًا! هنجهز طلبك ونشحنه في أقرب وقت، '
+        'وهيوصلك إشعار أول ما يتحرك.',
+      ),
       findsOneWidget,
     );
   });

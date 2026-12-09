@@ -104,6 +104,24 @@ final class SpringBootStorePaymentRepository implements StorePaymentRepository {
 
   /// The contract's payment codes; anything else keeps the server message.
   StorePaymentException _intentFailure(ApiException e) => switch (e.code) {
+    // The gateway's own refusals: the customer paid nothing, and the screen has
+    // to say so in words they understand instead of "the server failed".
+    'PROVIDER_REFUSED' => const StorePaymentException(
+      'provider_refused',
+      'البوابة رفضت العملية. مفيش مبلغ اتخصم، جرّب تاني أو اختار الدفع عند الاستلام',
+    ),
+    'PROVIDER_BAD_RESPONSE' => const StorePaymentException(
+      'provider_bad_response',
+      'البوابة ردّت بشكل غير متوقع. مفيش مبلغ اتخصم، جرّب تاني',
+    ),
+    'PROVIDER_UNREACHABLE' => const StorePaymentException(
+      'provider_unreachable',
+      'مش قادرين نوصل للبوابة دلوقتي. مفيش مبلغ اتخصم، جرّب بعد شوية',
+    ),
+    'ORDER_NOT_FOUND' => const StorePaymentException(
+      'order_not_found',
+      'الأوردر مش موجود على السيرفر، فمش قادرين نبدأ الدفع',
+    ),
     'AMOUNT_INVALID' => const StorePaymentException(
       'amount_invalid',
       'المبلغ لازم يكون أكبر من صفر وأقل من الحد المسموح',
