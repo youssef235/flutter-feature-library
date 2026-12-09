@@ -477,13 +477,19 @@ class _CouponRowState extends State<_CouponRow> {
 
   @override
   Widget build(BuildContext context) {
-    final applied = widget.state.cart?.couponCode ?? '';
+    final cart = widget.state.cart;
+    final code = cart?.couponCode ?? '';
+    // The cart may price a coupon without echoing its code; the discount is
+    // still the server's, so the row offers «إزالة» either way.
+    final applied = code.isNotEmpty
+        ? 'كود الخصم: $code'
+        : ((cart?.couponDiscount ?? 0) > 0 ? 'كود خصم مطبّق' : '');
     if (applied.isNotEmpty) {
       return Row(
         children: [
           Expanded(
             child: Text(
-              'كود الخصم: $applied',
+              applied,
               key: const Key('cart.coupon.applied'),
               style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
             ),
