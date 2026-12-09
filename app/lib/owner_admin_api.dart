@@ -517,6 +517,7 @@ class OwnerBooking {
     required this.dateLabel,
     required this.timeLabel,
     required this.period,
+    this.periodLabel = '',
     required this.durationMin,
     required this.priceEgp,
     required this.payNowEgp,
@@ -544,6 +545,10 @@ class OwnerBooking {
   final String timeLabel;
   final String period;
 
+  /// The server's own word for the half of the day («ظهرًا») when it sends
+  /// one; empty means the app words [period] itself.
+  final String periodLabel;
+
   final int durationMin;
   final int priceEgp;
   final int payNowEgp;
@@ -556,11 +561,14 @@ class OwnerBooking {
 
   /// `الخميس ٢٧ نوفمبر — ١١:٣٠ ص`, from the two labels the server sends.
   String get when {
-    final suffix = switch (period) {
-      'morning' => 'ص',
-      'evening' || 'afternoon' => 'م',
-      _ => '',
-    };
+    final label = periodLabel.trim();
+    final suffix = label.isNotEmpty
+        ? label
+        : switch (period) {
+            'morning' => 'ص',
+            'evening' || 'afternoon' => 'م',
+            _ => '',
+          };
     final time = suffix.isEmpty ? timeLabel : '$timeLabel $suffix';
     if (dateLabel.isEmpty) return time.isEmpty ? '—' : time;
     if (time.isEmpty) return dateLabel;
@@ -578,6 +586,7 @@ class OwnerBooking {
     dateLabel: _str(j, 'dateLabel'),
     timeLabel: _str(j, 'timeLabel'),
     period: _str(j, 'period'),
+    periodLabel: _str(j, 'periodLabel'),
     durationMin: _int(j, 'durationMin'),
     priceEgp: _int(j, 'priceEgp'),
     payNowEgp: _int(j, 'payNowEgp'),

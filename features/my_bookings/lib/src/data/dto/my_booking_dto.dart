@@ -9,8 +9,12 @@ final class MyBookingDto {
   factory MyBookingDto.fromJson(Map<String, dynamic> json) {
     final period = json['period'] as String;
     // The same words the booking flow uses, so one booking never reads two
-    // different times across the app.
-    final suffix = period == 'morning' ? 'صباحًا' : 'مساءً';
+    // different times across the app. The server's own `periodLabel` wins
+    // when it sends one: it knows a noon slot is «ظهرًا», not «صباحًا».
+    final periodLabel = (json['periodLabel'] as String? ?? '').trim();
+    final suffix = periodLabel.isNotEmpty
+        ? periodLabel
+        : (period == 'morning' ? 'صباحًا' : 'مساءً');
     final status = json['status'] as String;
     return MyBookingDto(
       booking: MyBooking(
