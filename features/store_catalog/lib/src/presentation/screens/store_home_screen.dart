@@ -933,195 +933,206 @@ class _ProductCard extends StatelessWidget {
     final oldPrice = product.oldPrice;
     final hasDiscount =
         (discount ?? 0) > 0 && oldPrice != null && oldPrice > product.price;
-    return GestureDetector(
-      key: Key('store_card.${product.id}'),
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Midnight.surface,
-          borderRadius: BorderRadius.circular(MidnightAppRadius.card),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
-              aspectRatio: 1,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Container(
-                    color: Midnight.imgBg,
-                    child: ContentImage(
-                      imageUrl: product.imageUrl,
-                      iconKey: product.iconKey,
-                      color: Midnight.muted,
-                      iconSize: 22,
+    // The card opens its product, so it has to say that out loud: a bare
+    // GestureDetector is a group with no role, and the web's accessibility
+    // tree then showed no way to open the product at all.
+    return Semantics(
+      button: true,
+      label: '${product.name} · ${formatPrice(product.price)}',
+      child: GestureDetector(
+        key: Key('store_card.${product.id}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            color: Midnight.surface,
+            borderRadius: BorderRadius.circular(MidnightAppRadius.card),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AspectRatio(
+                aspectRatio: 1,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Container(
+                      color: Midnight.imgBg,
+                      child: ContentImage(
+                        imageUrl: product.imageUrl,
+                        iconKey: product.iconKey,
+                        color: Midnight.muted,
+                        iconSize: 22,
+                      ),
                     ),
-                  ),
-                  if (hasDiscount)
-                    PositionedDirectional(
-                      top: 8,
-                      end: 8,
-                      child: Container(
-                        height: 22,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: Midnight.brand,
-                          borderRadius: BorderRadius.circular(
-                            MidnightAppRadius.badge,
+                    if (hasDiscount)
+                      PositionedDirectional(
+                        top: 8,
+                        end: 8,
+                        child: Container(
+                          height: 22,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Midnight.brand,
+                            borderRadius: BorderRadius.circular(
+                              MidnightAppRadius.badge,
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          'خصم ${arabicDigits('${discount ?? 0}')}٪',
-                          style: MidnightType.badge.copyWith(
-                            color: Midnight.brandInk,
+                          child: Text(
+                            'خصم ${arabicDigits('${discount ?? 0}')}٪',
+                            style: MidnightType.badge.copyWith(
+                              color: Midnight.brandInk,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  if (onAdd != null)
+                    if (onAdd != null)
+                      PositionedDirectional(
+                        bottom: 8,
+                        start: 8,
+                        child: GestureDetector(
+                          key: Key('store_card.add.${product.id}'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onAdd,
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: Midnight.surface.withValues(alpha: 0.94),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: AppIcon(
+                                'ui_plus',
+                                size: 15,
+                                color: Midnight.brandText,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     PositionedDirectional(
-                      bottom: 8,
+                      top: 8,
                       start: 8,
                       child: GestureDetector(
-                        key: Key('store_card.add.${product.id}'),
+                        key: Key('store_card.heart.${product.id}'),
                         behavior: HitTestBehavior.opaque,
-                        onTap: onAdd,
+                        onTap: onFavorite,
                         child: Container(
                           width: 30,
                           height: 30,
                           decoration: BoxDecoration(
-                            color: Midnight.surface.withValues(alpha: 0.94),
+                            color: Midnight.surface.withValues(alpha: 0.92),
                             shape: BoxShape.circle,
                           ),
                           child: Center(
                             child: AppIcon(
-                              'ui_plus',
-                              size: 15,
-                              color: Midnight.brandText,
+                              isFavorite ? 'ui_heart_filled' : 'ui_heart',
+                              size: 16,
+                              color: isFavorite
+                                  ? Midnight.brandText
+                                  : Midnight.ink,
                             ),
                           ),
                         ),
                       ),
                     ),
-                  PositionedDirectional(
-                    top: 8,
-                    start: 8,
-                    child: GestureDetector(
-                      key: Key('store_card.heart.${product.id}'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: onFavorite,
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          color: Midnight.surface.withValues(alpha: 0.92),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: AppIcon(
-                            isFavorite ? 'ui_heart_filled' : 'ui_heart',
-                            size: 16,
-                            color: isFavorite
-                                ? Midnight.brandText
-                                : Midnight.ink,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(9, 10, 11, 11),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: 36,
-                    child: Text(
-                      product.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: MidnightType.cardName.copyWith(
-                        color: Midnight.ink,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(9, 10, 11, 11),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 36,
+                      child: Text(
+                        product.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: MidnightType.cardName.copyWith(
+                          color: Midnight.ink,
+                        ),
                       ),
                     ),
-                  ),
-                  if (product.rating > 0 && product.ratingCount > 0) ...[
-                    const SizedBox(height: 4),
+                    if (product.rating > 0 && product.ratingCount > 0) ...[
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          AppIcon(
+                            'ui_star',
+                            size: 14,
+                            color: Midnight.brandText,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            // One decimal, Arabic separator: a rating under 1
+                            // must never print as a bare zero.
+                            arabicDigits(
+                              product.rating.toStringAsFixed(1),
+                            ).replaceAll('.', '٫'),
+                            style: MidnightType.meta.copyWith(
+                              color: Midnight.ink,
+                              fontFeatures: MidnightType.tabular,
+                            ),
+                          ),
+                          const SizedBox(width: 3),
+                          Expanded(
+                            child: Text(
+                              '(${arabicDigits('${product.ratingCount}')})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: MidnightType.meta.copyWith(
+                                color: Midnight.muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 5),
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        AppIcon('ui_star', size: 14, color: Midnight.brandText),
-                        const SizedBox(width: 3),
                         Text(
-                          // One decimal, Arabic separator: a rating under 1
-                          // must never print as a bare zero.
-                          arabicDigits(
-                            product.rating.toStringAsFixed(1),
-                          ).replaceAll('.', '٫'),
-                          style: MidnightType.meta.copyWith(
-                            color: Midnight.ink,
+                          formatAmount(product.price),
+                          style: MidnightType.price.copyWith(
+                            color: Midnight.action,
                             fontFeatures: MidnightType.tabular,
                           ),
                         ),
                         const SizedBox(width: 3),
-                        Expanded(
-                          child: Text(
-                            '(${arabicDigits('${product.ratingCount}')})',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: MidnightType.meta.copyWith(
-                              color: Midnight.muted,
-                            ),
+                        Text(
+                          'ج.م',
+                          style: MidnightType.badge.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: Midnight.brandText,
                           ),
                         ),
+                        if (hasDiscount) ...[
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              formatAmount(oldPrice!),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: MidnightType.meta.copyWith(
+                                color: Midnight.muted,
+                                decoration: TextDecoration.lineThrough,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ],
-                  const SizedBox(height: 5),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        formatAmount(product.price),
-                        style: MidnightType.price.copyWith(
-                          color: Midnight.action,
-                          fontFeatures: MidnightType.tabular,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        'ج.م',
-                        style: MidnightType.badge.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: Midnight.brandText,
-                        ),
-                      ),
-                      if (hasDiscount) ...[
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            formatAmount(oldPrice!),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: MidnightType.meta.copyWith(
-                              color: Midnight.muted,
-                              decoration: TextDecoration.lineThrough,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1144,113 +1155,119 @@ class _WideProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final discount = product.discountPercent;
-    return GestureDetector(
-      key: Key('store_card.${product.id}'),
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      // It reads as one card: the surface the grid cards sit on, a hairline
-      // and square corners, with the text centred against the photo.
-      child: Container(
-        padding: const EdgeInsets.all(MidnightSpace.x3),
-        decoration: BoxDecoration(
-          color: Midnight.glass,
-          border: Border.all(color: Midnight.line),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 132,
-              height: 132,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Container(
-                    color: Midnight.placeholder,
-                    child: ContentImage(
-                      imageUrl: product.imageUrl,
-                      iconKey: product.iconKey,
-                      color: Midnight.muted,
+    return Semantics(
+      button: true,
+      label: '${product.name} · ${formatPrice(product.price)}',
+      child: GestureDetector(
+        key: Key('store_card.${product.id}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        // It reads as one card: the surface the grid cards sit on, a hairline
+        // and square corners, with the text centred against the photo.
+        child: Container(
+          padding: const EdgeInsets.all(MidnightSpace.x3),
+          decoration: BoxDecoration(
+            color: Midnight.glass,
+            border: Border.all(color: Midnight.line),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 132,
+                height: 132,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Container(
+                      color: Midnight.placeholder,
+                      child: ContentImage(
+                        imageUrl: product.imageUrl,
+                        iconKey: product.iconKey,
+                        color: Midnight.muted,
+                      ),
                     ),
-                  ),
-                  if (product.isNew || (discount ?? 0) > 0)
+                    if (product.isNew || (discount ?? 0) > 0)
+                      PositionedDirectional(
+                        top: MidnightSpace.x2,
+                        start: MidnightSpace.x2,
+                        child: StoreBadge(
+                          isNew: product.isNew,
+                          discountPercent: discount,
+                        ),
+                      ),
                     PositionedDirectional(
-                      top: MidnightSpace.x2,
-                      start: MidnightSpace.x2,
-                      child: StoreBadge(
-                        isNew: product.isNew,
-                        discountPercent: discount,
-                      ),
-                    ),
-                  PositionedDirectional(
-                    top: 0,
-                    end: 0,
-                    child: GestureDetector(
-                      key: Key('store_card.heart.${product.id}'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: onFavorite,
-                      child: SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: Icon(
-                          isFavorite ? Icons.favorite : Icons.favorite_border,
-                          size: 17,
-                          color: isFavorite ? Midnight.action : Midnight.ink,
+                      top: 0,
+                      end: 0,
+                      child: GestureDetector(
+                        key: Key('store_card.heart.${product.id}'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onFavorite,
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Icon(
+                            isFavorite ? Icons.favorite : Icons.favorite_border,
+                            size: 17,
+                            color: isFavorite ? Midnight.action : Midnight.ink,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (product.brand.isNotEmpty) ...[
-                    Text(
-                      product.brand,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: MidnightType.micro.copyWith(color: Midnight.muted),
-                    ),
-                    const SizedBox(height: MidnightSpace.x1),
                   ],
-                  Text(
-                    product.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: MidnightType.bodyStrong.copyWith(
-                      color: Midnight.ink,
-                    ),
-                  ),
-                  const SizedBox(height: MidnightSpace.x2),
-                  Row(
-                    children: [
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (product.brand.isNotEmpty) ...[
                       Text(
-                        formatAmount(product.price),
-                        style: MidnightType.bodyStrong.copyWith(
-                          color: Midnight.ink,
-                          fontFeatures: MidnightType.tabular,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        'ج.م',
+                        product.brand,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: MidnightType.micro.copyWith(
                           color: Midnight.muted,
-                          letterSpacing: 0,
-                          fontSize: 9.5,
                         ),
                       ),
+                      const SizedBox(height: MidnightSpace.x1),
                     ],
-                  ),
-                ],
+                    Text(
+                      product.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: MidnightType.bodyStrong.copyWith(
+                        color: Midnight.ink,
+                      ),
+                    ),
+                    const SizedBox(height: MidnightSpace.x2),
+                    Row(
+                      children: [
+                        Text(
+                          formatAmount(product.price),
+                          style: MidnightType.bodyStrong.copyWith(
+                            color: Midnight.ink,
+                            fontFeatures: MidnightType.tabular,
+                          ),
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          'ج.م',
+                          style: MidnightType.micro.copyWith(
+                            color: Midnight.muted,
+                            letterSpacing: 0,
+                            fontSize: 9.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
