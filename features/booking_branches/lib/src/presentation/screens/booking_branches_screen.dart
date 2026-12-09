@@ -258,7 +258,12 @@ class _BranchMap extends StatelessWidget {
           ),
           children: [
             TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              // CARTO's free raster basemap: OpenStreetMap data, no key and no
+              // account. openstreetmap.org's own tile servers refuse apps that
+              // cannot send a browser User-Agent (a 403 image on every tile).
+              urlTemplate:
+                  'https://basemaps.cartocdn.com/rastertiles/voyager/'
+                  '{z}/{x}/{y}.png',
               userAgentPackageName: 'com.banna.app',
               // A failed tile leaves the grid below showing: no blank screen.
               errorTileCallback: (tile, error, stack) {},
@@ -289,7 +294,7 @@ class _BranchMap extends StatelessWidget {
           left: 8,
           top: 8,
           child: Text(
-            '© OpenStreetMap',
+            '© OpenStreetMap © CARTO',
             key: const Key('branches.attribution'),
             style: TextStyle(
               fontSize: 11,
