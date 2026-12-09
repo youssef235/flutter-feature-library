@@ -2115,3 +2115,252 @@ class _SpecialistDialogState extends State<_SpecialistDialog> {
     );
   }
 }
+
+/// إعدادات الحجز: the owner's payment settings for the booking app, straight
+/// from `booking-admin/{appId}/settings`. Nothing is shown as saved until the
+/// server's answer comes back.
+class DashBookingSettingsPage extends StatefulWidget {
+  const DashBookingSettingsPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+
+  /// A test's fake; a real build reads the app's own connection.
+  final BookingAdminApi? api;
+
+  @override
+  State<DashBookingSettingsPage> createState() =>
+      _DashBookingSettingsPageState();
+}
+
+class _DashBookingSettingsPageState extends State<DashBookingSettingsPage> {
+  final _percent = TextEditingController();
+  bool _loading = true;
+  bool _busy = false;
+  bool _depositEnabled = true;
+  String? _error;
+  String? _notice;
+
+  BookingAdminApi? get _api => widget.api ?? bookingApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _percent.addListener(_onPercentChanged);
+    _load();
+  }
+
+  void _onPercentChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _percent.removeListener(_onPercentChanged);
+    _percent.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final view = await api.settings(widget.app.id);
+      if (!mounted) return;
+      setState(() {
+        _depositEnabled = view.depositEnabled;
+        _percent.text = '${view.depositPercent}';
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = friendlyApiMessage(e);
+      });
+    }
+  }
+
+  int? get _percentValue {
+    final value = int.tryParse(_percent.text.trim());
+    if (value == null || value < 0 || value > 100) return null;
+    return value;
+  }
+
+  Future<void> _save() async {
+    final api = _api;
+    final pct = _percentValue;
+    if (api == null || _busy) return;
+    if (pct == null) {
+      setState(() => _notice = 'النسبة لازم تكون رقم من ٠ لـ ١٠٠.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      final view = await api.saveSettings(
+        widget.app.id,
+        depositEnabled: _depositEnabled,
+        depositPercent: pct,
+      );
+      if (!mounted) return;
+      setState(() {
+        _depositEnabled = view.depositEnabled;
+        _percent.text = '${view.depositPercent}';
+        _notice = 'تم الحفظ';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _notice = friendlyApiMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    final error = _error;
+    if (error != null) {
+      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('إعدادات الحجز', style: t.a(19, FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text(
+          'العربون اللي التطبيق بيطلبه من العميل وقت تأكيد الحجز.',
+          style: t.p(11.5, FontWeight.w500, t.muted),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          decoration: BoxDecoration(
+            color: t.panel,
+            border: Border.all(color: t.line),
+            borderRadius: BorderRadius.circular(2),
+          ),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'اطلب عربون',
+                            style: t.p(12.5, FontWeight.w600, t.ink),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'لما تقفله، الحجز بيتأكد من غير أي دفع والعميل بيدفع في المكان.',
+                            style: t.p(11.5, FontWeight.w400, t.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Switch(
+                      key: const Key('booking.settings.deposit'),
+                      value: _depositEnabled,
+                      onChanged: _busy
+                          ? null
+                          : (v) => setState(() => _depositEnabled = v),
+                    ),
+                  ],
+                ),
+              ),
+              Container(height: 1, color: t.line),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'نسبة العربون من سعر الخدمة',
+                        style: t.p(12.5, FontWeight.w600, t.ink),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 90,
+                      child: TextField(
+                        key: const Key('booking.settings.percent'),
+                        controller: _percent,
+                        enabled: _depositEnabled && !_busy,
+                        keyboardType: TextInputType.number,
+                        textAlign: TextAlign.center,
+                        style: t.p(13),
+                        decoration: InputDecoration(
+                          hintText: '٢٥',
+                          hintStyle: t.p(12.5, FontWeight.w400, t.muted),
+                          suffixText: '٪',
+                          suffixStyle: t.p(11.5, FontWeight.w500, t.muted),
+                          isDense: true,
+                          filled: true,
+                          fillColor: t.field,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(2),
+                            borderSide: BorderSide(color: t.line),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            TextButton(
+              key: const Key('booking.settings.save'),
+              onPressed: _busy ? null : _save,
+              child: Text('حفظ', style: t.p(12.5, FontWeight.w600)),
+            ),
+          ],
+        ),
+        if (_notice != null) ...[
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              _notice!,
+              key: const Key('booking.settings.notice'),
+              style: t.p(11.5, FontWeight.w500, t.ink),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

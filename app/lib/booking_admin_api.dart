@@ -132,6 +132,26 @@ class BookingSpecialist {
       );
 }
 
+/// The owner's payment settings for the booking app.
+class BookingSettingsView {
+  const BookingSettingsView({
+    required this.depositEnabled,
+    required this.depositPercent,
+  });
+
+  /// When off, the app confirms bookings with no payment at all.
+  final bool depositEnabled;
+
+  /// The deposit as a percentage of the price, 0..100.
+  final int depositPercent;
+
+  static BookingSettingsView fromJson(Map<String, dynamic> j) =>
+      BookingSettingsView(
+        depositEnabled: j['depositEnabled'] as bool? ?? true,
+        depositPercent: _int(j, 'depositPercent'),
+      );
+}
+
 /// `GET/POST/PUT/DELETE /api/v1/booking-admin/{appId}/specialties`.
 /// Every response is a bare array, never an `{items:...}` envelope.
 abstract interface class BookingAdminApi {
@@ -222,6 +242,16 @@ abstract interface class BookingAdminApi {
   });
 
   Future<void> deleteSpecialist(String appId, String specialistId);
+
+  /// `GET /api/v1/booking-admin/{appId}/settings`.
+  Future<BookingSettingsView> settings(String appId);
+
+  /// `PUT /api/v1/booking-admin/{appId}/settings`; a partial body.
+  Future<BookingSettingsView> saveSettings(
+    String appId, {
+    bool? depositEnabled,
+    int? depositPercent,
+  });
 }
 
 /// The real client.
@@ -232,6 +262,27 @@ final class HttpBookingAdminApi implements BookingAdminApi {
 
   static String _base(String appId) =>
       '/api/v1/booking-admin/${Uri.encodeComponent(appId)}';
+
+  @override
+  Future<BookingSettingsView> settings(String appId) async =>
+      BookingSettingsView.fromJson(
+        await _client.getJson('${_base(appId)}/settings'),
+      );
+
+  @override
+  Future<BookingSettingsView> saveSettings(
+    String appId, {
+    bool? depositEnabled,
+    int? depositPercent,
+  }) async => BookingSettingsView.fromJson(
+    await _client.putJson(
+      '${_base(appId)}/settings',
+      body: {
+        if (depositEnabled != null) 'depositEnabled': depositEnabled,
+        if (depositPercent != null) 'depositPercent': depositPercent,
+      },
+    ),
+  );
 
   @override
   Future<List<BookingSpecialty>> specialties(String appId) async =>

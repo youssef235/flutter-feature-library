@@ -13,6 +13,20 @@ import 'package:material_ui/material_ui.dart';
 import '../support/memory_apps_api.dart';
 
 class _Fake implements BookingAdminApi {
+
+  @override
+  Future<BookingSettingsView> settings(String appId) async =>
+      const BookingSettingsView(depositEnabled: true, depositPercent: 25);
+
+  @override
+  Future<BookingSettingsView> saveSettings(
+    String appId, {
+    bool? depositEnabled,
+    int? depositPercent,
+  }) async => BookingSettingsView(
+    depositEnabled: depositEnabled ?? true,
+    depositPercent: depositPercent ?? 25,
+  );
   @override
   Future<List<BookingSpecialty>> specialties(String appId) async => const [
     BookingSpecialty(id: 'sp1', name: 'كوافير', position: 0),

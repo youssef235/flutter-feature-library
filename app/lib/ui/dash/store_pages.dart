@@ -28,6 +28,7 @@ enum StorePageKind {
   categories('categories', 'الأقسام'),
   banners('banners', 'البنرات'),
   bookings('bookings', 'الحجوزات'),
+  bookingSettings('booking-settings', 'إعدادات الحجز'),
   specialties('specialties', 'التخصصات'),
   venues('venues', 'الفروع'),
   services('services', 'الخدمات'),
@@ -95,6 +96,10 @@ enum StorePageKind {
       // The bookings the app took: the booking features, whatever set of them
       // it composed.
       StorePageKind.bookings =>
+        app.components.contains('my_bookings') ||
+            app.components.any((c) => c.startsWith('booking')),
+      // The owner's payment switch for the booking app.
+      StorePageKind.bookingSettings =>
         app.components.contains('my_bookings') ||
             app.components.any((c) => c.startsWith('booking')),
       // What the booking app offers, for the same apps that take bookings.
@@ -326,6 +331,11 @@ class _DashStorePageState extends State<DashStorePage> {
       store: widget.store,
     ),
     StorePageKind.specialties => DashSpecialtiesAdminPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.bookingSettings => DashBookingSettingsPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,
