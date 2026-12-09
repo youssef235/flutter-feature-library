@@ -729,21 +729,23 @@ class _BannaAppState extends State<BannaApp> {
         _navigatorKey.currentState?.pushNamed(StorePaymentFeature.homeRoute);
       }),
     );
+    // A card payment only counts when the gateway's own page was really shown:
+    // the intent carries its URL, so the host opens it.
     _storeFlow.add(
-      // A card payment only counts when the gateway's own page was really
-      // shown: the intent carries its URL, so the host opens it.
       widget.eventBus.on<PaymentCheckoutRequested>().listen((event) {
         final url = Uri.tryParse(event.checkoutUrl);
         if (url == null || !url.hasScheme) return;
         unawaited(() async {
-        try {
-          await launchUrl(url, mode: LaunchMode.externalApplication);
-        } catch (_) {
-          // No browser to hand the page to (a test, a shell without one): the
-          // intent's own state stays the source of truth.
-        }
-      }());
-      });
+          try {
+            await launchUrl(url, mode: LaunchMode.externalApplication);
+          } catch (_) {
+            // No browser to hand the page to (a test, a shell without one):
+            // the intent's own state stays the source of truth.
+          }
+        }());
+      }),
+    );
+    _storeFlow.add(
       widget.eventBus.on<StorePaymentCompleted>().listen((event) {
         final cart = widget.features.whereType<StoreCartFeature>().firstOrNull;
         if (orderRegisteredForPayment) {
@@ -862,9 +864,9 @@ class _BannaAppState extends State<BannaApp> {
             MidnightThemeConfig.light = switch (mode) {
               ThemeMode.light => true,
               ThemeMode.dark => false,
-              ThemeMode.system => WidgetsBinding
-                      .instance.platformDispatcher.platformBrightness ==
-                  Brightness.light,
+              ThemeMode.system =>
+                WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                    Brightness.light,
             };
           }
         });
