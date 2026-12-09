@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-
 import '../../domain/entities/order_rating.dart';
 import '../../rating_config.dart';
 import '../cubit/rating_cubit.dart';
@@ -388,19 +387,35 @@ class _StarRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         for (var star = 5; star >= 1; star--)
-          GestureDetector(
-            key: Key('$keyPrefix.$star'),
-            onTap: () => onSelected(star),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: size > 30 ? 6 : 2),
-              child: Icon(
-                star <= selected ? Icons.star : Icons.star_border,
-                size: size,
-                color: star <= selected ? Midnight.action : Midnight.muted,
+          Semantics(
+            // A screen reader (and the harness) needs a name per star: five
+            // unlabelled icons are five buttons nobody can pick.
+            label: star == 5 ? '٥ نجوم' : 'نجمة ${_arabicDigits(star)}',
+            button: true,
+            selected: star == selected,
+            child: GestureDetector(
+              key: Key('$keyPrefix.$star'),
+              onTap: () => onSelected(star),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: size > 30 ? 6 : 2),
+                child: Icon(
+                  star <= selected ? Icons.star : Icons.star_border,
+                  size: size,
+                  color: star <= selected ? Midnight.action : Midnight.muted,
+                ),
               ),
             ),
           ),
       ],
     );
   }
+}
+
+/// Western digits -> Arabic-Indic, the way this screen numbers things.
+String _arabicDigits(int value) {
+  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return value.toString().split('').map((c) {
+    final i = '0123456789'.indexOf(c);
+    return i < 0 ? c : digits[i];
+  }).join();
 }
