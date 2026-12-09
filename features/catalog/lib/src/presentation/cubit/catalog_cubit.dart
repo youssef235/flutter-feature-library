@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../catalog_events.dart';
 import '../../domain/entities/dish_selection.dart';
+import '../../domain/entities/menu.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import 'catalog_state.dart';
 
@@ -149,4 +150,27 @@ final class CatalogCubit extends Cubit<CatalogState> {
 
   /// Leaves the dish detail without adding.
   void closeDetail() => emit(state.copyWith(selection: () => null));
+
+  /// Host entry: the dish ids the signed-in customer has hearted. The
+  /// favorites feature owns the truth and pushes it here.
+  void setFavoriteIds(Set<String> ids) =>
+      emit(state.copyWith(favoriteIds: Set.unmodifiable(ids)));
+
+  /// The heart tap: flips at once so the UI answers immediately, and asks
+  /// the host to persist the change.
+  void toggleFavorite(MenuItem item) {
+    final want = !state.favoriteIds.contains(item.id);
+    final next = {...state.favoriteIds};
+    want ? next.add(item.id) : next.remove(item.id);
+    emit(state.copyWith(favoriteIds: Set.unmodifiable(next)));
+    _eventBus.emit(
+      FavoriteToggleRequested(
+        itemId: item.id,
+        itemName: item.name,
+        price: item.price,
+        rating: item.rating ?? 0,
+        favorite: want,
+      ),
+    );
+  }
 }

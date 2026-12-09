@@ -8,10 +8,22 @@ import 'catalog_format.dart';
 /// 64px photo only when the dish has one, and a 30px outline square with
 /// "+". Rows are separated by a hairline, never boxed in a card.
 class MenuItemCard extends StatelessWidget {
-  const MenuItemCard({super.key, required this.item, required this.onTap});
+  const MenuItemCard({
+    super.key,
+    required this.item,
+    required this.onTap,
+    this.isFavorite = false,
+    this.onToggleFavorite,
+  });
 
   final MenuItem item;
   final VoidCallback onTap;
+
+  /// Whether the signed-in customer has hearted this dish. Null
+  /// [onToggleFavorite] hides the heart, so no button is drawn that cannot
+  /// work (rule 11: the host wires the favorites feature).
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +74,31 @@ class MenuItemCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  if (onToggleFavorite != null) ...[
+                    const SizedBox(width: 6),
+                    GestureDetector(
+                      key: Key('catalog.heart.${item.id}'),
+                      onTap: onToggleFavorite,
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: isFavorite
+                              ? Midnight.action.withValues(alpha: 0.14)
+                              : Colors.transparent,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_border,
+                          size: 17,
+                          color: isFavorite ? Midnight.action : Midnight.muted,
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(width: 6),
                   GestureDetector(
                     key: Key('catalog.rowadd.${item.id}'),
                     onTap: onTap,

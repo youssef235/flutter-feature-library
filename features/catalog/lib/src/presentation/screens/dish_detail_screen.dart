@@ -110,6 +110,33 @@ class DishDetailScreen extends StatelessWidget {
                             ),
                           ),
                         ],
+                        const Spacer(),
+                        GestureDetector(
+                          key: Key('catalog.heart.${item.id}'),
+                          onTap: () =>
+                              context.read<CatalogCubit>().toggleFavorite(item),
+                          behavior: HitTestBehavior.opaque,
+                          child: Container(
+                            width: 32,
+                            height: 32,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: state.favoriteIds.contains(item.id)
+                                  ? Midnight.action.withValues(alpha: 0.14)
+                                  : Colors.transparent,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              state.favoriteIds.contains(item.id)
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              size: 18,
+                              color: state.favoriteIds.contains(item.id)
+                                  ? Midnight.action
+                                  : Midnight.muted,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 5),

@@ -157,6 +157,10 @@ class _Ready extends StatelessWidget {
                           MenuItemCard(
                             item: item,
                             onTap: () => onItemTap(item.id),
+                            isFavorite: state.favoriteIds.contains(item.id),
+                            onToggleFavorite: () => context
+                                .read<CatalogCubit>()
+                                .toggleFavorite(item),
                           ),
                       ] else if (all.length > 3) ...[
                         if (discounted.isNotEmpty) ...[
@@ -190,6 +194,10 @@ class _Ready extends StatelessWidget {
                           MenuItemCard(
                             item: item,
                             onTap: () => onItemTap(item.id),
+                            isFavorite: state.favoriteIds.contains(item.id),
+                            onToggleFavorite: () => context
+                                .read<CatalogCubit>()
+                                .toggleFavorite(item),
                           ),
                       ] else ...[
                         _SectionTitle('الأصناف'),
@@ -197,6 +205,10 @@ class _Ready extends StatelessWidget {
                           MenuItemCard(
                             item: item,
                             onTap: () => onItemTap(item.id),
+                            isFavorite: state.favoriteIds.contains(item.id),
+                            onToggleFavorite: () => context
+                                .read<CatalogCubit>()
+                                .toggleFavorite(item),
                           ),
                       ],
                     ],

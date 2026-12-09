@@ -6,6 +6,7 @@ import 'restaurant/restaurant_checkout_link.dart';
 import 'restaurant/restaurant_coupons_part.dart';
 import 'restaurant/restaurant_dish_added_link.dart';
 import 'restaurant/restaurant_favorite_to_cart_link.dart';
+import 'restaurant/restaurant_hearts_link.dart';
 import 'restaurant/restaurant_favorites_part.dart';
 import 'restaurant/restaurant_loyalty_part.dart';
 import 'restaurant/restaurant_order_placed_link.dart';
@@ -46,6 +47,7 @@ final class RestaurantConnector extends ComposedRestaurantConnector {
            RestaurantDishAddedLink(),
            RestaurantCheckoutLink(),
            RestaurantFavoriteToCartLink(),
+           RestaurantHeartsLink(),
            RestaurantOrderPlacedLink(),
            RestaurantAddressToOrdersLink(),
          ],

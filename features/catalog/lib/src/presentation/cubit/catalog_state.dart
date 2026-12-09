@@ -12,6 +12,7 @@ final class CatalogState {
     this.selection,
     this.errorMessage,
     this.query = '',
+    this.favoriteIds = const {},
   });
 
   final CatalogStatus status;
@@ -27,6 +28,10 @@ final class CatalogState {
 
   /// What the search box holds. Empty means the category tabs drive the list.
   final String query;
+
+  /// Dish ids the signed-in customer has hearted (the truth from the
+  /// favorites feature, pushed by the host).
+  final Set<String> favoriteIds;
 
   /// True while the search box has something in it.
   bool get isSearching => query.trim().isNotEmpty;
@@ -55,6 +60,7 @@ final class CatalogState {
     DishSelection? Function()? selection,
     String? errorMessage,
     String? query,
+    Set<String>? favoriteIds,
   }) => CatalogState(
     status: status ?? this.status,
     menu: menu ?? this.menu,
@@ -62,5 +68,6 @@ final class CatalogState {
     selection: selection == null ? this.selection : selection(),
     errorMessage: errorMessage,
     query: query ?? this.query,
+    favoriteIds: favoriteIds ?? this.favoriteIds,
   );
 }
