@@ -21,6 +21,9 @@ final class _OneDayRepository implements BookingFlowRepository {
       );
 
   @override
+  Future<BookingSettings> settings() async => BookingSettings.defaults;
+
+  @override
   Future<ConfirmedBooking> confirm(
     String userId, {
     required String serviceId,
@@ -125,6 +128,42 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('تم تأكيد الحجز!'), findsOneWidget);
+  });
+
+  testWidgets('server settings off leaves only ادفع في المكان', (tester) async {
+    final noDeposit = BookingFlowCubit(
+      repository: FakeBookingFlowRepository(
+        settingsOverride: const BookingSettings(depositEnabled: false),
+      ),
+      eventBus: eventBus,
+    );
+    await tester.runAsync(
+      () => noDeposit.startFlow(
+        serviceId: 'bsvc-haircut',
+        packageName: 'حلاقة + ذقن',
+        specialistName: 'كريم عادل',
+        venueName: 'صالون إليجانس',
+        durationMin: 45,
+        priceEgp: 120,
+      ),
+    );
+    noDeposit.selectSlot('٦:٠٠');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: noDeposit,
+          child: const BookingConfirmScreen(
+            config: BookingFlowConfig(),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(noDeposit.state.paymentChoice, 'onsite');
+    expect(find.text('ادفع في المكان'), findsOneWidget);
+    expect(find.textContaining('عربون'), findsNothing);
+    expect(find.text('أكّد الحجز — الدفع في المكان'), findsOneWidget);
   });
 
   testWidgets('deposit option off hides the choice', (tester) async {

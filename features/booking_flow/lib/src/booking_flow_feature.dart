@@ -55,7 +55,7 @@ final class BookingFlowFeature extends FeatureModule {
     _cubit = BookingFlowCubit(
       repository: _repository,
       eventBus: context.eventBus,
-      defaultPaymentChoice: config.depositOptionEnabled ? 'deposit' : 'full',
+      defaultPaymentChoice: config.depositOptionEnabled ? 'deposit' : 'onsite',
     );
   }
 

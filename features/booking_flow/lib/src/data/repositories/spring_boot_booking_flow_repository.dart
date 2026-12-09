@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 
 import '../../domain/entities/booking_availability.dart';
+import '../../domain/entities/booking_settings.dart';
 import '../../domain/entities/confirmed_booking.dart';
 import '../../domain/repositories/booking_flow_repository.dart';
 import '../dto/booking_flow_dto.dart';
@@ -61,6 +62,18 @@ final class SpringBootBookingFlowRepository implements BookingFlowRepository {
       return BookingAvailabilityDto.fromJson(json).availability;
     } on ApiException catch (e) {
       throw _failure(e);
+    }
+  }
+
+  @override
+  Future<BookingSettings> settings() async {
+    try {
+      final json = await _apiClient.getJson('booking-catalog/home');
+      final raw = json['settings'];
+      return BookingSettings.fromJson(raw is Map<String, dynamic> ? raw : null);
+    } on ApiException {
+      // A settings read must never block the flow.
+      return BookingSettings.defaults;
     }
   }
 

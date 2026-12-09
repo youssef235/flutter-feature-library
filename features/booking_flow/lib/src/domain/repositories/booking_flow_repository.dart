@@ -1,4 +1,5 @@
 import '../entities/booking_availability.dart';
+import '../entities/booking_settings.dart';
 import '../entities/confirmed_booking.dart';
 
 /// Booking flow persistence: availability plus confirmation
@@ -7,6 +8,10 @@ abstract interface class BookingFlowRepository {
   /// Throws [BookingFlowException] with code not_found when the service
   /// is unknown.
   Future<BookingAvailability> availability(String serviceId);
+
+  /// The owner's payment settings; falls back to the defaults when the
+  /// server does not send them.
+  Future<BookingSettings> settings();
 
   /// Confirms the booking; the deposit payment is a recorded choice
   /// only (stub). Throws [BookingFlowException] on taken slots (409)

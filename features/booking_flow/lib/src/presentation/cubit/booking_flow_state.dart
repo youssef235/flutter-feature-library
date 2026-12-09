@@ -15,7 +15,8 @@ final class BookingFlowState {
     this.availability,
     this.selectedDateId,
     this.selectedTimeLabel,
-    this.paymentChoice = 'deposit',
+    this.paymentChoice = 'onsite',
+    this.settings = BookingSettings.defaults,
     this.confirming = false,
     this.confirmed,
     this.errorMessage,
@@ -37,8 +38,11 @@ final class BookingFlowState {
   final String? selectedDateId;
   final String? selectedTimeLabel;
 
-  /// "deposit" (العربون, design default) or "full".
+  /// "deposit" (العربون), "full" or "onsite" (ادفع في المكان).
   final String paymentChoice;
+
+  /// The owner's payment settings from the server.
+  final BookingSettings settings;
   final bool confirming;
   final ConfirmedBooking? confirmed;
   final String? errorMessage;
@@ -61,6 +65,7 @@ final class BookingFlowState {
     String? selectedDateId,
     String? Function()? selectedTimeLabel,
     String? paymentChoice,
+    BookingSettings? settings,
     bool? confirming,
     ConfirmedBooking? confirmed,
     String? Function()? errorMessage,
@@ -79,6 +84,7 @@ final class BookingFlowState {
         ? selectedTimeLabel()
         : this.selectedTimeLabel,
     paymentChoice: paymentChoice ?? this.paymentChoice,
+    settings: settings ?? this.settings,
     confirming: confirming ?? this.confirming,
     confirmed: confirmed ?? this.confirmed,
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,

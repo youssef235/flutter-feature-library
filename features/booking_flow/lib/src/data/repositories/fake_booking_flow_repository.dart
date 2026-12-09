@@ -1,4 +1,5 @@
 import '../../domain/entities/booking_availability.dart';
+import '../../domain/entities/booking_settings.dart';
 import '../../domain/entities/confirmed_booking.dart';
 import '../../domain/repositories/booking_flow_repository.dart';
 
@@ -7,10 +8,19 @@ import '../../domain/repositories/booking_flow_repository.dart';
 /// Confirms locally with the same deposit math as the backend
 /// (٢٥٪ rounded). Mirrors the backend seeder.
 final class FakeBookingFlowRepository implements BookingFlowRepository {
+  /// Lets a test pin the owner's payment settings.
+  FakeBookingFlowRepository({this.settingsOverride});
+
+  final BookingSettings? settingsOverride;
+
   static const _delay = Duration(milliseconds: 50);
 
   final Map<String, List<ConfirmedBooking>> _confirmed = {};
   int _nextId = 1;
+
+  @override
+  Future<BookingSettings> settings() async =>
+      settingsOverride ?? BookingSettings.defaults;
 
   static BookingSlot _slot(String timeLabel, String period, bool available) =>
       BookingSlot(timeLabel: timeLabel, period: period, available: available);

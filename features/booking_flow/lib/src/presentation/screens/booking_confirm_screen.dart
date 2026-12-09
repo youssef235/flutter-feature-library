@@ -32,13 +32,19 @@ class BookingConfirmScreen extends StatelessWidget {
             return const SizedBox.shrink();
           }
           final cubit = context.read<BookingFlowCubit>();
-          final payNow = state.paymentChoice == 'full'
-              ? state.priceEgp
-              : cubit.displayDepositEgp;
-          final label =
-              config.depositOptionEnabled && state.paymentChoice == 'deposit'
-              ? 'أكّد الحجز — العربون المطلوب ${flowArabicPrice(payNow)}'
-              : 'أكّد الحجز — المطلوب ${flowArabicPrice(payNow)}';
+          final depositAllowed =
+              config.depositOptionEnabled && state.settings.depositEnabled;
+          final payNow = switch (state.paymentChoice) {
+            'full' => state.priceEgp,
+            'onsite' => 0,
+            _ => cubit.displayDepositEgp,
+          };
+          final label = switch (state.paymentChoice) {
+            'onsite' => 'أكّد الحجز — الدفع في المكان',
+            'deposit' when depositAllowed =>
+              'أكّد الحجز — العربون المطلوب ${flowArabicPrice(payNow)}',
+            _ => 'أكّد الحجز — المطلوب ${flowArabicPrice(payNow)}',
+          };
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
@@ -69,10 +75,15 @@ class BookingConfirmScreen extends StatelessWidget {
                   if (dateLabel == null || timeLabel == null) {
                     return const Center(child: CircularProgressIndicator());
                   }
+                  final depositAllowed =
+                      config.depositOptionEnabled &&
+                      state.settings.depositEnabled;
                   final deposit = cubit.displayDepositEgp;
-                  final payNow = state.paymentChoice == 'full'
-                      ? state.priceEgp
-                      : deposit;
+                  final payNow = switch (state.paymentChoice) {
+                    'full' => state.priceEgp,
+                    'onsite' => 0,
+                    _ => deposit,
+                  };
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
                     children: [
@@ -81,10 +92,12 @@ class BookingConfirmScreen extends StatelessWidget {
                         dateLabel: dateLabel,
                         timeLabel: timeLabel,
                       ),
-                      if (config.depositOptionEnabled) ...[
-                        const SizedBox(height: 20),
-                        _PaymentChoice(state: state, deposit: deposit),
-                      ],
+                      const SizedBox(height: 20),
+                      _PaymentChoice(
+                        state: state,
+                        deposit: deposit,
+                        depositAllowed: depositAllowed,
+                      ),
                       const SizedBox(height: 16),
                       Text(
                         'تقدر تلغي حجزك من «حجوزاتي» قبل الموعد.',
@@ -99,10 +112,11 @@ class BookingConfirmScreen extends StatelessWidget {
                         label: 'سعر الخدمة',
                         value: flowArabicPrice(state.priceEgp),
                       ),
-                      if (config.depositOptionEnabled &&
+                      if (depositAllowed &&
                           state.paymentChoice == 'deposit')
                         _TotalLine(
-                          label: 'عربون مقدم (٢٥٪)',
+                          label:
+                              'عربون مقدم (${_arabicNumber(state.settings.depositPercent)}٪)',
                           value: flowArabicPrice(deposit),
                         ),
                       const SizedBox(height: 6),
@@ -252,11 +266,24 @@ class _DetailLine extends StatelessWidget {
   }
 }
 
+/// Arabic-Indic digits for a small number, e.g. 25 → ٢٥.
+String _arabicNumber(int n) {
+  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return n.toString().split('').map((c) => d[int.parse(c)]).join();
+}
+
 class _PaymentChoice extends StatelessWidget {
-  const _PaymentChoice({required this.state, required this.deposit});
+  const _PaymentChoice({
+    required this.state,
+    required this.deposit,
+    required this.depositAllowed,
+  });
 
   final BookingFlowState state;
   final int deposit;
+
+  /// The owner allows a deposit (build config and server settings both).
+  final bool depositAllowed;
 
   @override
   Widget build(BuildContext context) {
@@ -264,22 +291,32 @@ class _PaymentChoice extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle('الدفع المقدم (٢٥٪)'),
+        const _SectionTitle('طريقة الدفع'),
+        if (depositAllowed) ...[
+          _PaymentOption(
+            selected: state.paymentChoice == 'deposit',
+            title: 'عربون ${flowArabicPrice(deposit)}',
+            subtitle:
+                'والباقي ${flowArabicPrice(state.priceEgp - deposit)} كاش في الصالون — بيثبت ميعادك',
+            amount: '',
+            onTap: () => cubit.choosePayment('deposit'),
+          ),
+          const SizedBox(height: 8),
+          _PaymentOption(
+            selected: state.paymentChoice == 'full',
+            title: 'المبلغ كامل ${flowArabicPrice(state.priceEgp)}',
+            subtitle: 'ومفيش حاجة مطلوبة في الصالون',
+            amount: '',
+            onTap: () => cubit.choosePayment('full'),
+          ),
+          const SizedBox(height: 8),
+        ],
         _PaymentOption(
-          selected: state.paymentChoice == 'deposit',
-          title: 'عربون ${flowArabicPrice(deposit)}',
-          subtitle:
-              'والباقي ${flowArabicPrice(state.priceEgp - deposit)} كاش في الصالون — بيثبت ميعادك',
+          selected: state.paymentChoice == 'onsite',
+          title: 'ادفع في المكان',
+          subtitle: 'الحجز بيتأكد من غير دفع — بتدفع في الصالون',
           amount: '',
-          onTap: () => cubit.choosePayment('deposit'),
-        ),
-        const SizedBox(height: 8),
-        _PaymentOption(
-          selected: state.paymentChoice == 'full',
-          title: 'المبلغ كامل ${flowArabicPrice(state.priceEgp)}',
-          subtitle: 'ومفيش حاجة مطلوبة في الصالون',
-          amount: '',
-          onTap: () => cubit.choosePayment('full'),
+          onTap: () => cubit.choosePayment('onsite'),
         ),
       ],
     );

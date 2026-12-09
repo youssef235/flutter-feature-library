@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/booking_availability.dart';
+import '../../domain/entities/booking_settings.dart';
 import '../../domain/entities/confirmed_booking.dart';
 import '../../domain/repositories/booking_flow_repository.dart';
 import '../../booking_flow_events.dart';
@@ -24,7 +25,7 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
   final BookingFlowRepository _repository;
   final EventBus _eventBus;
 
-  /// "deposit" when the config enables the deposit option, else "full".
+  /// "deposit" when the config enables the deposit option, else "onsite".
   final String defaultPaymentChoice;
 
   /// Starts the flow for one service/package (the host heard
@@ -54,6 +55,7 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
       ),
     );
     try {
+      final settings = await _repository.settings();
       final availability = await _repository.availability(serviceId);
       final day = availability.defaultDay;
       emit(
@@ -61,6 +63,10 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
           status: BookingFlowStatus.ready,
           availability: availability,
           selectedDateId: day.dateId,
+          settings: settings,
+          paymentChoice: settings.depositEnabled
+              ? defaultPaymentChoice
+              : 'onsite',
         ),
       );
       _eventBus.emit(BookingFlowStarted(serviceId: serviceId));
@@ -218,9 +224,9 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
     );
   }
 
-  /// Chooses ادفع عربون or ادفع كامل (design b6).
+  /// Chooses ادفع عربون, ادفع كامل or ادفع في المكان (design b6).
   void choosePayment(String choice) {
-    if (choice != 'deposit' && choice != 'full') return;
+    if (choice != 'deposit' && choice != 'full' && choice != 'onsite') return;
     emit(state.copyWith(paymentChoice: choice));
   }
 
@@ -235,7 +241,8 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
 
   /// The display deposit (٢٥٪ rounded) — the server recomputes it
   /// authoritatively on confirm.
-  int get displayDepositEgp => (state.priceEgp * 0.25).round();
+  int get displayDepositEgp =>
+      (state.priceEgp * state.settings.depositPercent / 100).round();
 
   /// The ادفع العربون وأكد CTA (design b6). On success the confirmed
   /// booking lands in state and BookingConfirmed leaves on the bus.
