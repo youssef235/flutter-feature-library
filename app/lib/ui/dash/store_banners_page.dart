@@ -337,6 +337,10 @@ class _DashStoreBannersPageState extends State<DashStoreBannersPage> {
         setState(() => _legacy = saved);
         storeSnack(context, 'تم حفظ البنر', ok: true);
       },
+      onDeleted: () {
+        if (!mounted) return;
+        setState(() => _legacy = const StoreLegacyBanner.empty());
+      },
     );
   }
 }
@@ -349,6 +353,7 @@ class _LegacyBannerCard extends StatefulWidget {
     required this.appId,
     required this.banner,
     required this.onSaved,
+    required this.onDeleted,
   });
 
   final Dash t;
@@ -356,6 +361,7 @@ class _LegacyBannerCard extends StatefulWidget {
   final String appId;
   final StoreLegacyBanner banner;
   final ValueChanged<StoreLegacyBanner> onSaved;
+  final VoidCallback onDeleted;
 
   @override
   State<_LegacyBannerCard> createState() => _LegacyBannerCardState();
@@ -413,6 +419,44 @@ class _LegacyBannerCardState extends State<_LegacyBannerCard> {
     }
   }
 
+  /// Clearing the banner is the server's own delete: an empty imageUrl is what
+  /// makes it answer null. Say so plainly instead of leaving the page with a
+  /// save button and no way out.
+  Future<void> _delete() async {
+    if (_saving) return;
+    final yes = await storeConfirm(
+      context,
+      title: 'حذف البنر؟',
+      confirm: 'حذف',
+    );
+    if (!yes || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await widget.api.saveLegacyBanner(widget.appId, {
+        'imageUrl': '',
+        'title': '',
+        'subtitle': '',
+        'ctaLabel': '',
+      });
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _imageUrl = null;
+      });
+      _title.clear();
+      _subtitle.clear();
+      _cta.clear();
+      storeSnack(context, 'تم حذف البنر', ok: true);
+      widget.onDeleted();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      storeSnack(context, storeErrorMessage(e));
+    }
+  }
+
+  bool get _hasBanner => (_imageUrl ?? '').trim().isNotEmpty;
+
   @override
   Widget build(BuildContext context) {
     final t = widget.t;
@@ -460,6 +504,16 @@ class _LegacyBannerCardState extends State<_LegacyBannerCard> {
                 onPressed: _saving ? null : _save,
                 loading: _saving,
               ),
+              if (_hasBanner) ...[
+                const SizedBox(width: 12),
+                TextButton(
+                  onPressed: _saving ? null : _delete,
+                  child: Text(
+                    'حذف البانر',
+                    style: t.a(13, FontWeight.w600),
+                  ),
+                ),
+              ],
             ],
           ),
         ],
