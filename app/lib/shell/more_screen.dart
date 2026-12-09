@@ -5,6 +5,18 @@ import 'package:material_ui/material_ui.dart';
 /// only when at least one entry below is composed into the app.
 const String moreRoute = '/__more';
 
+/// The unread notifications count, as the notifications feature last
+/// reported it through `UnreadNotificationsChanged`. The shell only draws it
+/// (the badge on the "الإشعارات" row): a build without that feature leaves it
+/// at zero and the row shows no badge.
+final ValueNotifier<int> unreadNotificationsCount = ValueNotifier<int>(0);
+
+/// `٣` rather than `3`: the whole app counts in Arabic-Indic digits.
+String arDigits(Object n) => n.toString().split('').map((c) {
+  final i = int.tryParse(c);
+  return i == null ? c : '٠١٢٣٤٥٦٧٨٩'[i];
+}).join();
+
 class MoreEntry {
   const MoreEntry(this.label, this.icon, this.route);
   final String label;
@@ -125,12 +137,27 @@ class MoreRows extends StatelessWidget {
     return Column(
       children: [
         for (final e in entries) ...[
-          _Row(
-            key: Key('more_${e.route}'),
-            icon: e.icon,
-            label: e.label,
-            onTap: () => Navigator.of(context).pushNamed(e.route),
-          ),
+          // The inbox is the one destination that carries a count: unread
+          // notifications, so the customer sees there is something to open
+          // without walking into the screen first.
+          if (e.route == '/notifications')
+            ValueListenableBuilder<int>(
+              valueListenable: unreadNotificationsCount,
+              builder: (context, count, _) => _Row(
+                key: Key('more_${e.route}'),
+                icon: e.icon,
+                label: e.label,
+                badge: count,
+                onTap: () => Navigator.of(context).pushNamed(e.route),
+              ),
+            )
+          else
+            _Row(
+              key: Key('more_${e.route}'),
+              icon: e.icon,
+              label: e.label,
+              onTap: () => Navigator.of(context).pushNamed(e.route),
+            ),
           Divider(height: 1, thickness: 1, color: Midnight.line),
         ],
         if (onSignOut != null)
@@ -146,10 +173,19 @@ class MoreRows extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({super.key, required this.icon, required this.label, this.onTap});
+  const _Row({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.badge = 0,
+    this.onTap,
+  });
 
   final IconData icon;
   final String label;
+
+  /// A count drawn before the chevron; zero draws nothing.
+  final int badge;
   final VoidCallback? onTap;
 
   @override
@@ -183,6 +219,28 @@ class _Row extends StatelessWidget {
                 ),
               ),
             ),
+            if (badge > 0) ...[
+              Container(
+                key: const Key('more_notifications.badge'),
+                constraints: const BoxConstraints(minWidth: 22),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Midnight.brandInk,
+                  borderRadius: BorderRadius.circular(MidnightAppRadius.pill),
+                ),
+                child: Text(
+                  arDigits(badge),
+                  style: TextStyle(
+                    color: Midnight.brand,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
             // The package draws chevron_left as ">" here, so flip it: in RTL
             // the row's affordance points toward the progress direction.
             Transform.flip(

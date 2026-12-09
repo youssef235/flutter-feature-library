@@ -713,9 +713,19 @@ class _BannaAppState extends State<BannaApp> {
     if (notifications != null) {
       PushService.instance.attach(notifications.repository);
     }
-    widget.eventBus.on<UserSignedOut>().listen(
-      (_) => unawaited(PushService.instance.stop()),
+    // The unread count is the shell's to draw (the "الإشعارات" row badge);
+    // the feature emits it on every load and mark-all-read, and a build with
+    // no notifications feature never emits, so the badge stays away.
+    _storeFlow.add(
+      widget.eventBus.on<UnreadNotificationsChanged>().listen(
+        (event) => unreadNotificationsCount.value = event.count,
+      ),
     );
+    widget.eventBus.on<UserSignedOut>().listen((_) {
+      // Another customer's inbox is not this one's badge.
+      unreadNotificationsCount.value = 0;
+      unawaited(PushService.instance.stop());
+    });
     final cartFeature = widget.features
         .whereType<StoreCartFeature>()
         .firstOrNull;
