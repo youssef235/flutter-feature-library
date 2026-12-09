@@ -39,6 +39,49 @@ Map<String, dynamic> _branch(Map<String, dynamic> overrides) => {
 };
 
 void main() {
+  test('a pin arrives as lat/lon and drives the map spot', () {
+    final branches = BranchesDto.fromJson({
+      'branches': [
+        {
+          'id': 'a',
+          'name': 'أ',
+          'address': 'ش ١',
+          'distanceKm': null,
+          'closesAt': '١١ م',
+          'open': true,
+          'mapX': 0.0,
+          'mapY': 0.0,
+          'lat': 30.06,
+          'lon': 31.22,
+        },
+        {
+          'id': 'b',
+          'name': 'ب',
+          'address': 'ش ٢',
+          'distanceKm': null,
+          'closesAt': '١٠ م',
+          'open': true,
+          'mapX': 0.0,
+          'mapY': 0.0,
+          'lat': 30.10,
+          'lon': 31.34,
+        },
+      ],
+    });
+    expect(branches.first.hasPin, isTrue);
+    final spots = branchPinSpots(branches);
+    expect(spots['a']!.x, 0);
+    expect(spots['a']!.y, 1);
+    expect(spots['b']!.x, 1);
+    expect(spots['b']!.y, 0);
+  });
+
+  test('a branch without lat/lon keeps the legacy mapX/mapY spot', () {
+    final spots = branchPinSpots(BranchesDto.fromJson(_branch({})));
+    expect(spots['bvn-elegance']!.x, 0);
+    expect(spots['bvn-elegance']!.y, 0);
+  });
+
   test('a branch without coordinates still parses', () async {
     final repo = SpringBootBookingBranchesRepository(
       apiClient: _Api(_branch({})),

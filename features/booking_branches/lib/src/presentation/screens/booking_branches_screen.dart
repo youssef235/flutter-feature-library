@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../booking_branches_config.dart';
+import '../../domain/pin_spots.dart';
 import '../cubit/booking_branches_cubit.dart';
 
 /// الفروع على الخريطة (design bo1): a pin canvas plus the selected
@@ -45,6 +46,7 @@ class BookingBranchesScreen extends StatelessWidget {
                   }
                   final cubit = context.read<BookingBranchesCubit>();
                   final sel = state.selected;
+                  final spots = branchPinSpots(state.branches);
                   return Padding(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                     child: ClipRRect(
@@ -73,10 +75,12 @@ class BookingBranchesScreen extends StatelessWidget {
                               for (var i = 0; i < state.branches.length; i++)
                                 Positioned(
                                   left:
-                                      state.branches[i].mapX *
+                                      (spots[state.branches[i].id]?.x ??
+                                          state.branches[i].mapX) *
                                       (box.maxWidth - 40),
                                   top:
-                                      state.branches[i].mapY *
+                                      (spots[state.branches[i].id]?.y ??
+                                          state.branches[i].mapY) *
                                       (box.maxHeight - 120),
                                   child: GestureDetector(
                                     key: Key('pin_${state.branches[i].id}'),

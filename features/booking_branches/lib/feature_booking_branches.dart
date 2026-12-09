@@ -5,6 +5,7 @@ export 'src/booking_branches_config.dart';
 export 'src/booking_branches_events.dart';
 export 'src/booking_branches_feature.dart';
 export 'src/domain/entities/branch.dart';
+export 'src/domain/pin_spots.dart';
 export 'src/domain/repositories/booking_branches_repository.dart';
 export 'src/data/dto/branches_dto.dart';
 export 'src/data/repositories/fake_booking_branches_repository.dart';

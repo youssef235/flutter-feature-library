@@ -18,6 +18,8 @@ final class BranchesDto {
               open: m['open'] as bool,
               mapX: (m['mapX'] as num?)?.toDouble() ?? 0,
               mapY: (m['mapY'] as num?)?.toDouble() ?? 0,
+              lat: (m['lat'] as num?)?.toDouble(),
+              lon: (m['lon'] as num?)?.toDouble(),
             );
           })
           .toList(growable: false);
