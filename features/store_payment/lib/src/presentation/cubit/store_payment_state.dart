@@ -22,6 +22,7 @@ final class StorePaymentState {
   const StorePaymentState({
     this.status = StorePaymentStatus.loading,
     this.methods = const [],
+    this.cardOnline = false,
     this.total = 0,
     this.orderNumber,
     this.choice = StorePaymentChoice.savedCard,
@@ -40,6 +41,10 @@ final class StorePaymentState {
   /// The store order this payment settles; the intent is created from it.
   final String? orderNumber;
   final List<StorePaymentMethod> methods;
+
+  /// The app's Paymob setup, from the server. The only thing that decides
+  /// whether the card option is offered.
+  final bool cardOnline;
 
   /// The order total this screen pays (إجمالي الطلب).
   final double total;
@@ -71,6 +76,7 @@ final class StorePaymentState {
   StorePaymentState copyWith({
     StorePaymentStatus? status,
     List<StorePaymentMethod>? methods,
+    bool? cardOnline,
     String? orderNumber,
     double? total,
     StorePaymentChoice? choice,
@@ -85,6 +91,7 @@ final class StorePaymentState {
   }) => StorePaymentState(
     status: status ?? this.status,
     methods: methods ?? this.methods,
+    cardOnline: cardOnline ?? this.cardOnline,
     orderNumber: orderNumber ?? this.orderNumber,
     total: total ?? this.total,
     choice: choice ?? this.choice,

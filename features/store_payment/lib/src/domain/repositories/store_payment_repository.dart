@@ -5,6 +5,10 @@ import '../entities/store_payment.dart';
 abstract interface class StorePaymentRepository {
   Future<List<StorePaymentMethod>> methods(String userId);
 
+  /// Whether this app can take a card online: the owner's Paymob setup,
+  /// read from the server. Never inferred from the customer's saved cards.
+  Future<bool> cardOnline(String userId);
+
   Future<StorePaymentMethod> addCard(
     String userId, {
     required String brand,

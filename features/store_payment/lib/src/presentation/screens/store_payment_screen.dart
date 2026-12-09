@@ -208,18 +208,19 @@ class StorePaymentScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     // Paying by card is the app's own Paymob setup, not
                     // something the customer must own first: a customer with
-                    // no card on file pays on Paymob's own page. Gating this
-                    // on saved methods kept every new customer from paying
-                    // online, and blamed the owner's keys for it.
-                    _MethodTile(
-                      title: 'بطاقة',
-                      subtitle: 'الدفع أونلاين على Paymob',
-                      icon: Icons.credit_card,
-                      selected:
-                          state.choice == StorePaymentChoice.savedCard,
-                      enabled: true,
-                      onTap: () => cubit.select(StorePaymentChoice.savedCard),
-                    ),
+                    // no card on file pays on Paymob's own page. When the app
+                    // has no setup the option is not drawn at all — no dead
+                    // control, and nothing about the owner's keys.
+                    if (state.cardOnline)
+                      _MethodTile(
+                        title: 'بطاقة',
+                        subtitle: 'الدفع أونلاين على Paymob',
+                        icon: Icons.credit_card,
+                        selected:
+                            state.choice == StorePaymentChoice.savedCard,
+                        enabled: true,
+                        onTap: () => cubit.select(StorePaymentChoice.savedCard),
+                      ),
                     _MethodTile(
                       title: 'الدفع عند الاستلام',
                       subtitle: 'كاش أو بطاقة للمندوب',

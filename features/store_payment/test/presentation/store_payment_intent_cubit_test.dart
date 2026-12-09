@@ -11,6 +11,9 @@ final class _CountingRepository implements StorePaymentRepository {
   var creates = 0;
 
   @override
+  Future<bool> cardOnline(String userId) => _inner.cardOnline(userId);
+
+  @override
   Future<PaymentIntent> createIntent(
     String userId, {
     required String orderNumber,

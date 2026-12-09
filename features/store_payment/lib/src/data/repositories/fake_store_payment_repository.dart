@@ -21,6 +21,12 @@ final class FakeStorePaymentRepository implements StorePaymentRepository {
   ];
   var _nextId = 3;
 
+  /// What the server's /payments/{id}/config says; tests flip it.
+  bool cardOnlineValue = true;
+
+  @override
+  Future<bool> cardOnline(String userId) async => cardOnlineValue;
+
   final Map<String, PaymentIntent> _intents = {};
   var _nextIntent = 1;
 

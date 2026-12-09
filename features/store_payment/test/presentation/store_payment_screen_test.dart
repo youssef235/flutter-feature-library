@@ -117,6 +117,31 @@ void main() {
     expect(find.text('ادفع'), findsOneWidget);
   });
 
+  testWidgets('an app with no Paymob setup does not draw the card at all',
+      (tester) async {
+    fake.cardOnlineValue = false;
+    await tester.runAsync(
+      () => cubit.loadFor('u1', total: 4292, orderNumber: 'SO-1'),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StorePaymentScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(cubit.state.cardOnline, isFalse);
+    // No dead control and no word about the owner's keys: the option simply
+    // is not there, and cash is the one that can be paid.
+    expect(find.text('بطاقة'), findsNothing);
+    expect(find.text('الدفع أونلاين على Paymob'), findsNothing);
+    expect(find.text('الدفع عند الاستلام'), findsOneWidget);
+    expect(cubit.state.choice, StorePaymentChoice.cashOnDelivery);
+  });
+
   testWidgets('a customer with no saved card still pays by card: the card is '
       'offered and paying reaches Paymob', (tester) async {
     await tester.runAsync(() async {

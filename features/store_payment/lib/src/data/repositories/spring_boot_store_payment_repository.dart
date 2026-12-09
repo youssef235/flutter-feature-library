@@ -21,6 +21,20 @@ final class SpringBootStorePaymentRepository implements StorePaymentRepository {
   };
 
   @override
+  Future<bool> cardOnline(String userId) async {
+    try {
+      final json = await _apiClient.getJson(
+        'payments/${Uri.encodeComponent(userId)}/config',
+      );
+      return json['cardOnline'] == true;
+    } on ApiException {
+      // An unreadable answer is not permission to offer a card the app
+      // cannot charge: the option stays hidden.
+      return false;
+    }
+  }
+
+  @override
   Future<List<StorePaymentMethod>> methods(String userId) async {
     try {
       final json = await _apiClient.getJson(

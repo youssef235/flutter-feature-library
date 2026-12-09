@@ -70,14 +70,18 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
     );
     try {
       final methods = await _repository.methods(userId);
-      // A saved card only preselects the card; it does not decide whether
-      // the customer can pay online. That is the app's Paymob setup.
+      // Paying online is the app's Paymob setup, not the customer's saved
+      // cards. A saved card only preselects the card.
+      final cardOnline = await _repository.cardOnline(userId);
       final hasCard = methods.any((m) => m.kind == StorePaymentKind.card);
       emit(
         state.copyWith(
           status: StorePaymentStatus.ready,
           methods: methods,
-          choice: hasCard ? state.choice : StorePaymentChoice.cashOnDelivery,
+          cardOnline: cardOnline,
+          choice: hasCard && cardOnline
+              ? state.choice
+              : StorePaymentChoice.cashOnDelivery,
         ),
       );
     } on StorePaymentException catch (e) {
