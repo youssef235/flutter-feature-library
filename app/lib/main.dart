@@ -851,17 +851,15 @@ class _BannaAppState extends State<BannaApp> {
     // The profile has no app-user id, so inside any preview it shows a
     // sample customer from memory: the owner's name, email and account are
     // never shown or edited there.
-    PreviewSession.onPreviewOpened = () =>
-        widget.features.whereType<ProfileFeature>().firstOrNull?.enterPreview(
-          const UserIdentity(
-            userId: 'preview-customer',
-            email: 'preview@example.invalid',
-            displayName: 'عميل المعاينة',
-          ),
-        );
+    PreviewSession.onPreviewOpened = () => _enterProfilePreview();
     PreviewSession.onPreviewClosed = () =>
         widget.features.whereType<ProfileFeature>().firstOrNull?.exitPreview();
     PreviewSession.onUserChanged = () {
+      // A preview of the owner's own app is signed in as that app's customer
+      // (au_...): the profile screen then reads and saves THAT customer, the
+      // same call the shipped app makes. Only a template preview, which has
+      // no app user, shows the sample customer.
+      _enterProfilePreview();
       // The groups of the presets whose preview signs in as an app user.
       final previewGroups = PreviewSession.appIds.keys;
       _loadedGroups
@@ -883,6 +881,28 @@ class _BannaAppState extends State<BannaApp> {
           .firstOrNull
           ?.restoreSavedSession();
     });
+  }
+
+  /// Puts the profile screen into preview mode with the identity the preview
+  /// really has: the app's own customer (au_...) when the preview signed one
+  /// in, the sample customer when it is a bare template preview. With the
+  /// sample id the server answers 403 «مش مسموح لك بالإجراء ده», so an owner
+  /// app's preview could not even open the profile screen.
+  void _enterProfilePreview() {
+    final uid = PreviewSession.userId;
+    widget.features.whereType<ProfileFeature>().firstOrNull?.enterPreview(
+      uid == null
+          ? const UserIdentity(
+              userId: 'preview-customer',
+              email: 'preview@example.invalid',
+              displayName: 'عميل المعاينة',
+            )
+          : UserIdentity(
+              userId: uid,
+              email: 'preview@template.invalid',
+              displayName: 'Preview',
+            ),
+    );
   }
 
   /// Asks the server what this app may show, once a session exists. The
