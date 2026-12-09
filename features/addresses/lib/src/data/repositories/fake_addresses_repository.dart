@@ -1,3 +1,4 @@
+import '../../domain/entities/address_city.dart';
 import '../../domain/entities/saved_address.dart';
 import '../../domain/repositories/addresses_repository.dart';
 
@@ -11,6 +12,13 @@ final class FakeAddressesRepository implements AddressesRepository {
   List<SavedAddress> _list(String userId) =>
       _byUser.putIfAbsent(userId, () => <SavedAddress>[]);
 
+  /// Two cities with owner-set prices, so a preview can show the picker.
+  @override
+  Future<List<AddressCity>> cities() async => const [
+    AddressCity(id: 'cty-giza', name: 'الجيزة', price: 45),
+    AddressCity(id: 'cty-cairo', name: 'القاهرة', price: 60),
+  ];
+
   @override
   Future<List<SavedAddress>> list(String userId) async =>
       List.unmodifiable(_list(userId));
@@ -22,6 +30,7 @@ final class FakeAddressesRepository implements AddressesRepository {
     String details, {
     String? phone,
     String? note,
+    String? cityId,
     bool makeDefault = false,
   }) async {
     final addresses = _list(userId);
@@ -29,6 +38,7 @@ final class FakeAddressesRepository implements AddressesRepository {
     final created = SavedAddress(
       phone: phone,
       note: note,
+      cityId: cityId,
       id: _nextId++,
       label: label,
       details: details,
@@ -51,6 +61,7 @@ final class FakeAddressesRepository implements AddressesRepository {
     String details, {
     String? phone,
     String? note,
+    String? cityId,
   }) async {
     final addresses = _list(userId);
     final index = addresses.indexWhere((a) => a.id == addressId);

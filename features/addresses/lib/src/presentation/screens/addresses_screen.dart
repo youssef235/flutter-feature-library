@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../addresses_config.dart';
+import '../../domain/entities/address_city.dart';
 import '../../domain/entities/saved_address.dart';
 import '../cubit/addresses_cubit.dart';
 
@@ -311,6 +312,32 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
   );
   bool _busy = false;
   String? _error;
+  List<AddressCity> _cities = const [];
+  AddressCity? _city;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCities();
+  }
+
+  /// The owner prices delivery per city, so the address carries one.
+  Future<void> _loadCities() async {
+    try {
+      final cities = await context.read<AddressesCubit>().loadCities();
+      if (!mounted) return;
+      setState(() {
+        _cities = cities;
+        if (_city == null && widget.address?.cityId != null) {
+          for (final c in cities) {
+            if (c.id == widget.address!.cityId) _city = c;
+          }
+        }
+      });
+    } catch (_) {
+      // No cities is a valid state: the address saves without one.
+    }
+  }
 
   bool get _valid =>
       _label.text.trim().isNotEmpty && _details.text.trim().isNotEmpty;
@@ -327,11 +354,16 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
     final cubit = context.read<AddressesCubit>();
     final existing = widget.address;
     final ok = existing == null
-        ? await cubit.add(_label.text.trim(), _details.text.trim())
+        ? await cubit.add(
+            _label.text.trim(),
+            _details.text.trim(),
+            cityId: _city?.id,
+          )
         : await cubit.edit(
             existing.id,
             _label.text.trim(),
             _details.text.trim(),
+            cityId: _city?.id,
           );
     if (!mounted) return;
     if (ok) {
@@ -353,6 +385,22 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (_cities.isNotEmpty)
+              DropdownButtonFormField<AddressCity>(
+                key: const Key('addresses.city'),
+                initialValue: _city,
+                decoration: const InputDecoration(labelText: 'المدينة'),
+                items: [
+                  for (final c in _cities)
+                    DropdownMenuItem(
+                      value: c,
+                      child: Text(
+                        '${c.name} — ${c.price.toStringAsFixed(0)} ج.م',
+                      ),
+                    ),
+                ],
+                onChanged: (c) => setState(() => _city = c),
+              ),
             TextField(
               key: const Key('addresses.label'),
               controller: _label,

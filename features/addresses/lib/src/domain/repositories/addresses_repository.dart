@@ -1,7 +1,11 @@
+import '../entities/address_city.dart';
 import '../entities/saved_address.dart';
 
 /// Per-user saved-address persistence. Exactly one default per user.
 abstract interface class AddressesRepository {
+  /// The cities this app ships to, each with the owner's delivery price.
+  Future<List<AddressCity>> cities();
+
   /// The user's addresses, oldest first.
   Future<List<SavedAddress>> list(String userId);
 
@@ -13,6 +17,7 @@ abstract interface class AddressesRepository {
     String details, {
     String? phone,
     String? note,
+    String? cityId,
     bool makeDefault = false,
   });
 
@@ -24,6 +29,7 @@ abstract interface class AddressesRepository {
     String details, {
     String? phone,
     String? note,
+    String? cityId,
   });
 
   /// Deletes; deleting the default promotes the newest remaining one.

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../addresses_config.dart';
 import '../../addresses_events.dart';
+import '../../domain/entities/address_city.dart';
 import '../../domain/entities/saved_address.dart';
 import '../../domain/repositories/addresses_repository.dart';
 
@@ -54,12 +55,16 @@ final class AddressesCubit extends Cubit<AddressesState> {
     }
   }
 
+  /// The cities the app ships to, with the owner's price for each.
+  Future<List<AddressCity>> loadCities() => _repository.cities();
+
   /// Adds a new address. Returns false when the configured cap is hit.
   Future<bool> add(
     String label,
     String details, {
     String? phone,
     String? note,
+    String? cityId,
     bool makeDefault = false,
   }) async {
     final cap = _config.maxAddresses;
@@ -80,6 +85,7 @@ final class AddressesCubit extends Cubit<AddressesState> {
         details,
         phone: phone,
         note: note,
+        cityId: cityId,
         makeDefault: makeDefault,
       );
       await _reload();
@@ -110,6 +116,7 @@ final class AddressesCubit extends Cubit<AddressesState> {
     String details, {
     String? phone,
     String? note,
+    String? cityId,
   }) async {
     emit(state.copyWith(status: AddressesStatus.submitting));
     try {
@@ -120,6 +127,7 @@ final class AddressesCubit extends Cubit<AddressesState> {
         details,
         phone: phone,
         note: note,
+        cityId: cityId,
       );
       await _reload();
       return true;

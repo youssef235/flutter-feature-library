@@ -7,6 +7,8 @@ final class SavedAddress {
     required this.details,
     this.phone,
     this.note,
+    this.cityId,
+    this.cityName,
     this.isDefault = false,
   });
 
@@ -24,6 +26,10 @@ final class SavedAddress {
 
   /// Courier note (design s8: "الاستقبال يستلم نيابة عني"); optional.
   final String? note;
+
+  /// The delivery city the owner priced; null until the customer picks one.
+  final String? cityId;
+  final String? cityName;
   final bool isDefault;
 
   SavedAddress copyWith({
@@ -32,6 +38,8 @@ final class SavedAddress {
     String? details,
     String? phone,
     String? note,
+    String? cityId,
+    String? cityName,
     bool? isDefault,
   }) => SavedAddress(
     id: id ?? this.id,
@@ -39,6 +47,8 @@ final class SavedAddress {
     details: details ?? this.details,
     phone: phone ?? this.phone,
     note: note ?? this.note,
+    cityId: cityId ?? this.cityId,
+    cityName: cityName ?? this.cityName,
     isDefault: isDefault ?? this.isDefault,
   );
 
@@ -50,8 +60,10 @@ final class SavedAddress {
       other.details == details &&
       other.phone == phone &&
       other.note == note &&
+      other.cityId == cityId &&
+      other.cityName == cityName &&
       other.isDefault == isDefault;
 
   @override
-  int get hashCode => Object.hash(id, label, details, phone, note, isDefault);
+  int get hashCode => Object.hash(id, label, details, phone, note, cityId, cityName, isDefault);
 }

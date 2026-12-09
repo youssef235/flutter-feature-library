@@ -16,6 +16,8 @@ final class AddressDto {
       details: json['details'] as String,
       phone: json['phone'] as String?,
       note: json['note'] as String?,
+      cityId: json['cityId'] as String?,
+      cityName: json['cityName'] as String?,
       isDefault: json['isDefault'] as bool? ?? false,
     ),
   );
@@ -26,6 +28,8 @@ final class AddressDto {
     'details': address.details,
     if (address.phone != null) 'phone': address.phone,
     if (address.note != null) 'note': address.note,
+    if (address.cityId != null && address.cityId!.isNotEmpty)
+      'cityId': address.cityId,
     if (makeDefault) 'makeDefault': true,
   };
 }

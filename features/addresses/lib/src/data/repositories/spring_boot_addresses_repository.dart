@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 
+import '../../domain/entities/address_city.dart';
 import '../../domain/entities/saved_address.dart';
 import '../../domain/repositories/addresses_repository.dart';
 import '../dto/address_dto.dart';
@@ -30,12 +31,32 @@ final class SpringBootAddressesRepository implements AddressesRepository {
   }
 
   @override
+  Future<List<AddressCity>> cities() async {
+    try {
+      final json = await _apiClient.getJson('store-shipping/cities');
+      final raw = json['cities'] as List<dynamic>? ?? const [];
+      return [
+        for (final e in raw)
+          if (e is Map<String, dynamic>)
+            AddressCity(
+              id: '${e['id']}',
+              name: '${e['name']}',
+              price: (e['price'] as num?)?.toDouble() ?? 0,
+            ),
+      ];
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
   Future<SavedAddress> add(
     String userId,
     String label,
     String details, {
     String? phone,
     String? note,
+    String? cityId,
     bool makeDefault = false,
   }) async {
     try {
@@ -46,6 +67,7 @@ final class SpringBootAddressesRepository implements AddressesRepository {
           details: details,
           phone: phone,
           note: note,
+          cityId: cityId,
         ),
       ).toRequestJson(makeDefault: makeDefault);
       final json = await _apiClient.postJson('addresses/$userId', body: body);
@@ -63,6 +85,7 @@ final class SpringBootAddressesRepository implements AddressesRepository {
     String details, {
     String? phone,
     String? note,
+    String? cityId,
   }) async {
     try {
       final body = AddressDto.of(
@@ -72,6 +95,7 @@ final class SpringBootAddressesRepository implements AddressesRepository {
           details: details,
           phone: phone,
           note: note,
+          cityId: cityId,
         ),
       ).toRequestJson();
       final json = await _apiClient.putJson(
