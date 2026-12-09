@@ -240,6 +240,15 @@ class _DashMenuCategoriesPageState extends State<DashMenuCategoriesPage> {
 /// «المنيو» of a restaurant app: the dishes, read and written through
 /// `restaurant-admin`. The app's menu screen reads the same rows, so a dish
 /// saved here is on the customer's screen on the next load.
+/// The menu's rows in the order the table shows them: by name, so saving a
+/// price never moves a dish to another row (the server's own order follows the
+/// last update, which is what made «تعديل» open a different dish).
+List<MenuItem> sortedMenuItems(Iterable<MenuItem> items) {
+  final rows = [...items];
+  rows.sort((a, b) => a.name.compareTo(b.name));
+  return rows;
+}
+
 class DashMenuItemsPage extends StatefulWidget {
   const DashMenuItemsPage({
     super.key,
@@ -318,14 +327,20 @@ class _DashMenuItemsPageState extends State<DashMenuItemsPage> {
     return '';
   }
 
+  /// The rows in the order they are shown. The server's order follows the
+  /// last update, so a saved price moved a dish to another row and «تعديل»
+  /// then opened a different dish than the one under the pointer. The name
+  /// order never moves on an edit, and the row number beside it says which
+  /// position each dish holds.
   List<MenuItem> get _visible {
     final q = _search.text.trim();
-    return [
+    final rows = [
       for (final i in _items)
         if (widget.categoryFilter == null ||
             i.categoryId == widget.categoryFilter)
           if (q.isEmpty || i.name.contains(q)) i,
     ];
+    return sortedMenuItems(rows);
   }
 
   Future<void> _openForm([MenuItem? item]) async {
@@ -463,7 +478,7 @@ class _DashMenuItemsPageState extends State<DashMenuItemsPage> {
               children: [
                 for (var i = 0; i < rows.length; i++) ...[
                   if (i > 0) Divider(height: 1, color: t.line),
-                  _row(t, rows[i]),
+                  _row(t, rows[i], i),
                 ],
               ],
             ),
@@ -472,10 +487,17 @@ class _DashMenuItemsPageState extends State<DashMenuItemsPage> {
     );
   }
 
-  Widget _row(Dash t, MenuItem item) => Padding(
+  Widget _row(Dash t, MenuItem item, int index) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     child: Row(
       children: [
+        SizedBox(
+          width: 22,
+          child: Text(
+            dashDigits('${index + 1}'),
+            style: t.p(11.5, FontWeight.w600, t.muted),
+          ),
+        ),
         if (item.imageUrl.isNotEmpty)
           ClipRRect(
             borderRadius: BorderRadius.circular(2),
