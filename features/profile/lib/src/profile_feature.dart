@@ -67,12 +67,14 @@ final class ProfileFeature extends FeatureModule {
     _cubit.clear();
   }
 
-  /// Incoming contract: the host calls this while a template preview is
-  /// open. The profile shows [sample] from memory, not the owner's account,
-  /// and an edit never reaches the backend.
+  /// Incoming contract: the host calls this while a preview is open. The
+  /// profile shows [sample] — the app's own preview customer — and an edit
+  /// goes to the app's server exactly as it does in the shipped app. A
+  /// preview that keeps an edit in memory tells the owner his profile saves
+  /// when it does not.
   void enterPreview(UserIdentity sample) {
-    final repository = FakeProfileRepository(store: InMemoryKeyValueStore())
-      ..registerIdentity(sample);
+    final repository = _repository;
+    if (repository is FakeProfileRepository) repository.registerIdentity(sample);
     _cubit.enterPreview(sample, repository);
   }
 

@@ -2,8 +2,8 @@ import 'package:app_core/app_core.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Counts calls so a test can prove the preview never reaches the owner's
-/// (backend) repository.
+/// Counts calls so a test can prove the preview reads and writes the app's
+/// own customer through the same repository the shipped app uses.
 final class _OwnerRepo implements ProfileRepository {
   int fetches = 0;
   int updates = 0;
@@ -11,10 +11,13 @@ final class _OwnerRepo implements ProfileRepository {
   @override
   Future<UserProfile> fetchProfile(String userId) async {
     fetches++;
+    // One repository, one row per customer: the owner's and the app's own
+    // preview customer are different people.
+    final preview = userId == 'preview-customer';
     return UserProfile(
       userId: userId,
-      displayName: 'Owner Real',
-      email: 'owner@real.test',
+      displayName: preview ? 'عميل المعاينة' : 'Owner Real',
+      email: preview ? 'preview@example.invalid' : 'owner@real.test',
     );
   }
 
@@ -52,21 +55,25 @@ void main() {
 
   tearDown(() async => bus.dispose());
 
-  test('a preview shows the sample customer, not the owner', () async {
+  test('a preview shows the app own customer, not the owner', () async {
     expect(feature.cubit.state.profile?.email, 'owner@real.test');
     feature.enterPreview(sample);
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect(feature.cubit.state.profile?.displayName, 'عميل المعاينة');
     expect(feature.cubit.state.profile?.email, 'preview@example.invalid');
-    expect(repo.fetches, 1, reason: 'only the owner sign-in hit the backend');
+    expect(
+      repo.fetches,
+      2,
+      reason: 'the preview reads its customer from the same repository',
+    );
   });
 
-  test('editing inside a preview never reaches the owner repository', () async {
+  test('editing inside a preview saves to the app server', () async {
     feature.enterPreview(sample);
     await Future<void>.delayed(const Duration(milliseconds: 300));
     final edited = feature.cubit.state.profile!.copyWith(displayName: 'Edited');
     await feature.cubit.save(edited);
-    expect(repo.updates, 0);
+    expect(repo.updates, 1);
     expect(feature.cubit.state.profile?.displayName, 'Edited');
   });
 
