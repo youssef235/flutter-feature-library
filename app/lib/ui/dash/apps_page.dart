@@ -204,6 +204,11 @@ class _DashAppsPageState extends State<DashAppsPage> {
   }
 }
 
+/// One state of the apps header: «واحد …» for one, the counted plural above
+/// it. The digit is drawn by the dashboard, never typed into the sentence.
+String _stateCount(int n, {required String one, required String few}) =>
+    n == 1 ? one : '${dashDigits('$n')} $few';
+
 class _Head extends StatelessWidget {
   const _Head(this.t, {required this.store, required this.onNew});
 
@@ -217,11 +222,16 @@ class _Head extends StatelessWidget {
     final building = apps.where((a) => stageOf(a) == AppStage.building).length;
     final failed = apps.where((a) => stageOf(a) == AppStage.failed).length;
     final canceled = apps.where((a) => stageOf(a) == AppStage.canceled).length;
+    // The count picks the word. «واحد» used to be hardcoded, so two failed
+    // builds still read «واحد فشل بناؤه» next to a chip that said ٢.
     final bits = <String>[
       dashCount(apps.length, dashApps),
-      if (building > 0) 'واحد قيد البناء',
-      if (failed > 0) 'واحد فشل بناؤه',
-      if (canceled > 0) 'واحد اتلغى بناؤه',
+      if (building > 0)
+        _stateCount(building, one: 'واحد قيد البناء', few: 'قيد البناء'),
+      if (failed > 0)
+        _stateCount(failed, one: 'واحد فشل بناؤه', few: 'فشل بناؤهم'),
+      if (canceled > 0)
+        _stateCount(canceled, one: 'واحد اتلغى بناؤه', few: 'اتلغى بناؤهم'),
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -630,7 +640,14 @@ class DashAppRow extends StatelessWidget {
                   SizedBox(
                     width: 168,
                     child: Text(
-                      timeLabel(app.createdAt),
+                      // «آخر تحديث» is the newest thing that happened to the
+                      // app: the current build's start when there is one. The
+                      // creation date made a build that started minutes ago
+                      // read «منذ ساعتين».
+                      timeLabel(
+                        app.build?.createdAt?.millisecondsSinceEpoch ??
+                            app.createdAt,
+                      ),
                       style: t.p(11.5, FontWeight.w400, t.muted),
                     ),
                   ),
