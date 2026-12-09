@@ -54,8 +54,13 @@ class FavoritesScreen extends StatelessWidget {
             );
           } else {
             final cubit = context.read<FavoritesCubit>();
-            body = GridView.count(
-              crossAxisCount: 2,
+            // A fixed two-column grid stretched each card on a wide preview
+            // until the photo alone was taller than the viewport and the
+            // name, price and button sat below the fold. Cap the card width
+            // instead and let the column count follow the space, the same way
+            // the menu grid does.
+            body = GridView.extent(
+              maxCrossAxisExtent: 176,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
               childAspectRatio: .86,

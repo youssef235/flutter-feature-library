@@ -272,9 +272,11 @@ class _BranchMapState extends State<_BranchMap> {
           ),
           children: [
             TileLayer(
-              // CARTO's free raster basemap: OpenStreetMap data, no key and no
-              // account. openstreetmap.org's own tile servers refuse apps that
-              // cannot send a browser User-Agent (a 403 image on every tile).
+              // OpenStreetMap's own raster tiles: no key and no account. Their
+              // servers refuse requests without a real User-Agent, which is why
+              // userAgentPackageName below is set for the APK; a browser cannot
+              // change its User-Agent, so on web the tiles fail and the grid
+              // fallback shows instead.
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName: 'com.banna.app',
               // A failed tile drops the map so the grid below shows through.
