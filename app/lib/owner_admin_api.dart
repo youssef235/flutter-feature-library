@@ -49,6 +49,23 @@ abstract interface class OwnerAdminApi {
     int size = 20,
   });
 
+  /// `PATCH /api/v1/booking-admin/{appId}/bookings/{id}/status` with
+  /// `{status}`. A final booking (completed / canceled / no-show) answers
+  /// 409 INVALID_TRANSITION, so nothing is offered out of it.
+  Future<OwnerBooking> setBookingStatus(
+    String appId,
+    String bookingId,
+    BookingState status,
+  );
+
+  /// `POST /api/v1/booking-admin/{appId}/reviews/{id}/reply` with `{reply}`.
+  /// A booking review is identified by its booking's id.
+  Future<OwnerReview> replyToReview(
+    String appId,
+    String reviewId,
+    String text,
+  );
+
   /// `GET /api/v1/owner-admin/{appId}/reports/summary` —
   /// `{customers, orders, bookings, reviews}`.
   Future<OwnerSummary> summary(String appId);
@@ -165,6 +182,7 @@ enum BookingState {
   confirmed('confirmed', 'مؤكد'),
   canceled('canceled', 'ملغي'),
   completed('completed', 'مكتمل'),
+  noShow('no_show', 'ماتحضرش'),
   unknown('', '—');
 
   const BookingState(this.wire, this.label);
@@ -175,11 +193,34 @@ enum BookingState {
   /// The word the table shows.
   final String label;
 
+  /// The button that moves a booking into this state. A verb, not the state's
+  /// own word: a button reading «ملغي» next to a chip reading «ملغي» says
+  /// nothing about what the click does.
+  String get actionLabel => switch (this) {
+    completed => 'خلّص الحجز',
+    noShow => 'ما حضرش',
+    canceled => 'إلغاء الحجز',
+    confirmed => 'تأكيد',
+    unknown => '—',
+  };
+
+  /// A final state never changes again: the server answers 409, so the
+  /// dashboard offers no action on a row that is already final.
+  bool get isFinal =>
+      this == completed || this == canceled || this == noShow;
+
+  /// The actions an owner may take on a booking in this state, in the order
+  /// the row shows them. A final booking offers none.
+  List<BookingState> get actions => isFinal
+      ? const []
+      : const [BookingState.completed, BookingState.noShow, BookingState.canceled];
+
   static BookingState parse(Object? raw) => switch (raw) {
     String s => switch (s.trim().toLowerCase()) {
       'confirmed' => confirmed,
       'canceled' => canceled,
       'completed' => completed,
+      'no_show' || 'noshow' => noShow,
       _ => unknown,
     },
     _ => unknown,
@@ -346,6 +387,26 @@ class OwnerReview {
   final Map<String, String> fields;
 
   bool get isEmpty => fields.isEmpty;
+
+  /// The review's own id. A booking review is identified by its booking, an
+  /// order review by its order.
+  String get id => fields['bookingId'] ?? fields['orderId'] ?? '';
+
+  int get stars => int.tryParse(fields['stars'] ?? '') ?? 0;
+  String get comment => fields['comment'] ?? '';
+
+  /// The owner's own answer, empty until he writes one.
+  String get reply => fields['reply'] ?? '';
+
+  /// The tip the customer left, in pounds.
+  num get tipEgp => num.tryParse(fields['tipEgp'] ?? '') ?? 0;
+
+  String get userId => fields['userId'] ?? '';
+
+  /// ISO instant, shown as the server sent it.
+  String get createdAt => fields['createdAt'] ?? '';
+
+  bool get hidden => fields['hidden'] == 'true';
 
   static OwnerReview fromJson(Map<String, dynamic> j) => OwnerReview({
     for (final e in j.entries)
@@ -658,6 +719,34 @@ final class HttpOwnerAdminApi implements OwnerAdminApi {
       '${_base('owner-admin', appId)}/reviews?page=$page&size=$size',
     );
     return _page(body, OwnerReview.fromJson, page, size);
+  }
+
+  @override
+  Future<OwnerBooking> setBookingStatus(
+    String appId,
+    String bookingId,
+    BookingState status,
+  ) async {
+    final body = await _client.patchJson(
+      '${_base('booking-admin', appId)}/bookings/'
+      '${Uri.encodeComponent(bookingId)}/status',
+      body: {'status': status.wire},
+    );
+    return OwnerBooking.fromJson(body);
+  }
+
+  @override
+  Future<OwnerReview> replyToReview(
+    String appId,
+    String reviewId,
+    String text,
+  ) async {
+    final body = await _client.postJson(
+      '${_base('booking-admin', appId)}/reviews/'
+      '${Uri.encodeComponent(reviewId)}/reply',
+      body: {'reply': text},
+    );
+    return OwnerReview.fromJson(body);
   }
 
   @override

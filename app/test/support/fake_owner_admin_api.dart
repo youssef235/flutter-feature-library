@@ -103,6 +103,30 @@ class FakeOwnerAdminApi implements OwnerAdminApi {
   }
 
   @override
+  Future<OwnerBooking> setBookingStatus(
+    String appId,
+    String bookingId,
+    BookingState status,
+  ) async {
+    calls.add('setBookingStatus:$bookingId:${status.wire}');
+    _maybeThrow();
+    return detail ?? bookingsPage.items.first;
+  }
+
+  @override
+  Future<OwnerReview> replyToReview(
+    String appId,
+    String reviewId,
+    String text,
+  ) async {
+    calls.add('replyToReview:$reviewId:$text');
+    _maybeThrow();
+    return reviewsPage.items.isEmpty
+        ? const OwnerReview(<String, String>{})
+        : reviewsPage.items.first;
+  }
+
+  @override
   Future<Paged<OwnerOrder>> orders(
     String appId, {
     int page = 0,

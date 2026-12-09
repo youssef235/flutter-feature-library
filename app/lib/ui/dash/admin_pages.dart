@@ -810,9 +810,10 @@ class _DashReportsAdminPageState extends State<DashReportsAdminPage> {
   }
 }
 
-/// المراجعات: the server publishes the reviews envelope and nothing inside it
-/// yet, so this page shows the count it does send and says plainly that the
-/// rows have no fields to draw. No column is invented to fill the gap.
+/// المراجعات: what the app's customers said, with the owner's own answer.
+/// The server sends stars, the tip, the text, who wrote it, when, and the
+/// reply; a booking review is identified by its booking's id, which is the id
+/// the reply route takes.
 class DashReviewsAdminPage extends StatefulWidget {
   const DashReviewsAdminPage({
     super.key,
@@ -834,7 +835,9 @@ class DashReviewsAdminPage extends StatefulWidget {
 }
 
 class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
-  int? _total;
+  List<OwnerReview> _items = const [];
+  Map<String, String> _names = const {};
+  int _total = 0;
   bool _loading = true;
   String? _error;
 
@@ -860,10 +863,25 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
       _error = null;
     });
     try {
-      final page = await api.reviews(widget.app.id);
+      final page = await api.reviews(widget.app.id, size: 50);
+      // The reviewer arrives as an account id. The customers list is where a
+      // name comes from; a failed join leaves the id on screen, never a name
+      // invented from it.
+      var names = const <String, String>{};
+      try {
+        final customers = await api.customers(widget.app.id, size: 100);
+        names = {
+          for (final c in customers.items)
+            if (c.userId.isNotEmpty) c.userId: c.name,
+        };
+      } catch (_) {
+        names = const {};
+      }
       if (!mounted) return;
       setState(() {
+        _items = page.items;
         _total = page.total;
+        _names = names;
         _loading = false;
       });
     } catch (e) {
@@ -872,6 +890,24 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
         _loading = false;
         _error = friendlyApiMessage(e);
       });
+    }
+  }
+
+  Future<void> _reply(OwnerReview review) async {
+    final api = _api;
+    if (api == null) return;
+    final text = await showDialog<String>(
+      context: context,
+      builder: (_) => _ReplyDialog(t: widget.t, initial: review.reply),
+    );
+    if (text == null || !mounted) return;
+    try {
+      await api.replyToReview(widget.app.id, review.id, text);
+      if (!mounted) return;
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = friendlyApiMessage(e));
     }
   }
 
@@ -889,40 +925,181 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
         Text('المراجعات', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'عدد المراجعات اللي السيرفر عدّها للتطبيق.',
+          'تقييمات العملاء اللي السيرفر رجّعها للتطبيق، وردّك عليها.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 16),
-        OwnerTable(
-          t: t,
-          headers: const [
-            (4, 'البند'),
-            (2, 'العدد'),
-          ],
-          rows: [
-            OwnerRow(
-              t: t,
-              cells: [
-                ownerCell(t, 'المراجعات', flex: 4, strong: true),
-                ownerCell(t, dashDigits('${_total ?? 0}'), flex: 2),
-              ],
-            ),
-          ],
+        if (_items.isEmpty)
+          StoreMessage(
+            t: t,
+            text: 'مفيش مراجعات على التطبيق ده لحد دلوقتي.',
+            action: 'تحديث',
+            onAction: _load,
+          )
+        else ...[
+          OwnerTable(
+            t: t,
+            headers: const [
+              (3, 'صاحب التقييم'),
+              (2, 'النجوم'),
+              (2, 'البقشيش'),
+              (4, 'التقييم'),
+              (3, 'التاريخ'),
+              (4, 'الرد'),
+            ],
+            rows: [
+              for (final r in _items)
+                OwnerRow(
+                  t: t,
+                  cells: [
+                    ownerCell(
+                      t,
+                      _orDash(_names[r.userId] ?? r.userId),
+                      flex: 3,
+                      strong: true,
+                    ),
+                    ownerCell(
+                      t,
+                      r.stars == 0
+                          ? '—'
+                          : '${dashDigits('${r.stars}')} من ٥',
+                      flex: 2,
+                    ),
+                    ownerCell(
+                      t,
+                      r.tipEgp == 0
+                          ? '—'
+                          : '${dashDigits('${r.tipEgp}')} ج',
+                      flex: 2,
+                    ),
+                    ownerCell(
+                      t,
+                      _orDash(r.comment),
+                      flex: 4,
+                    ),
+                    ownerCell(t, _day(r.createdAt), flex: 3),
+                    (
+                      4,
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: r.reply.isEmpty
+                            ? _ReplyButton(
+                                t: t,
+                                label: 'رد',
+                                onTap: () => _reply(r),
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    r.reply,
+                                    style: t.p(11.5, FontWeight.w500, t.ink),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  _ReplyButton(
+                                    t: t,
+                                    label: 'تعديل الرد',
+                                    onTap: () => _reply(r),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
+        Text(
+          'إجمالي المراجعات: ${dashDigits('$_total')}',
+          style: t.p(11.5, FontWeight.w500, t.muted),
         ),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: t.panel,
-            border: Border.all(color: t.line),
-            borderRadius: BorderRadius.circular(2),
+      ],
+    );
+  }
+}
+
+/// A small bordered button for one row's own action.
+class _ReplyButton extends StatelessWidget {
+  const _ReplyButton({
+    required this.t,
+    required this.label,
+    required this.onTap,
+  });
+
+  final Dash t;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        border: Border.all(color: t.ink),
+        borderRadius: BorderRadius.circular(2),
+      ),
+      child: Text(label, style: t.p(11.5, FontWeight.w600, t.ink)),
+    ),
+  );
+}
+
+/// The owner's answer to one review. Empty text is not a reply, so saving is
+/// off until something is typed.
+class _ReplyDialog extends StatefulWidget {
+  const _ReplyDialog({required this.t, required this.initial});
+
+  final Dash t;
+  final String initial;
+
+  @override
+  State<_ReplyDialog> createState() => _ReplyDialogState();
+}
+
+class _ReplyDialogState extends State<_ReplyDialog> {
+  late final _controller = TextEditingController(text: widget.initial);
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    final canSave = _controller.text.trim().isNotEmpty && !_saving;
+    return AlertDialog(
+      backgroundColor: t.panel,
+      title: Text('الرد على التقييم', style: t.a(16, FontWeight.w700)),
+      content: SizedBox(
+        width: 420,
+        child: TextField(
+          controller: _controller,
+          maxLines: 4,
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(
+            hintText: 'اكتب ردّك للعميل',
+            border: OutlineInputBorder(),
           ),
-          child: Text(
-            'السيرفر بيرجّع عدد المراجعات بس. حقول المراجعة نفسها '
-            '(النص، النجوم، صاحبها) لسه مش منشورة، فمفيش جدول بيتعرض هنا '
-            'ومفيش عمود متخمّن.',
-            style: t.p(11.5, FontWeight.w500, t.muted),
-          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          child: const Text('إلغاء'),
+        ),
+        FilledButton(
+          onPressed: canSave
+              ? () {
+                  setState(() => _saving = true);
+                  Navigator.of(context).pop(_controller.text.trim());
+                }
+              : null,
+          child: const Text('حفظ الرد'),
         ),
       ],
     );

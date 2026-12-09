@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/owner_admin_api.dart';
 import 'package:banna_app/store_admin_api.dart' show Paged;
+import 'package:banna_app/ui/dash/admin_pages.dart';
 import 'package:banna_app/ui/dash/owner_pages.dart';
 import 'package:banna_app/ui/dash/shell.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,6 +58,10 @@ class _FakeApi implements OwnerAdminApi {
 
   /// Thrown by every call when set.
   Object? error;
+
+  /// Thrown by [setBookingStatus] only, so a test can fail one write while
+  /// the list it acts on still loads.
+  Object? statusError;
 
   void _maybeThrow() {
     final e = error;
@@ -118,6 +123,32 @@ class _FakeApi implements OwnerAdminApi {
     calls.add('setOrderStatus:$orderId:${status.wire}');
     _maybeThrow();
     throw UnimplementedError('setOrderStatus is not used by these page tests');
+  }
+
+  @override
+  Future<OwnerBooking> setBookingStatus(
+    String appId,
+    String bookingId,
+    BookingState status,
+  ) async {
+    calls.add('setBookingStatus:$bookingId:${status.wire}');
+    _maybeThrow();
+    final refused = statusError;
+    if (refused != null) throw refused;
+    return detail ?? bookingsPage.items.first;
+  }
+
+  @override
+  Future<OwnerReview> replyToReview(
+    String appId,
+    String reviewId,
+    String text,
+  ) async {
+    calls.add('replyToReview:$reviewId:$text');
+    _maybeThrow();
+    return reviewsPage.items.isEmpty
+        ? const OwnerReview(<String, String>{})
+        : reviewsPage.items.first;
   }
 
   @override
@@ -365,6 +396,176 @@ void main() {
     await tester.tap(find.text('ملغي'));
     await tester.pump(const Duration(milliseconds: 50));
     expect(fake.calls, ['bookings:all:0', 'bookings:canceled:0']);
+  });
+
+  testWidgets('a confirmed booking offers the three status actions, and one '
+      'saves and reloads the row', (tester) async {
+    final fake = _FakeApi()
+      ..bookingsPage = Paged(
+        items: [_booking()],
+        page: 0,
+        size: 20,
+        total: 1,
+      );
+    tester.view.physicalSize = const Size(1500, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _host(
+        (ctx) => DashOwnerBookingsPage(
+          t: Dash.of(ctx),
+          app: _app(),
+          store: _store(),
+          api: fake,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // The verbs, not the state's own word: a button reading «ملغي» beside a
+    // chip reading «ملغي» would not say what the click does.
+    expect(find.text('خلّص الحجز'), findsOneWidget);
+    expect(find.text('ما حضرش'), findsOneWidget);
+    expect(find.text('إلغاء الحجز'), findsOneWidget);
+
+    await tester.tap(find.text('خلّص الحجز'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(fake.calls, [
+      'bookings:all:0',
+      'setBookingStatus:b1:completed',
+      'bookings:all:0',
+    ]);
+  });
+
+  testWidgets('a final booking offers no status action at all', (tester) async {
+    final fake = _FakeApi()
+      ..bookingsPage = Paged(
+        items: [_booking(state: BookingState.completed)],
+        page: 0,
+        size: 20,
+        total: 1,
+      );
+    tester.view.physicalSize = const Size(1500, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _host(
+        (ctx) => DashOwnerBookingsPage(
+          t: Dash.of(ctx),
+          app: _app(),
+          store: _store(),
+          api: fake,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('حالة نهائية'), findsOneWidget);
+    expect(find.text('خلّص الحجز'), findsNothing);
+    expect(find.text('إلغاء الحجز'), findsNothing);
+  });
+
+  testWidgets('a refused status change shows the server\'s own words and '
+      'keeps the table', (tester) async {
+    final fake = _FakeApi()
+      ..bookingsPage = Paged(
+        items: [_booking()],
+        page: 0,
+        size: 20,
+        total: 1,
+      )
+      ..statusError = const ApiException(
+        'A completed booking can no longer change to canceled.',
+        statusCode: 409,
+        code: 'INVALID_TRANSITION',
+      );
+    tester.view.physicalSize = const Size(1500, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _host(
+        (ctx) => DashOwnerBookingsPage(
+          t: Dash.of(ctx),
+          app: _app(),
+          store: _store(),
+          api: fake,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.tap(find.text('إلغاء الحجز'));
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // The server's refusal is said in Arabic the owner can act on, and the
+    // table stays where it is instead of vanishing behind an error screen.
+    expect(
+      find.text('الحالة دي نهائية، مش ممكن تتغيّر تاني. حدّث الصفحة وشوف الحالة الحالية.'),
+      findsOneWidget,
+    );
+    expect(find.text('b1'), findsOneWidget);
+  });
+
+  testWidgets('the reviews page shows stars, tip, text and reply, and a reply '
+      'is sent for the booking it belongs to', (tester) async {
+    final fake = _FakeApi()
+      ..reviewsPage = Paged(
+        items: [
+          const OwnerReview(<String, String>{
+            'userId': 'u9',
+            'stars': '2',
+            'tipEgp': '5',
+            'comment': 'خدمة حلوة',
+            'createdAt': '2026-12-09T18:24:10Z',
+            'bookingId': 'bk1',
+            'reply': '',
+          }),
+        ],
+        page: 0,
+        size: 50,
+        total: 1,
+      )
+      ..customersPage = const Paged(
+        items: [
+          OwnerCustomer(
+            userId: 'u9',
+            displayName: 'منى',
+            email: 'mona@example.invalid',
+          ),
+        ],
+        page: 0,
+        size: 100,
+        total: 1,
+      );
+    tester.view.physicalSize = const Size(1500, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _host(
+        (ctx) => DashReviewsAdminPage(
+          t: Dash.of(ctx),
+          app: _app(),
+          store: _store(),
+          api: fake,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('منى'), findsOneWidget);
+    expect(find.text('٢ من ٥'), findsOneWidget);
+    expect(find.text('٥ ج'), findsOneWidget);
+    expect(find.text('خدمة حلوة'), findsOneWidget);
+    expect(find.text('رد'), findsOneWidget);
+
+    await tester.tap(find.text('رد'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.enterText(find.byType(TextField), 'شكرًا لتقييمك');
+    await tester.pump();
+    await tester.tap(find.text('حفظ الرد'));
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(fake.calls, contains('replyToReview:bk1:شكرًا لتقييمك'));
   });
 
   testWidgets('an app with no bookings says so instead of showing a table', (

@@ -266,6 +266,68 @@ void main() {
     expect(roles.last.label, 'مالك');
   });
 
+  test('a booking status change is a PATCH on the booking route, and the '
+      'answer is read as a booking', () async {
+    reply = {
+      'id': 'b1',
+      'userId': 'u9',
+      'serviceName': 'قص شعر',
+      'dateLabel': 'الخميس ٢٧ نوفمبر',
+      'timeLabel': '١١:٣٠',
+      'period': 'morning',
+      'status': 'completed',
+      'priceEgp': 300,
+      'remainingEgp': 225,
+    };
+    final booking = await api.setBookingStatus(
+      'app1',
+      'b1',
+      BookingState.completed,
+    );
+    expect(
+      seen.last,
+      'PATCH /api/v1/booking-admin/app1/bookings/b1/status',
+    );
+    expect(booking.state, BookingState.completed);
+    expect(booking.id, 'b1');
+  });
+
+  test('no_show is the word the server takes, and a final state offers no '
+      'action', () async {
+    reply = {'id': 'b1', 'status': 'no_show'};
+    final booking = await api.setBookingStatus(
+      'app1',
+      'b1',
+      BookingState.noShow,
+    );
+    expect(BookingState.noShow.wire, 'no_show');
+    expect(booking.state, BookingState.noShow);
+    expect(booking.state.actions, isEmpty);
+    expect(BookingState.completed.actions, isEmpty);
+    expect(BookingState.canceled.actions, isEmpty);
+    expect(BookingState.confirmed.actions, isNotEmpty);
+  });
+
+  test('a reply is posted to the review route under its booking id', () async {
+    reply = {
+      'userId': 'u9',
+      'bookingId': 'bk1',
+      'stars': 2,
+      'comment': '',
+      'tipEgp': 0,
+      'createdAt': '2026-12-09T18:24:10Z',
+      'reply': 'شكرًا لتقييمك',
+    };
+    final review = await api.replyToReview('app1', 'bk1', 'شكرًا لتقييمك');
+    expect(
+      seen.last,
+      'POST /api/v1/booking-admin/app1/reviews/bk1/reply',
+    );
+    expect(review.reply, 'شكرًا لتقييمك');
+    expect(review.id, 'bk1');
+    expect(review.stars, 2);
+  });
+
   test('reviews keep whatever the server sent, and name nothing itself',
       () async {
     reply = {

@@ -47,6 +47,14 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
   bool _loading = true;
   String? _error;
 
+  /// The booking whose status is being saved right now, so its row's buttons
+  /// wait instead of sending the same change twice.
+  String? _busyId;
+
+  /// Why the last status change was refused: the server's own words, kept
+  /// above the table so the rows stay on screen.
+  String? _actionError;
+
   OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
 
   @override
@@ -99,6 +107,30 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
     _load();
   }
 
+  /// Saves one status change and reloads the list, so the row shows what the
+  /// server now holds. A final booking is never offered an action, and a
+  /// refusal (409 INVALID_TRANSITION) is shown in the server's own words.
+  Future<void> _setStatus(OwnerBooking booking, BookingState status) async {
+    final api = _api;
+    if (api == null || _busyId != null) return;
+    setState(() {
+      _busyId = booking.id;
+      _actionError = null;
+    });
+    try {
+      await api.setBookingStatus(widget.app.id, booking.id, status);
+      if (!mounted) return;
+      setState(() => _busyId = null);
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busyId = null;
+        _actionError = friendlyApiMessage(e);
+      });
+    }
+  }
+
   Future<void> _open(OwnerBooking booking) async {
     final api = _api;
     if (api == null) return;
@@ -128,6 +160,7 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
               BookingState.confirmed,
               BookingState.canceled,
               BookingState.completed,
+              BookingState.noShow,
             ])
               _FilterChip(
                 t: t,
@@ -138,6 +171,10 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
           ],
         ),
         const SizedBox(height: 16),
+        if (_actionError != null) ...[
+          _Notice(t: t, text: _actionError!, onRetry: _load),
+          const SizedBox(height: 12),
+        ],
         if (_loading)
           _Loading(t: t)
         else if (_error != null)
@@ -159,6 +196,7 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
               (4, 'الموعد'),
               (2, 'المتبقي'),
               (2, 'الحالة'),
+              (4, 'تغيير الحالة'),
             ],
             rows: [
               for (final b in _items)
@@ -171,6 +209,15 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
                     ownerCell(t, b.when, flex: 4),
                     ownerCell(t, '${dashDigits('${b.remainingEgp}')} ج', flex: 2),
                     (2, _StateChip(t: t, state: b.state)),
+                    (
+                      4,
+                      _BookingStatusActions(
+                        t: t,
+                        state: b.state,
+                        busy: _busyId == b.id,
+                        onPick: (s) => _setStatus(b, s),
+                      ),
+                    ),
                   ],
                   onTap: () => _open(b),
                 ),
@@ -1165,6 +1212,7 @@ class _StateChip extends StatelessWidget {
       BookingState.confirmed => t.accent,
       BookingState.completed => const Color(0xFF1F6F4A),
       BookingState.canceled => const Color(0xFF8C1D18),
+      BookingState.noShow => const Color(0xFF8A5A00),
       BookingState.unknown => t.muted,
     };
     return Align(
@@ -1177,6 +1225,55 @@ class _StateChip extends StatelessWidget {
         ),
         child: Text(state.label, style: t.p(11, FontWeight.w600, tone)),
       ),
+    );
+  }
+}
+
+/// The status buttons of one booking row. A final booking has no action, so
+/// its cell says so instead of offering a button the server would refuse.
+class _BookingStatusActions extends StatelessWidget {
+  const _BookingStatusActions({
+    required this.t,
+    required this.state,
+    required this.busy,
+    required this.onPick,
+  });
+
+  final Dash t;
+  final BookingState state;
+  final bool busy;
+  final ValueChanged<BookingState> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final actions = state.actions;
+    if (actions.isEmpty) {
+      return Text('حالة نهائية', style: t.p(11.5, FontWeight.w500, t.muted));
+    }
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final a in actions)
+          InkWell(
+            onTap: busy ? null : () => onPick(a),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                border: Border.all(color: busy ? t.line : t.ink),
+                borderRadius: BorderRadius.circular(2),
+              ),
+              child: Text(
+                a.actionLabel,
+                style: t.p(
+                  11.5,
+                  FontWeight.w600,
+                  busy ? t.muted : t.ink,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
