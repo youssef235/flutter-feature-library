@@ -383,18 +383,23 @@ class _Bar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 6, 8, 6),
       child: Row(
         children: [
-          GestureDetector(
-            key: const Key('store_product.back'),
-            behavior: HitTestBehavior.opaque,
+          Semantics(
+            button: true,
+            label: 'رجوع',
             onTap: () => Navigator.of(context).maybePop(),
-            child: Container(
-              width: 34,
-              height: 34,
-              margin: const EdgeInsets.symmetric(vertical: 5),
-              decoration: BoxDecoration(
-                border: Border.all(color: Midnight.line),
+            child: GestureDetector(
+              key: const Key('store_product.back'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.of(context).maybePop(),
+              child: Container(
+                width: 34,
+                height: 34,
+                margin: const EdgeInsets.symmetric(vertical: 5),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Midnight.line),
+                ),
+                child: Icon(Icons.chevron_right, size: 18, color: Midnight.ink),
               ),
-              child: Icon(Icons.chevron_right, size: 18, color: Midnight.ink),
             ),
           ),
           Expanded(
@@ -404,17 +409,22 @@ class _Bar extends StatelessWidget {
             ),
           ),
           if (cartRoute != null)
-            GestureDetector(
-              key: const Key('store_product.cart'),
-              behavior: HitTestBehavior.opaque,
+            Semantics(
+              button: true,
+              label: 'السلة',
               onTap: () => Navigator.of(context).pushNamed(cartRoute!),
-              child: SizedBox(
-                width: 44,
-                height: 44,
-                child: Icon(
-                  Icons.shopping_cart_outlined,
-                  size: 20,
-                  color: Midnight.ink,
+              child: GestureDetector(
+                key: const Key('store_product.cart'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(context).pushNamed(cartRoute!),
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Icon(
+                    Icons.shopping_cart_outlined,
+                    size: 20,
+                    color: Midnight.ink,
+                  ),
                 ),
               ),
             ),
