@@ -42,8 +42,10 @@ final class RestaurantCheckoutLink extends RestaurantPart {
           subtotal: cart.subtotal,
           couponCode: cart.coupon?.code,
           discount: cart.discount,
-          deliveryFee: cart.deliveryFee,
-          serviceFee: cart.serviceFee,
+          // The snapshot carries the money the backend priced, so the
+          // receipt and the cart screen can never disagree.
+          deliveryFee: cart.shownDeliveryFee,
+          serviceFee: cart.shownServiceFee,
         ),
       );
       w.navigator()?.pushNamed(OrdersFeature.checkoutRoute);

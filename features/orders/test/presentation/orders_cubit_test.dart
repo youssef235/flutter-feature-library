@@ -96,6 +96,20 @@ void main() {
       },
     );
 
+    test('pickup places the order with no delivery address', () async {
+      // The customer picks استلام من الفرع and never adds an address; the
+      // order must still go through, and the receipt names the pickup.
+      cubit.beginCheckout(sampleCart());
+      cubit.selectSpeed(DeliverySpeed.pickup);
+
+      await cubit.confirm();
+
+      expect(cubit.state.status, OrdersStatus.placed);
+      final order = cubit.state.lastPlaced!;
+      expect(order.addressLabel, DeliverySpeed.pickup.label);
+      expect(cubit.state.draft, isNull);
+    });
+
     test('ongoing vs past split drives the tabs', () async {
       cubit.setDeliveryAddress('المنزل — شارع التحرير، الدقي');
       cubit.beginCheckout(sampleCart());

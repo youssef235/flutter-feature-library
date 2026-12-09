@@ -147,15 +147,10 @@ class CheckoutSummary extends StatelessWidget {
           'التوصيل (${draft.speed.label})',
           ordersPrice(draft.deliveryFee),
         ),
-        if (draft.deliveryFee == 0 && draft.speed != DeliverySpeed.pickup)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(top: 6, bottom: 2),
-            child: Text(
-              'الشحن ٠ لأن التطبيق مفيهوش مدن توصيل متعرّفة. حدّد المدن وأسعارها من الداشبورد.',
-              style: MidnightType.body.copyWith(color: Midnight.muted),
-            ),
-          ),
-        _TotalsRow('رسوم الخدمة', ordersPrice(cart.serviceFee)),
+        // رسوم الخدمة come from the backend; a zero row says nothing to the
+        // customer, so it is hidden the same way the cart hides it.
+        if (cart.serviceFee > 0)
+          _TotalsRow('رسوم الخدمة', ordersPrice(cart.serviceFee)),
         const SizedBox(height: 8),
         Container(height: 1, color: Midnight.line),
         const SizedBox(height: 10),

@@ -111,7 +111,9 @@ final class OrdersCubit extends Cubit<OrdersState> {
         serviceFee: draft.cart.serviceFee,
         couponCode: draft.cart.couponCode,
         paymentLabel: draft.paymentLabel,
-        addressLabel: draft.addressLabel!,
+        // Pickup has no delivery address; the receipt says so instead of
+        // the app failing on a null address.
+        addressLabel: draft.addressLabel ?? DeliverySpeed.pickup.label,
         notes: draft.notes.isEmpty ? null : draft.notes,
       );
       emit(

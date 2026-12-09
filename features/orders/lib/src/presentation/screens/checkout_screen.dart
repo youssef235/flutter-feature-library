@@ -117,7 +117,23 @@ class CheckoutScreen extends StatelessWidget {
               ? null
               : Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  child: Material(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (state.status == OrdersStatus.failure &&
+                          state.errorMessage != null)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(bottom: 8),
+                          child: Text(
+                            state.errorMessage!,
+                            key: const Key('orders.confirm.error'),
+                            textAlign: TextAlign.center,
+                            style: MidnightType.body.copyWith(
+                              color: Midnight.action,
+                            ),
+                          ),
+                        ),
+                      Material(
                     key: const Key('orders.confirm'),
                     color: state.status == OrdersStatus.placing ||
                             !draft.canConfirm
@@ -142,6 +158,8 @@ class CheckoutScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                      ),
+                    ],
                   ),
                 ),
           child: Column(
