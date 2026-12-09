@@ -219,7 +219,9 @@ class ShippingCity {
 /// A new order starts [preparing]; [delivered] and [canceled] are final, so
 /// nothing is ever offered out of them.
 enum OrderStatus {
-  preparing('PREPARING', 'بيتراجع'),
+  // The customer's own word for PREPARING (the app's order card says
+  // «قيد التحضير»): the owner must read the same status the buyer reads.
+  preparing('PREPARING', 'قيد التحضير'),
   onTheWay('ON_THE_WAY', 'في الطريق'),
   delivered('DELIVERED', 'اتسلم'),
   canceled('CANCELED', 'ملغية');
