@@ -179,6 +179,10 @@ class _BookingCard extends StatelessWidget {
         Semantics(
           label: label,
           button: true,
+          // The name lives on the node, the tap on both the node (screen
+          // readers) and the gesture detector (a finger).
+          onTap: onPressed,
+          excludeSemantics: true,
           child: GestureDetector(
             onTap: onPressed,
             behavior: HitTestBehavior.opaque,
