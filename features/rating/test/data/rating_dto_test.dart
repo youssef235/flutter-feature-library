@@ -27,5 +27,18 @@ void main() {
         'tipAmount': 10.0,
       });
     });
+    test('leaves the courier rating out when there was no courier', () {
+      final rating = RatingDto.fromJson(const {
+        'orderId': 13,
+        'foodRating': 5,
+        'tags': <String>[],
+        'note': null,
+        'tipAmount': 0,
+      }).rating;
+
+      expect(rating.courierRating, 0);
+      expect(RatingDto.of(rating).toJson().containsKey('courierRating'), isFalse);
+      expect(RatingDto.of(rating).toJson()['foodRating'], 5);
+    });
   });
 }

@@ -16,7 +16,7 @@ final class RatingDto {
       foodRating: json['foodRating'] as int,
       tags: [for (final t in json['tags'] as List<dynamic>) t as String],
       note: json['note'] as String?,
-      courierRating: json['courierRating'] as int,
+      courierRating: (json['courierRating'] as int?) ?? 0,
       tipAmount: (json['tipAmount'] as num).toDouble(),
     ),
   );
@@ -26,7 +26,10 @@ final class RatingDto {
     'foodRating': rating.foodRating,
     'tags': rating.tags,
     'note': rating.note,
-    'courierRating': rating.courierRating,
+    // The API rejects a courier rating below 1, and the form only shows a
+    // courier row when the order had a courier: an unrated courier has to be
+    // left out of the body, not sent as 0.
+    if (rating.courierRating > 0) 'courierRating': rating.courierRating,
     'tipAmount': rating.tipAmount,
   };
 }
