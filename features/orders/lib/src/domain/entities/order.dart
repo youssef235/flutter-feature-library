@@ -43,7 +43,9 @@ enum OrderStatus {
   final bool isOngoing;
 
   static OrderStatus parse(String value) => switch (value) {
-    'PREPARING' => OrderStatus.preparing,
+    // The restaurant backend says CONFIRMED for an order it accepted and is
+    // preparing; the app shows it as preparing.
+    'CONFIRMED' || 'PREPARING' => OrderStatus.preparing,
     'ON_THE_WAY' => OrderStatus.onTheWay,
     'DELIVERED' => OrderStatus.delivered,
     'CANCELLED' => OrderStatus.cancelled,

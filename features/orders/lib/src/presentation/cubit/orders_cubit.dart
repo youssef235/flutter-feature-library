@@ -36,6 +36,15 @@ final class OrdersCubit extends Cubit<OrdersState> {
       emit(
         state.copyWith(status: OrdersStatus.failure, errorMessage: e.message),
       );
+    } catch (_) {
+      // Anything else (a payload that does not parse) still ends the load:
+      // a screen must never spin forever.
+      emit(
+        state.copyWith(
+          status: OrdersStatus.failure,
+          errorMessage: 'مش قادرين نجيب طلباتك دلوقتي. جرّب تاني.',
+        ),
+      );
     }
   }
 
@@ -117,6 +126,13 @@ final class OrdersCubit extends Cubit<OrdersState> {
     } on OrdersException catch (e) {
       emit(
         state.copyWith(status: OrdersStatus.failure, errorMessage: e.message),
+      );
+    } catch (_) {
+      emit(
+        state.copyWith(
+          status: OrdersStatus.failure,
+          errorMessage: 'مش قادرين نأكد الطلب دلوقتي. جرّب تاني.',
+        ),
       );
     }
   }
