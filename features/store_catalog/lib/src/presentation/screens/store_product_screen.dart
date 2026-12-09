@@ -437,6 +437,7 @@ class _Bar extends StatelessWidget {
                   child: ValueListenableBuilder<int>(
                     valueListenable: cartCount ?? ValueNotifier<int>(0),
                     builder: (context, count, child) => Stack(
+                      clipBehavior: Clip.none,
                       alignment: Alignment.center,
                       children: [
                         Icon(
@@ -446,8 +447,8 @@ class _Bar extends StatelessWidget {
                         ),
                         if (count > 0)
                           PositionedDirectional(
-                            top: 8,
-                            end: 6,
+                            top: -1,
+                            end: -1,
                             child: Container(
                               key: const Key('store_product.cart_badge'),
                               constraints: const BoxConstraints(minWidth: 16),
@@ -455,7 +456,7 @@ class _Bar extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 4),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: Midnight.brandInk,
+                                color: Midnight.ink,
                                 borderRadius:
                                     BorderRadius.circular(MidnightAppRadius.pill),
                               ),
@@ -463,7 +464,7 @@ class _Bar extends StatelessWidget {
                                 arabicDigits('$count'),
                                 style: MidnightType.badge.copyWith(
                                   height: 1,
-                                  color: Midnight.brand,
+                                  color: Midnight.bg,
                                 ),
                               ),
                             ),
