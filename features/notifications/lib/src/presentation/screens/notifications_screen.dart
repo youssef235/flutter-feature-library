@@ -30,6 +30,15 @@ class NotificationsScreen extends StatelessWidget {
         appBar: AppBar(
           title: const Text('الإشعارات'),
           centerTitle: true,
+          // Flutter's own back button names itself «Back» in English, in an
+          // app that speaks Arabic.
+          leading: Navigator.of(context).canPop()
+              ? IconButton(
+                  tooltip: 'رجوع',
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                )
+              : null,
           actions: [
             BlocSelector<NotificationsCubit, NotificationsState, bool>(
               selector: (state) =>

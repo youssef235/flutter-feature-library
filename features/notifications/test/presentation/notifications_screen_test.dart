@@ -33,6 +33,30 @@ void main() {
     return feature;
   }
 
+  testWidgets('the back button names itself in Arabic', (tester) async {
+    // Flutter's default is a tooltip that says «Back» inside an Arabic app.
+    final feature =
+        NotificationsFeature(
+          repository: FakeNotificationsRepository(latency: Duration.zero),
+        )..init(
+          FeatureContext(
+            eventBus: EventBus(),
+            storage: InMemoryKeyValueStore(),
+          ),
+        );
+    await feature.loadFor('u-1');
+    final builder = feature.routes[NotificationsFeature.notificationsRoute]!;
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.light(), home: const Scaffold()),
+    );
+    tester.state<NavigatorState>(find.byType(Navigator)).push(
+      MaterialPageRoute<void>(builder: builder),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('رجوع'), findsOneWidget);
+    expect(find.byTooltip('Back'), findsNothing);
+  });
+
   testWidgets('default config groups by day and shows mark-all', (
     tester,
   ) async {
