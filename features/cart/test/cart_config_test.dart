@@ -7,7 +7,14 @@ void main() {
       const config = CartConfig();
       expect(config.couponsEnabled, isTrue);
       expect(config.serviceFee, 5);
-      expect(config.deliveryFee, 15);
+      // No delivery price in the code: it is the chosen city's price, and 0
+      // until the app defines delivery cities.
+      expect(config.deliveryFee, 0);
+    });
+
+    test('the delivery price is the one the host passes in', () {
+      const config = CartConfig(deliveryFee: 45);
+      expect(config.deliveryFee, 45);
     });
 
     test('fromMap parses declared values', () {

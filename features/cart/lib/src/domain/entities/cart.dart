@@ -77,12 +77,16 @@ final class Cart {
   const Cart({
     this.entries = const [],
     this.coupon,
-    this.deliveryFee = 15,
+    this.deliveryFee = 0,
     this.serviceFee = 5,
   });
 
   final List<CartEntry> entries;
   final Coupon? coupon;
+
+  /// The chosen delivery city's price, supplied by the host from the app's
+  /// delivery cities. Zero when the app has no cities: nothing in the code
+  /// prices delivery.
   final double deliveryFee;
   final double serviceFee;
 

@@ -1,4 +1,5 @@
 import 'package:feature_cart/feature_cart.dart';
+import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_orders/feature_orders.dart';
 
 import '../restaurant_part.dart';
@@ -13,9 +14,20 @@ final class RestaurantCheckoutLink extends RestaurantPart {
     w.eventBus.on<CheckoutRequested>().listen((event) {
       final cart = w.feature<CartFeature>()?.cubit.state.cart;
       if (cart == null || cart.isEmpty) return;
+      // The order carries the restaurant the catalog actually loaded, so the
+      // receipt names what the customer saw, not a build-time title.
+      final loaded = w
+          .feature<CatalogFeature>()
+          ?.cubit
+          .state
+          .menu
+          ?.restaurant
+          .name;
       w.feature<OrdersFeature>()?.onCheckoutRequested(
         CheckoutCart(
-          restaurantName: w.restaurantName,
+          restaurantName: loaded != null && loaded.trim().isNotEmpty
+              ? loaded
+              : w.restaurantName,
           lines: [
             for (final entry in cart.entries)
               OrderLine(
@@ -30,6 +42,7 @@ final class RestaurantCheckoutLink extends RestaurantPart {
           subtotal: cart.subtotal,
           couponCode: cart.coupon?.code,
           discount: cart.discount,
+          deliveryFee: cart.deliveryFee,
           serviceFee: cart.serviceFee,
         ),
       );

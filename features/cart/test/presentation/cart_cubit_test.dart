@@ -9,7 +9,13 @@ void main() {
 
     setUp(() async {
       eventBus = EventBus();
-      cubit = CartCubit(repository: FakeCartRepository(), eventBus: eventBus);
+      // The design's numbers assume a 15 ج delivery city; the price itself
+      // comes from the app's cities, never from the code.
+      cubit = CartCubit(
+        repository: FakeCartRepository(),
+        eventBus: eventBus,
+        config: const CartConfig(deliveryFee: 15),
+      );
       await cubit.loadFor('u-1');
     });
 
@@ -72,6 +78,24 @@ void main() {
       expect(cart.deliveryFee, 15);
       expect(cart.serviceFee, 5);
       expect(cart.total, 305);
+    });
+
+    test('delivery comes from the chosen city, not from the code', () async {
+      final cityCubit = CartCubit(
+        repository: FakeCartRepository(),
+        eventBus: EventBus(),
+        config: const CartConfig(deliveryFee: 45),
+      );
+      await cityCubit.loadFor('u-2');
+      await cityCubit.addDish(
+        itemId: 'i1',
+        itemName: 'برجر',
+        quantity: 1,
+        unitPrice: 100,
+      );
+
+      expect(cityCubit.state.cart.deliveryFee, 45);
+      expect(cityCubit.state.cart.total, 150); // 100 + 45 + 5
     });
 
     test(

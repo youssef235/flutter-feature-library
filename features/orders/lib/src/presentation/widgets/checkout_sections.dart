@@ -64,17 +64,6 @@ class DeliverySpeedPicker extends StatelessWidget {
                                   : Midnight.ink,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            speed.fee == 0 ? 'مجانًا' : ordersPrice(speed.fee),
-                            style: MidnightType.label.copyWith(
-                              height: 1.2,
-                              color: speed == selected
-                                  ? Midnight.bg
-                                  : Midnight.muted,
-                              fontFeatures: MidnightType.tabular,
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -156,8 +145,16 @@ class CheckoutSummary extends StatelessWidget {
           ),
         _TotalsRow(
           'التوصيل (${draft.speed.label})',
-          ordersPrice(draft.speed.fee),
+          ordersPrice(draft.deliveryFee),
         ),
+        if (draft.deliveryFee == 0 && draft.speed != DeliverySpeed.pickup)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 6, bottom: 2),
+            child: Text(
+              'الشحن ٠ لأن التطبيق مفيهوش مدن توصيل متعرّفة. حدّد المدن وأسعارها من الداشبورد.',
+              style: MidnightType.body.copyWith(color: Midnight.muted),
+            ),
+          ),
         _TotalsRow('رسوم الخدمة', ordersPrice(cart.serviceFee)),
         const SizedBox(height: 8),
         Container(height: 1, color: Midnight.line),

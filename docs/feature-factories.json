@@ -537,6 +537,7 @@
      "class": "RestaurantCheckoutLink",
      "file": "restaurant/restaurant_checkout_link.dart",
      "requires": [
+      "catalog",
       "cart",
       "orders"
      ]

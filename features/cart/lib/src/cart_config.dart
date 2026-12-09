@@ -2,12 +2,14 @@
 /// the host passes it to `CartFeature`, never edits feature code.
 ///
 /// Defaults match the `configuration` block in module.yaml:
-/// `coupons: enabled`, `service_fee: charged` (٥ ج, per design r5).
+/// `coupons: enabled`, `service_fee: charged` (٥ ج, per design r5),
+/// and no delivery price: the fee is the chosen delivery city's price,
+/// handed in by the host, and 0 when the app defines no cities.
 final class CartConfig {
   const CartConfig({
     this.couponsEnabled = true,
     this.serviceFee = 5,
-    this.deliveryFee = 15,
+    this.deliveryFee = 0,
   });
 
   /// Whether the promo-code field appears.
@@ -16,7 +18,8 @@ final class CartConfig {
   /// رسوم الخدمة.
   final double serviceFee;
 
-  /// رسوم التوصيل.
+  /// رسوم التوصيل من مدينة التوصيل اللي العميل اختارها. ٠ لما التطبيق
+  /// مفيهوش مدن متعرّفة، والشيك أوت بيقول للمالك يحدّدها.
   final double deliveryFee;
 
   /// Parses the string map form the composition engine reads out of

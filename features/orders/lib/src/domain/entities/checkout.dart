@@ -1,16 +1,16 @@
 import 'order.dart';
 
-/// Delivery speed options from the design (r6), each with its fee.
+/// Delivery speed options from the design (r6). They set the window only:
+/// the delivery price is the chosen city's price, never the speed's.
 enum DeliverySpeed {
-  fast('سريع', 'من ٢٥ لـ ٣٥ دقيقة', 15),
-  normal('عادي', 'من ٤٥ لـ ٦٠ دقيقة', 8),
-  pickup('استلام من الفرع', '١٥ دقيقة', 0);
+  fast('سريع', 'من ٢٥ لـ ٣٥ دقيقة'),
+  normal('عادي', 'من ٤٥ لـ ٦٠ دقيقة'),
+  pickup('استلام من الفرع', '١٥ دقيقة');
 
-  const DeliverySpeed(this.label, this.timeLabel, this.fee);
+  const DeliverySpeed(this.label, this.timeLabel);
 
   final String label;
   final String timeLabel;
-  final double fee;
 }
 
 /// The cart snapshot the host hands the orders feature when checkout
@@ -23,6 +23,7 @@ final class CheckoutCart {
     required this.subtotal,
     this.couponCode,
     this.discount = 0,
+    this.deliveryFee = 0,
     this.serviceFee = 5,
   });
 
@@ -31,6 +32,10 @@ final class CheckoutCart {
   final double subtotal;
   final String? couponCode;
   final double discount;
+
+  /// The chosen delivery city's price; 0 for pickup and for an app that has
+  /// no delivery cities yet.
+  final double deliveryFee;
   final double serviceFee;
 }
 
@@ -62,8 +67,11 @@ final class CheckoutDraft {
       speed == DeliverySpeed.pickup ||
       (addressLabel != null && addressLabel!.isNotEmpty);
 
-  double get total =>
-      cart.subtotal - cart.discount + speed.fee + cart.serviceFee;
+  /// What delivery costs here: the chosen city's price, and zero for pickup.
+  double get deliveryFee =>
+      speed == DeliverySpeed.pickup ? 0 : cart.deliveryFee;
+
+  double get total => cart.subtotal - cart.discount + deliveryFee + cart.serviceFee;
 
   CheckoutDraft copyWith({DeliverySpeed? speed, String? notes}) =>
       CheckoutDraft(

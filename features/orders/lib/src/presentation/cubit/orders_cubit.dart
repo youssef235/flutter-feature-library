@@ -98,7 +98,7 @@ final class OrdersCubit extends Cubit<OrdersState> {
         restaurantName: draft.cart.restaurantName,
         lines: draft.cart.lines,
         discount: draft.cart.discount,
-        deliveryFee: draft.speed.fee,
+        deliveryFee: draft.deliveryFee,
         serviceFee: draft.cart.serviceFee,
         couponCode: draft.cart.couponCode,
         paymentLabel: draft.paymentLabel,

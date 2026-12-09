@@ -12,6 +12,7 @@ void main() {
       final cubit = CartCubit(
         repository: FakeCartRepository(),
         eventBus: EventBus(),
+        config: const CartConfig(deliveryFee: 15),
       );
       await cubit.loadFor('u-1');
       await cubit.addDish(

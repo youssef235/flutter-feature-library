@@ -27,6 +27,7 @@ CheckoutCart sampleCart() => const CheckoutCart(
   subtotal: 380,
   couponCode: 'SHARQ25',
   discount: 95,
+  deliveryFee: 15, // the chosen delivery city's price
   serviceFee: 5,
 );
 
@@ -53,14 +54,17 @@ void main() {
       expect(draft.total, 305); // 380 - 95 + 15 + 5
     });
 
-    test('speed changes reprice the delivery line', () {
+    test('speed changes the window, never the delivery price', () {
       cubit.setDeliveryAddress('المنزل — شارع التحرير، الدقي');
       cubit.beginCheckout(sampleCart());
 
+      // The delivery line is the city's price whatever the speed: only
+      // pickup drops it, because nothing is delivered.
       cubit.selectSpeed(DeliverySpeed.normal);
-      expect(cubit.state.draft!.total, 298);
+      expect(cubit.state.draft!.total, 305);
 
       cubit.selectSpeed(DeliverySpeed.pickup);
+      expect(cubit.state.draft!.deliveryFee, 0);
       expect(cubit.state.draft!.total, 290);
     });
 

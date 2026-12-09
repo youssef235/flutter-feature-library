@@ -8,12 +8,13 @@ CheckoutCart sampleCart() => const CheckoutCart(
   restaurantName: 'مطعم الشرق',
   lines: [OrderLine(itemName: 'برجر كلاسيك', quantity: 2)],
   subtotal: 250,
+  deliveryFee: 15, // the chosen delivery city's price
   serviceFee: 5,
 );
 
 void main() {
   group('Orders screens', () {
-    testWidgets('checkout renders sections and reprices on speed change', (
+    testWidgets('checkout renders sections and pickup drops the delivery line', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 2400);
