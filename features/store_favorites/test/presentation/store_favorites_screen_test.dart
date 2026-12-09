@@ -40,6 +40,22 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsWidgets);
   });
 
+  testWidgets('the مسح control on the card removes it', (tester) async {
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await pumpIt(tester);
+    await tester.pump();
+
+    expect(find.text('سنيكرز إير رانر'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('favorite.remove.sp-air-runner')));
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    });
+    await pumpIt(tester);
+    await tester.pump();
+
+    expect(find.text('سنيكرز إير رانر'), findsNothing);
+  });
+
   testWidgets('the heart tap removes the card from the grid', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
     await pumpIt(tester);

@@ -43,7 +43,7 @@ const List<Preset> builtInPresets = [
     previewAppId: 'tpl-store',
     sampleRestaurant: false,
     icon: 'layers_outlined',
-    components: ['auth', 'store_catalog', 'store_cart', 'store_payment', 'store_orders', 'store_favorites', 'store_coupons', 'store_support', 'notifications', 'profile', 'settings'],
+    components: ['auth', 'store_catalog', 'store_cart', 'store_payment', 'store_orders', 'store_favorites', 'store_coupons', 'store_support', 'addresses', 'notifications', 'profile', 'settings'],
     tabs: [
       PresetTab('الرئيسية', 'home_outlined', '/store'),
       PresetTab('الأقسام', 'grid_view_outlined', '/store-categories'),

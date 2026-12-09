@@ -196,14 +196,39 @@ class _FavoriteCard extends StatelessWidget {
           const SizedBox(height: MidnightSpace.x2),
           Row(
             children: [
-              Text(
-                _price(product.price),
-                style: MidnightType.bodyStrong.copyWith(
-                  color: Midnight.ink,
-                  fontFeatures: MidnightType.tabular,
+              Flexible(
+                child: Text(
+                  _price(product.price),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MidnightType.bodyStrong.copyWith(
+                    color: Midnight.ink,
+                    fontFeatures: MidnightType.tabular,
+                  ),
                 ),
               ),
               const Spacer(),
+              // The remove control sits in the card itself: the heart is a
+              // toggle people miss, so the label is the way out of the list.
+              GestureDetector(
+                onTap: removing ? null : onHeart,
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 6,
+                  ),
+                  child: Text(
+                    'مسح',
+                    key: Key('favorite.remove.${product.productId}'),
+                    style: MidnightType.body.copyWith(
+                      fontSize: 11,
+                      color: Midnight.action,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
               Container(
                 width: 28,
                 height: 28,
