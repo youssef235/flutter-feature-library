@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_api.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/component_info.dart';
+import 'package:banna_app/shell/inline_preview.dart';
 import 'package:banna_app/ui/dash/app_details_page.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,9 +84,9 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 200));
 
-    // Five cards now (APK, لوحة التحكم, المصدر, iOS, مفتاح التوقيع), so the
-    // last one takes both columns; the odd-count rule is pinned by the unit
-    // test below.
+    // Seven cards now (التطبيق, APK, AAB, لوحة التحكم, المصدر, iOS, مفتاح
+    // التوقيع), so the last one takes both columns; the odd-count rule is
+    // pinned by the unit test below.
     final widths = find
         .ancestor(of: find.text('iOS'), matching: find.byType(SizedBox))
         .evaluate()
@@ -124,5 +125,65 @@ void main() {
     }
     // A phone stacks every card full width.
     expect(deliveryCardWidth(count: 3, index: 2, narrow: true), isNull);
+  });
+
+  testWidgets('«افتح» opens the app itself, not the page that manages it', (
+    tester,
+  ) async {
+    MidnightThemeConfig.reset();
+    MidnightThemeConfig.light = true;
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // The panel asks the server for a preview session; the test supplies the
+    // frame instead of the iframe.
+    PreviewHost.frameBuilder = (ctx, id, attempt, onEvent) =>
+        const SizedBox.shrink();
+    addTearDown(() => PreviewHost.frameBuilder = null);
+
+    final api = MemoryAppsApi();
+    final created = await api.create(
+      'user-1',
+      name: 'مطعم',
+      settings: {
+        'template': 'restaurant',
+        'features': ['auth', 'catalog'],
+      },
+    );
+    final store = AppsStore.memory(api: api)..bindUser('user-1');
+    final auth = await tester.runAsync(_auth);
+    addTearDown(store.dispose);
+    await store.load();
+    final app = store.byId(created.id)!;
+    app.build = AppBuild(
+      buildId: 'b-1',
+      appId: app.id,
+      status: BuildStatus.success,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: Midnight.theme(MidnightTint.platform),
+        home: DashAppDetailsPage(
+          store: store,
+          features: <FeatureModule>[
+            auth!,
+            for (final id in componentInfo.keys)
+              if (id != 'auth') _Stub(id),
+          ],
+          appId: app.id,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // The card that says «افتح» opens the app; the dashboard card says what
+    // it opens instead of borrowing the same word.
+    expect(find.byKey(const Key('delivery.open_app')), findsOneWidget);
+    expect(find.text('افتح اللوحة'), findsOneWidget);
+    await tester.tap(find.text('افتح'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('app_preview.panel')), findsOneWidget);
   });
 }

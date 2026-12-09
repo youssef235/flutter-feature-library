@@ -17,6 +17,7 @@ import '../../pages/details_page.dart';
 import '../../pages/wizard/component_picker.dart';
 import '../../apps_store.dart';
 import '../../pages/wizard/new_app_wizard.dart';
+import 'app_preview_page.dart';
 import 'store_pages.dart';
 import 'shell.dart';
 
@@ -807,6 +808,19 @@ class _Delivery extends StatelessWidget {
   }
 
   List<Widget> _cards(BuildContext context) => [
+    // «افتح» has to open the app. The management page the old button opened
+    // is the dashboard card below, and it now says so.
+    _Card(
+      t,
+      key: const Key('delivery.open_app'),
+      icon: Icons.open_in_new,
+      name: 'التطبيق',
+      meta: 'افتح التطبيق زي ما العميل بيشوفه',
+      action: 'افتح',
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => AppPreviewPage(app: app)),
+      ),
+    ),
     _Card(
       t,
       key: const Key('delivery.apk'),
@@ -835,7 +849,7 @@ class _Delivery extends StatelessWidget {
       icon: Icons.space_dashboard_outlined,
       name: 'لوحة التحكم',
       meta: 'تدير منها محتوى التطبيق وطلباته',
-      action: 'افتح',
+      action: 'افتح اللوحة',
       onTap: () async {
         Navigator.of(context).pushNamed(
           StoreRoute(app.id, StorePageKind.overview).routeName,
@@ -1267,7 +1281,12 @@ class _LastBuildsState extends State<_LastBuilds> {
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: t.line)),
           ),
-          child: Text('آخر البيلدات', style: t.p(12, FontWeight.w600, t.ink)),
+          child: Text(
+            'آخر البيلدات',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.p(12, FontWeight.w600, t.ink),
+          ),
         ),
         if (_builds.isEmpty)
           Padding(
@@ -1286,11 +1305,18 @@ class _LastBuildsState extends State<_LastBuilds> {
               ),
               child: Row(
                 children: [
-                  Text(
-                    'بيلد ${dashDigits('${i + 1}')}',
-                    style: t.p(12, FontWeight.w600, t.ink),
+                  // A label that clips mid-word reads as fake data: the side
+                  // column showed «١ بلد» for «بيلد ١». It shrinks with an
+                  // ellipsis instead.
+                  Flexible(
+                    child: Text(
+                      'بيلد ${dashDigits('${i + 1}')}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.p(12, FontWeight.w600, t.ink),
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   Text(
                     _buildWord(b.status),
                     style: t.p(
