@@ -54,6 +54,30 @@ void main() {
     expect(ratingLabel(4.8), '★ ٤٫٨');
   });
 
+  test('a venue with no rating yet does not break the search', () {
+    // The live API answers rating: null for a venue nobody rated, and casting
+    // it threw — the screen spun forever on an answer the server had already
+    // sent (seen live on عيادة سمايل كير).
+    final r = SearchDto.fromJson({
+      'query': 'أسنان',
+      'total': 1,
+      'results': [
+        {
+          'id': 'bvn-smilecare',
+          'name': 'عيادة سمايل كير',
+          'category': 'أسنان',
+          'rating': null,
+          'distanceM': 2000,
+          'fromEgp': 300,
+          'availability': 'أقرب موعد بكرة',
+          'openNow': false,
+        },
+      ],
+    });
+    expect(r.venues.single.rating, 0);
+    expect(r.venues.single.name, 'عيادة سمايل كير');
+  });
+
   test('the count is the server total, not the rows it sent', () {
     final r = SearchDto.fromJson({
       'query': 'سبا',

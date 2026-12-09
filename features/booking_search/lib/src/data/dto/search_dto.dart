@@ -14,7 +14,10 @@ final class SearchDto {
             id: m['id'] as String,
             name: m['name'] as String,
             category: m['category'] as String,
-            rating: (m['rating'] as num).toDouble(),
+            // A venue nobody rated yet comes back with a null rating; casting
+            // it threw and left the whole search screen spinning on a result
+            // the server had already answered.
+            rating: (m['rating'] as num?)?.toDouble() ?? 0,
             distanceM: (m['distanceM'] as num).toInt(),
             fromEgp: (m['fromEgp'] as num).toInt(),
             availability: m['availability'] as String,

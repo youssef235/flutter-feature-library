@@ -43,7 +43,9 @@ class BookingSearchScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Midnight.glass,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: _accent.withValues(alpha: .6)),
+                          border: Border.all(
+                            color: _accent.withValues(alpha: .6),
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -173,7 +175,14 @@ class BookingSearchScreen extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 6),
                                       Text(
-                                        '${v.category} — ${ratingLabel(v.rating)} — ${distanceLabel(v.distanceM)}',
+                                        // No rating yet means no star: a fake
+                                        // «٠٫٠» reads as a bad venue.
+                                        [
+                                          v.category,
+                                          if (v.rating > 0)
+                                            ratingLabel(v.rating),
+                                          distanceLabel(v.distanceM),
+                                        ].join(' — '),
                                         style: TextStyle(
                                           color: Midnight.muted,
                                           fontSize: 11,
