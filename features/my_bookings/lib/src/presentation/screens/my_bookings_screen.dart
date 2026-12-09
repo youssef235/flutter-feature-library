@@ -173,17 +173,24 @@ class _BookingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget action(String label, VoidCallback onPressed, {bool accent = true}) =>
-        GestureDetector(
-          onTap: onPressed,
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(end: 16),
-            child: Text(
-              label,
-              style: MidnightType.label.copyWith(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: accent ? Midnight.action : Midnight.muted,
+        // A card row holds several actions: each one needs its own name, or
+        // the whole card becomes a single unlabelled target and a screen
+        // reader cannot tell «قيّم» from «إلغاء».
+        Semantics(
+          label: label,
+          button: true,
+          child: GestureDetector(
+            onTap: onPressed,
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 16),
+              child: Text(
+                label,
+                style: MidnightType.label.copyWith(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: accent ? Midnight.action : Midnight.muted,
+                ),
               ),
             ),
           ),
