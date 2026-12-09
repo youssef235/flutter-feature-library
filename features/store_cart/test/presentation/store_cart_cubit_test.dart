@@ -217,6 +217,17 @@ void main() {
     expect(cubit.state.cart!.shippingCost, 30);
   });
 
+  test('a saved address is the order one without the customer picking it', () async {
+    // The account already holds an address: the checkout must show it and
+    // its city instead of «مفيش عنوان لسه», or the customer cannot buy.
+    final repo = FakeStoreCartRepository();
+    await repo.saveAddress('u1', details: '٥ شارع التحرير', cityId: 'cty-giza');
+    final c = StoreCartCubit(repository: repo, eventBus: EventBus());
+    await c.loadFor('u1');
+    expect(c.state.addressLabel, '٥ شارع التحرير');
+    expect(c.state.selectedCity?.name, 'الجيزة');
+  });
+
   test('a confirm tap without a user says why instead of doing nothing', () async {
     // The store app has not restored a session: the tap must still answer.
     await cubit.confirmOrder();

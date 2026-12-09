@@ -118,7 +118,21 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       return;
     }
     if (isClosed) return;
-    emit(state.copyWith(addresses: saved));
+    // A customer who already saved an address does not type it again: the
+    // order ships to it unless he picks another one, and its city is the
+    // shipping city the total is computed on.
+    final first = saved.isEmpty ? null : saved.first;
+    final city = first == null || first.cityId.isEmpty
+        ? null
+        : state.cities.where((c) => c.id == first.cityId).firstOrNull;
+    final typed = state.addressLabel.trim().isNotEmpty;
+    emit(
+      state.copyWith(
+        addresses: saved,
+        addressLabel: typed || first == null ? null : first.details,
+        selectedCity: () => state.selectedCity ?? city,
+      ),
+    );
   }
 
   /// Saves the address the customer typed, with the city it belongs to, and
