@@ -203,14 +203,21 @@ class _TierProgressCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              key: const Key('loyalty.tierProgress'),
-              value: account.tierProgress,
-              minHeight: 7,
-              backgroundColor: const Color(0x17FFFFFF),
-              valueColor: AlwaysStoppedAnimation(_accent),
+          // The bar's own semantics announce a bare percentage in Latin
+          // digits («0»), so it says its progress in the app's own digits.
+          Semantics(
+            label:
+                'تقدّمك للمستوى ${_arabicDigits((account.tierProgress * 100).round())}٪',
+            excludeSemantics: true,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                key: const Key('loyalty.tierProgress'),
+                value: account.tierProgress,
+                minHeight: 7,
+                backgroundColor: const Color(0x17FFFFFF),
+                valueColor: AlwaysStoppedAnimation(_accent),
+              ),
             ),
           ),
           if (account.nextTierPerks != null) ...[

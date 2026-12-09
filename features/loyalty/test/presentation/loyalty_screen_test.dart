@@ -100,6 +100,22 @@ void main() {
       expect(find.text('-٥٠٠'), findsOneWidget);
     });
 
+    testWidgets('the progress bar announces its progress in Arabic digits', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final handle = tester.ensureSemantics();
+      await _pumpScreen(tester);
+      // Flutter's own progress semantics print a bare Latin percentage.
+      expect(
+        find.bySemanticsLabel(RegExp(r'تقدّمك للمستوى [٠-٩]+٪')),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
     testWidgets('redeem flow: confirm dialog deducts and updates the hero', (
       tester,
     ) async {
