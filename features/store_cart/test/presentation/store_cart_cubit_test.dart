@@ -98,6 +98,46 @@ void main() {
     expect(cart.subtotal, 2998);
   });
 
+  test('adding the same product twice is one line whose quantity grows, not '
+      'two rows of one', () async {
+    await cubit.loadFor('u1');
+    await cubit.clear();
+    await cubit.addProduct(
+      productId: 'sp-air-runner',
+      quantity: 1,
+      sizeLabel: '٤٢',
+      colorLabel: 'أبيض',
+    );
+    await cubit.addProduct(
+      productId: 'sp-air-runner',
+      quantity: 1,
+      sizeLabel: '٤٢',
+      colorLabel: 'أبيض',
+    );
+
+    final cart = cubit.state.cart!;
+    expect(cart.entries, hasLength(1));
+    expect(cart.entries.single.quantity, 2);
+    expect(cart.itemCount, 2);
+  });
+
+  test('a different size or colour stays its own line', () async {
+    await cubit.loadFor('u1');
+    await cubit.clear();
+    await cubit.addProduct(
+      productId: 'sp-air-runner',
+      quantity: 1,
+      sizeLabel: '٤٢',
+    );
+    await cubit.addProduct(
+      productId: 'sp-air-runner',
+      quantity: 1,
+      sizeLabel: '٤٣',
+    );
+
+    expect(cubit.state.cart!.entries, hasLength(2));
+  });
+
   test(
     'confirmOrder places the order, emits the bus event and clears',
     () async {

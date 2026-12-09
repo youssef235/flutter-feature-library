@@ -207,6 +207,21 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       // screen that opens next is that user's cart and holds this line.
       emit(state.copyWith(userId: userId));
     }
+    // The same product in the same size and colour is one line whose
+    // quantity grows, the way the restaurant cart merges a dish. A second row
+    // for the same thing reads as a mistake and doubles the customer's work
+    // to remove it.
+    final existing = state.cart?.entries.where(
+      (e) =>
+          e.productId == productId &&
+          e.sizeLabel == (sizeLabel ?? '') &&
+          e.colorLabel == (colorLabel ?? ''),
+    );
+    if (existing != null && existing.isNotEmpty) {
+      final line = existing.first;
+      await changeQuantity(line.id, line.quantity + quantity);
+      return;
+    }
     try {
       final cart = await _repository.add(
         userId,
