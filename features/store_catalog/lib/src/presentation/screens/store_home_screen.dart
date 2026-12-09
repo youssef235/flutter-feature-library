@@ -992,22 +992,27 @@ class _ProductCard extends StatelessWidget {
                       PositionedDirectional(
                         bottom: 8,
                         start: 8,
-                        child: GestureDetector(
-                          key: Key('store_card.add.${product.id}'),
-                          behavior: HitTestBehavior.opaque,
-                          onTap: onAdd,
-                          child: Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: Midnight.surface.withValues(alpha: 0.94),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: AppIcon(
-                                'ui_plus',
-                                size: 15,
-                                color: Midnight.brandText,
+                        child: Semantics(
+                          button: true,
+                          label: 'أضف للسلة',
+                          child: GestureDetector(
+                            key: Key('store_card.add.${product.id}'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: onAdd,
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: Midnight.surface.withValues(alpha: 0.94),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: AppIcon(
+                                  'ui_plus',
+                                  size: 15,
+                                  color: Midnight.brandText,
+                                  semanticLabel: 'أضف للسلة',
+                                ),
                               ),
                             ),
                           ),
@@ -1016,24 +1021,31 @@ class _ProductCard extends StatelessWidget {
                     PositionedDirectional(
                       top: 8,
                       start: 8,
-                      child: GestureDetector(
-                        key: Key('store_card.heart.${product.id}'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: onFavorite,
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: Midnight.surface.withValues(alpha: 0.92),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: AppIcon(
-                              isFavorite ? 'ui_heart_filled' : 'ui_heart',
-                              size: 16,
-                              color: isFavorite
-                                  ? Midnight.brandText
-                                  : Midnight.ink,
+                      child: Semantics(
+                        button: true,
+                        label: isFavorite ? 'شيل من المفضلة' : 'ضيف للمفضلة',
+                        child: GestureDetector(
+                          key: Key('store_card.heart.${product.id}'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onFavorite,
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: Midnight.surface.withValues(alpha: 0.92),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: AppIcon(
+                                isFavorite ? 'ui_heart_filled' : 'ui_heart',
+                                size: 16,
+                                color: isFavorite
+                                    ? Midnight.brandText
+                                    : Midnight.ink,
+                                semanticLabel: isFavorite
+                                    ? 'شيل من المفضلة'
+                                    : 'ضيف للمفضلة',
+                              ),
                             ),
                           ),
                         ),
@@ -1199,17 +1211,28 @@ class _WideProductCard extends StatelessWidget {
                     PositionedDirectional(
                       top: 0,
                       end: 0,
-                      child: GestureDetector(
-                        key: Key('store_card.heart.${product.id}'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: onFavorite,
-                        child: SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Icon(
-                            isFavorite ? Icons.favorite : Icons.favorite_border,
-                            size: 17,
-                            color: isFavorite ? Midnight.action : Midnight.ink,
+                      child: Semantics(
+                        button: true,
+                        label: isFavorite ? 'شيل من المفضلة' : 'ضيف للمفضلة',
+                        child: GestureDetector(
+                          key: Key('store_card.heart.${product.id}'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onFavorite,
+                          child: SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Icon(
+                              isFavorite
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              size: 17,
+                              color: isFavorite
+                                  ? Midnight.action
+                                  : Midnight.ink,
+                              semanticLabel: isFavorite
+                                  ? 'شيل من المفضلة'
+                                  : 'ضيف للمفضلة',
+                            ),
                           ),
                         ),
                       ),
