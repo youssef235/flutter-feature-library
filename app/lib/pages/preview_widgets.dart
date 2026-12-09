@@ -827,3 +827,17 @@ class LookPreview extends StatelessWidget {
     );
   }
 }
+
+/// The store-admin repository for the builder app: the real backend through
+/// the shared platform client when the host has one, else the in-memory API.
+///
+/// It lives here, not in `preview_session.dart`, because a generated app has no
+/// admin feature: the export drops `feature_admin`, and an import of it left in
+/// a shared file failed every build. This file is the dashboard's own and is
+/// not exported.
+StoreAdminRepository storeAdminRepository() {
+  final c = PreviewSession.client;
+  return c == null
+      ? FakeStoreAdminRepository()
+      : SpringBootStoreAdminRepository(apiClient: c);
+}

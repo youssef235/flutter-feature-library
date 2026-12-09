@@ -1,4 +1,3 @@
-import 'package:feature_admin/feature_admin.dart';
 import 'package:app_core/app_core.dart';
 
 import 'presets/presets.dart';
@@ -187,13 +186,4 @@ class PreviewSession {
     final id = json['userId'];
     return (token, id is String && id.isNotEmpty ? id : null);
   }
-}
-
-/// The store-admin repository for the builder app: the real backend through
-/// the shared platform client when the host has one, else the in-memory API.
-StoreAdminRepository storeAdminRepository() {
-  final c = PreviewSession.client;
-  return c == null
-      ? FakeStoreAdminRepository()
-      : SpringBootStoreAdminRepository(apiClient: c);
 }
