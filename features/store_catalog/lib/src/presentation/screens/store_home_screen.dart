@@ -424,7 +424,7 @@ class _Bar extends StatelessWidget {
                     // The badge is a number on its own; a screen reader said
                     // «١» for the bag. The name says what the button opens.
                     semanticLabel: count > 0
-                        ? 'السلة، $count قطعة'
+                        ? 'السلة، ${arabicDigits('$count')} قطعة'
                         : 'السلة',
                   ),
                 ),
