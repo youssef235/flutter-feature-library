@@ -179,6 +179,21 @@ final class Order {
   /// talk about pickup, not about a courier.
   bool get isPickup => addressLabel == 'استلام من الفرع';
 
+  /// The steps the tracking screen shows. A pickup order ends at the branch,
+  /// so the courier leg and the delivery ETA never appear.
+  List<TrackingStep> get visibleSteps {
+    if (!isPickup || steps.length < 2) return steps;
+    final last = steps.last;
+    return [
+      steps.first,
+      TrackingStep(
+        label: 'جاهز للاستلام',
+        timeLabel: last.state == TrackingStepState.done ? last.timeLabel : '',
+        state: last.state,
+      ),
+    ];
+  }
+
   int get itemCount => lines.fold(0, (sum, line) => sum + line.quantity);
 
   /// The card summary line: "برجر كلاسيك ×٢، شاورما عربي".

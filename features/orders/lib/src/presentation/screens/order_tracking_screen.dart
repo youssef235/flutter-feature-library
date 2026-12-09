@@ -147,7 +147,7 @@ class _Body extends StatelessWidget {
           ),
         _hairline(),
         const SizedBox(height: 6),
-        if (order.steps.isEmpty)
+        if (order.visibleSteps.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Text(
@@ -156,7 +156,7 @@ class _Body extends StatelessWidget {
             ),
           )
         else
-          for (final step in order.steps) ...[
+          for (final step in order.visibleSteps) ...[
             Padding(
               key: Key('orders.step.${step.label}'),
               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -192,7 +192,7 @@ class _Body extends StatelessWidget {
                 ],
               ),
             ),
-            if (step != order.steps.last) _hairline(),
+            if (step != order.visibleSteps.last) _hairline(),
           ],
       ],
     );
