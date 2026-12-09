@@ -154,6 +154,18 @@ Future<void> main() async {
     AppsStore.instance.api = HttpAppsApi(apiClient);
   }
   PreviewSession.client = apiClient;
+  // An owner app's preview opened on its own (no page around it) signs in
+  // here, before any feature mounts. Signing in later, inside the embed
+  // gate, was too late: a feature that loads at start called with the
+  // owner's token (or none), took a 401, and the app showed its own sign-in
+  // screen with «انتهت الجلسة» instead of the app.
+  if (embed?.ownerAppId != null && !embedIsFramed() && apiClient != null) {
+    final own = ownerTokenHere();
+    if (own != null) {
+      apiClient.bearerToken = own;
+      await PreviewSession.start(api: apiClient, appId: embed!.ownerAppId!);
+    }
+  }
   final context = FeatureContext(
     eventBus: eventBus,
     storage: preferences == null
@@ -1062,6 +1074,9 @@ class _BannaAppState extends State<BannaApp> {
                     }
                     return;
                   }
+                  // Opened on its own, with no page around it: the sign-in
+                  // already happened in main(), before the features mounted.
+                  if (PreviewSession.userId != null) return;
                   // Opened on its own, with no page around it: sign in from
                   // this origin's own session, the same call the preview
                   // panel makes. No owner token crosses into a frame here.
