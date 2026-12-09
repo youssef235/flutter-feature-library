@@ -655,6 +655,8 @@ class LoyaltyMember {
     required this.customerId,
     required this.points,
     required this.lifetimePoints,
+    this.displayName = '',
+    this.email = '',
   });
 
   final String customerId;
@@ -665,10 +667,26 @@ class LoyaltyMember {
   /// Everything they ever earned.
   final int lifetimePoints;
 
+  /// The name the customer signed up with, and their email; both empty on a
+  /// row the server sends without them.
+  final String displayName;
+  final String email;
+
+  /// The name, else the email, else the account id, else a dash — the same
+  /// order the customers table uses, so an owner reads a person's name here
+  /// too and only falls back to the id when the app has no name.
+  String get name {
+    if (displayName.isNotEmpty) return displayName;
+    if (email.isNotEmpty) return email;
+    return customerId;
+  }
+
   static LoyaltyMember fromJson(Map<String, dynamic> j) => LoyaltyMember(
     customerId: _str(j, 'userId'),
     points: _int(j, 'points'),
     lifetimePoints: _int(j, 'lifetimePoints'),
+    displayName: _str(j, 'displayName'),
+    email: _str(j, 'email'),
   );
 }
 

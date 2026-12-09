@@ -745,6 +745,50 @@ void main() {
     expect(fake.calls, ['members:0']);
   });
 
+  testWidgets('a loyalty row shows the customer\'s name, not the account id', (
+    tester,
+  ) async {
+    final fake = _FakeApi()
+      ..membersPage = const Paged(
+        items: [
+          LoyaltyMember(
+            customerId: 'au_123',
+            points: 40,
+            lifetimePoints: 40,
+            displayName: 'منى',
+            email: 'mona@example.com',
+          ),
+          LoyaltyMember(customerId: 'au_456', points: 0, lifetimePoints: 0),
+        ],
+        page: 0,
+        size: 20,
+        total: 2,
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: Midnight.theme(MidnightTint.platform),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Builder(
+              builder: (ctx) => DashOwnerLoyaltyPage(
+                t: Dash.of(ctx),
+                app: _app(),
+                store: AppsStore.memory(api: MemoryAppsApi()),
+                api: fake,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('منى'), findsOneWidget);
+    expect(find.text('au_123'), findsNothing);
+    // No name and no email: the id is all there is to show.
+    expect(find.text('au_456'), findsOneWidget);
+  });
+
   testWidgets('the owner adds points to a member from the sheet', (
     tester,
   ) async {

@@ -245,7 +245,13 @@ class _DashMenuCategoriesPageState extends State<DashMenuCategoriesPage> {
 /// last update, which is what made «تعديل» open a different dish).
 List<MenuItem> sortedMenuItems(Iterable<MenuItem> items) {
   final rows = [...items];
-  rows.sort((a, b) => a.name.compareTo(b.name));
+  // Name first so the owner reads the menu as they wrote it, then the id so
+  // two dishes with one name keep one order too: List.sort is not stable, and
+  // an order that flips between loads moves «تعديل» to another dish.
+  rows.sort((a, b) {
+    final byName = a.name.compareTo(b.name);
+    return byName != 0 ? byName : a.id.compareTo(b.id);
+  });
   return rows;
 }
 

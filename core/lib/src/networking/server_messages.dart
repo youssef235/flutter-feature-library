@@ -52,11 +52,6 @@ String arabicErrorMessage(String? code, String? raw) {
 /// The screen shows Arabic, so this is the only place the English explanation
 /// survives: without it the reason a request failed is gone.
 void logServerError({int? status, String? code, String? raw}) {
-  // TEMP DIAG: release web builds drop developer.log, so the browser console
-  // is the only place a failing request shows up while tracing the
-  // first-load error. Removed once the cause is known.
-  // ignore: avoid_print
-  print('api ${status ?? '-'} ${code ?? '-'}: ${raw ?? '-'}');
   developer.log(
     'api ${status ?? '-'} ${code ?? '-'}: ${raw ?? '-'}',
     name: 'banna.api',

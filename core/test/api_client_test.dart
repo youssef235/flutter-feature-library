@@ -138,6 +138,88 @@ void main() {
       }
     });
 
+    test('a 503 on a GET is tried once more, and the second answer wins',
+        () async {
+      var calls = 0;
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/v1/',
+        client: MockClient((request) async {
+          calls++;
+          if (calls == 1) return http.Response('', 503);
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }),
+      );
+      // The worker answers 503 while it warms up; the customer opening the
+      // app got «حصل خطأ من السيرفر» on a load one retry would have fixed.
+      expect(await client.getJson('menu'), {'ok': true});
+      expect(calls, 2);
+    });
+
+    test('503 APP_BUSY waits for Retry-After and tries again', () async {
+      var calls = 0;
+      final started = DateTime.now();
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/v1/',
+        client: MockClient((request) async {
+          calls++;
+          if (calls == 1) {
+            return http.Response(
+              '{"code":"APP_BUSY","message":"too many requests"}',
+              503,
+              headers: {'retry-after': '1'},
+            );
+          }
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }),
+      );
+      expect(await client.getJson('menu'), {'ok': true});
+      expect(calls, 2);
+      expect(
+        DateTime.now().difference(started),
+        greaterThanOrEqualTo(const Duration(seconds: 1)),
+      );
+    });
+
+    test('a write is retried on APP_BUSY but never on another 5xx', () async {
+      var busyCalls = 0;
+      final busy = HttpApiClient(
+        baseUrl: 'https://api.example.com/v1/',
+        client: MockClient((request) async {
+          busyCalls++;
+          if (busyCalls == 1) {
+            return http.Response('{"code":"APP_BUSY"}', 503);
+          }
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }),
+      );
+      expect(await busy.postJson('points'), {'ok': true});
+      expect(busyCalls, 2);
+
+      var faultCalls = 0;
+      final fault = HttpApiClient(
+        baseUrl: 'https://api.example.com/v1/',
+        client: MockClient((request) async {
+          faultCalls++;
+          return http.Response('', 500);
+        }),
+      );
+      await expectLater(fault.postJson('points'), throwsA(isA<ApiException>()));
+      expect(faultCalls, 1);
+    });
+
+    test('a 4xx is the server\'s answer, so a GET is not retried', () async {
+      var calls = 0;
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/v1/',
+        client: MockClient((request) async {
+          calls++;
+          return http.Response('{"code":"FORBIDDEN"}', 403);
+        }),
+      );
+      await expectLater(client.getJson('menu'), throwsA(isA<ApiException>()));
+      expect(calls, 1);
+    });
+
     test('decodes a JSON object response', () async {
       final client = HttpApiClient(
         baseUrl: 'https://api.example.com/v1/',

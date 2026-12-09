@@ -1056,7 +1056,7 @@ class _DashOwnerLoyaltyPageState extends State<DashOwnerLoyaltyPage> {
               OwnerRow(
                 t: t,
                 cells: [
-                  ownerCell(t, _orDash(m.customerId), flex: 4, strong: true),
+                  ownerCell(t, _orDash(m.name), flex: 4, strong: true),
                   ownerCell(t, dashDigits('${m.points}'), flex: 2),
                   ownerCell(t, dashDigits('${m.lifetimePoints}'), flex: 2),
                 ],
@@ -1518,11 +1518,13 @@ class _MemberDialogState extends State<_MemberDialog> {
     final m = _full ?? widget.member;
     return _Sheet(
       t: widget.t,
-      title: 'عضو ${_orDash(m.customerId)}',
+      title: 'عضو ${_orDash(m.name)}',
       loading: _loading,
       error: _error,
       rows: [
-        ('العميل', _orDash(m.customerId)),
+        ('العميل', _orDash(m.name)),
+        if (m.email.isNotEmpty && m.email != m.name) ('الإيميل', m.email),
+        ('المعرّف', _orDash(m.customerId)),
         ('الرصيد', dashDigits('${m.points}')),
         ('الإجمالي', dashDigits('${m.lifetimePoints}')),
       ],

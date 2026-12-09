@@ -113,27 +113,120 @@ final class HttpApiClient
   /// host signs the user out and shows the sign-in screen.
   void Function()? onSessionExpired;
 
+  /// How long to wait before a retry of a request that failed with a server
+  /// fault. The backend's worker answers 503 while it warms up, and a
+  /// customer opening the app read that as «حصل خطأ من السيرفر» on a first
+  /// load a single retry fixes.
+  static const Duration retryDelay = Duration(milliseconds: 700);
+
+  /// The app token may have at most this many requests in flight on the
+  /// backend. The app mounts a feature per screen area and each one loads at
+  /// start, so the boot alone fired nine parallel calls and the server
+  /// answered the extras 503 APP_BUSY. A small queue keeps the app under the
+  /// limit instead of starting the app with an error screen.
+  static const int maxInFlight = 6;
+
+  int _active = 0;
+  final List<Completer<void>> _waiting = [];
+
+  Future<T> _limited<T>(Future<T> Function() run) async {
+    while (_active >= maxInFlight) {
+      final ticket = Completer<void>();
+      _waiting.add(ticket);
+      await ticket.future;
+    }
+    _active++;
+    try {
+      return await run();
+    } finally {
+      _active--;
+      if (_waiting.isNotEmpty) _waiting.removeAt(0).complete();
+    }
+  }
+
+  /// The machine code a failed answer carries, when it carries one.
+  String? _errorCode(http.Response response) {
+    try {
+      final body = jsonDecode(response.body);
+      if (body is Map && body['code'] is String) return body['code'] as String;
+    } catch (_) {
+      // No JSON body (a deploy window answers with none): no code to read.
+    }
+    return null;
+  }
+
+  /// The wait the server asked for, in its own header, or null.
+  Duration? _retryAfter(http.Response response) {
+    final raw = response.headers['retry-after'];
+    final seconds = raw == null ? null : int.tryParse(raw.trim());
+    if (seconds == null) return null;
+    return Duration(seconds: seconds);
+  }
+
+  /// Sends [send] and retries the answers worth retrying:
+  ///
+  /// * `503 APP_BUSY` means the app had too many requests in flight and the
+  ///   server dropped this one before running it, so any method may try
+  ///   again after the `Retry-After` it sent (up to twice).
+  /// * Any other 5xx, or a connection failure, is retried once and only for
+  ///   an idempotent read.
+  /// * A 4xx is the server's own answer and is never retried.
+  Future<http.Response> _withRetry(
+    Future<http.Response> Function() send, {
+    required bool idempotent,
+  }) async {
+    var busyRetries = 0;
+    var faultRetries = 0;
+    while (true) {
+      http.Response response;
+      try {
+        response = await send();
+      } catch (_) {
+        if (!idempotent || faultRetries >= 1) rethrow;
+        faultRetries++;
+        await Future<void>.delayed(retryDelay);
+        continue;
+      }
+      if (response.statusCode < 500) return response;
+      if (_errorCode(response) == 'APP_BUSY' && busyRetries < 2) {
+        busyRetries++;
+        await Future<void>.delayed(_retryAfter(response) ?? retryDelay);
+        continue;
+      }
+      if (idempotent && faultRetries < 1) {
+        faultRetries++;
+        await Future<void>.delayed(retryDelay);
+        continue;
+      }
+      return response;
+    }
+  }
+
   @override
   Future<Map<String, dynamic>> getJson(
     String path, {
     Map<String, String>? headers,
   }) async {
-    final response = await _client.get(
-      _resolve(path),
-      headers: _headers(headers),
+    final response = await _limited(
+      () => _withRetry(
+        () => _client.get(_resolve(path), headers: _headers(headers)),
+        idempotent: true,
+      ),
     );
     return _decode(response);
   }
 
   /// GET whose JSON body may be an array (list endpoints). Same error
-  /// handling as [getJson].
+  /// handling as [getJson], including the single retry on a server fault.
   Future<Object?> getJsonAny(
     String path, {
     Map<String, String>? headers,
   }) async {
-    final response = await _client.get(
-      _resolve(path),
-      headers: _headers(headers),
+    final response = await _limited(
+      () => _withRetry(
+        () => _client.get(_resolve(path), headers: _headers(headers)),
+        idempotent: true,
+      ),
     );
     return _decodeAny(response);
   }
@@ -143,9 +236,11 @@ final class HttpApiClient
     String path, {
     Map<String, String>? headers,
   }) async {
-    final response = await _client.get(
-      _resolve(path),
-      headers: _headers(headers),
+    final response = await _limited(
+      () => _withRetry(
+        () => _client.get(_resolve(path), headers: _headers(headers)),
+        idempotent: true,
+      ),
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       // Reuse the JSON error mapping so 410/SIGNING_LINK_INVALID keeps its
@@ -162,10 +257,15 @@ final class HttpApiClient
     Object? body,
     Map<String, String>? headers,
   }) async {
-    final response = await _client.post(
-      _resolve(path),
-      headers: _headers({'content-type': 'application/json', ...?headers}),
-      body: jsonEncode(body ?? const <String, dynamic>{}),
+    final response = await _limited(
+      () => _withRetry(
+        () => _client.post(
+          _resolve(path),
+          headers: _headers({'content-type': 'application/json', ...?headers}),
+          body: jsonEncode(body ?? const <String, dynamic>{}),
+        ),
+        idempotent: false,
+      ),
     );
     return _decode(response);
   }
@@ -176,10 +276,15 @@ final class HttpApiClient
     Object? body,
     Map<String, String>? headers,
   }) async {
-    final response = await _client.put(
-      _resolve(path),
-      headers: _headers({'content-type': 'application/json', ...?headers}),
-      body: jsonEncode(body ?? const <String, dynamic>{}),
+    final response = await _limited(
+      () => _withRetry(
+        () => _client.put(
+          _resolve(path),
+          headers: _headers({'content-type': 'application/json', ...?headers}),
+          body: jsonEncode(body ?? const <String, dynamic>{}),
+        ),
+        idempotent: false,
+      ),
     );
     return _decode(response);
   }
@@ -190,10 +295,15 @@ final class HttpApiClient
     Object? body,
     Map<String, String>? headers,
   }) async {
-    final response = await _client.patch(
-      _resolve(path),
-      headers: _headers({'content-type': 'application/json', ...?headers}),
-      body: jsonEncode(body ?? const <String, dynamic>{}),
+    final response = await _limited(
+      () => _withRetry(
+        () => _client.patch(
+          _resolve(path),
+          headers: _headers({'content-type': 'application/json', ...?headers}),
+          body: jsonEncode(body ?? const <String, dynamic>{}),
+        ),
+        idempotent: false,
+      ),
     );
     return _decode(response);
   }
@@ -203,9 +313,11 @@ final class HttpApiClient
     String path, {
     Map<String, String>? headers,
   }) async {
-    final response = await _client.delete(
-      _resolve(path),
-      headers: _headers(headers),
+    final response = await _limited(
+      () => _withRetry(
+        () => _client.delete(_resolve(path), headers: _headers(headers)),
+        idempotent: false,
+      ),
     );
     if (response.statusCode == 204 || response.body.isEmpty) {
       return const <String, dynamic>{};
