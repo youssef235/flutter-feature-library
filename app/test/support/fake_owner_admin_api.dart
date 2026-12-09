@@ -74,6 +74,35 @@ class FakeOwnerAdminApi implements OwnerAdminApi {
   List<OwnerRole> rolesList = const [];
 
   @override
+  Future<OwnerOrder> setOrderStatus(
+    String appId,
+    String orderId,
+    OrderStatus status,
+  ) async {
+    calls.add('setOrderStatus:$orderId:${status.wire}');
+    _maybeThrow();
+    final order = ordersPage.items.firstWhere((o) => o.id == orderId);
+    final updated = OwnerOrder(
+      source: order.source,
+      id: order.id,
+      number: order.number,
+      status: status.wire,
+      total: order.total,
+      customerId: order.customerId,
+      placedAt: order.placedAt,
+    );
+    ordersPage = Paged(
+      items: [
+        for (final o in ordersPage.items) o.id == orderId ? updated : o,
+      ],
+      page: ordersPage.page,
+      size: ordersPage.size,
+      total: ordersPage.total,
+    );
+    return updated;
+  }
+
+  @override
   Future<Paged<OwnerOrder>> orders(
     String appId, {
     int page = 0,

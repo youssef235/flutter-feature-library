@@ -86,6 +86,17 @@ class _FakeApi implements OwnerAdminApi {
   List<OwnerRole> rolesList = const [];
 
   @override
+  Future<OwnerOrder> setOrderStatus(
+    String appId,
+    String orderId,
+    OrderStatus status,
+  ) async {
+    calls.add('setOrderStatus:$orderId:${status.wire}');
+    _maybeThrow();
+    throw UnimplementedError('setOrderStatus is not used by these page tests');
+  }
+
+  @override
   Future<Paged<OwnerOrder>> orders(
     String appId, {
     int page = 0,

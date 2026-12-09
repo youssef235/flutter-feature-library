@@ -118,4 +118,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('جرّب تاني'), findsOneWidget);
   });
+
+  testWidgets('a preparing order is cancelled from its row, after a '
+      'confirmation, and the row shows the new state', (tester) async {
+    final api = FakeOwnerAdminApi()
+      ..ordersPage = Paged(
+        items: [_order('#1001', status: 'PREPARING')],
+        page: 0,
+        size: 20,
+        total: 1,
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: DashOrdersAdminPage(
+              t: Dash.of(context),
+              app: _app(),
+              store: AppsStore.memory(api: MemoryAppsApi()),
+              api: api,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('PREPARING'), findsOneWidget);
+
+    // The row's own action, then the cancel entry inside it.
+    await tester.tap(find.byKey(const Key('orders.status.o-#1001')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إلغاء الطلب').last);
+    await tester.pumpAndSettle();
+
+    // Nothing is sent before it is confirmed.
+    expect(api.calls.where((c) => c.startsWith('setOrderStatus')), isEmpty);
+    expect(find.textContaining('هيتلغي نهائي'), findsOneWidget);
+
+    await tester.tap(find.text('الغي الطلب'));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('setOrderStatus:o-#1001:CANCELED'));
+    expect(find.text('CANCELED'), findsOneWidget);
+    expect(find.text('PREPARING'), findsNothing);
+  });
 }

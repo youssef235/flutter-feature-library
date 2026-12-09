@@ -23,6 +23,16 @@ abstract interface class OwnerAdminApi {
     int size = 20,
   });
 
+  /// `PATCH /api/v1/owner-admin/{appId}/orders/{orderId}/status` with
+  /// `{"status": "PREPARING"|"ON_THE_WAY"|"DELIVERED"|"CANCELED"}`.
+  /// Answers the order as the server now holds it. An order is a financial
+  /// record: this is the only way its state changes, and there is no delete.
+  Future<OwnerOrder> setOrderStatus(
+    String appId,
+    String orderId,
+    OrderStatus status,
+  );
+
   /// `GET /api/v1/owner-admin/{appId}/customers` —
   /// `{items:[{userId, displayName, email}], page, size, total}`.
   Future<Paged<OwnerCustomer>> customers(
@@ -120,6 +130,43 @@ enum BookingState {
   };
 }
 
+/// The four states an order moves through, in the words the server accepts.
+/// A new order starts [preparing]; [delivered] and [canceled] are final, so
+/// nothing is ever offered out of them.
+enum OrderStatus {
+  preparing('PREPARING', 'بيتراجع'),
+  onTheWay('ON_THE_WAY', 'في الطريق'),
+  delivered('DELIVERED', 'اتسلم'),
+  canceled('CANCELED', 'ملغية');
+
+  const OrderStatus(this.wire, this.label);
+
+  /// The value the endpoint accepts. Never a spelling of our own.
+  final String wire;
+
+  /// The word the row shows.
+  final String label;
+
+  static OrderStatus? parse(Object? raw) => switch (raw) {
+    String s => switch (s.trim().toUpperCase()) {
+      'PREPARING' => preparing,
+      'ON_THE_WAY' => onTheWay,
+      'DELIVERED' => delivered,
+      'CANCELED' => canceled,
+      _ => null,
+    },
+    _ => null,
+  };
+
+  /// What the server accepts from this state. Empty means the order is
+  /// finished and the row offers no action at all.
+  List<OrderStatus> get next => switch (this) {
+    preparing => const [onTheWay, canceled],
+    onTheWay => const [delivered, canceled],
+    delivered || canceled => const [],
+  };
+}
+
 /// One order the app took, from either side of the platform (`store` or
 /// `restaurant`).
 class OwnerOrder {
@@ -162,6 +209,18 @@ class OwnerOrder {
     total: _num(j, 'total'),
     customerId: _str(j, 'userId'),
     placedAt: _str(j, 'placedAt'),
+  );
+
+  /// The PATCH answer: the same order under the names that route uses —
+  /// `orderId` for the id, `placedOn` for the date, and no `source` at all.
+  static OwnerOrder fromStatusJson(Map<String, dynamic> j) => OwnerOrder(
+    source: _str(j, 'source'),
+    id: _str(j, 'orderId'),
+    number: _str(j, 'number'),
+    status: _str(j, 'status'),
+    total: _num(j, 'total'),
+    customerId: _str(j, 'userId'),
+    placedAt: _str(j, 'placedOn'),
   );
 }
 
@@ -474,6 +533,20 @@ final class HttpOwnerAdminApi implements OwnerAdminApi {
       '${_base('owner-admin', appId)}/orders?page=$page&size=$size',
     );
     return _page(body, OwnerOrder.fromJson, page, size);
+  }
+
+  @override
+  Future<OwnerOrder> setOrderStatus(
+    String appId,
+    String orderId,
+    OrderStatus status,
+  ) async {
+    final body = await _client.patchJson(
+      '${_base('owner-admin', appId)}/orders/'
+      '${Uri.encodeComponent(orderId)}/status',
+      body: {'status': status.wire},
+    );
+    return OwnerOrder.fromStatusJson(body);
   }
 
   @override

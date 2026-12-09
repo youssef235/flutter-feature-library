@@ -277,6 +277,10 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
   bool _loading = true;
   String? _error;
 
+  /// The order whose status change is in flight; its row shows a spinner and
+  /// takes no second press until the server answers.
+  String? _busyOrderId;
+
   OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
 
   @override
@@ -317,6 +321,99 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
         _loading = false;
         _error = friendlyApiMessage(e);
       });
+    }
+  }
+
+  /// The row's action: the states the server accepts from where this order
+  /// stands. A finished order offers nothing, so no dead button is drawn.
+  Widget _statusAction(Dash t, OwnerOrder order) {
+    final next = OrderStatus.parse(order.status)?.next ?? const <OrderStatus>[];
+    if (next.isEmpty) {
+      return Text('—', style: t.p(11, FontWeight.w400, t.muted));
+    }
+    final busy = _busyOrderId == order.id;
+    return PopupMenuButton<OrderStatus>(
+      key: Key('orders.status.${order.id}'),
+      tooltip: 'تغيير الحالة',
+      enabled: !busy,
+      icon: busy
+          ? const SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon(Icons.more_horiz, size: 18, color: t.muted),
+      onSelected: (status) => _changeStatus(order, status),
+      itemBuilder: (_) => [
+        for (final status in next)
+          PopupMenuItem<OrderStatus>(
+            value: status,
+            child: Text(
+              status == OrderStatus.canceled ? 'إلغاء الطلب' : status.label,
+              style: t.p(
+                12.5,
+                FontWeight.w400,
+                status == OrderStatus.canceled
+                    ? const Color(0xFF8C1D18)
+                    : t.ink,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// One status change, confirmed first: an order is a financial record and
+  /// DELIVERED and CANCELED cannot be left again.
+  Future<void> _changeStatus(OwnerOrder order, OrderStatus status) async {
+    final api = _api;
+    if (api == null) return;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('تغيير حالة الطلب ${order.number}؟'),
+        content: Text(
+          status == OrderStatus.canceled
+              ? 'الطلب هيتلغي نهائي ومفيش رجوع بعد كده. الطلب نفسه مش بيتمسح.'
+              : 'الحالة هتبقى «${status.label}»، ومش هينفع ترجع عنها.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('رجوع'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(status == OrderStatus.canceled ? 'الغي الطلب' : 'تمام'),
+          ),
+        ],
+      ),
+    );
+    if (go != true || !mounted) return;
+    setState(() => _busyOrderId = order.id);
+    try {
+      final updated = await api.setOrderStatus(
+        widget.app.id,
+        order.id,
+        status,
+      );
+      if (!mounted) return;
+      setState(() => _busyOrderId = null);
+      final now = OrderStatus.parse(updated.status);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'الطلب ${updated.number} بقى «${now?.label ?? updated.status}»',
+          ),
+        ),
+      );
+      await _load(_page);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busyOrderId = null);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(friendlyApiMessage(e))));
     }
   }
 
@@ -372,6 +469,7 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
               (2, 'الإجمالي'),
               (2, 'الحالة'),
               (3, 'اتعمل'),
+              (1, 'إجراء'),
             ],
             rows: [
               for (final o in _items)
@@ -384,6 +482,7 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
                     ownerCell(t, '${dashDigits('${o.total}')} ج', flex: 2),
                     ownerCell(t, _orDash(o.status), flex: 2),
                     ownerCell(t, _day(o.placedAt), flex: 3),
+                    (1, _statusAction(t, o)),
                   ],
                 ),
             ],
