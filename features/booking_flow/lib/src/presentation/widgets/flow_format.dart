@@ -15,3 +15,18 @@ String flowArabicPrice(int priceEgp) => '${flowArabicDigits('$priceEgp')} ج.م'
 /// ٤٥ دقيقة style duration.
 String flowArabicDuration(int durationMin) =>
     '${flowArabicDigits('$durationMin')} دقيقة';
+
+/// The word for the half of the day a slot sits in, from the server's own
+/// `period`. Never guessed: an unknown period adds no word at all.
+String flowArabicPeriod(String period) => switch (period) {
+  'morning' => 'صباحًا',
+  'night' => 'مساءً',
+  _ => '',
+};
+
+/// "خميس ١٠ ديسمبر — ١٠:٠٠ صباحًا": the one way a booking's time is written,
+/// so the slots, confirm and my-bookings screens can never disagree.
+String flowArabicSlot(String dateLabel, String timeLabel, String period) {
+  final word = flowArabicPeriod(period);
+  return word.isEmpty ? '$dateLabel — $timeLabel' : '$dateLabel — $timeLabel $word';
+}

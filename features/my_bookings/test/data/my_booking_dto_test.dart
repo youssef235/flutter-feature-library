@@ -19,9 +19,17 @@ void main() {
 
   test('maps the backend shape and the evening suffix', () {
     final b = MyBookingDto.fromJson(json('confirmed')).booking;
-    expect(b.whenLabel, 'الجمعة ٢٧ نوفمبر — ٦:٠٠ م');
+    // The same words the booking flow's confirm screen uses, so one booking
+    // never reads two different times across the app.
+    expect(b.whenLabel, 'الجمعة ٢٧ نوفمبر — ٦:٠٠ مساءً');
     expect(b.cancelable, isTrue);
     expect(b.statusLabel, 'مؤكد');
+  });
+
+  test('a morning booking reads صباحًا, never مساءً', () {
+    final b = MyBookingDto.fromJson({...json('confirmed'), 'period': 'morning'})
+        .booking;
+    expect(b.whenLabel, 'الجمعة ٢٧ نوفمبر — ٦:٠٠ صباحًا');
   });
 
   test(

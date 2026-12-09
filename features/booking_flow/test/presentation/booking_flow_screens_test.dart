@@ -128,6 +128,25 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('تم تأكيد الحجز!'), findsOneWidget);
+    // A night slot reads «مساءً» on the confirm screen and on the success
+    // pane: the screen used to stamp «م» on every booking, so a morning
+    // appointment read as evening.
+    expect(find.textContaining('مساءً'), findsWidgets);
+    expect(find.textContaining('صباحًا'), findsNothing);
+  });
+
+  testWidgets('b6 a morning slot reads صباحًا, never مساءً', (tester) async {
+    await start(tester);
+    cubit.selectSlot('١١:٠٠');
+    await tester.pumpWidget(
+      host(
+        const BookingConfirmScreen(config: BookingFlowConfig(), userId: 'u1'),
+      ),
+    );
+    await tester.pump();
+    expect(cubit.state.selectedPeriod, 'morning');
+    expect(find.textContaining('صباحًا'), findsWidgets);
+    expect(find.textContaining('مساءً'), findsNothing);
   });
 
   testWidgets('server settings off leaves only ادفع في المكان', (tester) async {

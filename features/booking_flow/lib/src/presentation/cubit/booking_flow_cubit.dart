@@ -198,7 +198,13 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
         .where((d) => d.dateId == dateId)
         .firstOrNull;
     if (day == null || day.closed) return;
-    emit(state.copyWith(selectedDateId: dateId, selectedTimeLabel: () => null));
+    emit(
+      state.copyWith(
+        selectedDateId: dateId,
+        selectedTimeLabel: () => null,
+        selectedPeriod: () => null,
+      ),
+    );
   }
 
   /// Picks a slot on the open day (design b5); booked slots refuse.
@@ -207,7 +213,12 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
     if (day == null) return;
     final slot = day.slots.where((s) => s.timeLabel == timeLabel).firstOrNull;
     if (slot == null || !slot.available) return;
-    emit(state.copyWith(selectedTimeLabel: () => timeLabel));
+    emit(
+      state.copyWith(
+        selectedTimeLabel: () => timeLabel,
+        selectedPeriod: () => slot.period,
+      ),
+    );
   }
 
   /// The تأكيد الموعد CTA (b5 -> b6).
