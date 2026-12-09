@@ -310,7 +310,12 @@ Future<void> main() async {
       // A preview has no signed-in user, so its cart runs on the in-memory
       // fake under a preview id (see the wiring below). A real backend cart
       // would return early on every add and leave the add button decoration.
-      repository: previewMode
+      // A template preview with no app session has no user to bill a real
+      // cart to, so it runs on the in-memory fake. A preview of the owner's
+      // OWN app signs in as a customer of that app (an `au_` id), so its
+      // cart is the real one: on the fake, «أضف للسلة» was dropped and the
+      // cart opened empty while the product page said it was added.
+      repository: previewMode && embed.ownerAppId == null
           ? FakeStoreCartRepository(seeded: false)
           : apiClient == null
           ? null
@@ -374,9 +379,13 @@ Future<void> main() async {
     storeCatalog.cartCount = count;
     storeCatalog.onAddToCart = (product) =>
         storeCart.cubit.addProduct(productId: product.id, quantity: 1);
-    // The preview's cart has no signed-in user; without an id every add
-    // returns before touching the cart, so the button would do nothing.
-    if (previewMode) storeCart.loadFor('preview');
+    // A template preview has no signed-in user; without an id every add
+    // returns before touching the cart, so the button would do nothing. The
+    // owner's own app preview is signed in as that app's customer and loads
+    // its real cart through the host wiring instead.
+    if (previewMode && embed.ownerAppId == null) {
+      storeCart.loadFor('preview');
+    }
   }
 
   runApp(
