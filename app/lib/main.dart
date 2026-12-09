@@ -697,11 +697,11 @@ class _BannaAppState extends State<BannaApp> {
     // total, the host opens the payment screen, and the order is placed
     // only after the payment reads PAID (or straight away when no payment
     // feature is composed). Features never import each other (rule 11).
+    // True while an online payment is being started: the order is registered
+    // with the server so the intent has an amount, but it is NOT announced, so
+    // nothing reads as confirmed before the gateway answers.
+    var orderRegisteredForPayment = false;
     _storeFlow.add(
-      // True while an online payment is being started: the order is registered
-      // with the server so the intent has an amount, but it is NOT announced,
-      // so nothing reads as confirmed before the gateway answers.
-      var orderRegisteredForPayment = false;
       widget.eventBus.on<StoreCheckoutStarted>().listen((event) {
         final cart = widget.features.whereType<StoreCartFeature>().firstOrNull;
         final payment = widget.features

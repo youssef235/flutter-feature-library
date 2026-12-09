@@ -98,12 +98,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     final stillThere = selected == null
         ? null
         : cities.where((c) => c.id == selected.id).firstOrNull;
-    emit(
-      state.copyWith(
-        cities: cities,
-        selectedCity: () => stillThere,
-      ),
-    );
+    emit(state.copyWith(cities: cities, selectedCity: () => stillThere));
   }
 
   /// The addresses the server already holds. A failure leaves the list empty:
@@ -184,9 +179,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   /// re-read instead of a price being worked out here.
   Future<void> selectCity(StoreShippingCity? city) async {
     final userId = state.userId;
-    emit(
-      state.copyWith(selectedCity: () => city, errorMessage: () => null),
-    );
+    emit(state.copyWith(selectedCity: () => city, errorMessage: () => null));
     if (userId == null) return;
     await _refresh(userId);
   }
@@ -389,9 +382,8 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   /// Picking an address answers the "write an address first" line: the
   /// reason is gone the moment the requirement is met, so the customer never
   /// reads a complaint about something they just fixed.
-  void selectAddress(String label) => emit(
-    state.copyWith(addressLabel: label, errorMessage: () => null),
-  );
+  void selectAddress(String label) =>
+      emit(state.copyWith(addressLabel: label, errorMessage: () => null));
 
   void selectPayment(String label) => emit(state.copyWith(paymentLabel: label));
 
@@ -417,8 +409,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       // A tap always answers: an empty cart says so instead of a dead button.
       emit(
         state.copyWith(
-          errorMessage: () =>
-              'السلة فاضية. ضيف منتج الأول وبعدين أكد الطلب.',
+          errorMessage: () => 'السلة فاضية. ضيف منتج الأول وبعدين أكد الطلب.',
         ),
       );
       return;
@@ -476,7 +467,8 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       emit(
         state.copyWith(
           checkingOut: false,
-          errorMessage: () => 'مش قادرين نأكد الطلب دلوقتي. اقفل التطبيق وافتحه وجرّب تاني.',
+          errorMessage: () =>
+              'مش قادرين نأكد الطلب دلوقتي. اقفل التطبيق وافتحه وجرّب تاني.',
         ),
       );
       return;
