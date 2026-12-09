@@ -13,19 +13,24 @@ final class FakeCartRepository implements CartRepository {
   final Map<String, Coupon?> _coupons = {};
 
   @override
-  Future<({List<CartEntry> entries, Coupon? coupon})> cartOf(String userId) =>
-      Future.value((
-        entries: List<CartEntry>.unmodifiable(
-          _entries[userId] ?? const <CartEntry>[],
-        ),
-        coupon: _coupons[userId],
-      ));
+  Future<({List<CartEntry> entries, Coupon? coupon, CartTotals totals})>
+  cartOf(String userId) => Future.value((
+    entries: List<CartEntry>.unmodifiable(
+      _entries[userId] ?? const <CartEntry>[],
+    ),
+    coupon: _coupons[userId],
+    totals: CartTotals.none,
+  ));
 
   @override
-  Future<void> save(String userId, List<CartEntry> entries, Coupon? coupon) {
+  Future<CartTotals> save(
+    String userId,
+    List<CartEntry> entries,
+    Coupon? coupon,
+  ) {
     _entries[userId] = List.of(entries);
     _coupons[userId] = coupon;
-    return Future.value();
+    return Future.value(CartTotals.none);
   }
 
   @override

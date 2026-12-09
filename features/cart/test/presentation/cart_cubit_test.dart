@@ -76,8 +76,10 @@ void main() {
       expect(cart.subtotal, 380);
       expect(cart.discount, 95);
       expect(cart.deliveryFee, 15);
-      expect(cart.serviceFee, 5);
-      expect(cart.total, 305);
+      // رسوم الخدمة come from the backend only: a cart the app priced
+      // itself adds no fee, so the total is subtotal - discount + delivery.
+      expect(cart.shownServiceFee, 0);
+      expect(cart.total, 300);
     });
 
     test('delivery comes from the chosen city, not from the code', () async {
@@ -95,7 +97,7 @@ void main() {
       );
 
       expect(cityCubit.state.cart.deliveryFee, 45);
-      expect(cityCubit.state.cart.total, 150); // 100 + 45 + 5
+      expect(cityCubit.state.cart.total, 145); // 100 + 45, no app-side fee
     });
 
     test(
@@ -135,6 +137,36 @@ void main() {
       expect(saved.entries, isEmpty);
     });
 
+    test('a fee the backend priced is shown and used verbatim', () async {
+      // The screen never adds a fee of its own; when the response carries
+      // one, its numbers win over anything the app could compute.
+      final cubit = CartCubit(
+        repository: _PricedCartRepository(
+          totals: const CartTotals(
+            subtotal: 100,
+            discount: 0,
+            deliveryFee: 10,
+            serviceFee: 5,
+            total: 115,
+          ),
+        ),
+        eventBus: EventBus(),
+      );
+      await cubit.loadFor('u-priced');
+      await cubit.addDish(
+        itemId: 'i1',
+        itemName: 'برجر',
+        quantity: 1,
+        unitPrice: 100,
+      );
+
+      final cart = cubit.state.cart;
+      expect(cart.subtotal, 100);
+      expect(cart.shownServiceFee, 5);
+      expect(cart.shownDeliveryFee, 10);
+      expect(cart.total, 115);
+    });
+
     test('checkout emits CheckoutRequested with the live total', () async {
       await cubit.addDish(
         itemId: 'i1',
@@ -148,9 +180,47 @@ void main() {
       cubit.checkout();
       await Future<void>.delayed(Duration.zero);
 
-      expect(events.single.total, 105);
+      expect(events.single.total, 100);
       expect(events.single.entriesCount, 1);
       sub.cancel();
     });
   });
+}
+
+/// A repository whose cart arrives already priced by the backend.
+final class _PricedCartRepository implements CartRepository {
+  _PricedCartRepository({required this.totals});
+
+  final CartTotals totals;
+  final List<CartEntry> _entries = [];
+
+  @override
+  Future<({List<CartEntry> entries, Coupon? coupon, CartTotals totals})>
+  cartOf(String userId) => Future.value((
+    entries: List<CartEntry>.unmodifiable(_entries),
+    coupon: null,
+    totals: totals,
+  ));
+
+  @override
+  Future<CartTotals> save(
+    String userId,
+    List<CartEntry> entries,
+    Coupon? coupon,
+  ) {
+    _entries
+      ..clear()
+      ..addAll(entries);
+    return Future.value(totals);
+  }
+
+  @override
+  Future<Coupon> validateCoupon(String userId, String code) =>
+      throw const CartException('coupon_unknown', 'x');
+
+  @override
+  Future<void> clear(String userId) {
+    _entries.clear();
+    return Future.value();
+  }
 }

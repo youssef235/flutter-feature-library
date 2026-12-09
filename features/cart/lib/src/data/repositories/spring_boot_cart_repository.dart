@@ -12,32 +12,36 @@ final class SpringBootCartRepository implements CartRepository {
   final ApiClient _apiClient;
 
   @override
-  Future<({List<CartEntry> entries, Coupon? coupon})> cartOf(
-    String userId,
-  ) async {
+  Future<({List<CartEntry> entries, Coupon? coupon, CartTotals totals})>
+  cartOf(String userId) async {
     try {
       final json = await _apiClient.getJson('cart/$userId');
       final dto = CartDto.fromJson(json);
-      return (entries: dto.entries, coupon: dto.coupon);
+      return (entries: dto.entries, coupon: dto.coupon, totals: dto.totals);
     } on ApiException catch (e) {
       throw CartException('server', e.message);
     }
   }
 
   @override
-  Future<void> save(
+  Future<CartTotals> save(
     String userId,
     List<CartEntry> entries,
     Coupon? coupon,
   ) async {
     try {
-      await _apiClient.putJson(
+      final json = await _apiClient.putJson(
         'cart/$userId',
         body: {
           'entries': [for (final e in entries) CartDto.entryToJson(e)],
           'couponCode': coupon?.code,
         },
       );
+      // The response is the repriced cart; a bare ack has no entries, and
+      // then the screen falls back to what it can compute without a fee.
+      return json['entries'] is List
+          ? CartDto.fromJson(json).totals
+          : CartTotals.none;
     } on ApiException catch (e) {
       throw CartException('server', e.message);
     }

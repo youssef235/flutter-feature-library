@@ -2,9 +2,17 @@ import '../entities/cart.dart';
 
 /// Per-user cart persistence.
 abstract interface class CartRepository {
-  Future<({List<CartEntry> entries, Coupon? coupon})> cartOf(String userId);
+  Future<({List<CartEntry> entries, Coupon? coupon, CartTotals totals})> cartOf(
+    String userId,
+  );
 
-  Future<void> save(String userId, List<CartEntry> entries, Coupon? coupon);
+  /// Persists the cart and returns the money the backend priced for it.
+  /// Empty totals when the response carries none.
+  Future<CartTotals> save(
+    String userId,
+    List<CartEntry> entries,
+    Coupon? coupon,
+  );
 
   /// Validates a promo code. Throws [CartException] `coupon_unknown`.
   Future<Coupon> validateCoupon(String userId, String code);

@@ -39,7 +39,7 @@ final class CartCubit extends Cubit<CartState> {
             entries: result.entries,
             coupon: result.coupon,
             deliveryFee: config.deliveryFee,
-            serviceFee: config.serviceFee,
+            totals: result.totals,
           ),
         ),
       );
@@ -98,10 +98,7 @@ final class CartCubit extends Cubit<CartState> {
     if (userId != null) await _repository.clear(userId);
     emit(
       state.copyWith(
-        cart: Cart(
-          deliveryFee: config.deliveryFee,
-          serviceFee: config.serviceFee,
-        ),
+        cart: Cart(deliveryFee: config.deliveryFee),
         couponError: () => null,
       ),
     );
@@ -134,14 +131,17 @@ final class CartCubit extends Cubit<CartState> {
   }
 
   Future<void> _persist(List<CartEntry> entries, Coupon? coupon) async {
+    final userId = _userId;
+    final totals =
+        userId == null
+            ? CartTotals.none
+            : await _repository.save(userId, entries, coupon);
     final cart = Cart(
       entries: List.unmodifiable(entries),
       coupon: coupon,
       deliveryFee: config.deliveryFee,
-      serviceFee: config.serviceFee,
+      totals: totals,
     );
     emit(state.copyWith(cart: cart));
-    final userId = _userId;
-    if (userId != null) await _repository.save(userId, entries, coupon);
   }
 }

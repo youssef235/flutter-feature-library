@@ -3,10 +3,11 @@ import '../../domain/entities/cart.dart';
 /// Wire shapes of `/api/v1/cart/{userId}`, mirrored field-for-field with
 /// the backend's CartResponse (camelCase).
 final class CartDto {
-  const CartDto._(this.entries, this.coupon);
+  const CartDto._(this.entries, this.coupon, this.totals);
 
   final List<CartEntry> entries;
   final Coupon? coupon;
+  final CartTotals totals;
 
   factory CartDto.fromJson(Map<String, dynamic> json) {
     final coupon = json['coupon'] as Map<String, dynamic>?;
@@ -21,8 +22,18 @@ final class CartDto {
               code: coupon['code'] as String,
               percentOff: coupon['percentOff'] as int,
             ),
+      CartTotals(
+        subtotal: _money(json['subtotal']),
+        discount: _money(json['discount']),
+        deliveryFee: _money(json['shippingCost']) ?? _money(json['deliveryFee']),
+        serviceFee: _money(json['serviceFee']),
+        total: _money(json['total']),
+      ),
     );
   }
+
+  static double? _money(Object? value) =>
+      value is num ? value.toDouble() : null;
 
   static CartEntry _entry(Map<String, dynamic> json) => CartEntry(
     itemId: json['itemId'] as String,

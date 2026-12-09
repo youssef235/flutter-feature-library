@@ -26,9 +26,9 @@ class CartSummary extends StatelessWidget {
               '${cartPrice(cart.discount)}',
               color: Midnight.action,
             ),
-          _Row('التوصيل', cartPrice(cart.deliveryFee)),
-          if (config.serviceFee > 0)
-            _Row('رسوم الخدمة', cartPrice(config.serviceFee)),
+          _Row('التوصيل', cartPrice(cart.shownDeliveryFee)),
+          if (cart.shownServiceFee > 0)
+            _Row('رسوم الخدمة', cartPrice(cart.shownServiceFee)),
           const SizedBox(height: 8),
           Container(height: 1, color: Midnight.line),
           const SizedBox(height: 10),
