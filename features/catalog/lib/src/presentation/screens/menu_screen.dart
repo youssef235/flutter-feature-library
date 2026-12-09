@@ -176,13 +176,9 @@ class _Ready extends StatelessWidget {
                     ] else ...[
                       _SectionTitle('الأصناف'),
                       for (final item in items)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _WideDishCard(
-                            item: item,
-                            showRating: showRating,
-                            onTap: () => onItemTap(item.id),
-                          ),
+                        MenuItemCard(
+                          item: item,
+                          onTap: () => onItemTap(item.id),
                         ),
                     ],
                   ],
@@ -425,8 +421,6 @@ class _DefaultBanner extends StatelessWidget {
   }
 }
 
-/// Two columns, 12 apart, one card per dish: a square photo (or the designed
-/// mark), the name, the rating, the price and the add button.
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.text);
 
@@ -444,6 +438,9 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
+/// A shelf of dishes, 12 apart: a square photo (or the designed mark), the
+/// name, the rating, the price and the add button. Two columns on a phone,
+/// more when there is room.
 class _DishGrid extends StatelessWidget {
   const _DishGrid({
     required this.items,
@@ -462,7 +459,14 @@ class _DishGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         const gap = 12.0;
-        final cardWidth = (box.maxWidth - gap) / 2;
+        // A phone gets two columns; a wide screen gets more of them. Without
+        // this the card keeps stretching and one photo fills a desktop
+        // preview, which is not what the design shows on a phone.
+        const maxCard = 176.0;
+        final columns = box.maxWidth < 2 * maxCard + gap
+            ? 2
+            : ((box.maxWidth + gap) / (maxCard + gap)).floor();
+        final cardWidth = (box.maxWidth - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,
           runSpacing: gap,
@@ -618,151 +622,6 @@ class _DishCard extends StatelessWidget {
 /// One dish across the full width: a wide designed media block, then the
 /// name, the description, the price and the add button. The regime for a
 /// menu with three dishes or fewer.
-class _WideDishCard extends StatelessWidget {
-  const _WideDishCard({
-    required this.item,
-    required this.showRating,
-    required this.onTap,
-  });
-
-  final MenuItem item;
-  final bool showRating;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final rating = item.rating ?? 0;
-    final showStars = showRating && rating >= 0.5;
-    final description = item.description.trim();
-    return GestureDetector(
-      key: Key('catalog.item.${item.id}'),
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Midnight.surface,
-          borderRadius: BorderRadius.circular(MidnightAppRadius.card),
-          border: Border.all(color: Midnight.line),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                LayoutBuilder(
-                  builder: (context, box) => DishMedia(
-                    item: item,
-                    width: box.maxWidth,
-                    height: 132,
-                    radius: 0,
-                  ),
-                ),
-                if (item.badge != null)
-                  PositionedDirectional(
-                    top: 8,
-                    start: 8,
-                    child: Container(
-                      height: 22,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Midnight.brand,
-                        borderRadius: BorderRadius.circular(
-                          MidnightAppRadius.badge,
-                        ),
-                      ),
-                      child: Text(
-                        item.badge!,
-                        style: MidnightType.badge.copyWith(
-                          color: Midnight.brandInk,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    // r2 numbers, kept on the photo card (decision: the
-                    // photos stay, the type sizes come from the reference).
-                    style: MidnightType.cardName.copyWith(
-                      color: Midnight.ink,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  if (description.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: MidnightType.meta.copyWith(
-                        color: Midnight.muted,
-                        fontSize: 9.5,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      if (showStars) ...[
-                        Text(
-                          catalogRating(rating, item.ratingCount ?? 0),
-                          style: MidnightType.meta.copyWith(
-                            color: Midnight.muted,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      Text(
-                        catalogPrice(item.price),
-                        style: MidnightType.price.copyWith(
-                          color: Midnight.action,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const Spacer(),
-                      GestureDetector(
-                        key: Key('catalog.add.${item.id}'),
-                        onTap: onTap,
-                        behavior: HitTestBehavior.opaque,
-                        child: Container(
-                          width: 28,
-                          height: 28,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Midnight.action.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Midnight.line),
-                          ),
-                          child: AppIcon(
-                            'ui_plus',
-                            size: 14,
-                            color: Midnight.action,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 /// The empty category block
 
