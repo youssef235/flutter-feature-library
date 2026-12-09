@@ -93,6 +93,32 @@ abstract interface class OwnerAdminApi {
 
   /// `GET /api/v1/loyalty-admin/{appId}/members/{userId}`.
   Future<LoyaltyMember> member(String appId, String userId);
+
+  /// `GET /api/v1/store-admin/{appId}/shipping-cities` — a bare array of
+  /// `{id, name, price, position}`, in the order the owner added them. An
+  /// empty array means no city yet, and delivery then has no price to charge.
+  Future<List<ShippingCity>> shippingCities(String appId);
+
+  /// `POST /api/v1/store-admin/{appId}/shipping-cities` with
+  /// `{"name": "الجيزة", "price": 30}` — 201 with the whole city, id included.
+  Future<ShippingCity> createShippingCity(
+    String appId, {
+    required String name,
+    required num price,
+  });
+
+  /// `PUT /api/v1/store-admin/{appId}/shipping-cities/{cityId}` — a partial
+  /// body, 200 with the whole city after the change.
+  Future<ShippingCity> updateShippingCity(
+    String appId,
+    String cityId, {
+    String? name,
+    num? price,
+  });
+
+  /// `DELETE /api/v1/store-admin/{appId}/shipping-cities/{cityId}` — 204, no
+  /// body. Orders already placed keep the city name they were charged.
+  Future<void> deleteShippingCity(String appId, String cityId);
 }
 
 /// The admin endpoints over the dashboard's own client, so they carry the same
@@ -128,6 +154,35 @@ enum BookingState {
     },
     _ => unknown,
   };
+}
+
+/// One city the owner delivers to, with the price that goes with it. The
+/// server owns the order: the list comes back in the order it was added and
+/// there is no reordering route.
+class ShippingCity {
+  const ShippingCity({
+    required this.id,
+    required this.name,
+    required this.price,
+    required this.position,
+  });
+
+  final String id;
+  final String name;
+
+  /// Pounds, two decimals on screen. The server sends a number.
+  final num price;
+  final int position;
+
+  /// `٣٠٫٠٠` — the price as the owner typed it, in Arabic digits.
+  String get priceLabel => price.toStringAsFixed(2);
+
+  static ShippingCity fromJson(Map<String, dynamic> j) => ShippingCity(
+    id: _str(j, 'id'),
+    name: _str(j, 'name'),
+    price: _num(j, 'price'),
+    position: _int(j, 'position'),
+  );
 }
 
 /// The four states an order moves through, in the words the server accepts.
@@ -655,6 +710,53 @@ final class HttpOwnerAdminApi implements OwnerAdminApi {
           '${Uri.encodeComponent(userId)}',
         ),
       );
+
+  @override
+  Future<List<ShippingCity>> shippingCities(String appId) async => _bareList(
+    await _client.getJsonAny('${_base('store-admin', appId)}/shipping-cities'),
+    ShippingCity.fromJson,
+  );
+
+  @override
+  Future<ShippingCity> createShippingCity(
+    String appId, {
+    required String name,
+    required num price,
+  }) async => ShippingCity.fromJson(
+    await _client.postJson(
+      '${_base('store-admin', appId)}/shipping-cities',
+      body: {'name': name, 'price': price},
+    ),
+  );
+
+  @override
+  Future<ShippingCity> updateShippingCity(
+    String appId,
+    String cityId, {
+    String? name,
+    num? price,
+  }) async => ShippingCity.fromJson(
+    await _client.putJson(
+      '${_base('store-admin', appId)}/shipping-cities/'
+      '${Uri.encodeComponent(cityId)}',
+      body: _partialCityBody(name: name, price: price),
+    ),
+  );
+
+  @override
+  Future<void> deleteShippingCity(String appId, String cityId) async =>
+      _client.deleteVoid(
+        '${_base('store-admin', appId)}/shipping-cities/'
+        '${Uri.encodeComponent(cityId)}',
+      );
+}
+
+/// Only the fields the owner actually changed: a partial PUT keeps the rest.
+Map<String, Object?> _partialCityBody({String? name, num? price}) {
+  final body = <String, Object?>{};
+  if (name != null) body['name'] = name;
+  if (price != null) body['price'] = price;
+  return body;
 }
 
 /// `{items, page, size, total}`, the envelope every paged admin route returns.

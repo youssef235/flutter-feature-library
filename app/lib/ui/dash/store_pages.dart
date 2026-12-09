@@ -16,6 +16,7 @@ import 'store_banners_page.dart';
 import 'store_categories_page.dart';
 import 'store_notifications_page.dart';
 import 'store_payments_page.dart';
+import 'store_shipping_cities_page.dart';
 import 'store_support_page.dart';
 import 'store_products_page.dart';
 
@@ -35,6 +36,7 @@ enum StorePageKind {
   loyalty('loyalty', 'الولاء'),
   notifications('notifications', 'الإشعارات'),
   support('support', 'الدعم'),
+  shippingCities('shipping-cities', 'مدن التوصيل'),
   payments('payments', 'إعدادات الدفع'),
   activity('activity', 'سجل النشاط'),
   overview('overview', 'المتابعة'),
@@ -113,6 +115,7 @@ enum StorePageKind {
         app.components.contains('support') ||
             app.components.contains('store_support'),
       // Payment is per app, so this page is always there.
+      StorePageKind.shippingCities => true,
       StorePageKind.payments => true,
       // The device log every app writes to, so it is there for every app.
       StorePageKind.activity => true,
@@ -352,6 +355,11 @@ class _DashStorePageState extends State<DashStorePage> {
       app: app,
       store: widget.store,
     ),
+    StorePageKind.shippingCities => DashStoreShippingCitiesPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
     StorePageKind.payments => DashStorePaymentsPage(
       t: Dash.of(context),
       app: app,
@@ -579,6 +587,11 @@ String storeErrorMessage(Object e) {
   const known = <String, String>{
     'STORE_NOT_EMPTY':
         'الكتالوج التجريبي بينزل على متجر فاضي بس. المتجر ده فيه أقسام بالفعل.',
+    'CITY_EXISTS': 'المدينة دي مضافة بالفعل.',
+    'INVALID_CITY_NAME': 'اكتب اسم المدينة الأول.',
+    'INVALID_CITY_PRICE': 'سعر التوصيل لازم يكون رقم صفر أو أكبر.',
+    'CITY_NOT_FOUND': 'المدينة دي مش موجودة. حدّث الصفحة وجرّب تاني.',
+    'CITY_REQUIRED': 'اختار مدينة التوصيل الأول.',
   };
   final said = known[code];
   if (said != null) return said;

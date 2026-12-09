@@ -13,6 +13,30 @@ import 'support/memory_apps_api.dart';
 /// reads like. The real routes are not live yet, so the page's own behaviour is
 /// what is proven here.
 class _FakeApi implements OwnerAdminApi {
+  List<ShippingCity> cities = const [];
+
+  @override
+  Future<List<ShippingCity>> shippingCities(String appId) async => cities;
+
+  @override
+  Future<ShippingCity> createShippingCity(
+    String appId, {
+    required String name,
+    required num price,
+  }) async => throw UnimplementedError();
+
+  @override
+  Future<ShippingCity> updateShippingCity(
+    String appId,
+    String cityId, {
+    String? name,
+    num? price,
+  }) async => throw UnimplementedError();
+
+  @override
+  Future<void> deleteShippingCity(String appId, String cityId) async =>
+      throw UnimplementedError();
+
   final List<String> calls = [];
 
   Paged<OwnerBooking> bookingsPage = const Paged(

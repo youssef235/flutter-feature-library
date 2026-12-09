@@ -167,7 +167,11 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
                     ownerCell(t, _orDash(o.number), flex: 2, strong: true),
                     ownerCell(t, o.sourceLabel, flex: 2),
                     ownerCell(t, '${dashDigits('${o.total}')} ج', flex: 2),
-                    ownerCell(t, _orDash(o.status), flex: 2),
+                    ownerCell(
+                      t,
+                      OrderStatus.parse(o.status)?.label ?? _orDash(o.status),
+                      flex: 2,
+                    ),
                     ownerCell(t, _day(o.placedAt), flex: 3),
                   ],
                 ),

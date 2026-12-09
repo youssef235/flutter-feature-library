@@ -191,4 +191,63 @@ class FakeOwnerAdminApi implements OwnerAdminApi {
     _maybeThrow();
     return membersPage.items.first;
   }
+
+  List<ShippingCity> citiesList = const [];
+
+  @override
+  Future<List<ShippingCity>> shippingCities(String appId) async {
+    calls.add('shippingCities');
+    _maybeThrow();
+    return citiesList;
+  }
+
+  @override
+  Future<ShippingCity> createShippingCity(
+    String appId, {
+    required String name,
+    required num price,
+  }) async {
+    calls.add('createCity:$name:$price');
+    _maybeThrow();
+    final city = ShippingCity(
+      id: 'cty-${citiesList.length + 1}',
+      name: name,
+      price: price,
+      position: citiesList.length,
+    );
+    citiesList = [...citiesList, city];
+    return city;
+  }
+
+  @override
+  Future<ShippingCity> updateShippingCity(
+    String appId,
+    String cityId, {
+    String? name,
+    num? price,
+  }) async {
+    calls.add('updateCity:$cityId:${name ?? '-'}:${price ?? '-'}');
+    _maybeThrow();
+    final old = citiesList.firstWhere((c) => c.id == cityId);
+    final city = ShippingCity(
+      id: old.id,
+      name: name ?? old.name,
+      price: price ?? old.price,
+      position: old.position,
+    );
+    citiesList = [
+      for (final c in citiesList) c.id == cityId ? city : c,
+    ];
+    return city;
+  }
+
+  @override
+  Future<void> deleteShippingCity(String appId, String cityId) async {
+    calls.add('deleteCity:$cityId');
+    _maybeThrow();
+    citiesList = [
+      for (final c in citiesList)
+        if (c.id != cityId) c,
+    ];
+  }
 }
