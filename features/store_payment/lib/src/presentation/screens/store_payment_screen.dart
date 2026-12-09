@@ -44,10 +44,6 @@ class StorePaymentScreen extends StatelessWidget {
     return BlocBuilder<StorePaymentCubit, StorePaymentState>(
       builder: (context, state) {
         final cubit = context.read<StorePaymentCubit>();
-        // The card is only payable when the server offers a card method.
-        final cardAvailable = state.methods.any(
-          (m) => m.kind == StorePaymentKind.card,
-        );
         if (state.status == StorePaymentStatus.loading ||
             state.status == StorePaymentStatus.failure ||
             state.completed) {
@@ -210,16 +206,18 @@ class StorePaymentScreen extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 14),
+                    // Paying by card is the app's own Paymob setup, not
+                    // something the customer must own first: a customer with
+                    // no card on file pays on Paymob's own page. Gating this
+                    // on saved methods kept every new customer from paying
+                    // online, and blamed the owner's keys for it.
                     _MethodTile(
                       title: 'بطاقة',
-                      subtitle: cardAvailable
-                          ? 'الدفع أونلاين على Paymob'
-                          : 'محتاج مفاتيح Paymob من لوحة التحكم',
+                      subtitle: 'الدفع أونلاين على Paymob',
                       icon: Icons.credit_card,
                       selected:
-                          cardAvailable &&
                           state.choice == StorePaymentChoice.savedCard,
-                      enabled: cardAvailable,
+                      enabled: true,
                       onTap: () => cubit.select(StorePaymentChoice.savedCard),
                     ),
                     _MethodTile(

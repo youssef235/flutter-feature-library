@@ -117,8 +117,8 @@ void main() {
     expect(find.text('ادفع'), findsOneWidget);
   });
 
-  testWidgets('without a card method the card says what it needs and the '
-      'cash option is the one selected', (tester) async {
+  testWidgets('a customer with no saved card still pays by card: the card is '
+      'offered and paying reaches Paymob', (tester) async {
     await tester.runAsync(() async {
       await fake.remove('u1', 1);
       await cubit.loadFor('u1', total: 4292, orderNumber: 'SO-1');
@@ -133,10 +133,11 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('محتاج مفاتيح Paymob من لوحة التحكم'), findsOneWidget);
+    // The customer's own screen never mentions the owner's Paymob keys.
+    expect(find.text('محتاج مفاتيح Paymob من لوحة التحكم'), findsNothing);
+    expect(find.text('الدفع أونلاين على Paymob'), findsOneWidget);
     expect(cubit.state.choice, StorePaymentChoice.cashOnDelivery);
 
-    // Asking for the card anyway says why, instead of spinning or paying.
     await tester.runAsync(() async {
       await cubit.select(StorePaymentChoice.savedCard);
       await cubit.pay();
@@ -150,7 +151,12 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(cubit.state.paying, isFalse);
-    expect(cubit.state.intent, isNull);
+    // It went on to Paymob instead of refusing the card.
+    expect(cubit.state.intentError, isNull);
+    expect(
+      cubit.state.completed || cubit.state.intent != null,
+      isTrue,
+      reason: 'the card path must reach Paymob, not stop at a refusal',
+    );
   });
 }

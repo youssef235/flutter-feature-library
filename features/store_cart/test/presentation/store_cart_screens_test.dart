@@ -105,9 +105,10 @@ void main() {
     expect(find.text('الشحن'), findsOneWidget);
     // The count is lines, not pieces: four pieces in three lines.
     expect(find.text('المنتجات (٣)'), findsOneWidget);
-    // With no server payment methods the card row still shows, and says
-    // what it needs instead of vanishing.
-    expect(find.byKey(const Key('checkout.card.unavailable')), findsOneWidget);
+    // A store with no payment setup shows no card row at all: no dead
+    // option, and nothing about the owner's keys on the customer's screen.
+    expect(find.byKey(const Key('checkout.card.unavailable')), findsNothing);
+    expect(find.textContaining('Paymob'), findsNothing);
     expect(find.text('طريقة الدفع'), findsOneWidget);
 
     await tester.runAsync(() => cubit.confirmOrder());

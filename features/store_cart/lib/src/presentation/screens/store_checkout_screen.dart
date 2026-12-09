@@ -343,65 +343,6 @@ class StoreCheckoutScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                        // The online card is listed even when the store has
-                        // no payment keys: a hidden option left the owner
-                        // with no way to see that card payment was never
-                        // offered, and no way to learn what it needs.
-                        if (!state.paymentMethods.any(
-                          (m) => m.contains('بطاقة') || m.contains('Paymob'),
-                        ))
-                          Column(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 18,
-                                      height: 18,
-                                      decoration: BoxDecoration(
-                                        border: Border.all(
-                                          color: Midnight.line,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'بطاقة — الدفع أونلاين على Paymob',
-                                            style: MidnightType.body.copyWith(
-                                              color: Midnight.muted,
-                                            ),
-                                          ),
-                                          Text(
-                                            'محتاج مفاتيح Paymob من لوحة التحكم',
-                                            key: const Key(
-                                              'checkout.card.unavailable',
-                                            ),
-                                            style: MidnightType.micro.copyWith(
-                                              color: Midnight.muted,
-                                              letterSpacing: 0,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Divider(
-                                height: 1,
-                                thickness: 1,
-                                color: Midnight.line,
-                              ),
-                            ],
-                          ),
                         _SectionTitle(
                           'المنتجات (${cartArabicDigits('${cart.entries.length}')})',
                         ),
