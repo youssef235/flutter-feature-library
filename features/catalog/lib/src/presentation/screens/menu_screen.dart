@@ -179,6 +179,10 @@ class _Ready extends StatelessWidget {
                           showRating: showRating,
                           onTap: onItemTap,
                           keyPrefix: 'catalog.new.',
+                          isFavorite: (id) => state.favoriteIds.contains(id),
+                          onToggleFavorite: (item) => context
+                              .read<CatalogCubit>()
+                              .toggleFavorite(item),
                         ),
                         const SizedBox(height: 18),
                         _SectionTitle('الأكثر طلبًا'),
@@ -187,6 +191,10 @@ class _Ready extends StatelessWidget {
                           showRating: showRating,
                           onTap: onItemTap,
                           keyPrefix: 'catalog.card.',
+                          isFavorite: (id) => state.favoriteIds.contains(id),
+                          onToggleFavorite: (item) => context
+                              .read<CatalogCubit>()
+                              .toggleFavorite(item),
                         ),
                         const SizedBox(height: 18),
                         _SectionTitle('كل الأصناف'),
@@ -483,12 +491,19 @@ class _DishGrid extends StatelessWidget {
     required this.showRating,
     required this.onTap,
     this.keyPrefix = 'catalog.item.',
+    this.isFavorite,
+    this.onToggleFavorite,
   });
 
   final List<MenuItem> items;
   final bool showRating;
   final ValueChanged<String> onTap;
   final String keyPrefix;
+
+  /// Null [onToggleFavorite] hides every heart, so no button is drawn that
+  /// cannot work.
+  final bool Function(String itemId)? isFavorite;
+  final void Function(MenuItem item)? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -515,6 +530,10 @@ class _DishGrid extends StatelessWidget {
                   width: cardWidth,
                   showRating: showRating,
                   keyPrefix: keyPrefix,
+                  isFavorite: isFavorite?.call(item.id) ?? false,
+                  onToggleFavorite: onToggleFavorite == null
+                      ? null
+                      : () => onToggleFavorite!(item),
                   onTap: () => onTap(item.id),
                 ),
               ),
@@ -532,6 +551,8 @@ class _DishCard extends StatelessWidget {
     required this.showRating,
     required this.onTap,
     this.keyPrefix = 'catalog.item.',
+    this.isFavorite = false,
+    this.onToggleFavorite,
   });
 
   final MenuItem item;
@@ -539,6 +560,8 @@ class _DishCard extends StatelessWidget {
   final bool showRating;
   final VoidCallback onTap;
   final String keyPrefix;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -579,6 +602,32 @@ class _DishCard extends StatelessWidget {
                         item.badge!,
                         style: MidnightType.badge.copyWith(
                           color: Midnight.brandInk,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (onToggleFavorite != null)
+                  PositionedDirectional(
+                    top: 8,
+                    end: 8,
+                    child: GestureDetector(
+                      key: Key('catalog.cardheart.${item.id}'),
+                      onTap: onToggleFavorite,
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: isFavorite
+                              ? Midnight.surface
+                              : const Color(0xCC0F172A),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_border,
+                          size: 16,
+                          color: isFavorite ? Midnight.action : Colors.white,
                         ),
                       ),
                     ),
