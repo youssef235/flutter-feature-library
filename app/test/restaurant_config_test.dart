@@ -11,6 +11,10 @@ void main() {
         env: '',
         appTitle: 'T',
       ),
+      'T',
+    );
+    expect(
+      RestaurantDefaults.nameFor(template: 'restaurant', env: '', appTitle: ''),
       'مطعم الشرق',
     );
   });

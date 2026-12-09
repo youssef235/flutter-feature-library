@@ -310,6 +310,7 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
     text: widget.address?.details ?? '',
   );
   bool _busy = false;
+  String? _error;
 
   bool get _valid =>
       _label.text.trim().isNotEmpty && _details.text.trim().isNotEmpty;
@@ -333,8 +334,13 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
             _details.text.trim(),
           );
     if (!mounted) return;
-    if (ok) Navigator.of(context).pop();
-    setState(() => _busy = false);
+    if (ok) {
+      Navigator.of(context).pop();
+    }
+    setState(() {
+      _busy = false;
+      _error = ok ? null : 'مقدرناش نحفظ العنوان. جرّب تاني.';
+    });
   }
 
   @override
@@ -359,6 +365,24 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
               decoration: const InputDecoration(labelText: 'العنوان بالتفصيل'),
               onChanged: (_) => setState(() {}),
             ),
+            if (!_valid)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  'اكتب اسم العنوان والعنوان بالتفصيل عشان تقدر تحفظ',
+                  key: const Key('addresses.hint'),
+                  style: TextStyle(fontSize: 12, color: Midnight.muted),
+                ),
+              ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  _error!,
+                  key: const Key('addresses.error'),
+                  style: TextStyle(fontSize: 12, color: Midnight.danger),
+                ),
+              ),
           ],
         ),
         actions: [

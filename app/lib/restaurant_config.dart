@@ -27,5 +27,12 @@ class RestaurantDefaults {
     required String template,
     required String env,
     required String appTitle,
-  }) => env.isNotEmpty ? env : (appliesTo(template) ? name : appTitle);
+  }) =>
+      env.isNotEmpty
+      ? env
+      // The app's own name beats the template's sample name: a real order must
+      // not be stamped with «مطعم الشرق» just because nothing was set at build.
+      : (appTitle.isNotEmpty
+            ? appTitle
+            : (appliesTo(template) ? name : appTitle));
 }

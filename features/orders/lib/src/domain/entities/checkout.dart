@@ -57,7 +57,10 @@ final class CheckoutDraft {
   /// Cash on delivery is the only payment method until a provider exists.
   static const String defaultPaymentLabel = 'الدفع عند الاستلام';
 
-  bool get canConfirm => addressLabel != null && addressLabel!.isNotEmpty;
+  /// Pickup needs no address: the customer collects the order themselves.
+  bool get canConfirm =>
+      speed == DeliverySpeed.pickup ||
+      (addressLabel != null && addressLabel!.isNotEmpty);
 
   double get total =>
       cart.subtotal - cart.discount + speed.fee + cart.serviceFee;
