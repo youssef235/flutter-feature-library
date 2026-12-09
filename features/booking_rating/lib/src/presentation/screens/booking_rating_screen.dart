@@ -104,21 +104,29 @@ class BookingRatingScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           for (var i = 1; i <= 5; i++)
-                            GestureDetector(
-                              key: Key('star_$i'),
-                              onTap: () => cubit.setStars(i),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                ),
-                                child: Icon(
-                                  i <= state.stars
-                                      ? Icons.star
-                                      : Icons.star_border,
-                                  size: 42,
-                                  color: i <= state.stars
-                                      ? Midnight.action
-                                      : Midnight.muted,
+                            // A star drawn as an icon has no name of its own:
+                            // a customer on a screen reader hears «زر» five
+                            // times and cannot rate at all.
+                            Semantics(
+                              button: true,
+                              selected: i <= state.stars,
+                              label: '${_arabicCount(i)} نجوم',
+                              child: GestureDetector(
+                                key: Key('star_$i'),
+                                onTap: () => cubit.setStars(i),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5,
+                                  ),
+                                  child: Icon(
+                                    i <= state.stars
+                                        ? Icons.star
+                                        : Icons.star_border,
+                                    size: 42,
+                                    color: i <= state.stars
+                                        ? Midnight.action
+                                        : Midnight.muted,
+                                  ),
                                 ),
                               ),
                             ),
@@ -273,3 +281,12 @@ class _Chip extends StatelessWidget {
     ),
   );
 }
+
+/// The Arabic word for a star count, so the row reads «١ نجوم»…«٥ نجوم».
+String _arabicCount(int n) => switch (n) {
+  1 => '١',
+  2 => '٢',
+  3 => '٣',
+  4 => '٤',
+  _ => '٥',
+};
