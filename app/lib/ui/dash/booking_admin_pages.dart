@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../apps_store.dart';
 import '../../booking_admin_api.dart';
+import '../../owner_admin_api.dart';
 import 'shell.dart';
 import 'store_pages.dart' show StoreMessage;
 
@@ -2375,6 +2376,7 @@ class DashBookingChatsPage extends StatefulWidget {
     required this.app,
     required this.store,
     this.api,
+    this.ownerApi,
   });
 
   final Dash t;
@@ -2384,6 +2386,10 @@ class DashBookingChatsPage extends StatefulWidget {
   /// A test's fake; a real build reads the app's own connection.
   final BookingAdminApi? api;
 
+  /// Where the customer's name comes from. A test's fake, or the app's own
+  /// connection; without it the account id stays on screen.
+  final OwnerAdminApi? ownerApi;
+
   @override
   State<DashBookingChatsPage> createState() => _DashBookingChatsPageState();
 }
@@ -2392,6 +2398,7 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
   final _reply = TextEditingController();
   List<BookingChatSummary> _chats = const [];
   List<BookingChatMessage> _thread = const [];
+  Map<String, String> _names = const {};
   String? _openUserId;
   bool _loading = true;
   bool _busy = false;
@@ -2433,9 +2440,11 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
     });
     try {
       final chats = await api.chats(widget.app.id);
+      final names = await _customerNames();
       if (!mounted) return;
       setState(() {
         _chats = chats;
+        _names = names;
         _loading = false;
       });
     } catch (e) {
@@ -2446,6 +2455,26 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
       });
     }
   }
+
+  /// The account id arrives with the chat; the customers list is where a name
+  /// comes from. A failed join leaves the id on screen, never a name invented
+  /// from it.
+  Future<Map<String, String>> _customerNames() async {
+    final api = widget.ownerApi ?? ownerApiOf(widget.store);
+    if (api == null) return const {};
+    try {
+      final page = await api.customers(widget.app.id, size: 100);
+      return {
+        for (final c in page.items)
+          if (c.userId.isNotEmpty) c.userId: c.name,
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// The customer's name, else the account id the server sent.
+  String _nameOf(String userId) => _names[userId] ?? userId;
 
   Future<void> _open(BookingChatSummary chat) async {
     final api = _api;
@@ -2548,7 +2577,7 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
                   child: Text(
-                    'المحادثة مع $open',
+                    'المحادثة مع ${_nameOf(open)}',
                     style: t.p(12.5, FontWeight.w600, t.ink),
                   ),
                 ),
@@ -2660,7 +2689,7 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(chat.userId, style: t.p(12.5, FontWeight.w600)),
+                  Text(_nameOf(chat.userId), style: t.p(12.5, FontWeight.w600)),
                   const SizedBox(height: 2),
                   Text(
                     chat.lastText.isEmpty ? 'مفيش رسايل' : chat.lastText,
@@ -2691,6 +2720,7 @@ class DashBookingRemindersPage extends StatefulWidget {
     required this.app,
     required this.store,
     this.api,
+    this.ownerApi,
   });
 
   final Dash t;
@@ -2700,6 +2730,10 @@ class DashBookingRemindersPage extends StatefulWidget {
   /// A test's fake; a real build reads the app's own connection.
   final BookingAdminApi? api;
 
+  /// Where the customer's name comes from. A test's fake, or the app's own
+  /// connection; without it the account id stays on screen.
+  final OwnerAdminApi? ownerApi;
+
   @override
   State<DashBookingRemindersPage> createState() =>
       _DashBookingRemindersPageState();
@@ -2707,6 +2741,7 @@ class DashBookingRemindersPage extends StatefulWidget {
 
 class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
   List<BookingReminderPrefs> _items = const [];
+  Map<String, String> _names = const {};
   bool _loading = true;
   bool _busy = false;
   String? _error;
@@ -2735,9 +2770,11 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
     });
     try {
       final items = await api.reminders(widget.app.id);
+      final names = await _customerNames();
       if (!mounted) return;
       setState(() {
         _items = items;
+        _names = names;
         _loading = false;
       });
     } catch (e) {
@@ -2748,6 +2785,26 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
       });
     }
   }
+
+  /// The account id arrives with the prefs; the customers list is where a name
+  /// comes from. A failed join leaves the id on screen, never a name invented
+  /// from it.
+  Future<Map<String, String>> _customerNames() async {
+    final api = widget.ownerApi ?? ownerApiOf(widget.store);
+    if (api == null) return const {};
+    try {
+      final page = await api.customers(widget.app.id, size: 100);
+      return {
+        for (final c in page.items)
+          if (c.userId.isNotEmpty) c.userId: c.name,
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// The customer's name, else the account id the server sent.
+  String _nameOf(String userId) => _names[userId] ?? userId;
 
   Future<void> _save(
     BookingReminderPrefs item, {
@@ -2829,7 +2886,10 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                    child: Text(item.userId, style: t.p(12.5, FontWeight.w600)),
+                    child: Text(
+                      _nameOf(item.userId),
+                      style: t.p(12.5, FontWeight.w600),
+                    ),
                   ),
                   Container(height: 1, color: t.line),
                   _switchRow(

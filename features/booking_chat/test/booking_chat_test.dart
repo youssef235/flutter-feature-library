@@ -25,6 +25,17 @@ void main() {
     expect(thread.messages.single.text, 'أهلاً');
   });
 
+  test('a label the dashboard wrote in Latin digits reads in Arabic-Indic', () {
+    final thread = ChatDto.fromJson(const {
+      'messages': [
+        {'id': 'm1', 'from': 'user', 'text': 'أ', 'timeLabel': '٩:٠٦ م'},
+        {'id': 'm2', 'from': 'venue', 'text': 'ب', 'timeLabel': '9:09 م'},
+      ],
+    });
+    expect(thread.messages.first.timeLabel, '٩:٠٦ م');
+    expect(thread.messages.last.timeLabel, '٩:٠٩ م');
+  });
+
   setUp(() {
     eventBus = EventBus();
     cubit = BookingChatCubit(

@@ -1,10 +1,13 @@
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/booking_admin_api.dart';
+import 'package:banna_app/owner_admin_api.dart';
+import 'package:banna_app/store_admin_api.dart' show Paged;
 import 'package:banna_app/ui/dash/booking_admin_pages.dart';
 import 'package:banna_app/ui/dash/shell.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_owner_admin_api.dart';
 import 'support/memory_apps_api.dart';
 
 class _Fake implements BookingAdminApi {
@@ -170,5 +173,73 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.calls, contains('save:au_1:true:null:null'));
+  });
+
+  testWidgets('the chat row shows the customer name, not the account id', (
+    tester,
+  ) async {
+    final owner = FakeOwnerAdminApi()
+      ..customersPage = const Paged(
+        items: [OwnerCustomer(userId: 'au_1', displayName: 'سارة', email: '')],
+        page: 0,
+        size: 20,
+        total: 1,
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: SingleChildScrollView(
+              child: DashBookingChatsPage(
+                t: Dash.of(context),
+                app: _app(),
+                store: AppsStore.memory(api: MemoryAppsApi()),
+                api: _Fake(),
+                ownerApi: owner,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('سارة'), findsOneWidget);
+    expect(find.text('au_1'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('booking.chat.open.au_1')));
+    await tester.pumpAndSettle();
+    expect(find.text('المحادثة مع سارة'), findsOneWidget);
+  });
+
+  testWidgets('the reminders row shows the customer name too', (tester) async {
+    final owner = FakeOwnerAdminApi()
+      ..customersPage = const Paged(
+        items: [OwnerCustomer(userId: 'au_1', displayName: 'سارة', email: '')],
+        page: 0,
+        size: 20,
+        total: 1,
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: SingleChildScrollView(
+              child: DashBookingRemindersPage(
+                t: Dash.of(context),
+                app: _app(),
+                store: AppsStore.memory(api: MemoryAppsApi()),
+                api: _Fake(),
+                ownerApi: owner,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('سارة'), findsOneWidget);
+    expect(find.text('au_1'), findsNothing);
   });
 }
