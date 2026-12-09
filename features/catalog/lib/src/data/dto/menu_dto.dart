@@ -14,11 +14,15 @@ final class MenuDto {
         restaurant: Restaurant(
           id: restaurant['id'] as String,
           name: restaurant['name'] as String,
-          cuisines: restaurant['cuisines'] as String,
-          rating: (restaurant['rating'] as num).toDouble(),
-          ratingCount: restaurant['ratingCount'] as int,
-          deliveryTime: restaurant['deliveryTime'] as String,
-          deliveryFee: (restaurant['deliveryFee'] as num).toDouble(),
+          // A restaurant the owner has just created answers with empty or
+          // absent strings and zero counts. Reading them as required made the
+          // whole menu fail to parse, and the preview then showed the design's
+          // sample menu instead of the owner's own.
+          cuisines: (restaurant['cuisines'] as String?) ?? '',
+          rating: (restaurant['rating'] as num?)?.toDouble() ?? 0,
+          ratingCount: (restaurant['ratingCount'] as num?)?.toInt() ?? 0,
+          deliveryTime: (restaurant['deliveryTime'] as String?) ?? '',
+          deliveryFee: (restaurant['deliveryFee'] as num?)?.toDouble() ?? 0,
         ),
         categories: [
           for (final c in json['categories'] as List<dynamic>)
@@ -39,7 +43,9 @@ final class MenuDto {
     id: json['id'] as String,
     categoryId: json['categoryId'] as String,
     name: json['name'] as String,
-    description: json['description'] as String,
+    // Optional on the wire: a dish saved from the dashboard without a
+    // description answers null, and one null used to drop the whole menu.
+    description: (json['description'] as String?) ?? '',
     price: (json['price'] as num).toDouble(),
     originalPrice: (json['originalPrice'] as num?)?.toDouble(),
     badge: json['badge'] as String?,

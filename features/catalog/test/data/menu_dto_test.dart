@@ -75,4 +75,45 @@ void main() {
       expect(plain.sizes, isEmpty);
     });
   });
+
+    test('parses an app menu the owner just started', () {
+      // A restaurant created a minute ago: no description on the dish, no
+      // cuisines or delivery line, zero counts. The dashboard writes exactly
+      // this, and reading it as required dropped the whole menu to the sample.
+      final fresh = <String, dynamic>{
+        'restaurant': {
+          'id': 'rest-app',
+          'name': 'غالي',
+          'cuisines': '',
+          'rating': 0,
+          'ratingCount': 0,
+          'deliveryTime': '',
+          'deliveryFee': 0,
+        },
+        'categories': [
+          {'id': 'cat-1', 'name': 'قسم تجربة'},
+        ],
+        'items': [
+          {
+            'id': 'item-1',
+            'categoryId': 'cat-1',
+            'name': 'صنف تجربة',
+            'description': null,
+            'price': 95,
+            'badge': null,
+            'rating': null,
+            'ratingCount': null,
+            'calories': null,
+            'sizes': [],
+            'extras': [],
+          },
+        ],
+      };
+      final menu = MenuDto.fromJson(fresh).menu;
+      expect(menu.restaurant.name, 'غالي');
+      expect(menu.restaurant.ratingCount, 0);
+      expect(menu.items.single.name, 'صنف تجربة');
+      expect(menu.items.single.description, '');
+      expect(menu.items.single.price, 95);
+    });
 }
