@@ -42,6 +42,8 @@ final class StoreCartViewDto {
         },
         needsCity: json['needsCity'] == true,
         shippingLabel: json['shippingLabel'] as String? ?? '',
+        couponCode: json['couponCode'] as String? ?? '',
+        couponDiscount: (json['couponDiscount'] as num? ?? 0).toDouble(),
       ),
     );
   }

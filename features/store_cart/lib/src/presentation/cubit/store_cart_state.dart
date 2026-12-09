@@ -19,6 +19,8 @@ final class StoreCartState {
     this.checkingOut = false,
     this.lastOrder,
     this.errorMessage,
+    this.couponBusy = false,
+    this.couponError,
   });
 
   final StoreCartStatus status;
@@ -49,6 +51,13 @@ final class StoreCartState {
   final StoreCheckoutResult? lastOrder;
   final String? errorMessage;
 
+  /// True while the server is checking a coupon code, so the button waits
+  /// instead of sending the same code twice.
+  final bool couponBusy;
+
+  /// The server's own words when it refused the code; the cart stays as it is.
+  final String? couponError;
+
   StoreCartState copyWith({
     StoreCartStatus? status,
     StoreCartView? cart,
@@ -62,6 +71,8 @@ final class StoreCartState {
     bool? checkingOut,
     StoreCheckoutResult? Function()? lastOrder,
     String? Function()? errorMessage,
+    bool? couponBusy,
+    String? Function()? couponError,
   }) => StoreCartState(
     status: status ?? this.status,
     cart: cart ?? this.cart,
@@ -75,5 +86,7 @@ final class StoreCartState {
     checkingOut: checkingOut ?? this.checkingOut,
     lastOrder: lastOrder != null ? lastOrder() : this.lastOrder,
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+    couponBusy: couponBusy ?? this.couponBusy,
+    couponError: couponError != null ? couponError() : this.couponError,
   );
 }

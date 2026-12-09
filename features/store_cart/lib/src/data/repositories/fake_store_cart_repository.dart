@@ -107,6 +107,10 @@ final class FakeStoreCartRepository implements StoreCartRepository {
   var _nextId = 4;
   var _orders = 1000;
 
+  /// The one code this fake honours, mirroring the store's own 10% coupon.
+  static const _knownCode = 'STORE10';
+  String _couponCode = '';
+
   /// Sample catalog prices so add() resolves server-side like the backend.
   static const Map<String, ({String name, double price, double? old})>
   _catalog = {
@@ -132,6 +136,9 @@ final class FakeStoreCartRepository implements StoreCartRepository {
           : s + (old - e.unitPrice) * e.quantity;
     });
     final discounted = subtotal - discount;
+    final couponDiscount = _couponCode.isEmpty
+        ? 0.0
+        : double.parse((discounted * 0.1).toStringAsFixed(2));
     final remaining = _threshold <= 0
         ? 0.0
         : (discounted >= _threshold ? 0.0 : _threshold - discounted);
@@ -145,12 +152,14 @@ final class FakeStoreCartRepository implements StoreCartRepository {
       seasonDiscount: discount,
       shippingMethod: method,
       shippingCost: shippingCost,
-      total: discounted + shippingCost,
+      total: discounted - couponDiscount + shippingCost,
       freeShippingThreshold: _threshold,
       remainingForFreeShipping: remaining,
       shippingCity: city,
       needsCity: needsCity,
       shippingLabel: method.label,
+      couponCode: _couponCode,
+      couponDiscount: couponDiscount,
     );
   }
 
@@ -227,6 +236,32 @@ final class FakeStoreCartRepository implements StoreCartRepository {
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     _entries.removeWhere((e) => e.id == entryId);
+    return _view(shipping, cityId: cityId);
+  }
+
+  @override
+  Future<StoreCartView> applyCoupon(
+    String userId,
+    String code,
+    ShippingMethod shipping, {
+    String? cityId,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    if (code.trim().toUpperCase() != _knownCode) {
+      throw const StoreCartException('coupon_not_found', 'الكود ده مش موجود');
+    }
+    _couponCode = code.trim().toUpperCase();
+    return _view(shipping, cityId: cityId);
+  }
+
+  @override
+  Future<StoreCartView> removeCoupon(
+    String userId,
+    ShippingMethod shipping, {
+    String? cityId,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    _couponCode = '';
     return _view(shipping, cityId: cityId);
   }
 

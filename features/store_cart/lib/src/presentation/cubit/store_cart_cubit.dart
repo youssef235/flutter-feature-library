@@ -188,6 +188,55 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     await _refresh(userId);
   }
 
+  /// Applies the customer's code. The server checks it and owns the discount;
+  /// the cart it answers is the truth, and a refused code leaves it alone.
+  Future<void> applyCoupon(String code) async {
+    final userId = state.userId;
+    final trimmed = code.trim();
+    if (userId == null || trimmed.isEmpty || state.couponBusy) return;
+    emit(state.copyWith(couponBusy: true, couponError: () => null));
+    try {
+      final cart = await _repository.applyCoupon(
+        userId,
+        trimmed,
+        _shipping,
+        cityId: state.selectedCity?.id,
+      );
+      emit(
+        state.copyWith(
+          status: StoreCartStatus.ready,
+          cart: cart,
+          couponBusy: false,
+        ),
+      );
+    } on StoreCartException catch (e) {
+      emit(state.copyWith(couponBusy: false, couponError: () => e.message));
+    }
+  }
+
+  /// Takes the coupon off the cart, through the server that priced it.
+  Future<void> removeCoupon() async {
+    final userId = state.userId;
+    if (userId == null || state.couponBusy) return;
+    emit(state.copyWith(couponBusy: true, couponError: () => null));
+    try {
+      final cart = await _repository.removeCoupon(
+        userId,
+        _shipping,
+        cityId: state.selectedCity?.id,
+      );
+      emit(
+        state.copyWith(
+          status: StoreCartStatus.ready,
+          cart: cart,
+          couponBusy: false,
+        ),
+      );
+    } on StoreCartException catch (e) {
+      emit(state.copyWith(couponBusy: false, couponError: () => e.message));
+    }
+  }
+
   Future<void> _refresh(String userId) async {
     try {
       final cart = await _repository.view(

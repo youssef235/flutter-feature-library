@@ -124,6 +124,44 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
   }
 
   @override
+  Future<StoreCartView> applyCoupon(
+    String userId,
+    String code,
+    ShippingMethod shipping, {
+    String? cityId,
+  }) async {
+    try {
+      final json = await _apiClient.postJson(
+        '${_path(userId)}/coupon?shipping=${shipping.wire}${_city(cityId)}',
+        body: {'code': code},
+      );
+      return StoreCartViewDto.fromJson(json).view;
+    } on ApiException catch (e) {
+      // 404 is the server's COUPON_NOT_FOUND: the code is not one it honours.
+      if (e.statusCode == 404) {
+        throw const StoreCartException('coupon_not_found', 'الكود ده مش موجود');
+      }
+      throw _failure(e);
+    }
+  }
+
+  @override
+  Future<StoreCartView> removeCoupon(
+    String userId,
+    ShippingMethod shipping, {
+    String? cityId,
+  }) async {
+    try {
+      final json = await _apiClient.deleteJson(
+        '${_path(userId)}/coupon?shipping=${shipping.wire}${_city(cityId)}',
+      );
+      return StoreCartViewDto.fromJson(json).view;
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
   Future<StoreCartView> clear(
     String userId,
     ShippingMethod shipping, {

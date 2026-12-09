@@ -130,6 +130,8 @@ final class StoreCartView {
     this.shippingCity,
     this.needsCity = false,
     this.shippingLabel = '',
+    this.couponCode = '',
+    this.couponDiscount = 0,
   });
 
   final List<StoreCartEntry> entries;
@@ -152,6 +154,13 @@ final class StoreCartView {
 
   /// The server's own words for the method: «توصيل» or «استلام من الفرع».
   final String shippingLabel;
+
+  /// The coupon the server accepted for this cart, empty when none is applied.
+  final String couponCode;
+
+  /// What the accepted coupon took off, before shipping. The server computes
+  /// it; the client never does.
+  final double couponDiscount;
 
   int get itemCount => entries.fold(0, (sum, e) => sum + e.quantity);
 }

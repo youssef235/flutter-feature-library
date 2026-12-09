@@ -53,6 +53,23 @@ abstract interface class StoreCartRepository {
     String? cityId,
   });
 
+  /// `POST /api/v1/store-cart/{userId}/coupon?city={cityId}` with the code the
+  /// customer typed. The server checks it and answers the cart with its own
+  /// `couponDiscount`; an unknown code is a [StoreCartException].
+  Future<StoreCartView> applyCoupon(
+    String userId,
+    String code,
+    ShippingMethod shipping, {
+    String? cityId,
+  });
+
+  /// `DELETE` the same route: the cart goes back to its undiscounted total.
+  Future<StoreCartView> removeCoupon(
+    String userId,
+    ShippingMethod shipping, {
+    String? cityId,
+  });
+
   Future<StoreCartView> clear(
     String userId,
     ShippingMethod shipping, {

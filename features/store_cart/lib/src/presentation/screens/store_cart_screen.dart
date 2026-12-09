@@ -217,9 +217,9 @@ class StoreCartScreen extends StatelessWidget {
                   ),
                   Divider(height: 1, thickness: 1, color: Midnight.line),
                 ],
-                // The promo-code row is hidden until applying a coupon is
-                // backed by the server (no decorative control).
                 const SizedBox(height: 20),
+                _CouponRow(state: state, cubit: cubit),
+                const SizedBox(height: 16),
                 _SummaryRow(
                   label: 'المجموع الفرعي',
                   value: cartFormatPrice(cart.subtotal),
@@ -228,6 +228,13 @@ class StoreCartScreen extends StatelessWidget {
                   _SummaryRow(
                     label: 'خصم تخفيضات الموسم',
                     value: '${cartFormatPrice(cart.seasonDiscount)}',
+                    accent: true,
+                  ),
+                if (cart.couponDiscount > 0)
+                  _SummaryRow(
+                    key: const Key('cart.coupon.discount'),
+                    label: 'خصم كود الخصم',
+                    value: '−${cartFormatPrice(cart.couponDiscount)}',
                     accent: true,
                   ),
                 _SummaryRow(
@@ -326,6 +333,7 @@ class _Step extends StatelessWidget {
 
 class _SummaryRow extends StatelessWidget {
   const _SummaryRow({
+    super.key,
     required this.label,
     required this.value,
     this.bold = false,
@@ -442,6 +450,104 @@ class _CheckoutBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// سطر كود الخصم: the customer types a code, the server checks it and prices
+/// the discount. The row shows the server's own answer, never a guess.
+class _CouponRow extends StatefulWidget {
+  const _CouponRow({required this.state, required this.cubit});
+
+  final StoreCartState state;
+  final StoreCartCubit cubit;
+
+  @override
+  State<_CouponRow> createState() => _CouponRowState();
+}
+
+class _CouponRowState extends State<_CouponRow> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final applied = widget.state.cart?.couponCode ?? '';
+    if (applied.isNotEmpty) {
+      return Row(
+        children: [
+          Expanded(
+            child: Text(
+              'كود الخصم: $applied',
+              key: const Key('cart.coupon.applied'),
+              style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+            ),
+          ),
+          TextButton(
+            key: const Key('cart.coupon.remove'),
+            onPressed: widget.state.couponBusy ? null : widget.cubit.removeCoupon,
+            child: Text(
+              'إزالة',
+              style: MidnightType.link.copyWith(color: Midnight.accent),
+            ),
+          ),
+        ],
+      );
+    }
+    final error = widget.state.couponError ?? '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                key: const Key('cart.coupon.field'),
+                controller: _controller,
+                textInputAction: TextInputAction.done,
+                onSubmitted: widget.cubit.applyCoupon,
+                style: MidnightType.body.copyWith(color: Midnight.ink),
+                decoration: InputDecoration(
+                  hintText: 'كود الخصم',
+                  hintStyle: MidnightType.body.copyWith(color: Midnight.muted),
+                  isDense: true,
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Midnight.line),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Midnight.accent),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              key: const Key('cart.coupon.apply'),
+              onPressed: widget.state.couponBusy
+                  ? null
+                  : () => widget.cubit.applyCoupon(_controller.text),
+              child: Text(
+                widget.state.couponBusy ? 'بيتأكد…' : 'تطبيق',
+                style: MidnightType.link.copyWith(color: Midnight.accent),
+              ),
+            ),
+          ],
+        ),
+        if (error.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              error,
+              key: const Key('cart.coupon.error'),
+              style: MidnightType.label.copyWith(color: Midnight.ink),
+            ),
+          ),
+      ],
     );
   }
 }
