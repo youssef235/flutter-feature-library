@@ -199,6 +199,17 @@ Future<void> main() async {
         ? null
         : SpringBootBookingChatRepository(apiClient: apiClient),
   )..init(context);
+  // The menu is built before the list so the support chat can name the
+  // business the catalog actually loads, not a build-time title.
+  final catalog = CatalogFeature(
+    repository: previewRepository(
+      preview: previewMode,
+      live: apiClient == null
+          ? null
+          : SpringBootCatalogRepository(apiClient: apiClient),
+      sample: (live) => PreviewCatalogRepository(live: live),
+    ),
+  )..init(context);
   final features = <FeatureModule>[
     AuthFeature(
       config: AuthConfig(
@@ -247,15 +258,7 @@ Future<void> main() async {
     // and shows nothing when the app has no banners. Only composed when the
     // app actually picked it, so no home calls a path it has no right to.
     if (wantsBanners) BannersFeature()..init(context),
-    CatalogFeature(
-      repository: previewRepository(
-        preview: previewMode,
-        live: apiClient == null
-            ? null
-            : SpringBootCatalogRepository(apiClient: apiClient),
-        sample: (live) => PreviewCatalogRepository(live: live),
-      ),
-    )..init(context),
+    catalog,
     CartFeature(
       repository: apiClient == null
           ? null
@@ -296,6 +299,7 @@ Future<void> main() async {
       repository: apiClient == null
           ? null
           : SpringBootSupportRepository(apiClient: apiClient),
+      nameOf: () => catalog.cubit.state.menu?.restaurant.name ?? '',
     )..init(context),
     StoreCatalogFeature(
       cartRoute: StoreCartFeature.homeRoute,

@@ -31,9 +31,14 @@ const quickReplies = ['وين طلبي؟', 'مشكلة في الدفع', 'تعد
 /// timestamps, quick replies, and a composer. Arabic-first RTL, pure UI
 /// (rule 12).
 class SupportScreen extends StatefulWidget {
-  const SupportScreen({super.key, required this.config});
+  const SupportScreen({super.key, required this.config, this.nameOf});
 
   final SupportConfig config;
+
+  /// The business this chat belongs to, read when the header builds: the
+  /// host passes the name its catalog loaded, so the header never names a
+  /// business the customer is not in.
+  final String Function()? nameOf;
 
   @override
   State<SupportScreen> createState() => _SupportScreenState();
@@ -61,7 +66,7 @@ class _SupportScreenState extends State<SupportScreen> {
       child: Column(
         children: [
           const SizedBox(height: 12),
-          const _AgentHeader(),
+          _AgentHeader(nameOf: widget.nameOf),
           Expanded(
             child: BlocBuilder<SupportCubit, SupportState>(
               builder: (context, state) {
@@ -188,7 +193,16 @@ class _SupportScreenState extends State<SupportScreen> {
 /// The agent header (ro4): دعم مطعم الشرق, and the
 /// presence line متصل الآن — بيرد خلال دقيقة.
 class _AgentHeader extends StatelessWidget {
-  const _AgentHeader();
+  const _AgentHeader({this.nameOf});
+
+  final String Function()? nameOf;
+
+  /// «دعم <the business>», or «الدعم» when the host has no name yet: the
+  /// header never guesses a business name.
+  String get _title {
+    final name = (nameOf?.call() ?? '').trim();
+    return name.isEmpty ? 'الدعم' : 'دعم $name';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +228,7 @@ class _AgentHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'دعم مطعم الشرق',
+                    _title,
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 14,

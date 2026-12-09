@@ -7,10 +7,11 @@ import 'package:material_ui/material_ui.dart';
 Widget _app(
   SupportCubit cubit, {
   SupportConfig config = const SupportConfig(),
+  String Function()? nameOf,
 }) => MaterialApp(
   home: BlocProvider.value(
     value: cubit,
-    child: SupportScreen(config: config),
+    child: SupportScreen(config: config, nameOf: nameOf),
   ),
 );
 
@@ -34,7 +35,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_app(cubit));
+    await tester.pumpWidget(_app(cubit, nameOf: () => 'مطعم الشرق'));
     await tester.pumpAndSettle();
 
     expect(find.text('دعم مطعم الشرق'), findsOneWidget);

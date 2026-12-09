@@ -21,12 +21,17 @@ final class SupportFeature extends FeatureModule {
   SupportFeature({
     SupportRepository? repository,
     this.config = const SupportConfig(),
+    this.nameOf,
   }) : _repositoryOverride = repository;
 
   static const String supportRoute = '/support';
 
   /// The mounted configuration; defaults match module.yaml.
   final SupportConfig config;
+
+  /// The business name the chat header shows. The host reads it from the
+  /// catalog it loaded; null or empty shows «الدعم» alone.
+  final String Function()? nameOf;
 
   final SupportRepository? _repositoryOverride;
   late final SupportRepository _repository;
@@ -58,7 +63,7 @@ final class SupportFeature extends FeatureModule {
   Map<String, WidgetBuilder> get routes => {
     supportRoute: (context) => BlocProvider.value(
       value: _cubit,
-      child: SupportScreen(config: config),
+      child: SupportScreen(config: config, nameOf: nameOf),
     ),
   };
 }
