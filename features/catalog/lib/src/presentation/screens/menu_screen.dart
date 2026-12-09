@@ -35,31 +35,37 @@ class MenuScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MidnightScaffold(
-      tint: MidnightTint.app,
-      bottom: cartBar,
-      child: BlocBuilder<CatalogCubit, CatalogState>(
-        builder: (context, state) {
-          final inset = AppFrameInsets.of(context, maxWidth: 1120);
-          return switch (state.status) {
-            CatalogStatus.initial || CatalogStatus.loading => const Center(
-              child: CircularProgressIndicator(),
-            ),
-            CatalogStatus.failure => ErrorRetry(
-              message: state.errorMessage ?? 'حصلت مشكلة',
-              onRetry: context.read<CatalogCubit>().retry,
-            ),
-            CatalogStatus.ready => _Ready(
-              state: state,
-              inset: inset,
-              showRating: config.showRatings,
-              onItemTap: (id) {
-                context.read<CatalogCubit>().openItem(id);
-                onItemTap(id);
-              },
-            ),
-          };
-        },
+    // The menu is a tab that stays alive, so it re-reads the owner's newest
+    // prices whenever it comes back to the front (and after the app returns
+    // from the background), and the customer can pull it down by hand.
+    return RefreshOnShow(
+      onRefresh: () => context.read<CatalogCubit>().refresh(),
+      child: MidnightScaffold(
+        tint: MidnightTint.app,
+        bottom: cartBar,
+        child: BlocBuilder<CatalogCubit, CatalogState>(
+          builder: (context, state) {
+            final inset = AppFrameInsets.of(context, maxWidth: 1120);
+            return switch (state.status) {
+              CatalogStatus.initial || CatalogStatus.loading => const Center(
+                child: CircularProgressIndicator(),
+              ),
+              CatalogStatus.failure => ErrorRetry(
+                message: state.errorMessage ?? 'حصلت مشكلة',
+                onRetry: context.read<CatalogCubit>().retry,
+              ),
+              CatalogStatus.ready => _Ready(
+                state: state,
+                inset: inset,
+                showRating: config.showRatings,
+                onItemTap: (id) {
+                  context.read<CatalogCubit>().openItem(id);
+                  onItemTap(id);
+                },
+              ),
+            };
+          },
+        ),
       ),
     );
   }
@@ -125,63 +131,68 @@ class _Ready extends StatelessWidget {
         Expanded(
           child: items.isEmpty
               ? (state.isSearching ? const _NoResults() : const _MenuEmpty())
-              : ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    inset,
-                    4,
-                    inset,
-                    MidnightSize.navBar + 16,
-                  ),
-                  children: [
-                    if (state.isSearching) ...[
-                      _SectionTitle('نتائج البحث'),
-                      for (final item in items)
-                        MenuItemCard(
-                          item: item,
-                          onTap: () => onItemTap(item.id),
-                        ),
-                    ] else if (all.length > 3) ...[
-                      if (discounted.isNotEmpty) ...[
-                        _SectionTitle('خصومات'),
+              : PullToRefresh(
+                  onRefresh: () => context.read<CatalogCubit>().refresh(),
+                  color: Midnight.action,
+                  backgroundColor: Midnight.surface,
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      inset,
+                      4,
+                      inset,
+                      MidnightSize.navBar + 16,
+                    ),
+                    children: [
+                      if (state.isSearching) ...[
+                        _SectionTitle('نتائج البحث'),
+                        for (final item in items)
+                          MenuItemCard(
+                            item: item,
+                            onTap: () => onItemTap(item.id),
+                          ),
+                      ] else if (all.length > 3) ...[
+                        if (discounted.isNotEmpty) ...[
+                          _SectionTitle('خصومات'),
+                          _DishGrid(
+                            items: discounted.take(2).toList(),
+                            showRating: showRating,
+                            onTap: onItemTap,
+                            keyPrefix: 'catalog.deal.',
+                          ),
+                          const SizedBox(height: 18),
+                        ],
+                        _SectionTitle('أضيف حديثًا'),
                         _DishGrid(
-                          items: discounted.take(2).toList(),
+                          items: newest,
                           showRating: showRating,
                           onTap: onItemTap,
-                          keyPrefix: 'catalog.deal.',
+                          keyPrefix: 'catalog.new.',
                         ),
                         const SizedBox(height: 18),
+                        _SectionTitle('الأكثر طلبًا'),
+                        _DishGrid(
+                          items: items.take(2).toList(),
+                          showRating: showRating,
+                          onTap: onItemTap,
+                          keyPrefix: 'catalog.card.',
+                        ),
+                        const SizedBox(height: 18),
+                        _SectionTitle('كل الأصناف'),
+                        for (final item in items)
+                          MenuItemCard(
+                            item: item,
+                            onTap: () => onItemTap(item.id),
+                          ),
+                      ] else ...[
+                        _SectionTitle('الأصناف'),
+                        for (final item in items)
+                          MenuItemCard(
+                            item: item,
+                            onTap: () => onItemTap(item.id),
+                          ),
                       ],
-                      _SectionTitle('أضيف حديثًا'),
-                      _DishGrid(
-                        items: newest,
-                        showRating: showRating,
-                        onTap: onItemTap,
-                        keyPrefix: 'catalog.new.',
-                      ),
-                      const SizedBox(height: 18),
-                      _SectionTitle('الأكثر طلبًا'),
-                      _DishGrid(
-                        items: items.take(2).toList(),
-                        showRating: showRating,
-                        onTap: onItemTap,
-                        keyPrefix: 'catalog.card.',
-                      ),
-                      const SizedBox(height: 18),
-                      _SectionTitle('كل الأصناف'),
-                      for (final item in items)
-                        MenuItemCard(
-                          item: item,
-                          onTap: () => onItemTap(item.id),
-                        ),
-                    ] else ...[
-                      _SectionTitle('الأصناف'),
-                      for (final item in items)
-                        MenuItemCard(
-                          item: item,
-                          onTap: () => onItemTap(item.id),
-                        ),
                     ],
-                  ],
+                  ),
                 ),
         ),
       ],

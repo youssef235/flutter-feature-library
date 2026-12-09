@@ -62,132 +62,139 @@ class BookingHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MidnightScaffold(
-      tint: MidnightTint.app,
-      bottom: EmbeddedInShell.of(context)
-          ? null
-          : _HomeNavBar(
-              onTap: (i) {
-                final cubit = context.read<BookingCatalogCubit>();
-                if (i == 1) cubit.navigate(BookingNavDestination.myBookings);
-                if (i == 2) cubit.navigate(BookingNavDestination.profile);
-              },
-            ),
-      child: SafeArea(
-        child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
-          builder: (context, state) {
-            if (state.status != BookingCatalogStatus.ready ||
-                state.home == null) {
-              if (state.status == BookingCatalogStatus.failure) {
-                return ErrorRetry(
-                  message: state.errorMessage ?? 'حصل خطأ',
-                  onRetry: context.read<BookingCatalogCubit>().retry,
-                );
+    return ScreenRefresh(
+      onRefresh: () => context.read<BookingCatalogCubit>().refresh(),
+      color: Midnight.action,
+      backgroundColor: Midnight.surface,
+      child: MidnightScaffold(
+        tint: MidnightTint.app,
+        bottom: EmbeddedInShell.of(context)
+            ? null
+            : _HomeNavBar(
+                onTap: (i) {
+                  final cubit = context.read<BookingCatalogCubit>();
+                  if (i == 1) cubit.navigate(BookingNavDestination.myBookings);
+                  if (i == 2) cubit.navigate(BookingNavDestination.profile);
+                },
+              ),
+        child: SafeArea(
+          child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
+            builder: (context, state) {
+              if (state.status != BookingCatalogStatus.ready ||
+                  state.home == null) {
+                if (state.status == BookingCatalogStatus.failure) {
+                  return ErrorRetry(
+                    message: state.errorMessage ?? 'حصل خطأ',
+                    onRetry: context.read<BookingCatalogCubit>().retry,
+                  );
+                }
+                return const Center(child: CircularProgressIndicator());
               }
-              return const Center(child: CircularProgressIndicator());
-            }
-            final home = state.home!;
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-              children: [
-                _GreetingHeader(
-                  userName,
-                  now: (clock ?? DateTime.now)(),
-                  onTap: () => context.read<BookingCatalogCubit>().navigate(
-                    BookingNavDestination.profile,
+              final home = state.home!;
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                children: [
+                  _GreetingHeader(
+                    userName,
+                    now: (clock ?? DateTime.now)(),
+                    onTap: () => context.read<BookingCatalogCubit>().navigate(
+                      BookingNavDestination.profile,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                _SearchBar(
-                  onTap: () => context.read<BookingCatalogCubit>().navigate(
-                    BookingNavDestination.search,
-                  ),
-                ),
-                // A feature that fills this named slot lands here without the
-                // booking catalog importing it (rule 11). The banners strip is
-                // one; an empty slot leaves the home exactly as it was.
-                if (FeatureSlots.widgetFor(context, FeatureSlots.homeTop)
-                    case final Widget strip) ...[
                   const SizedBox(height: 14),
-                  strip,
-                ],
-                if (config.promoEnabled) ...[
-                  const SizedBox(height: 14),
-                  _PromoBanner(
-                    promo: home.promo,
-                    onTap: () => _openService(context),
+                  _SearchBar(
+                    onTap: () => context.read<BookingCatalogCubit>().navigate(
+                      BookingNavDestination.search,
+                    ),
                   ),
-                ],
-                const SizedBox(height: 16),
-                const _SectionTitle('التخصصات'),
-                Row(
-                  children: [
-                    for (var i = 0; i < home.specialties.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 9),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () =>
-                              context.read<BookingCatalogCubit>().navigate(
-                                BookingNavDestination.search,
-                                query: home.specialties[i].name,
-                              ),
-                          child: _SpecialtyTile(specialty: home.specialties[i]),
-                        ),
-                      ),
-                    ],
+                  // A feature that fills this named slot lands here without the
+                  // booking catalog importing it (rule 11). The banners strip is
+                  // one; an empty slot leaves the home exactly as it was.
+                  if (FeatureSlots.widgetFor(context, FeatureSlots.homeTop)
+                      case final Widget strip) ...[
+                    const SizedBox(height: 14),
+                    strip,
                   ],
-                ),
-                if (home.featuredSpecialists.isNotEmpty) ...[
+                  if (config.promoEnabled) ...[
+                    const SizedBox(height: 14),
+                    _PromoBanner(
+                      promo: home.promo,
+                      onTap: () => _openService(context),
+                    ),
+                  ],
                   const SizedBox(height: 16),
-                  const _SectionTitle('أخصائيين مميزين'),
-                  SizedBox(
-                    height: 112,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        for (
-                          var i = 0;
-                          i < home.featuredSpecialists.length;
-                          i++
-                        )
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(end: 9),
-                            child: GestureDetector(
-                              onTap: () => _openSpecialist(
-                                context,
-                                home.featuredSpecialists[i].id,
-                              ),
-                              child: _SpecialistCard(
-                                specialist: home.featuredSpecialists[i],
-                                index: i,
-                              ),
+                  const _SectionTitle('التخصصات'),
+                  Row(
+                    children: [
+                      for (var i = 0; i < home.specialties.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 9),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () =>
+                                context.read<BookingCatalogCubit>().navigate(
+                                  BookingNavDestination.search,
+                                  query: home.specialties[i].name,
+                                ),
+                            child: _SpecialtyTile(
+                              specialty: home.specialties[i],
                             ),
                           ),
+                        ),
                       ],
+                    ],
+                  ),
+                  if (home.featuredSpecialists.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    const _SectionTitle('أخصائيين مميزين'),
+                    SizedBox(
+                      height: 112,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          for (
+                            var i = 0;
+                            i < home.featuredSpecialists.length;
+                            i++
+                          )
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 9),
+                              child: GestureDetector(
+                                onTap: () => _openSpecialist(
+                                  context,
+                                  home.featuredSpecialists[i].id,
+                                ),
+                                child: _SpecialistCard(
+                                  specialist: home.featuredSpecialists[i],
+                                  index: i,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-                if (home.nearbyVenues.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  const _SectionTitle('قريب منك'),
-                ],
-                if (home.featuredSpecialists.isEmpty &&
-                    home.nearbyVenues.isEmpty)
-                  const EmptyState(
-                    icon: Icons.event_available,
-                    message: 'لسه مفيش خدمات متاحة هنا. ارجع تاني قريب.',
-                  ),
-                for (final v in home.nearbyVenues)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 9),
-                    child: GestureDetector(
-                      onTap: () => openBookingVenue(context, v.id),
-                      child: _VenueRow(venue: v),
+                  ],
+                  if (home.nearbyVenues.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    const _SectionTitle('قريب منك'),
+                  ],
+                  if (home.featuredSpecialists.isEmpty &&
+                      home.nearbyVenues.isEmpty)
+                    const EmptyState(
+                      icon: Icons.event_available,
+                      message: 'لسه مفيش خدمات متاحة هنا. ارجع تاني قريب.',
                     ),
-                  ),
-              ],
-            );
-          },
+                  for (final v in home.nearbyVenues)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 9),
+                      child: GestureDetector(
+                        onTap: () => openBookingVenue(context, v.id),
+                        child: _VenueRow(venue: v),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

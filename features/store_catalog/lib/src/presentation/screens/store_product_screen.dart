@@ -56,7 +56,15 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
+    return ScreenRefresh(
+      onRefresh: () async {
+        final cubit = context.read<StoreCatalogCubit>();
+        final id = cubit.state.selectedProduct?.id;
+        if (id != null) await cubit.openProduct(id);
+      },
+      color: Midnight.action,
+      backgroundColor: Midnight.surface,
+      child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
       builder: (context, state) {
         final p = state.selectedProduct;
         if (p == null) {
@@ -138,6 +146,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           ),
         );
       },
+    ),
     );
   }
 

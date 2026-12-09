@@ -25,7 +25,11 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
   /// Re-runs the last load that was started; the screen's retry button.
   Future<void> retry() async => _retryLoad?.call();
 
+  /// The customer whose bookings are open, so a refresh can re-read them.
+  String? _userId;
+
   Future<void> loadFor(String userId) async {
+    _userId = userId;
     _retryLoad = () => loadFor(userId);
     emit(state.copyWith(status: MyBookingsStatus.loading));
     try {
@@ -63,6 +67,33 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
           errorMessage: () => e.message,
         ),
       );
+    }
+  }
+
+  /// Re-reads the bookings without blanking the list: a booking made on
+  /// another device (or cancelled by the venue) shows up when the tab comes
+  /// back to the front. A failure keeps the list the customer is reading.
+  Future<void> refresh() async {
+    final userId = _userId;
+    if (userId == null) return;
+    if (state.status != MyBookingsStatus.ready) return loadFor(userId);
+    try {
+      final items = await _repository.list(userId);
+      if (isClosed) return;
+      final open = state.detail;
+      final fresh = open == null
+          ? null
+          : items.where((b) => b.id == open.id).firstOrNull;
+      emit(
+        state.copyWith(
+          status: MyBookingsStatus.ready,
+          bookings: items,
+          detail: fresh,
+          errorMessage: () => null,
+        ),
+      );
+    } catch (_) {
+      // Keep the list; the next pull tries again.
     }
   }
 

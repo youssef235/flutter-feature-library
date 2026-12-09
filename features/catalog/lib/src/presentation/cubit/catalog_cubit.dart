@@ -23,11 +23,15 @@ final class CatalogCubit extends Cubit<CatalogState> {
 
   Future<void> Function()? _retryLoad;
 
+  /// The restaurant the open menu belongs to, so a refresh can re-read it.
+  String? _restaurantId;
+
   /// Re-runs the last load that was started; the screen's retry button.
   Future<void> retry() async => _retryLoad?.call();
 
   /// Loads the menu and selects the first category.
   Future<void> load(String restaurantId) async {
+    _restaurantId = restaurantId;
     _retryLoad = () => load(restaurantId);
     emit(state.copyWith(status: CatalogStatus.loading));
     try {
@@ -54,6 +58,32 @@ final class CatalogCubit extends Cubit<CatalogState> {
           errorMessage: 'تعذّر تحميل القائمة، جرّب مرة تانية',
         ),
       );
+    }
+  }
+
+  /// Re-reads the menu without blanking the screen: a tab coming back to the
+  /// front must show the owner's newest prices, not a spinner. A failure
+  /// leaves what the customer is reading untouched.
+  Future<void> refresh() async {
+    final restaurantId = _restaurantId;
+    if (restaurantId == null) return;
+    if (state.status != CatalogStatus.ready) return load(restaurantId);
+    try {
+      final menu = await _repository
+          .menuOf(restaurantId)
+          .timeout(const Duration(seconds: 25));
+      final open = state.selectedCategoryId;
+      final keep = menu.categories.any((c) => c.id == open);
+      emit(
+        state.copyWith(
+          menu: menu,
+          selectedCategoryId: keep
+              ? open
+              : (menu.categories.isEmpty ? null : menu.categories.first.id),
+        ),
+      );
+    } catch (_) {
+      // Keep what the customer sees; the next pull tries again.
     }
   }
 

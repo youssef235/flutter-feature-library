@@ -136,9 +136,15 @@ class _PreviewShellState extends State<PreviewShell> {
                   children: [
                     for (var i = 0; i < widget.tabs.length; i++)
                       _opened.contains(i)
-                          ? EmbeddedInShell(
-                              child: widget.builders[widget.tabs[i].route]!(
-                                context,
+                          // Every opened tab stays alive, so a screen has to
+                          // hear that its tab came back to the front: that is
+                          // when it asks the server for the newest data.
+                          ? ScreenActivity(
+                              active: i == _index,
+                              child: EmbeddedInShell(
+                                child: widget.builders[widget.tabs[i].route]!(
+                                  context,
+                                ),
                               ),
                             )
                           : const SizedBox.shrink(),

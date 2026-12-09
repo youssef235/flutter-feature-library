@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../banners_config.dart';
@@ -50,17 +51,38 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
   void initState() {
     super.initState();
     _load();
+    AppRefresh.resumed.addListener(_reloadOnShow);
+  }
+
+  /// The strip follows the screen it sits on: when its tab comes back to the
+  /// front, or the app returns from the background, the owner's newest
+  /// banners replace what was on screen.
+  bool? _active;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = ScreenActivity.of(context);
+    final was = _active;
+    _active = active;
+    if (was == false && active) _reloadOnShow();
+  }
+
+  void _reloadOnShow() {
+    if (!mounted || _active == false) return;
+    _load(silent: true);
   }
 
   @override
   void dispose() {
+    AppRefresh.resumed.removeListener(_reloadOnShow);
     _timer?.cancel();
     _pages.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    if (mounted && _status != _StripStatus.loading) {
+  Future<void> _load({bool silent = false}) async {
+    if (!silent && mounted && _status != _StripStatus.loading) {
       setState(() => _status = _StripStatus.loading);
     }
     List<HomeBanner> items;

@@ -17,6 +17,7 @@ export 'src/navigation/feature_module.dart';
 export 'src/navigation/feature_slots.dart';
 export 'src/push/push_device_registrar.dart';
 export 'src/navigation/embedded_in_shell.dart';
+export 'src/refresh/app_refresh.dart';
 export 'src/navigation/shell_home.dart';
 export 'src/theme/midnight.dart';
 export 'src/theme/error_retry.dart';

@@ -56,6 +56,21 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
     }
   }
 
+  /// Re-reads the home bundle without blanking the page (tab came back, app
+  /// resumed, or the customer pulled down). A failure keeps what is shown.
+  Future<void> refresh() async {
+    if (state.status != BookingCatalogStatus.ready) return load();
+    try {
+      final home = await _repository.home().timeout(
+        const Duration(seconds: 25),
+      );
+      if (isClosed) return;
+      emit(state.copyWith(status: BookingCatalogStatus.ready, home: home));
+    } catch (_) {
+      // Keep the page the customer is on; the next pull tries again.
+    }
+  }
+
   /// Loads one service's detail (design b2) and resets the selected
   /// package to the design's middle pick.
   Future<void> openService(String serviceId) async {

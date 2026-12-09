@@ -17,6 +17,8 @@ import 'host/registry_env.dart';
 /// BANNA_APP_ID stops the app with a clear message.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Screens ask for the newest data when the app comes back to the front.
+  AppRefresh.install();
   GeneratedConfig.composedIds = composedFeatureIds;
   final error = GeneratedConfig.error;
   if (error != null) {

@@ -110,168 +110,173 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return MidnightScaffold(
-      tint: MidnightTint.app,
-      child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
-        builder: (context, state) {
-          final home = state.home;
-          if (home == null) {
-            if (state.status == StoreCatalogStatus.failure) {
-              return ErrorRetry(
-                message: state.errorMessage ?? 'حصل خطأ',
-                onRetry: context.read<StoreCatalogCubit>().retry,
-              );
+    return ScreenRefresh(
+      onRefresh: () => context.read<StoreCatalogCubit>().refresh(),
+      color: Midnight.action,
+      backgroundColor: Midnight.surface,
+      child: MidnightScaffold(
+        tint: MidnightTint.app,
+        child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
+          builder: (context, state) {
+            final home = state.home;
+            if (home == null) {
+              if (state.status == StoreCatalogStatus.failure) {
+                return ErrorRetry(
+                  message: state.errorMessage ?? 'حصل خطأ',
+                  onRetry: context.read<StoreCatalogCubit>().retry,
+                );
+              }
+              return const Center(child: CircularProgressIndicator());
             }
-            return const Center(child: CircularProgressIndicator());
-          }
-          final storeName =
-              StoreCatalogFeature.storeNameOverride ?? home.storeName;
-          // The newest row: the server's own new items, else the featured
-          // picks, else the newest listing. Nothing is invented to fill it.
-          final hero = _HeroData.of(home);
-          final heroProductId = hero?.productId;
-          List<StoreProduct> withoutHero(List<StoreProduct> items) =>
-              heroProductId == null
-              ? items
-              : [
-                  for (final p in items)
-                    if (p.id != heroProductId) p,
-                ];
-          // Every product the home bundle carries, once each. A store with
-          // one or two products has no hero (see _HeroData.of), so this is
-          // what fills the page instead of a single big photo.
-          final homeProducts = <String, StoreProduct>{
-            for (final p in [
-              ...home.newProducts,
-              ...home.featuredProducts,
-              ...home.flashProducts,
-            ])
-              p.id: p,
-          };
-          final newest = withoutHero(
-            home.newProducts.isNotEmpty
-                ? home.newProducts
-                : homeProducts.isNotEmpty
-                ? homeProducts.values.toList()
-                : state.latestProducts,
-          );
-          final shownIds = {for (final p in newest) p.id};
-          final flash = [
-            for (final p in withoutHero(home.flashProducts))
-              if (!shownIds.contains(p.id)) p,
-          ];
-          final heading = home.newProducts.isNotEmpty
-              ? 'وصل حديثًا'
-              : 'المنتجات';
-          final list = ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              _Bar(
-                storeName: storeName,
-                cartCount: cartCount,
-                onSearch: () => _push(context, const StoreSearchScreen()),
-                // The bag opens the cart the host supplied (rule 11: the
-                // catalog never imports the cart). It used to open the
-                // categories, so the cart was unreachable from the home.
-                onCart: () {
-                  final route = context.read<StoreCatalogCubit>().cartRoute;
-                  if (route != null) Navigator.of(context).pushNamed(route);
-                },
-              ),
-              // A feature that fills this named slot lands here without the
-              // catalog importing it (rule 11). The banners strip is one.
-              if (FeatureSlots.widgetFor(context, FeatureSlots.homeTop)
-                  case final Widget strip)
-                strip,
-              if (hero != null)
-                _Hero(
-                  data: hero,
-                  // A hero that is one product opens that product; only a
-                  // banner with no product behind it falls back to the
-                  // categories.
-                  onTap: () {
-                    final id = hero.productId;
-                    if (id != null) {
-                      _openProduct(context, id);
-                    } else {
-                      _push(context, const StoreCategoriesScreen());
-                    }
+            final storeName =
+                StoreCatalogFeature.storeNameOverride ?? home.storeName;
+            // The newest row: the server's own new items, else the featured
+            // picks, else the newest listing. Nothing is invented to fill it.
+            final hero = _HeroData.of(home);
+            final heroProductId = hero?.productId;
+            List<StoreProduct> withoutHero(List<StoreProduct> items) =>
+                heroProductId == null
+                ? items
+                : [
+                    for (final p in items)
+                      if (p.id != heroProductId) p,
+                  ];
+            // Every product the home bundle carries, once each. A store with
+            // one or two products has no hero (see _HeroData.of), so this is
+            // what fills the page instead of a single big photo.
+            final homeProducts = <String, StoreProduct>{
+              for (final p in [
+                ...home.newProducts,
+                ...home.featuredProducts,
+                ...home.flashProducts,
+              ])
+                p.id: p,
+            };
+            final newest = withoutHero(
+              home.newProducts.isNotEmpty
+                  ? home.newProducts
+                  : homeProducts.isNotEmpty
+                  ? homeProducts.values.toList()
+                  : state.latestProducts,
+            );
+            final shownIds = {for (final p in newest) p.id};
+            final flash = [
+              for (final p in withoutHero(home.flashProducts))
+                if (!shownIds.contains(p.id)) p,
+            ];
+            final heading = home.newProducts.isNotEmpty
+                ? 'وصل حديثًا'
+                : 'المنتجات';
+            final list = ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                _Bar(
+                  storeName: storeName,
+                  cartCount: cartCount,
+                  onSearch: () => _push(context, const StoreSearchScreen()),
+                  // The bag opens the cart the host supplied (rule 11: the
+                  // catalog never imports the cart). It used to open the
+                  // categories, so the cart was unreachable from the home.
+                  onCart: () {
+                    final route = context.read<StoreCatalogCubit>().cartRoute;
+                    if (route != null) Navigator.of(context).pushNamed(route);
                   },
                 ),
-              if (home.categories.isNotEmpty) ...[
-                const SizedBox(height: MidnightSpace.x4),
-                _CategoryRow(
-                  categories: home.categories,
-                  // A category circle shows the owner's own category photo,
-                  // else the first real product photo inside it. Never a
-                  // picture nothing in the store backs.
-                  products: homeProducts.values.toList(),
-                  onAll: () => _openAll(context),
-                  onPick: (c) => _openListing(context, c),
-                ),
-                const SizedBox(height: MidnightSpace.x3),
-                _SortChips(
-                  value: _sort,
-                  onChanged: (v) => setState(() => _sort = v),
-                ),
-              ],
-              if (newest.isNotEmpty) ...[
-                const SizedBox(height: MidnightSpace.section),
-                _SectionHeader(
-                  title: heading,
-                  onSeeAll: () => _openAll(context),
-                ),
-                const SizedBox(height: MidnightSpace.x3),
-                _Grid(
-                  onAdd: onAddToCart,
-                  products: _sorted(newest),
-                  favoriteIds: state.favoriteIds,
-                  onProduct: (p) => _openProduct(context, p.id),
-                  onFavorite: (p) =>
-                      context.read<StoreCatalogCubit>().toggleFavorite(p),
-                ),
-              ] else if (hero == null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: MidnightSpace.x4,
-                    vertical: MidnightSpace.x8,
+                // A feature that fills this named slot lands here without the
+                // catalog importing it (rule 11). The banners strip is one.
+                if (FeatureSlots.widgetFor(context, FeatureSlots.homeTop)
+                    case final Widget strip)
+                  strip,
+                if (hero != null)
+                  _Hero(
+                    data: hero,
+                    // A hero that is one product opens that product; only a
+                    // banner with no product behind it falls back to the
+                    // categories.
+                    onTap: () {
+                      final id = hero.productId;
+                      if (id != null) {
+                        _openProduct(context, id);
+                      } else {
+                        _push(context, const StoreCategoriesScreen());
+                      }
+                    },
                   ),
-                  child: widget.onEmptyStoreAction == null
-                      ? const EmptyState(
-                          icon: Icons.storefront_outlined,
-                          title: 'لسه مفيش منتجات',
-                          message: 'المتجر لسه بيجهّز أول منتجاته.',
-                          hint: 'ارجع تاني قريب، أو اتفرج على الأقسام فوق.',
-                        )
-                      : EmptyState(
-                          keyName: 'store_home.empty',
-                          icon: Icons.storefront_outlined,
-                          title: 'المتجر لسه مفيش فيه منتجات',
-                          message:
-                              'ضيف أول منتج من لوحة التحكم، وهيظهر هنا '
-                              'للعملاء على طول.',
-                          actionLabel: 'افتح صفحة المنتجات',
-                          onAction: widget.onEmptyStoreAction,
-                        ),
-                ),
-              if (config.flashSaleEnabled && flash.isNotEmpty) ...[
-                const SizedBox(height: MidnightSpace.section),
-                const _SectionHeader(title: 'عروض الفلاش'),
-                const SizedBox(height: MidnightSpace.x3),
-                _Rail(
-                  onAdd: onAddToCart,
-                  products: flash,
-                  favoriteIds: state.favoriteIds,
-                  onProduct: (p) => _openProduct(context, p.id),
-                  onFavorite: (p) =>
-                      context.read<StoreCatalogCubit>().toggleFavorite(p),
-                ),
+                if (home.categories.isNotEmpty) ...[
+                  const SizedBox(height: MidnightSpace.x4),
+                  _CategoryRow(
+                    categories: home.categories,
+                    // A category circle shows the owner's own category photo,
+                    // else the first real product photo inside it. Never a
+                    // picture nothing in the store backs.
+                    products: homeProducts.values.toList(),
+                    onAll: () => _openAll(context),
+                    onPick: (c) => _openListing(context, c),
+                  ),
+                  const SizedBox(height: MidnightSpace.x3),
+                  _SortChips(
+                    value: _sort,
+                    onChanged: (v) => setState(() => _sort = v),
+                  ),
+                ],
+                if (newest.isNotEmpty) ...[
+                  const SizedBox(height: MidnightSpace.section),
+                  _SectionHeader(
+                    title: heading,
+                    onSeeAll: () => _openAll(context),
+                  ),
+                  const SizedBox(height: MidnightSpace.x3),
+                  _Grid(
+                    onAdd: onAddToCart,
+                    products: _sorted(newest),
+                    favoriteIds: state.favoriteIds,
+                    onProduct: (p) => _openProduct(context, p.id),
+                    onFavorite: (p) =>
+                        context.read<StoreCatalogCubit>().toggleFavorite(p),
+                  ),
+                ] else if (hero == null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: MidnightSpace.x4,
+                      vertical: MidnightSpace.x8,
+                    ),
+                    child: widget.onEmptyStoreAction == null
+                        ? const EmptyState(
+                            icon: Icons.storefront_outlined,
+                            title: 'لسه مفيش منتجات',
+                            message: 'المتجر لسه بيجهّز أول منتجاته.',
+                            hint: 'ارجع تاني قريب، أو اتفرج على الأقسام فوق.',
+                          )
+                        : EmptyState(
+                            keyName: 'store_home.empty',
+                            icon: Icons.storefront_outlined,
+                            title: 'المتجر لسه مفيش فيه منتجات',
+                            message:
+                                'ضيف أول منتج من لوحة التحكم، وهيظهر هنا '
+                                'للعملاء على طول.',
+                            actionLabel: 'افتح صفحة المنتجات',
+                            onAction: widget.onEmptyStoreAction,
+                          ),
+                  ),
+                if (config.flashSaleEnabled && flash.isNotEmpty) ...[
+                  const SizedBox(height: MidnightSpace.section),
+                  const _SectionHeader(title: 'عروض الفلاش'),
+                  const SizedBox(height: MidnightSpace.x3),
+                  _Rail(
+                    onAdd: onAddToCart,
+                    products: flash,
+                    favoriteIds: state.favoriteIds,
+                    onProduct: (p) => _openProduct(context, p.id),
+                    onFavorite: (p) =>
+                        context.read<StoreCatalogCubit>().toggleFavorite(p),
+                  ),
+                ],
+                const SizedBox(height: MidnightSpace.x8),
               ],
-              const SizedBox(height: MidnightSpace.x8),
-            ],
-          );
-          return AppFrame(child: list);
-        },
+            );
+            return AppFrame(child: list);
+          },
+        ),
       ),
     );
   }

@@ -40,109 +40,114 @@ class MyBookingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MidnightScaffold(
-      tint: MidnightTint.app,
-      child: SafeArea(
-        child: Column(
-          children: [
-            const MidnightAppBar(title: 'حجوزاتي'),
-            Expanded(
-              child: BlocBuilder<MyBookingsCubit, MyBookingsState>(
-                builder: (context, state) {
-                  if (state.status == MyBookingsStatus.failure) {
-                    return ErrorRetry(
-                      message: state.errorMessage ?? 'حصل خطأ',
-                      onRetry: context.read<MyBookingsCubit>().retry,
-                    );
-                  }
-                  if (state.status != MyBookingsStatus.ready) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  final cubit = context.read<MyBookingsCubit>();
-                  return Column(
-                    children: [
-                      // b7: a row of chips, not an underline — 9 radius,
-                      // 10.5/700, the chosen one on the tint's soft colour.
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
-                        child: Row(
-                          children: [
-                            for (final (tab, label) in _tabs) ...[
-                              GestureDetector(
-                                key: Key('bookings.tab.$tab'),
-                                onTap: () => cubit.selectTab(tab),
-                                behavior: HitTestBehavior.opaque,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 13,
-                                    vertical: 7,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: state.tab == tab
-                                        ? MidnightTint.app.soft
-                                        : Midnight.ink.withValues(alpha: .04),
-                                    borderRadius: BorderRadius.circular(9),
-                                    border: Border.all(
-                                      color: state.tab == tab
-                                          ? MidnightTint.app.acc.withValues(
-                                              alpha: .5,
-                                            )
-                                          : Midnight.line,
+    return ScreenRefresh(
+      onRefresh: () => context.read<MyBookingsCubit>().refresh(),
+      color: Midnight.action,
+      backgroundColor: Midnight.surface,
+      child: MidnightScaffold(
+        tint: MidnightTint.app,
+        child: SafeArea(
+          child: Column(
+            children: [
+              const MidnightAppBar(title: 'حجوزاتي'),
+              Expanded(
+                child: BlocBuilder<MyBookingsCubit, MyBookingsState>(
+                  builder: (context, state) {
+                    if (state.status == MyBookingsStatus.failure) {
+                      return ErrorRetry(
+                        message: state.errorMessage ?? 'حصل خطأ',
+                        onRetry: context.read<MyBookingsCubit>().retry,
+                      );
+                    }
+                    if (state.status != MyBookingsStatus.ready) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final cubit = context.read<MyBookingsCubit>();
+                    return Column(
+                      children: [
+                        // b7: a row of chips, not an underline — 9 radius,
+                        // 10.5/700, the chosen one on the tint's soft colour.
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+                          child: Row(
+                            children: [
+                              for (final (tab, label) in _tabs) ...[
+                                GestureDetector(
+                                  key: Key('bookings.tab.$tab'),
+                                  onTap: () => cubit.selectTab(tab),
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 13,
+                                      vertical: 7,
                                     ),
-                                  ),
-                                  child: Text(
-                                    label,
-                                    style: MidnightType.bodyStrong.copyWith(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w700,
+                                    decoration: BoxDecoration(
                                       color: state.tab == tab
-                                          ? MidnightTint.app.acc
-                                          : Midnight.muted,
+                                          ? MidnightTint.app.soft
+                                          : Midnight.ink.withValues(alpha: .04),
+                                      borderRadius: BorderRadius.circular(9),
+                                      border: Border.all(
+                                        color: state.tab == tab
+                                            ? MidnightTint.app.acc.withValues(
+                                                alpha: .5,
+                                              )
+                                            : Midnight.line,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      label,
+                                      style: MidnightType.bodyStrong.copyWith(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: state.tab == tab
+                                            ? MidnightTint.app.acc
+                                            : Midnight.muted,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 6),
+                                const SizedBox(width: 6),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                      Expanded(
-                        child: state.visible.isEmpty
-                            ? Center(
-                                child: Text(
-                                  'مفيش حجوزات هنا',
-                                  style: MidnightType.body.copyWith(
-                                    color: Midnight.muted,
-                                  ),
-                                ),
-                              )
-                            : ListView(
-                                padding: const EdgeInsets.fromLTRB(
-                                  20,
-                                  0,
-                                  20,
-                                  20,
-                                ),
-                                children: [
-                                  for (final b in state.visible)
-                                    _BookingCard(
-                                      booking: b,
-                                      config: config,
-                                      onTap: () => _open(context, b),
-                                      onReschedule: () =>
-                                          cubit.requestReschedule(b.id),
-                                      onRate: () => cubit.requestRate(b.id),
+                        Expanded(
+                          child: state.visible.isEmpty
+                              ? Center(
+                                  child: Text(
+                                    'مفيش حجوزات هنا',
+                                    style: MidnightType.body.copyWith(
+                                      color: Midnight.muted,
                                     ),
-                                ],
-                              ),
-                      ),
-                    ],
-                  );
-                },
+                                  ),
+                                )
+                              : ListView(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    0,
+                                    20,
+                                    20,
+                                  ),
+                                  children: [
+                                    for (final b in state.visible)
+                                      _BookingCard(
+                                        booking: b,
+                                        config: config,
+                                        onTap: () => _open(context, b),
+                                        onReschedule: () =>
+                                            cubit.requestReschedule(b.id),
+                                        onRate: () => cubit.requestRate(b.id),
+                                      ),
+                                  ],
+                                ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -272,9 +277,9 @@ class _BookingCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: _statusColor(booking.statusText).withValues(
-                      alpha: .13,
-                    ),
+                    color: _statusColor(
+                      booking.statusText,
+                    ).withValues(alpha: .13),
                     borderRadius: BorderRadius.circular(7),
                   ),
                   child: Text(

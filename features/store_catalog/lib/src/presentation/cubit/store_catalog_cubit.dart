@@ -72,6 +72,33 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     }
   }
 
+  /// Re-reads the home bundle without blanking the page: a tab coming back
+  /// to the front must show the owner's newest products and prices, not a
+  /// spinner. A failure leaves what the customer is reading untouched.
+  Future<void> refresh() async {
+    if (state.status != StoreCatalogStatus.ready) return load();
+    try {
+      final home = await _repository.home().timeout(
+        const Duration(seconds: 25),
+      );
+      if (isClosed) return;
+      emit(state.copyWith(status: StoreCatalogStatus.ready, home: home));
+      if (home.flashProducts.isEmpty && home.newProducts.isEmpty) {
+        if (home.featuredProducts.isNotEmpty) {
+          emit(
+            state.copyWith(
+              latestProducts: home.featuredProducts.take(8).toList(),
+            ),
+          );
+        } else {
+          await _loadLatest();
+        }
+      }
+    } catch (_) {
+      // Keep the page the customer is on; the next pull tries again.
+    }
+  }
+
   /// The fallback row: the store's newest products, capped so the home keeps
   /// its shape. A failure leaves the home as it was (no invented data).
   Future<void> _loadLatest() async {

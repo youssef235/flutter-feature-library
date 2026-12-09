@@ -91,6 +91,8 @@ SemanticsHandle? _semantics;
 /// importing another feature.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Screens ask for the newest data when the app comes back to the front.
+  AppRefresh.install();
   // `?a11y=1` turns the semantics tree on at boot. Without it Flutter web
   // keeps accessibility off until the user finds the hidden "Enable
   // accessibility" button, which leaves automated checks and screen readers
