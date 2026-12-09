@@ -172,7 +172,9 @@ class OrderConfirmScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'أكّد المطعم طلبك وبدأ التحضير.\nهنبعتلك إشعار أول ما الطيار يتحرك.',
+                order.isPickup
+                    ? 'أكّد المطعم طلبك وبدأ التحضير.\nهنبعتلك إشعار أول ما طلبك يبقى جاهز للاستلام.'
+                    : 'أكّد المطعم طلبك وبدأ التحضير.\nهنبعتلك إشعار أول ما الطيار يتحرك.',
                 style: MidnightType.body.copyWith(
                   color: Midnight.muted,
                   height: 1.7,
@@ -180,11 +182,16 @@ class OrderConfirmScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               Row(
-                children: [
-                  _step('تم الطلب', done: true),
-                  _step('التحضير', done: true),
-                  _step('التوصيل', done: false),
-                ],
+                children: order.isPickup
+                    ? [
+                        _step('تم الطلب', done: true),
+                        _step('جاهز للاستلام', done: false),
+                      ]
+                    : [
+                        _step('تم الطلب', done: true),
+                        _step('التحضير', done: true),
+                        _step('التوصيل', done: false),
+                      ],
               ),
               const SizedBox(height: 24),
               _row(
@@ -195,7 +202,10 @@ class OrderConfirmScreen extends StatelessWidget {
                 'الإجمالي المدفوع',
                 '${ordersPrice(order.total)} — ${order.paymentLabel}',
               ),
-              _row('التوصيل إلى', order.addressLabel),
+              if (order.isPickup)
+                _row('الاستلام من', 'الفرع')
+              else
+                _row('التوصيل إلى', order.addressLabel),
               const SizedBox(height: 18),
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -208,8 +218,10 @@ class OrderConfirmScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     _stat('١٥ دقيقة', 'وقت التحضير'),
-                    _stat('٣٠ دقيقة', 'الوصول المتوقع'),
-                    _stat('يُخصص قريبًا', 'الطيار'),
+                    if (!order.isPickup) ...[
+                      _stat('٣٠ دقيقة', 'الوصول المتوقع'),
+                      _stat('يُخصص قريبًا', 'الطيار'),
+                    ],
                   ],
                 ),
               ),

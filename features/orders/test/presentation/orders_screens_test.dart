@@ -45,6 +45,39 @@ void main() {
       expect(find.text('تأكيد الطلب — ٢٥٥ ج.م'), findsOneWidget);
     });
 
+    testWidgets('a pickup receipt talks about the branch, not a courier', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final cubit = OrdersCubit(
+        repository: FakeOrdersRepository(),
+        eventBus: EventBus(),
+      );
+      await cubit.loadFor('u-1');
+      cubit.beginCheckout(sampleCart());
+      cubit.selectSpeed(DeliverySpeed.pickup);
+      await cubit.confirm();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: OrderConfirmScreen(onBackHome: () {}),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('الاستلام من'), findsOneWidget);
+      expect(find.text('الفرع'), findsOneWidget);
+      expect(find.text('التوصيل إلى'), findsNothing);
+      expect(find.text('جاهز للاستلام'), findsOneWidget);
+      expect(find.text('الطيار'), findsNothing);
+      expect(find.text('الوصول المتوقع'), findsNothing);
+    });
+
     testWidgets('confirm screen shows the placed order', (tester) async {
       tester.view.physicalSize = const Size(390, 2400);
       tester.view.devicePixelRatio = 1;

@@ -104,12 +104,12 @@ class _Body extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'الطيار في الطريق إليك',
+          order.isPickup ? 'طلبك جاهز للاستلام من الفرع' : 'الطيار في الطريق إليك',
           style: MidnightType.displayXl.copyWith(color: Midnight.ink),
         ),
         const SizedBox(height: 18),
         _hairline(),
-        if (courier != null)
+        if (courier != null && !order.isPickup)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Row(

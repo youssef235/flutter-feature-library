@@ -175,6 +175,10 @@ final class Order {
   /// Delivery and service grouped like the design's totals card.
   double get deliveryAndService => deliveryFee + serviceFee;
 
+  /// The customer collects from the branch: the receipt and the tracking
+  /// talk about pickup, not about a courier.
+  bool get isPickup => addressLabel == 'استلام من الفرع';
+
   int get itemCount => lines.fold(0, (sum, line) => sum + line.quantity);
 
   /// The card summary line: "برجر كلاسيك ×٢، شاورما عربي".
