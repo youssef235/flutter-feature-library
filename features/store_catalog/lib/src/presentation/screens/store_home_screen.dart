@@ -421,6 +421,11 @@ class _Bar extends StatelessWidget {
                     onTap: onCart,
                     keyName: 'home.cart',
                     badge: count,
+                    // The badge is a number on its own; a screen reader said
+                    // «١» for the bag. The name says what the button opens.
+                    semanticLabel: count > 0
+                        ? 'السلة، $count قطعة'
+                        : 'السلة',
                   ),
                 ),
               ],
@@ -466,6 +471,7 @@ class _BarIcon extends StatelessWidget {
     required this.onTap,
     required this.keyName,
     this.badge = 0,
+    this.semanticLabel,
   });
 
   final String iconKey;
@@ -473,9 +479,13 @@ class _BarIcon extends StatelessWidget {
   final String keyName;
   final int badge;
 
+  /// What the button does, for a screen reader. Null keeps the children's own
+  /// semantics.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final icon = GestureDetector(
       key: Key(keyName),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -523,6 +533,15 @@ class _BarIcon extends StatelessWidget {
           ],
         ),
       ),
+    );
+    final label = semanticLabel;
+    if (label == null) return icon;
+    return Semantics(
+      container: true,
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: icon,
     );
   }
 }
