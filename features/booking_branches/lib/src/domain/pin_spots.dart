@@ -31,7 +31,7 @@ Map<String, ({double x, double y})> branchPinSpots(List<Branch> branches) {
                   : edge + (1 - 2 * edge) * ((b.lon! - minLon) / dLon),
               y: dLat == 0
                   ? .5
-                  : edge + (1 - 2 * edge) * (1 - (b.lat! - minLat) / dLat),
+                  : edge + (_pinBottom - edge) * (1 - (b.lat! - minLat) / dLat),
             )
           : (x: b.mapX, y: b.mapY),
   };
@@ -39,3 +39,7 @@ Map<String, ({double x, double y})> branchPinSpots(List<Branch> branches) {
 
 /// How far from the map box's edge the outermost pin is kept, 0..0.5.
 const double _edgePad = .08;
+
+/// The lowest a pin is drawn: the selected-branch card covers the bottom of
+/// the map box, so a southern pin stops above it instead of behind it.
+const double _pinBottom = .80;
