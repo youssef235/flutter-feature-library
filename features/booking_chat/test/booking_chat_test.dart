@@ -8,6 +8,23 @@ void main() {
   late EventBus eventBus;
   late BookingChatCubit cubit;
 
+  test('a thread without venue name, status or quick replies still parses', () {
+    final thread = ChatDto.fromJson(const {
+      'messages': [
+        {
+          'id': 'm1',
+          'from': 'user',
+          'text': 'أهلاً',
+          'timeLabel': '٤:٣٠ م',
+        },
+      ],
+    });
+    expect(thread.venueName, '');
+    expect(thread.status, '');
+    expect(thread.quickReplies, isEmpty);
+    expect(thread.messages.single.text, 'أهلاً');
+  });
+
   setUp(() {
     eventBus = EventBus();
     cubit = BookingChatCubit(

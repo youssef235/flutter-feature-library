@@ -66,7 +66,10 @@ final class StoreHomeDto {
             )
             .toList(growable: false),
         flashProducts: productsOf('flashProducts'),
-        flashEndsAt: DateTime.parse(json['flashEndsAt'] as String),
+        // An absent end reads as ended, not as a countdown the store invented.
+        flashEndsAt:
+            DateTime.tryParse(json['flashEndsAt'] as String? ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
         newProducts: productsOf('newProducts'),
         featuredProducts: productsOf('featuredProducts'),
         banner: _bannerOf(json['banner']),

@@ -35,7 +35,7 @@ final class LoyaltyOverviewDto {
         account: LoyaltyAccount(
           points: (json['points'] as num).toInt(),
           lifetimePoints: (json['lifetimePoints'] as num).toInt(),
-          tierLabel: json['tierLabel'] as String,
+          tierLabel: json['tierLabel'] as String? ?? '',
           nextTierLabel: json['nextTierLabel'] as String?,
           pointsToNextTier: (json['pointsToNextTier'] as num? ?? 0).toInt(),
           nextTierPerks: json['nextTierPerks'] as String?,

@@ -50,6 +50,18 @@ void main() {
     expect(home.newProducts, isEmpty);
   });
 
+  test('a home the backend sends without a flash end still parses', () {
+    final home = StoreHomeDto.fromJson(const {
+      'storeName': 'ستايل هب',
+      'categories': <dynamic>[],
+      'flashProducts': <dynamic>[],
+      'newProducts': <dynamic>[],
+    }).home;
+    // Ended, not a countdown the store invented.
+    expect(home.flashEndsAt.millisecondsSinceEpoch, 0);
+    expect(home.storeName, 'ستايل هب');
+  });
+
   test('missing optional fields default safely', () {
     final p = StoreProductDto.fromJson({
       'id': 'x',

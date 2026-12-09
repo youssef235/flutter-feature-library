@@ -64,6 +64,22 @@ void main() {
     expect(dto.detail.reviewCount, 320);
   });
 
+  test('a specialist the backend sends without a bookings label parses', () {
+    final dto = BookingSpecialistDto.fromJson(const {
+      'id': 'bsp-bare',
+      'name': 'أ. بلا حجوزات',
+      'title': 'حلاقة',
+      'venueName': 'صالون إليجانس',
+      'rating': 4.5,
+      'yearsExperience': 3,
+      'commitmentPct': 90,
+      'services': <dynamic>[],
+      'reviews': <dynamic>[],
+    });
+    expect(dto.specialist.bookingsLabel, '');
+    expect(dto.specialist.yearsExperience, 3);
+  });
+
   test('a service the backend sends without the optional fields parses', () {
     // area, rating, reviewCount and description are optional on the wire.
     // A hard cast on any of them threw, and the screen fell back to the demo.

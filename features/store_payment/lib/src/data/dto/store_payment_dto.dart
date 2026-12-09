@@ -11,7 +11,7 @@ final class StorePaymentMethodDto {
         StorePaymentMethod(
           id: (json['id'] as num).toInt(),
           kind: StorePaymentKind.parse(json['kind'] as String?),
-          brand: json['brand'] as String,
+          brand: json['brand'] as String? ?? '',
           last4: json['last4'] as String?,
           expiry: json['expiry'] as String?,
         ),
@@ -26,7 +26,7 @@ final class InstallmentPlanDto {
   factory InstallmentPlanDto.fromJson(Map<String, dynamic> json) =>
       InstallmentPlanDto(
         InstallmentPlan(
-          months: json['months'] as int,
+          months: (json['months'] as num? ?? 0).toInt(),
           monthlyAmount: (json['monthlyAmount'] as num).toDouble(),
           totalAmount: (json['totalAmount'] as num).toDouble(),
         ),

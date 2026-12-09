@@ -119,7 +119,7 @@ final class BookingSpecialistDto {
         venueName: json['venueName'] as String,
         rating: (json['rating'] as num).toDouble(),
         yearsExperience: (json['yearsExperience'] as num).toInt(),
-        bookingsLabel: json['bookingsLabel'] as String,
+        bookingsLabel: json['bookingsLabel'] as String? ?? '',
         commitmentPct: (json['commitmentPct'] as num).toInt(),
         services: (json['services'] as List<dynamic>? ?? const [])
             .map((e) {

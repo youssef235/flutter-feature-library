@@ -3,6 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('LoyaltyOverviewDto', () {
+    test('an account with no tier label still parses', () {
+      final dto = LoyaltyOverviewDto.fromJson(const {
+        'points': 10,
+        'lifetimePoints': 10,
+        'rewards': [],
+        'history': [],
+      });
+      expect(dto.overview.account.tierLabel, '');
+      expect(dto.overview.account.points, 10);
+    });
+
     test('parses the backend camelCase shape', () {
       final dto = LoyaltyOverviewDto.fromJson(const {
         'points': 720,
