@@ -85,17 +85,18 @@ void main() {
     );
     await tester.pump();
     expect(find.text('الفروع على الخريطة'), findsOneWidget);
-    expect(find.text('صالون إليجانس — فرع الدقي'), findsOneWidget);
-    expect(find.text('مفتوح'), findsOneWidget);
+    // The name is on the branch's own row and again on the chosen card.
+    expect(find.text('صالون إليجانس — فرع الدقي'), findsWidgets);
+    expect(find.text('مفتوح'), findsWidgets);
     expect(find.text('احجز في الفرع ده'), findsOneWidget);
     expect(find.text('الاتجاهات'), findsOneWidget);
-    // The distance is a number the owner types in the dashboard, not one the
-    // server computes, so the screen does not show it until it is computed.
-    expect(find.textContaining('يبعد'), findsNothing);
+    // The distance is a number the owner types in the dashboard; a branch row
+    // shows it once there is one.
+    expect(find.textContaining('يبعد'), findsWidgets);
     expect(find.textContaining('يقفل'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('pin_br-mohandessin')));
+    await tester.tap(find.byKey(const Key('branch_row_br-mohandessin')));
     await tester.pump();
-    expect(find.text('صالون إليجانس — فرع المهندسين'), findsOneWidget);
+    expect(find.text('صالون إليجانس — فرع المهندسين'), findsWidgets);
   });
 
   testWidgets('directions off hides the button', (tester) async {
@@ -112,5 +113,30 @@ void main() {
     );
     await tester.pump();
     expect(find.text('الاتجاهات'), findsNothing);
+  });
+
+  testWidgets('no map: the branches read as a clean list', (tester) async {
+    await tester.runAsync(cubit.load);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const BookingBranchesScreen(
+            config: BookingBranchesConfig(),
+            mapEnabled: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('branches.list')), findsOneWidget);
+    expect(find.text('صالون إليجانس — فرع الدقي'), findsWidgets);
+    expect(find.text('صالون إليجانس — فرع المهندسين'), findsOneWidget);
+    expect(find.textContaining('١٢ ش التحرير'), findsWidgets);
+    expect(find.textContaining('يبعد'), findsWidgets);
+    expect(find.byKey(const Key('branches.attribution')), findsNothing);
+    await tester.tap(find.byKey(const Key('branch_row_br-mohandessin')));
+    await tester.pump();
+    expect(find.text('٢٤ ش جامعة الدول — يقفل ١٠ م'), findsOneWidget);
   });
 }
