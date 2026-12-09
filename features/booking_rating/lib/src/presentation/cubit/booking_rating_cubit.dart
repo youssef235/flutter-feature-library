@@ -22,6 +22,17 @@ final class BookingRatingCubit extends Cubit<BookingRatingState> {
   void startReview(ReviewTarget target) =>
       emit(BookingRatingState(target: target));
 
+  /// Loads the reviews this customer already wrote. A failed load leaves the
+  /// form in place: the customer can still rate.
+  Future<void> loadMine(String userId) async {
+    try {
+      final reviews = await _repository.mine(userId);
+      emit(state.copyWith(mine: reviews));
+    } on BookingRatingException catch (_) {
+      // Keep whatever we had; nothing on screen claims a review exists.
+    }
+  }
+
   void setStars(int stars) => emit(state.copyWith(stars: stars.clamp(1, 5)));
 
   void toggleTag(String tag) {

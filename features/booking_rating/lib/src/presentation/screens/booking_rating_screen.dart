@@ -49,6 +49,12 @@ class BookingRatingScreen extends StatelessWidget {
                 ),
               );
             }
+            final saved = state.mine
+                .where((r) => r.bookingId == t.bookingId)
+                .firstOrNull;
+            if (saved != null) {
+              return _SavedReview(target: t, review: saved);
+            }
             if (state.status == BookingRatingStatus.done) {
               return Center(
                 child: Text(
@@ -290,3 +296,116 @@ String _arabicCount(int n) => switch (n) {
   4 => '٤',
   _ => '٥',
 };
+
+/// تقييمك: what the customer wrote, and the owner's answer under it.
+class _SavedReview extends StatelessWidget {
+  const _SavedReview({required this.target, required this.review});
+
+  final ReviewTarget target;
+  final BookingReview review;
+
+  @override
+  Widget build(BuildContext context) {
+    final reply = review.reply.trim();
+    return MidnightScaffold(
+      tint: MidnightTint.app,
+      child: SafeArea(
+        child: ListView(
+          key: const Key('rating_saved'),
+          padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
+          children: [
+            Text(
+              target.title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Midnight.ink,
+                fontWeight: FontWeight.w900,
+                fontSize: 17,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              target.subtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Midnight.muted, fontSize: 10.5),
+            ),
+            const SizedBox(height: 22),
+            Text(
+              'تقييمك',
+              style: TextStyle(
+                color: Midnight.ink,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                for (var i = 1; i <= 5; i++)
+                  Icon(
+                    i <= review.stars ? Icons.star : Icons.star_border,
+                    size: 22,
+                    color: i <= review.stars
+                        ? Midnight.action
+                        : Midnight.muted,
+                  ),
+                const SizedBox(width: 8),
+                Text(
+                  '${_arabicCount(review.stars)} من ٥',
+                  style: TextStyle(
+                    color: Midnight.muted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            if (review.comment.trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                review.comment,
+                style: TextStyle(color: Midnight.ink, fontSize: 12),
+              ),
+            ],
+            const SizedBox(height: 18),
+            Container(
+              key: const Key('rating_owner_reply'),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              decoration: BoxDecoration(
+                color: Midnight.glass,
+                borderRadius: BorderRadius.circular(2),
+                border: Border.all(color: Midnight.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'رد صاحب النشاط',
+                    style: TextStyle(
+                      color: Midnight.muted,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    reply.isEmpty
+                        ? 'لسه ماردش على تقييمك. لما يرد هتلاقيه هنا.'
+                        : reply,
+                    style: TextStyle(
+                      color: reply.isEmpty ? Midnight.muted : Midnight.ink,
+                      fontSize: 12,
+                      fontWeight: reply.isEmpty
+                          ? FontWeight.w500
+                          : FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

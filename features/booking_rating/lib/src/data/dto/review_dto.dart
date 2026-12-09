@@ -18,5 +18,12 @@ final class ReviewDto {
     tags: (json['tags'] as List<dynamic>).cast<String>(),
     comment: (json['comment'] as String?) ?? '',
     tipEgp: (json['tipEgp'] as num).toInt(),
+    reply: (json['reply'] as String?) ?? '',
   );
+
+  /// `GET /api/v1/booking-reviews/{userId}` answers `{reviews: [...]}`.
+  static List<BookingReview> listFromJson(Map<String, dynamic> json) =>
+      ((json['reviews'] as List<dynamic>?) ?? const [])
+          .map((e) => fromJson(e as Map<String, dynamic>))
+          .toList(growable: false);
 }

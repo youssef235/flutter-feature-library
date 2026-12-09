@@ -27,4 +27,14 @@ final class SpringBootBookingRatingRepository
       );
     }
   }
+
+  @override
+  Future<List<BookingReview>> mine(String userId) async {
+    try {
+      final json = await _apiClient.getJson('booking-reviews/$userId');
+      return ReviewDto.listFromJson(json);
+    } on ApiException catch (e) {
+      throw BookingRatingException('server', e.message);
+    }
+  }
 }

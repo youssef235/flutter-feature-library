@@ -11,6 +11,7 @@ final class BookingRatingState {
     this.tipEgp = 0,
     this.status = BookingRatingStatus.idle,
     this.errorMessage,
+    this.mine = const [],
   });
 
   final ReviewTarget? target;
@@ -21,6 +22,9 @@ final class BookingRatingState {
   final BookingRatingStatus status;
   final String? errorMessage;
 
+  /// The reviews this customer already wrote, with the owner's reply.
+  final List<BookingReview> mine;
+
   BookingRatingState copyWith({
     ReviewTarget? target,
     int? stars,
@@ -29,6 +33,7 @@ final class BookingRatingState {
     int? tipEgp,
     BookingRatingStatus? status,
     String? Function()? errorMessage,
+    List<BookingReview>? mine,
   }) => BookingRatingState(
     target: target ?? this.target,
     stars: stars ?? this.stars,
@@ -37,5 +42,6 @@ final class BookingRatingState {
     tipEgp: tipEgp ?? this.tipEgp,
     status: status ?? this.status,
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+    mine: mine ?? this.mine,
   );
 }

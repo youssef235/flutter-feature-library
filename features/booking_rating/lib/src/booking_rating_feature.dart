@@ -46,7 +46,12 @@ final class BookingRatingFeature extends FeatureModule {
     );
   }
 
-  void startReview(ReviewTarget target) => _cubit.startReview(target);
+  void startReview(ReviewTarget target) {
+    _cubit.startReview(target);
+    // A booking the customer already rated opens on their review and the
+    // owner's reply, not on an empty form.
+    _cubit.loadMine(userId);
+  }
 
   /// Host calls this when the signed-in user changes, so screens built
   /// afterwards act for the right account.

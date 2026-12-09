@@ -17,4 +17,8 @@ final class FakeBookingRatingRepository implements BookingRatingRepository {
     saved.add(review);
     return review;
   }
+
+  @override
+  Future<List<BookingReview>> mine(String userId) async =>
+      List<BookingReview>.of(saved);
 }

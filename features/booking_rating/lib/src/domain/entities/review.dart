@@ -30,6 +30,7 @@ final class BookingReview {
     required this.tags,
     required this.comment,
     required this.tipEgp,
+    this.reply = '',
   });
 
   final String bookingId;
@@ -37,4 +38,7 @@ final class BookingReview {
   final List<String> tags;
   final String comment;
   final int tipEgp;
+
+  /// What the owner wrote back, empty until they answer.
+  final String reply;
 }

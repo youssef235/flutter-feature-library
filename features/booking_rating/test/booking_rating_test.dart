@@ -85,6 +85,76 @@ void main() {
     await s;
   });
 
+  test('the reviews endpoint answers a list with the owner reply', () {
+    final list = ReviewDto.listFromJson(const {
+      'reviews': [
+        {
+          'bookingId': 'bk-1',
+          'stars': 2,
+          'tags': <String>[],
+          'comment': '',
+          'tipEgp': 0,
+          'reply': 'شكرًا لتقييمك، نورتنا',
+        },
+      ],
+    });
+    expect(list.single.reply, 'شكرًا لتقييمك، نورتنا');
+    expect(list.single.stars, 2);
+  });
+
+  testWidgets('a review the owner answered shows the reply under it', (
+    tester,
+  ) async {
+    final rated = BookingRatingCubit(
+      repository: _ReviewedRepository(),
+      eventBus: eventBus,
+    )..startReview(_target);
+    await rated.loadMine('u1');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: rated,
+          child: const BookingRatingScreen(
+            config: BookingRatingConfig(),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const Key('rating_saved')), findsOneWidget);
+    expect(find.text('تقييمك'), findsOneWidget);
+    expect(find.text('رد صاحب النشاط'), findsOneWidget);
+    expect(find.text('شكرًا لتقييمك، نورتنا'), findsOneWidget);
+    // The rating form is not offered a second time.
+    expect(find.text('إرسال التقييم'), findsNothing);
+  });
+
+  testWidgets('a review nobody answered yet says so', (tester) async {
+    final rated = BookingRatingCubit(
+      repository: _ReviewedRepository(reply: ''),
+      eventBus: eventBus,
+    )..startReview(_target);
+    await rated.loadMine('u1');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: rated,
+          child: const BookingRatingScreen(
+            config: BookingRatingConfig(),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('لسه ماردش على تقييمك. لما يرد هتلاقيه هنا.'), findsOneWidget);
+  });
+
   testWidgets('b10 shows stars, chips, tips and both buttons', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -161,4 +231,27 @@ void main() {
     );
     expect(find.byKey(const Key('rating_empty')), findsOneWidget);
   });
+}
+
+/// A customer who already rated booking bk-1.
+final class _ReviewedRepository implements BookingRatingRepository {
+  _ReviewedRepository({this.reply = 'شكرًا لتقييمك، نورتنا'});
+
+  final String reply;
+
+  @override
+  Future<BookingReview> submit(String userId, BookingReview review) async =>
+      review;
+
+  @override
+  Future<List<BookingReview>> mine(String userId) async => [
+    BookingReview(
+      bookingId: 'bk-1',
+      stars: 2,
+      tags: const [],
+      comment: 'الخدمة كانت كويسة',
+      tipEgp: 0,
+      reply: reply,
+    ),
+  ];
 }

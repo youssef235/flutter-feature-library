@@ -305,7 +305,12 @@ class _BookingCard extends StatelessWidget {
                     action('إعادة جدولة', onReschedule),
                   if (booking.cancelable && config.cancelEnabled)
                     action('إلغاء', onTap, accent: false),
-                  if (booking.rateable) action('قيّم', onRate),
+                  if (booking.rateable)
+                    action('قيّم', onRate)
+                  else if (booking.status == 'completed' && booking.reviewed)
+                    // Opens the same screen on the review they wrote and the
+                    // owner's reply under it.
+                    action('تقييمك', onRate, accent: false),
                   const Spacer(),
                   Flexible(
                     child: Text(
