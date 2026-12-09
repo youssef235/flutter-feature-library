@@ -64,6 +64,26 @@ void main() {
     expect(dto.detail.reviewCount, 320);
   });
 
+  test('a service the backend sends without the optional fields parses', () {
+    // area, rating, reviewCount and description are optional on the wire.
+    // A hard cast on any of them threw, and the screen fell back to the demo.
+    final dto = BookingServiceDto.fromJson(const {
+      'id': 'bsvc-bare',
+      'venueId': 'bvn-elegance',
+      'title': 'حلاقة',
+      'venueName': 'صالون إليجانس',
+      'durationMin': 30,
+      'distanceKm': 1.0,
+      'priceFrom': 100,
+      'packages': [],
+    });
+    expect(dto.detail.area, isNull);
+    expect(dto.detail.rating, isNull);
+    expect(dto.detail.reviewCount, isNull);
+    expect(dto.detail.description, isNull);
+    expect(dto.detail.priceFrom, 100);
+  });
+
   test('the service payload keeps the specialist the backend sends', () {
     const base = {
       'id': 's',

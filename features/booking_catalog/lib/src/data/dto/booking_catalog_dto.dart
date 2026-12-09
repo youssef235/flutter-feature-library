@@ -77,12 +77,14 @@ final class BookingServiceDto {
         venueId: json['venueId'] as String,
         title: json['title'] as String,
         venueName: json['venueName'] as String,
-        area: json['area'] as String,
-        rating: (json['rating'] as num).toDouble(),
-        reviewCount: (json['reviewCount'] as num).toInt(),
+        // Optional on the wire: the backend may not send them yet, and a
+        // hard cast on a null threw the screen back onto the demo data.
+        area: json['area'] as String?,
+        rating: (json['rating'] as num?)?.toDouble(),
+        reviewCount: (json['reviewCount'] as num?)?.toInt(),
         durationMin: (json['durationMin'] as num).toInt(),
         distanceKm: (json['distanceKm'] as num).toDouble(),
-        description: json['description'] as String,
+        description: json['description'] as String?,
         priceFrom: (json['priceFrom'] as num).toInt(),
         specialistId: json['specialistId'] as String?,
         specialistName: json['specialistName'] as String?,

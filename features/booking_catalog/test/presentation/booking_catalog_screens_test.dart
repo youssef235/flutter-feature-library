@@ -180,6 +180,56 @@ void main() {
     expect(find.text('ملف الأخصائي'), findsOneWidget);
     expect(find.textContaining('احجز مع'), findsNothing);
   });
+  testWidgets('a service the backend sends without area, rating or '
+      'description still opens', (tester) async {
+    final bare = BookingCatalogCubit(
+      repository: _BareServiceRepository(),
+      eventBus: eventBus,
+    );
+    await tester.runAsync(() => bare.openService('bsvc-bare'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: bare,
+          child: const BookingServiceScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // The name stands alone: no dangling dash, no invented rating, no empty
+    // description card. A hard cast on these nulls used to throw the screen
+    // back onto the demo data.
+    expect(find.text('صالون بلا وصف'), findsOneWidget);
+    expect(find.text('حلاقة بلا بيانات'), findsOneWidget);
+    expect(find.byIcon(Icons.star_rounded), findsNothing);
+    expect(find.text('اختار الباقة'), findsOneWidget);
+  });
+}
+
+class _BareServiceRepository implements BookingCatalogRepository {
+  final _fake = FakeBookingCatalogRepository();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Function.apply(
+    // ignore: avoid_dynamic_calls
+    (_fake as dynamic).noSuchMethod,
+    [invocation],
+  );
+
+  @override
+  Future<BookingServiceDetail> serviceDetail(String serviceId) async {
+    return const BookingServiceDetail(
+      id: 'bsvc-bare',
+      venueId: 'bvn-bare',
+      title: 'حلاقة بلا بيانات',
+      venueName: 'صالون بلا وصف',
+      durationMin: 30,
+      distanceKm: 1.0,
+      priceFrom: 100,
+      packages: [],
+    );
+  }
 }
 
 class _NoServicesRepository implements BookingCatalogRepository {

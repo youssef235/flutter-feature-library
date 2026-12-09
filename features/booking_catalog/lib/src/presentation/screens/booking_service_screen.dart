@@ -51,7 +51,13 @@ class BookingServiceScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      '${service.venueName} — ${service.area}',
+                      // The area is optional on the wire: a missing one leaves
+                      // the venue's name alone instead of a dangling dash.
+                      [
+                        service.venueName,
+                        if (service.area?.trim().isNotEmpty ?? false)
+                          service.area!,
+                      ].join(' — '),
                       style: TextStyle(
                         color: _accent,
                         fontSize: 12.5,
@@ -64,30 +70,34 @@ class BookingServiceScreen extends StatelessWidget {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              WidgetSpan(
-                                alignment: PlaceholderAlignment.middle,
-                                child: Icon(
-                                  Icons.star_rounded,
-                                  size: 12,
-                                  color: Midnight.action,
+                        if (service.rating != null)
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: Icon(
+                                    Icons.star_rounded,
+                                    size: 12,
+                                    color: Midnight.action,
+                                  ),
                                 ),
-                              ),
-                              TextSpan(
-                                text:
-                                    ' ${bookingArabicRating(service.rating)} ',
-                              ),
-                              TextSpan(
-                                text:
-                                    '(${bookingArabicDigits('${service.reviewCount}')} تقييم)',
-                                style: TextStyle(color: Midnight.muted),
-                              ),
-                            ],
+                                TextSpan(
+                                  text:
+                                      ' ${bookingArabicRating(service.rating!)} ',
+                                ),
+                                TextSpan(
+                                  text:
+                                      '(${bookingArabicDigits('${service.reviewCount ?? 0}')} تقييم)',
+                                  style: TextStyle(color: Midnight.muted),
+                                ),
+                              ],
+                            ),
+                            style: TextStyle(
+                              color: Midnight.ink,
+                              fontSize: 12.5,
+                            ),
                           ),
-                          style: TextStyle(color: Midnight.ink, fontSize: 12.5),
-                        ),
                         Text.rich(
                           TextSpan(
                             children: [
@@ -131,18 +141,19 @@ class BookingServiceScreen extends StatelessWidget {
                             .selectPackage(i),
                       ),
                     const SizedBox(height: 6),
-                    GlassCard(
-                      radius: 17,
-                      padding: const EdgeInsets.all(15),
-                      child: Text(
-                        service.description,
-                        style: TextStyle(
-                          color: Midnight.label,
-                          fontSize: 13,
-                          height: 1.8,
+                    if (service.description?.trim().isNotEmpty ?? false)
+                      GlassCard(
+                        radius: 17,
+                        padding: const EdgeInsets.all(15),
+                        child: Text(
+                          service.description!,
+                          style: TextStyle(
+                            color: Midnight.label,
+                            fontSize: 13,
+                            height: 1.8,
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),
