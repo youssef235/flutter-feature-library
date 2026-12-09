@@ -80,7 +80,7 @@ class BookingSpecialistScreen extends StatelessWidget {
                                           bookingArabicDuration(s.durationMin),
                                           style: TextStyle(
                                             color: Midnight.muted,
-                                            fontSize: 9.5,
+                                            fontSize: 11,
                                           ),
                                         ),
                                       ],
@@ -146,7 +146,7 @@ class _Title extends StatelessWidget {
             trailing!,
             style: TextStyle(
               color: _accent,
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -196,7 +196,7 @@ class _ProfileHeader extends StatelessWidget {
           '${specialist.title} — ${specialist.venueName}',
           style: TextStyle(
             color: _accent,
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -229,7 +229,7 @@ class _StatsRow extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(label, style: TextStyle(color: Midnight.muted, fontSize: 9)),
+            Text(label, style: TextStyle(color: Midnight.muted, fontSize: 11)),
           ],
         ),
       ),

@@ -1065,7 +1065,7 @@ class _Store extends StatelessWidget {
           'تحميل',
           style: TextStyle(
             color: Color(0xCCFFFFFF),
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: FontWeight.w600,
           ),
         ),

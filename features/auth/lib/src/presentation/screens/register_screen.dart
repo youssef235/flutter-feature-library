@@ -158,7 +158,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Midnight.muted,
-                    fontSize: 10.5,
+                    fontSize: 11,
                     height: 1.8,
                   ),
                 ),

@@ -102,7 +102,7 @@ class StoreProductCard extends StatelessWidget {
                 style: MidnightType.micro.copyWith(
                   color: Midnight.muted,
                   letterSpacing: 0,
-                  fontSize: 9.5,
+                  fontSize: 11,
                 ),
               ),
             ],

@@ -277,7 +277,7 @@ class OrderCard extends StatelessWidget {
                               order.placedLabel,
                               overflow: TextOverflow.ellipsis,
                               style: MidnightType.body.copyWith(
-                                fontSize: 9.5,
+                                fontSize: 11,
                                 color: Midnight.muted,
                               ),
                             ),
@@ -285,7 +285,7 @@ class OrderCard extends StatelessWidget {
                           Text(
                             ' · ',
                             style: MidnightType.body.copyWith(
-                              fontSize: 9.5,
+                              fontSize: 11,
                               color: Midnight.muted,
                             ),
                           ),
@@ -293,7 +293,7 @@ class OrderCard extends StatelessWidget {
                             order.orderNumber,
                             textDirection: TextDirection.ltr,
                             style: MidnightType.body.copyWith(
-                              fontSize: 9.5,
+                              fontSize: 11,
                               color: Midnight.muted,
                               fontFeatures: MidnightType.tabular,
                             ),
@@ -317,7 +317,7 @@ class OrderCard extends StatelessWidget {
               child: Text(
                 order.itemsSummary,
                 style: MidnightType.body.copyWith(
-                  fontSize: 10,
+                  fontSize: 11,
                   color: Midnight.muted,
                 ),
               ),

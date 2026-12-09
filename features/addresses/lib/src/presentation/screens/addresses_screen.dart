@@ -202,7 +202,7 @@ class _AddressCard extends StatelessWidget {
                           child: Text(
                             'الافتراضي',
                             style: TextStyle(
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.w600,
                               color: Midnight.bg,
                             ),
@@ -215,7 +215,7 @@ class _AddressCard extends StatelessWidget {
                   Text(
                     address.details,
                     style: TextStyle(
-                      fontSize: 10.5,
+                      fontSize: 11,
                       height: 1.6,
                       color: Midnight.muted,
                     ),
@@ -223,12 +223,12 @@ class _AddressCard extends StatelessWidget {
                   if (address.phone != null)
                     Text(
                       'موبايل: ${address.phone}',
-                      style: TextStyle(fontSize: 10.5, color: Midnight.muted),
+                      style: TextStyle(fontSize: 11, color: Midnight.muted),
                     ),
                   if (address.note != null)
                     Text(
                       address.note!,
-                      style: TextStyle(fontSize: 10.5, color: Midnight.muted),
+                      style: TextStyle(fontSize: 11, color: Midnight.muted),
                     ),
                   if (!address.isDefault)
                     GestureDetector(
@@ -239,7 +239,7 @@ class _AddressCard extends StatelessWidget {
                         child: Text(
                           'تعيين كافتراضي',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: Midnight.action,
                           ),
@@ -261,7 +261,7 @@ class _AddressCard extends StatelessWidget {
                     child: Text(
                       'تعديل',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: Midnight.muted,
                       ),
@@ -277,7 +277,7 @@ class _AddressCard extends StatelessWidget {
                     child: Text(
                       'حذف',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w800,
                         color: Midnight.danger,
                       ),

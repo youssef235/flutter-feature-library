@@ -108,7 +108,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         color: Midnight.muted,
-                                        fontSize: 10,
+                                        fontSize: 11,
                                       ),
                                     ),
                                   ),
@@ -131,7 +131,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                           child: Text(
                             'النهاردة',
                             style: TextStyle(
-                              fontSize: 9.5,
+                              fontSize: 11,
                               color: Midnight.muted,
                             ),
                           ),
@@ -179,7 +179,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                                   style: TextStyle(
                                     // Arabic-Indic digits need the extra size:
                                     // the zero is a dot and vanishes at 9px.
-                                    fontSize: 10.5,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                     color: m.fromUser
                                         ? Midnight.bg.withValues(

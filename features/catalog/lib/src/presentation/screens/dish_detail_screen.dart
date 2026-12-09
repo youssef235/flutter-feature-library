@@ -45,7 +45,7 @@ class DishDetailScreen extends StatelessWidget {
           final item = selection.item;
           final facts = MidnightType.label.copyWith(
             color: Midnight.muted,
-            fontSize: 10.5,
+            fontSize: 11,
           );
           body = ListView(
             padding: EdgeInsets.zero,
@@ -103,7 +103,7 @@ class DishDetailScreen extends StatelessWidget {
                             child: Text(
                               item.badge!,
                               style: MidnightType.label.copyWith(
-                                fontSize: 8.5,
+                                fontSize: 11,
                                 color: Midnight.action,
                                 fontWeight: FontWeight.w800,
                               ),

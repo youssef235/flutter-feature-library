@@ -100,7 +100,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                           Text(
                                             o.channel,
                                             style: TextStyle(
-                                              fontSize: 10,
+                                              fontSize: 11,
                                               color: Midnight.muted,
                                             ),
                                           ),
@@ -124,7 +124,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                 Text(
                                   o.description,
                                   style: TextStyle(
-                                    fontSize: 10.5,
+                                    fontSize: 11,
                                     color: Midnight.label,
                                     height: 1.7,
                                   ),
@@ -194,7 +194,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                         Text(
                                           u.whenLabel,
                                           style: TextStyle(
-                                            fontSize: 9.5,
+                                            fontSize: 11,
                                             color: Midnight.muted,
                                           ),
                                         ),
@@ -215,7 +215,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                     child: Text(
                                       remindersCountLabel(view.enabledCount),
                                       style: TextStyle(
-                                        fontSize: 10.5,
+                                        fontSize: 11,
                                         color: _accent,
                                         fontWeight: FontWeight.w800,
                                       ),

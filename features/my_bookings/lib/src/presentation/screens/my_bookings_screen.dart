@@ -97,7 +97,7 @@ class MyBookingsScreen extends StatelessWidget {
                                     child: Text(
                                       label,
                                       style: MidnightType.bodyStrong.copyWith(
-                                        fontSize: 10.5,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                         color: state.tab == tab
                                             ? MidnightTint.app.acc
@@ -196,7 +196,7 @@ class _BookingCard extends StatelessWidget {
               child: Text(
                 label,
                 style: MidnightType.label.copyWith(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: accent ? Midnight.action : Midnight.muted,
                 ),
@@ -255,7 +255,7 @@ class _BookingCard extends StatelessWidget {
                         booking.whenLabel,
                         style: MidnightType.label.copyWith(
                           color: Midnight.muted,
-                          fontSize: 9.5,
+                          fontSize: 11,
                         ),
                       ),
                       if (booking.badge != null) ...[
@@ -285,7 +285,7 @@ class _BookingCard extends StatelessWidget {
                   child: Text(
                     booking.statusText,
                     style: MidnightType.bodyStrong.copyWith(
-                      fontSize: 9,
+                      fontSize: 11,
                       fontWeight: FontWeight.w800,
                       color: _statusColor(booking.statusText),
                     ),
@@ -318,7 +318,7 @@ class _BookingCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: MidnightType.label.copyWith(
                         color: Midnight.muted,
-                        fontSize: 10,
+                        fontSize: 11,
                       ),
                     ),
                   ),

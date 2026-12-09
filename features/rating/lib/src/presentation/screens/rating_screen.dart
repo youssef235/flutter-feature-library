@@ -156,7 +156,7 @@ class RatingScreen extends StatelessWidget {
               Text(
                 'طلب ${ratingContext.orderNumberLabel} — ${ratingContext.deliveredLabel}',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 10.5, color: Midnight.muted),
+                style: TextStyle(fontSize: 11, color: Midnight.muted),
               ),
               const SizedBox(height: 14),
               _StarRow(
@@ -248,7 +248,7 @@ class RatingScreen extends StatelessWidget {
                             Text(
                               'وصّل طلبك في ${_ar('${ratingContext.deliveryMinutes}')} دقيقة',
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 11,
                                 color: Midnight.muted,
                               ),
                             ),

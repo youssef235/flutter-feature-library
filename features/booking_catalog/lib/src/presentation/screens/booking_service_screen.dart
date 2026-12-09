@@ -334,7 +334,7 @@ class _ServiceFooter extends StatelessWidget {
                   children: [
                     Text(
                       'يبدأ من',
-                      style: TextStyle(color: Midnight.muted, fontSize: 9.5),
+                      style: TextStyle(color: Midnight.muted, fontSize: 11),
                     ),
                     Text(
                       bookingArabicPrice(price),

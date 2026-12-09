@@ -380,7 +380,7 @@ class HeaderCell extends StatelessWidget {
       text,
       textAlign: TextAlign.center,
       style: const TextStyle(
-        fontSize: 10.5,
+        fontSize: 11,
         fontWeight: FontWeight.w800,
         color: Color(0xFF5A647C),
       ),

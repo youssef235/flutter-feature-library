@@ -156,7 +156,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                                 Text(
                                                   sel.open ? 'مفتوح' : 'مقفول',
                                                   style: TextStyle(
-                                                    fontSize: 9.5,
+                                                    fontSize: 11,
                                                     fontWeight: FontWeight.w600,
                                                     color: Midnight.muted,
                                                   ),
@@ -169,7 +169,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                         Text(
                                           '${sel.address} — يقفل ${sel.closesAt}',
                                           style: TextStyle(
-                                            fontSize: 10,
+                                            fontSize: 11,
                                             color: Midnight.muted,
                                           ),
                                         ),

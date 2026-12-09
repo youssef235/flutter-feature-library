@@ -103,7 +103,7 @@ class BookingRatingScreen extends StatelessWidget {
                       Text(
                         t.subtitle,
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Midnight.muted, fontSize: 10.5),
+                        style: TextStyle(color: Midnight.muted, fontSize: 11),
                       ),
                       const SizedBox(height: 28),
                       Row(
@@ -327,7 +327,7 @@ class _SavedReview extends StatelessWidget {
             Text(
               target.subtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Midnight.muted, fontSize: 10.5),
+              style: TextStyle(color: Midnight.muted, fontSize: 11),
             ),
             const SizedBox(height: 22),
             Text(
@@ -383,7 +383,7 @@ class _SavedReview extends StatelessWidget {
                     'رد صاحب النشاط',
                     style: TextStyle(
                       color: Midnight.muted,
-                      fontSize: 10.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

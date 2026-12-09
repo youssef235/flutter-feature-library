@@ -45,7 +45,7 @@ void main() {
       expect(styleOf('نقطة متاحة').fontSize, 11);
 
       final tier = styleOf('العضوية الذهبية');
-      expect(tier.fontSize, 10);
+      expect(tier.fontSize, 11);
       expect(tier.fontWeight, FontWeight.w800);
 
       final progress = styleOf('باقي ٢٨٠ نقطة للمستوى البلاتينية');

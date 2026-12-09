@@ -403,7 +403,7 @@ class _NotConnected extends StatelessWidget {
             child: Text(
               entry.page.collection,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Midnight.muted, fontSize: 10.5),
+              style: TextStyle(color: Midnight.muted, fontSize: 11),
             ),
           ),
         ],

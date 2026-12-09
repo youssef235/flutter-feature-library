@@ -462,7 +462,7 @@ class _ComponentCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: Color(0xFF2563EB),
-                fontSize: 10.5,
+                fontSize: 11,
                 fontWeight: FontWeight.w800,
                 decoration: TextDecoration.underline,
               ),

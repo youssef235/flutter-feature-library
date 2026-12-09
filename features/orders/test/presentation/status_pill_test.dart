@@ -30,7 +30,7 @@ void main() {
         matching: find.byType(Text),
       ),
     );
-    expect(label.style?.fontSize, 9);
+    expect(label.style?.fontSize, 11);
     expect(label.style?.fontWeight, FontWeight.w800);
 
     await tester.pumpWidget(_host(OrderStatus.delivered));

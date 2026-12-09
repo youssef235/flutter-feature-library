@@ -83,7 +83,7 @@ class _CouponFieldState extends State<CouponField> {
                 widget.errorText!,
                 style: MidnightType.label.copyWith(
                   color: Midnight.action,
-                  fontSize: 10,
+                  fontSize: 11,
                 ),
               ),
             ),

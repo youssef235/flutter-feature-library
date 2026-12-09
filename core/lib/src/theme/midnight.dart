@@ -397,22 +397,22 @@ abstract final class MidnightType {
     fontWeight: FontWeight.w500,
   );
 
-  /// Field and nav labels: 10 / 14, 400.
+  /// Field and nav labels: 11 / 15, 400.
   static TextStyle get label => TextStyle(
     fontFamily: textFamily,
-    fontSize: 10,
-    height: 14 / 10,
+    fontSize: 11,
+    height: 15 / 11,
     fontWeight: FontWeight.w400,
   );
 
-  /// Kickers above a headline: 9.5 / 13, 500.
+  /// Kickers above a headline: 11 / 15, 500.
   ///
   /// No tracking: Arabic joins its letters, and a Latin brand name inside an
   /// Arabic line inherited the tracking and read as "P a y m o b".
   static TextStyle get micro => TextStyle(
     fontFamily: textFamily,
-    fontSize: 9.5,
-    height: 13 / 9.5,
+    fontSize: 11,
+    height: 15 / 11,
     fontWeight: FontWeight.w500,
   );
 
@@ -472,19 +472,19 @@ abstract final class MidnightType {
     fontWeight: FontWeight.w400,
   );
 
-  /// A bottom-bar label. The one place under 11, per the reference.
+  /// A bottom-bar label. 11 is the floor everywhere in the app.
   static TextStyle get navLabel => TextStyle(
     fontFamily: textFamily,
-    fontSize: 10,
-    height: 14 / 10,
+    fontSize: 11,
+    height: 15 / 11,
     fontWeight: FontWeight.w400,
   );
 
-  /// A badge printed on a photo: 10/700.
+  /// A badge printed on a photo: 11/700.
   static TextStyle get badge => TextStyle(
     fontFamily: textFamily,
-    fontSize: 10,
-    height: 14 / 10,
+    fontSize: 11,
+    height: 15 / 11,
     fontWeight: FontWeight.w700,
   );
 

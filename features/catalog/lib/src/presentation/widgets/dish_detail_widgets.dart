@@ -20,7 +20,7 @@ class _Tag extends StatelessWidget {
     child: Text(
       label,
       style: MidnightType.label.copyWith(
-        fontSize: 9,
+        fontSize: 11,
         color: Midnight.action,
         fontWeight: FontWeight.w800,
       ),
@@ -118,7 +118,7 @@ class SizeSelector extends StatelessWidget {
                           Text(
                             catalogPrice(size.price),
                             style: MidnightType.label.copyWith(
-                              fontSize: 8.5,
+                              fontSize: 11,
                               color: size.id == selection.sizeId
                                   ? Midnight.bg
                                   : Midnight.muted,

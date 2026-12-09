@@ -313,7 +313,7 @@ class _ServiceRow extends StatelessWidget {
                         if (service.rating != null)
                           'تقييم ${bookingArabicRating(service.rating!)}',
                       ].join(' · '),
-                      style: TextStyle(color: Midnight.muted, fontSize: 10.5),
+                      style: TextStyle(color: Midnight.muted, fontSize: 11),
                     ),
                   ],
                 ),
@@ -408,7 +408,7 @@ class _SpecialistRow extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         specialist.title,
-                        style: TextStyle(color: Midnight.muted, fontSize: 10.5),
+                        style: TextStyle(color: Midnight.muted, fontSize: 11),
                       ),
                     ],
                   ],

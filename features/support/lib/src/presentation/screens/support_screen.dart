@@ -92,7 +92,7 @@ class _SupportScreenState extends State<SupportScreen> {
                         padding: EdgeInsets.symmetric(vertical: 6),
                         child: Text(
                           'اليوم',
-                          style: TextStyle(fontSize: 10, color: Midnight.muted),
+                          style: TextStyle(fontSize: 11, color: Midnight.muted),
                         ),
                       ),
                     ),
@@ -125,7 +125,7 @@ class _SupportScreenState extends State<SupportScreen> {
                     child: Text(
                       quickReplies[i],
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w800,
                         color: Midnight.action,
                       ),
@@ -253,7 +253,7 @@ class _AgentHeader extends StatelessWidget {
                           'متصل الآن — بيرد خلال دقيقة',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 10, color: Midnight.muted),
+                          style: TextStyle(fontSize: 11, color: Midnight.muted),
                         ),
                       ),
                     ],
@@ -316,7 +316,7 @@ class _MessageBubble extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             isUser ? '${_arabicTime(message.at)} ✓✓' : _arabicTime(message.at),
-            style: TextStyle(fontSize: 9, color: Midnight.muted),
+            style: TextStyle(fontSize: 11, color: Midnight.muted),
           ),
         ],
       ),

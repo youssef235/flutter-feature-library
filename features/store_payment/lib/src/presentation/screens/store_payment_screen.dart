@@ -188,7 +188,7 @@ class StorePaymentScreen extends StatelessWidget {
                           Text(
                             'تفاصيل الفاتورة',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: Midnight.muted,
                               decoration: TextDecoration.underline,
                             ),

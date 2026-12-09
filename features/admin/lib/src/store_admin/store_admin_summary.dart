@@ -60,7 +60,7 @@ class SalesSummary extends StatelessWidget {
                         Text(
                           label,
                           style: const TextStyle(
-                            fontSize: 10.5,
+                            fontSize: 11,
                             color: Color(0xFF8A93A8),
                           ),
                         ),

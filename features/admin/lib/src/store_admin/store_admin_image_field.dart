@@ -136,7 +136,7 @@ class StoreImageFieldState extends State<StoreImageField> {
                         textDirection: TextDirection.rtl,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: 11,
                           color: Color(0xFF8A93A8),
                         ),
                       ),

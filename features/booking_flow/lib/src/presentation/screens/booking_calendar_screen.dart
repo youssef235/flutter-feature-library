@@ -151,7 +151,7 @@ class BookingCalendarScreen extends StatelessWidget {
                               Text(
                                 _closedNote(availability),
                                 style: MidnightType.body.copyWith(
-                                  fontSize: 10.5,
+                                  fontSize: 11,
                                   color: Midnight.muted,
                                   height: 1.6,
                                 ),

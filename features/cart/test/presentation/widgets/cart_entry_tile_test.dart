@@ -44,7 +44,7 @@ void main() {
     expect(name.style?.fontWeight, FontWeight.w800);
 
     final options = tester.widget<Text>(find.text('وسط + جبنة زيادة'));
-    expect(options.style?.fontSize, 9.5);
+    expect(options.style?.fontSize, 11);
 
     // The price is the only text drawn in the accent colour.
     final price = tester

@@ -492,7 +492,7 @@ class LookPreview extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: ink,
-              fontSize: 10.5,
+              fontSize: 11,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -515,7 +515,7 @@ class LookPreview extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: muted,
-                    fontSize: 9,
+                    fontSize: 11,
                     decoration: TextDecoration.lineThrough,
                   ),
                 ),
@@ -535,7 +535,7 @@ class LookPreview extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 9,
+              fontSize: 11,
               fontWeight: on ? FontWeight.w900 : FontWeight.w600,
               color: on ? primary : muted,
             ),
@@ -568,7 +568,7 @@ class LookPreview extends StatelessWidget {
                       '9:41',
                       style: TextStyle(
                         color: ink,
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -650,7 +650,7 @@ class LookPreview extends StatelessWidget {
                               'خصومات على تشكيلة الشتا',
                               style: TextStyle(
                                 color: onAccent.withValues(alpha: 0.85),
-                                fontSize: 9.5,
+                                fontSize: 11,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -667,7 +667,7 @@ class LookPreview extends StatelessWidget {
                                 'تسوّق دلوقتي',
                                 style: TextStyle(
                                   color: primary,
-                                  fontSize: 9,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w900,
                                 ),
                               ),
@@ -713,7 +713,7 @@ class LookPreview extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           color: ink,
-                                          fontSize: 8.5,
+                                          fontSize: 11,
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
@@ -740,7 +740,7 @@ class LookPreview extends StatelessWidget {
                             'عرض الكل',
                             style: TextStyle(
                               color: primary,
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                             ),
                           ),

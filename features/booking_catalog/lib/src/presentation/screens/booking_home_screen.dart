@@ -610,7 +610,7 @@ class _PromoBanner extends StatelessWidget {
                   promo.subtitle,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.88),
-                    fontSize: 10.5,
+                    fontSize: 11,
                   ),
                 ),
                 const SizedBox(height: 9),
@@ -627,7 +627,7 @@ class _PromoBanner extends StatelessWidget {
                     promo.cta,
                     style: TextStyle(
                       color: Midnight.action,
-                      fontSize: 10.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -681,7 +681,7 @@ class _HomeNavBar extends StatelessWidget {
                         _items[i].$3,
                         style: TextStyle(
                           color: i == 0 ? _accent : Midnight.muted,
-                          fontSize: 8.5,
+                          fontSize: 11,
                           fontWeight: i == 0
                               ? FontWeight.w800
                               : FontWeight.w400,

@@ -104,7 +104,7 @@ class BookingConfirmScreen extends StatelessWidget {
                       Text(
                         'تقدر تلغي حجزك من «حجوزاتي» قبل الموعد.',
                         style: MidnightType.body.copyWith(
-                          fontSize: 10.5,
+                          fontSize: 11,
                           color: Midnight.muted,
                           height: 1.7,
                         ),

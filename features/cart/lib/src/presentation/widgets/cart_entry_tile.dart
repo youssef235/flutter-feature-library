@@ -70,7 +70,7 @@ class CartEntryTile extends StatelessWidget {
                   Text(
                     entry.customizationSummary,
                     style: MidnightType.body.copyWith(
-                      fontSize: 9.5,
+                      fontSize: 11,
                       color: Midnight.muted,
                     ),
                   ),

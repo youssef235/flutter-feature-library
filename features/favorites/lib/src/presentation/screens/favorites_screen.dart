@@ -176,7 +176,7 @@ class _FavoriteCard extends StatelessWidget {
               if (ratingsVisible)
                 Text(
                   '★ ${_ar('${item.rating}')}',
-                  style: TextStyle(fontSize: 9.5, color: Midnight.muted),
+                  style: TextStyle(fontSize: 11, color: Midnight.muted),
                 ),
             ],
           ),

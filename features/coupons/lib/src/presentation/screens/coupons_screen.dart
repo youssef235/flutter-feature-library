@@ -25,14 +25,14 @@ String _arabicDigits(int value) {
 /// The reference's two muted lines: the terms, then the validity under them.
 final _termsStyle = TextStyle(
   fontFamily: MidnightType.textFamily,
-  fontSize: 10,
+  fontSize: 11,
   height: 15 / 10,
   fontWeight: FontWeight.w400,
 );
 
 final _validityStyle = TextStyle(
   fontFamily: MidnightType.textFamily,
-  fontSize: 9,
+  fontSize: 11,
   height: 13 / 9,
   fontWeight: FontWeight.w400,
 );
@@ -237,7 +237,7 @@ class _CouponCard extends StatelessWidget {
                                       'استخدام',
                                       style: TextStyle(
                                         fontFamily: MidnightType.textFamily,
-                                        fontSize: 9,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w800,
                                         color: Midnight.brandInk,
                                       ),

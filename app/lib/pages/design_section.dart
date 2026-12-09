@@ -289,7 +289,7 @@ class _DesignSectionState extends State<DesignSection> {
           if (unset)
             Text(
               'افتراضي',
-              style: TextStyle(color: Pui.ink, fontSize: 10),
+              style: TextStyle(color: Pui.ink, fontSize: 11),
             )
           else
             // A hex is a value, not Arabic prose: an isolate keeps the # and
@@ -298,7 +298,7 @@ class _DesignSectionState extends State<DesignSection> {
               textDirection: TextDirection.ltr,
               child: Text(
                 value,
-                style: TextStyle(color: Pui.ink, fontSize: 10),
+                style: TextStyle(color: Pui.ink, fontSize: 11),
               ),
             ),
         ],

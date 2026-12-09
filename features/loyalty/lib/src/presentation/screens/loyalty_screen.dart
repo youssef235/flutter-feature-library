@@ -34,7 +34,7 @@ final _heading = TextStyle(
 /// A reward's subtitle, the progress card's note: the reference's 9 muted.
 final _fine = TextStyle(
   fontFamily: MidnightType.textFamily,
-  fontSize: 9,
+  fontSize: 11,
   height: 13 / 9,
   fontWeight: FontWeight.w400,
 );
@@ -164,7 +164,7 @@ class _HeroCard extends StatelessWidget {
                   account.tierLabel,
                   style: TextStyle(
                     fontFamily: MidnightType.textFamily,
-                    fontSize: 10,
+                    fontSize: 11,
                     height: 14 / 10,
                     fontWeight: FontWeight.w800,
                     color: _accent,
@@ -224,7 +224,7 @@ class _TierProgressCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               account.nextTierPerks!,
-              style: _fine.copyWith(color: Midnight.muted, fontSize: 9.5),
+              style: _fine.copyWith(color: Midnight.muted, fontSize: 11),
             ),
           ],
         ],
@@ -333,7 +333,7 @@ class _HistoryRow extends StatelessWidget {
                 entry.label,
                 style: TextStyle(
                   fontFamily: MidnightType.textFamily,
-                  fontSize: 10.5,
+                  fontSize: 11,
                   height: 15 / 10.5,
                   fontWeight: FontWeight.w700,
                   color: Midnight.ink,
@@ -345,7 +345,7 @@ class _HistoryRow extends StatelessWidget {
               textDirection: TextDirection.ltr,
               style: TextStyle(
                 fontFamily: MidnightType.textFamily,
-                fontSize: 10.5,
+                fontSize: 11,
                 height: 15 / 10.5,
                 fontWeight: FontWeight.w900,
                 color: positive

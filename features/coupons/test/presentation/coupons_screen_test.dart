@@ -71,8 +71,8 @@ void main() {
       expect(title.fontSize, 13);
       expect(title.fontWeight, FontWeight.w900);
 
-      expect(styleOf('حد أقصى للخصم ١٠٠ ج — على كل المنيو').fontSize, 10);
-      expect(styleOf('صالح حتى الخميس ٢٧ نوفمبر').fontSize, 9);
+      expect(styleOf('حد أقصى للخصم ١٠٠ ج — على كل المنيو').fontSize, 11);
+      expect(styleOf('صالح حتى الخميس ٢٧ نوفمبر').fontSize, 11);
 
       final code = styleOf('SHARQ25');
       expect(code.fontSize, 11);

@@ -287,7 +287,7 @@ class _Categories extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: 10.5,
+                                  fontSize: 11,
                                   color: Color(0xFF8A93A8),
                                 ),
                               ),
@@ -400,7 +400,7 @@ class _Products extends StatelessWidget {
                             Text(
                               p.brand,
                               style: const TextStyle(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 color: Color(0xFF8A93A8),
                               ),
                             ),

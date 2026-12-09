@@ -208,7 +208,7 @@ class _InfoRow extends StatelessWidget {
                   Text(
                     subtitle,
                     style: MidnightType.body.copyWith(
-                      fontSize: 10.5,
+                      fontSize: 11,
                       color: Midnight.muted,
                     ),
                   ),

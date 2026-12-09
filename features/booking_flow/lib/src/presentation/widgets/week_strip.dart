@@ -75,7 +75,7 @@ class _WeekStripState extends State<WeekStrip> {
                     day.weekdayLabel,
                     maxLines: 1,
                     style: MidnightType.label.copyWith(
-                      fontSize: 9,
+                      fontSize: 11,
                       height: 1.15,
                       color: selected
                           ? Midnight.bg

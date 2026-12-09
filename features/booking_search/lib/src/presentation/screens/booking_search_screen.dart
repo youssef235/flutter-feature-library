@@ -176,7 +176,7 @@ class BookingSearchScreen extends StatelessWidget {
                                         '${v.category} — ${ratingLabel(v.rating)} — ${distanceLabel(v.distanceM)}',
                                         style: TextStyle(
                                           color: Midnight.muted,
-                                          fontSize: 10,
+                                          fontSize: 11,
                                         ),
                                       ),
                                     ],
@@ -197,7 +197,7 @@ class BookingSearchScreen extends StatelessWidget {
                                     Text(
                                       v.availability,
                                       style: TextStyle(
-                                        fontSize: 9.5,
+                                        fontSize: 11,
                                         color: Midnight.muted,
                                       ),
                                     ),
@@ -285,7 +285,7 @@ class _SearchFieldState extends State<_SearchField> {
         hintText: 'ابحث عن صالون، عيادة، جيم...',
         hintStyle: TextStyle(color: Midnight.muted, fontSize: 12),
         helperText: widget.helper,
-        helperStyle: TextStyle(color: Midnight.muted, fontSize: 10),
+        helperStyle: TextStyle(color: Midnight.muted, fontSize: 11),
       ),
     );
   }
