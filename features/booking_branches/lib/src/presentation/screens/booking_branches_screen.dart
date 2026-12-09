@@ -219,7 +219,7 @@ class BookingBranchesScreen extends StatelessWidget {
 /// The branches on a real OpenStreetMap: free tiles, no key, no account.
 /// Markers come from the branch's own lat/lon; the attribution line is part
 /// of the licence, so it is always drawn.
-class _BranchMap extends StatelessWidget {
+class _BranchMap extends StatefulWidget {
   const _BranchMap({
     required this.branches,
     required this.selectedId,
@@ -233,7 +233,21 @@ class _BranchMap extends StatelessWidget {
   final String Function(String) digits;
 
   @override
+  State<_BranchMap> createState() => _BranchMapState();
+}
+
+class _BranchMapState extends State<_BranchMap> {
+  /// The first tile that fails takes the whole map away, so the drawn grid
+  /// underneath shows instead of a screen of error tiles.
+  bool _tilesFailed = false;
+
+  @override
   Widget build(BuildContext context) {
+    if (_tilesFailed) return const SizedBox.shrink();
+    final branches = widget.branches;
+    final selectedId = widget.selectedId;
+    final onSelect = widget.onSelect;
+    final digits = widget.digits;
     final pinned = [
       for (final b in branches)
         if (b.hasPin) b,
@@ -261,12 +275,14 @@ class _BranchMap extends StatelessWidget {
               // CARTO's free raster basemap: OpenStreetMap data, no key and no
               // account. openstreetmap.org's own tile servers refuse apps that
               // cannot send a browser User-Agent (a 403 image on every tile).
-              urlTemplate:
-                  'https://basemaps.cartocdn.com/rastertiles/voyager/'
-                  '{z}/{x}/{y}.png',
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName: 'com.banna.app',
-              // A failed tile leaves the grid below showing: no blank screen.
-              errorTileCallback: (tile, error, stack) {},
+              // A failed tile drops the map so the grid below shows through.
+              errorTileCallback: (tile, error, stack) {
+                if (!_tilesFailed && mounted) {
+                  setState(() => _tilesFailed = true);
+                }
+              },
             ),
             MarkerLayer(
               markers: [
@@ -294,7 +310,7 @@ class _BranchMap extends StatelessWidget {
           left: 8,
           top: 8,
           child: Text(
-            '© OpenStreetMap © CARTO',
+            '© OpenStreetMap',
             key: const Key('branches.attribution'),
             style: TextStyle(
               fontSize: 11,
