@@ -10,7 +10,8 @@ import '../dto/user_profile_dto.dart';
 /// Offline profile repository: persists profiles into the host-provided
 /// [KeyValueStore] so sample data survives restarts, and seeds a profile from
 /// the signed-in identity the first time one is requested.
-final class FakeProfileRepository implements ProfileRepository {
+final class FakeProfileRepository
+    implements ProfileRepository, SeededProfileRepository {
   FakeProfileRepository({required KeyValueStore store, Duration? latency})
     : _store = store,
       _latency = latency ?? const Duration(milliseconds: 150);

@@ -55,8 +55,10 @@ final class ProfileFeature extends FeatureModule {
   /// session onto [UserIdentity] and forwards it here).
   void onUserSignedIn(UserIdentity identity) {
     final repository = _repository;
-    if (repository is FakeProfileRepository) {
-      repository.registerIdentity(identity);
+    // Not a promotion: the demo store is a sibling interface, not a subtype,
+    // so the cast is spelled out.
+    if (repository case final SeededProfileRepository seeded) {
+      seeded.registerIdentity(identity);
     }
     _cubit.loadFor(identity);
   }
@@ -74,7 +76,9 @@ final class ProfileFeature extends FeatureModule {
   /// when it does not.
   void enterPreview(UserIdentity sample) {
     final repository = _repository;
-    if (repository is FakeProfileRepository) repository.registerIdentity(sample);
+    if (repository case final SeededProfileRepository seeded) {
+      seeded.registerIdentity(sample);
+    }
     _cubit.enterPreview(sample, repository);
   }
 
