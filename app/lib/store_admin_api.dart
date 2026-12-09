@@ -612,6 +612,14 @@ class StoreAdminApi {
     ),
   );
 
+  /// Removes one customer conversation and everything in it. The page asks the
+  /// server and reloads the inbox, so a failed delete never reads as a success.
+  Future<void> supportDeleteThread(String appId, String userId) async {
+    await _client.deleteVoid(
+      '${_support(appId)}/threads/${Uri.encodeComponent(userId)}',
+    );
+  }
+
   // ---------------------------------------------------------------- payments
 
   static String _payments(String userId, String appId) =>

@@ -126,6 +126,45 @@ class _DashSupportInboxPageState extends State<DashSupportInboxPage> {
     }
   }
 
+  /// Deletes the open conversation. The server's answer decides what the page
+  /// says: the inbox is reloaded first, and a thread that is still there is
+  /// reported as not deleted, never as done.
+  Future<void> _delete() async {
+    final api = _api;
+    final open = _open;
+    if (api == null || open == null || _sending) return;
+    final yes = await storeConfirm(
+      context,
+      title: 'حذف محادثة ${open.name}؟',
+      confirm: 'حذف',
+    );
+    if (!yes || !mounted) return;
+    setState(() {
+      _sending = true;
+      _formError = null;
+    });
+    try {
+      await api.supportDeleteThread(widget.app.id, open.userId);
+      if (!mounted) return;
+      setState(() {
+        _sending = false;
+        _open = null;
+      });
+      await _load();
+      if (!mounted) return;
+      final still = _threads.any((x) => x.userId == open.userId);
+      storeSnack(
+        context,
+        still ? 'المحادثة لسه موجودة، متحذفتش' : 'تم حذف المحادثة',
+        ok: !still,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _sending = false);
+      storeSnack(context, storeErrorMessage(e));
+    }
+  }
+
   static String _when(DateTime? d) {
     if (d == null) return '—';
     final l = d.toLocal();
@@ -309,6 +348,12 @@ class _DashSupportInboxPageState extends State<DashSupportInboxPage> {
                 Text(
                   '${dashDigits('${open.count}')} رسالة',
                   style: t.p(11, FontWeight.w400, t.muted),
+                ),
+                const SizedBox(width: 10),
+                TextButton(
+                  onPressed: _sending ? null : _delete,
+                  key: const Key('support.delete'),
+                  child: Text('حذف المحادثة', style: t.p(12, FontWeight.w600)),
                 ),
               ],
             ),
