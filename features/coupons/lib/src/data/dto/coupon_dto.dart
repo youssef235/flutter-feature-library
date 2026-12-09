@@ -34,17 +34,24 @@ final class CouponWalletDto {
         (json[key] as List<dynamic>? ?? const [])
             .map((e) => CouponDto.fromJson(e as Map<String, dynamic>).coupon)
             .toList(growable: false);
-    final progress =
-        json['progress'] as Map<String, dynamic>? ?? const <String, dynamic>{};
+    // The restaurant wallet speaks available / history; an older payload
+    // says active / expired. Both land in the same wallet.
+    final progress = json['progress'] as Map<String, dynamic>?;
     return CouponWalletDto(
       wallet: CouponWallet(
-        active: parseList('active'),
-        expired: parseList('expired'),
-        progress: CouponProgress(
-          ordersRemaining: (progress['ordersRemaining'] as num? ?? 0).toInt(),
-          ordersRequired: (progress['ordersRequired'] as num? ?? 0).toInt(),
-          rewardTitle: progress['rewardTitle'] as String? ?? '',
+        active: parseList(
+          json.containsKey('available') ? 'available' : 'active',
         ),
+        expired: parseList(json.containsKey('history') ? 'history' : 'expired'),
+        progress: progress == null
+            ? null
+            : CouponProgress(
+                ordersRemaining: (progress['ordersRemaining'] as num? ?? 0)
+                    .toInt(),
+                ordersRequired: (progress['ordersRequired'] as num? ?? 0)
+                    .toInt(),
+                rewardTitle: progress['rewardTitle'] as String? ?? '',
+              ),
       ),
     );
   }

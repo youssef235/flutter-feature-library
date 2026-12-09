@@ -45,14 +45,30 @@ void main() {
       });
       expect(dto.wallet.active.single.code, 'A');
       expect(dto.wallet.expired.single.code, 'B');
-      expect(dto.wallet.progress.ordersRemaining, 2);
-      expect(dto.wallet.progress.fraction, closeTo(1 / 3, 0.001));
+      expect(dto.wallet.progress!.ordersRemaining, 2);
+      expect(dto.wallet.progress!.fraction, closeTo(1 / 3, 0.001));
     });
 
-    test('a missing progress block parses as zeros', () {
-      final dto = CouponWalletDto.fromJson(const {'active': [], 'expired': []});
-      expect(dto.wallet.progress.ordersRequired, 0);
-      expect(dto.wallet.progress.fraction, 0);
+    test('reads the restaurant wallet: available and history', () {
+      final dto = CouponWalletDto.fromJson(const {
+        'available': [
+          {'code': 'FOOD10', 'title': 'خصم ١٠٪', 'state': 'active'},
+        ],
+        'history': [
+          {'code': 'FOOD5', 'title': 'خصم ٥٪', 'state': 'used'},
+        ],
+      });
+      expect(dto.wallet.active.single.code, 'FOOD10');
+      expect(dto.wallet.expired.single.code, 'FOOD5');
+      expect(dto.wallet.expired.single.state, CouponState.used);
+    });
+
+    test('a wallet without a progress block shows no progress', () {
+      final dto = CouponWalletDto.fromJson(const {
+        'available': [],
+        'history': [],
+      });
+      expect(dto.wallet.progress, isNull);
     });
   });
 }

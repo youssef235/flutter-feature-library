@@ -5,14 +5,17 @@ final class CouponWallet {
   const CouponWallet({
     required this.active,
     required this.expired,
-    required this.progress,
+    this.progress,
   });
 
   final List<Coupon> active;
 
   /// Used and expired coupons, shown faded under منتهية.
   final List<Coupon> expired;
-  final CouponProgress progress;
+
+  /// The «قريب من كوبون جديد!» counter, or null when the server sends no
+  /// progress block (a wallet that has none shows no card).
+  final CouponProgress? progress;
 }
 
 /// Per-user coupon persistence. The catalog is server-owned.
