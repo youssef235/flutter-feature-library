@@ -832,6 +832,11 @@ class _BannaAppState extends State<BannaApp> {
         _loyaltyFeature?.loadFor(uid);
         _supportFeature?.loadFor(uid);
       case 'bookings':
+        // The flow and the rating keep their own user id and are created
+        // lazily, after the session started: bind them here too, or a
+        // signed-in customer confirms as «guest-user» and the server refuses.
+        f<BookingFlowFeature>()?.onUserSignedIn(uid);
+        f<BookingRatingFeature>()?.onUserSignedIn(uid);
         f<BookingBranchesFeature>()?.load();
         f<BookingChatFeature>()?.loadFor(uid);
         f<BookingRemindersFeature>()?.loadFor(uid);
