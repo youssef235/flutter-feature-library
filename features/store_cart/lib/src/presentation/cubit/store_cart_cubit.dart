@@ -427,8 +427,35 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     _eventBus.emit(StoreCheckoutStarted(total));
   }
 
+  /// Announces the order [confirmOrder] placed with `announce: false`, once
+  /// the payment behind it has really gone through. Without this the customer
+  /// would be left on the cart with no confirmation after paying.
+  void announceLastOrder() {
+    final result = state.lastOrder;
+    if (result == null) return;
+    _announce(result);
+  }
+
+  void _announce(StoreCheckoutResult result) {
+    _eventBus.emit(
+      StoreOrderPlaced(
+        orderNumber: result.orderNumber,
+        itemCount: result.itemCount,
+        total: result.total,
+        shippingLabel: result.shippingMethod.label,
+        addressLabel: result.addressLabel,
+        etaLabel: result.shippingMethod.eta,
+      ),
+    );
+  }
+
   /// Places the order and emits StoreOrderPlaced.
-  Future<void> confirmOrder() async {
+  ///
+  /// [announce] is false when the order is registered only so an online
+  /// payment can be started against it: the customer must never see a
+  /// confirmation before the gateway answers. The order is announced later,
+  /// after the payment really succeeds, by [announceLastOrder].
+  Future<void> confirmOrder({bool announce = true}) async {
     if (state.checkingOut) return;
     if (state.addressLabel.trim().isEmpty) {
       emit(
@@ -465,16 +492,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       );
       emit(state.copyWith(checkingOut: false, lastOrder: () => result));
       await _refresh(userId);
-      _eventBus.emit(
-        StoreOrderPlaced(
-          orderNumber: result.orderNumber,
-          itemCount: result.itemCount,
-          total: result.total,
-          shippingLabel: result.shippingMethod.label,
-          addressLabel: result.addressLabel,
-          etaLabel: result.shippingMethod.eta,
-        ),
-      );
+      if (announce) _announce(result);
     } on StoreCartException catch (e) {
       emit(state.copyWith(checkingOut: false, errorMessage: () => e.message));
     } catch (_) {

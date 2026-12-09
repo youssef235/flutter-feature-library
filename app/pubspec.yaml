@@ -101,6 +101,8 @@ dependencies:
   # Platform only: card art in the builder wizard. export_source drops it.
   flutter_svg: ^2.0.10+1
   shared_preferences: ^2.3.0
+  # Opens the payment gateway's own page for an online card payment.
+  url_launcher: ^6.3.0
   web: ^1.1.0
   flutter_bloc: ^9.0.0
 

@@ -37,6 +37,7 @@ import 'package:feature_booking_reminders/feature_booking_reminders.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:feature_support/feature_support.dart';
 import 'package:feature_favorites/feature_favorites.dart';
 import 'package:feature_notifications/feature_notifications.dart';
@@ -697,6 +698,10 @@ class _BannaAppState extends State<BannaApp> {
     // only after the payment reads PAID (or straight away when no payment
     // feature is composed). Features never import each other (rule 11).
     _storeFlow.add(
+      // True while an online payment is being started: the order is registered
+      // with the server so the intent has an amount, but it is NOT announced,
+      // so nothing reads as confirmed before the gateway answers.
+      var orderRegisteredForPayment = false;
       widget.eventBus.on<StoreCheckoutStarted>().listen((event) {
         final cart = widget.features.whereType<StoreCartFeature>().firstOrNull;
         final payment = widget.features
@@ -716,7 +721,8 @@ class _BannaAppState extends State<BannaApp> {
                 ? 'الدفع عند الاستلام'
                 : 'card',
           );
-          await cart.cubit.confirmOrder();
+          orderRegisteredForPayment = true;
+          await cart.cubit.confirmOrder(announce: false);
           return cart.cubit.state.lastOrder?.orderNumber;
         };
         payment.loadFor(uid, total: event.total);
@@ -724,11 +730,32 @@ class _BannaAppState extends State<BannaApp> {
       }),
     );
     _storeFlow.add(
+      // A card payment only counts when the gateway's own page was really
+      // shown: the intent carries its URL, so the host opens it.
+      widget.eventBus.on<PaymentCheckoutRequested>().listen((event) {
+        final url = Uri.tryParse(event.checkoutUrl);
+        if (url == null || !url.hasScheme) return;
+        unawaited(() async {
+        try {
+          await launchUrl(url, mode: LaunchMode.externalApplication);
+        } catch (_) {
+          // No browser to hand the page to (a test, a shell without one): the
+          // intent's own state stays the source of truth.
+        }
+      }());
+      });
       widget.eventBus.on<StorePaymentCompleted>().listen((event) {
         final cart = widget.features.whereType<StoreCartFeature>().firstOrNull;
-        // The method the user actually chose is the one the order carries.
-        cart?.cubit.selectPayment(event.methodLabel);
-        cart?.cubit.confirmOrder();
+        if (orderRegisteredForPayment) {
+          // The order already exists: announcing it is the confirmation after a
+          // real payment. Placing it again would create a second order.
+          orderRegisteredForPayment = false;
+          cart?.cubit.announceLastOrder();
+        } else {
+          // The method the user actually chose is the one the order carries.
+          cart?.cubit.selectPayment(event.methodLabel);
+          cart?.cubit.confirmOrder();
+        }
         // Leave the payment screen: the checkout behind it shows the order
         // confirmation, exactly as it did before a payment step existed.
         _navigatorKey.currentState?.popUntil(

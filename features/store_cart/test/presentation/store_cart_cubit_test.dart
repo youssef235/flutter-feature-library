@@ -279,6 +279,47 @@ void main() {
     expect(cubit.state.lastOrder, isNull);
     expect(cubit.state.errorMessage, contains('عنوان الشحن'));
   });
+  test('an online-payment order is registered but never announced early', () async {
+    // A card order exists only so the payment intent has an amount to read:
+    // the customer must never see a confirmation before the gateway answers.
+    // Seen live: choosing «بطاقة» and paying produced «طلبك اتأكد» with no
+    // payment at all.
+    await cubit.loadFor('u1');
+    cubit.selectAddress('١٢ شارع ٩، المعادي، القاهرة');
+    await cubit.selectCity(
+      const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 45),
+    );
+    final placed = <String>[];
+    final sub = bus.on<StoreOrderPlaced>().listen(
+      (e) => placed.add(e.orderNumber),
+    );
+    await cubit.confirmOrder(announce: false);
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state.lastOrder, isNotNull);
+    expect(placed, isEmpty);
+    // The gateway read PAID: the same order is announced, and only then.
+    cubit.announceLastOrder();
+    await Future<void>.delayed(Duration.zero);
+    expect(placed, [cubit.state.lastOrder!.orderNumber]);
+    await sub.cancel();
+  });
+
+  test('a cash order is still announced by confirmOrder itself', () async {
+    await cubit.loadFor('u1');
+    cubit.selectAddress('١٢ شارع ٩، المعادي، القاهرة');
+    await cubit.selectCity(
+      const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 45),
+    );
+    final placed = <String>[];
+    final sub = bus.on<StoreOrderPlaced>().listen(
+      (e) => placed.add(e.orderNumber),
+    );
+    await cubit.confirmOrder();
+    await Future<void>.delayed(Duration.zero);
+    expect(placed, hasLength(1));
+    await sub.cancel();
+  });
+
 }
 
 final class _ThrowingRepository implements StoreCartRepository {
@@ -334,4 +375,5 @@ void retryTests() {
     expect(cubit.state.status, StoreCartStatus.ready);
     expect(cubit.state.cart!.entries, isNotEmpty);
   });
+
 }

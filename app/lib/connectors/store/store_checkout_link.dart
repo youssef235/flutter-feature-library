@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../store_part.dart';
 
@@ -17,6 +18,11 @@ final class StoreCheckoutLink extends StorePart {
 
   @override
   void mount(StoreWiring w) {
+    // True while an online payment is being started: the order is registered
+    // with the server so the intent has an amount, but it is NOT announced, so
+    // nothing reads as confirmed before the gateway answers. The completion
+    // handler below announces it only when the payment really went through.
+    var orderRegisteredForPayment = false;
     w.eventBus.on<StoreCheckoutStarted>().listen((event) {
       final cart = w.feature<StoreCartFeature>();
       final payment = w.feature<StorePaymentFeature>();
@@ -34,18 +40,42 @@ final class StoreCheckoutLink extends StorePart {
               ? 'الدفع عند الاستلام'
               : 'card',
         );
-        await cart.cubit.confirmOrder();
+        orderRegisteredForPayment = true;
+        await cart.cubit.confirmOrder(announce: false);
         return cart.cubit.state.lastOrder?.orderNumber;
       };
       payment.loadFor(uid, total: event.total);
       w.navigator()?.pushNamed(StorePaymentFeature.homeRoute);
     });
+    // A card payment only counts when the gateway's own page was really shown:
+    // the intent carries its URL, so the host opens it. Without this the
+    // customer was asked to pay on a page that never appeared.
+    w.eventBus.on<PaymentCheckoutRequested>().listen((event) {
+      final url = Uri.tryParse(event.checkoutUrl);
+      if (url == null || !url.hasScheme) return;
+      unawaited(() async {
+        try {
+          await launchUrl(url, mode: LaunchMode.externalApplication);
+        } catch (_) {
+          // No browser to hand the page to (a test, a shell without one): the
+          // intent's own state stays the source of truth.
+        }
+      }());
+    });
     w.eventBus.on<StorePaymentCompleted>().listen((event) {
       final cart = w.feature<StoreCartFeature>();
       if (cart == null) return;
-      // The method the user actually chose is the one the order carries.
-      cart.cubit.selectPayment(event.methodLabel);
-      unawaited(cart.cubit.confirmOrder());
+      if (orderRegisteredForPayment) {
+        // The order already exists: announcing it is the confirmation the
+        // customer sees after a real payment. Placing it again would create a
+        // second order.
+        orderRegisteredForPayment = false;
+        cart.cubit.announceLastOrder();
+      } else {
+        // The method the user actually chose is the one the order carries.
+        cart.cubit.selectPayment(event.methodLabel);
+        unawaited(cart.cubit.confirmOrder());
+      }
       w.navigator()?.popUntil(
         (route) => route.settings.name != StorePaymentFeature.homeRoute,
       );
