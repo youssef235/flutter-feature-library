@@ -18,7 +18,8 @@ void main() {
     expect(StorePageKind.products.showsFor(app), isTrue);
     expect(StorePageKind.categories.showsFor(app), isTrue);
     expect(StorePageKind.notifications.showsFor(app), isTrue);
-    expect(StorePageKind.payments.showsFor(app), isTrue);
+    // No cart: the payment switch has nothing to configure yet.
+    expect(StorePageKind.payments.showsFor(app), isFalse);
   });
 
   test('a restaurant app gets them from its own catalog feature', () {
@@ -66,7 +67,9 @@ void main() {
   test('the activity log is offered for every app, even an empty one', () {
     final app = _app('bare', const []);
     expect(StorePageKind.activity.showsFor(app), isTrue);
-    expect(StorePageKind.payments.showsFor(app), isTrue);
+    // Delivery cities and payment are a seller's pages, not every app's.
+    expect(StorePageKind.payments.showsFor(app), isFalse);
+    expect(StorePageKind.shippingCities.showsFor(app), isFalse);
     expect(StorePageKind.products.showsFor(app), isFalse);
   });
 
@@ -96,5 +99,29 @@ void main() {
     expect(StorePageKind.support.showsFor(generic), isTrue);
     final bookings = _app('bookings', ['booking_catalog', 'my_bookings']);
     expect(StorePageKind.support.showsFor(bookings), isFalse);
+  });
+
+  test('a store app does not get the booking pages', () {
+    final app = _app('store', ['store_catalog', 'store_cart', 'store_orders']);
+    expect(StorePageKind.services.showsFor(app), isFalse);
+    expect(StorePageKind.specialists.showsFor(app), isFalse);
+    expect(StorePageKind.venues.showsFor(app), isFalse);
+    // It does sell, so the delivery and payment pages are its own.
+    expect(StorePageKind.shippingCities.showsFor(app), isTrue);
+    expect(StorePageKind.payments.showsFor(app), isTrue);
+  });
+
+  test('a bookings app does not get the store delivery or payment pages', () {
+    final app = _app('bookings', [
+      'booking_catalog',
+      'booking_flow',
+      'my_bookings',
+      'booking_branches',
+    ]);
+    expect(StorePageKind.shippingCities.showsFor(app), isFalse);
+    expect(StorePageKind.payments.showsFor(app), isFalse);
+    expect(StorePageKind.venues.showsFor(app), isTrue);
+    expect(StorePageKind.services.showsFor(app), isTrue);
+    expect(StorePageKind.specialists.showsFor(app), isTrue);
   });
 }

@@ -111,10 +111,12 @@ enum StorePageKind {
       StorePageKind.bookingSettings =>
         app.components.contains('my_bookings') ||
             app.components.any((c) => c.startsWith('booking')),
-      // What the booking app offers, for the same apps that take bookings.
-      StorePageKind.venues => true,
-      StorePageKind.services => true,
-      StorePageKind.specialists => true,
+      // What the booking app offers: only an app whose customers book has
+      // venues, services or specialists to manage. A store or a restaurant
+      // never books, so those pages stay out of its dashboard.
+      StorePageKind.venues => takesBookings(app),
+      StorePageKind.services => takesBookings(app),
+      StorePageKind.specialists => takesBookings(app),
       StorePageKind.specialties =>
         app.components.contains('my_bookings') ||
             app.components.any((c) => c.startsWith('booking')),
@@ -128,9 +130,11 @@ enum StorePageKind {
       StorePageKind.support =>
         app.components.contains('support') ||
             app.components.contains('store_support'),
-      // Payment is per app, so this page is always there.
-      StorePageKind.shippingCities => true,
-      StorePageKind.payments => true,
+      // Delivery cities and the payment switch belong to an app that sells
+      // something: a cart or a checkout is what they configure. A bookings
+      // app has neither, so the store's two pages stay out of its dashboard.
+      StorePageKind.shippingCities => sells(app),
+      StorePageKind.payments => sells(app),
       // The device log every app writes to, so it is there for every app.
       StorePageKind.activity => true,
       // The settings the owner changes are per app, so every app has them.
@@ -184,6 +188,25 @@ class StoreRoute {
     return StoreRoute(parts[1], kind, category: category);
   }
 }
+
+/// The app sells something: it carries a cart or a checkout, so the delivery
+/// cities and the payment switch have something to configure.
+bool sells(AppProject app) => app.components.any(
+  (c) => const {
+    'store_cart',
+    'cart',
+    'store_payment',
+    'payment',
+    'store_orders',
+    'orders',
+  }.contains(c),
+);
+
+/// The app takes bookings, so it manages the venues, services and specialists
+/// its customers book.
+bool takesBookings(AppProject app) =>
+    app.components.contains('my_bookings') ||
+    app.components.any((c) => c.startsWith('booking'));
 
 /// The shell every store page opens in: the app's name on top, the five pages
 /// down the side, the page itself in the middle.
