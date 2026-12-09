@@ -1,8 +1,11 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../booking_branches_config.dart';
+import '../../domain/entities/branch.dart';
 import '../../domain/pin_spots.dart';
 import '../cubit/booking_branches_cubit.dart';
 
@@ -60,9 +63,21 @@ class BookingBranchesScreen extends StatelessWidget {
                         child: LayoutBuilder(
                           builder: (context, box) => Stack(
                             children: [
+                              // The drawn grid stays underneath: if the tiles
+                              // cannot load, the pins still sit on something
+                              // instead of a blank screen.
                               Positioned.fill(
                                 child: CustomPaint(painter: _GridPainter()),
                               ),
+                              if (state.branches.any((b) => b.hasPin))
+                                Positioned.fill(
+                                  child: _BranchMap(
+                                    branches: state.branches,
+                                    selectedId: state.selectedId,
+                                    onSelect: cubit.select,
+                                    digits: _digits,
+                                  ),
+                                ),
                               Positioned(
                                 left: box.maxWidth * .5 - 20,
                                 top: box.maxHeight * .44,
@@ -73,6 +88,7 @@ class BookingBranchesScreen extends StatelessWidget {
                                 ),
                               ),
                               for (var i = 0; i < state.branches.length; i++)
+                                if (!state.branches.any((b) => b.hasPin))
                                 Positioned(
                                   left:
                                       (spots[state.branches[i].id]?.x ??
@@ -199,6 +215,93 @@ class BookingBranchesScreen extends StatelessWidget {
   }
 }
 
+
+/// The branches on a real OpenStreetMap: free tiles, no key, no account.
+/// Markers come from the branch's own lat/lon; the attribution line is part
+/// of the licence, so it is always drawn.
+class _BranchMap extends StatelessWidget {
+  const _BranchMap({
+    required this.branches,
+    required this.selectedId,
+    required this.onSelect,
+    required this.digits,
+  });
+
+  final List<Branch> branches;
+  final String? selectedId;
+  final void Function(String id) onSelect;
+  final String Function(String) digits;
+
+  @override
+  Widget build(BuildContext context) {
+    final pinned = [
+      for (final b in branches)
+        if (b.hasPin) b,
+    ];
+    if (pinned.isEmpty) return const SizedBox.shrink();
+    var lat = 0.0;
+    var lon = 0.0;
+    for (final b in pinned) {
+      lat += b.lat!;
+      lon += b.lon!;
+    }
+    final center = LatLng(lat / pinned.length, lon / pinned.length);
+    return Stack(
+      children: [
+        FlutterMap(
+          options: MapOptions(
+            initialCenter: center,
+            initialZoom: pinned.length > 1 ? 12.4 : 14,
+            interactionOptions: const InteractionOptions(
+              flags: InteractiveFlag.none,
+            ),
+          ),
+          children: [
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'com.banna.app',
+              // A failed tile leaves the grid below showing: no blank screen.
+              errorTileCallback: (tile, error, stack) {},
+            ),
+            MarkerLayer(
+              markers: [
+                for (var i = 0; i < pinned.length; i++)
+                  Marker(
+                    point: LatLng(pinned[i].lat!, pinned[i].lon!),
+                    width: 34,
+                    height: 34,
+                    child: GestureDetector(
+                      key: Key('pin_${pinned[i].id}'),
+                      onTap: () => onSelect(pinned[i].id),
+                      child: _Pin(
+                        label: digits('${i + 1}'),
+                        color: pinned[i].id == selectedId
+                            ? Midnight.action
+                            : Midnight.muted,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+        Positioned(
+          left: 8,
+          top: 8,
+          child: Text(
+            '© OpenStreetMap',
+            key: const Key('branches.attribution'),
+            style: TextStyle(
+              fontSize: 11,
+              color: Midnight.ink,
+              backgroundColor: Midnight.glass,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class _Pin extends StatelessWidget {
   const _Pin({required this.label, required this.color, this.halo = false});
