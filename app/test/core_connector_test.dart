@@ -1,8 +1,11 @@
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/connectors/core_connector.dart';
+import 'package:banna_app/connectors/core_connector_base.dart';
+import 'package:banna_app/push/push_service.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _session = AuthSession(
@@ -112,5 +115,33 @@ void main() {
       'ending bearer=null profile=ready',
       'ended profile=initial',
     ]);
+  });
+
+  testWidgets('a sign-out asked for inside the preview explains itself', (
+    tester,
+  ) async {
+    // The preview's tabs are the first route, so the tap used to change
+    // nothing at all: a button that looks dead. It now says why.
+    final connector = CoreConnector(
+      embedded: true,
+      eventBus: bus,
+      features: features,
+      apiClient: api,
+      navigator: () => null,
+      onSessionStarted: (_) {},
+      onSessionEnding: () {},
+      onSessionEnded: () {},
+      onSettingsApplied: (_, _) {},
+      onLightChanged: (_) {},
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        scaffoldMessengerKey: PushService.instance.messengerKey,
+        home: const Scaffold(body: SizedBox.shrink()),
+      ),
+    );
+    connector.handleSignOutRequest();
+    await tester.pump();
+    expect(find.text(signOutInPreviewMessage), findsOneWidget);
   });
 }

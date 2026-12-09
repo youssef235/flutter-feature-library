@@ -2,7 +2,13 @@ import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../push/push_service.dart';
 import 'connector.dart';
+
+/// Shown when a sign-out is asked for inside the embedded preview, where
+/// there is no sign-in of the customer's own to end.
+const String signOutInPreviewMessage =
+    'تسجيل الخروج مش متاح جوه المعاينة — حساب المعاينة بيتقفل لما تقفل الصفحة.';
 
 /// Host wiring for the core features without the profile (auth only; settings,
 /// theme_mode and the profile are mixed in by the wiring files). [CoreConnector] adds the profile on top; an app composed
@@ -90,7 +96,15 @@ base class PlainCoreConnector extends Connector {
   void handleSignOutRequest() {
     final nav = navigator();
     if (embedded) {
+      // The tabs are the first route, so popping to it changes nothing, and
+      // the preview's customer has no sign-in to end: the button says why
+      // instead of staying silent under the tap.
       nav?.popUntil((route) => route.isFirst);
+      PushService.instance.messengerKey.currentState
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text(signOutInPreviewMessage)),
+        );
       return;
     }
     var inPreview = false;
