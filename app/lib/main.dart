@@ -193,7 +193,10 @@ Future<void> main() async {
       live: apiClient == null
           ? null
           : SpringBootBookingBranchesRepository(apiClient: apiClient),
-      sample: (live) => PreviewBookingBranchesRepository(live: live),
+      sample: (live) => PreviewBookingBranchesRepository(
+        live: live,
+        sampleWhenEmpty: embed?.ownerAppId == null,
+      ),
     ),
   )..init(context);
   final bookingChat = BookingChatFeature(
@@ -209,7 +212,12 @@ Future<void> main() async {
       live: apiClient == null
           ? null
           : SpringBootCatalogRepository(apiClient: apiClient),
-      sample: (live) => PreviewCatalogRepository(live: live),
+      sample: (live) => PreviewCatalogRepository(
+        live: live,
+        // The template gallery shows the sample restaurant; a preview of the
+        // owner's own app shows that app's real (even empty) menu.
+        sampleWhenEmpty: embed?.ownerAppId == null,
+      ),
     ),
   )..init(context);
   final features = <FeatureModule>[
@@ -372,7 +380,13 @@ Future<void> main() async {
         live: apiClient == null
             ? null
             : SpringBootBookingCatalogRepository(apiClient: apiClient),
-        sample: (live) => PreviewBookingCatalogRepository(live: live),
+        sample: (live) => PreviewBookingCatalogRepository(
+          live: live,
+          // A preview of the owner's own app never shows the template's
+          // services: their ids are not this app's, and tapping one asks the
+          // app's server for a service it does not have.
+          sampleWhenEmpty: embed?.ownerAppId == null,
+        ),
       ),
     )..init(context),
     bookingFlow,

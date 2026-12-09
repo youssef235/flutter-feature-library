@@ -205,6 +205,36 @@ void main() {
     expect(branches, isNotEmpty);
   });
 
+  test('an owner app with no menu shows its own empty menu, not the '
+      'template', () async {
+    previewSampleShown.value = false;
+    final repo = PreviewCatalogRepository(
+      live: _EmptyMenu(),
+      sampleWhenEmpty: false,
+    );
+    final menu = await repo.menuOf('r1');
+    expect(menu.restaurant.name, 'مطعم يوسف');
+    expect(menu.items, isEmpty);
+    expect(menu.categories, isEmpty);
+    expect(previewSampleShown.value, isFalse);
+  });
+
+  test('an owner app with no bookings never resolves the template service '
+      'id', () async {
+    // The template's own id reached the app's server and came back
+    // SERVICE_NOT_FOUND: the preview showed a dish the owner does not sell.
+    previewSampleShown.value = false;
+    final repo = PreviewBookingCatalogRepository(
+      live: _NoBookings(),
+      sampleWhenEmpty: false,
+    );
+    final home = await repo.home();
+    expect(home.specialties, isEmpty);
+    expect(home.nearbyVenues, isEmpty);
+    await expectLater(repo.serviceDetail('bsvc-haircut'), throwsA(anything));
+    expect(previewSampleShown.value, isFalse);
+  });
+
   test('a detail the live call failed to load is marked as a sample', () async {
     final repo = PreviewBookingCatalogRepository(live: _NoBookings());
     // The sample may not hold this id and throw; the mark is the point.

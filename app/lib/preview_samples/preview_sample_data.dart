@@ -244,9 +244,13 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
       try {
         return await live!.product(productId);
       } catch (_) {
+        // A preview of the owner's own app reports a product it does not
+        // sell instead of drawing the template's.
+        if (!sampleWhenEmpty) rethrow;
         // Not in the app's catalog: it is one of the sample cards.
       }
     }
+    if (!sampleWhenEmpty) throw StateError('preview has no product');
     _markSampleShown();
     return _dressed(await _sample.product(productId));
   }
@@ -300,10 +304,15 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
 /// The restaurant menu of a preview: the app's own menu, or the template's
 /// sample restaurant when the app's menu is empty.
 class PreviewCatalogRepository implements CatalogRepository {
-  PreviewCatalogRepository({this.live});
+  PreviewCatalogRepository({this.live, this.sampleWhenEmpty = true});
 
   /// The app's own menu, null in a host with no backend.
   final CatalogRepository? live;
+
+  /// Whether an app with nothing of its own wears the template's sample
+  /// restaurant. True for the template gallery; false for a preview of the
+  /// owner's OWN app, where a sample dish is a dish the customer does not sell.
+  final bool sampleWhenEmpty;
 
   @override
   Future<RestaurantMenu> menuOf(String restaurantId) async {
@@ -312,8 +321,15 @@ class PreviewCatalogRepository implements CatalogRepository {
       try {
         own = await live!.menuOf(restaurantId);
       } catch (_) {
+        // A preview of the owner's own app reports the failure instead of
+        // answering with the template's menu.
+        if (!sampleWhenEmpty) rethrow;
         own = null;
       }
+    }
+    if (!sampleWhenEmpty) {
+      if (own != null) return own;
+      throw StateError('preview has no catalog');
     }
     if (own == null) {
       _markSampleShown();
@@ -334,16 +350,26 @@ class PreviewCatalogRepository implements CatalogRepository {
 /// The bookings catalog of a preview: the app's own services, or the
 /// template's sample bookings home when the app has none.
 class PreviewBookingCatalogRepository implements BookingCatalogRepository {
-  PreviewBookingCatalogRepository({this.live});
+  PreviewBookingCatalogRepository({this.live, this.sampleWhenEmpty = true});
 
   /// The app's own catalog, null in a host with no backend.
   final BookingCatalogRepository? live;
+
+  /// Whether an app with nothing of its own shows the template's sample
+  /// bookings. False for a preview of the owner's OWN app: a sample service
+  /// card carries the template's service id, and tapping it sends that id to
+  /// the app's own server, which has never heard of it.
+  final bool sampleWhenEmpty;
 
   final FakeBookingCatalogRepository _sample = FakeBookingCatalogRepository();
 
   @override
   Future<BookingHome> home() async {
     final own = await live?.home();
+    if (!sampleWhenEmpty) {
+      if (own != null) return own;
+      throw StateError('preview has no bookings');
+    }
     if (own == null) {
       _markSampleShown();
       return _sample.home();
@@ -365,10 +391,12 @@ class PreviewBookingCatalogRepository implements BookingCatalogRepository {
       } catch (_) {
         // The live call failed, so the sample below is not the app's own
         // data: mark it, or the screen claims to work while showing a sample.
+        if (!sampleWhenEmpty) rethrow;
         _markSampleShown();
         // Not one of the app's services: it is a sample card.
       }
     }
+    if (!sampleWhenEmpty) throw StateError('preview has no service');
     return _sample.serviceDetail(serviceId);
   }
 
@@ -380,10 +408,12 @@ class PreviewBookingCatalogRepository implements BookingCatalogRepository {
       } catch (_) {
         // The live call failed, so the sample below is not the app's own
         // data: mark it, or the screen claims to work while showing a sample.
+        if (!sampleWhenEmpty) rethrow;
         _markSampleShown();
         // Not one of the app's specialists: it is a sample card.
       }
     }
+    if (!sampleWhenEmpty) throw StateError('preview has no specialist');
     return _sample.specialist(specialistId);
   }
 
@@ -395,10 +425,12 @@ class PreviewBookingCatalogRepository implements BookingCatalogRepository {
       } catch (_) {
         // The live call failed, so the sample below is not the app's own
         // data: mark it, or the screen claims to work while showing a sample.
+        if (!sampleWhenEmpty) rethrow;
         _markSampleShown();
         // Not one of the app's venues: it is a sample card.
       }
     }
+    if (!sampleWhenEmpty) throw StateError('preview has no venue');
     return _sample.venueDetail(venueId);
   }
 }
@@ -406,10 +438,14 @@ class PreviewBookingCatalogRepository implements BookingCatalogRepository {
 /// The branches of a preview: the app's own branches, or the template's
 /// sample branches when the app has none.
 class PreviewBookingBranchesRepository implements BookingBranchesRepository {
-  PreviewBookingBranchesRepository({this.live});
+  PreviewBookingBranchesRepository({this.live, this.sampleWhenEmpty = true});
 
   /// The app's own branches, null in a host with no backend.
   final BookingBranchesRepository? live;
+
+  /// False for a preview of the owner's OWN app, whose branches are the only
+  /// ones it has.
+  final bool sampleWhenEmpty;
 
   final FakeBookingBranchesRepository _sample =
       FakeBookingBranchesRepository();
@@ -418,6 +454,7 @@ class PreviewBookingBranchesRepository implements BookingBranchesRepository {
   Future<List<Branch>> list() async {
     final own = await live?.list();
     if (own != null && own.isNotEmpty) return own;
+    if (!sampleWhenEmpty) return own ?? const <Branch>[];
     _markSampleShown();
     return _sample.list();
   }
