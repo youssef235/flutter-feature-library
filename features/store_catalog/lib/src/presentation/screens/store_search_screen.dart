@@ -35,7 +35,11 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return MidnightScaffold(
+    return ScreenRefresh(
+      onRefresh: () => context.read<StoreCatalogCubit>().refreshSearch(),
+      color: Midnight.action,
+      backgroundColor: Midnight.surface,
+      child: MidnightScaffold(
       tint: MidnightTint.app,
       child: Column(
         children: [
@@ -206,6 +210,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 }

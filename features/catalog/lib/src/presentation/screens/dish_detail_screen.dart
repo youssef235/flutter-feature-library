@@ -26,7 +26,11 @@ class DishDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CatalogCubit, CatalogState>(
+    return ScreenRefresh(
+      onRefresh: () => context.read<CatalogCubit>().refresh(),
+      color: Midnight.action,
+      backgroundColor: Midnight.surface,
+      child: BlocBuilder<CatalogCubit, CatalogState>(
       builder: (context, state) {
         final selection = state.selection;
         Widget body;
@@ -181,6 +185,7 @@ class DishDetailScreen extends StatelessWidget {
           ),
         );
       },
+    ),
     );
   }
 }

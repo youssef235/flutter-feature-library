@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,6 +50,31 @@ void main() {
 
       AppRefresh.markResumed();
       await tester.pump();
+      expect(counter.runs, 1);
+    });
+
+    testWidgets('fires when a page pushed on top of it closes', (tester) async {
+      final counter = _Counter();
+      final navigator = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: navigator,
+          home: RefreshOnShow(onRefresh: counter.call, child: const SizedBox()),
+        ),
+      );
+      await tester.pump();
+      expect(counter.runs, 0);
+
+      unawaited(
+        navigator.currentState!.push(
+          MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(counter.runs, 0);
+
+      navigator.currentState!.pop();
+      await tester.pumpAndSettle();
       expect(counter.runs, 1);
     });
 

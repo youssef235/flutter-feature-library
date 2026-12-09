@@ -171,6 +171,48 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     }
   }
 
+  /// Re-reads whatever listing is open, so a screen the customer comes back
+  /// to shows the owner's newest products and prices. Quiet: it keeps the
+  /// rows on screen until the fresh ones arrive.
+  Future<void> refreshListing() async {
+    final category = state.listingCategory;
+    final all = state.listingAll;
+    if (!all && category == null) return;
+    try {
+      final products = all
+          ? await _repository.allProducts(state.listingSort)
+          : await _repository.products(category!.id, state.listingSort);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          listingStatus: StoreCatalogStatus.ready,
+          listingProducts: products,
+        ),
+      );
+    } catch (_) {
+      // Keep the rows the customer is reading; the next pull tries again.
+    }
+  }
+
+  /// Re-runs the open search quietly, so a result that changed on the server
+  /// (a price, a sold-out item) shows up when the customer comes back to it.
+  Future<void> refreshSearch() async {
+    final query = state.searchQuery;
+    if (query.trim().isEmpty) return;
+    try {
+      final results = await _repository.search(query, state.searchSort);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          searchStatus: StoreCatalogStatus.ready,
+          searchResults: results,
+        ),
+      );
+    } catch (_) {
+      // Keep the results on screen.
+    }
+  }
+
   /// Re-sorts the open listing (design s3 sort chips).
   Future<void> changeSort(StoreSort sort) async {
     if (state.listingAll) {

@@ -70,6 +70,11 @@ class RefreshOnShow extends StatefulWidget {
 class _RefreshOnShowState extends State<RefreshOnShow> {
   bool? _active;
 
+  /// Whether this screen's own route is the one in front. A pushed screen
+  /// (a listing, a product, a detail) comes back to the front when the page
+  /// above it closes, and that is when it must re-read.
+  bool? _routeCurrent;
+
   @override
   void initState() {
     super.initState();
@@ -82,7 +87,10 @@ class _RefreshOnShowState extends State<RefreshOnShow> {
     final active = ScreenActivity.of(context);
     final was = _active;
     _active = active;
-    if (was == false && active) _run();
+    final current = ModalRoute.of(context)?.isCurrent ?? true;
+    final wasCurrent = _routeCurrent;
+    _routeCurrent = current;
+    if ((was == false && active) || (wasCurrent == false && current)) _run();
   }
 
   @override

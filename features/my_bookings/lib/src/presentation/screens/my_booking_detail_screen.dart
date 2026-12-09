@@ -20,7 +20,11 @@ class MyBookingDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MidnightScaffold(
+    return ScreenRefresh(
+      onRefresh: () => context.read<MyBookingsCubit>().refresh(),
+      color: Midnight.action,
+      backgroundColor: Midnight.surface,
+      child: MidnightScaffold(
       tint: MidnightTint.app,
       child: SafeArea(
         child: Column(
@@ -203,6 +207,7 @@ class MyBookingDetailScreen extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }

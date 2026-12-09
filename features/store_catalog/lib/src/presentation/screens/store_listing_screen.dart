@@ -16,7 +16,11 @@ class StoreListingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MidnightScaffold(
+    return ScreenRefresh(
+      onRefresh: () => context.read<StoreCatalogCubit>().refreshListing(),
+      color: Midnight.action,
+      backgroundColor: Midnight.surface,
+      child: MidnightScaffold(
       tint: MidnightTint.app,
       child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
         builder: (context, state) {
@@ -112,6 +116,7 @@ class StoreListingScreen extends StatelessWidget {
           );
         },
       ),
+    ),
     );
   }
 }
