@@ -107,6 +107,26 @@ void main() {
     expect(cubit.state.stars, 2);
   });
 
+  testWidgets('every star names its count for a screen reader', (tester) async {
+    // Five bare icons read as «زر» five times: a customer on a screen reader
+    // cannot tell which star he is choosing.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const BookingRatingScreen(
+            config: BookingRatingConfig(),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
+    const names = ['١', '٢', '٣', '٤', '٥'];
+    for (var i = 1; i <= 5; i++) {
+      expect(find.bySemanticsLabel('${names[i - 1]} نجوم'), findsOneWidget);
+    }
+  });
+
   testWidgets('tips off hides the tip choices', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
