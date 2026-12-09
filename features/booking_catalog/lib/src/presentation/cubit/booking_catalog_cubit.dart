@@ -162,9 +162,13 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
     final specialist = state.specialist;
     if (specialist == null) return;
     _eventBus.emit(BookingWithSpecialistRequested(specialistId: specialist.id));
-    final service = specialist.services.isEmpty
-        ? null
-        : specialist.services.first;
+    SpecialistService? service;
+    for (final s in specialist.services) {
+      if (s.id.isNotEmpty) {
+        service = s;
+        break;
+      }
+    }
     if (service == null) return;
     _eventBus.emit(
       BookingSlotSelectionRequested(

@@ -337,9 +337,24 @@ class _SpecialistFooter extends StatelessWidget {
     return BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
       builder: (context, state) {
         final sp = state.specialist;
-        // No bookable service, no book button: the CTA would be dead.
+        // No bookable service, no book button: the CTA would be dead. A
+        // service the server sent without an id cannot be booked either, and
+        // a tap would only produce «الخدمة دي مش متاحة للحجز دلوقتي», so the
+        // button says why instead of failing.
         if (sp == null || sp.services.isEmpty) {
           return const SizedBox.shrink();
+        }
+        if (!sp.services.any((s) => s.id.isNotEmpty)) {
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+              child: Text(
+                'الحجز من صفحة الأخصائي مش متاح دلوقتي — احجز من صفحة الخدمة.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          );
         }
         final firstName = sp.name.split(' ').length > 1
             ? sp.name.split(' ')[1]

@@ -80,6 +80,27 @@ void main() {
     expect(dto.specialist.yearsExperience, 3);
   });
 
+  test('a specialist service without an id is never given its name as one', () {
+    // The booking flow asks availability by id; a name sent in its place
+    // reached /bookings/availability/حلاقة + ذقن and came back
+    // SERVICE_NOT_FOUND on every tap of «احجز مع».
+    final dto = BookingSpecialistDto.fromJson(const {
+      'id': 'bsp-karem',
+      'name': 'أ. كريم عادل',
+      'title': 'حلاقة رجالي',
+      'venueName': 'صالون إليجانس',
+      'rating': 4.9,
+      'yearsExperience': 8,
+      'commitmentPct': 98,
+      'services': [
+        {'name': 'حلاقة + ذقن', 'durationMin': 45, 'priceEgp': 120},
+      ],
+      'reviews': <dynamic>[],
+    });
+    expect(dto.specialist.services.single.name, 'حلاقة + ذقن');
+    expect(dto.specialist.services.single.id, isEmpty);
+  });
+
   test('a service the backend sends without the optional fields parses', () {
     // area, rating, reviewCount and description are optional on the wire.
     // A hard cast on any of them threw, and the screen fell back to the demo.

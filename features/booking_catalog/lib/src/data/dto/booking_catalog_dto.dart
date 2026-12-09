@@ -125,7 +125,12 @@ final class BookingSpecialistDto {
             .map((e) {
               final m = e as Map<String, dynamic>;
               return SpecialistService(
-                id: m['id'] as String? ?? m['name'] as String,
+                // The service's own id, never its name: the booking flow
+                // asks availability by id, so a name here sent
+                // /bookings/availability/حلاقة + ذقن and came back
+                // SERVICE_NOT_FOUND. Empty means the server sent no id and
+                // the CTA stays off rather than failing on a tap.
+                id: (m['id'] as String?) ?? '',
                 name: m['name'] as String,
                 durationMin: (m['durationMin'] as num).toInt(),
                 priceEgp: (m['priceEgp'] as num).toInt(),
