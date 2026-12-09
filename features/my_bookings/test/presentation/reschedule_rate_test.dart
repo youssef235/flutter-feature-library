@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_my_bookings/src/data/dto/my_booking_dto.dart';
+import 'package:feature_my_bookings/src/domain/repositories/my_bookings_repository.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -111,4 +112,45 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(events, isEmpty);
   });
+
+  test('a booking already rated still opens its review', () async {
+    // «تقييمك» on a rated booking must open the review and the owner's reply,
+    // not do nothing.
+    final rated = MyBookingsCubit(
+      repository: _RatedRepository(),
+      eventBus: bus,
+    );
+    addTearDown(rated.close);
+    await rated.loadFor('u1');
+    final events = <MyBookingRateRequested>[];
+    bus.on<MyBookingRateRequested>().listen(events.add);
+    rated.requestRate('bk-rated');
+    await Future<void>.delayed(Duration.zero);
+    expect(events.single.bookingId, 'bk-rated');
+  });
+}
+
+/// One finished booking the customer already rated.
+final class _RatedRepository implements MyBookingsRepository {
+  static const _rated = MyBooking(
+    id: 'bk-rated',
+    number: 'BK-1',
+    serviceName: 'حلاقة عادية',
+    specialistName: 'كريم عادل',
+    venueName: 'صالون إليجانس',
+    whenLabel: '٩ ديسمبر — ١٠:٠٠ صباحًا',
+    status: 'completed',
+    payNowEgp: 0,
+    remainingEgp: 0,
+    reviewed: true,
+  );
+
+  @override
+  Future<List<MyBooking>> list(String userId) async => [_rated];
+
+  @override
+  Future<MyBooking> detail(String userId, String bookingId) async => _rated;
+
+  @override
+  Future<MyBooking> cancel(String userId, String bookingId) async => _rated;
 }

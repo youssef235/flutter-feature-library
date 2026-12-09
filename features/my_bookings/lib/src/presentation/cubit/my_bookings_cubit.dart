@@ -167,7 +167,10 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
   /// قيّم: hands a past booking to the host, which opens the rating.
   void requestRate(String bookingId) {
     final b = _find(bookingId);
-    if (b == null || !b.rateable) return;
+    // A finished booking opens the rating screen whether or not it was rated:
+    // a rated one opens on the review already written and the owner's reply.
+    // A booking still to come, or one that was changed, has nothing to open.
+    if (b == null || b.status != 'completed' || b.note != null) return;
     _eventBus.emit(
       MyBookingRateRequested(
         bookingId: b.id,
