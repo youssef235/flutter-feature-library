@@ -29,6 +29,8 @@ enum StorePageKind {
   banners('banners', 'البنرات'),
   bookings('bookings', 'الحجوزات'),
   bookingSettings('booking-settings', 'إعدادات الحجز'),
+  bookingChats('booking-chats', 'استفسارات الحجز'),
+  bookingReminders('booking-reminders', 'تذكيرات الحجز'),
   specialties('specialties', 'التخصصات'),
   venues('venues', 'الفروع'),
   services('services', 'الخدمات'),
@@ -96,6 +98,13 @@ enum StorePageKind {
       // The bookings the app took: the booking features, whatever set of them
       // it composed.
       StorePageKind.bookings =>
+        app.components.contains('my_bookings') ||
+            app.components.any((c) => c.startsWith('booking')),
+      // The customers' chats and reminder switches, same apps as the rest.
+      StorePageKind.bookingChats =>
+        app.components.contains('my_bookings') ||
+            app.components.any((c) => c.startsWith('booking')),
+      StorePageKind.bookingReminders =>
         app.components.contains('my_bookings') ||
             app.components.any((c) => c.startsWith('booking')),
       // The owner's payment switch for the booking app.
@@ -331,6 +340,16 @@ class _DashStorePageState extends State<DashStorePage> {
       store: widget.store,
     ),
     StorePageKind.specialties => DashSpecialtiesAdminPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.bookingChats => DashBookingChatsPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.bookingReminders => DashBookingRemindersPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,

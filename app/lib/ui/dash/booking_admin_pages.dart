@@ -2364,3 +2364,533 @@ class _DashBookingSettingsPageState extends State<DashBookingSettingsPage> {
     );
   }
 }
+
+/// استفسارات الحجز: every customer's chat with the venue, straight from
+/// `booking-admin/{appId}/chats`. The owner reads a thread and answers it; the
+/// reply is only shown once the server's answer comes back.
+class DashBookingChatsPage extends StatefulWidget {
+  const DashBookingChatsPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+
+  /// A test's fake; a real build reads the app's own connection.
+  final BookingAdminApi? api;
+
+  @override
+  State<DashBookingChatsPage> createState() => _DashBookingChatsPageState();
+}
+
+class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
+  final _reply = TextEditingController();
+  List<BookingChatSummary> _chats = const [];
+  List<BookingChatMessage> _thread = const [];
+  String? _openUserId;
+  bool _loading = true;
+  bool _busy = false;
+  String? _error;
+  String? _notice;
+
+  BookingAdminApi? get _api => widget.api ?? bookingApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _reply.addListener(_onReplyChanged);
+    _load();
+  }
+
+  void _onReplyChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _reply.removeListener(_onReplyChanged);
+    _reply.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final chats = await api.chats(widget.app.id);
+      if (!mounted) return;
+      setState(() {
+        _chats = chats;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = friendlyApiMessage(e);
+      });
+    }
+  }
+
+  Future<void> _open(BookingChatSummary chat) async {
+    final api = _api;
+    if (api == null) return;
+    setState(() {
+      _openUserId = chat.userId;
+      _thread = const [];
+      _notice = null;
+    });
+    try {
+      final thread = await api.chatThread(widget.app.id, chat.userId);
+      if (!mounted) return;
+      setState(() => _thread = thread);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _notice = friendlyApiMessage(e));
+    }
+  }
+
+  Future<void> _send() async {
+    final api = _api;
+    final userId = _openUserId;
+    final text = _reply.text.trim();
+    if (api == null || userId == null || text.isEmpty || _busy) return;
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      final sent = await api.sendChatMessage(widget.app.id, userId, text: text);
+      if (!mounted) return;
+      _reply.clear();
+      setState(() => _thread = [..._thread, sent]);
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _notice = friendlyApiMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    final error = _error;
+    if (error != null) {
+      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+    }
+    final open = _openUserId;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('استفسارات الحجز', style: t.a(19, FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text(
+          'كل محادثة بين عميل وصاحب النشاط. تفتح المحادثة وترد من هنا.',
+          style: t.p(11.5, FontWeight.w500, t.muted),
+        ),
+        const SizedBox(height: 14),
+        if (_chats.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              'مفيش استفسارات على التطبيق ده لسه.',
+              style: t.p(11.5, FontWeight.w500, t.muted),
+            ),
+          )
+        else
+          Container(
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Column(
+              children: [
+                for (var i = 0; i < _chats.length; i++)
+                  _chatRow(t, _chats[i], last: i == _chats.length - 1),
+              ],
+            ),
+          ),
+        if (open != null) ...[
+          const SizedBox(height: 16),
+          Container(
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                  child: Text(
+                    'المحادثة مع $open',
+                    style: t.p(12.5, FontWeight.w600, t.ink),
+                  ),
+                ),
+                Container(height: 1, color: t.line),
+                if (_thread.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Text(
+                      'مفيش رسايل في المحادثة دي.',
+                      style: t.p(11.5, FontWeight.w500, t.muted),
+                    ),
+                  )
+                else
+                  for (final m in _thread)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  m.fromUser ? 'العميل' : 'النشاط',
+                                  style: t.p(11, FontWeight.w600, t.muted),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(m.text, style: t.p(12.5, FontWeight.w500)),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            m.timeLabel,
+                            style: t.p(11, FontWeight.w500, t.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                Container(height: 1, color: t.line),
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          key: const Key('booking.chat.reply'),
+                          controller: _reply,
+                          style: t.p(13),
+                          decoration: InputDecoration(
+                            hintText: 'اكتب ردك للعميل',
+                            hintStyle: t.p(12.5, FontWeight.w400, t.muted),
+                            isDense: true,
+                            filled: true,
+                            fillColor: t.field,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(2),
+                              borderSide: BorderSide(color: t.line),
+                            ),
+                          ),
+                          onSubmitted: (_) => _send(),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      TextButton(
+                        key: const Key('booking.chat.send'),
+                        onPressed: _busy || _reply.text.trim().isEmpty
+                            ? null
+                            : _send,
+                        child: Text('ابعت', style: t.p(12.5, FontWeight.w600)),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (_notice != null) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              _notice!,
+              key: const Key('booking.chat.notice'),
+              style: t.p(11.5, FontWeight.w500, t.ink),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _chatRow(Dash t, BookingChatSummary chat, {required bool last}) =>
+      Container(
+        key: Key('booking.chat.row.${chat.userId}'),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+        decoration: BoxDecoration(
+          border: last ? null : Border(bottom: BorderSide(color: t.line)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(chat.userId, style: t.p(12.5, FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(
+                    chat.lastText.isEmpty ? 'مفيش رسايل' : chat.lastText,
+                    style: t.p(11.5, FontWeight.w400, t.muted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(chat.lastTime, style: t.p(11, FontWeight.w500, t.muted)),
+            const SizedBox(width: 6),
+            TextButton(
+              key: Key('booking.chat.open.${chat.userId}'),
+              onPressed: () => _open(chat),
+              child: Text('افتح', style: t.p(11.5, FontWeight.w600)),
+            ),
+          ],
+        ),
+      );
+}
+
+/// تذكيرات الحجز: each customer's reminder switches, straight from
+/// `booking-admin/{appId}/reminders`. Every toggle is written on its own.
+class DashBookingRemindersPage extends StatefulWidget {
+  const DashBookingRemindersPage({
+    super.key,
+    required this.t,
+    required this.app,
+    required this.store,
+    this.api,
+  });
+
+  final Dash t;
+  final AppProject app;
+  final AppsStore store;
+
+  /// A test's fake; a real build reads the app's own connection.
+  final BookingAdminApi? api;
+
+  @override
+  State<DashBookingRemindersPage> createState() =>
+      _DashBookingRemindersPageState();
+}
+
+class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
+  List<BookingReminderPrefs> _items = const [];
+  bool _loading = true;
+  bool _busy = false;
+  String? _error;
+  String? _notice;
+
+  BookingAdminApi? get _api => widget.api ?? bookingApiOf(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _loading = false;
+        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final items = await api.reminders(widget.app.id);
+      if (!mounted) return;
+      setState(() {
+        _items = items;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = friendlyApiMessage(e);
+      });
+    }
+  }
+
+  Future<void> _save(
+    BookingReminderPrefs item, {
+    bool? dayBefore,
+    bool? twoHours,
+    bool? travelAlert,
+  }) async {
+    final api = _api;
+    if (api == null || _busy) return;
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      final saved = await api.saveReminder(
+        widget.app.id,
+        item.userId,
+        dayBefore: dayBefore,
+        twoHours: twoHours,
+        travelAlert: travelAlert,
+      );
+      if (!mounted) return;
+      setState(() {
+        _items = [
+          for (final it in _items) it.userId == saved.userId ? saved : it,
+        ];
+        _notice = 'تم الحفظ';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _notice = friendlyApiMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    final error = _error;
+    if (error != null) {
+      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('تذكيرات الحجز', style: t.a(19, FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text(
+          'التذكيرات اللي كل عميل مفعّلها لحجوزاته.',
+          style: t.p(11.5, FontWeight.w500, t.muted),
+        ),
+        const SizedBox(height: 14),
+        if (_items.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              'مفيش تذكيرات على التطبيق ده لسه.',
+              style: t.p(11.5, FontWeight.w500, t.muted),
+            ),
+          )
+        else
+          for (final item in _items)
+            Container(
+              key: Key('booking.reminders.row.${item.userId}'),
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                color: t.panel,
+                border: Border.all(color: t.line),
+                borderRadius: BorderRadius.circular(2),
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                    child: Text(item.userId, style: t.p(12.5, FontWeight.w600)),
+                  ),
+                  Container(height: 1, color: t.line),
+                  _switchRow(
+                    t,
+                    item,
+                    'قبل الموعد بيوم',
+                    item.dayBefore,
+                    (v) => _save(item, dayBefore: v),
+                  ),
+                  Container(height: 1, color: t.line),
+                  _switchRow(
+                    t,
+                    item,
+                    'قبل الموعد بساعتين',
+                    item.twoHours,
+                    (v) => _save(item, twoHours: v),
+                  ),
+                  Container(height: 1, color: t.line),
+                  _switchRow(
+                    t,
+                    item,
+                    'تنبيه وقت التحرك',
+                    item.travelAlert,
+                    (v) => _save(item, travelAlert: v),
+                  ),
+                ],
+              ),
+            ),
+        if (_notice != null) ...[
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              _notice!,
+              key: const Key('booking.reminders.notice'),
+              style: t.p(11.5, FontWeight.w500, t.ink),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _switchRow(
+    Dash t,
+    BookingReminderPrefs item,
+    String label,
+    bool value,
+    void Function(bool) onChanged,
+  ) => Padding(
+    padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+    child: Row(
+      children: [
+        Expanded(child: Text(label, style: t.p(12, FontWeight.w500, t.ink))),
+        Switch(value: value, onChanged: _busy ? null : onChanged),
+      ],
+    ),
+  );
+}

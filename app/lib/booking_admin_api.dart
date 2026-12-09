@@ -152,6 +152,84 @@ class BookingSettingsView {
       );
 }
 
+/// One customer's chat with the venue, as the owner's dashboard lists it.
+class BookingChatSummary {
+  const BookingChatSummary({
+    required this.userId,
+    required this.lastFrom,
+    required this.lastText,
+    required this.lastTime,
+    required this.messages,
+  });
+
+  final String userId;
+
+  /// "user" or "venue": who wrote the last message.
+  final String lastFrom;
+  final String lastText;
+  final String lastTime;
+
+  /// How many messages the thread holds.
+  final int messages;
+
+  static BookingChatSummary fromJson(Map<String, dynamic> j) =>
+      BookingChatSummary(
+        userId: _str(j, 'userId'),
+        lastFrom: j['lastFrom'] as String? ?? '',
+        lastText: j['lastText'] as String? ?? '',
+        lastTime: j['lastTime'] as String? ?? '',
+        messages: _int(j, 'messages'),
+      );
+}
+
+/// One message in a customer's chat.
+class BookingChatMessage {
+  const BookingChatMessage({
+    required this.id,
+    required this.fromUser,
+    required this.text,
+    required this.timeLabel,
+  });
+
+  final String id;
+
+  /// True when the customer wrote it, false when the venue did.
+  final bool fromUser;
+  final String text;
+  final String timeLabel;
+
+  static BookingChatMessage fromJson(Map<String, dynamic> j) =>
+      BookingChatMessage(
+        id: _str(j, 'id'),
+        fromUser: (j['from'] as String? ?? '') == 'user',
+        text: j['text'] as String? ?? '',
+        timeLabel: j['timeLabel'] as String? ?? '',
+      );
+}
+
+/// One customer's reminder switches.
+class BookingReminderPrefs {
+  const BookingReminderPrefs({
+    required this.userId,
+    required this.dayBefore,
+    required this.twoHours,
+    required this.travelAlert,
+  });
+
+  final String userId;
+  final bool dayBefore;
+  final bool twoHours;
+  final bool travelAlert;
+
+  static BookingReminderPrefs fromJson(Map<String, dynamic> j) =>
+      BookingReminderPrefs(
+        userId: _str(j, 'userId'),
+        dayBefore: j['dayBefore'] as bool? ?? false,
+        twoHours: j['twoHours'] as bool? ?? false,
+        travelAlert: j['travelAlert'] as bool? ?? false,
+      );
+}
+
 /// `GET/POST/PUT/DELETE /api/v1/booking-admin/{appId}/specialties`.
 /// Every response is a bare array, never an `{items:...}` envelope.
 abstract interface class BookingAdminApi {
@@ -252,6 +330,32 @@ abstract interface class BookingAdminApi {
     bool? depositEnabled,
     int? depositPercent,
   });
+
+  /// `GET /api/v1/booking-admin/{appId}/chats`.
+  Future<List<BookingChatSummary>> chats(String appId);
+
+  /// `GET /api/v1/booking-admin/{appId}/chats/{userId}`.
+  Future<List<BookingChatMessage>> chatThread(String appId, String userId);
+
+  /// `POST /api/v1/booking-admin/{appId}/chats/{userId}` with `{"text": ...}`;
+  /// the server answers 201 with the venue's message.
+  Future<BookingChatMessage> sendChatMessage(
+    String appId,
+    String userId, {
+    required String text,
+  });
+
+  /// `GET /api/v1/booking-admin/{appId}/reminders`.
+  Future<List<BookingReminderPrefs>> reminders(String appId);
+
+  /// `PUT /api/v1/booking-admin/{appId}/reminders/{userId}`; a partial body.
+  Future<BookingReminderPrefs> saveReminder(
+    String appId,
+    String userId, {
+    bool? dayBefore,
+    bool? twoHours,
+    bool? travelAlert,
+  });
 }
 
 /// The real client.
@@ -280,6 +384,59 @@ final class HttpBookingAdminApi implements BookingAdminApi {
       body: {
         if (depositEnabled != null) 'depositEnabled': depositEnabled,
         if (depositPercent != null) 'depositPercent': depositPercent,
+      },
+    ),
+  );
+
+  @override
+  Future<List<BookingChatSummary>> chats(String appId) async => _list(
+    await _client.getJsonAny('${_base(appId)}/chats'),
+    BookingChatSummary.fromJson,
+  );
+
+  @override
+  Future<List<BookingChatMessage>> chatThread(
+    String appId,
+    String userId,
+  ) async => _list(
+    await _client.getJsonAny(
+      '${_base(appId)}/chats/${Uri.encodeComponent(userId)}',
+    ),
+    BookingChatMessage.fromJson,
+  );
+
+  @override
+  Future<BookingChatMessage> sendChatMessage(
+    String appId,
+    String userId, {
+    required String text,
+  }) async => BookingChatMessage.fromJson(
+    await _client.postJson(
+      '${_base(appId)}/chats/${Uri.encodeComponent(userId)}',
+      body: {'text': text},
+    ),
+  );
+
+  @override
+  Future<List<BookingReminderPrefs>> reminders(String appId) async => _list(
+    await _client.getJsonAny('${_base(appId)}/reminders'),
+    BookingReminderPrefs.fromJson,
+  );
+
+  @override
+  Future<BookingReminderPrefs> saveReminder(
+    String appId,
+    String userId, {
+    bool? dayBefore,
+    bool? twoHours,
+    bool? travelAlert,
+  }) async => BookingReminderPrefs.fromJson(
+    await _client.putJson(
+      '${_base(appId)}/reminders/${Uri.encodeComponent(userId)}',
+      body: {
+        if (dayBefore != null) 'dayBefore': dayBefore,
+        if (twoHours != null) 'twoHours': twoHours,
+        if (travelAlert != null) 'travelAlert': travelAlert,
       },
     ),
   );

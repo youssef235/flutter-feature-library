@@ -10,6 +10,44 @@ import 'support/memory_apps_api.dart';
 class _Fake implements BookingAdminApi {
 
   @override
+  Future<List<BookingChatSummary>> chats(String appId) async => const [];
+
+  @override
+  Future<List<BookingChatMessage>> chatThread(
+    String appId,
+    String userId,
+  ) async => const [];
+
+  @override
+  Future<BookingChatMessage> sendChatMessage(
+    String appId,
+    String userId, {
+    required String text,
+  }) async => BookingChatMessage(
+    id: 'm1',
+    fromUser: false,
+    text: text,
+    timeLabel: '',
+  );
+
+  @override
+  Future<List<BookingReminderPrefs>> reminders(String appId) async => const [];
+
+  @override
+  Future<BookingReminderPrefs> saveReminder(
+    String appId,
+    String userId, {
+    bool? dayBefore,
+    bool? twoHours,
+    bool? travelAlert,
+  }) async => BookingReminderPrefs(
+    userId: userId,
+    dayBefore: dayBefore ?? false,
+    twoHours: twoHours ?? false,
+    travelAlert: travelAlert ?? false,
+  );
+
+  @override
   Future<BookingSettingsView> settings(String appId) async =>
       const BookingSettingsView(depositEnabled: true, depositPercent: 25);
 

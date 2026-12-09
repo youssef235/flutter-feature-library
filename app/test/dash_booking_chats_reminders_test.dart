@@ -1,0 +1,174 @@
+import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/booking_admin_api.dart';
+import 'package:banna_app/ui/dash/booking_admin_pages.dart';
+import 'package:banna_app/ui/dash/shell.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/memory_apps_api.dart';
+
+class _Fake implements BookingAdminApi {
+  final List<String> calls = [];
+
+  @override
+  Future<List<BookingChatSummary>> chats(String appId) async => const [
+    BookingChatSummary(
+      userId: 'au_1',
+      lastFrom: 'user',
+      lastText: 'عندكم مكان لركن العربية؟',
+      lastTime: '٥:٤٠ م',
+      messages: 2,
+    ),
+  ];
+
+  @override
+  Future<List<BookingChatMessage>> chatThread(
+    String appId,
+    String userId,
+  ) async => const [
+    BookingChatMessage(
+      id: 'm1',
+      fromUser: true,
+      text: 'عندكم مكان لركن العربية؟',
+      timeLabel: '٥:٤٠ م',
+    ),
+  ];
+
+  @override
+  Future<BookingChatMessage> sendChatMessage(
+    String appId,
+    String userId, {
+    required String text,
+  }) async {
+    calls.add('send:$userId:$text');
+    return BookingChatMessage(
+      id: 'm2',
+      fromUser: false,
+      text: text,
+      timeLabel: '٥:٤٢ م',
+    );
+  }
+
+  @override
+  Future<List<BookingReminderPrefs>> reminders(String appId) async => const [
+    BookingReminderPrefs(
+      userId: 'au_1',
+      dayBefore: false,
+      twoHours: true,
+      travelAlert: true,
+    ),
+  ];
+
+  @override
+  Future<BookingReminderPrefs> saveReminder(
+    String appId,
+    String userId, {
+    bool? dayBefore,
+    bool? twoHours,
+    bool? travelAlert,
+  }) async {
+    calls.add('save:$userId:$dayBefore:$twoHours:$travelAlert');
+    return BookingReminderPrefs(
+      userId: userId,
+      dayBefore: dayBefore ?? false,
+      twoHours: twoHours ?? true,
+      travelAlert: travelAlert ?? true,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+AppProject _app() => AppProject(
+  id: 'app-1',
+  name: 'صالون سارة',
+  templateId: 'bookings',
+  components: const ['booking_catalog', 'my_bookings'],
+  createdAt: 0,
+);
+
+Widget _host(Widget child) => MaterialApp(
+  home: Builder(
+    builder: (context) => Scaffold(
+      body: SingleChildScrollView(
+        child: Builder(
+          builder: (_) => DefaultTextStyle(
+            style: const TextStyle(),
+            child: child,
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+void main() {
+  testWidgets('a chat opens and the reply is sent to the server', (
+    tester,
+  ) async {
+    final api = _Fake();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: SingleChildScrollView(
+              child: DashBookingChatsPage(
+                t: Dash.of(context),
+                app: _app(),
+                store: AppsStore.memory(api: MemoryAppsApi()),
+                api: api,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('au_1'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('booking.chat.open.au_1')));
+    await tester.pumpAndSettle();
+    // The list row keeps its preview, and the thread shows the message too.
+    expect(find.text('العميل'), findsOneWidget);
+    expect(find.text('عندكم مكان لركن العربية؟'), findsNWidgets(2));
+
+    await tester.enterText(
+      find.byKey(const Key('booking.chat.reply')),
+      'أهلاً، فيه جراج',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('booking.chat.send')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('send:au_1:أهلاً، فيه جراج'));
+  });
+
+  testWidgets('a reminder switch writes only its own field', (tester) async {
+    final api = _Fake();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: SingleChildScrollView(
+              child: DashBookingRemindersPage(
+                t: Dash.of(context),
+                app: _app(),
+                store: AppsStore.memory(api: MemoryAppsApi()),
+                api: api,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('قبل الموعد بيوم'), findsOneWidget);
+    final switches = find.byType(Switch);
+    await tester.tap(switches.first);
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('save:au_1:true:null:null'));
+  });
+}
