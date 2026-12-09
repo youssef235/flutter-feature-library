@@ -20,6 +20,7 @@ class MenuScreen extends StatelessWidget {
     this.config = const CatalogConfig(),
     required this.onItemTap,
     this.cartBar,
+    this.headerAction,
   });
 
   final CatalogConfig config;
@@ -32,6 +33,10 @@ class MenuScreen extends StatelessWidget {
   /// from the cart feature's events (features never import each other,
   /// rule 11).
   final Widget? cartBar;
+
+  /// The host's cart button for the header, with its live count. Null keeps
+  /// the header as it was.
+  final Widget? headerAction;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +63,7 @@ class MenuScreen extends StatelessWidget {
                 state: state,
                 inset: inset,
                 showRating: config.showRatings,
+                headerAction: headerAction,
                 onItemTap: (id) {
                   context.read<CatalogCubit>().openItem(id);
                   onItemTap(id);
@@ -77,12 +83,14 @@ class _Ready extends StatelessWidget {
     required this.inset,
     required this.showRating,
     required this.onItemTap,
+    this.headerAction,
   });
 
   final CatalogState state;
   final double inset;
   final bool showRating;
   final ValueChanged<String> onItemTap;
+  final Widget? headerAction;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +108,7 @@ class _Ready extends StatelessWidget {
     final newest = all.reversed.take(2).toList();
     return Column(
       children: [
-        _Header(restaurant: restaurant),
+        _Header(restaurant: restaurant, action: headerAction),
         Padding(
           padding: EdgeInsets.fromLTRB(inset, 12, inset, 0),
           child: _Facts(
@@ -203,9 +211,10 @@ class _Ready extends StatelessWidget {
 /// The brand block: the restaurant's name over its cuisines, with the one
 /// search affordance. No wave, no decoration.
 class _Header extends StatelessWidget {
-  const _Header({required this.restaurant});
+  const _Header({required this.restaurant, this.action});
 
   final Restaurant restaurant;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -249,6 +258,10 @@ class _Header extends StatelessWidget {
                   ],
                 ),
               ),
+              if (action != null) ...[
+                const SizedBox(width: 8),
+                action!,
+              ],
             ],
           ),
           const SizedBox(height: 12),

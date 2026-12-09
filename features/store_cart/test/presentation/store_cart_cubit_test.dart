@@ -121,6 +121,32 @@ void main() {
     expect(cart.itemCount, 2);
   });
 
+  test('two taps landing together still make one line of two, not two rows '
+      'of one', () async {
+    await cubit.loadFor('u1');
+    await cubit.clear();
+
+    // Both taps are in flight before either one has updated the cart.
+    final a = cubit.addProduct(
+      productId: 'sp-air-runner',
+      quantity: 1,
+      sizeLabel: '٤٢',
+      colorLabel: 'أبيض',
+    );
+    final b = cubit.addProduct(
+      productId: 'sp-air-runner',
+      quantity: 1,
+      sizeLabel: '٤٢',
+      colorLabel: 'أبيض',
+    );
+    await Future.wait([a, b]);
+
+    final cart = cubit.state.cart!;
+    expect(cart.entries, hasLength(1));
+    expect(cart.entries.single.quantity, 2);
+    expect(cart.itemCount, 2);
+  });
+
   test('a different size or colour stays its own line', () async {
     await cubit.loadFor('u1');
     await cubit.clear();

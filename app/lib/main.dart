@@ -482,6 +482,80 @@ class _BannaAppState extends State<BannaApp> {
   CatalogFeature? get _catalogFeature =>
       widget.features.whereType<CatalogFeature>().firstOrNull;
 
+  /// The menu header's cart button ("أيقونة السلة برقم"). It reads the same
+  /// CartCubit the pinned bar reads, so the two never show different numbers.
+  Widget _buildCartIcon(BuildContext context) {
+    final cubit = _cartFeature?.cubit;
+    if (cubit == null) return const SizedBox.shrink();
+    return BlocBuilder<CartCubit, CartState>(
+      bloc: cubit,
+      builder: (context, state) {
+        final count = state.cart.entries.fold<int>(
+          0,
+          (sum, e) => sum + e.quantity,
+        );
+        return GestureDetector(
+          key: const Key('menu.cart'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () =>
+              _navigatorKey.currentState?.pushNamed(CartFeature.cartRoute),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Midnight.brandInk.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(MidnightAppRadius.x10),
+                  ),
+                  child: Center(
+                    child: AppIcon(
+                      'ui_bag',
+                      size: 20,
+                      color: Midnight.brandInk,
+                    ),
+                  ),
+                ),
+                if (count > 0)
+                  PositionedDirectional(
+                    top: -4,
+                    start: -4,
+                    child: Container(
+                      key: const Key('menu.cart.count'),
+                      constraints: const BoxConstraints(minWidth: 18),
+                      height: 18,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Midnight.brandInk,
+                        borderRadius: BorderRadius.circular(
+                          MidnightAppRadius.pill,
+                        ),
+                      ),
+                      child: Text(
+                        _arDigits(count),
+                        style: TextStyle(
+                          color: Midnight.brand,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
+                          height: 1,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildCartBar(BuildContext context) {
     final cubit = _cartFeature?.cubit;
     if (cubit == null) return const SizedBox.shrink();
@@ -586,6 +660,7 @@ class _BannaAppState extends State<BannaApp> {
   void initState() {
     super.initState();
     _catalogFeature?.cartBarBuilder = _buildCartBar;
+    _catalogFeature?.headerActionBuilder = _buildCartIcon;
     // The store's payment step: the cart announces a checkout with its
     // total, the host opens the payment screen, and the order is placed
     // only after the payment reads PAID (or straight away when no payment

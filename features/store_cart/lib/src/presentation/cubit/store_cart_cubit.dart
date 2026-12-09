@@ -192,9 +192,32 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     }
   }
 
+  /// Adds run one at a time. Two taps landing together would each read the
+  /// same cart, both miss the existing line and append a second row of one;
+  /// the queue keeps the customer's taps in order so the second one merges.
+  Future<void> _addQueue = Future<void>.value();
+
   /// The host calls this when a catalog feature emits its add-to-cart
   /// event (rule 11 wiring lives in the host).
   Future<void> addProduct({
+    required String productId,
+    required int quantity,
+    String? sizeLabel,
+    String? colorLabel,
+  }) {
+    final next = _addQueue.then(
+      (_) => _addProductNow(
+        productId: productId,
+        quantity: quantity,
+        sizeLabel: sizeLabel,
+        colorLabel: colorLabel,
+      ),
+    );
+    _addQueue = next.catchError((Object _) {});
+    return next;
+  }
+
+  Future<void> _addProductNow({
     required String productId,
     required int quantity,
     String? sizeLabel,

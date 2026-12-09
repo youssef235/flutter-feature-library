@@ -52,6 +52,51 @@ void main() {
       expect(cubit.state.selection!.item.id, 'item-lotus-shake');
     });
 
+    testWidgets('the host cart button sits in the header, and its absence '
+        'leaves the header as it was', (tester) async {
+      useTallScreen(tester);
+      final cubit = CatalogCubit(
+        repository: const FakeCatalogRepository(),
+        eventBus: EventBus(),
+      );
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: MenuScreen(onItemTap: (_) {}),
+          ),
+        ),
+      );
+      expect(find.byKey(const Key('menu.cart')), findsNothing);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: MenuScreen(
+              onItemTap: (_) {},
+              headerAction: const SizedBox(
+                key: Key('menu.cart'),
+                width: 40,
+                height: 40,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(const Key('menu.cart')), findsOneWidget);
+      // It rides in the brand header, next to the restaurant's name.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('catalog.brand')).first,
+          matching: find.byKey(const Key('menu.cart')),
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets('a category with no items shows a message, not a blank list', (
       tester,
     ) async {

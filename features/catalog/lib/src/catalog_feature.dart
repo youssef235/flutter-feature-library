@@ -28,6 +28,12 @@ final class CatalogFeature extends FeatureModule {
   /// it from the cart feature, this feature never imports it).
   WidgetBuilder? cartBarBuilder;
 
+  /// The host's cart button for the menu header ("أيقونة السلة برقم"): the
+  /// catalog draws the slot, the host draws the button from the cart feature
+  /// (rule 11: features never import each other). Null leaves the header as
+  /// it was, so no button is ever drawn that cannot do anything.
+  WidgetBuilder? headerActionBuilder;
+
   static const String menuRoute = '/catalog/menu';
   static const String dishRoute = '/catalog/dish';
 
@@ -65,6 +71,7 @@ final class CatalogFeature extends FeatureModule {
     menuRoute: (context) => BlocProvider.value(
       value: _cubit,
       child: MenuScreen(
+        headerAction: headerActionBuilder?.call(context),
         config: config,
         cartBar: cartBarBuilder?.call(context),
         onItemTap: (_) => Navigator.of(context).pushNamed(dishRoute),
