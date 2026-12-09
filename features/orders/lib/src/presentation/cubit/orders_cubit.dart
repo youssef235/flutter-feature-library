@@ -23,6 +23,9 @@ final class OrdersCubit extends Cubit<OrdersState> {
   final OrdersRepository _repository;
   final EventBus _eventBus;
   String? _userId;
+
+  /// The user the history was last loaded for; null before sign-in.
+  String? get userId => _userId;
   String? _deliveryAddress;
 
   /// Loads the signed-in user's order history.

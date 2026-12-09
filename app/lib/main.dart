@@ -194,6 +194,13 @@ Future<void> main() async {
         ? null
         : SpringBootBookingRatingRepository(apiClient: apiClient),
   )..init(context);
+  // Built before the feature list so the orders cards can ask it whether a
+  // delivered order already carries a rating.
+  final rating = RatingFeature(
+    repository: apiClient == null
+        ? null
+        : SpringBootRatingsRepository(apiClient: apiClient),
+  )..init(context);
   final bookingSearch = BookingSearchFeature(
     repository: apiClient == null
         ? null
@@ -291,19 +298,17 @@ Future<void> main() async {
           ? null
           : SpringBootOrdersRepository(apiClient: apiClient),
       changeAddressRoute: AddressesFeature.addressesRoute,
-      // The rating form the «قيم» action on a delivered order opens.
+      // The rating form the «قيم» action on a delivered order opens, and
+      // the check that stops an already-rated order offering it again.
       ratingRoute: RatingFeature.ratingRoute,
+      isRated: (order) => rating.isRated(order.id),
     )..init(context),
     FavoritesFeature(
       repository: apiClient == null
           ? null
           : SpringBootFavoritesRepository(apiClient: apiClient),
     )..init(context),
-    RatingFeature(
-      repository: apiClient == null
-          ? null
-          : SpringBootRatingsRepository(apiClient: apiClient),
-    )..init(context),
+    rating,
     AddressesFeature(
       repository: apiClient == null
           ? null

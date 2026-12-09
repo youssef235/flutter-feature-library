@@ -18,6 +18,7 @@ class OrdersScreen extends StatefulWidget {
     this.onTrack,
     this.onReorder,
     this.onRate,
+    this.isRated,
   });
 
   /// Host navigation to the order detail screen.
@@ -26,12 +27,36 @@ class OrdersScreen extends StatefulWidget {
   final ValueChanged<Order>? onReorder;
   final ValueChanged<Order>? onRate;
 
+  /// Host check: does this order already carry a rating? When it does, the
+  /// card drops «قيم» instead of offering to rate the same order again.
+  final Future<bool> Function(Order order)? isRated;
+
   @override
   State<OrdersScreen> createState() => _OrdersScreenState();
 }
 
 class _OrdersScreenState extends State<OrdersScreen> {
   int _tab = 0;
+
+  /// Orders the host reports as already rated, and the ones we have asked
+  /// about, so each card is checked once per load.
+  final Set<int> _rated = <int>{};
+  final Set<int> _asked = <int>{};
+
+  /// One request per delivered order; the answer only ever adds to [_rated],
+  /// and a rebuild is skipped when it was already known.
+  void _checkRated(List<Order> orders) {
+    final check = widget.isRated;
+    if (check == null) return;
+    for (final order in orders) {
+      if (order.status != OrderStatus.delivered) continue;
+      if (!_asked.add(order.id)) continue;
+      check(order).then((rated) {
+        if (!rated || !mounted || _rated.contains(order.id)) return;
+        setState(() => _rated.add(order.id));
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +71,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             body = const Center(child: CircularProgressIndicator());
           } else {
             final orders = _tab == 0 ? state.ongoing : state.past;
+            _checkRated(state.past);
             body = orders.isEmpty
                 ? Center(
                     child: Column(
@@ -95,9 +121,17 @@ class _OrdersScreenState extends State<OrdersScreen> {
                           onReorder: widget.onReorder == null
                               ? null
                               : () => widget.onReorder!(order),
-                          onRate: widget.onRate == null
+                          onRate:
+                              widget.onRate == null ||
+                                  _rated.contains(order.id)
                               ? null
-                              : () => widget.onRate!(order),
+                              : () {
+                                  // Ask again after the form closes: the
+                                  // rating is written on the server, so the
+                                  // card must stop offering «قيم».
+                                  _asked.remove(order.id);
+                                  widget.onRate!(order);
+                                },
                         ),
                     ],
                   );

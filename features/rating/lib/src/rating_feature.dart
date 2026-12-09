@@ -57,6 +57,11 @@ final class RatingFeature extends FeatureModule {
   /// Incoming contract: the host opens the form for a delivered order.
   void startRating(RatingContext context) => _cubit.startRating(context);
 
+  /// Whether [orderId] already carries a rating. The host asks this so a
+  /// delivered order it has rated stops offering «قيم»; the answer comes
+  /// from the backend, so it survives a reload.
+  Future<bool> isRated(int orderId) => _cubit.isRated(orderId);
+
   @override
   Map<String, WidgetBuilder> get routes => {
     ratingRoute: (context) => BlocProvider.value(

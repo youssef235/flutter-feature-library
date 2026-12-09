@@ -26,6 +26,24 @@ void main() {
       cubit.startRating(sampleContext);
     });
 
+    test('isRated reads the backend, not local state', () async {
+      expect(await cubit.isRated(1039), isFalse);
+      cubit.setFoodRating(4);
+      cubit.setCourierRating(5);
+      await cubit.submit();
+      expect(cubit.state.status, RatingStatus.submitted);
+      expect(await cubit.isRated(1039), isTrue);
+      expect(await cubit.isRated(1040), isFalse);
+    });
+
+    test('isRated answers no before sign-in instead of throwing', () async {
+      final anon = RatingCubit(
+        repository: FakeRatingsRepository(),
+        eventBus: EventBus(),
+      );
+      expect(await anon.isRated(1039), isFalse);
+    });
+
     test('needs food stars before submit', () {
       expect(cubit.state.canSubmit, isFalse);
       cubit.setFoodRating(5);

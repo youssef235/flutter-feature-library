@@ -35,6 +35,16 @@ final class RatingCubit extends Cubit<RatingState> {
     emit(RatingState(status: RatingStatus.editing, context: context));
   }
 
+  /// Backend truth: has this order been rated already? Null user (not
+  /// signed in yet) or a failed read answers "not rated", which keeps the
+  /// action visible rather than silently swallowing a rating.
+  Future<bool> isRated(int orderId) async {
+    final userId = _userId;
+    if (userId == null) return false;
+    final rating = await _repository.ratingOf(userId, orderId);
+    return rating != null;
+  }
+
   void setFoodRating(int stars) {
     if (stars < 1 || stars > 5) return;
     emit(state.copyWith(foodRating: stars));

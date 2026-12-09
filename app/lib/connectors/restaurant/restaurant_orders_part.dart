@@ -15,6 +15,11 @@ final class RestaurantOrdersPart extends RestaurantPart {
     });
     // «قيم» on a delivered order: hand the order to the rating feature, which
     // the orders feature never imports.
+    // A submitted rating is written on the backend, so the history is
+    // re-read and the card stops offering «قيم» for that order.
+    w.eventBus.on<OrderRated>().listen((_) {
+      w.feature<OrdersFeature>()?.reload();
+    });
     w.eventBus.on<OrderRateRequested>().listen((event) {
       final order = event.order;
       w.feature<RatingFeature>()?.startRating(
