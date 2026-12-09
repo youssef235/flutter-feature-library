@@ -21,6 +21,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     required StoreCartRepository repository,
     required EventBus eventBus,
     this.loadPaymentMethods,
+    this.userIdProvider,
   }) : _repository = repository,
        _eventBus = eventBus,
        super(const StoreCartState());
@@ -28,6 +29,11 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   /// Asks the host for the user's real payment methods. The cart never
   /// invents one: an empty answer keeps cash on delivery.
   final Future<List<String>> Function()? loadPaymentMethods;
+
+  /// Set by the host: the signed-in user's id, read when an add arrives
+  /// before the cart screen ever opened. Without it the cart dropped that
+  /// first «أضف للسلة» and then showed an empty cart.
+  final String? Function()? userIdProvider;
 
   final StoreCartRepository _repository;
   final EventBus _eventBus;
@@ -97,8 +103,13 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     String? sizeLabel,
     String? colorLabel,
   }) async {
-    final userId = state.userId;
+    final userId = state.userId ?? userIdProvider?.call();
     if (userId == null) return;
+    if (state.userId == null) {
+      // An add before the first load adopts the host's user, so the cart
+      // screen that opens next is that user's cart and holds this line.
+      emit(state.copyWith(userId: userId));
+    }
     try {
       final cart = await _repository.add(
         userId,

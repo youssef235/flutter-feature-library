@@ -33,6 +33,11 @@ final class StoreCartFeature extends FeatureModule {
   /// server's order) for the signed-in user. Null keeps cash on delivery.
   Future<List<String>> Function()? paymentMethodsLoader;
 
+  /// Set by the host: the signed-in user's id. Read lazily by the cubit so an
+  /// «أضف للسلة» that arrives before the cart screen opened still lands in
+  /// that user's cart instead of being dropped.
+  String? Function()? userIdProvider;
+
   late final StoreCartCubit _cubit;
 
   /// The live cubit, available after [init].
@@ -59,6 +64,7 @@ final class StoreCartFeature extends FeatureModule {
       eventBus: context.eventBus,
       // Read lazily: the host sets the loader after the features are built.
       loadPaymentMethods: () async => paymentMethodsLoader?.call() ?? const [],
+      userIdProvider: () => userIdProvider?.call(),
     );
   }
 

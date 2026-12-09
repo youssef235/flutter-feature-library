@@ -28,6 +28,21 @@ void main() {
     expect(cart.remainingForFreeShipping, 903);
   });
 
+  test('an add before the first load adopts the host user', () async {
+    final early = StoreCartCubit(
+      repository: repository,
+      eventBus: bus,
+      userIdProvider: () => 'u1',
+    );
+    addTearDown(early.close);
+    await early.addProduct(productId: 'sp-air-runner', quantity: 1);
+    expect(early.state.userId, 'u1');
+    expect(
+      early.state.cart!.entries.map((e) => e.productId),
+      contains('sp-air-runner'),
+    );
+  });
+
   test('the stepper re-prices and zero removes the line', () async {
     await cubit.loadFor('u1');
     await cubit.changeQuantity('sce-2', 3);
