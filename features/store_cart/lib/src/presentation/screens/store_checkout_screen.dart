@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/entities/store_cart.dart';
 import '../cubit/store_cart_cubit.dart';
 import '../widgets/store_cart_format.dart';
 
@@ -220,6 +221,64 @@ class StoreCheckoutScreen extends StatelessWidget {
                               ),
                               child: Text(
                                 'تغيير',
+                                style: MidnightType.link.copyWith(
+                                  color: Midnight.action,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Divider(height: 1, thickness: 1, color: Midnight.line),
+                        const _SectionTitle('مدينة التوصيل'),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_city_outlined,
+                              size: 18,
+                              color: Midnight.muted,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    state.selectedCity?.name ??
+                                        'مفيش مدينة مختارة',
+                                    style: MidnightType.bodyStrong.copyWith(
+                                      color: Midnight.ink,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    state.cities.isEmpty
+                                        ? 'المالك لسه مضيفش مدن توصيل، '
+                                              'والتوصيل مش هيشتغل من غير مدينة.'
+                                        : state.cart?.needsCity == true
+                                        ? 'اختار المدينة عشان نحسب سعر التوصيل.'
+                                        : state.cart?.shippingMethod ==
+                                              ShippingMethod.pickup
+                                        ? 'الاستلام من الفرع مش محتاج مدينة.'
+                                        : 'سعر التوصيل '
+                                              '${cartFormatPrice(state.selectedCity?.price ?? 0)}',
+                                    style: MidnightType.label.copyWith(
+                                      color: Midnight.muted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            TextButton(
+                              key: const Key('checkout.change-city'),
+                              onPressed: () => _pickCity(context, cubit, state),
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(44, 36),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                              ),
+                              child: Text(
+                                'اختار',
                                 style: MidnightType.link.copyWith(
                                   color: Midnight.action,
                                 ),
@@ -471,6 +530,84 @@ class _SectionTitle extends StatelessWidget {
   );
 }
 
+
+/// The city the delivery is priced for. The list is the owner's, in the order
+/// they added it, and a city carries the price the server will charge.
+Future<void> _pickCity(
+  BuildContext context,
+  StoreCartCubit cubit,
+  StoreCartState state,
+) async {
+  final picked = await showDialog<StoreShippingCity>(
+    context: context,
+    builder: (_) =>
+        _CityDialog(cities: state.cities, current: state.selectedCity),
+  );
+  if (picked != null) await cubit.selectCity(picked);
+}
+
+class _CityDialog extends StatelessWidget {
+  const _CityDialog({required this.cities, required this.current});
+
+  final List<StoreShippingCity> cities;
+  final StoreShippingCity? current;
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('مدينة التوصيل'),
+    content: SizedBox(
+      width: 320,
+      child: cities.isEmpty
+          ? const Text('مفيش مدن توصيل لسه. صاحب المتجر لازم يضيف مدينة الأول.')
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final city in cities)
+                  InkWell(
+                    key: Key('checkout.city.${city.id}'),
+                    onTap: () => Navigator.of(context).pop(city),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Row(
+                        children: [
+                          Icon(
+                            city.id == current?.id
+                                ? Icons.radio_button_checked
+                                : Icons.radio_button_unchecked,
+                            size: 18,
+                            color: Midnight.muted,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              city.name,
+                              style: MidnightType.bodyStrong.copyWith(
+                                color: Midnight.ink,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            cartFormatPrice(city.price),
+                            style: MidnightType.label.copyWith(
+                              color: Midnight.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('إلغاء'),
+      ),
+    ],
+  );
+}
+
 /// The shipping address belongs to the user: the sheet writes it back to the
 /// cart, and the order posts that exact text.
 Future<void> _editAddress(
@@ -520,7 +657,7 @@ class _AddressDialogState extends State<_AddressDialog> {
       maxLines: 3,
       textInputAction: TextInputAction.done,
       decoration: const InputDecoration(
-        hintText: 'الشارع، رقم المبنى، المدينة',
+        hintText: 'الشارع، رقم المبنى، علامة مميزة',
       ),
       onSubmitted: (_) => _save(),
     ),

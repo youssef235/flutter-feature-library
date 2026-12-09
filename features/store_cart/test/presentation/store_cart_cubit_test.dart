@@ -23,9 +23,25 @@ void main() {
     expect(cart.itemCount, 4);
     expect(cart.subtotal, 5098);
     expect(cart.seasonDiscount, 1001);
-    expect(cart.shippingCost, 45);
-    expect(cart.total, 4142);
+    // No city picked yet: the server cannot price the delivery, so it says so
+    // instead of charging a number nobody chose.
+    expect(cart.needsCity, isTrue);
+    expect(cart.shippingCost, 0);
+    expect(cart.total, 4097);
     expect(cart.remainingForFreeShipping, 903);
+  });
+
+  test('picking a city prices the delivery from the server', () async {
+    await cubit.loadFor('u1');
+    expect(cubit.state.cities, hasLength(2));
+    await cubit.selectCity(
+      const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+    );
+    final cart = cubit.state.cart!;
+    expect(cart.needsCity, isFalse);
+    expect(cart.shippingCity!.name, 'الجيزة');
+    expect(cart.shippingCost, 30);
+    expect(cart.total, 4127);
   });
 
   test('an add before the first load adopts the host user', () async {
@@ -51,10 +67,13 @@ void main() {
     expect(cubit.state.cart!.entries, hasLength(2));
   });
 
-  test('selectShipping switches the courier and total', () async {
+  test('selectShipping switches to pickup and drops the delivery price', () async {
     await cubit.loadFor('u1');
-    await cubit.selectShipping(ShippingMethod.bosta);
-    expect(cubit.state.cart!.shippingCost, 65);
+    await cubit.selectCity(
+      const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+    );
+    expect(cubit.state.cart!.shippingCost, 30);
+    expect(cubit.state.cart!.needsCity, isFalse);
     await cubit.selectShipping(ShippingMethod.pickup);
     expect(cubit.state.cart!.shippingCost, 0);
     expect(cubit.state.cart!.total, 4097);
@@ -118,12 +137,18 @@ void main() {
     await cubit.loadFor('u1');
     cubit.selectAddress('١٢ شارع التحرير، القاهرة');
     await cubit.clear();
+    await cubit.selectCity(
+      const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+    );
     await cubit.confirmOrder();
     expect(cubit.state.lastOrder, isNull);
     expect(cubit.state.errorMessage, 'السلة فاضية');
   });
   test('a confirm tap with no shipping address says why', () async {
     await cubit.loadFor('u1');
+    await cubit.selectCity(
+      const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+    );
     await cubit.confirmOrder();
     expect(cubit.state.lastOrder, isNull);
     expect(cubit.state.errorMessage, contains('عنوان الشحن'));
@@ -134,8 +159,11 @@ final class _ThrowingRepository implements StoreCartRepository {
   final _inner = FakeStoreCartRepository();
 
   @override
-  Future<StoreCartView> view(String userId, ShippingMethod shipping) =>
-      _inner.view(userId, shipping);
+  Future<StoreCartView> view(
+    String userId,
+    ShippingMethod shipping, {
+    String? cityId,
+  }) => _inner.view(userId, shipping, cityId: cityId);
 
   @override
   Future<StoreCheckoutResult> checkout(
@@ -143,6 +171,7 @@ final class _ThrowingRepository implements StoreCartRepository {
     String? addressLabel,
     ShippingMethod? shipping,
     String? paymentLabel,
+    String? cityId,
   }) async => throw StateError('bad body');
 
   @override
@@ -154,9 +183,13 @@ final class _FlakyRepository implements StoreCartRepository {
   bool failing = true;
 
   @override
-  Future<StoreCartView> view(String userId, ShippingMethod shipping) {
+  Future<StoreCartView> view(
+    String userId,
+    ShippingMethod shipping, {
+    String? cityId,
+  }) {
     if (failing) throw const StoreCartException('server', 'تعذّر الاتصال');
-    return _inner.view(userId, shipping);
+    return _inner.view(userId, shipping, cityId: cityId);
   }
 
   @override

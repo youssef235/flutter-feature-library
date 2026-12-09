@@ -13,6 +13,8 @@ final class StoreCartState {
     this.addressLabel = '',
     this.paymentLabel = 'الدفع عند الاستلام',
     this.paymentMethods = const [],
+    this.cities = const [],
+    this.selectedCity,
     this.checkingOut = false,
     this.lastOrder,
     this.errorMessage,
@@ -31,6 +33,13 @@ final class StoreCartState {
   /// means it offers none, and the cart keeps cash on delivery.
   final List<String> paymentMethods;
 
+  /// The cities the app delivers to, as the server listed them. Empty means
+  /// the owner has not added one yet, and delivery has no price.
+  final List<StoreShippingCity> cities;
+
+  /// The city the customer picked; the delivery price is the server's for it.
+  final StoreShippingCity? selectedCity;
+
   final bool checkingOut;
   final StoreCheckoutResult? lastOrder;
   final String? errorMessage;
@@ -42,6 +51,8 @@ final class StoreCartState {
     String? addressLabel,
     String? paymentLabel,
     List<String>? paymentMethods,
+    List<StoreShippingCity>? cities,
+    StoreShippingCity? Function()? selectedCity,
     bool? checkingOut,
     StoreCheckoutResult? Function()? lastOrder,
     String? Function()? errorMessage,
@@ -52,6 +63,8 @@ final class StoreCartState {
     addressLabel: addressLabel ?? this.addressLabel,
     paymentLabel: paymentLabel ?? this.paymentLabel,
     paymentMethods: paymentMethods ?? this.paymentMethods,
+    cities: cities ?? this.cities,
+    selectedCity: selectedCity != null ? selectedCity() : this.selectedCity,
     checkingOut: checkingOut ?? this.checkingOut,
     lastOrder: lastOrder != null ? lastOrder() : this.lastOrder,
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,

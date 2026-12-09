@@ -9,7 +9,7 @@ part 'store_cart_state.dart';
 
 /// The one courier every order ships with: the customer no longer picks a
 /// company. Flip this line to change it for every order.
-const ShippingMethod kStoreShippingMethod = ShippingMethod.aramex;
+const ShippingMethod kStoreShippingMethod = ShippingMethod.delivery;
 
 /// Coordinates the store cart and checkout (designs s6-s7). Pure UI +
 /// events (rule 12): catalog add-to-cart arrives as parameters via the
@@ -57,6 +57,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       ),
     );
     await _refresh(userId);
+    await _loadCities();
     await _loadPaymentMethods();
   }
 
@@ -81,9 +82,45 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     );
   }
 
+  /// The cities the app delivers to. A server that cannot answer leaves the
+  /// list empty and the checkout says the delivery has no city yet, instead of
+  /// inventing one.
+  Future<void> _loadCities() async {
+    List<StoreShippingCity> cities;
+    try {
+      cities = await _repository.cities();
+    } catch (_) {
+      return;
+    }
+    if (isClosed) return;
+    final selected = state.selectedCity;
+    final stillThere = selected == null
+        ? null
+        : cities.where((c) => c.id == selected.id).firstOrNull;
+    emit(
+      state.copyWith(
+        cities: cities,
+        selectedCity: () => stillThere,
+      ),
+    );
+  }
+
+  /// The s7 city pick: the server prices the delivery for it, so the cart is
+  /// re-read instead of a price being worked out here.
+  Future<void> selectCity(StoreShippingCity? city) async {
+    final userId = state.userId;
+    emit(state.copyWith(selectedCity: () => city));
+    if (userId == null) return;
+    await _refresh(userId);
+  }
+
   Future<void> _refresh(String userId) async {
     try {
-      final cart = await _repository.view(userId, _shipping);
+      final cart = await _repository.view(
+        userId,
+        _shipping,
+        cityId: state.selectedCity?.id,
+      );
       emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
     } on StoreCartException catch (e) {
       emit(
@@ -118,6 +155,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
         sizeLabel: sizeLabel,
         colorLabel: colorLabel,
         shipping: _shipping,
+        cityId: state.selectedCity?.id,
       );
       emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
     } on StoreCartException catch (e) {
@@ -127,17 +165,32 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
 
   Future<void> changeQuantity(String entryId, int quantity) async {
     await _mutate(
-      (id) => _repository.changeQuantity(id, entryId, quantity, _shipping),
+      (id) => _repository.changeQuantity(
+        id,
+        entryId,
+        quantity,
+        _shipping,
+        cityId: state.selectedCity?.id,
+      ),
     );
   }
 
   Future<void> remove(String entryId) async {
-    await _mutate((id) => _repository.remove(id, entryId, _shipping));
+    await _mutate(
+      (id) => _repository.remove(
+        id,
+        entryId,
+        _shipping,
+        cityId: state.selectedCity?.id,
+      ),
+    );
   }
 
   /// The s6 تفريغ action.
   Future<void> clear() async {
-    await _mutate((id) => _repository.clear(id, _shipping));
+    await _mutate(
+      (id) => _repository.clear(id, _shipping, cityId: state.selectedCity?.id),
+    );
   }
 
   Future<void> _mutate(
@@ -158,7 +211,11 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     final userId = state.userId;
     if (userId == null) return;
     try {
-      final cart = await _repository.view(userId, method);
+      final cart = await _repository.view(
+        userId,
+        method,
+        cityId: state.selectedCity?.id,
+      );
       emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
     } on StoreCartException catch (e) {
       emit(state.copyWith(errorMessage: () => e.message));
@@ -180,6 +237,10 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
           errorMessage: () => 'اكتب عنوان الشحن الأول، عشان الأوردر يوصل صح.',
         ),
       );
+      return;
+    }
+    if (state.cart?.needsCity == true && state.selectedCity == null) {
+      emit(state.copyWith(errorMessage: () => 'اختار مدينة التوصيل الأول.'));
       return;
     }
     final total = state.cart?.total ?? 0;
@@ -208,6 +269,10 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       );
       return;
     }
+    if (state.cart?.needsCity == true && state.selectedCity == null) {
+      emit(state.copyWith(errorMessage: () => 'اختار مدينة التوصيل الأول.'));
+      return;
+    }
     final userId = state.userId;
     if (userId == null) {
       // A tap that cannot place the order still has to answer: a button that
@@ -227,6 +292,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
         addressLabel: state.addressLabel,
         shipping: _shipping,
         paymentLabel: state.paymentLabel,
+        cityId: state.selectedCity?.id,
       );
       emit(state.copyWith(checkingOut: false, lastOrder: () => result));
       await _refresh(userId);

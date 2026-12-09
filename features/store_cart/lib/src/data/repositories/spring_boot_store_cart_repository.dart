@@ -20,11 +20,37 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
 
   String _path(String userId) => 'store-cart/${Uri.encodeComponent(userId)}';
 
+  /// The city is optional on every cart route: without it the server answers
+  /// the delivery price it cannot quote yet instead of a wrong one.
+  String _city(String? cityId) =>
+      cityId == null || cityId.isEmpty
+          ? ''
+          : '&city=${Uri.encodeComponent(cityId)}';
+
   @override
-  Future<StoreCartView> view(String userId, ShippingMethod shipping) async {
+  Future<List<StoreShippingCity>> cities() async {
+    try {
+      final json = await _apiClient.getJson('store-shipping/cities');
+      final raw = json['cities'];
+      return [
+        if (raw is List)
+          for (final e in raw)
+            if (e is Map<String, dynamic>) StoreShippingCity.fromJson(e),
+      ];
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
+  Future<StoreCartView> view(
+    String userId,
+    ShippingMethod shipping, {
+    String? cityId,
+  }) async {
     try {
       final json = await _apiClient.getJson(
-        '${_path(userId)}?shipping=${shipping.wire}',
+        '${_path(userId)}?shipping=${shipping.wire}${_city(cityId)}',
       );
       return StoreCartViewDto.fromJson(json).view;
     } on ApiException catch (e) {
@@ -40,10 +66,11 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
     String? sizeLabel,
     String? colorLabel,
     required ShippingMethod shipping,
+    String? cityId,
   }) async {
     try {
       final json = await _apiClient.postJson(
-        '${_path(userId)}/items?shipping=${shipping.wire}',
+        '${_path(userId)}/items?shipping=${shipping.wire}${_city(cityId)}',
         body: {
           'productId': productId,
           'quantity': quantity,
@@ -62,12 +89,14 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
     String userId,
     String entryId,
     int quantity,
-    ShippingMethod shipping,
-  ) async {
+    ShippingMethod shipping, {
+    String? cityId,
+  }) async {
     try {
       // The live backend answers PATCH here; PUT gets a 405.
       final json = await _apiClient.patchJson(
-        '${_path(userId)}/items/$entryId?shipping=${shipping.wire}',
+        '${_path(userId)}/items/$entryId?shipping=${shipping.wire}'
+        '${_city(cityId)}',
         body: {'quantity': quantity},
       );
       return StoreCartViewDto.fromJson(json).view;
@@ -80,11 +109,13 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
   Future<StoreCartView> remove(
     String userId,
     String entryId,
-    ShippingMethod shipping,
-  ) async {
+    ShippingMethod shipping, {
+    String? cityId,
+  }) async {
     try {
       final json = await _apiClient.deleteJson(
-        '${_path(userId)}/items/$entryId?shipping=${shipping.wire}',
+        '${_path(userId)}/items/$entryId?shipping=${shipping.wire}'
+        '${_city(cityId)}',
       );
       return StoreCartViewDto.fromJson(json).view;
     } on ApiException catch (e) {
@@ -93,10 +124,14 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
   }
 
   @override
-  Future<StoreCartView> clear(String userId, ShippingMethod shipping) async {
+  Future<StoreCartView> clear(
+    String userId,
+    ShippingMethod shipping, {
+    String? cityId,
+  }) async {
     try {
       final json = await _apiClient.deleteJson(
-        '${_path(userId)}?shipping=${shipping.wire}',
+        '${_path(userId)}?shipping=${shipping.wire}${_city(cityId)}',
       );
       return StoreCartViewDto.fromJson(json).view;
     } on ApiException catch (e) {
@@ -110,6 +145,7 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
     required String addressLabel,
     required ShippingMethod shipping,
     String? paymentLabel,
+    String? cityId,
   }) async {
     try {
       final json = await _apiClient.postJson(
@@ -118,6 +154,7 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
           'addressLabel': addressLabel,
           'shippingMethod': shipping.wire,
           if (paymentLabel != null) 'paymentLabel': paymentLabel,
+          if (cityId != null && cityId.isNotEmpty) 'cityId': cityId,
         },
       );
       return StoreCheckoutDto.fromJson(json).result;

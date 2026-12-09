@@ -26,6 +26,11 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
     cubit.selectAddress('١٢ شارع التحرير، القاهرة');
+    await tester.runAsync(
+      () => cubit.selectCity(
+        const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+      ),
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(value: cubit, child: const StoreCartScreen()),
@@ -76,6 +81,11 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
     cubit.selectAddress('١٢ شارع التحرير، القاهرة');
+    await tester.runAsync(
+      () => cubit.selectCity(
+        const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+      ),
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -127,6 +137,11 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
     cubit.selectAddress('١٢ شارع التحرير، القاهرة');
+    await tester.runAsync(
+      () => cubit.selectCity(
+        const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+      ),
+    );
     await tester.runAsync(() => cubit.confirmOrder());
     final before = ShellHome.requests.value;
     await tester.pumpWidget(
@@ -172,6 +187,11 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
     cubit.selectAddress('١٢ شارع التحرير، القاهرة');
+    await tester.runAsync(
+      () => cubit.selectCity(
+        const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+      ),
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(

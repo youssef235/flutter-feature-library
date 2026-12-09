@@ -54,16 +54,16 @@ void main() {
     });
 
     test('changeQuantity sends PATCH with the quantity body', () async {
-      await repo.changeQuantity('u1', 'entry-9', 3, ShippingMethod.aramex);
+      await repo.changeQuantity('u1', 'entry-9', 3, ShippingMethod.delivery);
       expect(api.lastMethod, 'PATCH');
-      expect(api.lastPath, 'store-cart/u1/items/entry-9?shipping=ARAMEX');
+      expect(api.lastPath, 'store-cart/u1/items/entry-9?shipping=DELIVERY');
       expect(api.lastBody, {'quantity': 3});
     });
 
     test('remove sends DELETE on the item path', () async {
-      await repo.remove('u1', 'entry-9', ShippingMethod.aramex);
+      await repo.remove('u1', 'entry-9', ShippingMethod.delivery);
       expect(api.lastMethod, 'DELETE');
-      expect(api.lastPath, 'store-cart/u1/items/entry-9?shipping=ARAMEX');
+      expect(api.lastPath, 'store-cart/u1/items/entry-9?shipping=DELIVERY');
     });
   });
 }

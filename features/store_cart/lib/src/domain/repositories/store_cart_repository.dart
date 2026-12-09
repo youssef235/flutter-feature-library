@@ -3,7 +3,18 @@ import '../entities/store_cart.dart';
 /// Store cart persistence + checkout, per user. The backend resolves
 /// prices server-side; the client never sends a price.
 abstract interface class StoreCartRepository {
-  Future<StoreCartView> view(String userId, ShippingMethod shipping);
+  /// [cityId] prices the delivery for that city; without one the server
+  /// answers with `needsCity` and no delivery price.
+  Future<StoreCartView> view(
+    String userId,
+    ShippingMethod shipping, {
+    String? cityId,
+  });
+
+  /// `GET /api/v1/store-shipping/cities` — the cities this app delivers to.
+  /// An empty list means the owner has not added one, and delivery cannot be
+  /// priced at all.
+  Future<List<StoreShippingCity>> cities();
 
   Future<StoreCartView> add(
     String userId, {
@@ -12,6 +23,7 @@ abstract interface class StoreCartRepository {
     String? sizeLabel,
     String? colorLabel,
     required ShippingMethod shipping,
+    String? cityId,
   });
 
   /// Quantity 0 removes the line.
@@ -19,22 +31,29 @@ abstract interface class StoreCartRepository {
     String userId,
     String entryId,
     int quantity,
-    ShippingMethod shipping,
-  );
+    ShippingMethod shipping, {
+    String? cityId,
+  });
 
   Future<StoreCartView> remove(
     String userId,
     String entryId,
-    ShippingMethod shipping,
-  );
+    ShippingMethod shipping, {
+    String? cityId,
+  });
 
-  Future<StoreCartView> clear(String userId, ShippingMethod shipping);
+  Future<StoreCartView> clear(
+    String userId,
+    ShippingMethod shipping, {
+    String? cityId,
+  });
 
   Future<StoreCheckoutResult> checkout(
     String userId, {
     required String addressLabel,
     required ShippingMethod shipping,
     String? paymentLabel,
+    String? cityId,
   });
 }
 

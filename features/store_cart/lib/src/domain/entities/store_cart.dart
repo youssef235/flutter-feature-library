@@ -40,22 +40,44 @@ final class StoreCartEntry {
   );
 }
 
-/// Delivery options (design s7: أرامكس / Bosta / استلام من الفرع).
+/// How the order reaches the customer. The server names two: delivery to an
+/// address it charges for by city, and pickup from the branch, which it
+/// charges nothing for. The price is never decided here.
 enum ShippingMethod {
-  aramex('ARAMEX', 'أرامكس', 'من ٢ لـ ٣ أيام', 45),
-  bosta('BOSTA', 'Bosta', 'من ١ لـ ٢ يوم', 65),
-  pickup('PICKUP', 'استلام من الفرع', 'نفس اليوم', 0);
+  delivery('DELIVERY', 'توصيل', 'من ٢ لـ ٣ أيام'),
+  pickup('PICKUP', 'استلام من الفرع', 'نفس اليوم');
 
-  const ShippingMethod(this.wire, this.label, this.eta, this.cost);
+  const ShippingMethod(this.wire, this.label, this.eta);
 
   final String wire;
   final String label;
   final String eta;
-  final double cost;
 
-  static ShippingMethod parse(String? wire) => ShippingMethod.values.firstWhere(
-    (m) => m.wire == wire,
-    orElse: () => ShippingMethod.aramex,
+  /// Anything that is not pickup is a delivery: the older spellings the
+  /// server used (ARAMEX, BOSTA) all meant a courier to the door.
+  static ShippingMethod parse(String? wire) =>
+      wire?.trim().toUpperCase() == 'PICKUP' ? pickup : delivery;
+}
+
+/// One city the owner delivers to, as the customer's app reads it:
+/// `GET /api/v1/store-shipping/cities`.
+final class StoreShippingCity {
+  const StoreShippingCity({
+    required this.id,
+    required this.name,
+    required this.price,
+  });
+
+  final String id;
+  final String name;
+
+  /// What delivery costs in this city, in pounds. The server's number.
+  final double price;
+
+  static StoreShippingCity fromJson(Map<String, dynamic> j) => StoreShippingCity(
+    id: '${j['id'] ?? ''}',
+    name: '${j['name'] ?? ''}',
+    price: (j['price'] as num? ?? 0).toDouble(),
   );
 }
 
@@ -70,6 +92,9 @@ final class StoreCartView {
     required this.total,
     required this.freeShippingThreshold,
     required this.remainingForFreeShipping,
+    this.shippingCity,
+    this.needsCity = false,
+    this.shippingLabel = '',
   });
 
   final List<StoreCartEntry> entries;
@@ -83,6 +108,16 @@ final class StoreCartView {
   final double freeShippingThreshold;
   final double remainingForFreeShipping;
 
+  /// The city the price was quoted for; null when the customer has not picked
+  /// one yet, and then [needsCity] is true and delivery has no price.
+  final StoreShippingCity? shippingCity;
+
+  /// The server's answer: delivery cannot be priced until a city is chosen.
+  final bool needsCity;
+
+  /// The server's own words for the method: «توصيل» or «استلام من الفرع».
+  final String shippingLabel;
+
   int get itemCount => entries.fold(0, (sum, e) => sum + e.quantity);
 }
 
@@ -95,6 +130,9 @@ final class StoreCheckoutResult {
     required this.shippingMethod,
     required this.addressLabel,
     required this.paymentLabel,
+    this.shippingCityName = '',
+    this.shippingLabel = '',
+    this.etaLabel = '',
   });
 
   final String orderNumber;
@@ -103,4 +141,13 @@ final class StoreCheckoutResult {
   final ShippingMethod shippingMethod;
   final String addressLabel;
   final String paymentLabel;
+
+  /// The city the order was charged for, as the server names it.
+  final String shippingCityName;
+
+  /// «توصيل» / «استلام من الفرع», from the server.
+  final String shippingLabel;
+
+  /// The delivery estimate the server sent with the order.
+  final String etaLabel;
 }

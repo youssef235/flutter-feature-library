@@ -29,7 +29,7 @@ void main() {
     });
     expect(dto.view.entries, hasLength(1));
     expect(dto.view.entries.single.sizeLabel, '٤٢');
-    expect(dto.view.shippingMethod, ShippingMethod.aramex);
+    expect(dto.view.shippingMethod, ShippingMethod.delivery);
     expect(dto.view.total, 843);
     expect(dto.view.remainingForFreeShipping, 4202);
   });
@@ -49,8 +49,9 @@ void main() {
     expect(dto.result.itemCount, 4);
   });
 
-  test('ShippingMethod.parse falls back to aramex', () {
-    expect(ShippingMethod.parse(null), ShippingMethod.aramex);
-    expect(ShippingMethod.parse('BOSTA'), ShippingMethod.bosta);
+  test('ShippingMethod.parse reads pickup and treats the rest as delivery', () {
+    expect(ShippingMethod.parse(null), ShippingMethod.delivery);
+    expect(ShippingMethod.parse('PICKUP'), ShippingMethod.pickup);
+    expect(ShippingMethod.parse('BOSTA'), ShippingMethod.delivery);
   });
 }

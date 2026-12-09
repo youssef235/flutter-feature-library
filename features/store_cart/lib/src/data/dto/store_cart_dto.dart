@@ -36,6 +36,12 @@ final class StoreCartViewDto {
             .toDouble(),
         remainingForFreeShipping:
             (json['remainingForFreeShipping'] as num? ?? 0).toDouble(),
+        shippingCity: switch (json['shippingCity']) {
+          final Map<String, dynamic> m => StoreShippingCity.fromJson(m),
+          _ => null,
+        },
+        needsCity: json['needsCity'] == true,
+        shippingLabel: json['shippingLabel'] as String? ?? '',
       ),
     );
   }
@@ -57,6 +63,9 @@ final class StoreCheckoutDto {
           ),
           addressLabel: json['addressLabel'] as String,
           paymentLabel: json['paymentLabel'] as String? ?? '',
+          shippingCityName: json['shippingCity'] as String? ?? '',
+          shippingLabel: json['shippingLabel'] as String? ?? '',
+          etaLabel: json['etaLabel'] as String? ?? '',
         ),
       );
 }

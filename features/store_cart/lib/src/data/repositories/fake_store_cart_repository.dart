@@ -8,8 +8,23 @@ final class FakeStoreCartRepository implements StoreCartRepository {
   FakeStoreCartRepository({
     double freeShippingThreshold = 5000,
     bool seeded = true,
+    List<StoreShippingCity>? cities,
   }) : _threshold = freeShippingThreshold,
-       _seeded = seeded;
+       _seeded = seeded,
+       _cities = cities ?? _seedCities;
+
+  static const List<StoreShippingCity> _seedCities = [
+    StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+    StoreShippingCity(id: 'cty-cairo', name: 'القاهرة', price: 40),
+  ];
+
+  final List<StoreShippingCity> _cities;
+
+  @override
+  Future<List<StoreShippingCity>> cities() async {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    return List.unmodifiable(_cities);
+  }
 
   final double _threshold;
 
@@ -67,7 +82,10 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     'sp-pro-light-buds': (name: 'سماعة برو لايت', price: 1999, old: null),
   };
 
-  StoreCartView _view(ShippingMethod method) {
+  StoreCartView _view(ShippingMethod method, {String? cityId}) {
+    final city = cityId == null
+        ? null
+        : _cities.where((c) => c.id == cityId).firstOrNull;
     final subtotal = _entries.fold(0.0, (s, e) => s + e.lineTotal);
     final discount = _entries.fold(0.0, (s, e) {
       final old = e.oldUnitPrice;
@@ -79,7 +97,10 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     final remaining = _threshold <= 0
         ? 0.0
         : (discounted >= _threshold ? 0.0 : _threshold - discounted);
-    final shippingCost = remaining == 0 ? 0.0 : method.cost;
+    final needsCity = method == ShippingMethod.delivery && city == null;
+    final shippingCost = remaining == 0 || method == ShippingMethod.pickup
+        ? 0.0
+        : (city?.price ?? 0.0);
     return StoreCartView(
       entries: List.unmodifiable(_entries),
       subtotal: subtotal,
@@ -89,13 +110,20 @@ final class FakeStoreCartRepository implements StoreCartRepository {
       total: discounted + shippingCost,
       freeShippingThreshold: _threshold,
       remainingForFreeShipping: remaining,
+      shippingCity: city,
+      needsCity: needsCity,
+      shippingLabel: method.label,
     );
   }
 
   @override
-  Future<StoreCartView> view(String userId, ShippingMethod shipping) async {
+  Future<StoreCartView> view(
+    String userId,
+    ShippingMethod shipping, {
+    String? cityId,
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    return _view(shipping);
+    return _view(shipping, cityId: cityId);
   }
 
   @override
@@ -106,6 +134,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     String? sizeLabel,
     String? colorLabel,
     required ShippingMethod shipping,
+    String? cityId,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     final product = _catalog[productId];
@@ -124,7 +153,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
         quantity: quantity,
       ),
     );
-    return _view(shipping);
+    return _view(shipping, cityId: cityId);
   }
 
   @override
@@ -132,8 +161,9 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     String userId,
     String entryId,
     int quantity,
-    ShippingMethod shipping,
-  ) async {
+    ShippingMethod shipping, {
+    String? cityId,
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     final index = _entries.indexWhere((e) => e.id == entryId);
     if (index < 0) {
@@ -147,25 +177,30 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     } else {
       _entries[index] = _entries[index].copyWith(quantity: quantity);
     }
-    return _view(shipping);
+    return _view(shipping, cityId: cityId);
   }
 
   @override
   Future<StoreCartView> remove(
     String userId,
     String entryId,
-    ShippingMethod shipping,
-  ) async {
+    ShippingMethod shipping, {
+    String? cityId,
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     _entries.removeWhere((e) => e.id == entryId);
-    return _view(shipping);
+    return _view(shipping, cityId: cityId);
   }
 
   @override
-  Future<StoreCartView> clear(String userId, ShippingMethod shipping) async {
+  Future<StoreCartView> clear(
+    String userId,
+    ShippingMethod shipping, {
+    String? cityId,
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     _entries.clear();
-    return _view(shipping);
+    return _view(shipping, cityId: cityId);
   }
 
   @override
@@ -174,6 +209,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     required String addressLabel,
     required ShippingMethod shipping,
     String? paymentLabel,
+    String? cityId,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     if (addressLabel.trim().isEmpty) {
@@ -185,7 +221,13 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     if (_entries.isEmpty) {
       throw const StoreCartException('cart_empty', 'السلة فاضية');
     }
-    final cart = _view(shipping);
+    final cart = _view(shipping, cityId: cityId);
+    if (cart.needsCity) {
+      throw const StoreCartException(
+        'CITY_REQUIRED',
+        'اختار مدينة التوصيل الأول.',
+      );
+    }
     final result = StoreCheckoutResult(
       orderNumber: 'SO-${++_orders}',
       itemCount: cart.itemCount,
@@ -193,6 +235,9 @@ final class FakeStoreCartRepository implements StoreCartRepository {
       shippingMethod: shipping,
       addressLabel: addressLabel,
       paymentLabel: paymentLabel ?? 'الدفع عند الاستلام',
+      shippingCityName: cart.shippingCity?.name ?? '',
+      shippingLabel: shipping.label,
+      etaLabel: shipping.eta,
     );
     _entries.clear();
     return result;
