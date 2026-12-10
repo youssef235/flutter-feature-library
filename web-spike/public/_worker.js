@@ -228,6 +228,10 @@ const RUNTIME_PAGES = [
   { match: /^\/product\/[^/]+\/?$/, asset: '/product/view/' },
   { match: /^\/category\/[^/]+\/?$/, asset: '/category/view/' },
   { match: /^\/menu\/[^/]+\/?$/, asset: '/menu/view/' },
+  { match: /^\/venues\/[^/]+\/?$/, asset: '/venues/view/' },
+  { match: /^\/specialists\/[^/]+\/?$/, asset: '/specialists/view/' },
+  { match: /^\/services\/[^/]+\/slots\/?$/, asset: '/services/slots/' },
+  { match: /^\/services\/[^/]+\/?$/, asset: '/services/view/' },
 ];
 
 export default {

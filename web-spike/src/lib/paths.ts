@@ -29,10 +29,20 @@ export const paths = {
     : null,
   menuItemPrefix: hasComponent('catalog') || hasComponent('restaurant_catalog') ? at('/menu/') : null,
   /** Order history, whichever template's orders component the app selected. */
-  orders:
-    hasComponent('orders') || hasComponent('store_orders') || hasComponent('my_bookings')
-      ? at('/orders/')
+  orders: hasComponent('orders') || hasComponent('store_orders') ? at('/orders/') : null,
+  /** Booking: a venue, a specialist, a service, its calendar, the person's own. */
+  venue: hasComponent('booking_catalog') ? (id: string) => at(`/venues/${encodeURIComponent(id)}/`) : null,
+  specialist: hasComponent('booking_catalog')
+    ? (id: string) => at(`/specialists/${encodeURIComponent(id)}/`)
+    : null,
+  service:
+    hasComponent('booking_catalog') || hasComponent('booking_flow')
+      ? (id: string) => at(`/services/${encodeURIComponent(id)}/`)
       : null,
+  serviceSlots: hasComponent('booking_flow')
+    ? (id: string) => at(`/services/${encodeURIComponent(id)}/slots/`)
+    : null,
+  bookings: hasComponent('my_bookings') ? at('/bookings/') : null,
   /** Checkout is store_payment's route, not the cart's. */
   checkout: hasComponent('store_payment') ? at('/checkout/') : null,
   signIn: hasComponent('auth') ? at('/sign-in/') : null,

@@ -271,28 +271,49 @@
       },
       {
         "id": "booking_catalog",
-        "built": false,
+        "built": true,
         "requires": [],
-        "routes": [],
-        "owns": []
+        "routes": [
+          "page.tsx",
+          "venues/[id]/page.tsx",
+          "venues/view/page.tsx",
+          "specialists/[id]/page.tsx",
+          "specialists/view/page.tsx"
+        ],
+        "owns": [
+          "/",
+          "/venues/",
+          "/specialists/"
+        ]
       },
       {
         "id": "booking_flow",
-        "built": false,
+        "built": true,
         "requires": [
           "booking_catalog"
         ],
-        "routes": [],
-        "owns": []
+        "routes": [
+          "services/[id]/page.tsx",
+          "services/view/page.tsx",
+          "services/[id]/slots/page.tsx",
+          "services/slots/page.tsx"
+        ],
+        "owns": [
+          "/services/"
+        ]
       },
       {
         "id": "my_bookings",
-        "built": false,
+        "built": true,
         "requires": [
           "booking_flow"
         ],
-        "routes": [],
-        "owns": []
+        "routes": [
+          "bookings/page.tsx"
+        ],
+        "owns": [
+          "/bookings/"
+        ]
       },
       {
         "id": "booking_reminders",

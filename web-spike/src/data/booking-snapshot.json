@@ -1,0 +1,122 @@
+{
+  "home": {
+    "specialties": [
+      { "id": "sp-hair", "name": "حلاقة", "iconKey": "scissors", "imageUrl": null },
+      { "id": "sp-spa", "name": "سبا", "iconKey": "spa", "imageUrl": null },
+      { "id": "sp-dental", "name": "أسنان", "iconKey": "tooth", "imageUrl": null },
+      { "id": "sp-fitness", "name": "تدريب", "iconKey": "dumbbell", "imageUrl": null }
+    ],
+    "featuredSpecialists": [
+      { "id": "sp-ahmed", "name": "أحمد سامي", "title": "حلاق", "venueName": "صالون إليجانس", "rating": 4.9, "imageUrl": null },
+      { "id": "sp-mona", "name": "منى فؤاد", "title": "أخصائية مساج", "venueName": "سبا سيرين", "rating": 4.7, "imageUrl": null }
+    ],
+    "nearbyVenues": [
+      { "id": "v-elegance", "name": "صالون إليجانس", "tags": "حلاقة · عناية", "distanceKm": 1.2, "priceFrom": 180, "nextSlotLabel": "متاح النهاردة", "iconKey": "salon", "imageUrl": null },
+      { "id": "v-serene", "name": "سبا سيرين", "tags": "مساج · سبا", "distanceKm": 2.4, "priceFrom": 450, "nextSlotLabel": "بكرة", "iconKey": "spa", "imageUrl": null }
+    ],
+    "promo": { "title": "احجز معادك من غير مكالمات", "subtitle": "اختار الخدمة والمعاد، والباقي علينا.", "cta": "اختار مكان" }
+  },
+  "venues": {
+    "v-elegance": {
+      "venue": { "id": "v-elegance", "name": "صالون إليجانس", "tags": "حلاقة · عناية", "distanceKm": 1.2, "priceFrom": 180, "nextSlotLabel": "متاح النهاردة", "iconKey": "salon", "imageUrl": null },
+      "services": [
+        { "id": "svc-haircut", "title": "حلاقة + ذقن", "durationMin": 45, "priceFrom": 180, "rating": 4.9, "reviewCount": 212 },
+        { "id": "svc-cut", "title": "قص وتصفيف", "durationMin": 60, "priceFrom": 220, "rating": 4.8, "reviewCount": 147 }
+      ],
+      "specialists": [
+        { "id": "sp-ahmed", "name": "أحمد سامي", "title": "حلاق", "rating": 4.9, "yearsExperience": 8, "imageUrl": null }
+      ]
+    },
+    "v-serene": {
+      "venue": { "id": "v-serene", "name": "سبا سيرين", "tags": "مساج · سبا", "distanceKm": 2.4, "priceFrom": 450, "nextSlotLabel": "بكرة", "iconKey": "spa", "imageUrl": null },
+      "services": [
+        { "id": "svc-massage", "title": "مساج استرخاء", "durationMin": 60, "priceFrom": 450, "rating": 4.7, "reviewCount": 96 }
+      ],
+      "specialists": [
+        { "id": "sp-mona", "name": "منى فؤاد", "title": "أخصائية مساج", "rating": 4.7, "yearsExperience": 5, "imageUrl": null }
+      ]
+    }
+  },
+  "specialists": {
+    "sp-ahmed": {
+      "id": "sp-ahmed", "name": "أحمد سامي", "title": "حلاق", "venueName": "صالون إليجانس",
+      "rating": 4.9, "yearsExperience": 8, "bookingsLabel": "١٢٤٠ حجز", "commitmentPct": 96, "specialtyId": "sp-hair",
+      "services": [
+        { "id": "svc-haircut", "name": "حلاقة + ذقن", "durationMin": 45, "priceEgp": 180 },
+        { "id": "svc-cut", "name": "قص وتصفيف", "durationMin": 60, "priceEgp": 220 }
+      ],
+      "reviews": [
+        { "authorInitial": "م", "authorName": "محمود", "stars": 5, "body": "دقيق في الوقت وشغله نظيف." },
+        { "authorInitial": "س", "authorName": "سارة", "stars": 4, "body": "المكان مرتب والمعاد كان مظبوط." }
+      ],
+      "imageUrl": null
+    },
+    "sp-mona": {
+      "id": "sp-mona", "name": "منى فؤاد", "title": "أخصائية مساج", "venueName": "سبا سيرين",
+      "rating": 4.7, "yearsExperience": 5, "bookingsLabel": "٦٨٠ حجز", "commitmentPct": 92, "specialtyId": "sp-spa",
+      "services": [ { "id": "svc-massage", "name": "مساج استرخاء", "durationMin": 60, "priceEgp": 450 } ],
+      "reviews": [ { "authorInitial": "ن", "authorName": "نور", "stars": 5, "body": "مساج مريح جدًا ومحترمة." } ],
+      "imageUrl": null
+    }
+  },
+  "services": {
+    "svc-haircut": {
+      "id": "svc-haircut", "venueId": "v-elegance", "title": "حلاقة + ذقن", "venueName": "صالون إليجانس",
+      "area": "الدقي", "rating": 4.9, "reviewCount": 212, "durationMin": 45, "distanceKm": 1.2,
+      "description": "حلاقة كاملة مع تشذيب الذقن وتحديد الخطوط.",
+      "priceFrom": 180,
+      "packages": [
+        { "name": "حلاقة + ذقن", "description": "الحلاقة والتشذيب بالموس", "durationMin": 45, "priceEgp": 180 },
+        { "name": "حلاقة + ذقن + ماسك", "description": "زيادة ماسك ترطيب", "durationMin": 60, "priceEgp": 250 }
+      ],
+      "specialistId": "sp-ahmed", "specialistName": "أحمد سامي"
+    },
+    "svc-cut": {
+      "id": "svc-cut", "venueId": "v-elegance", "title": "قص وتصفيف", "venueName": "صالون إليجانس",
+      "area": "الدقي", "rating": 4.8, "reviewCount": 147, "durationMin": 60, "distanceKm": 1.2,
+      "description": "قص وتصفيف حسب شكل الوش، مع غسيل.",
+      "priceFrom": 220,
+      "packages": [ { "name": "قص وتصفيف", "description": "قص وغسيل وتصفيف", "durationMin": 60, "priceEgp": 220 } ],
+      "specialistId": "sp-ahmed", "specialistName": "أحمد سامي"
+    },
+    "svc-massage": {
+      "id": "svc-massage", "venueId": "v-serene", "title": "مساج استرخاء", "venueName": "سبا سيرين",
+      "area": "المهندسين", "rating": 4.7, "reviewCount": 96, "durationMin": 60, "distanceKm": 2.4,
+      "description": "مساج كامل للجسم بزيوت طبيعية.",
+      "priceFrom": 450,
+      "packages": [
+        { "name": "مساج ٦٠ دقيقة", "description": "مساج كامل", "durationMin": 60, "priceEgp": 450 },
+        { "name": "مساج ٩٠ دقيقة", "description": "مساج كامل مع تركيز على الظهر", "durationMin": 90, "priceEgp": 620 }
+      ],
+      "specialistId": "sp-mona", "specialistName": "منى فؤاد"
+    }
+  },
+  "availability": {
+    "svc-haircut": {
+      "serviceId": "svc-haircut", "monthLabel": "ديسمبر", "weekdays": ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء"],
+      "days": [
+        { "dateId": "2026-12-12", "weekdayLabel": "السبت", "dayNum": "١٢", "closed": false, "availableCount": 3, "slots": [ { "timeLabel": "١١:٠٠ ص", "period": "morning", "available": true }, { "timeLabel": "١٢:٣٠ م", "period": "morning", "available": true }, { "timeLabel": "٦:٠٠ م", "period": "night", "available": true }, { "timeLabel": "٧:٣٠ م", "period": "night", "available": false } ] },
+        { "dateId": "2026-12-13", "weekdayLabel": "الأحد", "dayNum": "١٣", "closed": false, "availableCount": 2, "slots": [ { "timeLabel": "١:٠٠ م", "period": "morning", "available": true }, { "timeLabel": "٨:٠٠ م", "period": "night", "available": true } ] },
+        { "dateId": "2026-12-14", "weekdayLabel": "الاثنين", "dayNum": "١٤", "closed": true, "availableCount": 0, "slots": [] },
+        { "dateId": "2026-12-15", "weekdayLabel": "الثلاثاء", "dayNum": "١٥", "closed": false, "availableCount": 1, "slots": [ { "timeLabel": "٥:٠٠ م", "period": "night", "available": true } ] }
+      ],
+      "closedNote": "الأيام المقفولة أجازة الصالون."
+    },
+    "svc-cut": {
+      "serviceId": "svc-cut", "monthLabel": "ديسمبر", "weekdays": ["السبت", "الأحد"],
+      "days": [
+        { "dateId": "2026-12-12", "weekdayLabel": "السبت", "dayNum": "١٢", "closed": false, "availableCount": 1, "slots": [ { "timeLabel": "٣:٠٠ م", "period": "morning", "available": true } ] },
+        { "dateId": "2026-12-13", "weekdayLabel": "الأحد", "dayNum": "١٣", "closed": false, "availableCount": 1, "slots": [ { "timeLabel": "٧:٠٠ م", "period": "night", "available": true } ] }
+      ],
+      "closedNote": ""
+    },
+    "svc-massage": {
+      "serviceId": "svc-massage", "monthLabel": "ديسمبر", "weekdays": ["السبت", "الأحد", "الاثنين"],
+      "days": [
+        { "dateId": "2026-12-12", "weekdayLabel": "السبت", "dayNum": "١٢", "closed": false, "availableCount": 2, "slots": [ { "timeLabel": "١٢:٠٠ م", "period": "morning", "available": true }, { "timeLabel": "٤:٠٠ م", "period": "morning", "available": true } ] },
+        { "dateId": "2026-12-13", "weekdayLabel": "الأحد", "dayNum": "١٣", "closed": false, "availableCount": 1, "slots": [ { "timeLabel": "٦:٣٠ م", "period": "night", "available": true } ] }
+      ],
+      "closedNote": ""
+    }
+  }
+}
