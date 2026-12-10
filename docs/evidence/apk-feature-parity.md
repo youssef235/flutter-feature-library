@@ -1,0 +1,80 @@
+# Per-feature parity: preview, source, APK
+
+His bar from 6 Dec: he goes through every feature one by one and each must work
+in the APK exactly as it does in the preview. Nothing static anywhere, in any
+app type.
+
+## What a check can prove, and what it cannot
+
+Three different claims, never merged into one:
+
+| column | what it means | how it is established |
+|---|---|---|
+| in apk | the feature's library is inside the built app | `package:feature_<id>/` in `libapp.so`, all three ABIs |
+| screen | the feature's own UI text is inside the built app | a distinctive literal from that feature's source, found as UTF-8 or UTF-16LE in `libapp.so` |
+| runtime | a person used it on a phone and it worked | only from `--device-results`, i.e. what was seen |
+
+A feature is never called working because its code is present. The runtime
+column says `needs a device` until somebody writes down what they saw.
+
+## Running it
+
+```
+tools/feature_parity.py --apk app.apk --source app-source.zip \
+    [--device-results results.json] [--inspect-drift] [--out table.md]
+```
+
+`--device-results` is a small JSON the person doing the tap-through writes:
+
+```json
+{"store_cart": "ok", "store_orders": "crash when opening an order"}
+```
+
+## The pairing guard, and why it exists
+
+On 10 Dec the checker was pointed at a real APK and a source zip that belonged
+to a different app. It reported two features ABSENT. Both verdicts were about
+the wrong app. A checker that can silently judge the wrong build is worse than
+no checker, so it now refuses unless:
+
+- the APK's package id (read from its binary manifest) equals the source
+  export's own id (`blueprint.settings.packageId`, or `build-metadata.app_id`
+  hashed the way `tools/gen_app.sh` does it), and
+- the APK carries no feature the source zip does not know about (which would
+  mean the zip is a different build). `--inspect-drift` reads the table anyway,
+  for diagnosis only.
+
+## Measured, 10 Dec 2026, on the APK sent to the client at 18:20
+
+`app.a486002cbcadc0d8b`, 60,198,098 bytes, debug-signed.
+
+| feature | in APK | screen marker | runtime |
+|---|---|---|---|
+| `auth` | yes | yes | needs a device |
+| `profile` | yes | yes | needs a device |
+| `settings` | yes | yes | needs a device |
+| `notifications` | yes | yes | needs a device |
+| `store_catalog` | yes | yes | needs a device |
+| `booking_catalog` | yes | yes | needs a device |
+| `booking_flow` | yes | yes | needs a device |
+| `store_cart` | yes | yes | needs a device |
+
+The APK also carries `my_bookings`, which the source zip exported at 15:38 does
+not know about: the APK is newer than the source export we hold. A fully exact
+parity run needs the source zip exported with that same build.
+
+## The tap list handed to him for that APK
+
+1. «حجوزاتي» → any booking → booking details: under the booking number, a
+   «العميل» row and a «التليفون» row.
+2. Sign-in screen → «نسيت كلمة المرور» → type the email → send → the dashboard
+   shows the request exactly once.
+3. «المتجر» → any product → add to cart → open the cart: the product with its
+   name and price.
+
+## Environment limits
+
+There is no emulator, no system image and no `/dev/kvm` in the build
+environment, and a single command is capped at about two minutes while an APK
+build takes around twelve. Runtime proof therefore belongs to him, which is how
+he already works: he does the final build and test himself.

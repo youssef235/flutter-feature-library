@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Show which selected features are compiled into the built APK, and prove the check can fail.
 
-A release APK keeps no package names: the AOT snapshot drops `package:feature_*` URIs, so
-grepping for them finds nothing and proves nothing. What survives are the app's own string
-literals. For each selected feature this takes one distinctive UI string out of that
+Correction (measured 10 Dec 2026, build of 18:20): a release APK of ours DOES keep the
+`package:feature_<id>/` library URIs in libapp.so, on all three ABIs, so
+verify_apk_features.py is the stronger check and runs on release builds too. The claim that
+the AOT snapshot drops them was wrong for these builds. What this script adds on top is a
+per-feature screen marker, i.e. evidence that the feature's own UI text is in the app. For each selected feature this takes one distinctive UI string out of that
 feature's own source in the export, looks for it inside the APK's libapp.so, and reports
 present or absent. One feature that was NOT selected supplies a negative control: its marker
 must be absent, which is what shows the check can fail rather than always say yes.
