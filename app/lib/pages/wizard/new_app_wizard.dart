@@ -204,6 +204,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           // A hidden feature never reaches a new app (platform_flags.dart).
           components: _components
               .where((c) => darkModeEnabled || c != 'theme_mode')
+              .where((c) => adminFeatureEnabled || c != 'admin')
               .toList(),
           theme: {
             'themeMode': (darkModeEnabled && _dark) ? 'dark' : 'light',

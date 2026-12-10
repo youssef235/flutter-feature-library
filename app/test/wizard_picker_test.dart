@@ -22,9 +22,9 @@ class _Stub extends FeatureModule {
   void init(FeatureContext context) {}
 }
 
-Future<void> _openComponents(WidgetTester tester) async {
+Future<void> _openComponents(WidgetTester tester, {Set<String> extra = const {}}) async {
   final t = AppTemplate.all.firstWhere((t) => t.id == 'store');
-  final ids = {...AppTemplate.core, ...t.components};
+  final ids = {...AppTemplate.core, ...t.components, ...extra};
   tester.view.physicalSize = const Size(390, 8000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -165,5 +165,18 @@ void main() {
     await tester.pump();
     expect(find.text('مفيش مكوّن بالاسم ده.'), findsOneWidget);
     expect(find.textContaining('المظهر (فاتح / داكن)'), findsNothing);
+  });
+
+  testWidgets('the in-app admin dashboard is never offered', (tester) async {
+    // adminFeatureEnabled is false (platform_flags.dart): a generated app has
+    // no admin feature, so the wizard must not offer a card that vanishes.
+    await _openComponents(tester, extra: const {'admin'});
+    await tester.enterText(
+      find.byKey(const Key('component-search')),
+      'admin',
+    );
+    await tester.pump();
+    expect(find.text('مفيش مكوّن بالاسم ده.'), findsOneWidget);
+    expect(find.textContaining('بيضيف:'), findsNothing);
   });
 }

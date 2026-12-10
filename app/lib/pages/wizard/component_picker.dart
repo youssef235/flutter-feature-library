@@ -45,6 +45,9 @@ class ComponentPickerState extends State<ComponentPicker> {
       // A feature the platform switched off is dropped before the app is
       // created, so offering it here would add a card that never lands.
       .where((f) => darkModeEnabled || f.id != 'theme_mode')
+      // The same for admin: a generated app has no admin feature, so the
+      // card would promise a screen the app never gets.
+      .where((f) => adminFeatureEnabled || f.id != 'admin')
       .toList();
 
   /// Recommended partners of [id] that this template offers and the user
