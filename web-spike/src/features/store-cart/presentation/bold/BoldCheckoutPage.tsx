@@ -26,8 +26,10 @@ export function BoldCheckoutPage({ storeName, palette }: Props) {
   return (
     <BoldShell storeName={storeName} palette={palette} marquee={['إتمام الشراء', storeName]}>
       <section className={styles.stage}>
-        <div className={styles.block}>
-          <h1 className={styles.display}>إتمام الشراء</h1>
+        <div className={styles.column}>
+          <aside className={styles.aside}>
+          <p className={styles.label}>الطلب</p>
+          <h1 className={styles.masthead}>إتمام الشراء</h1>
           <p className={styles.blockSub}>
             {arabicDigits(String(cart.itemCount))} قطعة · {formatPrice(cart.total)}
           </p>
@@ -66,6 +68,25 @@ export function BoldCheckoutPage({ storeName, palette }: Props) {
             <span>مراجعة الطلب</span>
             <span className={styles.primaryPrice}>{formatPrice(cart.total)}</span>
           </button>
+
+          <div className={styles.steps}>
+            <p className={styles.filterLabel}>الخطوات</p>
+            {[
+              { label: 'العنوان والمدينة', done: true },
+              { label: 'طريقة الشحن', done: true },
+              { label: 'طريقة الدفع', done: true },
+              { label: 'المراجعة', done: reviewing },
+            ].map((step, index) => (
+              <span
+                className={step.done ? `${styles.step} ${styles.stepOn}` : styles.step}
+                key={step.label}
+              >
+                <span className={styles.stepNum}>{arabicDigits(String(index + 1))}</span>
+                <span>{step.label}</span>
+              </span>
+            ))}
+          </div>
+          </aside>
         </div>
 
         <div className={styles.flow}>

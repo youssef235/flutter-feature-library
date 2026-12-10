@@ -30,6 +30,9 @@ export default async function StoreCategoryPage({ params }: { params: Promise<Pa
       storeName={catalog.storeName || 'المتجر'}
       category={entry.category}
       products={entry.products}
+      siblings={catalog.categories
+        .map((item) => item.category)
+        .filter((item) => item.id !== entry.category.id)}
       palette={await loadSitePalette()}
     />
   );

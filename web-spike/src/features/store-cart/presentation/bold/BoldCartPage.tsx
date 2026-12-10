@@ -21,8 +21,10 @@ export function BoldCartPage({ storeName, palette }: Props) {
   return (
     <BoldShell storeName={storeName} palette={palette} marquee={['السلة', 'توصيل', 'استلام من الفرع']}>
       <section className={styles.stage}>
-        <div className={styles.block}>
-          <h1 className={styles.display}>السلة</h1>
+        <div className={styles.column}>
+          <aside className={styles.aside}>
+          <p className={styles.label}>السلة</p>
+          <h1 className={styles.masthead}>السلة</h1>
           <p className={styles.blockSub}>
             {arabicDigits(String(cart.itemCount))} قطعة · {formatPrice(cart.total)}
           </p>
@@ -32,6 +34,42 @@ export function BoldCartPage({ storeName, palette }: Props) {
               <span className={styles.primaryPrice}>{formatPrice(cart.total)}</span>
             </Link>
           )}
+          </aside>
+
+        {hasEntries && (
+            <div className={styles.sums}>
+              <div className={styles.sumRow}>
+                <span>المجموع الفرعي</span>
+                <span>{formatPrice(cart.subtotal)}</span>
+              </div>
+              {cart.seasonDiscount > 0 && (
+                <div className={`${styles.sumRow} ${styles.sumRowAccent}`}>
+                  <span>خصم تخفيضات الموسم</span>
+                  <span>{formatPrice(cart.seasonDiscount)}</span>
+                </div>
+              )}
+              {cart.couponDiscount > 0 && (
+                <div className={`${styles.sumRow} ${styles.sumRowAccent}`}>
+                  <span>خصم الكود</span>
+                  <span>{formatPrice(cart.couponDiscount)}</span>
+                </div>
+              )}
+              <div className={styles.sumRow}>
+                <span>الشحن</span>
+                <span>
+                  {cart.needsCity
+                    ? 'بعد اختيار المدينة'
+                    : cart.shippingCost === 0
+                      ? 'مجاني'
+                      : formatPrice(cart.shippingCost)}
+                </span>
+              </div>
+              <div className={`${styles.sumRow} ${styles.sumRowTotal}`}>
+                <span>الإجمالي</span>
+                <span>{formatPrice(cart.total)}</span>
+              </div>
+            </div>
+        )}
         </div>
 
         <div className={styles.flow}>
@@ -125,43 +163,12 @@ export function BoldCartPage({ storeName, palette }: Props) {
                 </p>
               )}
 
-              <div className={styles.sums}>
-                <div className={styles.sumRow}>
-                  <span>المجموع الفرعي</span>
-                  <span>{formatPrice(cart.subtotal)}</span>
-                </div>
-                {cart.seasonDiscount > 0 && (
-                  <div className={`${styles.sumRow} ${styles.sumRowAccent}`}>
-                    <span>خصم تخفيضات الموسم</span>
-                    <span>{formatPrice(cart.seasonDiscount)}</span>
-                  </div>
-                )}
-                {cart.couponDiscount > 0 && (
-                  <div className={`${styles.sumRow} ${styles.sumRowAccent}`}>
-                    <span>خصم الكود</span>
-                    <span>{formatPrice(cart.couponDiscount)}</span>
-                  </div>
-                )}
-                <div className={styles.sumRow}>
-                  <span>الشحن</span>
-                  <span>
-                    {cart.needsCity
-                      ? 'بعد اختيار المدينة'
-                      : cart.shippingCost === 0
-                        ? 'مجاني'
-                        : formatPrice(cart.shippingCost)}
-                  </span>
-                </div>
-                <div className={`${styles.sumRow} ${styles.sumRowTotal}`}>
-                  <span>الإجمالي</span>
-                  <span>{formatPrice(cart.total)}</span>
-                </div>
-              </div>
             </>
           )}
 
           {error && <p className={styles.error}>{error}</p>}
         </div>
+
       </section>
 
       {hasEntries && (
