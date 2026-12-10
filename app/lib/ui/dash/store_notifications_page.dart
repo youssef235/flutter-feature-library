@@ -44,10 +44,14 @@ class _DashStoreNotificationsPageState
 
   StoreAdminApi? get _api => adminApiOf(widget.store);
 
-  /// The app's own admin family: the notification routes exist on every one
-  /// (`store-admin`, `restaurant-admin`, `booking-admin`), so a bookings app
-  /// asking the store family is refused for a feature it never had.
-  String get _family => adminFamilyFor(widget.app.template.id);
+  /// The families this app answers on, from its features. A mixed app has
+  /// more than one (a store and a booking family), and the server refuses a
+  /// family the app's features do not reach — so the first one it accepts is
+  /// the one this page reads and writes. One inbox, once, for every kind.
+  List<String> get _families => adminFamiliesFor(
+    widget.app.components,
+    templateId: widget.app.template.id,
+  );
 
   @override
   void initState() {
@@ -76,11 +80,14 @@ class _DashStoreNotificationsPageState
       _error = null;
     });
     try {
-      final paged = await api.notifications(
-        widget.app.id,
-        page: _page,
-        size: _size,
-        family: _family,
+      final paged = await onAdminFamily(
+        _families,
+        (family) => api.notifications(
+          widget.app.id,
+          page: _page,
+          size: _size,
+          family: family,
+        ),
       );
       if (!mounted) return;
       setState(() {
@@ -111,11 +118,14 @@ class _DashStoreNotificationsPageState
       _formError = null;
     });
     try {
-      final result = await api.sendNotification(
-        widget.app.id,
-        title: title,
-        body: body,
-        family: _family,
+      final result = await onAdminFamily(
+        _families,
+        (family) => api.sendNotification(
+          widget.app.id,
+          title: title,
+          body: body,
+          family: family,
+        ),
       );
       if (!mounted) return;
       _report(result);

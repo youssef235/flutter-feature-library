@@ -815,12 +815,20 @@ class AppsStore extends ChangeNotifier {
     final api = this.api;
     if (api == null) throw const AppsFailure('سجّل دخولك الأول.');
     try {
-      return await api.sendNotification(
-        appId,
-        title: title,
-        body: body,
-        customerId: customerId,
-        family: adminFamilyFor(byId(appId)?.templateId ?? ''),
+      final app = byId(appId);
+      final families = adminFamiliesFor(
+        app?.components ?? const <String>[],
+        templateId: app?.templateId ?? '',
+      );
+      return await onAdminFamily(
+        families,
+        (family) => api.sendNotification(
+          appId,
+          title: title,
+          body: body,
+          customerId: customerId,
+          family: family,
+        ),
       );
     } catch (e) {
       throw AppsFailure(_messageOf(e));
@@ -849,11 +857,19 @@ class AppsStore extends ChangeNotifier {
     final api = this.api;
     if (api == null) throw const AppsFailure('سجّل دخولك الأول.');
     try {
-      return await api.sentNotifications(
-        appId,
-        page: page,
-        size: size,
-        family: adminFamilyFor(byId(appId)?.templateId ?? ''),
+      final app = byId(appId);
+      final families = adminFamiliesFor(
+        app?.components ?? const <String>[],
+        templateId: app?.templateId ?? '',
+      );
+      return await onAdminFamily(
+        families,
+        (family) => api.sentNotifications(
+          appId,
+          page: page,
+          size: size,
+          family: family,
+        ),
       );
     } catch (e) {
       throw AppsFailure(_messageOf(e));

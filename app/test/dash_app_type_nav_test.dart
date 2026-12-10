@@ -61,6 +61,22 @@ void main() {
     expect(pages, contains('orders-admin'));
   });
 
+  test('a mixed app gets one notifications page and one password-resets page',
+      () async {
+    final pages = await _pagesFor({
+      'template': 'blank',
+      'features': ['auth', 'store_catalog', 'store_cart', 'booking_catalog',
+          'booking_flow', 'notifications', 'profile', 'settings'],
+    });
+    // Both families' pages are there...
+    expect(pages, contains('products'));
+    expect(pages, contains('bookings'));
+    // ...and the shared ones appear once, not once per family: a duplicate is
+    // absent, not merely hidden.
+    expect(pages.where((p) => p == 'notifications').length, 1);
+    expect(pages.where((p) => p == 'password-resets').length, 1);
+  });
+
   test('a restaurant app offers its menu and its orders', () async {
     final pages = await _pagesFor({
       'template': 'restaurant',

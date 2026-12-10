@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app_admin_family.dart';
 import '../../apps_api.dart' show HttpAppsApi;
 import '../../apps_store.dart';
 import '../../password_resets_api.dart';
@@ -34,7 +35,13 @@ class _DashPasswordResetsPageState extends State<DashPasswordResetsPage> {
   bool _busy = false;
   String? _error;
 
-  String get _family => PasswordResetsApi.familyFor(widget.app.template.id);
+  /// The families this app answers on, from its features: a mixed app has
+  /// more than one, and its reset requests read the same from any of them —
+  /// one list, shown once.
+  List<String> get _families => adminFamiliesFor(
+    widget.app.components,
+    templateId: widget.app.template.id,
+  );
 
   PasswordResetsApi? get _api {
     final api = widget.store.api;
@@ -61,7 +68,10 @@ class _DashPasswordResetsPageState extends State<DashPasswordResetsPage> {
       _error = null;
     });
     try {
-      final items = await api.list(_family, widget.app.id);
+      final items = await onAdminFamily(
+        _families,
+        (family) => api.list(family, widget.app.id),
+      );
       if (!mounted) return;
       setState(() {
         _items = items;
@@ -81,7 +91,10 @@ class _DashPasswordResetsPageState extends State<DashPasswordResetsPage> {
     if (api == null || _busy) return;
     setState(() => _busy = true);
     try {
-      final issued = await api.issueCode(_family, widget.app.id, item.userId);
+      final issued = await onAdminFamily(
+        _families,
+        (family) => api.issueCode(family, widget.app.id, item.userId),
+      );
       if (!mounted) return;
       setState(() => _busy = false);
       await _showCode(item, issued);
