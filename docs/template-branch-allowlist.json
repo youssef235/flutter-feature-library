@@ -10,6 +10,49 @@
       "text": "if (t.id == 'store') ...[",
       "reason": "The 'open store admin' button calls store-only code (StoreAdminScreen).",
       "task": "P2-F generic admin / P2-H"
+    },
+    {
+      "file": "app/lib/apps_store.dart",
+      "text": "final soon = all.where((t) => t.id != 'blank' && !t.available).toList();",
+      "reason": "The platform shell lists the template catalog; 'blank' is the no-template option, not an app feature branching on a template.",
+      "task": "P2-F generic admin / P2-H"
+    },
+    {
+      "file": "app/lib/apps_store.dart",
+      "text": "final ready = all.where((t) => t.id != 'blank' && t.available).toList()",
+      "reason": "Same filter as line 86: the shell decides which templates are available, before any app exists.",
+      "task": "P2-F generic admin / P2-H"
+    },
+    {
+      "file": "app/lib/template_art.dart",
+      "text": "'restaurant': 'assets/templates/restaurant.webp',",
+      "reason": "Preview art per template in the platform shell (the wizard's template cards), not feature code.",
+      "task": "P2-F generic admin / P2-H"
+    },
+    {
+      "file": "app/lib/template_art.dart",
+      "text": "'store': 'assets/templates/store.webp',",
+      "reason": "Same preview-art map: one image per template card in the wizard.",
+      "task": "P2-F generic admin / P2-H"
+    },
+    {
+      "file": "app/lib/template_art.dart",
+      "text": "'bookings': 'assets/templates/bookings.webp',",
+      "reason": "Same preview-art map: one image per template card in the wizard.",
+      "task": "P2-F generic admin / P2-H"
+    },
+    {
+      "file": "app/lib/pages/details_page.dart",
+      "text": "if (t.id != 'store') ...[",
+      "reason": "The 'open store admin' button calls store-only code (StoreAdminScreen).",
+      "task": "P2-F generic admin / P2-H"
+    },
+    {
+      "file": "app/lib/pages/templates_page.dart",
+      "text": "if (template.id == 'store')",
+      "reason": "The wizard's template step draws the store card's own content; shell UI, not a feature.",
+      "task": "P2-F generic admin / P2-H"
     }
-  ]
+  ],
+  "todo": "TODO (P2-F): these seven shell branches should become data-driven (preset/template data instead of id literals) so the allow-list can be emptied."
 }
