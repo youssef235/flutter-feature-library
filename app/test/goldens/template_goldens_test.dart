@@ -78,8 +78,12 @@ List<FeatureModule> _bookingsFeatures(FeatureContext ctx) => <FeatureModule>[
       eventBus: bus,
       features: features,
       template: template,
-      restaurantId: template == 'restaurant' ? 'r-golden' : '',
-      restaurantName: template == 'restaurant' ? 'مطعم الشرق' : '',
+      // The preset's own sample restaurant: the connector loads it from the
+      // fakes, exactly as a preview build does.
+      restaurantId: template == 'restaurant' ? GeneratedConfig.restaurantId : '',
+      restaurantName: template == 'restaurant'
+          ? GeneratedConfig.restaurantName
+          : '',
     ),
     features: features,
   );
@@ -111,6 +115,20 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 
 void main() {
   setUpAll(loadGoldenFonts);
+
+  testWidgets('restaurant: menu', (tester) async {
+    await _golden(tester, 'restaurant', _restaurantFeatures, 'restaurant_menu');
+  });
+
+  testWidgets('restaurant: item detail', (tester) async {
+    await _golden(
+      tester,
+      'restaurant',
+      _restaurantFeatures,
+      'restaurant_item',
+      then: (tester) => _tap(tester, find.text('ميلك شيك لوتس')),
+    );
+  });
 
   testWidgets('bookings: home', (tester) async {
     await _golden(tester, 'bookings', _bookingsFeatures, 'bookings_home');
