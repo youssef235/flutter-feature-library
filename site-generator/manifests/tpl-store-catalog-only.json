@@ -9,6 +9,14 @@
       "requires": [],
       "suggests": [],
       "customizable": []
+    },
+    {
+      "id": "store_search",
+      "requires": [
+        "store_catalog"
+      ],
+      "suggests": [],
+      "customizable": []
     }
   ],
   "templateComponents": [

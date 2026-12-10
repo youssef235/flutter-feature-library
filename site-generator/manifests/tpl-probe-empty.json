@@ -7,6 +7,14 @@
     "profile",
     "settings",
     "store_catalog",
+    {
+      "id": "store_search",
+      "requires": [
+        "store_catalog"
+      ],
+      "suggests": [],
+      "customizable": []
+    },
     "store_cart",
     "store_orders",
     "store_favorites",
