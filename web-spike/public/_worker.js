@@ -227,6 +227,7 @@ async function proxy(request, env, url) {
 const RUNTIME_PAGES = [
   { match: /^\/product\/[^/]+\/?$/, asset: '/product/view/' },
   { match: /^\/category\/[^/]+\/?$/, asset: '/category/view/' },
+  { match: /^\/menu\/[^/]+\/?$/, asset: '/menu/view/' },
 ];
 
 export default {

@@ -1,35 +1,66 @@
 {
   "note": "The platform's component catalog, keyed by template, with the ids exactly as the catalog has them. No aliases. `built: true` means this generator has routes for it; `built: false` means it is in the catalog but not built yet, and the generator refuses a manifest that selects it instead of shipping a site quietly missing that feature. Checkout is not a component: it is a route of store_payment.",
-  "shared": ["profile", "settings", "notifications", "theme_mode"],
+  "shared": [
+    "profile",
+    "settings",
+    "notifications",
+    "theme_mode"
+  ],
   "templates": {
     "store": [
       {
         "id": "auth",
         "built": true,
         "requires": [],
-        "routes": ["sign-in/page.tsx", "sign-up/page.tsx", "sign-out/page.tsx"],
-        "owns": ["/sign-in/", "/sign-up/", "/sign-out/"]
+        "routes": [
+          "sign-in/page.tsx",
+          "sign-up/page.tsx",
+          "sign-out/page.tsx"
+        ],
+        "owns": [
+          "/sign-in/",
+          "/sign-up/",
+          "/sign-out/"
+        ]
       },
       {
         "id": "profile",
         "built": true,
-        "requires": ["auth"],
-        "routes": ["account/page.tsx"],
-        "owns": ["/account/"]
+        "requires": [
+          "auth"
+        ],
+        "routes": [
+          "account/page.tsx"
+        ],
+        "owns": [
+          "/account/"
+        ]
       },
       {
         "id": "settings",
         "built": true,
-        "requires": ["auth"],
-        "routes": ["account/settings/page.tsx"],
-        "owns": ["/account/settings/"]
+        "requires": [
+          "auth"
+        ],
+        "routes": [
+          "account/settings/page.tsx"
+        ],
+        "owns": [
+          "/account/settings/"
+        ]
       },
       {
         "id": "addresses",
         "built": true,
-        "requires": ["auth"],
-        "routes": ["account/addresses/page.tsx"],
-        "owns": ["/account/addresses/"]
+        "requires": [
+          "auth"
+        ],
+        "routes": [
+          "account/addresses/page.tsx"
+        ],
+        "owns": [
+          "/account/addresses/"
+        ]
       },
       {
         "id": "store_catalog",
@@ -42,49 +73,272 @@
           "product/[id]/page.tsx",
           "product/view/page.tsx"
         ],
-        "owns": ["/", "/category/[id]/", "/product/[id]/"]
+        "owns": [
+          "/",
+          "/category/[id]/",
+          "/product/[id]/"
+        ]
       },
       {
         "id": "store_cart",
         "built": true,
-        "requires": ["store_catalog"],
-        "routes": ["cart/page.tsx"],
-        "owns": ["/cart/"]
+        "requires": [
+          "store_catalog"
+        ],
+        "routes": [
+          "cart/page.tsx"
+        ],
+        "owns": [
+          "/cart/"
+        ]
       },
       {
         "id": "store_payment",
         "built": true,
-        "requires": ["store_cart"],
-        "routes": ["checkout/page.tsx"],
-        "owns": ["/checkout/"]
+        "requires": [
+          "store_cart"
+        ],
+        "routes": [
+          "checkout/page.tsx"
+        ],
+        "owns": [
+          "/checkout/"
+        ]
       },
-      { "id": "store_orders", "built": false, "requires": ["store_cart"], "routes": [], "owns": [] },
-      { "id": "store_favorites", "built": false, "requires": ["store_catalog"], "routes": [], "owns": [] },
-      { "id": "store_coupons", "built": false, "requires": ["store_cart"], "routes": [], "owns": [] },
-      { "id": "store_support", "built": false, "requires": ["auth"], "routes": [], "owns": [] }
+      {
+        "id": "store_orders",
+        "built": false,
+        "requires": [
+          "store_cart"
+        ],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "store_favorites",
+        "built": false,
+        "requires": [
+          "store_catalog"
+        ],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "store_coupons",
+        "built": false,
+        "requires": [
+          "store_cart"
+        ],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "store_support",
+        "built": false,
+        "requires": [
+          "auth"
+        ],
+        "routes": [],
+        "owns": []
+      }
     ],
     "restaurant": [
-      { "id": "auth", "built": true, "requires": [], "routes": ["sign-in/page.tsx", "sign-up/page.tsx", "sign-out/page.tsx"], "owns": ["/sign-in/", "/sign-up/", "/sign-out/"] },
-      { "id": "catalog", "built": false, "requires": [], "routes": [], "owns": [] },
-      { "id": "cart", "built": false, "requires": ["catalog"], "routes": [], "owns": [] },
-      { "id": "orders", "built": false, "requires": ["cart"], "routes": [], "owns": [] },
-      { "id": "favorites", "built": false, "requires": ["catalog"], "routes": [], "owns": [] },
-      { "id": "rating", "built": false, "requires": [], "routes": [], "owns": [] },
-      { "id": "addresses", "built": true, "requires": ["auth"], "routes": ["account/addresses/page.tsx"], "owns": ["/account/addresses/"] },
-      { "id": "coupons", "built": false, "requires": ["cart"], "routes": [], "owns": [] },
-      { "id": "loyalty", "built": false, "requires": [], "routes": [], "owns": [] },
-      { "id": "support", "built": false, "requires": ["auth"], "routes": [], "owns": [] }
+      {
+        "id": "auth",
+        "built": true,
+        "requires": [],
+        "routes": [
+          "sign-in/page.tsx",
+          "sign-up/page.tsx",
+          "sign-out/page.tsx"
+        ],
+        "owns": [
+          "/sign-in/",
+          "/sign-up/",
+          "/sign-out/"
+        ]
+      },
+      {
+        "id": "catalog",
+        "built": true,
+        "requires": [],
+        "routes": [
+          "page.tsx",
+          "menu/[id]/page.tsx",
+          "menu/view/page.tsx"
+        ],
+        "owns": [
+          "/",
+          "/menu/"
+        ]
+      },
+      {
+        "id": "cart",
+        "built": true,
+        "requires": [
+          "catalog"
+        ],
+        "routes": [
+          "cart/page.tsx"
+        ],
+        "owns": [
+          "/cart/"
+        ]
+      },
+      {
+        "id": "orders",
+        "built": true,
+        "requires": [
+          "auth"
+        ],
+        "routes": [
+          "orders/page.tsx"
+        ],
+        "owns": [
+          "/orders/"
+        ]
+      },
+      {
+        "id": "favorites",
+        "built": false,
+        "requires": [
+          "catalog"
+        ],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "rating",
+        "built": false,
+        "requires": [],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "addresses",
+        "built": true,
+        "requires": [
+          "auth"
+        ],
+        "routes": [
+          "account/addresses/page.tsx"
+        ],
+        "owns": [
+          "/account/addresses/"
+        ]
+      },
+      {
+        "id": "coupons",
+        "built": false,
+        "requires": [
+          "cart"
+        ],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "loyalty",
+        "built": false,
+        "requires": [],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "support",
+        "built": false,
+        "requires": [
+          "auth"
+        ],
+        "routes": [],
+        "owns": []
+      }
     ],
     "bookings": [
-      { "id": "auth", "built": true, "requires": [], "routes": ["sign-in/page.tsx", "sign-up/page.tsx", "sign-out/page.tsx"], "owns": ["/sign-in/", "/sign-up/", "/sign-out/"] },
-      { "id": "booking_catalog", "built": false, "requires": [], "routes": [], "owns": [] },
-      { "id": "booking_flow", "built": false, "requires": ["booking_catalog"], "routes": [], "owns": [] },
-      { "id": "my_bookings", "built": false, "requires": ["booking_flow"], "routes": [], "owns": [] },
-      { "id": "booking_reminders", "built": false, "requires": ["my_bookings"], "routes": [], "owns": [] },
-      { "id": "booking_rating", "built": false, "requires": ["my_bookings"], "routes": [], "owns": [] },
-      { "id": "booking_search", "built": false, "requires": ["booking_catalog"], "routes": [], "owns": [] },
-      { "id": "booking_branches", "built": false, "requires": ["booking_catalog"], "routes": [], "owns": [] },
-      { "id": "booking_chat", "built": false, "requires": ["auth"], "routes": [], "owns": [] }
+      {
+        "id": "auth",
+        "built": true,
+        "requires": [],
+        "routes": [
+          "sign-in/page.tsx",
+          "sign-up/page.tsx",
+          "sign-out/page.tsx"
+        ],
+        "owns": [
+          "/sign-in/",
+          "/sign-up/",
+          "/sign-out/"
+        ]
+      },
+      {
+        "id": "booking_catalog",
+        "built": false,
+        "requires": [],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "booking_flow",
+        "built": false,
+        "requires": [
+          "booking_catalog"
+        ],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "my_bookings",
+        "built": false,
+        "requires": [
+          "booking_flow"
+        ],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "booking_reminders",
+        "built": false,
+        "requires": [
+          "my_bookings"
+        ],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "booking_rating",
+        "built": false,
+        "requires": [
+          "my_bookings"
+        ],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "booking_search",
+        "built": false,
+        "requires": [
+          "booking_catalog"
+        ],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "booking_branches",
+        "built": false,
+        "requires": [
+          "booking_catalog"
+        ],
+        "routes": [],
+        "owns": []
+      },
+      {
+        "id": "booking_chat",
+        "built": false,
+        "requires": [
+          "auth"
+        ],
+        "routes": [],
+        "owns": []
+      }
     ]
   }
 }

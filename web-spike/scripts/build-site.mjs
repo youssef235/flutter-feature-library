@@ -241,12 +241,23 @@ async function main() {
     ? path.join(root, 'site-template', template, 'app')
     : path.join(root, 'site-template', 'app');
   for (const always of ['layout.tsx', 'not-found.tsx', 'not-found.module.css']) {
-    await cp(path.join(templateDir, always), path.join(work, 'src', 'app', always));
+    // The chrome files are the site's, not one template's: a template's own
+    // directory only carries the pages that differ.
+    const from = existsSync(path.join(templateDir, always))
+      ? path.join(templateDir, always)
+      : path.join(root, 'site-template', 'app', always);
+    await cp(from, path.join(work, 'src', 'app', always));
   }
   for (const { route } of built) {
     const target = path.join(work, 'src', 'app', route);
     await mkdir(path.dirname(target), { recursive: true });
-    await cp(path.join(templateDir, route), target);
+    // A template's own directory holds the pages that differ; everything else
+    // (sign-in, account, the not-found page) is the site's, shared by all.
+    const from = existsSync(path.join(templateDir, route))
+      ? path.join(templateDir, route)
+      : path.join(root, 'site-template', 'app', route);
+    if (!existsSync(from)) fail(`component route ${route} has no page in site-template`);
+    await cp(from, target);
   }
   if (!hasHome) {
     await cp(path.join(templateDir, '_home-without-catalog.tsx'), path.join(work, 'src', 'app', 'page.tsx'));
