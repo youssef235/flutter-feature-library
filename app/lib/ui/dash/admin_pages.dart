@@ -4,10 +4,18 @@ import '../../apps_store.dart';
 import '../../owner_admin_api.dart';
 import 'owner_pages.dart';
 import 'shell.dart';
-import 'store_pages.dart' show StoreMessage;
+import 'store_pages.dart'
+    show
+        StoreMessage,
+        appHasBookings,
+        appHasCustomers,
+        appHasOrders,
+        appHasReviews;
 
-/// المتابعة: the four numbers the owner asks for first, then the newest orders.
-/// Everything here is read from the app's own routes; nothing is estimated.
+/// المتابعة: the numbers the owner asks for first, then the newest thing the
+/// app took. Which numbers exist is decided by the app's own feature list: an
+/// app that takes no bookings has no booking number, and the page never asks
+/// the server for a list it cannot use.
 class DashOverviewPage extends StatefulWidget {
   const DashOverviewPage({
     super.key,
@@ -30,11 +38,22 @@ class DashOverviewPage extends StatefulWidget {
 
 class _DashOverviewPageState extends State<DashOverviewPage> {
   OwnerSummary? _summary;
-  List<OwnerOrder> _latest = const [];
+  List<OwnerOrder> _latestOrders = const [];
+  List<OwnerBooking> _latestBookings = const [];
   bool _loading = true;
   String? _error;
 
   OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
+
+  /// The four numbers belong to four different features. The app's own list
+  /// decides which ones exist, so the page can never show a count for a
+  /// surface the app does not have.
+  bool get _hasCustomers => appHasCustomers(widget.app);
+  bool get _hasOrders => appHasOrders(widget.app);
+  bool get _hasBookings => appHasBookings(widget.app);
+  bool get _hasReviews => appHasReviews(widget.app);
+  bool get _hasNumbers =>
+      _hasCustomers || _hasOrders || _hasBookings || _hasReviews;
 
   @override
   void initState() {
@@ -43,6 +62,14 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
   }
 
   Future<void> _load() async {
+    if (!_hasNumbers) {
+      // Nothing on this page is the app's, so nothing is read.
+      setState(() {
+        _loading = false;
+        _error = null;
+      });
+      return;
+    }
     final api = _api;
     if (api == null) {
       setState(() {
@@ -57,11 +84,17 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
     });
     try {
       final summary = await api.summary(widget.app.id);
-      final orders = await api.orders(widget.app.id, size: 5);
+      final orders = _hasOrders
+          ? (await api.orders(widget.app.id, size: 5)).items
+          : const <OwnerOrder>[];
+      final bookings = !_hasOrders && _hasBookings
+          ? (await api.bookings(widget.app.id, size: 5)).items
+          : const <OwnerBooking>[];
       if (!mounted) return;
       setState(() {
         _summary = summary;
-        _latest = orders.items;
+        _latestOrders = orders;
+        _latestBookings = bookings;
         _loading = false;
       });
     } catch (e) {
@@ -76,12 +109,56 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
   @override
   Widget build(BuildContext context) {
     final t = widget.t;
+    if (!_hasNumbers) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('المتابعة', style: t.a(19, FontWeight.w700)),
+          const SizedBox(height: 16),
+          StoreMessage(
+            t: t,
+            text: 'مفيش أرقام تتعرض لسه: التطبيق ده مفيهوش مبيعات ولا حجوزات '
+                'ولا حسابات عملاء.',
+          ),
+        ],
+      );
+    }
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
       return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
     }
     final s = _summary!;
+    final kpis = <Widget>[
+      if (_hasCustomers)
+        _Kpi(
+          t: t,
+          label: 'العملاء',
+          value: s.customers,
+          icon: Icons.group_outlined,
+        ),
+      if (_hasOrders)
+        _Kpi(
+          t: t,
+          label: 'الطلبات',
+          value: s.orders,
+          icon: Icons.receipt_long_outlined,
+        ),
+      if (_hasBookings)
+        _Kpi(
+          t: t,
+          label: 'الحجوزات',
+          value: s.bookings,
+          icon: Icons.calendar_month_outlined,
+        ),
+      if (_hasReviews)
+        _Kpi(
+          t: t,
+          label: 'المراجعات',
+          value: s.reviews,
+          icon: Icons.star_outline,
+        ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -96,90 +173,90 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
         // label sits under it. Four fixed-width cards left the page half empty.
         Row(
           children: [
-            Expanded(
-              child: _Kpi(
-                t: t,
-                label: 'العملاء',
-                value: s.customers,
-                icon: Icons.group_outlined,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _Kpi(
-                t: t,
-                label: 'الطلبات',
-                value: s.orders,
-                icon: Icons.receipt_long_outlined,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _Kpi(
-                t: t,
-                label: 'الحجوزات',
-                value: s.bookings,
-                icon: Icons.calendar_month_outlined,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _Kpi(
-                t: t,
-                label: 'المراجعات',
-                value: s.reviews,
-                icon: Icons.star_outline,
-              ),
-            ),
+            for (var i = 0; i < kpis.length; i++) ...[
+              if (i > 0) const SizedBox(width: 10),
+              Expanded(child: kpis[i]),
+            ],
           ],
         ),
-        const SizedBox(height: 22),
-        Text('آخر الطلبات', style: t.p(12.5, FontWeight.w700)),
-        const SizedBox(height: 8),
-        if (_latest.isEmpty)
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: t.panel,
-              border: Border.all(color: t.line),
-              borderRadius: BorderRadius.circular(2),
+        if (_hasOrders) ...[
+          const SizedBox(height: 22),
+          Text('آخر الطلبات', style: t.p(12.5, FontWeight.w700)),
+          const SizedBox(height: 8),
+          if (_latestOrders.isEmpty)
+            _emptyRow(t, 'مفيش طلبات لسه على التطبيق ده.')
+          else
+            OwnerTable(
+              t: t,
+              headers: const [
+                (2, 'الطلب'),
+                (2, 'النوع'),
+                (2, 'الإجمالي'),
+                (2, 'الحالة'),
+                (3, 'اتعمل'),
+              ],
+              rows: [
+                for (final o in _latestOrders)
+                  OwnerRow(
+                    t: t,
+                    cells: [
+                      ownerCell(t, _orDash(o.number), flex: 2, strong: true),
+                      ownerCell(t, o.sourceLabel, flex: 2),
+                      ownerCell(t, '${dashDigits('${o.total}')} ج', flex: 2),
+                      ownerCell(
+                        t,
+                        OrderStatus.parse(o.status)?.label ?? _orDash(o.status),
+                        flex: 2,
+                      ),
+                      ownerCell(t, _day(o.placedAt), flex: 3),
+                    ],
+                  ),
+              ],
             ),
-            child: Text(
-              'مفيش طلبات لسه على التطبيق ده.',
-              style: t.p(11.5, FontWeight.w500, t.muted),
+        ] else if (_hasBookings) ...[
+          const SizedBox(height: 22),
+          Text('آخر الحجوزات', style: t.p(12.5, FontWeight.w700)),
+          const SizedBox(height: 8),
+          if (_latestBookings.isEmpty)
+            _emptyRow(t, 'مفيش حجوزات لسه على التطبيق ده.')
+          else
+            OwnerTable(
+              t: t,
+              headers: const [
+                (3, 'الخدمة'),
+                (2, 'الأخصائي'),
+                (2, 'الفرع'),
+                (3, 'الميعاد'),
+                (2, 'الحالة'),
+              ],
+              rows: [
+                for (final b in _latestBookings)
+                  OwnerRow(
+                    t: t,
+                    cells: [
+                      ownerCell(t, _orDash(b.serviceName), flex: 3, strong: true),
+                      ownerCell(t, _orDash(b.specialistName), flex: 2),
+                      ownerCell(t, _orDash(b.venueName), flex: 2),
+                      ownerCell(t, b.when, flex: 3),
+                      ownerCell(t, b.state.label, flex: 2),
+                    ],
+                  ),
+              ],
             ),
-          )
-        else
-          OwnerTable(
-            t: t,
-            headers: const [
-              (2, 'الطلب'),
-              (2, 'النوع'),
-              (2, 'الإجمالي'),
-              (2, 'الحالة'),
-              (3, 'اتعمل'),
-            ],
-            rows: [
-              for (final o in _latest)
-                OwnerRow(
-                  t: t,
-                  cells: [
-                    ownerCell(t, _orDash(o.number), flex: 2, strong: true),
-                    ownerCell(t, o.sourceLabel, flex: 2),
-                    ownerCell(t, '${dashDigits('${o.total}')} ج', flex: 2),
-                    ownerCell(
-                      t,
-                      OrderStatus.parse(o.status)?.label ?? _orDash(o.status),
-                      flex: 2,
-                    ),
-                    ownerCell(t, _day(o.placedAt), flex: 3),
-                  ],
-                ),
-            ],
-          ),
+        ],
       ],
     );
   }
+
+  Widget _emptyRow(Dash t, String text) => Container(
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: t.panel,
+      border: Border.all(color: t.line),
+      borderRadius: BorderRadius.circular(2),
+    ),
+    child: Text(text, style: t.p(11.5, FontWeight.w500, t.muted)),
+  );
 }
 
 String _orDash(String v) => v.isEmpty ? '—' : v;
@@ -1101,266 +1178,6 @@ class _ReplyDialogState extends State<_ReplyDialog> {
               : null,
           child: const Text('حفظ الرد'),
         ),
-      ],
-    );
-  }
-}
-
-/// الفريق: who works on this app and with which role. The role arrives as an
-/// id, so the page reads the roles list once and shows the label; an id the
-/// server gave no label for is shown as it came.
-class DashTeamAdminPage extends StatefulWidget {
-  const DashTeamAdminPage({
-    super.key,
-    required this.t,
-    required this.app,
-    required this.store,
-    this.api,
-  });
-
-  final Dash t;
-  final AppProject app;
-  final AppsStore store;
-
-  /// A test's fake; a real build reads the app's own connection.
-  final OwnerAdminApi? api;
-
-  @override
-  State<DashTeamAdminPage> createState() => _DashTeamAdminPageState();
-}
-
-class _DashTeamAdminPageState extends State<DashTeamAdminPage> {
-  List<OwnerTeamMember> _team = const [];
-  Map<String, String> _roleLabels = const {};
-  bool _loading = true;
-  String? _error;
-
-  OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final api = _api;
-    if (api == null) {
-      setState(() {
-        _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
-      });
-      return;
-    }
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final team = await api.team(widget.app.id);
-      // A missing roles list only costs the label, never the row.
-      Map<String, String> labels = const {};
-      try {
-        final roles = await api.roles(widget.app.id);
-        labels = {
-          for (final r in roles)
-            if (r.label.isNotEmpty) r.id: r.label,
-        };
-      } catch (_) {
-        labels = const {};
-      }
-      if (!mounted) return;
-      setState(() {
-        _team = team;
-        _roleLabels = labels;
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = friendlyApiMessage(e);
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = widget.t;
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    final error = _error;
-    if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text('الفريق', style: t.a(19, FontWeight.w700)),
-        const SizedBox(height: 6),
-        Text(
-          'مين بيشتغل على التطبيق ده وبأي دور، زي ما السيرفر رجّعهم.',
-          style: t.p(11.5, FontWeight.w500, t.muted),
-        ),
-        const SizedBox(height: 16),
-        if (_team.isEmpty)
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: t.panel,
-              border: Border.all(color: t.line),
-              borderRadius: BorderRadius.circular(2),
-            ),
-            child: Text(
-              'مفيش حد على التطبيق ده غيرك.',
-              style: t.p(11.5, FontWeight.w500, t.muted),
-            ),
-          )
-        else
-          OwnerTable(
-            t: t,
-            headers: const [
-              (3, 'الاسم'),
-              (3, 'البريد'),
-              (2, 'الدور'),
-              (2, 'اتضاف'),
-            ],
-            rows: [
-              for (final m in _team)
-                OwnerRow(
-                  t: t,
-                  cells: [
-                    ownerCell(t, m.name, flex: 3, strong: true),
-                    ownerCell(t, _orDash(m.email), flex: 3),
-                    ownerCell(
-                      t,
-                      _orDash(_roleLabels[m.role] ?? m.role),
-                      flex: 2,
-                    ),
-                    ownerCell(t, _day(m.createdAt), flex: 2),
-                  ],
-                ),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
-/// الأدوار: the roles this app can hand out, and which of them the server
-/// allows to be given. The page reads the list and nothing else.
-class DashRolesAdminPage extends StatefulWidget {
-  const DashRolesAdminPage({
-    super.key,
-    required this.t,
-    required this.app,
-    required this.store,
-    this.api,
-  });
-
-  final Dash t;
-  final AppProject app;
-  final AppsStore store;
-
-  /// A test's fake; a real build reads the app's own connection.
-  final OwnerAdminApi? api;
-
-  @override
-  State<DashRolesAdminPage> createState() => _DashRolesAdminPageState();
-}
-
-class _DashRolesAdminPageState extends State<DashRolesAdminPage> {
-  List<OwnerRole> _roles = const [];
-  bool _loading = true;
-  String? _error;
-
-  OwnerAdminApi? get _api => widget.api ?? ownerApiOf(widget.store);
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final api = _api;
-    if (api == null) {
-      setState(() {
-        _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
-      });
-      return;
-    }
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final roles = await api.roles(widget.app.id);
-      if (!mounted) return;
-      setState(() {
-        _roles = roles;
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = friendlyApiMessage(e);
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = widget.t;
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    final error = _error;
-    if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text('الأدوار', style: t.a(19, FontWeight.w700)),
-        const SizedBox(height: 6),
-        Text(
-          'الأدوار المتاحة على التطبيق ده، والسيرفر هو اللي بيقول أيها ينفع يتسلّم.',
-          style: t.p(11.5, FontWeight.w500, t.muted),
-        ),
-        const SizedBox(height: 16),
-        if (_roles.isEmpty)
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: t.panel,
-              border: Border.all(color: t.line),
-              borderRadius: BorderRadius.circular(2),
-            ),
-            child: Text(
-              'السيرفر مرجّعش أدوار للتطبيق ده.',
-              style: t.p(11.5, FontWeight.w500, t.muted),
-            ),
-          )
-        else
-          OwnerTable(
-            t: t,
-            headers: const [
-              (3, 'الدور'),
-              (2, 'ينفع يتسلّم'),
-              (4, 'ملاحظة'),
-            ],
-            rows: [
-              for (final r in _roles)
-                OwnerRow(
-                  t: t,
-                  cells: [
-                    ownerCell(t, _orDash(r.label), flex: 3, strong: true),
-                    ownerCell(t, r.assignable ? 'أيوه' : 'لأ', flex: 2),
-                    ownerCell(t, _orDash(r.note), flex: 4),
-                  ],
-                ),
-            ],
-          ),
       ],
     );
   }

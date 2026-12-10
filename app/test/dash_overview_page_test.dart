@@ -32,8 +32,15 @@ void main() {
       ),
     );
     await tester.pump();
-    // A zero would be a number nobody read; the page names the gap instead.
-    expect(find.text('مفيش اتصال بالسيرفر من الشاشة دي.'), findsOneWidget);
+    // No orders, no bookings, no customer accounts: there is no number to
+    // read, so the page says that instead of drawing four zeros.
+    expect(
+      find.text(
+        'مفيش أرقام تتعرض لسه: التطبيق ده مفيهوش مبيعات ولا حجوزات '
+        'ولا حسابات عملاء.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('٠'), findsNothing);
   });
 }

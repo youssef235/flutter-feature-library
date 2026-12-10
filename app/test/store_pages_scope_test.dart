@@ -64,22 +64,23 @@ void main() {
     expect(StorePageKind.loyalty.showsFor(app), isFalse);
   });
 
-  test('the activity log is offered for every app, even an empty one', () {
+  test('a bare app gets no page but the two that are not features', () {
     final app = _app('bare', const []);
-    expect(StorePageKind.activity.showsFor(app), isTrue);
-    // Delivery cities and payment are a seller's pages, not every app's.
-    expect(StorePageKind.payments.showsFor(app), isFalse);
-    expect(StorePageKind.shippingCities.showsFor(app), isFalse);
-    expect(StorePageKind.products.showsFor(app), isFalse);
+    for (final kind in StorePageKind.values) {
+      final expected =
+          kind == StorePageKind.overview || kind == StorePageKind.settings;
+      expect(kind.showsFor(app), expected, reason: kind.segment);
+    }
+    expect(StoreRoute.parse('/apps/a1/nope'), isNull);
   });
 
-  test('the activity page has its own address and parses back', () {
-    final route = StoreRoute.parse('/apps/a1/activity');
-    expect(route, isNotNull);
-    expect(route!.kind, StorePageKind.activity);
-    expect(route.appId, 'a1');
-    expect(route.routeName, '/apps/a1/activity');
-    expect(StoreRoute.parse('/apps/a1/nope'), isNull);
+  test('the three pages no feature brings are gone from the dashboard', () {
+    // Team, roles and the activity log are not features an owner picks, so no
+    // app may reach them, and no address may resolve to them.
+    final segments = StorePageKind.values.map((k) => k.segment);
+    expect(segments, isNot(contains('team')));
+    expect(segments, isNot(contains('roles')));
+    expect(segments, isNot(contains('activity')));
   });
 
   test('the settings page is offered for every app too', () {
@@ -106,9 +107,10 @@ void main() {
     expect(StorePageKind.services.showsFor(app), isFalse);
     expect(StorePageKind.specialists.showsFor(app), isFalse);
     expect(StorePageKind.venues.showsFor(app), isFalse);
-    // It does sell, so the delivery and payment pages are its own.
+    // It delivers, so the delivery cities are its own; it has no online
+    // payment feature, so the payment page is not.
     expect(StorePageKind.shippingCities.showsFor(app), isTrue);
-    expect(StorePageKind.payments.showsFor(app), isTrue);
+    expect(StorePageKind.payments.showsFor(app), isFalse);
   });
 
   test('a bookings app does not get the store delivery or payment pages', () {

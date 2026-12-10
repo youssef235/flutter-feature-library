@@ -8,7 +8,6 @@ import '../../store_admin_api.dart';
 import '../pui.dart';
 import 'shell.dart';
 import 'admin_pages.dart';
-import 'audit_page.dart';
 import 'booking_admin_pages.dart';
 import 'settings_page.dart';
 import 'owner_pages.dart';
@@ -44,14 +43,11 @@ enum StorePageKind {
   passwordResets('password-resets', 'استعادة كلمة المرور'),
   shippingCities('shipping-cities', 'مدن التوصيل'),
   payments('payments', 'إعدادات الدفع'),
-  activity('activity', 'سجل النشاط'),
   overview('overview', 'المتابعة'),
   ordersAdmin('orders-admin', 'الطلبات'),
   customersAdmin('customers', 'العملاء'),
   reportsAdmin('reports', 'التقارير'),
   reviewsAdmin('reviews', 'المراجعات'),
-  teamAdmin('team', 'الفريق'),
-  rolesAdmin('roles', 'الأدوار'),
   settings('settings', 'إعدادات اللوحة');
 
   const StorePageKind(this.segment, this.label);
@@ -83,85 +79,87 @@ enum StorePageKind {
     return null;
   }
 
+  /// The features that bring this page: the page exists when the app carries
+  /// one of them. The app's feature list is the only thing the dashboard knows
+  /// about it, so nothing else may decide what the owner sees.
+  ///
+  /// Empty means the page is not a feature surface at all («المتابعة» and the
+  /// dashboard's own settings), not that every app gets it.
+  Set<String> get featureIds => switch (this) {
+    StorePageKind.products || StorePageKind.categories => _catalogIds,
+    StorePageKind.banners => const {'banners'},
+    // The bookings the app took: whichever booking features it composed.
+    StorePageKind.bookings ||
+    StorePageKind.bookingSettings => _bookingIds,
+    StorePageKind.bookingChats => const {'booking_chat'},
+    StorePageKind.bookingReminders => const {'booking_reminders'},
+    // What the booking app offers: the catalog behind the bookable services,
+    // and the branches behind its venues.
+    StorePageKind.specialties ||
+    StorePageKind.services ||
+    StorePageKind.specialists => const {'booking_catalog'},
+    StorePageKind.venues => const {'booking_branches', 'booking_catalog'},
+    StorePageKind.coupons => _couponIds,
+    StorePageKind.loyalty => const {'loyalty'},
+    StorePageKind.notifications => const {'notifications'},
+    StorePageKind.support => _supportIds,
+    // The customers who asked for a new password: an app whose customers sign
+    // in is the one that has any.
+    StorePageKind.passwordResets => const {'auth'},
+    // Delivery cities configure a cart that delivers.
+    StorePageKind.shippingCities => _cartIds,
+    StorePageKind.payments => _paymentIds,
+    StorePageKind.ordersAdmin => _orderIds,
+    // Every account that signed up belongs to an app that has accounts.
+    StorePageKind.customersAdmin => const {'auth'},
+    // The counts the owner reports on: whatever the app actually took.
+    StorePageKind.reportsAdmin => _commerceIds,
+    StorePageKind.reviewsAdmin => _reviewIds,
+    // Not feature surfaces: the numbers and the dashboard's own settings.
+    StorePageKind.overview || StorePageKind.settings => const {},
+  };
+
   /// Whether the app has the surface behind this page. A hidden page is not
-  /// reachable by a direct link either: the address answers «مش موجودة».
+  /// reachable by a direct link either: the address answers «مش مفعّلة».
   bool showsFor(AppProject app) {
-    // Data-driven, never the template's name: the pages exist when the app
-    // carries a catalog feature the endpoints serve. The store template has
-    // `store_catalog`, the restaurant its own `catalog`; the endpoints behind
-    // these pages are the app's own, so both kinds get the pages.
-    final hasCatalog =
-        app.components.contains('store_catalog') ||
-        app.components.contains('catalog');
-    return switch (this) {
-      StorePageKind.products || StorePageKind.categories => hasCatalog,
-      // The list when the app picked the feature; the older single banner
-      // otherwise, which is what a catalog app still carries.
-      StorePageKind.banners => app.components.contains('banners') || hasCatalog,
-      // The bookings the app took: the booking features, whatever set of them
-      // it composed.
-      StorePageKind.bookings =>
-        app.components.contains('my_bookings') ||
-            app.components.any((c) => c.startsWith('booking')),
-      // The customers' chats and reminder switches, same apps as the rest.
-      StorePageKind.bookingChats =>
-        app.components.contains('my_bookings') ||
-            app.components.any((c) => c.startsWith('booking')),
-      StorePageKind.bookingReminders =>
-        app.components.contains('my_bookings') ||
-            app.components.any((c) => c.startsWith('booking')),
-      // The owner's payment switch for the booking app.
-      StorePageKind.bookingSettings =>
-        app.components.contains('my_bookings') ||
-            app.components.any((c) => c.startsWith('booking')),
-      // What the booking app offers: only an app whose customers book has
-      // venues, services or specialists to manage. A store or a restaurant
-      // never books, so those pages stay out of its dashboard.
-      StorePageKind.venues => takesBookings(app),
-      StorePageKind.services => takesBookings(app),
-      StorePageKind.specialists => takesBookings(app),
-      StorePageKind.specialties =>
-        app.components.contains('my_bookings') ||
-            app.components.any((c) => c.startsWith('booking')),
-      StorePageKind.coupons =>
-        app.components.contains('coupons') ||
-            app.components.contains('store_coupons'),
-      StorePageKind.loyalty => app.components.contains('loyalty'),
-      StorePageKind.notifications => app.components.contains('notifications'),
-      // The messages customers wrote in the app's support chat: only an app
-      // that carries a support feature has any.
-      StorePageKind.support =>
-        app.components.contains('support') ||
-            app.components.contains('store_support'),
-      // The customers who asked for a new password: an app whose customers
-      // sign in is the one that has any.
-      StorePageKind.passwordResets => app.components.contains('auth'),
-      // Delivery cities and the payment switch belong to an app that sells
-      // something: a cart or a checkout is what they configure. A bookings
-      // app has neither, so the store's two pages stay out of its dashboard.
-      StorePageKind.shippingCities => sells(app),
-      StorePageKind.payments => sells(app),
-      // The device log every app writes to, so it is there for every app.
-      StorePageKind.activity => true,
-      // The settings the owner changes are per app, so every app has them.
-      StorePageKind.settings => true,
-      // The numbers the owner reads first, for every app.
-      StorePageKind.overview => true,
-      // Every order the app took, for every app.
-      StorePageKind.ordersAdmin => true,
-      // Every account that signed up, for every app.
-      StorePageKind.customersAdmin => true,
-      // The counts the owner reports on, for every app.
-      StorePageKind.reportsAdmin => true,
-      // What customers said, for every app.
-      StorePageKind.reviewsAdmin => true,
-      // Who works on the app, for every app.
-      StorePageKind.teamAdmin => true,
-      // The roles the app can hand out, for every app.
-      StorePageKind.rolesAdmin => true,
-    };
+    if (_alwaysShown.contains(this)) return true;
+    final ids = featureIds;
+    return ids.isNotEmpty && app.components.any(ids.contains);
   }
+
+  /// The two pages every dashboard has because they are not features.
+  static const _alwaysShown = {StorePageKind.overview, StorePageKind.settings};
 }
+
+/// Whether the app has the surface a page needs, asked by the pages that read
+/// numbers instead of owning a route of their own.
+bool appHasOrders(AppProject app) => _hasAny(app, _orderIds);
+bool appHasBookings(AppProject app) => _hasAny(app, _bookingIds);
+bool appHasReviews(AppProject app) => _hasAny(app, _reviewIds);
+bool appHasCustomers(AppProject app) => _hasAny(app, const {'auth'});
+
+bool _hasAny(AppProject app, Set<String> ids) =>
+    ids.isNotEmpty && app.components.any(ids.contains);
+
+/// The feature ids that bring the same page, one set per surface.
+const Set<String> _catalogIds = {'catalog', 'store_catalog'};
+const Set<String> _couponIds = {'coupons', 'store_coupons'};
+const Set<String> _supportIds = {'support', 'store_support'};
+const Set<String> _orderIds = {'orders', 'store_orders'};
+const Set<String> _reviewIds = {'rating', 'booking_rating'};
+const Set<String> _cartIds = {'cart', 'store_cart'};
+const Set<String> _paymentIds = {'payment', 'store_payment'};
+const Set<String> _bookingIds = {
+  'my_bookings',
+  'booking_catalog',
+  'booking_flow',
+  'booking_chat',
+  'booking_rating',
+  'booking_reminders',
+  'booking_search',
+  'booking_branches',
+};
+const Set<String> _commerceIds = {..._orderIds, ..._bookingIds};
 
 /// `#/apps/<appId>/<page>`. Anything else is not a store page.
 class StoreRoute {
@@ -284,7 +282,7 @@ class _DashStorePageState extends State<DashStorePage> {
             child: Center(
               child: StoreMessage(
                 t: t,
-                text: 'الصفحة دي مش موجودة في التطبيق ده.',
+                text: 'الفيتشر ده مش مفعّل في التطبيق، فالصفحة دي مش موجودة فيه.',
                 action: 'رجوع للتطبيق',
                 onAction: () => _back(app),
               ),
@@ -445,20 +443,6 @@ class _DashStorePageState extends State<DashStorePage> {
       store: widget.store,
     ),
     StorePageKind.payments => DashStorePaymentsPage(
-      t: Dash.of(context),
-      app: app,
-      store: widget.store,
-    ),
-    StorePageKind.activity => DashAuditPage(
-      t: Dash.of(context),
-      store: widget.store,
-    ),
-    StorePageKind.rolesAdmin => DashRolesAdminPage(
-      t: Dash.of(context),
-      app: app,
-      store: widget.store,
-    ),
-    StorePageKind.teamAdmin => DashTeamAdminPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,

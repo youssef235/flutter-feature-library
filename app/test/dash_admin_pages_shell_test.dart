@@ -12,7 +12,13 @@ AppProject _app() => AppProject(
   id: 'app-1234',
   name: 'متجر ورد',
   templateId: 'store',
-  components: const ['store_catalog'],
+  components: const [
+    'store_catalog',
+    'auth',
+    'store_orders',
+    'store_payment',
+    'rating',
+  ],
   createdAt: 0,
 );
 
@@ -68,24 +74,6 @@ void main() {
     'المراجعات': (
       'تقييمات العملاء اللي السيرفر رجّعها للتطبيق',
       (t, api) => DashReviewsAdminPage(
-        t: t,
-        app: _app(),
-        store: AppsStore.memory(api: MemoryAppsApi()),
-        api: api,
-      ),
-    ),
-    'الفريق': (
-      'مفيش حد على التطبيق ده غيرك.',
-      (t, api) => DashTeamAdminPage(
-        t: t,
-        app: _app(),
-        store: AppsStore.memory(api: MemoryAppsApi()),
-        api: api,
-      ),
-    ),
-    'الأدوار': (
-      'السيرفر مرجّعش أدوار للتطبيق ده.',
-      (t, api) => DashRolesAdminPage(
         t: t,
         app: _app(),
         store: AppsStore.memory(api: MemoryAppsApi()),
