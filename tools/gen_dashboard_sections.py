@@ -43,7 +43,17 @@ def sections():
                         "label": ar or cid})
         if out:
             features[feature_id] = out
-    return {"schema": 1, "features": features}
+    return {"schema": 1, "features": features, "platform": platform_pages()}
+
+
+def platform_pages():
+    """Pages every app has, whatever its features are.
+
+    The website is per-app (`/apps/{user}/{app}/site`), not something a feature
+    declares, so it cannot come from a manifest. It lives here so the platform
+    list and the backend's generated copy of it stay one list.
+    """
+    return [{"id": "platform.site", "collection": "site", "label": "الموقع"}]
 
 
 def main(argv=None):

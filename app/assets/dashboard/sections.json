@@ -70,5 +70,12 @@
       }
     ]
   },
+  "platform": [
+    {
+      "collection": "site",
+      "id": "platform.site",
+      "label": "الموقع"
+    }
+  ],
   "schema": 1
 }

@@ -60,6 +60,21 @@ abstract final class DashboardPages {
         );
       }
     }
+    // Pages that are not a feature's own: the website is per-app, so every app
+    // has it and no manifest declares it.
+    final platform = decoded['platform'];
+    if (platform is List) {
+      for (final page in platform) {
+        if (page is! Map) continue;
+        final id = page['id'];
+        final collection = page['collection'];
+        final label = page['label'];
+        if (id is! String || collection is! String || label is! String) {
+          continue;
+        }
+        out.add(DashboardPage(id: id, collection: collection, label: label));
+      }
+    }
     return out;
   }
 }

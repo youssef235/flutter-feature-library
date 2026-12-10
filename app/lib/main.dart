@@ -7,6 +7,7 @@ import 'presets/presets.dart';
 import 'api_base.dart';
 import 'fonts.dart';
 import 'apps_store.dart';
+import 'site_api.dart';
 import 'ui/dash/store_pages.dart';
 import 'ui/dash/app_details_page.dart';
 import 'feature_groups.dart';
@@ -68,6 +69,7 @@ import 'host/feature_hooks.g.dart';
 import 'connectors/connector_host.dart';
 import 'connectors/connectors.g.dart';
 import 'ui/dash/apps_page.dart';
+import 'ui/dash/site_page.dart';
 import 'app_deep_link.dart';
 import 'dashboard_shell.dart';
 import 'app_pages.dart';
@@ -1326,7 +1328,20 @@ class _BannaAppState extends State<BannaApp> {
             ),
             admin: (app) => app.components.contains('store_catalog')
                 ? storeAdminPageFor(app)
-                : DashboardShell(app: app),
+                : DashboardShell(
+                    app: app,
+                    pageBuilder: (ctx, entry) {
+                      if (entry.page.collection != 'site') return null;
+                      final client = PreviewSession.client;
+                      final uid = _sessionUserId ?? PreviewSession.userId;
+                      if (client == null || uid == null) return null;
+                      return SitePage(
+                        api: SiteApi(client),
+                        userId: uid,
+                        appId: app.id,
+                      );
+                    },
+                  ),
             onHome: () =>
                 Navigator.of(ctx)
                     .pushNamedAndRemoveUntil('/apps', (_) => false),
