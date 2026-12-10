@@ -7,6 +7,16 @@
 # every deploy and inflate the deploy size (which Cloudflare counts, and which
 # makes "how big is the site" unreadable).
 #
+# A JS build also carries the Wasm engine (skwasm*, wimp*), which only a
+# `--wasm` build can ever request. Those are dropped from a JS build only, and
+# the script refuses to guess: it looks for main.dart.js / main.dart.wasm and
+# stops loudly when it cannot tell which build it was given.
+#
+# canvaskit/canvaskit.wasm, canvaskit/chromium/ and canvaskit/webparagraph/ are
+# KEPT: flutter_bootstrap.js picks between them at runtime (chromium for
+# Chromium, webparagraph when the browser reports text clusters), so removing
+# one changes what some browsers load.
+#
 # NOTICES is NOT removed: it is the license attribution the engine ships, and
 # deleting it is a legal problem, not an optimization.
 #
@@ -15,7 +25,20 @@ set -euo pipefail
 DIR="${1:?build dir}"
 [ -d "$DIR" ] || { echo "strip_web_build: no such dir: $DIR" >&2; exit 1; }
 
+if [ -f "$DIR/main.dart.wasm" ]; then
+  BUILD_KIND=wasm
+elif [ -f "$DIR/main.dart.js" ]; then
+  BUILD_KIND=js
+else
+  echo "strip_web_build: cannot tell whether $DIR is a JS build or a Wasm build (no main.dart.js and no main.dart.wasm). Refusing to delete engine files." >&2
+  exit 1
+fi
+echo "build kind: $BUILD_KIND"
+
 before="$(du -sb "$DIR" | cut -f1)"
 find "$DIR" -type f \( -name '*.symbols' -o -name '*.map' \) -print -delete | sed 's|^|removed: |'
+if [ "$BUILD_KIND" = js ]; then
+  find "$DIR/canvaskit" -type f \( -name 'skwasm*' -o -name 'wimp*' \) -print -delete | sed 's|^|removed (wasm-only engine): |'
+fi
 after="$(du -sb "$DIR" | cut -f1)"
 echo "deploy size: $before -> $after bytes (saved $((before - after)))"
