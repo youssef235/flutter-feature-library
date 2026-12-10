@@ -137,15 +137,25 @@ async function main() {
     };
   });
 
-  const unbuilt = components.filter((entry) => known.get(entry.id)?.built === false);
+  // A component with no website surface is not a missing page: the catalogue
+  // records why (a route no app token may use, a feature that is not part of a
+  // site), and the build skips it and says so. Failing loudly is for a component
+  // that should have a page and does not.
+  const offWebsite = components.filter((entry) => known.get(entry.id)?.website === false);
+  const skipped = offWebsite.map((entry) => ({
+    id: entry.id,
+    reason: known.get(entry.id)?.reason ?? 'no website surface',
+  }));
+  const components_kept = components.filter((entry) => !offWebsite.includes(entry));
+  const unbuilt = components_kept.filter((entry) => known.get(entry.id)?.built === false);
   if (unbuilt.length > 0) {
     fail(
       `the manifest selects ${unbuilt.map((entry) => entry.id).join(', ')}, which ${unbuilt.length === 1 ? 'is' : 'are'} in the catalog but not built by this generator yet. Refusing to build a site that would be missing ${unbuilt.length === 1 ? 'that feature' : 'those features'}.`,
     );
   }
 
-  const ids = new Set(components.map((entry) => entry.id));
-  for (const component of components) {
+  const ids = new Set(components_kept.map((entry) => entry.id));
+  for (const component of components_kept) {
     for (const required of component.requires) {
       if (!ids.has(required)) fail(`component "${component.id}" requires "${required}", which the manifest does not select`);
     }
@@ -160,7 +170,7 @@ async function main() {
   // --- the manifest this app is handed: the platform's, plus where its routes sit
   const manifest = {
     ...withoutHash,
-    components,
+    components: components_kept,
     palette: {
       name: palette.name ?? 'site',
       background: palette.background,
@@ -348,6 +358,7 @@ export default nextConfig;
     routeFiles: built.map((entry) => entry.route),
     runtimeOnlyRoutes: routes.filter((entry) => !built.includes(entry)).map((entry) => entry.route),
     absentRoutes: absent,
+    skippedComponents: skipped,
     htmlPages,
     catalog: catalogMode,
   };
@@ -362,6 +373,9 @@ export default nextConfig;
   console.log(`site       ${manifest.appId}  palette ${summary.palette}  catalog ${catalogMode}`);
   console.log(`components ${summary.components.join(', ') || '(none)'}`);
   console.log(`routes     ${summary.routeFiles.join(', ') || '(home only)'}`);
+  if (skipped.length > 0) {
+    console.log(`skipped    ${skipped.map((entry) => `${entry.id} (${entry.reason})`).join(', ')} - no website surface, nothing built for ${skipped.length === 1 ? 'it' : 'them'}`);
+  }
   if (summary.runtimeOnlyRoutes.length > 0) {
     console.log(`runtime    ${summary.runtimeOnlyRoutes.join(', ')} (no prerender: no catalogue at build time)`);
   }

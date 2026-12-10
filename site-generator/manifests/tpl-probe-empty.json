@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "appId": "e17f50de-2bba-4b35-b918-853ac45da16e",
+  "template": "store",
+  "components": [
+    "auth"
+  ],
+  "palette": {
+    "name": "mono-vermilion",
+    "background": "#FFFFFF",
+    "text": "#000000",
+    "accent": "#E34234",
+    "source": "default"
+  },
+  "site": {
+    "domain": null,
+    "verified": false
+  },
+  "api": {
+    "baseUrl": "https://binaa-api-proxy.ynader2017.workers.dev"
+  }
+}
