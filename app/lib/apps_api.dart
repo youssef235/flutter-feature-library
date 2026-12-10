@@ -489,6 +489,7 @@ abstract interface class AppsApi {
     required String title,
     required String body,
     String? customerId,
+    String family = 'store-admin',
   });
 
   /// What this app's owner already sent, newest first, one page at a time.
@@ -496,6 +497,7 @@ abstract interface class AppsApi {
     String appId, {
     int page = 0,
     int size = 20,
+    String family = 'store-admin',
   });
 
   Future<AppBuild> startBuild(
@@ -625,9 +627,10 @@ class HttpAppsApi implements AppsApi {
     required String title,
     required String body,
     String? customerId,
+    String family = 'store-admin',
   }) async {
     final json = await _client.postJson(
-      '/api/v1/store-admin/${Uri.encodeComponent(appId)}/notifications',
+      '/api/v1/$family/${Uri.encodeComponent(appId)}/notifications',
       body: {
         'title': title,
         'body': body,
@@ -643,9 +646,10 @@ class HttpAppsApi implements AppsApi {
     String appId, {
     int page = 0,
     int size = 20,
+    String family = 'store-admin',
   }) async {
     final body = await _client.getJson(
-      '/api/v1/store-admin/${Uri.encodeComponent(appId)}/notifications'
+      '/api/v1/$family/${Uri.encodeComponent(appId)}/notifications'
       '?page=$page&size=$size',
     );
     final raw = body['items'];

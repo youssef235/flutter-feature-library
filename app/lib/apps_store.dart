@@ -5,6 +5,7 @@ import 'package:app_core/app_core.dart' show ApiException;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'app_admin_family.dart';
 import 'apps_api.dart';
 import 'save_file.dart';
 import 'templates.g.dart';
@@ -819,6 +820,7 @@ class AppsStore extends ChangeNotifier {
         title: title,
         body: body,
         customerId: customerId,
+        family: adminFamilyFor(byId(appId)?.templateId ?? ''),
       );
     } catch (e) {
       throw AppsFailure(_messageOf(e));
@@ -847,7 +849,12 @@ class AppsStore extends ChangeNotifier {
     final api = this.api;
     if (api == null) throw const AppsFailure('سجّل دخولك الأول.');
     try {
-      return await api.sentNotifications(appId, page: page, size: size);
+      return await api.sentNotifications(
+        appId,
+        page: page,
+        size: size,
+        family: adminFamilyFor(byId(appId)?.templateId ?? ''),
+      );
     } catch (e) {
       throw AppsFailure(_messageOf(e));
     }

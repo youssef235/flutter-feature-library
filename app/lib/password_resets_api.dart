@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
 
+import 'app_admin_family.dart';
+
 /// One customer's password-reset request, as the app's own admin endpoint
 /// lists it: `GET /api/v1/{store|restaurant|booking}-admin/{appId}/password-resets`.
 ///
@@ -69,11 +71,7 @@ final class PasswordResetsApi {
   final HttpApiClient _client;
 
   /// Which admin family an app's data lives on, by template.
-  static String familyFor(String template) => switch (template) {
-    'restaurant' => 'restaurant-admin',
-    'bookings' => 'booking-admin',
-    _ => 'store-admin',
-  };
+  static String familyFor(String template) => adminFamilyFor(template);
 
   static String _base(String family, String appId) =>
       '/api/v1/$family/${Uri.encodeComponent(appId)}';

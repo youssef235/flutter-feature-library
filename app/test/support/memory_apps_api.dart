@@ -106,6 +106,7 @@ class MemoryAppsApi implements AppsApi {
     required String title,
     required String body,
     String? customerId,
+    String family = 'store-admin',
   }) async {
     _maybeFail('notify');
     lastNotification = {
@@ -128,6 +129,7 @@ class MemoryAppsApi implements AppsApi {
     String appId, {
     int page = 0,
     int size = 20,
+    String family = 'store-admin',
   }) async {
     _maybeFail('sent');
     lastSentQuery = appId;

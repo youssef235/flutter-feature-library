@@ -340,7 +340,14 @@ class StoreAdminApi {
   final HttpApiClient _client;
 
   static String _app(String appId) =>
-      '/api/v1/store-admin/${Uri.encodeComponent(appId)}';
+      _base('store-admin', appId);
+
+  /// The admin family a call goes to. Everything store-specific lives on
+  /// `store-admin`; the notification routes exist on every family, so a
+  /// bookings or restaurant app has to name its own family or the server
+  /// answers 403 FEATURE_NOT_ENABLED for a store feature it does not have.
+  static String _base(String family, String appId) =>
+      '/api/v1/$family/${Uri.encodeComponent(appId)}';
 
   static Paged<T> _page<T>(
     Map<String, dynamic> body,
@@ -559,8 +566,11 @@ class StoreAdminApi {
     String appId, {
     int page = 0,
     int size = 20,
+    String family = 'store-admin',
   }) async => _page(
-    await _client.getJson('${_app(appId)}/notifications?page=$page&size=$size'),
+    await _client.getJson(
+      '${_base(family, appId)}/notifications?page=$page&size=$size',
+    ),
     StoreNotification.fromJson,
     page,
     size,
@@ -570,9 +580,10 @@ class StoreAdminApi {
     String appId, {
     required String title,
     required String body,
+    String family = 'store-admin',
   }) async => StoreSendResult.fromJson(
     await _client.postJson(
-      '${_app(appId)}/notifications',
+      '${_base(family, appId)}/notifications',
       body: {'title': title, 'body': body},
     ),
   );

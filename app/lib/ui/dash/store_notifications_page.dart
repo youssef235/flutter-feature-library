@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../apps_store.dart';
+import '../../app_admin_family.dart';
 import '../../store_admin_api.dart';
 import '../pui.dart';
 import 'shell.dart';
@@ -43,6 +44,11 @@ class _DashStoreNotificationsPageState
 
   StoreAdminApi? get _api => adminApiOf(widget.store);
 
+  /// The app's own admin family: the notification routes exist on every one
+  /// (`store-admin`, `restaurant-admin`, `booking-admin`), so a bookings app
+  /// asking the store family is refused for a feature it never had.
+  String get _family => adminFamilyFor(widget.app.template.id);
+
   @override
   void initState() {
     super.initState();
@@ -74,6 +80,7 @@ class _DashStoreNotificationsPageState
         widget.app.id,
         page: _page,
         size: _size,
+        family: _family,
       );
       if (!mounted) return;
       setState(() {
@@ -108,6 +115,7 @@ class _DashStoreNotificationsPageState
         widget.app.id,
         title: title,
         body: body,
+        family: _family,
       );
       if (!mounted) return;
       _report(result);
