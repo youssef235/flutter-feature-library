@@ -67,7 +67,7 @@ for root, _, files in os.walk(d):
         if not f.endswith(".ttf"):
             continue
         path = os.path.join(root, f)
-        if hashy.sub("", f[: -len(".ttf")]) in woff2:
+        if os.path.join(root, hashy.sub("", f[: -len(".ttf")])) in woff2:
             os.remove(path)
             print("removed (web uses the woff2): " + path)
         else:
