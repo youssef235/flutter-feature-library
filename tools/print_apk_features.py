@@ -110,10 +110,52 @@ def present(blob, marker):
             or marker.encode("utf-16-le") in data)
 
 
+PKG_RE = re.compile(r"app\.a[0-9a-f]{16}")
+
+
+def apk_package(apk):
+    """The package id from the apk's binary manifest.
+
+    Our composed apps carry `app.a<16 hex of sha256(appId)>`, so the id is the
+    app's own identity and the only thing that ties an apk to a source export.
+    """
+    with zipfile.ZipFile(apk) as z:
+        try:
+            m = z.read("AndroidManifest.xml")
+        except KeyError:
+            return None
+    found = set(PKG_RE.findall(m.decode("utf-16-le", errors="ignore")))
+    return found.pop() if len(found) == 1 else None
+
+
+def source_package(root, bp):
+    """The package id the source export says it was built as, and where it said it."""
+    pkg = (bp.get("packageId") or "").strip()
+    if pkg:
+        return pkg, "blueprint.settings.packageId"
+    md = os.path.join(root, "build-metadata.json")
+    if os.path.exists(md):
+        app_id = (json.load(open(md, encoding="utf-8")) or {}).get("app_id")
+        if app_id:
+            return "app.a" + hashlib.sha256(app_id.encode()).hexdigest()[:16], "build-metadata.app_id"
+    return None, None
+
+
+def apk_feature_uris(blobs):
+    """The features whose libraries really are in the AOT snapshot."""
+    uris = set()
+    for _, path in blobs:
+        with open(path, "rb") as fh:
+            uris |= {m.decode() for m in re.findall(rb"package:feature_([a-z0-9_]+)/", fh.read())}
+    return uris
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apk", default="android-app.apk")
     ap.add_argument("--source", default="app-source.zip")
+    ap.add_argument("--inspect-drift", action="store_true",
+                    help="print the per-feature table even when the source zip is not the build that produced this apk")
     a = ap.parse_args()
     for path in (a.apk, a.source):
         if not os.path.exists(path):
@@ -129,6 +171,20 @@ def main():
     bp = json.load(open(os.path.join(root, "blueprint.json"), encoding="utf-8"))["settings"]
     selected = bp.get("features", [])
     print("[features] apk: %s (%d bytes)" % (a.apk, os.path.getsize(a.apk)))
+
+    # Pairing. Before this check, a source zip for a different app could be handed
+    # in and its features judged against this apk: that is how a false "feature is
+    # missing" reaches a person. Refuse instead of judging.
+    apk_pkg = apk_package(a.apk)
+    src_pkg, src_where = source_package(root, bp)
+    if not apk_pkg:
+        sys.exit("[features] REFUSED: no package id in the apk's manifest, so nothing ties this source zip to it")
+    if not src_pkg:
+        sys.exit("[features] REFUSED: %s carries no app id (blueprint settings.packageId or build-metadata.app_id)" % a.source)
+    if apk_pkg != src_pkg:
+        sys.exit("[features] REFUSED: the apk is %s and the source zip is %s (from %s); judging one build's apk against another build's blueprint proves nothing"
+                 % (apk_pkg, src_pkg, src_where))
+    print("[features] pairing: apk %s == source %s (%s)" % (apk_pkg, src_pkg, src_where))
     print("[features] selected in this app's blueprint: %d" % len(selected))
 
     picked = markers(root, selected)
@@ -136,6 +192,20 @@ def main():
     print("[features] searched: %s" % (", ".join(n for n, _ in blobs) or "no libapp.so found"))
     if not blobs:
         sys.exit("[features] the apk carries no libapp.so; this check does not apply")
+
+    # The source zip has to be the build that produced this apk, not a sibling of it.
+    in_apk = apk_feature_uris(blobs)
+    extra = sorted(in_apk - set(selected))
+    not_built = sorted(set(selected) - in_apk)
+    if in_apk:
+        print("[features] in the apk: %d feature(s)" % len(in_apk))
+    if extra:
+        print("[features] in the apk but not in this source zip: %s" % ", ".join(extra))
+        if not a.inspect_drift:
+            sys.exit("[features] REFUSED: %s is not the build that produced this apk (it does not know about %s). Get the source zip exported with this build, or pass --inspect-drift to read the table knowing it is a different build."
+                     % (a.source, ", ".join(extra)))
+    if not_built:
+        print("[features] selected here but absent from the apk: %s" % ", ".join(not_built))
 
     missing_marker = [f for f in selected if f not in picked]
     absent = []
