@@ -5,7 +5,6 @@ import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show Widget;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

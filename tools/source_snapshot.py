@@ -62,7 +62,9 @@ def _normalized(name, data):
     """The bytes that must stay the same: everything except the commit stamp."""
     if name.endswith("build-metadata.json"):
         meta = json.loads(data)
-        for key in ("library_sha", "source_sha256"):
+        # All three are derived from the commit: the point is the code, not the
+        # hash of the commit that shipped it.
+        for key in ("library_sha", "source_sha256", "input_sha256"):
             meta.pop(key, None)
         return json.dumps(meta, sort_keys=True, ensure_ascii=False).encode()
     if name.endswith("README-EXPORT.md"):
