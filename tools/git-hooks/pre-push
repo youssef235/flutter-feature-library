@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# The web baseline, before every push: import rules, the source-export snapshot
+# of three demo apps, and the app goldens.
+#
+# This is the only automated gate we have today. A required check on pull
+# requests is deferred: the repo has no self-hosted runner, and GitHub-hosted
+# minutes are blocked. See docs/ci-required-check-deferred.md.
+#
+# Install once per clone: bash tools/install_git_hooks.sh
+set -u
+root="$(git rev-parse --show-toplevel)" || exit 0
+exec bash "$root/tools/check_baseline.sh"
