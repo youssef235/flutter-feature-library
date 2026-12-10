@@ -33,7 +33,7 @@ cd "$ROOT/app"
 rm -rf build/web
 # -t lib/main_generated.dart: the app, not the dashboard that lib/main.dart
 # builds in this repo. The export keeps the same entry point (CI builds it too).
-flutter build web --release --no-wasm-dry-run -t lib/main_generated.dart \
+flutter build web --release --no-wasm-dry-run --no-web-resources-cdn -t lib/main_generated.dart \
   --base-href "${BASE_HREF:-/}" \
   --dart-define=API_BASE_URL="$API" \
   --dart-define=BANNA_AUTH_MODE="$AUTH_MODE" \
@@ -47,6 +47,7 @@ flutter build web --release --no-wasm-dry-run -t lib/main_generated.dart \
   --dart-define=BANNA_FONT="${FONT:-}" \
   --dart-define=BANNA_RADIUS="${CORNER:-}" \
   --dart-define=APP_VERSION="$SHA"
+"$ROOT/tools/strip_web_build.sh" build/web
 printf '%s' "$SHA" > build/web/version.txt
 "$ROOT/tools/check_web_version.sh" build/web "$SHA"
 echo "built generated-app web preview at $SHA (auth mode: $AUTH_MODE)"
