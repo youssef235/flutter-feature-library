@@ -343,6 +343,7 @@
   .info {
     display: flex;
     flex-direction: column;
+    align-self: start;
     grid-column: 2;
     grid-row: 3;
     padding-inline-end: var(--bd-desktop-gutter);
@@ -365,7 +366,7 @@
     position: static;
     inset-inline: auto;
     background: none;
-    padding: 26px 0 0;
+    padding: 20px 0 0;
   }
   .copy {
     order: 5;
