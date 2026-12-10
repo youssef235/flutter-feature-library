@@ -509,8 +509,10 @@ Map<String, dynamic> _json(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
 
 /// Feature ids the platform hides from every build. Kept in step with
-/// app/lib/platform_flags.dart (darkModeEnabled = false hides theme_mode).
-const Set<String> hiddenFeatures = {'theme_mode'};
+/// app/lib/platform_flags.dart (darkModeEnabled = false hides theme_mode,
+/// adminFeatureEnabled = false hides admin: the dashboard is the only admin
+/// surface, so a generated app never carries the in-app admin feature).
+const Set<String> hiddenFeatures = {'theme_mode', 'admin'};
 
 void main(List<String> argv) {
   String? opt(String name, [String? fallback]) {
@@ -533,16 +535,21 @@ void main(List<String> argv) {
         ? null
         : (_json('docs/platform-targets.json')['features']
               as Map<String, dynamic>);
+    // Hidden features (app/lib/platform_flags.dart): composed nowhere, so they
+    // reach neither the preview, the APK nor the exported source. They are
+    // dropped before resolution, because a hidden feature may have no factory
+    // entry at all (admin) and resolving it first would fail the build for an
+    // app that was created before the flag went off.
+    final asked = features
+        .where((id) => !hiddenFeatures.contains(id))
+        .toList(growable: false);
     final resolved = resolveFeatures(
-      features,
+      asked,
       deps,
       factories,
       target: target,
       platformTargets: platformTargets,
     );
-    // Hidden features (app/lib/platform_flags.dart): composed nowhere, so they
-    // reach neither the preview, the APK nor the exported source. The code and
-    // the factory entry stay; flipping the flag brings the feature back.
     final ids = resolved.where((id) => !hiddenFeatures.contains(id)).toList();
     final template = opt('template');
     if (template != null) {
