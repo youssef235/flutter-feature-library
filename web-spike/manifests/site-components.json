@@ -256,7 +256,9 @@
         ],
         "routes": [],
         "owns": [],
-        "note": "no route an app token may use; a website cannot serve this component"
+        "note": "no route an app token may use; a website cannot serve this component",
+        "website": false,
+        "reason": "no route accepts an app token: /api/v1/coupons/** is platform-only"
       },
       {
         "id": "loyalty",
@@ -391,5 +393,18 @@
         "owns": []
       }
     ]
-  }
+  },
+  "sharedComponents": [
+    {
+      "id": "notifications",
+      "built": false,
+      "website": false,
+      "reason": "not part of a website surface; the app keeps it",
+      "requires": [
+        "auth"
+      ],
+      "routes": [],
+      "owns": []
+    }
+  ]
 }
