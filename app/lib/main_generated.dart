@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_base.dart';
+import 'fonts.dart';
 import 'generated/registry.g.dart';
 import 'host/generated_app.dart';
 import 'host/feature_hooks.g.dart';
@@ -26,6 +27,9 @@ Future<void> main() async {
     return;
   }
   GeneratedConfig.applyTheme();
+  // The families the first screen draws with, before anything paints; the
+  // other bundled families arrive after the first frame (lib/fonts.dart).
+  await loadFonts();
   final preferences = await SharedPreferences.getInstance();
   final eventBus = EventBus();
   final apiClient = GeneratedConfig.apiBaseUrl.isEmpty

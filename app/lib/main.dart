@@ -5,6 +5,7 @@ import 'apps_api.dart';
 import 'composition_closure.dart';
 import 'presets/presets.dart';
 import 'api_base.dart';
+import 'fonts.dart';
 import 'apps_store.dart';
 import 'ui/dash/store_pages.dart';
 import 'ui/dash/app_details_page.dart';
@@ -128,6 +129,9 @@ Future<void> main() async {
       ? BuildConfig.enabledFeatures.contains('banners')
       : (embed?.features?.contains('banners') ?? false);
   BuildConfig.applyTheme();
+  // The families the first screen draws with, before anything paints; the
+  // rest of the bundled families arrive after the first frame.
+  await loadFonts();
   if (embed != null) {
     BuildConfig.applyEmbedTheme(
       AppTemplate.all.firstWhere((t) => t.id == embed.templateId).colorValue,

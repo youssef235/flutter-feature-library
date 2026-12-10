@@ -137,31 +137,15 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  fonts:
-    - family: NotoSansArabic
-      fonts:
-        - asset: assets/fonts/NotoSansArabic.ttf
-    - family: Cairo
-      fonts:
-        - asset: assets/fonts/Cairo.ttf
-    # The Atelier typography: Alexandria for display, IBM Plex Sans Arabic for
-    # text. Both are SIL Open Font License; the licence files sit beside them.
-    - family: Alexandria
-      fonts:
-        - asset: assets/fonts/Alexandria-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Alexandria-Bold.ttf
-          weight: 700
-    - family: IBMPlexSansArabic
-      fonts:
-        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
-          weight: 600
+  # The four bundled families ship as plain assets and are registered at
+  # startup by lib/fonts.dart: a `fonts:` entry here is fetched by the web
+  # loader before the first frame, all of them, while a screen draws with one
+  # or two. Alexandria is display, IBM Plex Sans Arabic is text; Cairo and
+  # Noto are the other picks in the dashboard. All SIL Open Font License; the
+  # licence files sit beside them.
 
   assets:
+    - assets/fonts/
     - assets/feature_art/
     - assets/icons3d/
     - assets/auth_preview/
