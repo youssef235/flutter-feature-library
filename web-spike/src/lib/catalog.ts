@@ -8,7 +8,7 @@ import { createStoreCatalogRepository } from '@/features/store-catalog/data/stor
 import type { StoreCatalogRepository } from '@/features/store-catalog/domain/store-catalog-repository';
 import { serverTransport } from './app-auth';
 import { siteConfig } from './config';
-import { createFetchTransport } from './http';
+import { createFetchTransport, type Transport } from './http';
 
 /** Build time: the app token is attached on the server. */
 export function serverCatalog(): StoreCatalogRepository {
@@ -20,6 +20,11 @@ export function browserCatalog(): StoreCatalogRepository {
   return createStoreCatalogRepository(
     createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
   );
+}
+
+/** The browser's transport for any app endpoint, through the site's own proxy. */
+export function browserApi(): Transport {
+  return createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' });
 }
 
 /** The cart in the browser: same app endpoints, user id resolved by the proxy. */

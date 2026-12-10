@@ -64,12 +64,101 @@ function targetPath(pathname, userId) {
   return rest;
 }
 
+/**
+ * The visitor's own session, kept in one httpOnly cookie.
+ *
+ * Signing in exchanges the visitor's email and password for an app token; the
+ * token lives in the cookie and never in the page. Every `/api/*` call uses it
+ * when it is there, so the cart, the profile and the addresses are that
+ * person's. With no cookie the site falls back to the app's preview session,
+ * which is what lets a visitor browse before signing in.
+ */
+const SESSION_COOKIE = 'banna_app_session';
+const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
+
+function readSession(request) {
+  const header = request.headers.get('Cookie') || '';
+  const found = header
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${SESSION_COOKIE}=`));
+  if (!found) return null;
+  try {
+    const raw = decodeURIComponent(found.slice(SESSION_COOKIE.length + 1));
+    const parsed = JSON.parse(atob(raw.replace(/-/g, '+').replace(/_/g, '/')));
+    return parsed && parsed.token ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function sessionCookie(session) {
+  if (!session) {
+    return `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+  }
+  const raw = btoa(JSON.stringify(session)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `${SESSION_COOKIE}=${encodeURIComponent(raw)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_MAX_AGE}`;
+}
+
+/** What the page is allowed to know about the session: never the token. */
+function sessionView(session) {
+  if (!session) return { signedIn: false, userId: null, email: null, displayName: null };
+  return {
+    signedIn: true,
+    userId: session.userId ?? null,
+    email: session.email ?? null,
+    displayName: session.displayName ?? null,
+  };
+}
+
+/** POST /api/app-auth/login and /register: the app answers, we keep the token. */
+async function authenticate(request, env, url) {
+  const apiBase = (env.BANNA_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
+  const appId = env.BANNA_APP_ID || DEFAULT_APP_ID;
+  const action = url.pathname.endsWith('/register') ? 'register' : 'login';
+  try {
+    const upstream = await fetch(`${v1(apiBase)}/app-auth/${encodeURIComponent(appId)}/${action}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: await request.text(),
+    });
+    const body = await upstream.text();
+    if (!upstream.ok) {
+      return new Response(body, {
+        status: upstream.status,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
+    }
+    const answer = JSON.parse(body);
+    const session = {
+      token: answer.token,
+      userId: answer.userId,
+      email: answer.email ?? null,
+      displayName: answer.displayName ?? null,
+    };
+    return new Response(JSON.stringify(sessionView(session)), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Set-Cookie': sessionCookie(session),
+      },
+    });
+  } catch {
+    return new Response(JSON.stringify({ message: 'الخدمة غير متاحة حالياً' }), {
+      status: 502,
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
+  }
+}
+
 async function proxy(request, env, url) {
   const apiBase = (env.BANNA_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
   const appId = env.BANNA_APP_ID || DEFAULT_APP_ID;
 
   try {
-    const { token, userId } = await appSession(apiBase, appId);
+    const own = readSession(request);
+    const { token, userId } = own ?? (await appSession(apiBase, appId));
     const body = request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.text();
 
     const upstream = await fetch(`${v1(apiBase)}${targetPath(url.pathname, userId)}${url.search}`, {
@@ -111,6 +200,25 @@ const RUNTIME_PAGES = [
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/session') {
+      return new Response(JSON.stringify(sessionView(readSession(request))), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
+    }
+    if (url.pathname === '/api/app-auth/login' || url.pathname === '/api/app-auth/register') {
+      return authenticate(request, env, url);
+    }
+    if (url.pathname === '/api/app-auth/logout') {
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'Set-Cookie': sessionCookie(null),
+        },
+      });
+    }
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
       return proxy(request, env, url);
     }

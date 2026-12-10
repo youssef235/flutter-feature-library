@@ -873,3 +873,10 @@
     padding: 18px var(--bd-desktop-gutter);
   }
 }
+
+/* The bar can carry more than one link once a site has an account. */
+.barLinks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

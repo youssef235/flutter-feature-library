@@ -5,26 +5,54 @@
   "template": "store",
   "components": [
     {
-      "id": "store_catalog",
-      "label": "Store catalog",
-      "group": "store",
+      "id": "auth",
       "requires": [],
-      "suggests": ["store_cart"],
+      "suggests": [],
+      "customizable": []
+    },
+    {
+      "id": "profile",
+      "requires": [
+        "auth"
+      ],
+      "suggests": [],
+      "customizable": []
+    },
+    {
+      "id": "settings",
+      "requires": [
+        "auth"
+      ],
+      "suggests": [],
+      "customizable": []
+    },
+    {
+      "id": "addresses",
+      "requires": [
+        "auth"
+      ],
+      "suggests": [],
+      "customizable": []
+    },
+    {
+      "id": "store_catalog",
+      "requires": [],
+      "suggests": [],
       "customizable": []
     },
     {
       "id": "store_cart",
-      "label": "Store cart",
-      "group": "store",
-      "requires": ["store_catalog"],
-      "suggests": ["store_checkout"],
+      "requires": [
+        "store_catalog"
+      ],
+      "suggests": [],
       "customizable": []
     },
     {
-      "id": "store_checkout",
-      "label": "Store checkout",
-      "group": "store",
-      "requires": ["store_cart"],
+      "id": "store_payment",
+      "requires": [
+        "store_cart"
+      ],
       "suggests": [],
       "customizable": []
     }
@@ -55,7 +83,10 @@
     "accent": "#E34234",
     "source": "default"
   },
-  "site": { "domain": null, "verified": false },
+  "site": {
+    "domain": null,
+    "verified": false
+  },
   "api": {
     "baseUrl": "https://binaa-api-proxy.ynader2017.workers.dev",
     "appConfig": "/app-config/{appId}"

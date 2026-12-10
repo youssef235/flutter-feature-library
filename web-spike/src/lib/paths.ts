@@ -22,7 +22,14 @@ export const paths = {
   /** Where product cards send a visitor when the page does not override it. */
   productPrefix: at('/product/'),
   cart: hasComponent('store_cart') ? at('/cart/') : null,
-  checkout: hasComponent('store_checkout') ? at('/checkout/') : null,
+  /** Checkout is store_payment's route, not the cart's. */
+  checkout: hasComponent('store_payment') ? at('/checkout/') : null,
+  signIn: hasComponent('auth') ? at('/sign-in/') : null,
+  signUp: hasComponent('auth') ? at('/sign-up/') : null,
+  signOut: hasComponent('auth') ? at('/sign-out/') : null,
+  account: hasComponent('profile') ? at('/account/') : null,
+  settings: hasComponent('settings') ? at('/account/settings/') : null,
+  addresses: hasComponent('addresses') ? at('/account/addresses/') : null,
   /** The experiment site's design screens; absent from a generated site. */
   designs: siteManifest.site?.designs ? '/designs/' : null,
 };
