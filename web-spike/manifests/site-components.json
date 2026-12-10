@@ -107,12 +107,17 @@
       },
       {
         "id": "store_orders",
-        "built": false,
+        "built": true,
         "requires": [
           "store_cart"
         ],
-        "routes": [],
-        "owns": []
+        "routes": [
+          "orders/page.tsx",
+          "orders/view/page.tsx"
+        ],
+        "owns": [
+          "/orders/"
+        ]
       },
       {
         "id": "store_favorites",

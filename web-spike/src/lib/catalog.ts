@@ -6,6 +6,7 @@
 import { createCartRepository } from '@/features/store-cart/data/store-cart-api';
 import { createMenuRepository } from '@/features/restaurant-catalog/data/menu-api';
 import { createOrdersRepository } from '@/features/restaurant-orders/data/orders-api';
+import { createOrdersRepository as createStoreOrdersRepository } from '@/features/store-orders/data/orders-api';
 import { createRestaurantCartRepository } from '@/features/restaurant-cart/data/restaurant-cart-api';
 import { createStoreCatalogRepository } from '@/features/store-catalog/data/store-catalog-api';
 import { createBookingCatalogRepository } from '@/features/booking-catalog/data/booking-api';
@@ -76,4 +77,11 @@ export function browserAvailability() {
 /** The visitor's own bookings; `/bookings/me` is resolved to their id by the proxy. */
 export function browserBookings() {
   return createBookingsRepository(createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }));
+}
+
+/** The store's orders in the browser: the list, one order, and its rating. */
+export function browserStoreOrders() {
+  return createStoreOrdersRepository(
+    createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
+  );
 }
