@@ -265,3 +265,79 @@ widths لكل المحارف متطابقة تمامًا (٠ فرق)، والج�
 **الإثبات**: بنيت الصفحة محليًا ومنعت `canvaskit.wasm` عمدًا → الـsplash فضل
 ظاهر (`splashStuck: true`)، والرسالة ظهرت (`messageVisible: true`)،
 و`#boot` بز-index 9999 فوق أي canvas. يعني مستحيل تبقى شاشة سوداء فاضية.
+<<<<<<< HEAD
+=======
+
+## ملحق: القياس على محاكاة WebKit، وبناء الـwasm، وتحميل الخطوط بالتوازي
+
+كل الأرقام دي على نفس البروفايل: 1000kbps / 300ms، شاشة 390x844 بـ2x، كاش فاضي،
+ومتوسط أكتر من جولة. «أول إطار» = لحظة اختفاء الـsplash على أول إطار حقيقي من المحرّك.
+
+**البروفايل ده مش WebKit حقيقي.** مفيش WebKit ولا Playwright-webkit في بيئة البناء،
+ومتصفح واتساب الداخلي على الآيفون مش قابل للتكرار فيها أصلًا. اللي عملناه إننا بنحذف
+`Intl.v8BreakIterator` و`window.ImageDecoder` قبل أي سكربت — وده بالظبط الكشف اللي
+بيستخدمه لودر المحرّك (`flutter_js/src/canvaskit_loader.js`) — فالمحرّك بيختار نفس
+الـvariant اللي بيختاره على WebKit.
+
+| البناء | الـvariant اللي نزل | الوزن (MB) | أول إطار |
+|---|---|---|---|
+| `aaf49aa0` (اللايف، JS) | `canvaskit/canvaskit.wasm` | 4.19 | 37,266ms |
+| `2b3fae12` (`--wasm`) | `canvaskit/skwasm_heavy.wasm` | 3.59 | 32,512ms |
+| `7e6d2fbe` (JS + preload للخطوط) | `canvaskit/canvaskit.wasm` | 4.19 | 36,735ms |
+
+صورة المنتج مش هي التكلفة: صورة webp واحدة 21KB بتتطلب عند 393ms. المحرّك 3.9MB
+من 4.19MB، يعني 93% من الوزن وكل الانتظار تقريبًا.
+
+أحجام الحافة بالبايت، brotli زي ما Cloudflare بيبعتها فعلًا (brotli محلي بجودة 11
+بيطلع أصغر بـ~25% ومضلّل، فمتستخدمهوش):
+
+```
+canvaskit/canvaskit.wasm            2,912,486
+canvaskit/chromium/canvaskit.wasm   2,059,744
+canvaskit/webparagraph/...          1,401,117
+canvaskit/skwasm.wasm               1,548,303
+canvaskit/skwasm_heavy.wasm         2,299,741
+main.dart.<hash>.js                 1,096,720
+main.dart.<hash>.wasm               1,086,757
+```
+
+### اختيارات مقفولة، والكود اللي بيقفلها
+
+- **HTML renderer.** مش موجود. `flutter build web --help` في 3.50.1 مافيهوش
+  `--web-renderer` خالص، والـmodes اللي الأداة بتعرفها `canvaskit` و`skwasm` بس
+  (`packages/flutter_tools/lib/src/web/compile.dart`). اتشال في Flutter 3.29.
+- **variant الـ`chromium` على WebKit.** مستحيل. اللودر بيشترط `Intl.v8BreakIterator`
+  (في V8 بس) و`ImageDecoder` (في Blink بس)، ولو فرضت الـvariant والكشف فشل بيرمي
+  `"Chromium CanvasKit variant specifically requested, but unsupported in this browser"`
+  والتطبيق مش بيقوم.
+- **`--wasm` على WebKit.** ممنوع من المحرّك:
+  `defaultWasmSupport = { blink: true, gecko: false, webkit: false, unknown: false }`
+  (`flutter_js/src/browser_environment.js`). رقم الـ32.5s فوق هو مسار Blink، مش حاجة
+  الآيفون بياخدها.
+- **`webparagraph`.** متاح فوق الـ`chromium` بس
+  (`useWebParagraphCanvasKit = useChromiumCanvasKit && preferWebParagraph && hasTextCluster`)،
+  يعني Blink حديث فيه `window.TextCluster`. 1.4MB بدل 2.06MB — يستحق القياس لمستخدمي
+  أندرويد، ومش مفيد لـWebKit.
+
+### معنى ده لبوابة الـ8 ثواني
+
+تفاعل كامل في 8 ثواني على 1Mbps معناها أقل من 1MB للمحرّك كله. أصغر variant موجود
+2.06MB وWebKit مش مسموح له بيه. البوابة دي مش قابلة للتحقيق بالـCanvasKit على الشبكة
+دي؛ محتاجة شاشة أولى مش المحرّك، أو تعريف شبكة أسرع، أو رقم مختلف للموبايل الضعيف.
+ده قرار منتج مش مسألة تحسين.
+
+### تحميل الخطوط بالتوازي
+
+المحرّك بيطلب خطوط الشاشة الأولى بعد ما canvaskit يخلص ويقوم بس (34.5s على البروفايل
+ده، لأول إطار 37.3s). مع `--web-content-hash` أسماء الخطوط بتبقى فيها hash، فـ
+`tools/inject_preloads.py` بيقرأ `precache_manifest.json` بعد البناء وبيحطهم في
+`<head>` كـ`<link rel="preload" as="fetch" crossorigin>`. النتيجة: 5 طلبات عند t=0
+بدل 34.5s، مفيش تحميل مكرر، والوزن زي ما هو: 37,266 ← 36,735ms. التوقع إنها توفر
+~2.8s طلع غلط: الخطوط كانت بتتداخل مع بارس المحرّك مش واقفة في الوقت الضايع.
+
+### قيد معروف بنمشي بيه
+
+`fonts.gstatic.com` و`www.gstatic.com` فاضلين في سلسلة الخطوط الاحتياطية للمحرّك.
+ملفات الخطوط الاحتياطية عندنا هي العلاج: مفيش subsets لـCJK ولا إيموجي، فالحرف اللي
+بره الـsubsets بيتعرض كمربع فاضي بدل ما يتجاب من جوجل.
+>>>>>>> 14e117a (docs: record what the web first frame actually costs, and what is closed)
