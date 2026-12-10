@@ -28,6 +28,8 @@ class CheckoutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     return BlocBuilder<OrdersCubit, OrdersState>(
       builder: (context, state) {
         final draft = state.draft;
@@ -36,7 +38,7 @@ class CheckoutScreen extends StatelessWidget {
           body = Center(
             child: Text(
               'ابدأ الطلب من السلة',
-              style: MidnightType.body.copyWith(color: Midnight.muted),
+              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
           );
         } else {
@@ -83,16 +85,16 @@ class CheckoutScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 6),
                   decoration: BoxDecoration(
                     border: Border(
-                      bottom: BorderSide(color: Midnight.line),
+                      bottom: BorderSide(color: scheme.outlineVariant),
                     ),
                   ),
                   child: TextField(
                     key: const Key('orders.notes'),
-                    style: MidnightType.body.copyWith(color: Midnight.ink),
+                    style: text.bodyMedium?.copyWith(color: scheme.onSurface),
                     decoration: InputDecoration(
                       hintText: 'ملاحظات للمطعم أو الطيار (اختياري)...',
-                      hintStyle: MidnightType.body.copyWith(
-                        color: Midnight.muted,
+                      hintStyle: text.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
@@ -128,8 +130,8 @@ class CheckoutScreen extends StatelessWidget {
                             state.errorMessage!,
                             key: const Key('orders.confirm.error'),
                             textAlign: TextAlign.center,
-                            style: MidnightType.body.copyWith(
-                              color: Midnight.action,
+                            style: text.bodyMedium?.copyWith(
+                              color: scheme.primary,
                             ),
                           ),
                         ),
@@ -137,8 +139,8 @@ class CheckoutScreen extends StatelessWidget {
                     key: const Key('orders.confirm'),
                     color: state.status == OrdersStatus.placing ||
                             !draft.canConfirm
-                        ? Midnight.action.withValues(alpha: .4)
-                        : Midnight.action,
+                        ? scheme.primary.withValues(alpha: .4)
+                        : scheme.primary,
                     borderRadius: BorderRadius.circular(2),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(2),
@@ -151,8 +153,8 @@ class CheckoutScreen extends StatelessWidget {
                         child: Center(
                           child: Text(
                             'تأكيد الطلب — ${ordersPrice(draft.total)}',
-                            style: MidnightType.bodyStrong.copyWith(
-                              color: Midnight.bg,
+                            style: text.labelLarge?.copyWith(
+                              color: scheme.surface,
                             ),
                           ),
                         ),
@@ -188,10 +190,12 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Midnight.line)),
+        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
       ),
       child: Row(
         children: [
@@ -201,15 +205,15 @@ class _InfoRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+                  style: text.labelLarge?.copyWith(color: scheme.onSurface),
                 ),
                 if (subtitle.isNotEmpty) ...[
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: MidnightType.body.copyWith(
+                    style: text.bodyMedium?.copyWith(
                       fontSize: 11,
-                      color: Midnight.muted,
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -224,7 +228,7 @@ class _InfoRow extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.only(start: 12),
                 child: Text(
                   'تغيير',
-                  style: MidnightType.body.copyWith(color: Midnight.action),
+                  style: text.bodyMedium?.copyWith(color: scheme.primary),
                 ),
               ),
             ),

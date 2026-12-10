@@ -61,6 +61,8 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     // r12: a filled chip, not an outline — soft tint behind, strong ink on
     // top, 9/800, radius 8.
     final (Color bg, Color fg) = switch (status) {
@@ -73,8 +75,8 @@ class StatusPill extends StatelessWidget {
         const Color(0xFFB3261E),
       ),
       _ => (
-        Midnight.action.withValues(alpha: .13),
-        Midnight.action,
+        scheme.primary.withValues(alpha: .13),
+        scheme.primary,
       ),
     };
     return Container(
@@ -86,7 +88,7 @@ class StatusPill extends StatelessWidget {
       ),
       child: Text(
         status.arabicLabel,
-        style: MidnightType.bodyStrong.copyWith(
+        style: text.labelLarge?.copyWith(
           fontSize: 11,
           fontWeight: FontWeight.w800,
           color: fg,
@@ -106,9 +108,11 @@ class OrdersHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final styles = Theme.of(context).textTheme;
     final title = Text(
       text,
-      style: MidnightType.section.copyWith(color: Midnight.ink),
+      style: styles.titleMedium?.copyWith(color: scheme.onSurface),
     );
     if (number == null) {
       return Padding(
@@ -124,10 +128,11 @@ class OrdersHeading extends StatelessWidget {
             width: 18,
             height: 18,
             alignment: Alignment.center,
-            decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
+            decoration:
+                BoxDecoration(border: Border.all(color: scheme.outlineVariant)),
             child: Text(
               ordersDigits('$number'),
-              style: MidnightType.label.copyWith(color: Midnight.muted),
+              style: styles.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
           const SizedBox(width: 8),

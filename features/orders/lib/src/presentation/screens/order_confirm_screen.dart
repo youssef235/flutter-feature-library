@@ -27,14 +27,14 @@ class OrderConfirmScreen extends StatelessWidget {
           height: 6,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: done ? Midnight.action : Midnight.line,
+            color: done ? scheme.primary : scheme.outlineVariant,
           ),
         ),
         const SizedBox(height: 7),
         Text(
           label,
-          style: MidnightType.label.copyWith(
-            color: done ? Midnight.ink : Midnight.muted,
+          style: text.labelMedium?.copyWith(
+            color: done ? scheme.onSurface : scheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -46,12 +46,12 @@ class OrderConfirmScreen extends StatelessWidget {
       children: [
         Text(
           value,
-          style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+          style: text.labelLarge?.copyWith(color: scheme.onSurface),
         ),
         const SizedBox(height: 4),
         Text(
           label,
-          style: MidnightType.label.copyWith(color: Midnight.muted),
+          style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
         ),
       ],
     ),
@@ -63,9 +63,9 @@ class OrderConfirmScreen extends StatelessWidget {
       children: [
         Text(
           label,
-          style: MidnightType.body.copyWith(
+          style: text.bodyMedium?.copyWith(
             fontSize: 11,
-            color: Midnight.muted,
+            color: scheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(width: 16),
@@ -75,8 +75,8 @@ class OrderConfirmScreen extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: MidnightType.bodyStrong.copyWith(
-                color: Midnight.ink,
+              style: text.labelLarge?.copyWith(
+                color: scheme.onSurface,
                 fontFeatures: MidnightType.tabular,
               ),
             ),
@@ -88,6 +88,8 @@ class OrderConfirmScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     return BlocBuilder<OrdersCubit, OrdersState>(
       builder: (context, state) {
         final order = state.lastPlaced;
@@ -96,7 +98,7 @@ class OrderConfirmScreen extends StatelessWidget {
             child: Center(
               child: Text(
                 'مفيش طلب حديث',
-                style: MidnightType.body.copyWith(color: Midnight.muted),
+                style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               ),
             ),
           );
@@ -107,7 +109,7 @@ class OrderConfirmScreen extends StatelessWidget {
               if (onTrack != null)
                 Material(
                   key: const Key('orders.trackLive'),
-                  color: Midnight.action,
+                  color: scheme.primary,
                   borderRadius: BorderRadius.circular(2),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(2),
@@ -117,8 +119,8 @@ class OrderConfirmScreen extends StatelessWidget {
                       child: Center(
                         child: Text(
                           'تتبع الطلب مباشرة',
-                          style: MidnightType.bodyStrong.copyWith(
-                            color: Midnight.bg,
+                          style: text.labelLarge?.copyWith(
+                            color: scheme.surface,
                           ),
                         ),
                       ),
@@ -133,8 +135,8 @@ class OrderConfirmScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 16),
                   child: Text(
                     'العودة للرئيسية',
-                    style: MidnightType.body.copyWith(
-                      color: Midnight.muted,
+                    style: text.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -149,8 +151,8 @@ class OrderConfirmScreen extends StatelessWidget {
                   Text(
                     order.orderNumber,
                     textDirection: TextDirection.ltr,
-                    style: MidnightType.label.copyWith(
-                      color: Midnight.action,
+                    style: text.labelMedium?.copyWith(
+                      color: scheme.primary,
                       fontFeatures: MidnightType.tabular,
                     ),
                   ),
@@ -158,8 +160,8 @@ class OrderConfirmScreen extends StatelessWidget {
                   Expanded(
                     child: Text(
                       order.restaurantName,
-                      style: MidnightType.label.copyWith(
-                        color: Midnight.muted,
+                      style: text.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -168,15 +170,15 @@ class OrderConfirmScreen extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 'تم استلام طلبك!',
-                style: MidnightType.displayXl.copyWith(color: Midnight.ink),
+                style: MidnightType.displayXl.copyWith(color: scheme.onSurface),
               ),
               const SizedBox(height: 10),
               Text(
                 order.isPickup
                     ? 'أكّد المطعم طلبك وبدأ التحضير.\nهنبعتلك إشعار أول ما طلبك يبقى جاهز للاستلام.'
                     : 'أكّد المطعم طلبك وبدأ التحضير.\nهنبعتلك إشعار أول ما الطيار يتحرك.',
-                style: MidnightType.body.copyWith(
-                  color: Midnight.muted,
+                style: text.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
                   height: 1.7,
                 ),
               ),
@@ -211,8 +213,8 @@ class OrderConfirmScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 decoration: BoxDecoration(
                   border: Border(
-                    top: BorderSide(color: Midnight.line),
-                    bottom: BorderSide(color: Midnight.line),
+                    top: BorderSide(color: scheme.outlineVariant),
+                    bottom: BorderSide(color: scheme.outlineVariant),
                   ),
                 ),
                 child: Row(

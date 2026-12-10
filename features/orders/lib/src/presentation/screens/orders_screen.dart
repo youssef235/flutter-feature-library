@@ -60,6 +60,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     final tint = MidnightTint.app;
     return MidnightScaffold(
       tint: tint,
@@ -79,8 +81,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       children: [
                         Text(
                           'مفيش طلبات هنا لسه',
-                          style: MidnightType.bodyStrong.copyWith(
-                            color: Midnight.ink,
+                          style: text.labelLarge?.copyWith(
+                            color: scheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -89,8 +91,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
                               ? 'لما تطلب من أي مطعم، الطلب هيظهر هنا.'
                               : 'مفيش طلبات خلصت لحد دلوقتي.',
                           textAlign: TextAlign.center,
-                          style: MidnightType.body.copyWith(
-                            color: Midnight.muted,
+                          style: text.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -107,7 +109,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
-                              color: Midnight.label,
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -150,16 +152,16 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   decoration: BoxDecoration(
                     gradient: on ? tint.gradient : null,
-                    color: on ? null : Midnight.ink.withValues(alpha: .04),
+                    color: on ? null : scheme.onSurface.withValues(alpha: .04),
                     borderRadius: BorderRadius.circular(MidnightAppRadius.image),
-                    border: on ? null : Border.all(color: Midnight.line),
+                    border: on ? null : Border.all(color: scheme.outlineVariant),
                   ),
                   child: Text(
                     label,
-                    style: MidnightType.bodyStrong.copyWith(
+                    style: text.labelLarge?.copyWith(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w800,
-                      color: on ? tint.ink : Midnight.muted,
+                      color: on ? tint.ink : scheme.onSurfaceVariant,
                     ),
                   ),
                 ),

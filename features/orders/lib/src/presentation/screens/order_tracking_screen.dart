@@ -19,6 +19,8 @@ class OrderTrackingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     return MidnightScaffold(
       tint: MidnightTint.app,
       child: BlocBuilder<OrdersCubit, OrdersState>(
@@ -28,7 +30,7 @@ class OrderTrackingScreen extends StatelessWidget {
             return Center(
               child: Text(
                 'اختار طلب من السجل',
-                style: MidnightType.body.copyWith(color: Midnight.muted),
+                style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               ),
             );
           }
@@ -46,7 +48,7 @@ class _Body extends StatelessWidget {
   final VoidCallback? onCall;
   final VoidCallback? onChat;
 
-  Widget _hairline() => Container(height: 1, color: Midnight.line);
+  Widget _hairline() => Container(height: 1, color: scheme.outlineVariant);
 
   Widget _action(String label, VoidCallback? onTap, Key key) => Material(
     key: key,
@@ -57,7 +59,7 @@ class _Body extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Text(
           label,
-          style: MidnightType.bodyStrong.copyWith(color: Midnight.action),
+          style: text.labelLarge?.copyWith(color: scheme.primary),
         ),
       ),
     ),
@@ -65,9 +67,9 @@ class _Body extends StatelessWidget {
 
   Widget _marker(TrackingStepState state) {
     final color = switch (state) {
-      TrackingStepState.done => Midnight.muted,
-      TrackingStepState.current => Midnight.action,
-      TrackingStepState.upcoming => Midnight.line,
+      TrackingStepState.done => scheme.onSurfaceVariant,
+      TrackingStepState.current => scheme.primary,
+      TrackingStepState.upcoming => scheme.outlineVariant,
     };
     return Container(
       width: 8,
@@ -79,6 +81,8 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     final courier = order.courier;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -87,16 +91,16 @@ class _Body extends StatelessWidget {
           children: [
             Text(
               'تتبع الطلب',
-              style: MidnightType.label.copyWith(color: Midnight.muted),
+              style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const Spacer(),
             Directionality(
               textDirection: TextDirection.ltr,
               child: Text(
                 '#${ordersDigits('${order.id}')}',
-                style: MidnightType.body.copyWith(
+                style: text.bodyMedium?.copyWith(
                   fontFeatures: MidnightType.tabular,
-                  color: Midnight.muted,
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -105,7 +109,7 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 10),
         Text(
           order.isPickup ? 'طلبك جاهز للاستلام من الفرع' : 'الطيار في الطريق إليك',
-          style: MidnightType.displayXl.copyWith(color: Midnight.ink),
+          style: MidnightType.displayXl.copyWith(color: scheme.onSurface),
         ),
         const SizedBox(height: 18),
         _hairline(),
@@ -120,17 +124,17 @@ class _Body extends StatelessWidget {
                     children: [
                       Text(
                         courier.name,
-                        style: MidnightType.bodyStrong.copyWith(
-                          color: Midnight.ink,
+                        style: text.labelLarge?.copyWith(
+                          color: scheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '★ ${ordersDigits('${courier.rating}')} · '
                         '${courier.vehicleLabel}',
-                        style: MidnightType.body.copyWith(
+                        style: text.bodyMedium?.copyWith(
                           fontSize: 12,
-                          color: Midnight.muted,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -152,7 +156,7 @@ class _Body extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Text(
               'مفيش تتبع متاح للطلب ده',
-              style: MidnightType.body.copyWith(color: Midnight.muted),
+              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
           )
         else
@@ -168,25 +172,25 @@ class _Body extends StatelessWidget {
                   Expanded(
                     child: Text(
                       step.label,
-                      style: MidnightType.body.copyWith(
+                      style: text.bodyMedium?.copyWith(
                         fontSize: 14,
                         fontWeight: step.state == TrackingStepState.current
                             ? FontWeight.w700
                             : FontWeight.w400,
                         color: step.state == TrackingStepState.upcoming
-                            ? Midnight.muted
-                            : Midnight.ink,
+                            ? scheme.onSurfaceVariant
+                            : scheme.onSurface,
                       ),
                     ),
                   ),
                   Text(
                     step.timeLabel,
-                    style: MidnightType.body.copyWith(
+                    style: text.bodyMedium?.copyWith(
                       fontFeatures: MidnightType.tabular,
                       fontSize: 12,
                       color: step.state == TrackingStepState.current
-                          ? Midnight.action
-                          : Midnight.muted,
+                          ? scheme.primary
+                          : scheme.onSurfaceVariant,
                     ),
                   ),
                 ],

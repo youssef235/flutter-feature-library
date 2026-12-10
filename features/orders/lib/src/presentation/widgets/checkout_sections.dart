@@ -24,6 +24,8 @@ class DeliverySpeedPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     final speeds = DeliverySpeed.values
         .where((s) => pickupEnabled || s != DeliverySpeed.pickup)
         .toList();
@@ -45,11 +47,11 @@ class DeliverySpeedPicker extends StatelessWidget {
                       height: 54,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: speed == selected ? Midnight.ink : null,
+                        color: speed == selected ? scheme.onSurface : null,
                         border: Border.all(
                           color: speed == selected
-                              ? Midnight.ink
-                              : Midnight.line,
+                              ? scheme.onSurface
+                              : scheme.outlineVariant,
                         ),
                       ),
                       child: Column(
@@ -57,11 +59,11 @@ class DeliverySpeedPicker extends StatelessWidget {
                         children: [
                           Text(
                             speed.label,
-                            style: MidnightType.bodyStrong.copyWith(
+                            style: text.labelLarge?.copyWith(
                               height: 1.2,
                               color: speed == selected
-                                  ? Midnight.bg
-                                  : Midnight.ink,
+                                  ? scheme.surface
+                                  : scheme.onSurface,
                             ),
                           ),
                         ],
@@ -75,7 +77,7 @@ class DeliverySpeedPicker extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           selected.timeLabel,
-          style: MidnightType.label.copyWith(color: Midnight.muted),
+          style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
         ),
       ],
     );
@@ -99,23 +101,23 @@ class _TotalsRow extends StatelessWidget {
           child: Text(
             label,
             style: bold
-                ? MidnightType.section.copyWith(color: Midnight.ink)
-                : MidnightType.body.copyWith(
+                ? text.titleMedium?.copyWith(color: scheme.onSurface)
+                : text.bodyMedium?.copyWith(
                     fontSize: 11,
-                    color: Midnight.muted,
+                    color: scheme.onSurfaceVariant,
                   ),
           ),
         ),
         Text(
           value,
           style: bold
-              ? MidnightType.bodyStrong.copyWith(
+              ? text.labelLarge?.copyWith(
                   fontSize: 15,
-                  color: Midnight.ink,
+                  color: scheme.onSurface,
                   fontFeatures: MidnightType.tabular,
                 )
-              : MidnightType.body.copyWith(
-                  color: color ?? Midnight.ink,
+              : text.bodyMedium?.copyWith(
+                  color: color ?? scheme.onSurface,
                   fontFeatures: MidnightType.tabular,
                 ),
         ),
@@ -133,6 +135,7 @@ class CheckoutSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final cart = draft.cart;
     return Column(
       children: [
@@ -141,7 +144,7 @@ class CheckoutSummary extends StatelessWidget {
           _TotalsRow(
             'الخصم (${cart.couponCode})',
             ordersPrice(cart.discount),
-            color: Midnight.action,
+            color: scheme.primary,
           ),
         _TotalsRow(
           'التوصيل (${draft.speed.label})',
@@ -152,7 +155,7 @@ class CheckoutSummary extends StatelessWidget {
         if (cart.serviceFee > 0)
           _TotalsRow('رسوم الخدمة', ordersPrice(cart.serviceFee)),
         const SizedBox(height: 8),
-        Container(height: 1, color: Midnight.line),
+        Container(height: 1, color: scheme.outlineVariant),
         const SizedBox(height: 10),
         _TotalsRow('الإجمالي', ordersPrice(draft.total), bold: true),
       ],
@@ -174,11 +177,11 @@ class OrderTotalsCard extends StatelessWidget {
         _TotalsRow(
           'الخصم (${order.couponCode})',
           ordersPrice(order.discount),
-          color: Midnight.action,
+          color: scheme.primary,
         ),
       _TotalsRow('التوصيل + الخدمة', ordersPrice(order.deliveryAndService)),
       const SizedBox(height: 6),
-      Container(height: 1, color: Midnight.line),
+      Container(height: 1, color: scheme.outlineVariant),
       const SizedBox(height: 6),
       _TotalsRow('الإجمالي المدفوع', ordersPrice(order.total), bold: true),
     ],
@@ -207,6 +210,8 @@ class OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     final ongoing = order.status.isOngoing;
     Widget link(String label, VoidCallback onTap, {bool accent = true}) =>
         GestureDetector(
@@ -216,8 +221,8 @@ class OrderCard extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 14),
             child: Text(
               label,
-              style: MidnightType.label.copyWith(
-                color: accent ? Midnight.action : Midnight.muted,
+              style: text.labelMedium?.copyWith(
+                color: accent ? scheme.primary : scheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -231,7 +236,7 @@ class OrderCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(MidnightAppRadius.card),
-          border: Border.all(color: Midnight.line),
+          border: Border.all(color: scheme.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,13 +249,13 @@ class OrderCard extends StatelessWidget {
                   height: 38,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Midnight.ink.withValues(alpha: .05),
+                    color: scheme.onSurface.withValues(alpha: .05),
                     borderRadius: BorderRadius.circular(11),
                   ),
                   child: Icon(
                     Icons.restaurant,
                     size: 20,
-                    color: Midnight.muted,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(width: 9),
@@ -261,8 +266,8 @@ class OrderCard extends StatelessWidget {
                       Text(
                         order.restaurantName,
                         overflow: TextOverflow.ellipsis,
-                        style: MidnightType.bodyStrong.copyWith(
-                          color: Midnight.ink,
+                        style: text.labelLarge?.copyWith(
+                          color: scheme.onSurface,
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
                         ),
@@ -276,25 +281,25 @@ class OrderCard extends StatelessWidget {
                             child: Text(
                               order.placedLabel,
                               overflow: TextOverflow.ellipsis,
-                              style: MidnightType.body.copyWith(
+                              style: text.bodyMedium?.copyWith(
                                 fontSize: 11,
-                                color: Midnight.muted,
+                                color: scheme.onSurfaceVariant,
                               ),
                             ),
                           ),
                           Text(
                             ' · ',
-                            style: MidnightType.body.copyWith(
+                            style: text.bodyMedium?.copyWith(
                               fontSize: 11,
-                              color: Midnight.muted,
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                           Text(
                             order.orderNumber,
                             textDirection: TextDirection.ltr,
-                            style: MidnightType.body.copyWith(
+                            style: text.bodyMedium?.copyWith(
                               fontSize: 11,
-                              color: Midnight.muted,
+                              color: scheme.onSurfaceVariant,
                               fontFeatures: MidnightType.tabular,
                             ),
                           ),
@@ -312,13 +317,13 @@ class OrderCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.only(top: 6),
               decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: Midnight.line)),
+                border: Border(top: BorderSide(color: scheme.outlineVariant)),
               ),
               child: Text(
                 order.itemsSummary,
-                style: MidnightType.body.copyWith(
+                style: text.bodyMedium?.copyWith(
                   fontSize: 11,
-                  color: Midnight.muted,
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -329,8 +334,8 @@ class OrderCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: order.status == OrderStatus.onTheWay ? .72 : .35,
                   minHeight: 5,
-                  backgroundColor: Midnight.ink.withValues(alpha: .09),
-                  valueColor: AlwaysStoppedAnimation(Midnight.action),
+                  backgroundColor: scheme.onSurface.withValues(alpha: .09),
+                  valueColor: AlwaysStoppedAnimation(scheme.primary),
                 ),
               ),
             ],
@@ -339,8 +344,8 @@ class OrderCard extends StatelessWidget {
               children: [
                 Text(
                   ordersPrice(order.total),
-                  style: MidnightType.bodyStrong.copyWith(
-                    color: Midnight.action,
+                  style: text.labelLarge?.copyWith(
+                    color: scheme.primary,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w900,
                     fontFeatures: MidnightType.tabular,
@@ -354,8 +359,8 @@ class OrderCard extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     child: Text(
                       'تتبع مباشر',
-                      style: MidnightType.label.copyWith(
-                        color: Midnight.action,
+                      style: text.labelMedium?.copyWith(
+                        color: scheme.primary,
                       ),
                     ),
                   ),
@@ -366,8 +371,8 @@ class OrderCard extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     child: Text(
                       'إعادة الطلب',
-                      style: MidnightType.label.copyWith(
-                        color: Midnight.action,
+                      style: text.labelMedium?.copyWith(
+                        color: scheme.primary,
                       ),
                     ),
                   ),
@@ -382,8 +387,8 @@ class OrderCard extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       child: Text(
                         'قيم',
-                        style: MidnightType.label.copyWith(
-                          color: Midnight.muted,
+                        style: text.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ),

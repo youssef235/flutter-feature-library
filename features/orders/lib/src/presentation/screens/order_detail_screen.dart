@@ -35,9 +35,9 @@ class OrderDetailScreen extends StatelessWidget {
       children: [
         Text(
           label,
-          style: MidnightType.body.copyWith(
+          style: text.bodyMedium?.copyWith(
             fontSize: 11,
-            color: Midnight.muted,
+            color: scheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(width: 12),
@@ -45,7 +45,7 @@ class OrderDetailScreen extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+            style: text.labelLarge?.copyWith(color: scheme.onSurface),
           ),
         ),
       ],
@@ -59,7 +59,7 @@ class OrderDetailScreen extends StatelessWidget {
     bool filled = false,
   }) => Material(
     key: key,
-    color: filled ? Midnight.action : null,
+    color: filled ? scheme.primary : null,
     borderRadius: BorderRadius.circular(2),
     child: InkWell(
       borderRadius: BorderRadius.circular(2),
@@ -69,11 +69,11 @@ class OrderDetailScreen extends StatelessWidget {
         alignment: Alignment.center,
         decoration: filled
             ? null
-            : BoxDecoration(border: Border.all(color: Midnight.line)),
+            : BoxDecoration(border: Border.all(color: scheme.outlineVariant)),
         child: Text(
           label,
-          style: MidnightType.bodyStrong.copyWith(
-            color: filled ? Midnight.bg : Midnight.ink,
+          style: text.labelLarge?.copyWith(
+            color: filled ? scheme.surface : scheme.onSurface,
           ),
         ),
       ),
@@ -82,6 +82,8 @@ class OrderDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     return BlocBuilder<OrdersCubit, OrdersState>(
       builder: (context, state) {
         final order = state.selected;
@@ -90,7 +92,7 @@ class OrderDetailScreen extends StatelessWidget {
           body = Center(
             child: Text(
               'اختار طلب من السجل',
-              style: TextStyle(color: Midnight.muted),
+              style: TextStyle(color: scheme.onSurfaceVariant),
             ),
           );
         } else {
@@ -101,14 +103,14 @@ class OrderDetailScreen extends StatelessWidget {
                 children: [
                   Text(
                     'طلب',
-                    style: MidnightType.label.copyWith(color: Midnight.muted),
+                    style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     order.orderNumber,
                     textDirection: TextDirection.ltr,
-                    style: MidnightType.label.copyWith(
-                      color: Midnight.action,
+                    style: text.labelMedium?.copyWith(
+                      color: scheme.primary,
                       fontFeatures: MidnightType.tabular,
                     ),
                   ),
@@ -119,12 +121,12 @@ class OrderDetailScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 order.restaurantName,
-                style: MidnightType.displayXl.copyWith(color: Midnight.ink),
+                style: MidnightType.displayXl.copyWith(color: scheme.onSurface),
               ),
               const SizedBox(height: 6),
               Text(
                 order.placedLabel,
-                style: MidnightType.body.copyWith(color: Midnight.muted),
+                style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 18),
               OrdersHeading('الأصناف (${ordersDigits('${order.itemCount}')})'),
@@ -135,7 +137,7 @@ class OrderDetailScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       decoration: BoxDecoration(
                         border: Border(
-                          bottom: BorderSide(color: Midnight.line),
+                          bottom: BorderSide(color: scheme.outlineVariant),
                         ),
                       ),
                       child: Row(
@@ -146,15 +148,15 @@ class OrderDetailScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     line.label,
-                                    style: MidnightType.bodyStrong.copyWith(
-                                      color: Midnight.ink,
+                                    style: text.labelLarge?.copyWith(
+                                      color: scheme.onSurface,
                                     ),
                                   ),
                                   if (line.customization != null)
                                     Text(
                                       line.customization!,
-                                      style: MidnightType.label.copyWith(
-                                        color: Midnight.muted,
+                                      style: text.labelMedium?.copyWith(
+                                        color: scheme.onSurfaceVariant,
                                       ),
                                     ),
                                 ],
@@ -162,8 +164,8 @@ class OrderDetailScreen extends StatelessWidget {
                             ),
                             Text(
                               ordersPrice(line.lineTotal),
-                              style: MidnightType.bodyStrong.copyWith(
-                                color: Midnight.ink,
+                              style: text.labelLarge?.copyWith(
+                                color: scheme.onSurface,
                                 fontFeatures: MidnightType.tabular,
                               ),
                             ),
