@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BoldProduct } from '@/features/store-catalog/presentation/bold/BoldProduct';
+import { defaultBoldPalette } from '@/design/bold/palettes';
 import { findProduct, loadCatalog, relatedProducts } from '@/lib/catalog-source';
 
 type Params = { id: string };
@@ -22,5 +23,12 @@ export default async function BoldProductPage({ params }: { params: Promise<Para
   const { id } = await params;
   const product = await findProduct(id);
   if (!product) notFound();
-  return <BoldProduct product={product} related={await relatedProducts(product)} storeName="المتجر" />;
+  return (
+    <BoldProduct
+      product={product}
+      related={await relatedProducts(product)}
+      storeName="المتجر"
+      palette={defaultBoldPalette}
+    />
+  );
 }

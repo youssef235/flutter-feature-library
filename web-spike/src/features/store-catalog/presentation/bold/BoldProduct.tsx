@@ -7,15 +7,22 @@ import type { Product } from '../../domain/product';
 import { useLiveProduct } from '../useLiveProduct';
 import { useCart } from '@/features/store-cart/presentation/useCart';
 import { boldCssVariables } from '@/design/bold/tokens';
+import type { BoldPalette } from '@/design/bold/palettes';
 import styles from './BoldProduct.module.css';
 
-type Props = { product: Product; related: Product[]; storeName: string };
+type Props = {
+  product: Product;
+  related: Product[];
+  storeName: string;
+  /** Colour only. The layout is identical for every palette. */
+  palette: BoldPalette;
+};
 
 /**
  * Direction 2: colour blocks, oversized type, motion. Its own token set,
  * applied at this boundary; nothing inherited from the app or direction 1.
  */
-export function BoldProduct({ product: initial, related, storeName }: Props) {
+export function BoldProduct({ product: initial, related, storeName, palette }: Props) {
   const product = useLiveProduct(initial);
   const { count, busy, add } = useCart();
   const [size, setSize] = useState<string | null>(product.sizes[0] ?? null);
@@ -33,7 +40,7 @@ export function BoldProduct({ product: initial, related, storeName }: Props) {
   }
 
   return (
-    <div className={styles.page} style={boldCssVariables() as CSSProperties}>
+    <div className={styles.page} style={boldCssVariables(palette) as CSSProperties}>
       <header className={styles.bar}>
         <span className={styles.wordmark}>{storeName}</span>
         <Link className={styles.cartPill} href="/cart/">
@@ -68,6 +75,8 @@ export function BoldProduct({ product: initial, related, storeName }: Props) {
         )}
       </figure>
 
+      {/* On a phone this wrapper is display:contents, so the flow is unchanged. */}
+      <div className={styles.info}>
       <section className={styles.acidBlock}>
         <h1 className={styles.title}>{product.name}</h1>
         <p className={styles.sub}>
@@ -154,6 +163,8 @@ export function BoldProduct({ product: initial, related, storeName }: Props) {
           <span>{added ? 'في السلة ✓' : busy ? '…' : 'أضف للسلة'}</span>
           <span className={styles.dockPrice}>{formatPrice(product.price)}</span>
         </button>
+      </div>
+
       </div>
 
       <footer className={styles.foot}>
