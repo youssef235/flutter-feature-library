@@ -46,7 +46,6 @@ const AppTemplate storeTemplate = AppTemplate(
     'store_favorites',
     'store_coupons',
     'store_support',
-    'addresses',
     'notifications',
     'profile',
     'settings',

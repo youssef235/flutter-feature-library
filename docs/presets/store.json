@@ -6,7 +6,7 @@
   "blurb": "كتالوج منتجات، سلة، دفع، طلبات وكوبونات ودعم.",
   "screens": 24,
   "color": "111418",
-  "components": ["auth", "store_catalog", "store_cart", "store_payment", "store_orders", "store_favorites", "store_coupons", "store_support", "addresses", "notifications", "profile", "settings"],
+  "components": ["auth", "store_catalog", "store_cart", "store_payment", "store_orders", "store_favorites", "store_coupons", "store_support", "notifications", "profile", "settings"],
   "previewFeature": "store_catalog",
   "openComponents": false,
   "icon": "layers_outlined",
