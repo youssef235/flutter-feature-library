@@ -34,3 +34,8 @@
 # the most it can take.
 /canvaskit/*
   Cache-Control: public, max-age=604800
+
+# The fallback fonts keep stable names (they are not Flutter assets), so they
+# cannot be immutable; a week is enough, and a new deploy revalidates.
+/fallback/*
+  Cache-Control: public, max-age=604800
