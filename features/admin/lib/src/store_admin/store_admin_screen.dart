@@ -25,6 +25,10 @@ class StoreAdminTab {
     StoreAdminTab('orders', 'الطلبات'),
   ];
 
+  /// The app's website. Not a store collection: the host supplies the page,
+  /// and the tab is hidden when it does not, so no owner sees an empty tab.
+  static const site = StoreAdminTab('site', 'الموقع');
+
   /// The tabs for an app's saved dashboard (`order`, `hidden`, `labels`, keyed
   /// by `store_catalog.categories`, `store_catalog.products` and
   /// `store_orders.orders`). Nothing saved gives [defaults]. A tab the saved
@@ -67,6 +71,7 @@ class StoreAdminScreen extends StatelessWidget {
     this.storeName = 'متجري',
     this.imagePicker,
     this.tabs = StoreAdminTab.defaults,
+    this.siteBuilder,
   });
 
   /// The app's own name, shown in the header so an owner with several stores
@@ -75,6 +80,10 @@ class StoreAdminScreen extends StatelessWidget {
 
   /// Which tabs show, in order, with their names.
   final List<StoreAdminTab> tabs;
+
+  /// Builds the website tab. Null hides that tab: an app whose host cannot
+  /// reach the site API never shows a button that cannot work.
+  final Widget Function(BuildContext context)? siteBuilder;
 
   /// Host-supplied file chooser; null hides the upload buttons (URL only).
   final AdminImagePicker? imagePicker;
@@ -85,6 +94,7 @@ class StoreAdminScreen extends StatelessWidget {
     String storeName = 'متجري',
     AdminImagePicker? imagePicker,
     List<StoreAdminTab> tabs = StoreAdminTab.defaults,
+    Widget Function(BuildContext context)? siteBuilder,
   }) => BlocProvider(
     create: (_) =>
         StoreAdminCubit(repository: repository, appId: appId)..load(),
@@ -92,16 +102,25 @@ class StoreAdminScreen extends StatelessWidget {
       storeName: storeName,
       imagePicker: imagePicker,
       tabs: tabs,
+      siteBuilder: siteBuilder,
     ),
   );
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    // The website tab is not a store collection, so it is not part of
+    // [StoreAdminTab.fromSettings]: it joins the bar here, and only when the
+    // host actually supplied the page.
+    final shown = [
+      for (final t in tabs)
+        if (t.id != 'site') t,
+      if (siteBuilder != null) StoreAdminTab.site,
+    ];
     return Directionality(
       textDirection: TextDirection.rtl,
       child: DefaultTabController(
-        length: tabs.length,
+        length: shown.length,
         child: Scaffold(
           appBar: AppBar(
             toolbarHeight: 66,
@@ -162,7 +181,7 @@ class StoreAdminScreen extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                       tabs: [
-                        for (final t in tabs) Tab(height: 38, text: t.label),
+                        for (final t in shown) Tab(height: 38, text: t.label),
                       ],
                     ),
                   ),
@@ -175,48 +194,48 @@ class StoreAdminScreen extends StatelessWidget {
             listener: (context, s) => ScaffoldMessenger.of(
               context,
             ).showSnackBar(SnackBar(content: Text(s.message!))),
-            builder: (context, s) {
-              if (s.status == StoreAdminStatus.loading) {
-                return const LoadingPanel();
-              }
-              if (s.status == StoreAdminStatus.failure) {
-                return ErrorPanel(
-                  message: s.message ?? 'حصلت مشكلة، حاول مرة أخرى.',
-                  onRetry: context.read<StoreAdminCubit>().load,
-                );
-              }
-              return Column(
-                children: [
-                  MetricsStrip(state: s),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: TabBarView(
-                      children: [
-                        for (final t in tabs)
-                          switch (t.id) {
-                            'categories' => _Categories(
-                              state: s,
-                              picker: imagePicker,
-                            ),
-                            'products' => _Products(
-                              state: s,
-                              picker: imagePicker,
-                            ),
-                            _ => OrdersTab(state: s),
-                          },
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            },
+            builder: (context, s) => TabBarView(
+              children: [
+                for (final t in shown)
+                  t.id == 'site'
+                      // The website is not store data: a store that fails to
+                      // load must not hide the page that builds its site.
+                      ? siteBuilder!(context)
+                      : _storeTab(context, s, t),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-}
 
+  /// One store collection tab, with the loading and failure states the store
+  /// API can put it in.
+  Widget _storeTab(BuildContext context, StoreAdminState s, StoreAdminTab t) {
+    if (s.status == StoreAdminStatus.loading) return const LoadingPanel();
+    if (s.status == StoreAdminStatus.failure) {
+      return ErrorPanel(
+        message: s.message ?? 'حصلت مشكلة، حاول مرة أخرى.',
+        onRetry: context.read<StoreAdminCubit>().load,
+      );
+    }
+    return Column(
+      children: [
+        MetricsStrip(state: s),
+        const SizedBox(height: 12),
+        Expanded(
+          child: switch (t.id) {
+            'categories' => _Categories(state: s, picker: imagePicker),
+            'products' => _Products(state: s, picker: imagePicker),
+            _ => OrdersTab(state: s),
+          },
+        ),
+      ],
+    );
+  }
+
+}
 
 class _Categories extends StatelessWidget {
   const _Categories({required this.state, this.picker});

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 
 import '../ui/pui.dart';
+import '../ui/dash/site_page.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,7 @@ import 'package:feature_admin/feature_admin.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../apps_api.dart';
+import '../site_api.dart';
 import '../apps_store.dart';
 import '../component_requires.dart';
 import '../composition_closure.dart';
@@ -400,6 +402,12 @@ Widget storeAdminPageFor(AppProject app) => StoreAdminScreen.create(
   storeName: app.name,
   imagePicker: _pickGalleryImage,
   tabs: StoreAdminTab.fromSettings(app.settings['dashboard']),
+  siteBuilder: (ctx) {
+    final client = PreviewSession.client;
+    final uid = AppsStore.instance.userId;
+    if (client == null || uid == null) return const SizedBox.shrink();
+    return SitePage(api: SiteApi(client), userId: uid, appId: app.id);
+  },
 );
 
 Future<AdminPickedImage?> _pickGalleryImage() async {
