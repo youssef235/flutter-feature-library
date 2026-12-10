@@ -10,6 +10,10 @@ import { createOrdersRepository as createStoreOrdersRepository } from '@/feature
 import { createRestaurantCartRepository } from '@/features/restaurant-cart/data/restaurant-cart-api';
 import { createStoreCatalogRepository } from '@/features/store-catalog/data/store-catalog-api';
 import { createBookingCatalogRepository } from '@/features/booking-catalog/data/booking-api';
+import { createFavoritesRepository } from '@/features/favorites/data/favorites-api';
+import { createLoyaltyRepository } from '@/features/loyalty/data/loyalty-api';
+import { createSupportRepository } from '@/features/support/data/support-api';
+import { createCouponsRepository } from '@/features/coupons/data/coupons-api';
 import { createAvailabilityRepository } from '@/features/booking-flow/data/availability-api';
 import { createBookingsRepository } from '@/features/my-bookings/data/bookings-api';
 import type { StoreCatalogRepository } from '@/features/store-catalog/domain/store-catalog-repository';
@@ -82,6 +86,35 @@ export function browserBookings() {
 /** The store's orders in the browser: the list, one order, and its rating. */
 export function browserStoreOrders() {
   return createStoreOrdersRepository(
+    createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
+  );
+}
+
+/** Saved items. The plain `/favorites` route is the one an app token may use. */
+export function browserFavorites() {
+  return createFavoritesRepository(
+    createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
+    '/favorites/me',
+  );
+}
+
+/** Points and rewards. */
+export function browserLoyalty() {
+  return createLoyaltyRepository(
+    createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
+  );
+}
+
+/** The conversation with the shop; replying is a write and stays in the app. */
+export function browserSupport() {
+  return createSupportRepository(
+    createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
+  );
+}
+
+/** The coupon wallet, on the one route an app token may use. */
+export function browserCoupons() {
+  return createCouponsRepository(
     createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
   );
 }

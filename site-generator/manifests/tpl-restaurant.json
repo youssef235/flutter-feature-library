@@ -39,7 +39,10 @@
       ],
       "suggests": [],
       "customizable": []
-    }
+    },
+    "favorites",
+    "loyalty",
+    "support"
   ],
   "templateComponents": [
     "auth",

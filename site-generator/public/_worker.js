@@ -250,6 +250,8 @@ const FEATURE_ROUTES = [
   { match: /^\/coupons\/?$/, feature: 'coupons' },
   { match: /^\/loyalty\/?$/, feature: 'loyalty' },
   { match: /^\/support\/?$/, feature: 'support' },
+  { match: /^\/orders\/?$/, feature: 'orders' },
+  { match: /^\/orders\/[^/]+\/?$/, feature: 'orders' },
 ];
 
 /** The endpoint that proves a feature is on for this app and this person. */
@@ -258,6 +260,7 @@ const FEATURE_PROBES = {
   coupons: (userId) => `/coupons/${encodeURIComponent(userId)}`,
   loyalty: (userId) => `/loyalty/${encodeURIComponent(userId)}`,
   support: (userId) => `/support/${encodeURIComponent(userId)}/messages`,
+  orders: (userId) => `/store-orders/${encodeURIComponent(userId)}`,
 };
 
 const capabilities = new Map();

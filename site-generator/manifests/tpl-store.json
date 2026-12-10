@@ -56,7 +56,10 @@
       "suggests": [],
       "customizable": []
     },
-    "store_orders"
+    "store_orders",
+    "store_favorites",
+    "store_coupons",
+    "store_support"
   ],
   "templateComponents": [
     "auth",
