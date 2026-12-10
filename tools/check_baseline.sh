@@ -5,8 +5,10 @@
 #
 # It fails if any of these fails:
 #   1. the import rules (a feature reaching the app, the site or a browser library)
-#   2. the source-export snapshot (three demo apps, hashed file by file)
-#   3. the app goldens (six screens of the composed store app, byte for byte)
+#   2. the generated web build's auth-mode guard (customers sign into the app's
+#      own pool, never the platform's)
+#   3. the source-export snapshot (three demo apps, hashed file by file)
+#   4. the app goldens (six screens of the composed store app, byte for byte)
 #
 # Run it before and after every stage: the point of the stage is that nothing
 # above changed. --full also runs the repo's own rule suite (tools/check_rules.sh).
@@ -19,13 +21,16 @@ FLUTTER="${FLUTTER_BIN:-$(command -v flutter || echo "$HOME/flutter/bin/flutter"
 export PATH="$(dirname "$FLUTTER"):$PATH"
 fail=0
 
-echo "== 1/3 import rules"
+echo "== 1/4 import rules"
 python3 tools/check_import_rules.py || fail=1
 
-echo "== 2/3 source snapshot (store, restaurant, bookings)"
+echo "== 2/4 generated web build guard"
+bash tools/test_web_generated_guard.sh || fail=1
+
+echo "== 3/4 source snapshot (store, restaurant, bookings)"
 python3 tools/source_snapshot.py --check || fail=1
 
-echo "== 3/3 app goldens"
+echo "== 4/4 app goldens"
 if [ -x "$FLUTTER" ] || command -v "$FLUTTER" >/dev/null 2>&1; then
   ( cd app && "$FLUTTER" test test/goldens ) || fail=1
 else
@@ -34,7 +39,7 @@ else
 fi
 
 if [ "${1:-}" = "--full" ]; then
-  echo "== 4/4 repo rules"
+  echo "== 5/5 repo rules"
   tools/check_rules.sh || fail=1
 fi
 

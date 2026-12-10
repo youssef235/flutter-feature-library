@@ -2,7 +2,8 @@
 # Web build with the SAME dart-defines the APK pipeline bakes in, so a
 # generated app can be walked through in a browser before its APK is trusted.
 # Usage: tools/build_web_generated.sh <api_base_url_as_the_apk_gets_it> <app_id> <app_name> <preset id | @blueprint.json> <features_csv> [theme_mode] [primary] [secondary]
-# Env: FONT, CORNER (radius), BASE_HREF (default / — set it to /path/ when the site is served under a path).
+# Env: FONT, CORNER (radius), BASE_HREF (default / — set it to /path/ when the site is served under a path),
+#      AUTH_MODE (default app; anything else is refused — see the guard below).
 set -euo pipefail
 API="${1:?api_base_url}"; APP_ID="${2:?app id}"; NAME="${3:?app name}"; TEMPLATE="${4:?template}"; FEATURES="${5:-}"
 INFO="$(dirname "$0")/preset_info.py"
@@ -17,6 +18,17 @@ SHA="$(git -C "$ROOT" rev-parse --short=7 HEAD)"
 if [ -z "${BUILD_ALLOW_DIRTY:-}" ] && [ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]; then
   echo "tracked files changed: commit first, so the version stamp is true (or BUILD_ALLOW_DIRTY=1 for a throwaway build)"; exit 1
 fi
+# A generated app's customers belong to the app's own pool. Without this
+# define the app falls back to authMode=platform and signs them into the
+# platform's /api/v1/auth instead of /api/v1/app-auth/<appId> — a live site
+# whose customers land in the wrong place. The APK pipeline always passes it
+# (tools/ci_app_build.py, tools/local_runner, tools/local_apk_check.sh); this
+# script is the one path that could forget it, so it refuses to build instead.
+AUTH_MODE="${AUTH_MODE:-app}"
+if [ "$AUTH_MODE" != "app" ]; then
+  echo "refusing to build: AUTH_MODE must be app for a generated app (got '$AUTH_MODE'). Without BANNA_AUTH_MODE=app the app signs customers into the platform pool (/api/v1/auth) instead of its own (/api/v1/app-auth/<appId>)." >&2
+  exit 1
+fi
 cd "$ROOT/app"
 rm -rf build/web
 # -t lib/main_generated.dart: the app, not the dashboard that lib/main.dart
@@ -24,6 +36,7 @@ rm -rf build/web
 flutter build web --release --no-wasm-dry-run -t lib/main_generated.dart \
   --base-href "${BASE_HREF:-/}" \
   --dart-define=API_BASE_URL="$API" \
+  --dart-define=BANNA_AUTH_MODE="$AUTH_MODE" \
   --dart-define=BANNA_APP_ID="$APP_ID" \
   --dart-define=BANNA_APP_NAME="$NAME" \
   --dart-define=BANNA_TEMPLATE="$TEMPLATE" \
@@ -36,4 +49,4 @@ flutter build web --release --no-wasm-dry-run -t lib/main_generated.dart \
   --dart-define=APP_VERSION="$SHA"
 printf '%s' "$SHA" > build/web/version.txt
 "$ROOT/tools/check_web_version.sh" build/web "$SHA"
-echo "built generated-app web preview at $SHA"
+echo "built generated-app web preview at $SHA (auth mode: $AUTH_MODE)"
