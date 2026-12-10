@@ -19,7 +19,10 @@ if [ -z "${BUILD_ALLOW_DIRTY:-}" ] && [ -n "$(git -C "$ROOT" status --porcelain 
 fi
 cd "$ROOT/app"
 rm -rf build/web
-flutter build web --release --no-wasm-dry-run --base-href "${BASE_HREF:-/}" \
+# -t lib/main_generated.dart: the app, not the dashboard that lib/main.dart
+# builds in this repo. The export keeps the same entry point (CI builds it too).
+flutter build web --release --no-wasm-dry-run -t lib/main_generated.dart \
+  --base-href "${BASE_HREF:-/}" \
   --dart-define=API_BASE_URL="$API" \
   --dart-define=BANNA_APP_ID="$APP_ID" \
   --dart-define=BANNA_APP_NAME="$NAME" \
