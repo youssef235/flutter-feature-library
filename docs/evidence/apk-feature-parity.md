@@ -78,3 +78,19 @@ There is no emulator, no system image and no `/dev/kvm` in the build
 environment, and a single command is capped at about two minutes while an APK
 build takes around twelve. Runtime proof therefore belongs to him, which is how
 he already works: he does the final build and test himself.
+
+## The source zip for the APK he tested
+
+Retrieved 2026-12-10 21:48 from the dashboard's own source link, not rebuilt:
+
+- build `1a27fd13-c397-4ad8-bcaf-560f2cc816c0`, app `4e0fb89c-ea4e-4df8-9582-a15220143a6e`,
+  `GET /api/v1/apps/{userId}/{appId}/builds/{buildId}/download-source-link` as the QA account.
+- `app-4e0fb89c-ea4e-4df8-9582-a15220143a6e-source.zip`, 3,255,605 bytes,
+  sha256 `08e49c9f3d4a5537…` (local copy `/downloads/qa-source-1a27fd13.zip`).
+- `build-metadata.json` inside it: `app_id` and `package_id app.a486002cbcadc0d8b` match the APK,
+  `features` is the same 9, `input_sha256 9adad126…`.
+- `tools/print_apk_features.py --apk qa-booking.apk --source qa-source-1a27fd13.zip`:
+  pairing OK on package id, 9/9 features present, control absent.
+
+Earlier note that this zip was "not retrievable" was about the backend's side (403 NOT_APP_OWNER,
+no server key, no shell). The dashboard link path does have it. Drift closed.
