@@ -23,6 +23,8 @@ final class FakeMyBookingsRepository implements MyBookingsRepository {
       address: '١٢ ش التحرير، الدقي',
       countdownHours: 26,
       countdownMinutes: 14,
+      customerName: 'محمد سيد',
+      customerPhone: '01012345678',
     ),
     const MyBooking(
       id: 'bk-1025',

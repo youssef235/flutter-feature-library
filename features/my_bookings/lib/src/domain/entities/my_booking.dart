@@ -21,6 +21,8 @@ final class MyBooking {
     this.note,
     this.countdownHours,
     this.countdownMinutes,
+    this.customerName = '',
+    this.customerPhone = '',
   });
 
   final String id;
@@ -52,6 +54,12 @@ final class MyBooking {
   final String? note;
   final int? countdownHours;
   final int? countdownMinutes;
+
+  /// The name and phone the server joins onto the booking, `customer:
+  /// {name, phone}`. Empty when the answer carries neither; the screen draws
+  /// a dash for it.
+  final String customerName;
+  final String customerPhone;
 
   MyBookingsTab get tab => switch (status) {
     'completed' => MyBookingsTab.past,

@@ -78,6 +78,40 @@ void main() {
     );
   });
 
+  test('a booking carries the customer name and phone the server joins in',
+      () async {
+    reply = {
+      'items': [
+        {
+          'id': 'b1',
+          'userId': 'u9',
+          'status': 'confirmed',
+          'customer': {'name': 'يوسف نادر', 'phone': '+201122118779'},
+        },
+        {
+          'id': 'b2',
+          'userId': 'u10',
+          'status': 'confirmed',
+          'customer': {'name': null, 'phone': null},
+        },
+      ],
+      'page': 0,
+      'size': 20,
+      'total': 2,
+    };
+
+    final all = await api.bookings('app1');
+    final named = all.items.first;
+    expect(named.customerId, 'u9');
+    expect(named.customerName, 'يوسف نادر');
+    expect(named.customerPhone, '+201122118779');
+    // A null name or phone reads as empty, so the table draws a dash for it
+    // instead of an account id or a blank cell.
+    final blank = all.items.last;
+    expect(blank.customerName, '');
+    expect(blank.customerPhone, '');
+  });
+
   test('a booking detail is read from its own route', () async {
     reply = {
       'id': 'b1',
@@ -90,6 +124,8 @@ void main() {
     expect(b.state, BookingState.completed);
     // A field the answer does not carry reads as empty, not as a crash.
     expect(b.serviceName, '');
+    expect(b.customerName, '');
+    expect(b.customerPhone, '');
     expect(b.when, '—');
   });
 

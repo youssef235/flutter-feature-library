@@ -204,7 +204,12 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
                   t: t,
                   cells: [
                     ownerCell(t, _orDash(b.id), flex: 2, strong: true),
-                    ownerCell(t, _orDash(b.customerId), flex: 3),
+                    ownerCustomerCell(
+                      t,
+                      name: b.customerName,
+                      phone: b.customerPhone,
+                      flex: 3,
+                    ),
                     ownerCell(t, _orDash(b.serviceName), flex: 3),
                     ownerCell(t, b.when, flex: 4),
                     ownerCell(t, '${dashDigits('${b.remainingEgp}')} ج', flex: 2),
@@ -1104,6 +1109,44 @@ class _DashOwnerLoyaltyPageState extends State<DashOwnerLoyaltyPage> {
   return (
     flex,
     ltr ? Directionality(textDirection: TextDirection.ltr, child: label) : label,
+  );
+}
+
+/// The customer's name over their phone. A name or phone the server did not
+/// send reads as a dash, never as the account id.
+(int, Widget) ownerCustomerCell(
+  Dash t, {
+  required String name,
+  required String phone,
+  int flex = 1,
+}) {
+  final n = name.trim();
+  final p = phone.trim();
+  if (n.isEmpty && p.isEmpty) return ownerCell(t, '—', flex: flex);
+  return (
+    flex,
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          n.isEmpty ? '—' : n,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: t.p(12.5, FontWeight.w600, t.ink),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          p.isEmpty ? '—' : p,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          // A phone is a value, not Arabic prose: keep its digits in order.
+          textDirection: TextDirection.ltr,
+          textAlign: TextAlign.right,
+          style: t.p(11, FontWeight.w400, t.muted),
+        ),
+      ],
+    ),
   );
 }
 

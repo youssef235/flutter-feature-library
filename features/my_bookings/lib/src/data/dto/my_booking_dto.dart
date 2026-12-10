@@ -16,6 +16,16 @@ final class MyBookingDto {
         ? periodLabel
         : (period == 'morning' ? 'صباحًا' : 'مساءً');
     final status = json['status'] as String;
+    // The customer the booking belongs to, joined by the server. A missing
+    // block or a null field reads as empty, never as the account id.
+    final customer = switch (json['customer']) {
+      Map<String, dynamic> m => m,
+      _ => const <String, dynamic>{},
+    };
+    String customerField(String key) => switch (customer[key]) {
+      String v => v.trim(),
+      _ => '',
+    };
     return MyBookingDto(
       booking: MyBooking(
         id: json['id'] as String,
@@ -32,6 +42,8 @@ final class MyBookingDto {
         reviewed: json['reviewed'] as bool? ?? false,
         address: json['address'] as String? ?? '',
         note: status == 'canceled' ? 'تم إلغاء الحجز' : null,
+        customerName: customerField('name'),
+        customerPhone: customerField('phone'),
       ),
     );
   }

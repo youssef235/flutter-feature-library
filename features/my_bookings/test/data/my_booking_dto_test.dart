@@ -32,6 +32,27 @@ void main() {
     expect(b.whenLabel, 'الجمعة ٢٧ نوفمبر — ٦:٠٠ صباحًا');
   });
 
+  test('the customer the server joins in is read, and nulls read empty', () {
+    final named = MyBookingDto.fromJson({
+      ...json('confirmed'),
+      'customer': {'name': 'محمد سيد', 'phone': '01012345678'},
+    }).booking;
+    expect(named.customerName, 'محمد سيد');
+    expect(named.customerPhone, '01012345678');
+
+    // No block at all, and a block whose fields are null: both read empty so
+    // the screen draws a dash instead of a blank or an id.
+    final absent = MyBookingDto.fromJson(json('confirmed')).booking;
+    expect(absent.customerName, '');
+    expect(absent.customerPhone, '');
+    final nulls = MyBookingDto.fromJson({
+      ...json('confirmed'),
+      'customer': {'name': null, 'phone': null},
+    }).booking;
+    expect(nulls.customerName, '');
+    expect(nulls.customerPhone, '');
+  });
+
   test(
     'a canceled booking gets a plain cancellation note with no refund claim',
     () {

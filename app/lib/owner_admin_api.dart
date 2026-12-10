@@ -524,12 +524,20 @@ class OwnerBooking {
     required this.remainingEgp,
     required this.state,
     required this.createdAt,
+    this.customerName = '',
+    this.customerPhone = '',
   });
 
   final String id;
 
-  /// The customer's account id; the table shows it until a name is joined in.
+  /// The customer's account id. Kept for links; the table shows the name.
   final String customerId;
+
+  /// The name and phone the server joins onto the booking for the owner,
+  /// `customer: {name, phone}`. Empty when the server sends no customer block
+  /// or leaves one of the two null; the table draws a dash for it.
+  final String customerName;
+  final String customerPhone;
 
   final String serviceId;
   final String serviceName;
@@ -593,6 +601,8 @@ class OwnerBooking {
     remainingEgp: _int(j, 'remainingEgp'),
     state: BookingState.parse(j['status']),
     createdAt: _str(j, 'createdAt'),
+    customerName: _str(_map(j, 'customer'), 'name'),
+    customerPhone: _str(_map(j, 'customer'), 'phone'),
   );
 }
 
@@ -1041,6 +1051,13 @@ List<T> _bareList<T>(Object? body, T Function(Map<String, dynamic>) parse) {
       if (e is Map<String, dynamic>) parse(e),
   ];
 }
+
+/// A nested object, or an empty one when the answer carries no such block.
+Map<String, dynamic> _map(Map<String, dynamic> j, String key) =>
+    switch (j[key]) {
+      Map<String, dynamic> m => m,
+      _ => const <String, dynamic>{},
+    };
 
 String _str(Map<String, dynamic> j, String key) => switch (j[key]) {
   String s => s.trim(),

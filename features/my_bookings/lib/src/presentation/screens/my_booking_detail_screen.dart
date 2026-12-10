@@ -143,6 +143,17 @@ class MyBookingDetailScreen extends StatelessWidget {
                       Column(
                         children: [
                           _Line('رقم الحجز', b.number),
+                          if (b.customerName.isNotEmpty ||
+                              b.customerPhone.isNotEmpty) ...[
+                            _Line(
+                              'العميل',
+                              b.customerName.isEmpty ? '—' : b.customerName,
+                            ),
+                            _Line(
+                              'التليفون',
+                              b.customerPhone.isEmpty ? '—' : b.customerPhone,
+                            ),
+                          ],
                           _Line('العربون المطلوب', myBookingsPrice(b.payNowEgp)),
                           _Line(
                             'الباقي في الصالون',
