@@ -58,10 +58,12 @@ no checker, so it now refuses unless:
 | `booking_catalog` | yes | yes | needs a device |
 | `booking_flow` | yes | yes | needs a device |
 | `store_cart` | yes | yes | needs a device |
+| `my_bookings` | yes | yes | needs a device |
 
-The APK also carries `my_bookings`, which the source zip exported at 15:38 does
-not know about: the APK is newer than the source export we hold. A fully exact
-parity run needs the source zip exported with that same build.
+The APK carries `my_bookings`. The source zip exported at 15:38 does not, which
+is what made an earlier run of this check look like a missing feature: that zip
+was not the build he installed. The zip for build `1a27fd13` is now held and the
+run above uses it, so the table is built on the build he actually tested.
 
 ## The tap list handed to him for that APK
 
@@ -78,6 +80,8 @@ There is no emulator, no system image and no `/dev/kvm` in the build
 environment, and a single command is capped at about two minutes while an APK
 build takes around twelve. Runtime proof therefore belongs to him, which is how
 he already works: he does the final build and test himself.
+
+The table above was regenerated against the source zip for build `1a27fd13` (the one he tested), not the older 15:38 export. The older export had no `my_bookings`, so an earlier version of this table listed 8 features and left the bookings list out; the app he has does include it.
 
 ## The source zip for the APK he tested
 
