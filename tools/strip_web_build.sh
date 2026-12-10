@@ -17,6 +17,12 @@
 # Chromium, webparagraph when the browser reports text clusters), so removing
 # one changes what some browsers load.
 #
+# The bundled fonts ship twice: `.ttf` for the platforms whose text engine wants
+# it and `.woff2` for the web (app/lib/fonts.dart picks by `kIsWeb`). A web build
+# only ever fetches the `.woff2`, so the `.ttf` beside it is ~1.7MB that no
+# browser asks for. Each one is deleted only when its `.woff2` sibling is
+# present in the build, so a family can never end up with no file at all.
+#
 # NOTICES is NOT removed: it is the license attribution the engine ships, and
 # deleting it is a legal problem, not an optimization.
 #
@@ -40,5 +46,13 @@ find "$DIR" -type f \( -name '*.symbols' -o -name '*.map' \) -print -delete | se
 if [ "$BUILD_KIND" = js ]; then
   find "$DIR/canvaskit" -type f \( -name 'skwasm*' -o -name 'wimp*' \) -print -delete | sed 's|^|removed (wasm-only engine): |'
 fi
+while IFS= read -r ttf; do
+  woff2="${ttf%.ttf}.woff2"
+  if [ -f "$woff2" ]; then
+    rm -f "$ttf" && echo "removed (web uses the woff2): $ttf"
+  else
+    echo "kept (no woff2 beside it): $ttf"
+  fi
+done < <(find "$DIR" -type f -name '*.ttf' | sort)
 after="$(du -sb "$DIR" | cut -f1)"
 echo "deploy size: $before -> $after bytes (saved $((before - after)))"

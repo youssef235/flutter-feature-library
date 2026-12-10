@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,19 +13,25 @@ import 'package:app_core/app_core.dart';
 /// four of them, ~920KB compressed, while a screen draws with one or two. Here
 /// the app loads the families it is about to draw with, then the rest once the
 /// first frame is on screen.
+/// Each family ships twice: `.ttf` for the platforms whose text engine wants it
+/// and `.woff2` for the web, which is about half the bytes over the wire. Both
+/// are subsets — see tools/subset_fonts.py.
 const Map<String, List<String>> bundledFontFiles = {
-  'NotoSansArabic': ['assets/fonts/NotoSansArabic.ttf'],
-  'Cairo': ['assets/fonts/Cairo.ttf'],
+  'NotoSansArabic': ['assets/fonts/NotoSansArabic'],
+  'Cairo': ['assets/fonts/Cairo'],
   'Alexandria': [
-    'assets/fonts/Alexandria-SemiBold.ttf',
-    'assets/fonts/Alexandria-Bold.ttf',
+    'assets/fonts/Alexandria-SemiBold',
+    'assets/fonts/Alexandria-Bold',
   ],
   'IBMPlexSansArabic': [
-    'assets/fonts/IBMPlexSansArabic-Regular.ttf',
-    'assets/fonts/IBMPlexSansArabic-Medium.ttf',
-    'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+    'assets/fonts/IBMPlexSansArabic-Regular',
+    'assets/fonts/IBMPlexSansArabic-Medium',
+    'assets/fonts/IBMPlexSansArabic-SemiBold',
   ],
 };
+
+/// The file for [stem] on this platform.
+String fontAssetPath(String stem) => '$stem.${kIsWeb ? 'woff2' : 'ttf'}';
 
 /// Registers one bundled family under its own name. Unknown names are a no-op,
 /// so a family the build never shipped cannot stop the app.
@@ -32,8 +39,8 @@ Future<void> loadFontFamily(String family) async {
   final files = bundledFontFiles[family];
   if (files == null || files.isEmpty) return;
   final loader = FontLoader(family);
-  for (final path in files) {
-    loader.addFont(rootBundle.load(path));
+  for (final stem in files) {
+    loader.addFont(rootBundle.load(fontAssetPath(stem)));
   }
   await loader.load();
 }

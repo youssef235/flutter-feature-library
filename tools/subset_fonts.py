@@ -8,20 +8,26 @@ digits, punctuation and a little currency.
 What is kept, and why each range is here:
   U+0020-007E   Basic Latin: product names, prices, ids, Latin brand text.
   U+00A0-00FF   Latin-1: accents in imported product names, NBSP, ×, °.
+  U+0100-017F   Latin Extended-A: ş ğ ž č ł — Turkish/Balkan names.
+  U+0180-024F   Latin Extended-B.
+  U+0300-036F   Combining diacritics.
+  U+1E00-1EFF   Latin Extended Additional: Vietnamese and other stacked marks.
   U+0600-06FF   Arabic: letters, tashkeel, Arabic-Indic digits, ٪ ، ؛ ؟.
   U+0750-077F   Arabic Supplement (African/Arabic extended letters).
   U+08A0-08FF   Arabic Extended-A.
-  (Presentation Forms A/B are NOT kept: the shaper builds them from the base
-  letters and the features below. Keeping them doubled the file for glyphs a
-  correct shaper never asks for. If a screen ever shows a broken ligature, the
-  goldens catch it before a deploy.)
-  U+200C-200D   ZWNJ / ZWJ: Arabic text shaping needs them.
-  U+200E-200F   LRM / RLM: the app mixes Arabic and Latin.
+  U+FB50-FDFF   Arabic Presentation Forms-A: ligatures and the ornate brackets
+                a merchant can type into a product name.
+  U+FE70-FEFF   Arabic Presentation Forms-B: contextual forms. A correct shaper
+                builds them from the base letters, but the content is a
+                merchant's, not ours, so they stay in the file.
+  U+2000-200F   Spaces, ZWNJ / ZWJ (shaping needs them), LRM / RLM.
   U+2010-2027   Hyphen, dashes, quotes, ellipsis, bullet, dagger.
   U+2030-205E   Per-mille, primes, fractions, brackets.
-  U+20AA-20CF   Currency symbols (₪ ﷼ etc. that appear in price strings).
-  U+2212, U+2215  Minus, division slash.
+  U+20A0-20CF   Currency symbols (€ ₪ ﷼ etc. that appear in price strings).
+  U+2100-214F   Letterlike symbols: № ™ ℃, common in product names.
+  U+2200-22FF   Maths: − ÷ ≈ ≤ ≥ ±.
   U+25A0-25FF   Geometric shapes: bullet squares, check marks in some fonts.
+  U+2600-26FF   Misc symbols: ★ ☎ ⚠ a merchant may type.
   U+0660-0669 (inside 0600-06FF) Arabic-Indic digits ٠١٢٣٤٥٦٧٨٩.
   U+00A0, U+202F  Narrow no-break space used by Arabic number formatting.
 
@@ -48,15 +54,30 @@ FONTS = [
 ]
 
 UNICODES = (
-    "U+0020-007E,U+00A0-00FF,U+0600-06FF,U+0750-077F,U+08A0-08FF,"
-    "U+200C-200F,U+2010-2027,U+2030-205E,"
-    "U+20AA-20CF,U+2212,U+2215,U+25A0-25FF,U+202F"
+    "U+0020-007E,U+00A0-00FF,U+0100-017F,U+0180-024F,U+0300-036F,U+1E00-1EFF,"
+    "U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,"
+    "U+2000-200F,U+2010-202F,U+2030-205E,"
+    "U+20A0-20CF,U+2100-214F,U+2200-22FF,U+2600-26FF,U+25A0-25FF"
 )
 
-# Only the features Arabic text needs: contextual joining, required/common
-# ligatures, marks, and fractions for prices. Everything else (stylistic sets,
-# historical forms, and the ~20 features a full font carries) is dropped.
-FEATURES = "ccmp,locl,mark,mkmk,rlig,liga,calt,init,medi,fina,isol,frac,numr,dnom"
+# The content is a merchant's, so the coverage is by Unicode block, never by the
+# characters our own screens happen to use: a product name with ژ or گ must not
+# come out as an empty box.
+#
+# Only the features text rendering needs: contextual joining, ligatures, mark
+# positioning (mark/mkmk above/below for tashkeel), kerning (kern/curs/dist),
+# RTL mirroring (rtlm), variable-font feature variation (rvrn), and fractions
+# for prices. Everything else (stylistic sets, small caps, oldstyle figures,
+# sub/superscript, and the rest of the ~20 features a full font carries) is
+# dropped.
+#
+# kern is not optional. Without it every kerned pair loses its adjustment and
+# whole text runs shift a pixel or two sideways: that is a layout change, not a
+# glyph change, and it is what the golden diff caught the first time round.
+FEATURES = (
+    "ccmp,locl,mark,mkmk,abvm,blwm,kern,curs,dist,rtlm,rvrn,"
+    "rlig,liga,calt,init,medi,fina,isol,frac,numr,dnom"
+)
 
 
 def main(argv: list[str]) -> int:

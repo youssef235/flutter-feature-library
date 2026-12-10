@@ -325,6 +325,7 @@ abstract final class Midnight {
           ? Brightness.light
           : Brightness.dark,
       fontFamily: font,
+      fontFamilyFallback: MidnightType.fallbackFor(font),
       scaffoldBackgroundColor: tint.bg,
       colorScheme: (MidnightThemeConfig.light
           ? ColorScheme.light(
@@ -345,12 +346,36 @@ abstract final class Midnight {
 /// The Atelier type scale (mobile): the approved spec sizes, line heights,
 /// weights and tracking, set in the two families it names.
 abstract final class MidnightType {
+  /// Every family the build can bundle, widest coverage first.
+  ///
+  /// Noto Sans Arabic carries the most: Arabic presentation forms, Arabic
+  /// Supplement and Extended-A, Latin Extended-A. The others are narrower, and
+  /// the text a merchant types is not limited to what they carry — a Turkish
+  /// "Ğ" or a presentation-form ligature in a product name has to draw
+  /// something. So every style names the rest as fallbacks, and a glyph the
+  /// chosen family lacks comes from the next one instead of coming out blank.
+  /// The chain only ever supplies a glyph the primary family does not have, so
+  /// a screen that draws today draws the same pixels.
+  static const List<String> bundledFamilies = [
+    'NotoSansArabic',
+    'Cairo',
+    'Alexandria',
+    'IBMPlexSansArabic',
+  ];
+
+  /// [bundledFamilies] without [family], in order.
+  static List<String> fallbackFor(String family) => [
+    for (final f in bundledFamilies)
+      if (f != family) f,
+  ];
+
   static String get displayFamily => MidnightThemeConfig.displayFont;
   static String get textFamily => MidnightThemeConfig.textFont;
 
   /// Hero headline: 27 / 34, 700, -0.02em.
   static TextStyle get displayXl => TextStyle(
     fontFamily: displayFamily,
+    fontFamilyFallback: fallbackFor(displayFamily),
     fontSize: 27,
     height: 34 / 27,
     fontWeight: FontWeight.w700,
@@ -360,6 +385,7 @@ abstract final class MidnightType {
   /// The store's own name in the app bar: 24, 700, -0.02em.
   static TextStyle get brand => TextStyle(
     fontFamily: displayFamily,
+    fontFamilyFallback: fallbackFor(displayFamily),
     fontSize: 24,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.48,
@@ -368,6 +394,7 @@ abstract final class MidnightType {
   /// Section heading: 14.5 / 22, 600, -0.01em.
   static TextStyle get section => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 14.5,
     height: 22 / 14.5,
     fontWeight: FontWeight.w600,
@@ -377,6 +404,7 @@ abstract final class MidnightType {
   /// A product name or row title: 12.5 / 18, 600.
   static TextStyle get bodyStrong => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 12.5,
     height: 18 / 12.5,
     fontWeight: FontWeight.w600,
@@ -385,6 +413,7 @@ abstract final class MidnightType {
   /// Running text: 12 / 17, 500.
   static TextStyle get body => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 12,
     height: 17 / 12,
     fontWeight: FontWeight.w500,
@@ -393,6 +422,7 @@ abstract final class MidnightType {
   /// Inline links ("عرض الكل"): 11.5, 500.
   static TextStyle get link => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 11.5,
     fontWeight: FontWeight.w500,
   );
@@ -400,6 +430,7 @@ abstract final class MidnightType {
   /// Field and nav labels: 11 / 15, 400.
   static TextStyle get label => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 11,
     height: 15 / 11,
     fontWeight: FontWeight.w400,
@@ -411,6 +442,7 @@ abstract final class MidnightType {
   /// Arabic line inherited the tracking and read as "P a y m o b".
   static TextStyle get micro => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 11,
     height: 15 / 11,
     fontWeight: FontWeight.w500,
@@ -419,6 +451,7 @@ abstract final class MidnightType {
   /// The app header's own name: 17 Alexandria 600, white on the brand.
   static TextStyle get appBrand => TextStyle(
     fontFamily: displayFamily,
+    fontFamilyFallback: fallbackFor(displayFamily),
     fontSize: 17,
     height: 22 / 17,
     fontWeight: FontWeight.w600,
@@ -427,6 +460,7 @@ abstract final class MidnightType {
   /// A section heading in the app: 15 Alexandria 600, with a count beside it.
   static TextStyle get sectionTitle => TextStyle(
     fontFamily: displayFamily,
+    fontFamilyFallback: fallbackFor(displayFamily),
     fontSize: 15,
     height: 20 / 15,
     fontWeight: FontWeight.w600,
@@ -435,6 +469,7 @@ abstract final class MidnightType {
   /// A product, dish or service name inside a card: 13/600, two lines.
   static TextStyle get cardName => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 13,
     height: 18 / 13,
     fontWeight: FontWeight.w600,
@@ -443,6 +478,7 @@ abstract final class MidnightType {
   /// Rating, time, colour count: 11/400, muted.
   static TextStyle get meta => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 11,
     height: 15 / 11,
     fontWeight: FontWeight.w400,
@@ -451,6 +487,7 @@ abstract final class MidnightType {
   /// The price: 15/700 in the brand, tabular.
   static TextStyle get price => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 15,
     height: 20 / 15,
     fontWeight: FontWeight.w700,
@@ -459,6 +496,7 @@ abstract final class MidnightType {
   /// A filter chip: 12, 600 when it is the active one.
   static TextStyle get chip => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 12,
     height: 16 / 12,
     fontWeight: FontWeight.w500,
@@ -467,6 +505,7 @@ abstract final class MidnightType {
   /// The search field's hint: 12.5.
   static TextStyle get searchHint => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 12.5,
     height: 18 / 12.5,
     fontWeight: FontWeight.w400,
@@ -475,6 +514,7 @@ abstract final class MidnightType {
   /// A bottom-bar label. 11 is the floor everywhere in the app.
   static TextStyle get navLabel => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 11,
     height: 15 / 11,
     fontWeight: FontWeight.w400,
@@ -483,6 +523,7 @@ abstract final class MidnightType {
   /// A badge printed on a photo: 11/700.
   static TextStyle get badge => TextStyle(
     fontFamily: textFamily,
+    fontFamilyFallback: fallbackFor(textFamily),
     fontSize: 11,
     height: 15 / 11,
     fontWeight: FontWeight.w700,
