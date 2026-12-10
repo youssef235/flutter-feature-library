@@ -23,6 +23,8 @@ function v1(base) {
 }
 
 let session = { token: null, userId: null, expiresAt: 0 };
+/** Set once this app has refused the anonymous session; it will keep refusing. */
+let anonymousRefused = false;
 
 function jwtExpiry(token) {
   try {
@@ -34,32 +36,49 @@ function jwtExpiry(token) {
   }
 }
 
+/**
+ * The app's anonymous session, for the apps that have one.
+ *
+ * A template app serves a preview session to anyone; a real app does not, and
+ * answers 401/403 here. That is not a failure of the site: a real app's pages
+ * have no session until the visitor signs in, and the API decides what an
+ * anonymous visitor may read. null means "no session", never an error.
+ */
 async function appSession(apiBase, appId) {
+  if (anonymousRefused) return null;
   const now = Date.now();
   if (session.token && session.expiresAt - 60_000 > now) return session;
 
-  const response = await fetch(`${v1(apiBase)}/app-auth/${encodeURIComponent(appId)}/preview`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: '{}',
-  });
-  if (!response.ok) throw new Error(`app-auth failed with ${response.status}`);
-
-  const body = await response.json();
-  session = { token: body.token, userId: body.userId, expiresAt: jwtExpiry(body.token) };
-  return session;
+  try {
+    const response = await fetch(`${v1(apiBase)}/app-auth/${encodeURIComponent(appId)}/preview`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: '{}',
+    });
+    if (!response.ok) {
+      console.info(`[session] this app serves no anonymous session (${response.status})`);
+      session = { token: null, userId: null, expiresAt: 0 };
+      anonymousRefused = true;
+      return null;
+    }
+    const body = await response.json();
+    session = { token: body.token, userId: body.userId, expiresAt: jwtExpiry(body.token) };
+    return session;
+  } catch {
+    return null;
+  }
 }
 
+/**
+ * `/api/<resource>/me/...` is the signed-in person's own record, whatever the
+ * resource is. The browser never names a user id; this is the one place that
+ * turns "me" into the id the API wants.
+ */
 function targetPath(pathname, userId) {
   const rest = pathname.slice('/api'.length);
-  if (rest === '/store-cart/me' || rest.startsWith('/store-cart/me/')) {
-    return `/store-cart/${encodeURIComponent(userId)}${rest.slice('/store-cart/me'.length)}`;
-  }
-  if (rest === '/addresses/me' || rest.startsWith('/addresses/me/')) {
-    return `/addresses/${encodeURIComponent(userId)}${rest.slice('/addresses/me'.length)}`;
-  }
-  if (rest === '/payments/me' || rest.startsWith('/payments/me/')) {
-    return `/payments/${encodeURIComponent(userId)}${rest.slice('/payments/me'.length)}`;
+  const own = rest.match(/^\/([a-z0-9][a-z0-9-]*)\/me(\/.*)?$/i);
+  if (own && userId) {
+    return `/${own[1]}/${encodeURIComponent(userId)}${own[2] ?? ''}`;
   }
   return rest;
 }
@@ -101,13 +120,16 @@ function sessionCookie(session) {
 }
 
 /** What the page is allowed to know about the session: never the token. */
-function sessionView(session) {
-  if (!session) return { signedIn: false, userId: null, email: null, displayName: null };
+function sessionView(session, anonymousSession = false) {
+  if (!session) {
+    return { signedIn: false, userId: null, email: null, displayName: null, anonymousSession };
+  }
   return {
     signedIn: true,
     userId: session.userId ?? null,
     email: session.email ?? null,
     displayName: session.displayName ?? null,
+    anonymousSession,
   };
 }
 
@@ -158,7 +180,17 @@ async function proxy(request, env, url) {
 
   try {
     const own = readSession(request);
-    const { token, userId } = own ?? (await appSession(apiBase, appId));
+    const shared = own ?? (await appSession(apiBase, appId));
+    const token = shared?.token ?? null;
+    const userId = shared?.userId ?? null;
+    // An address that names "me" cannot be answered without a session; the
+    // page's own copy is what asks the visitor to sign in.
+    if (userId === null && /\/me(\/|$)/.test(url.pathname)) {
+      return new Response(JSON.stringify({ message: 'سجّل دخولك الأول', code: 'SIGN_IN_REQUIRED' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
+    }
     const body = request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.text();
 
     const upstream = await fetch(`${v1(apiBase)}${targetPath(url.pathname, userId)}${url.search}`, {
@@ -166,7 +198,7 @@ async function proxy(request, env, url) {
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body,
     });
@@ -201,7 +233,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/session') {
-      return new Response(JSON.stringify(sessionView(readSession(request))), {
+      const own = readSession(request);
+      const apiBase = (env.BANNA_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
+      const appId = env.BANNA_APP_ID || DEFAULT_APP_ID;
+      // "anonymousSession" answers one question: does this app serve a visitor
+      // who has not signed in? A signed-in visitor is not that case.
+      const anon = (await appSession(apiBase, appId)) !== null;
+      return new Response(JSON.stringify(sessionView(own, anon)), {
         status: 200,
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
       });

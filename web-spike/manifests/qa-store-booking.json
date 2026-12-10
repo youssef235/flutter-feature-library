@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "appId": "4e0fb89c-ea4e-4df8-9582-a15220143a6e",
+  "name": "QA Store Booking",
+  "template": "store",
+  "components": [
+    {
+      "id": "auth",
+      "requires": [],
+      "suggests": [],
+      "customizable": []
+    },
+    {
+      "id": "profile",
+      "requires": [
+        "auth"
+      ],
+      "suggests": [],
+      "customizable": []
+    },
+    {
+      "id": "settings",
+      "requires": [
+        "auth"
+      ],
+      "suggests": [],
+      "customizable": []
+    },
+    {
+      "id": "store_catalog",
+      "requires": [],
+      "suggests": [],
+      "customizable": []
+    },
+    {
+      "id": "store_cart",
+      "requires": [
+        "store_catalog"
+      ],
+      "suggests": [],
+      "customizable": []
+    }
+  ],
+  "templateComponents": [
+    "auth",
+    "store_catalog",
+    "store_cart",
+    "store_orders",
+    "store_favorites",
+    "store_coupons",
+    "store_support",
+    "booking_catalog",
+    "booking_flow",
+    "my_bookings"
+  ],
+  "theme": {
+    "mode": "light",
+    "primary": "#111418",
+    "secondary": "#6B7280",
+    "surface": "#FFFFFF",
+    "background": "#FFFFFF",
+    "onPrimary": "#FFFFFF",
+    "isDefault": true
+  },
+  "palette": {
+    "name": "mono-vermilion",
+    "background": "#FFFFFF",
+    "text": "#000000",
+    "accent": "#E34234",
+    "source": "default"
+  },
+  "site": {
+    "domain": null,
+    "verified": false
+  },
+  "api": {
+    "baseUrl": "https://binaa-api-proxy.ynader2017.workers.dev",
+    "appConfig": "/app-config/{appId}"
+  }
+}

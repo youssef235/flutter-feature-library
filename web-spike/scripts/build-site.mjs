@@ -85,9 +85,17 @@ async function main() {
     fail(`manifest.template is "${template}"; this generator knows ${Object.keys(catalogue.templates ?? {}).join(', ')}`);
   }
   // A site's component ids are the ones its own template carries, plus the
-  // shared components any app may select on top of its preset.
+  // shared components any app may select on top of its preset. An app may also
+  // select a feature from another group (the QA app is a store that books), so
+  // every group's ids are known; the app's own template wins on a clash.
   const known = new Map();
   for (const entry of templateComponents) known.set(entry.id, { ...entry, group: template });
+  for (const [group, entries] of Object.entries(catalogue.templates ?? {})) {
+    if (group === template) continue;
+    for (const entry of entries) {
+      if (!known.has(entry.id)) known.set(entry.id, { ...entry, group });
+    }
+  }
   for (const id of catalogue.shared ?? []) {
     if (!known.has(id)) {
       const extra = (catalogue.sharedComponents ?? []).find((entry) => entry.id === id) ?? {};
@@ -173,16 +181,44 @@ async function main() {
     },
   };
 
+  // --- does this app serve an anonymous session? A template app does; a real
+  // app does not, and then a build cannot read the catalogue at all. The build
+  // still succeeds: no catalogue is baked and every page fills at runtime.
+  let catalogMode = args.catalog;
+  if (catalogMode === 'live') {
+    const v1 = apiBaseUrl.replace(/\/+$/, '');
+    const root = /\/api\/v1$/.test(v1) ? v1 : `${v1}/api/v1`;
+    let anon = false;
+    try {
+      const probe = await fetch(`${root}/app-auth/${encodeURIComponent(manifest.appId)}/preview`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: '{}',
+      });
+      anon = probe.ok;
+    } catch {
+      anon = false;
+    }
+    if (!anon) {
+      catalogMode = 'none';
+      console.log('build-site: this app serves no anonymous session; no catalogue baked, pages fill at runtime');
+    }
+  }
+
   // --- routes: only what the selected components own
   const routes = [];
   const absent = [];
   for (const entry of known.values()) {
     if (ids.has(entry.id)) routes.push(...entry.routes.map((route) => ({ route, component: entry.id })));
-    else absent.push(...(entry.owns ?? []).map((url) => ({ url, component: entry.id })));
+  }
+  // "Absent" is about this app's own template: the pages a visitor of this kind
+  // of app would look for and not find.
+  for (const entry of templateComponents) {
+    if (!ids.has(entry.id)) absent.push(...(entry.owns ?? []).map((url) => ({ url, component: entry.id })));
   }
   // With no catalogue at build time there is nothing to prerender a detail page
   // from, so those two routes are left to the runtime pages the worker serves.
-  const built = args.catalog === 'none' ? routes.filter((entry) => !entry.route.includes('[')) : routes;
+  const built = catalogMode === 'none' ? routes.filter((entry) => !entry.route.includes('[')) : routes;
   const hasHome = built.some((entry) => entry.route === 'page.tsx');
 
   // --- stage a Next app
@@ -201,7 +237,9 @@ async function main() {
     `${JSON.stringify(manifest, null, 2)}\n`,
   );
 
-  const templateDir = path.join(root, 'site-template', 'app');
+  const templateDir = existsSync(path.join(root, 'site-template', template, 'app'))
+    ? path.join(root, 'site-template', template, 'app')
+    : path.join(root, 'site-template', 'app');
   for (const always of ['layout.tsx', 'not-found.tsx', 'not-found.module.css']) {
     await cp(path.join(templateDir, always), path.join(work, 'src', 'app', always));
   }
@@ -254,7 +292,7 @@ export default nextConfig;
   if (!existsSync(nextBin)) fail('next is not installed in this repo; run npm install first');
   const env = {
     ...process.env,
-    BANNA_CATALOG: args.catalog,
+    BANNA_CATALOG: catalogMode,
     BANNA_APP_ID: manifest.appId,
     BANNA_API_BASE_URL: apiBaseUrl,
     NEXT_TELEMETRY_DISABLED: '1',
@@ -300,7 +338,7 @@ export default nextConfig;
     runtimeOnlyRoutes: routes.filter((entry) => !built.includes(entry)).map((entry) => entry.route),
     absentRoutes: absent,
     htmlPages,
-    catalog: args.catalog,
+    catalog: catalogMode,
   };
 
   if (!args.keepWork) await rm(work, { recursive: true, force: true });
@@ -310,7 +348,7 @@ export default nextConfig;
     return;
   }
   console.log('');
-  console.log(`site       ${manifest.appId}  palette ${summary.palette}  catalog ${args.catalog}`);
+  console.log(`site       ${manifest.appId}  palette ${summary.palette}  catalog ${catalogMode}`);
   console.log(`components ${summary.components.join(', ') || '(none)'}`);
   console.log(`routes     ${summary.routeFiles.join(', ') || '(home only)'}`);
   if (summary.runtimeOnlyRoutes.length > 0) {
