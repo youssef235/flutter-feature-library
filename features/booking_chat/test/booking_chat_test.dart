@@ -46,6 +46,21 @@ void main() {
 
   tearDown(() => eventBus.dispose());
 
+  test('a reply that arrived while the app was open shows on the next open', () async {
+    final repository = _LateReplyRepository();
+    final cubit = BookingChatCubit(repository: repository, eventBus: eventBus);
+    await cubit.loadFor('u-1');
+    expect(cubit.state.thread!.messages.length, 1);
+
+    // The venue answers while the customer is somewhere else in the app.
+    repository.addReply('الفرع فاتح بكرة من ١٠ لـ ١٠');
+    await cubit.refresh('u-1');
+
+    expect(cubit.state.thread!.messages.last.text, 'الفرع فاتح بكرة من ١٠ لـ ١٠');
+    expect(cubit.state.thread!.messages.last.fromUser, isFalse);
+    await cubit.close();
+  });
+
   test('config defaults and fromMap', () {
     expect(const BookingChatConfig().quickRepliesEnabled, isTrue);
     expect(
@@ -108,6 +123,9 @@ void main() {
       ),
     );
     await tester.pump();
+    // The screen re-reads the thread when it opens; let that finish.
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pump();
     expect(find.text('استفسار'), findsOneWidget);
     expect(find.text('عندكم مكان لركن العربية؟'), findsOneWidget);
     expect(find.text('مواعيد الشغل'), findsOneWidget);
@@ -134,6 +152,52 @@ void main() {
       ),
     );
     await tester.pump();
+    // The screen re-reads the thread when it opens; let that finish.
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pump();
     expect(find.text('الأسعار'), findsNothing);
   });
+}
+
+
+/// A venue that answers only when the test says so.
+final class _LateReplyRepository implements BookingChatRepository {
+  final List<ChatMessage> _messages = [
+    const ChatMessage(
+      id: 'm-1',
+      fromUser: true,
+      text: 'مواعيد الفرع بكرة؟',
+      timeLabel: '٣:٣٧ ص',
+    ),
+  ];
+
+  void addReply(String text) => _messages.add(
+    ChatMessage(
+      id: 'm-${_messages.length + 1}',
+      fromUser: false,
+      text: text,
+      timeLabel: '٣:٣٨ ص',
+    ),
+  );
+
+  @override
+  Future<ChatThread> load(String userId) async => ChatThread(
+    venueName: 'صالون إليجانس — الدقي',
+    status: 'متاحين',
+    quickReplies: const [],
+    messages: List.of(_messages),
+  );
+
+  @override
+  Future<ChatThread> send(String userId, String text) async {
+    _messages.add(
+      ChatMessage(
+        id: 'm-${_messages.length + 1}',
+        fromUser: true,
+        text: text,
+        timeLabel: '٣:٣٩ ص',
+      ),
+    );
+    return load(userId);
+  }
 }

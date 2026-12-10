@@ -24,6 +24,18 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
   final _controller = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    // The thread is loaded once for the session; opening the chat again
+    // re-reads it, so a reply the venue sent while the app was open shows up
+    // without restarting the app.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<BookingChatCubit>().refresh(widget.userId);
+    });
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();

@@ -46,6 +46,19 @@ final class BookingChatCubit extends Cubit<BookingChatState> {
     }
   }
 
+  /// Re-reads the thread without clearing what is on screen: the venue's
+  /// answer arrives while the app is open, and a customer who opens the chat
+  /// again should see it. A failure keeps the messages already shown.
+  Future<void> refresh(String userId) async {
+    if (state.thread == null) return loadFor(userId);
+    try {
+      final t = await _repository.load(userId);
+      emit(state.copyWith(thread: t, errorMessage: () => null));
+    } on BookingChatException {
+      // The thread on screen is still the truth we had; leave it.
+    }
+  }
+
   /// Sends free text or a quick reply chip.
   Future<void> send(String userId, String text) async {
     if (state.sending || text.trim().isEmpty) return;
