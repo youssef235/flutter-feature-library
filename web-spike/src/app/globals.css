@@ -1,0 +1,36 @@
+:root {
+  --font-display: var(--font-alexandria), 'Noto Sans Arabic', 'Cairo', system-ui, sans-serif;
+  --font-text: var(--font-plex-arabic), 'Noto Sans Arabic', 'Cairo', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-bg, #ffffff);
+  color: var(--color-ink, #111111);
+  font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+}
+
+img {
+  max-width: 100%;
+}
