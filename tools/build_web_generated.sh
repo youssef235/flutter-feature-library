@@ -33,7 +33,12 @@ cd "$ROOT/app"
 rm -rf build/web
 # -t lib/main_generated.dart: the app, not the dashboard that lib/main.dart
 # builds in this repo. The export keeps the same entry point (CI builds it too).
-flutter build web --release --no-wasm-dry-run --no-web-resources-cdn -t lib/main_generated.dart \
+# --web-content-hash: the entrypoint and the assets carry a hash of their own
+# content in the filename (main.dart.<hash>.js), which is what makes `immutable`
+# caching safe: a new deploy ships new names, so no browser can pin yesterday's
+# engine behind today's app. It also emits precache_manifest.json, which the
+# version check reads instead of guessing filenames.
+flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --web-content-hash -t lib/main_generated.dart \
   --base-href "${BASE_HREF:-/}" \
   --dart-define=API_BASE_URL="$API" \
   --dart-define=BANNA_AUTH_MODE="$AUTH_MODE" \
@@ -49,5 +54,9 @@ flutter build web --release --no-wasm-dry-run --no-web-resources-cdn -t lib/main
   --dart-define=APP_VERSION="$SHA"
 "$ROOT/tools/strip_web_build.sh" build/web
 printf '%s' "$SHA" > build/web/version.txt
-"$ROOT/tools/check_web_version.sh" build/web "$SHA"
+# --bundle-only: the generated app never reads APP_VERSION (nothing in it
+# displays the version), so dart2js drops the constant and it cannot be found in
+# the JS. The check then proves the directory is one intact hashed build and
+# that version.txt is the commit it was built from.
+"$ROOT/tools/check_web_version.sh" build/web "$SHA" "" --bundle-only
 echo "built generated-app web preview at $SHA (auth mode: $AUTH_MODE)"

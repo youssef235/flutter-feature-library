@@ -33,7 +33,8 @@ DIR="${1:?build dir}"
 
 if [ -f "$DIR/main.dart.wasm" ]; then
   BUILD_KIND=wasm
-elif [ -f "$DIR/main.dart.js" ]; then
+elif compgen -G "$DIR/main.dart*.js" > /dev/null; then
+  # main.dart.js, or main.dart.<hash>.js from --web-content-hash.
   BUILD_KIND=js
 else
   echo "strip_web_build: cannot tell whether $DIR is a JS build or a Wasm build (no main.dart.js and no main.dart.wasm). Refusing to delete engine files." >&2
