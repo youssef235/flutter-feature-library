@@ -21,7 +21,18 @@ export const paths = {
   product: (id: string) => at(`/product/${encodeURIComponent(id)}/`),
   /** Where product cards send a visitor when the page does not override it. */
   productPrefix: at('/product/'),
-  cart: hasComponent('store_cart') ? at('/cart/') : null,
+  /** Both carts: the store's and the restaurant's are the same page. */
+  cart: hasComponent('store_cart') || hasComponent('cart') ? at('/cart/') : null,
+  /** A dish's own page. */
+  menuItem: hasComponent('catalog') || hasComponent('restaurant_catalog')
+    ? (id: string) => at(`/menu/${encodeURIComponent(id)}/`)
+    : null,
+  menuItemPrefix: hasComponent('catalog') || hasComponent('restaurant_catalog') ? at('/menu/') : null,
+  /** Order history, whichever template's orders component the app selected. */
+  orders:
+    hasComponent('orders') || hasComponent('store_orders') || hasComponent('my_bookings')
+      ? at('/orders/')
+      : null,
   /** Checkout is store_payment's route, not the cart's. */
   checkout: hasComponent('store_payment') ? at('/checkout/') : null,
   signIn: hasComponent('auth') ? at('/sign-in/') : null,

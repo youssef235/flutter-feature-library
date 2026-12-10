@@ -1,0 +1,184 @@
+{
+  "restaurant": {
+    "id": "rest-demo",
+    "name": "مطعم النيل",
+    "cuisines": "مأكولات مصرية",
+    "rating": 4.7,
+    "ratingCount": 412,
+    "deliveryTime": "من ٣٠ لـ ٤٥ دقيقة",
+    "deliveryFee": 15
+  },
+  "categories": [
+    {
+      "id": "cat-grill",
+      "name": "مشويات"
+    },
+    {
+      "id": "cat-rice",
+      "name": "أرز ومعكرونة"
+    },
+    {
+      "id": "cat-drinks",
+      "name": "مشروبات"
+    }
+  ],
+  "items": [
+    {
+      "id": "dish-kofta",
+      "categoryId": "cat-grill",
+      "name": "كفتة مشوية",
+      "description": "لحم مفروم مشوي على الفحم مع طحينة",
+      "price": 140,
+      "badge": "الأكثر طلباً",
+      "rating": 4.8,
+      "ratingCount": 120,
+      "calories": 520,
+      "sizes": [
+        {
+          "id": "s1",
+          "label": "ربع كيلو",
+          "price": 0
+        },
+        {
+          "id": "s2",
+          "label": "نصف كيلو",
+          "price": 70
+        }
+      ],
+      "extras": [
+        {
+          "id": "e1",
+          "label": "طحينة زيادة",
+          "price": 10
+        },
+        {
+          "id": "e2",
+          "label": "عيش بلدي",
+          "price": 5
+        }
+      ],
+      "imageUrl": null
+    },
+    {
+      "id": "dish-shish",
+      "categoryId": "cat-grill",
+      "name": "شيش طاووق",
+      "description": "صدور فراخ متبلة ومشوية",
+      "price": 130,
+      "badge": "",
+      "rating": 4.6,
+      "ratingCount": 88,
+      "calories": 430,
+      "sizes": [],
+      "extras": [
+        {
+          "id": "e3",
+          "label": "صوص توم",
+          "price": 8
+        }
+      ],
+      "imageUrl": null
+    },
+    {
+      "id": "dish-hamam",
+      "categoryId": "cat-grill",
+      "name": "حمام محشي",
+      "description": "حمام بلدي محشي أرز بالكبد",
+      "price": 210,
+      "badge": "توصية الشيف",
+      "rating": 4.9,
+      "ratingCount": 40,
+      "calories": 640,
+      "sizes": [],
+      "extras": [],
+      "imageUrl": null
+    },
+    {
+      "id": "dish-koshari",
+      "categoryId": "cat-rice",
+      "name": "كشري",
+      "description": "أرز وعدس ومكرونة بصلصة وشطة",
+      "price": 65,
+      "badge": "",
+      "rating": 4.7,
+      "ratingCount": 230,
+      "calories": 480,
+      "sizes": [
+        {
+          "id": "s3",
+          "label": "وسط",
+          "price": 0
+        },
+        {
+          "id": "s4",
+          "label": "كبير",
+          "price": 25
+        }
+      ],
+      "extras": [
+        {
+          "id": "e4",
+          "label": "بصل زيادة",
+          "price": 6
+        }
+      ],
+      "imageUrl": null
+    },
+    {
+      "id": "dish-rice",
+      "categoryId": "cat-rice",
+      "name": "أرز معمر باللبن",
+      "description": "أرز باللبن والكريمة في الفرن",
+      "price": 75,
+      "badge": "",
+      "rating": 4.5,
+      "ratingCount": 61,
+      "calories": 410,
+      "sizes": [],
+      "extras": [],
+      "imageUrl": null
+    },
+    {
+      "id": "dish-macarona",
+      "categoryId": "cat-rice",
+      "name": "مكرونة بشاميل",
+      "description": "مكرونة بالبشاميل واللحمة المفرومة",
+      "price": 90,
+      "badge": "",
+      "rating": 4.6,
+      "ratingCount": 95,
+      "calories": 560,
+      "sizes": [],
+      "extras": [],
+      "imageUrl": null
+    },
+    {
+      "id": "dish-tea",
+      "categoryId": "cat-drinks",
+      "name": "شاي بالنعناع",
+      "description": "شاي ثقيل مع نعناع طازج",
+      "price": 20,
+      "badge": "",
+      "rating": 4.4,
+      "ratingCount": 33,
+      "calories": 40,
+      "sizes": [],
+      "extras": [],
+      "imageUrl": null
+    },
+    {
+      "id": "dish-juice",
+      "categoryId": "cat-drinks",
+      "name": "عصير مانجو",
+      "description": "مانجو طازج بدون سكر",
+      "price": 45,
+      "badge": "موسمي",
+      "rating": 4.8,
+      "ratingCount": 72,
+      "calories": 180,
+      "sizes": [],
+      "extras": [],
+      "imageUrl": null
+    }
+  ]
+}

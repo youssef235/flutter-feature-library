@@ -940,3 +940,20 @@
   gap: 12px;
   align-items: center;
 }
+
+/* The same chip on the page's own ground rather than on the dark block. */
+.chipLight {
+  font: inherit;
+  font-size: 13px;
+  color: var(--bd-ink);
+  background: none;
+  border: 1px solid var(--bd-hairline);
+  border-radius: var(--bd-pill);
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.chipLightOn {
+  color: #fff;
+  background: var(--bd-ink);
+  border-color: var(--bd-ink);
+}

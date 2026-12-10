@@ -4,6 +4,9 @@
  */
 
 import { createCartRepository } from '@/features/store-cart/data/store-cart-api';
+import { createMenuRepository } from '@/features/restaurant-catalog/data/menu-api';
+import { createOrdersRepository } from '@/features/restaurant-orders/data/orders-api';
+import { createRestaurantCartRepository } from '@/features/restaurant-cart/data/restaurant-cart-api';
 import { createStoreCatalogRepository } from '@/features/store-catalog/data/store-catalog-api';
 import type { StoreCatalogRepository } from '@/features/store-catalog/domain/store-catalog-repository';
 import { serverTransport } from './app-auth';
@@ -25,6 +28,25 @@ export function browserCatalog(): StoreCatalogRepository {
 /** The browser's transport for any app endpoint, through the site's own proxy. */
 export function browserApi(): Transport {
   return createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' });
+}
+
+/** The menu in the browser: the restaurant's own endpoint, through the proxy. */
+export function browserMenu() {
+  return createMenuRepository(createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }));
+}
+
+/** The restaurant cart in the browser: written whole, user id resolved by the proxy. */
+export function browserRestaurantCart() {
+  return createRestaurantCartRepository(
+    createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
+  );
+}
+
+/** The orders screen in the browser. */
+export function browserOrders() {
+  return createOrdersRepository(
+    createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
+  );
 }
 
 /** The cart in the browser: same app endpoints, user id resolved by the proxy. */

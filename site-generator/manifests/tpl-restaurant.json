@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "appId": "tpl-store",
+  "name": "مطعم",
+  "template": "restaurant",
+  "components": [
+    {
+      "id": "auth",
+      "requires": [],
+      "suggests": [],
+      "customizable": []
+    },
+    {
+      "id": "profile",
+      "requires": [
+        "auth"
+      ],
+      "suggests": [],
+      "customizable": []
+    },
+    {
+      "id": "catalog",
+      "requires": [],
+      "suggests": [],
+      "customizable": []
+    },
+    {
+      "id": "cart",
+      "requires": [
+        "catalog"
+      ],
+      "suggests": [],
+      "customizable": []
+    },
+    {
+      "id": "orders",
+      "requires": [
+        "auth"
+      ],
+      "suggests": [],
+      "customizable": []
+    }
+  ],
+  "templateComponents": [
+    "auth",
+    "catalog",
+    "cart",
+    "orders",
+    "favorites",
+    "rating",
+    "addresses",
+    "coupons",
+    "loyalty",
+    "support"
+  ],
+  "theme": {
+    "mode": "light",
+    "primary": "#111418",
+    "secondary": "#6B7280",
+    "surface": "#FFFFFF",
+    "background": "#FFFFFF",
+    "onPrimary": "#FFFFFF",
+    "isDefault": true
+  },
+  "palette": {
+    "name": "mono-vermilion",
+    "background": "#FFFFFF",
+    "text": "#000000",
+    "accent": "#E34234",
+    "source": "default"
+  },
+  "site": {
+    "domain": null,
+    "verified": false
+  },
+  "api": {
+    "baseUrl": "https://binaa-api-proxy.ynader2017.workers.dev",
+    "appConfig": "/app-config/{appId}"
+  }
+}
