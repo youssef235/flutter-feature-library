@@ -20,3 +20,7 @@ needs the client's written order in the run that made it.
 |---|---|---|---|---|---|---|
 | 2026-12-10T19:24:21Z | experiment | banna-web-experiments | web-first-load-baseline | ecff6a8 | https://784847b7.banna-web-experiments.pages.dev | MISMATCH |
 | 2026-12-10T19:25:14Z | experiment | banna-web-experiments | web-first-load-baseline | ecff6a8 | https://d6e6be4a.banna-web-experiments.pages.dev | UNREADABLE |
+| 2026-12-10T19:28:10Z | experiment | banna-web-experiments | timing-beacon-off | 6cc19cc | https://6da97c33.banna-web-experiments.pages.dev | UNREADABLE |
+| 2026-12-10T19:29:27Z | experiment | banna-web-experiments | timing-beacon-off | 6cc19cc | https://75bbf51a.banna-web-experiments.pages.dev | UNREADABLE |
+| 2026-12-10T19:30:38Z | experiment | banna-web-experiments | web-timing-beacon-off | 6cc19cc | https://832441fd.banna-web-experiments.pages.dev | UNREADABLE |
+| 2026-12-10T19:31:50Z | experiment | banna-web-experiments | experiment | 6cc19cc | https://8035a5d0.banna-web-experiments.pages.dev | UNREADABLE |

@@ -86,6 +86,7 @@ OUT="$(npx --yes wrangler@3 pages deploy "$BUILD" --project-name "$PROJECT" \
         --branch "$TARGET_BRANCH" --commit-dirty=true 2>&1)"
 echo "$OUT" | tail -4
 URL="$(printf '%s\n' "$OUT" | grep -oE 'https://[a-z0-9]+\.'"${PROJECT}"'\.pages\.dev' | head -1)"
+ALIAS="$(printf '%s\n' "$OUT" | grep -oE 'https://[a-z0-9-]+\.'"${PROJECT}"'\.pages\.dev' | tail -1)"
 [ -n "$URL" ] || { echo "ALERT: the deploy printed no deployment URL"; printf '| %s | %s | %s | %s | %s | no-url | FAILED |\n' "$(date -u +%FT%TZ)" "$ENVIRONMENT" "$PROJECT" "$TARGET_BRANCH" "$COMMIT" >> "$LOG"; exit 2; }
 
 # Barrier 3: the deployed page has to be the page we built.
@@ -93,20 +94,25 @@ URL="$(printf '%s\n' "$OUT" | grep -oE 'https://[a-z0-9]+\.'"${PROJECT}"'\.pages
 # read is retried and then reported as UNREADABLE, which is a different thing
 # from a page that is live and wrong. Neither one is allowed to pass silently.
 local_sum="$(sha256sum "$BUILD/index.html" | cut -d' ' -f1)"
-live_sum=""; live_ver=""
-for attempt in 1 2 3 4 5 6 7 8; do
-  live_body="$(curl -sS --max-time 20 "$URL/index.html" 2>/dev/null)"
-  live_ver="$(curl -sS --max-time 20 "$URL/version.txt" 2>/dev/null | tr -d '\r\n')"
-  if [ -n "$live_body" ]; then
-    live_sum="$(printf '%s' "$live_body" | sha256sum | cut -d' ' -f1)"
-    break
-  fi
-  sleep 5
+live_sum=""; live_ver=""; tried=""
+for candidate in "$URL" "$ALIAS"; do
+  [ -n "$candidate" ] || continue
+  for attempt in 1 2 3 4 5 6; do
+    live_body="$(curl -sS --max-time 20 "$candidate/index.html" 2>/dev/null)"
+    live_ver="$(curl -sS --max-time 20 "$candidate/version.txt" 2>/dev/null | tr -d '\r\n')"
+    if [ -n "$live_body" ]; then
+      live_sum="$(printf '%s' "$live_body" | sha256sum | cut -d' ' -f1)"
+      tried="$candidate"
+      break 2
+    fi
+    sleep 5
+  done
 done
 
 if [ -z "$live_sum" ]; then
-  echo "ALERT: the deployment URL could not be read at all (no response after 8 tries)."
-  echo "  $URL"
+  echo "ALERT: the deployment could not be read at all (no response from $URL or $ALIAS)."
+  echo "  A new *.pages.dev hostname gets its certificate on demand; re-check with:"
+  echo "    tools/check_deploy.sh $URL $COMMIT"
   printf '| %s | %s | %s | %s | %s | %s | UNREADABLE |\n' "$(date -u +%FT%TZ)" "$ENVIRONMENT" "$PROJECT" "$TARGET_BRANCH" "$COMMIT" "$URL" >> "$LOG"
   exit 4
 fi
@@ -119,6 +125,6 @@ if [ "$local_sum" != "$live_sum" ] || [ "$live_ver" != "$COMMIT" ]; then
   exit 3
 fi
 
-echo "fingerprint OK: index.html sha256 $local_sum, version.txt $COMMIT"
+echo "fingerprint OK at $tried: index.html sha256 $local_sum, version.txt $COMMIT"
 printf '| %s | %s | %s | %s | %s | %s | ok |\n' "$(date -u +%FT%TZ)" "$ENVIRONMENT" "$PROJECT" "$TARGET_BRANCH" "$COMMIT" "$URL" >> "$LOG"
 echo "logged to ${LOG#$ROOT/}"
