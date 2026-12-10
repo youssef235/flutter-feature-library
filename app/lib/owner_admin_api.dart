@@ -287,10 +287,15 @@ enum OrderStatus {
 
   static OrderStatus? parse(Object? raw) => switch (raw) {
     String s => switch (s.trim().toUpperCase()) {
-      'PREPARING' => preparing,
+      // The restaurant backend says CONFIRMED for an order it accepted and
+      // is preparing; the store says PREPARING. Both are the customer's
+      // «قيد التحضير», and features/orders maps them the same way, so the
+      // owner never reads a raw English enum in the table.
+      'CONFIRMED' || 'PREPARING' => preparing,
       'ON_THE_WAY' => onTheWay,
       'DELIVERED' => delivered,
-      'CANCELED' => canceled,
+      // The store spells the cancellation with one L, the restaurant with two.
+      'CANCELED' || 'CANCELLED' => canceled,
       _ => null,
     },
     _ => null,

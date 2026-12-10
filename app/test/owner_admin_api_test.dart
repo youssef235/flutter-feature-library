@@ -427,4 +427,23 @@ void main() {
     expect(r.fields['stars'], '5');
     expect(r.fields.containsKey('nested'), isFalse);
   });
+
+  test('a restaurant CONFIRMED reads as the customer word, never raw English',
+      () async {
+    // The restaurant backend answers CONFIRMED for an order it accepted and is
+    // preparing; the store answers PREPARING. The owner's table shows the same
+    // word the buyer sees in both cases (features/orders maps them alike).
+    expect(OrderStatus.parse('CONFIRMED'), OrderStatus.preparing);
+    expect(OrderStatus.parse('confirmed')?.label, 'قيد التحضير');
+    expect(OrderStatus.parse('PREPARING')?.label, 'قيد التحضير');
+    // The restaurant spells the cancellation with two Ls.
+    expect(OrderStatus.parse('CANCELLED'), OrderStatus.canceled);
+    expect(OrderStatus.parse('CANCELED'), OrderStatus.canceled);
+    // The value sent back to the endpoint stays the endpoint's own spelling.
+    expect(OrderStatus.preparing.wire, 'PREPARING');
+    expect(OrderStatus.canceled.wire, 'CANCELED');
+    // Anything else is still unknown, so the row falls back to what the
+    // server sent instead of inventing a status.
+    expect(OrderStatus.parse('SOMETHING_NEW'), isNull);
+  });
 }
