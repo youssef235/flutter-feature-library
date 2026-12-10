@@ -59,6 +59,15 @@ class MemoryAppsApi implements AppsApi {
     return app;
   }
 
+  /// Features this fake server refuses: they are missing from what [update]
+  /// keeps, the way a real server drops a component its template does not
+  /// allow.
+  final Set<String> dropFeatures = {};
+
+  /// How many times [update] reached the server, so a single press can be
+  /// proven to be a single save.
+  int updateCalls = 0;
+
   @override
   Future<ServerApp> update(
     String userId,
@@ -66,6 +75,7 @@ class MemoryAppsApi implements AppsApi {
     required String name,
     required Map<String, dynamic> settings,
   }) async {
+    updateCalls++;
     _maybeFail('update');
     final list = _apps[userId] ?? [];
     final i = list.indexWhere((a) => a.id == appId);
@@ -74,7 +84,12 @@ class MemoryAppsApi implements AppsApi {
       id: appId,
       name: name,
       template: (settings['template'] as String?) ?? list[i].template,
-      features: List<String>.from(settings['features'] as List? ?? const []),
+      features: [
+        for (final f in List<String>.from(
+          settings['features'] as List? ?? const [],
+        ))
+          if (!dropFeatures.contains(f)) f,
+      ],
       settings: settings,
       createdAt: list[i].createdAt,
     );

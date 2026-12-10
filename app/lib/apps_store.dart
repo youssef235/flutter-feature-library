@@ -972,11 +972,32 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
-  Future<void> setComponents(String id, List<String> components) async {
+  /// Features the server refused for a template, learned from a save that
+  /// came back without them. The components picker stops offering them: a
+  /// component the server drops must never be offered as if it were a choice.
+  final Map<String, Set<String>> _refusedByTemplate = {};
+
+  Set<String> refusedComponents(String templateId) =>
+      Set.unmodifiable(_refusedByTemplate[templateId] ?? const <String>{});
+
+  void noteRefused(String templateId, Iterable<String> ids) {
+    if (ids.isEmpty) return;
+    (_refusedByTemplate[templateId] ??= <String>{}).addAll(ids);
+  }
+
+  /// Saves [components] and returns the features the server actually kept.
+  /// Anything the server dropped is missing from the answer, so the caller
+  /// can say so instead of showing it as saved.
+  Future<List<String>> setComponents(
+    String id,
+    List<String> components,
+  ) async {
     final app = byId(id);
     final uid = _userId;
     final api = this.api;
-    if (app == null || uid == null || api == null) return;
+    // No server bound (preview, a host without a backend): the device's own
+    // state is the whole truth, so nothing can be refused.
+    if (app == null || uid == null || api == null) return components;
     try {
       final saved = await api.update(
         uid,
@@ -991,6 +1012,7 @@ class AppsStore extends ChangeNotifier {
         _log('أُضيفت $added مكوّنات إلى «${app.name}»', 'added');
       }
       notifyListeners();
+      return saved.features;
     } catch (e) {
       throw AppsFailure(_messageOf(e));
     }

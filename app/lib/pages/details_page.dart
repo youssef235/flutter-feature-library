@@ -557,10 +557,99 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
   late final Set<String> _sel = {
     ...widget.store.byId(widget.appId)!.components,
   };
+
+  /// In [_sel] because a chosen component needs it, not because the owner
+  /// picked it. The card says «لازمة» so it never reads as the owner's choice.
+  final Set<String> _auto = {};
+
   String? _note;
+  bool _error = false;
+  bool _saved = false;
+  bool _busy = false;
+
+  String _titleOf(String id) {
+    for (final f in widget.features) {
+      if (f.id == id) return ComponentsScreen.titleOf(f);
+    }
+    return id;
+  }
+
+  String _names(Iterable<String> ids) => ids.map(_titleOf).join('، ');
+
+  /// One press is one save. The required components are added by the same
+  /// press and the page then reports what the server actually kept: a press
+  /// that only prepares a second press reads as a save that did nothing.
+  Future<void> _save() async {
+    if (_sel.isEmpty || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = false;
+    });
+    final required = <String>{};
+    try {
+      required.addAll(missingRequirements(_sel, target: 'android'));
+    } on RequirementsUnresolved catch (e) {
+      setState(() {
+        _busy = false;
+        _error = true;
+        _note = e.message;
+      });
+      return;
+    }
+    _sel.addAll(required);
+    _auto.addAll(required);
+    final sent = Set<String>.of(_sel);
+    final List<String> kept;
+    try {
+      kept = await widget.store.setComponents(widget.appId, sent.toList());
+    } on AppsFailure catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = true;
+        _note = e.message;
+      });
+      return;
+    }
+    if (!mounted) return;
+    final dropped = sent.where((id) => !kept.contains(id)).toList();
+    final addedByServer = kept.where((id) => !sent.contains(id)).toList();
+    if (dropped.isNotEmpty) {
+      widget.store.noteRefused(
+        widget.store.byId(widget.appId)!.templateId,
+        dropped,
+      );
+      setState(() {
+        _busy = false;
+        _error = true;
+        _sel
+          ..clear()
+          ..addAll(kept);
+        _auto.clear();
+        _note =
+            'السيرفر مش قابِل ${_names(dropped)}: الفيتشر ده مش مسموح في '
+            'القالب، محتاج تغيّر القالب الأول.';
+      });
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _saved = true;
+      _sel
+        ..clear()
+        ..addAll(kept);
+      _auto.addAll(addedByServer);
+      final lines = <String>['اتحفظ: ${_names(kept)}.'];
+      if (_auto.isNotEmpty) {
+        lines.add('اتضافت تلقائيًا لأنها لازمة: ${_names(_auto)}.');
+      }
+      _note = lines.join(' ');
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final app = widget.store.byId(widget.appId)!;
     return PageFrame(
       title: 'تعديل المكوّنات',
       subtitle: 'اضغط على المكوّن لإضافته أو إزالته',
@@ -570,8 +659,10 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
           padding: const EdgeInsets.all(18),
           child: ComponentPicker(
             features: widget.features,
-            template: widget.store.byId(widget.appId)!.template,
+            template: app.template,
             selected: _sel,
+            autoAdded: _auto,
+            blocked: widget.store.refusedComponents(app.templateId),
             onChanged: () {},
           ),
         ),
@@ -581,45 +672,23 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
               _note!,
-              style: TextStyle(color: Pui.muted, fontSize: 12.5),
+              key: const Key('components_note'),
+              style: TextStyle(
+                color: _error ? const Color(0xFFB3261E) : Pui.ink,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                height: 1.45,
+              ),
             ),
           ),
         PuiButton(
           tint: _tint,
-          label: 'حفظ التعديلات',
-          onPressed: () {
-            if (_sel.isEmpty) return;
-            final List<String> added;
-            try {
-              added = missingRequirements(_sel, target: 'android');
-            } on RequirementsUnresolved catch (e) {
-              setState(() => _note = e.message);
-              return;
-            }
-            if (added.isNotEmpty) {
-              final names = added.map((id) {
-                for (final f in widget.features) {
-                  if (f.id == id) return ComponentsScreen.titleOf(f);
-                }
-                return id;
-              });
-              setState(() {
-                _sel.addAll(added);
-                _note =
-                    'أضفنا تلقائيًا لأنها لازمة: ${names.join('، ')}. '
-                    'راجع ثم اضغط حفظ مرة تانية.';
-              });
-              return;
-            }
-            () async {
-              try {
-                await widget.store.setComponents(widget.appId, _sel.toList());
-                if (context.mounted) Navigator.of(context).pop();
-              } on AppsFailure catch (e) {
-                if (context.mounted) showToast(context, e.message);
-              }
-            }();
-          },
+          label: _saved
+              ? 'رجوع للتطبيق'
+              : (_busy ? 'بيتحفظ...' : 'حفظ التعديلات'),
+          onPressed: _saved
+              ? () => Navigator.of(context).pop()
+              : (_sel.isEmpty || _busy ? null : _save),
         ),
       ],
     );

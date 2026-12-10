@@ -21,12 +21,22 @@ class ComponentPicker extends StatefulWidget {
     required this.template,
     required this.selected,
     required this.onChanged,
+    this.autoAdded = const <String>{},
+    this.blocked = const <String>{},
   });
 
   final List<FeatureModule> features;
   final AppTemplate template;
   final Set<String> selected;
   final VoidCallback onChanged;
+
+  /// Selected because another chosen component needs them, not because the
+  /// owner picked them. Their card says so instead of reading as a choice.
+  final Set<String> autoAdded;
+
+  /// Components the server refused for this template. They are not offered at
+  /// all: an option that can never land is a promise the platform cannot keep.
+  final Set<String> blocked;
 
   @override
   State<ComponentPicker> createState() => ComponentPickerState();
@@ -42,6 +52,7 @@ class ComponentPickerState extends State<ComponentPicker> {
 
   List<FeatureModule> get _allowed => widget.features
       .where((f) => widget.template.allows(f.id))
+      .where((f) => !widget.blocked.contains(f.id))
       // A feature the platform switched off is dropped before the app is
       // created, so offering it here would add a card that never lands.
       .where((f) => darkModeEnabled || f.id != 'theme_mode')
@@ -260,6 +271,9 @@ class ComponentPickerState extends State<ComponentPicker> {
                                 info: componentInfo[f.id],
                                 tint: _tints[(gi + i) % _tints.length],
                                 on: widget.selected.contains(f.id),
+                                auto:
+                                    widget.selected.contains(f.id) &&
+                                    widget.autoAdded.contains(f.id),
                                 onTap: () => _toggle(f.id),
                                 requiredBy: _requiredBy(f.id),
                                 hint:
@@ -411,6 +425,7 @@ class _ComponentCard extends StatelessWidget {
     required this.on,
     required this.onTap,
     required this.tint,
+    this.auto = false,
     this.requiredBy,
     this.hint,
     this.onAddHint,
@@ -420,6 +435,9 @@ class _ComponentCard extends StatelessWidget {
   final String title;
   final ComponentInfo? info;
   final bool on;
+
+  /// On because a chosen component needs it, not because the owner picked it.
+  final bool auto;
   final VoidCallback onTap;
 
   /// The pastel block the icon sits on: one of the platform's five.
@@ -475,14 +493,18 @@ class _ComponentCard extends StatelessWidget {
       height: 34,
       padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: BoxDecoration(
-        color: on ? const Color(0xFFE2E8F0) : const Color(0xFF2563EB),
+        color: auto
+            ? const Color(0xFFFEF6E0)
+            : on
+            ? const Color(0xFFE2E8F0)
+            : const Color(0xFF2563EB),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            on ? 'مضاف ✓' : 'إضافة',
+            auto ? 'لازمة ✓' : (on ? 'مضاف ✓' : 'إضافة'),
             style: TextStyle(
               color: on ? const Color(0xFF0F172A) : Colors.white,
               fontSize: 12.5,
