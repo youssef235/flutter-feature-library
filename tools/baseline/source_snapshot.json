@@ -1,7 +1,7 @@
 {
  "apps": {
   "bookings": {
-   "export_line": "exported /tmp/tmppy0_hy2e/bookings.zip: 544 files, input_sha256=4ad100eba699 source_sha256=eed79d7fe62e zip_sha256=4b1d2309f4ea",
+   "export_line": "exported /tmp/tmpcoyu9mfu/bookings.zip: 544 files, input_sha256=86ed9559d7bf source_sha256=ccd8c53633c6 zip_sha256=332041424165",
    "features": "auth,booking_catalog,booking_flow,my_bookings,booking_reminders,booking_rating,booking_search,booking_branches,booking_chat",
    "files": {
     ".gitignore": "d2969034d7a23e29bcb5684cb8efb74dd2b068d02a4db009aa7da015745f9164",
@@ -546,13 +546,13 @@
     "web/icons/Icon-512.png": "baccb205ae45f0b421be1657259b4943ac40c95094ab877f3bcbe12cd544dcbe",
     "web/icons/Icon-maskable-192.png": "d2c842e22a9f4ec9d996b23373a905c88d9a203b220c5c151885ad621f974b5c",
     "web/icons/Icon-maskable-512.png": "6aee06cdcab6b2aef74b1734c4778f4421d2da100b0ff9e52b21b55240202929",
-    "web/index.html": "489ae71034ccca7f1366aba372711ca23d3b0db7ff9b9999aa303c06f72e9794",
+    "web/index.html": "9ab99276ea2f8e91633240f0157b5d028d4d80edd0fa27e837dc3d3c5e730021",
     "web/manifest.json": "29d95987d8647bb6a6850d2cb1e2db91dfd99f4f7544969c366ece59a0a03414"
    },
    "template": "bookings"
   },
   "restaurant": {
-   "export_line": "exported /tmp/tmppy0_hy2e/restaurant.zip: 578 files, input_sha256=1deea95e1dc3 source_sha256=ea24ddab31ef zip_sha256=d8404ea0ab22",
+   "export_line": "exported /tmp/tmpcoyu9mfu/restaurant.zip: 578 files, input_sha256=a665ece55719 source_sha256=313f752bd5f2 zip_sha256=a6110abc78d1",
    "features": "auth,catalog,cart,orders,favorites,rating,addresses,coupons,loyalty,support",
    "files": {
     ".gitignore": "d2969034d7a23e29bcb5684cb8efb74dd2b068d02a4db009aa7da015745f9164",
@@ -1131,13 +1131,13 @@
     "web/icons/Icon-512.png": "baccb205ae45f0b421be1657259b4943ac40c95094ab877f3bcbe12cd544dcbe",
     "web/icons/Icon-maskable-192.png": "d2c842e22a9f4ec9d996b23373a905c88d9a203b220c5c151885ad621f974b5c",
     "web/icons/Icon-maskable-512.png": "6aee06cdcab6b2aef74b1734c4778f4421d2da100b0ff9e52b21b55240202929",
-    "web/index.html": "c52089b99a917cb61516a38db4c11cbcfbca0a65f04d929946ea53bb1e9bdb56",
+    "web/index.html": "4c4b5cf5c6cf804798bf71a687c2d6b2cc29eb2babdb2754245afb603828ae78",
     "web/manifest.json": "8fd3e6dab6c538b8275d120a569feaf919ffe9eec879c6aa0818bbbb88fae5ee"
    },
    "template": "restaurant"
   },
   "store": {
-   "export_line": "exported /tmp/tmppy0_hy2e/store.zip: 623 files, input_sha256=e6ea5d7327ef source_sha256=2e5fd41e6d0d zip_sha256=636ac9f925c0",
+   "export_line": "exported /tmp/tmpcoyu9mfu/store.zip: 623 files, input_sha256=1e7042c26894 source_sha256=57c15b376b04 zip_sha256=e2b526465ba9",
    "features": "auth,store_catalog,store_cart,store_payment,store_orders,store_favorites,store_coupons,store_support,addresses,notifications,profile,settings",
    "files": {
     ".gitignore": "d2969034d7a23e29bcb5684cb8efb74dd2b068d02a4db009aa7da015745f9164",
@@ -1761,7 +1761,7 @@
     "web/icons/Icon-512.png": "baccb205ae45f0b421be1657259b4943ac40c95094ab877f3bcbe12cd544dcbe",
     "web/icons/Icon-maskable-192.png": "d2c842e22a9f4ec9d996b23373a905c88d9a203b220c5c151885ad621f974b5c",
     "web/icons/Icon-maskable-512.png": "6aee06cdcab6b2aef74b1734c4778f4421d2da100b0ff9e52b21b55240202929",
-    "web/index.html": "356b826a9be5a7e4def3a1f7121b8015d308b27337059c3a41652cf9bfce0449",
+    "web/index.html": "db1afa27d82dff0eae1a6709fa0eaba0c67842015b768917fcf99379cfa3ab24",
     "web/manifest.json": "683dd8708bf94a07a537955b5ff8115d7ab3a6c616b77765ed65d3071df2cb72"
    },
    "template": "store"
