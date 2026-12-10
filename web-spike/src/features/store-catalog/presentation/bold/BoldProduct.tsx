@@ -16,14 +16,23 @@ type Props = {
   storeName: string;
   /** Colour only. The layout is identical for every palette. */
   palette: BoldPalette;
+  /**
+   * Where this page's own links go. The direction demos keep the defaults;
+   * the store site points them at its own pages.
+   */
+  links?: { cart: string; productPrefix: string };
+  /** The left half of the footer line. */
+  footerLeft?: string;
 };
 
 /**
  * Direction 2: colour blocks, oversized type, motion. Its own token set,
  * applied at this boundary; nothing inherited from the app or direction 1.
  */
-export function BoldProduct({ product: initial, related, storeName, palette }: Props) {
+export function BoldProduct({ product: initial, related, storeName, palette, links, footerLeft }: Props) {
   const product = useLiveProduct(initial);
+  const cartHref = links?.cart ?? '/cart/';
+  const productHref = (id: string) => `${links?.productPrefix ?? '/bold/product/'}${id}/`;
   const { count, busy, add } = useCart();
   const [size, setSize] = useState<string | null>(product.sizes[0] ?? null);
   const [color, setColor] = useState<string | null>(product.colors[0] ?? null);
@@ -43,7 +52,7 @@ export function BoldProduct({ product: initial, related, storeName, palette }: P
     <div className={styles.page} style={boldCssVariables(palette) as CSSProperties}>
       <header className={styles.bar}>
         <span className={styles.wordmark}>{storeName}</span>
-        <Link className={styles.cartPill} href="/cart/">
+        <Link className={styles.cartPill} href={cartHref}>
           السلة {count > 0 ? arabicDigits(String(count)) : ''}
         </Link>
       </header>
@@ -143,7 +152,7 @@ export function BoldProduct({ product: initial, related, storeName, palette }: P
           <p className={styles.pickerLabel}>كمان من المتجر</p>
           <div className={styles.rail}>
             {related.slice(0, 6).map((item) => (
-              <Link key={item.id} className={styles.card} href={`/bold/product/${item.id}/`}>
+              <Link key={item.id} className={styles.card} href={productHref(item.id)}>
                 {item.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className={styles.cardImage} src={item.imageUrl} alt="" />
@@ -168,7 +177,7 @@ export function BoldProduct({ product: initial, related, storeName, palette }: P
       </div>
 
       <footer className={styles.foot}>
-        <span>الاتجاه الثاني · جسور</span>
+        <span>{footerLeft ?? 'الاتجاه الثاني · جسور'}</span>
         <Link className={styles.footLink} href="/designs/">
           الاتجاه الأول
         </Link>

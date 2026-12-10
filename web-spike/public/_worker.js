@@ -49,6 +49,12 @@ function targetPath(pathname, userId) {
   if (rest === '/store-cart/me' || rest.startsWith('/store-cart/me/')) {
     return `/api/v1/store-cart/${encodeURIComponent(userId)}${rest.slice('/store-cart/me'.length)}`;
   }
+  if (rest === '/addresses/me' || rest.startsWith('/addresses/me/')) {
+    return `/api/v1/addresses/${encodeURIComponent(userId)}${rest.slice('/addresses/me'.length)}`;
+  }
+  if (rest === '/payments/me' || rest.startsWith('/payments/me/')) {
+    return `/api/v1/payments/${encodeURIComponent(userId)}${rest.slice('/payments/me'.length)}`;
+  }
   return `/api/v1${rest}`;
 }
 

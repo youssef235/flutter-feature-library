@@ -19,6 +19,8 @@ export type Catalog = {
   storeName: string;
   categories: Array<{ category: Category; products: Product[] }>;
   products: Product[];
+  /** The home page's flash block, as the API orders it. */
+  flash?: Product[];
 };
 
 let cached: Promise<Catalog> | null = null;
@@ -48,7 +50,7 @@ async function fromApi(): Promise<Catalog> {
     products.push(product);
   }
 
-  return { storeName: home.storeName, categories, products };
+  return { storeName: home.storeName, categories, products, flash: home.flashProducts };
 }
 
 async function build(): Promise<Catalog> {
