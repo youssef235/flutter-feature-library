@@ -78,6 +78,14 @@
       text-decoration: none;
     }
     #boot-slow code { font-size: 12px; word-break: break-all; color: #1b2a4a; }
+
+    /* One faint line for whoever has to diagnose this later. It says which of
+       three things happened (a script error, a rejected promise, or the engine
+       never drawing a frame), how long we waited, and how much of the engine
+       actually arrived. A customer reads it as a code to quote; we read it as
+       the answer. */
+    #boot-diag { display: none; margin: 2px 0 0; font-size: 11px; line-height: 1.4; color: #9aa6bd; }
+    #boot.stuck #boot-diag { display: block; }
   </style>
 </head>
 <body>
@@ -89,6 +97,7 @@
       <p>افتح اللينك من Safari أو Chrome:</p>
       <p><code id="boot-url"></code></p>
       <a id="boot-open" href="#" target="_blank" rel="noopener">افتح في المتصفح</a>
+      <p id="boot-diag"></p>
     </div>
   </div>
   <script>
@@ -118,6 +127,25 @@
         if (!b) return;
         b.classList.add('stuck');
         window.__bootStuck = why;
+        diag(why);
+      }
+      // What the engine actually managed to pull down, from the browser's own
+      // timing list: no need to instrument the loader.
+      function diag(why) {
+        var d = document.getElementById('boot-diag');
+        if (!d) return;
+        var code = why === 'no-first-frame' ? 'N' : (why === 'rejection' ? 'R' : 'E');
+        var bytes = 0;
+        try {
+          var rs = performance.getEntriesByType('resource');
+          for (var i = 0; i < rs.length; i++) {
+            var n = rs[i].name || '';
+            if (n.indexOf('canvaskit') > -1 || n.indexOf('main.dart') > -1) bytes += rs[i].transferSize || 0;
+          }
+        } catch (e) {}
+        var secs = Math.round((performance.now() - window.__splashPaintedAt) / 100) / 10;
+        var got = bytes ? (Math.round(bytes / 1048576 * 10) / 10) + 'MB' : 'وصل صفر';
+        d.textContent = 'تشخيص: ' + code + ' · ' + secs + ' ثانية · المحرّك ' + got;
       }
       window.addEventListener('flutter-first-frame', hide);
       window.addEventListener('error', function (e) { stuck('error: ' + (e && e.message)); });
