@@ -125,7 +125,19 @@ def dirty_paths():
     )
     if r.returncode != 0:
         return []
-    return [line for line in r.stdout.splitlines() if line.strip()]
+    # Build output (Gradle's .kotlin/, build/) is untracked and not exported:
+    # only a source file or a pubspec can change what the export produces.
+    out = []
+    for line in r.stdout.splitlines():
+        if not line.strip():
+            continue
+        path = line[3:].strip()
+        if line.startswith("??") and not (
+            path.endswith(".dart") or path.endswith("pubspec.yaml")
+        ):
+            continue
+        out.append(line)
+    return out
 
 
 def measure():
