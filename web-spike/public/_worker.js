@@ -257,7 +257,7 @@ const FEATURE_ROUTES = [
 /** The endpoint that proves a feature is on for this app and this person. */
 const FEATURE_PROBES = {
   favorites: (userId) => `/favorites/${encodeURIComponent(userId)}`,
-  coupons: (userId) => `/coupons/${encodeURIComponent(userId)}`,
+  coupons: (userId) => `/store-coupons/${encodeURIComponent(userId)}`,
   loyalty: (userId) => `/loyalty/${encodeURIComponent(userId)}`,
   support: (userId) => `/support/${encodeURIComponent(userId)}/messages`,
   orders: (userId) => `/store-orders/${encodeURIComponent(userId)}`,
