@@ -880,3 +880,63 @@
   align-items: center;
   gap: 8px;
 }
+
+/* A page whose whole content is one form: the form carries the composition. */
+.authWrap {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 56px var(--bd-gutter) 72px;
+}
+.authKicker {
+  margin: 0;
+  color: var(--bd-muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.authTitle {
+  margin: 10px 0 0;
+  font-family: var(--bd-display);
+  font-size: 44px;
+  line-height: 1.05;
+}
+.authSub {
+  margin: 14px 0 32px;
+  color: var(--bd-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.authSwitch {
+  margin: 26px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--bd-hairline);
+  color: var(--bd-muted);
+  font-size: 14px;
+}
+
+/* An empty state says what the page is for and offers the action that fills it. */
+.emptyState {
+  border: 1px solid var(--bd-hairline);
+  border-radius: var(--bd-block-radius);
+  padding: 40px 28px;
+  background: var(--bd-forest);
+}
+.emptyTitle {
+  margin: 0;
+  font-family: var(--bd-display);
+  font-size: 26px;
+  line-height: 1.2;
+}
+.emptyBody {
+  margin: 12px 0 24px;
+  color: var(--bd-muted);
+  font-size: 15px;
+  line-height: 1.8;
+  max-width: 46ch;
+}
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
