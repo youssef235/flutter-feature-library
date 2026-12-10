@@ -55,7 +55,8 @@
       ],
       "suggests": [],
       "customizable": []
-    }
+    },
+    "store_orders"
   ],
   "templateComponents": [
     "auth",

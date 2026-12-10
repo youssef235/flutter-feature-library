@@ -43,6 +43,10 @@ export const paths = {
     ? (id: string) => at(`/services/${encodeURIComponent(id)}/slots/`)
     : null,
   bookings: hasComponent('my_bookings') ? at('/bookings/') : null,
+  /** One store order, opened from the list. */
+  order: hasComponent('store_orders')
+    ? (number: string) => at(`/orders/${encodeURIComponent(number)}/`)
+    : null,
   /** Checkout is store_payment's route, not the cart's. */
   checkout: hasComponent('store_payment') ? at('/checkout/') : null,
   signIn: hasComponent('auth') ? at('/sign-in/') : null,
