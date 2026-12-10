@@ -77,6 +77,27 @@ void main() {
     expect(pages.where((p) => p == 'password-resets').length, 1);
   });
 
+  test('an empty-template app without notifications has no such page at all',
+      () async {
+    // A mixed app that never composed notifications or auth: the pages are
+    // absent from the dashboard's own answer, not present-and-hidden.
+    final pages = await _pagesFor({
+      'template': 'blank',
+      'features': ['store_catalog', 'store_cart', 'booking_catalog'],
+    });
+    expect(pages, isNot(contains('notifications')));
+    expect(pages, isNot(contains('password-resets')));
+
+    // Auth without notifications keeps the reset page and still has no
+    // notifications page: each page follows its own feature.
+    final withAuth = await _pagesFor({
+      'template': 'blank',
+      'features': ['auth', 'store_catalog'],
+    });
+    expect(withAuth, isNot(contains('notifications')));
+    expect(withAuth, contains('password-resets'));
+  });
+
   test('a restaurant app offers its menu and its orders', () async {
     final pages = await _pagesFor({
       'template': 'restaurant',
