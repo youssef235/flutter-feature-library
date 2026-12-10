@@ -1551,6 +1551,59 @@ class PreviewAuthScreens extends StatelessWidget {
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: AppTheme.light(),
     initialRoute: AuthFeature.loginRoute,
-    routes: auth.routes,
+    routes: {
+      ...auth.routes,
+      // The connector sends a signed-in customer to '/home'; the preview has
+      // no app shell behind the sign-in screens, so it says who is signed in
+      // and offers the sign-out the loop needs.
+      '/home': (_) => PreviewSignedIn(auth: auth),
+    },
+  );
+}
+
+/// What the sign-in preview shows once a customer is signed in: who it is, and
+/// «تسجيل الخروج» to go back to the login. The app itself goes to its own home.
+class PreviewSignedIn extends StatelessWidget {
+  const PreviewSignedIn({super.key, required this.auth});
+
+  final AuthFeature auth;
+
+  @override
+  Widget build(BuildContext context) => BlocBuilder<AuthCubit, AuthState>(
+    bloc: auth.cubit,
+    builder: (context, state) {
+      final email = state is AuthSignedIn ? state.session.email : null;
+      return MidnightScaffold(
+        tint: MidnightTint.app,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'تم تسجيل الدخول',
+                key: const Key('preview.signedIn'),
+                style: TextStyle(color: Midnight.ink, fontSize: 16),
+              ),
+              if (email != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  email,
+                  style: TextStyle(color: Midnight.muted, fontSize: 12.5),
+                ),
+              ],
+              const SizedBox(height: 14),
+              TextButton(
+                key: const Key('preview.signOut'),
+                onPressed: () => auth.cubit.signOut(),
+                child: Text(
+                  'تسجيل الخروج',
+                  style: TextStyle(color: Midnight.action, fontSize: 12.5),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }
