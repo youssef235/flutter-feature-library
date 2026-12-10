@@ -79,6 +79,50 @@ final class SpringBootAuthRepository implements AuthRepository {
     // Stateless JWT backend: dropping the session client-side is enough.
   }
 
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    try {
+      await _apiClient.postJson(
+        '$_basePath/reset-request',
+        body: {'email': email.trim().toLowerCase()},
+      );
+    } on ApiException catch (e) {
+      throw AuthException(_resetMessage(e));
+    }
+  }
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    try {
+      await _apiClient.postJson(
+        '$_basePath/reset-confirm',
+        body: {
+          'email': email.trim().toLowerCase(),
+          'code': code.trim(),
+          'newPassword': newPassword,
+        },
+      );
+    } on ApiException catch (e) {
+      throw AuthException(_resetMessage(e));
+    }
+  }
+
+  /// The reset endpoints answer 400 with a machine code; the customer reads
+  /// the Arabic line, never the server's English.
+  static String _resetMessage(ApiException e) => switch (e.code) {
+    'INVALID_CODE' =>
+      'الكود غلط أو انتهت صلاحيته. اطلب كود جديد من صاحب التطبيق.',
+    'WEAK_PASSWORD' => 'كلمة المرور ٨ حروف على الأقل.',
+    'REQUEST_NOT_FOUND' => 'مفيش طلب استعادة للإيميل ده.',
+    _ => e.statusCode == 429
+        ? 'حاولت كتير. استنى شوية وجرب تاني.'
+        : e.message,
+  };
+
   Future<AuthSession> _post(String path, Map<String, dynamic> body) async {
     try {
       final json = await _apiClient.postJson(path, body: body);

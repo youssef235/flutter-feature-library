@@ -127,6 +127,51 @@ final class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {}
+
+  /// The code the fake hands out for a registered address, so a preview and a
+  /// test can walk the whole reset without a mailbox.
+  static const String resetCode = '123456';
+
+  /// Codes issued by [requestPasswordReset], keyed by normalized email.
+  final Map<String, String> _resetCodes = {};
+
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    await Future<void>.delayed(_latency);
+    final key = _normalize(email);
+    // The real server answers 202 for an unknown address too, so the screen
+    // cannot tell who has an account. Only a known address gets a code.
+    if (_users.containsKey(key)) _resetCodes[key] = resetCode;
+  }
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await Future<void>.delayed(_latency);
+    final key = _normalize(email);
+    if (_resetCodes[key] == null) {
+      throw const AuthException('مفيش طلب استعادة للإيميل ده.');
+    }
+    if (_resetCodes[key] != code.trim()) {
+      throw const AuthException(
+        'الكود غلط أو انتهت صلاحيته. اطلب كود جديد من صاحب التطبيق.',
+      );
+    }
+    if (newPassword.length < 8) {
+      throw const AuthException('كلمة المرور ٨ حروف على الأقل.');
+    }
+    final user = _users[key]!;
+    _users[key] = _FakeUser(
+      id: user.id,
+      displayName: user.displayName,
+      password: newPassword,
+    );
+    _resetCodes.remove(key);
+    await _persist();
+  }
 }
 
 final class _FakeUser {

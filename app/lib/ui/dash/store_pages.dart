@@ -13,6 +13,7 @@ import 'booking_admin_pages.dart';
 import 'settings_page.dart';
 import 'owner_pages.dart';
 import 'menu_admin_pages.dart';
+import 'password_resets_page.dart';
 import 'store_banners_page.dart';
 import 'store_categories_page.dart';
 import 'store_notifications_page.dart';
@@ -40,6 +41,7 @@ enum StorePageKind {
   loyalty('loyalty', 'الولاء'),
   notifications('notifications', 'الإشعارات'),
   support('support', 'الدعم'),
+  passwordResets('password-resets', 'استعادة كلمة المرور'),
   shippingCities('shipping-cities', 'مدن التوصيل'),
   payments('payments', 'إعدادات الدفع'),
   activity('activity', 'سجل النشاط'),
@@ -131,6 +133,9 @@ enum StorePageKind {
       StorePageKind.support =>
         app.components.contains('support') ||
             app.components.contains('store_support'),
+      // The customers who asked for a new password: an app whose customers
+      // sign in is the one that has any.
+      StorePageKind.passwordResets => app.components.contains('auth'),
       // Delivery cities and the payment switch belong to an app that sells
       // something: a cart or a checkout is what they configure. A bookings
       // app has neither, so the store's two pages stay out of its dashboard.
@@ -365,6 +370,11 @@ class _DashStorePageState extends State<DashStorePage> {
             store: widget.store,
           ),
     StorePageKind.banners => DashStoreBannersPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.passwordResets => DashPasswordResetsPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,

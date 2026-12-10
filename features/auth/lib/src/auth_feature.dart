@@ -6,6 +6,7 @@ import 'auth_config.dart';
 import 'domain/repositories/auth_repository.dart';
 import 'data/repositories/fake_auth_repository.dart';
 import 'presentation/cubit/auth_cubit.dart';
+import 'presentation/screens/forgot_password_screen.dart';
 import 'presentation/screens/login_screen.dart';
 import 'presentation/screens/register_screen.dart';
 
@@ -23,6 +24,10 @@ final class AuthFeature extends FeatureModule {
 
   static const String loginRoute = '/auth/login';
   static const String registerRoute = '/auth/register';
+
+  /// The customer's password reset, when the owner hands out the code from
+  /// the dashboard. Lives on the app's own auth base path.
+  static const String forgotRoute = '/auth/forgot';
 
   /// The mounted configuration; defaults match module.yaml.
   final AuthConfig config;
@@ -70,5 +75,7 @@ final class AuthFeature extends FeatureModule {
       value: _cubit,
       child: RegisterScreen(config: config),
     ),
+    forgotRoute: (_) =>
+        ForgotPasswordScreen(repository: _repository, config: config),
   };
 }

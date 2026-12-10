@@ -32,5 +32,22 @@ abstract interface class AuthRepository {
     required String identifier,
     required String password,
   });
+
+  /// Asks the backend to email a reset code to [email].
+  ///
+  /// Answers nothing on purpose: the server answers 202 whether or not the
+  /// address belongs to an account, so the screen can say «لو الإيميل مسجّل،
+  /// الكود في الطريق» without telling a stranger who has an account.
+  Future<void> requestPasswordReset({required String email});
+
+  /// Sets a new password with the code the app's owner issued from the
+  /// dashboard. Every older session of that account dies on the server, so
+  /// the customer signs in again with the new password.
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  });
+
   Future<void> signOut();
 }

@@ -136,12 +136,18 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const Spacer(),
-                      Text(
-                        'نسيت كلمة المرور؟',
-                        style: TextStyle(
-                          color: Midnight.action,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
+                      GestureDetector(
+                        key: const Key('auth.forgot'),
+                        onTap: () => Navigator.of(
+                          context,
+                        ).pushNamed(AuthFeature.forgotRoute),
+                        child: Text(
+                          'نسيت كلمة المرور؟',
+                          style: TextStyle(
+                            color: Midnight.action,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
