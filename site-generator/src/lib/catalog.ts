@@ -8,6 +8,9 @@ import { createMenuRepository } from '@/features/restaurant-catalog/data/menu-ap
 import { createOrdersRepository } from '@/features/restaurant-orders/data/orders-api';
 import { createRestaurantCartRepository } from '@/features/restaurant-cart/data/restaurant-cart-api';
 import { createStoreCatalogRepository } from '@/features/store-catalog/data/store-catalog-api';
+import { createBookingCatalogRepository } from '@/features/booking-catalog/data/booking-api';
+import { createAvailabilityRepository } from '@/features/booking-flow/data/availability-api';
+import { createBookingsRepository } from '@/features/my-bookings/data/bookings-api';
 import type { StoreCatalogRepository } from '@/features/store-catalog/domain/store-catalog-repository';
 import { serverTransport } from './app-auth';
 import { siteConfig } from './config';
@@ -54,4 +57,23 @@ export function browserCart() {
   return createCartRepository(
     createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
   );
+}
+
+/** The booking catalogue in the browser: the app's own endpoints, through the proxy. */
+export function browserBooking() {
+  return createBookingCatalogRepository(
+    createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
+  );
+}
+
+/** One service's calendar in the browser. */
+export function browserAvailability() {
+  return createAvailabilityRepository(
+    createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
+  );
+}
+
+/** The visitor's own bookings; `/bookings/me` is resolved to their id by the proxy. */
+export function browserBookings() {
+  return createBookingsRepository(createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }));
 }
