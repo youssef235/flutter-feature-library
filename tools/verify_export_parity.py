@@ -33,7 +33,16 @@ def extract_feature_list(source):
             metadata = json.load(handle)
     else:
         with zipfile.ZipFile(source) as archive:
-            metadata = json.loads(archive.read("build-metadata.json").decode("utf-8"))
+            names = archive.namelist()
+            member = "build-metadata.json" if "build-metadata.json" in names else None
+            if member is None:
+                # The export zips its tree under one folder named after the app,
+                # so the metadata sits one level down.
+                candidates = [name for name in names if name.endswith("/build-metadata.json")]
+                if len(candidates) != 1:
+                    raise ValueError("build-metadata.json is not at the archive root or in a single folder")
+                member = candidates[0]
+            metadata = json.loads(archive.read(member).decode("utf-8"))
     features = metadata.get("features")
     if not isinstance(features, list) or any(not isinstance(x, str) or not x for x in features):
         raise ValueError("build-metadata.json must contain a string-list 'features'")
@@ -53,6 +62,70 @@ def compare_feature_lists(expected, actual):
     if extra:
         parts.append("unexpected: " + ", ".join(extra))
     return "; ".join(parts)
+
+
+# What a site build needs from the export, on top of the feature list: the web
+# shell Flutter builds from, the PWA manifest a browser reads, the host headers
+# a static host applies, and the entry point the site is built with.
+WEB_FILES = ("web/index.html", "web/manifest.json", "web/_headers", "lib/main_generated.dart")
+
+
+def _read_text(path):
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        return handle.read()
+
+
+def _read_member(source, suffix):
+    """The text of the export file ending with [suffix], or None when absent.
+
+    The export is either a directory or a ZIP whose tree sits under one folder
+    named after the app, so a file is found by its path suffix.
+    """
+    if os.path.isdir(source):
+        for base, _dirs, files in os.walk(source):
+            for name in files:
+                full = os.path.join(base, name)
+                rel = os.path.relpath(full, source).replace(os.sep, "/")
+                if rel == suffix or rel.endswith("/" + suffix):
+                    return _read_text(full)
+        return None
+    with zipfile.ZipFile(source) as archive:
+        for member in archive.namelist():
+            if member == suffix or member.endswith("/" + suffix):
+                return archive.read(member).decode("utf-8", "replace")
+    return None
+
+
+def check_web_export(source, app_name):
+    """Return the reasons the export cannot be built and served as a site, or [].
+
+    A generated app is a website when the export carries the web shell, the
+    manifest names the app, and the entry point the site build uses is there.
+    The bundle is served under a path as well as at a domain root, so the base
+    href has to stay the placeholder Flutter replaces.
+    """
+    problems = []
+    texts = {}
+    missing = []
+    for name in WEB_FILES:
+        text = _read_member(source, name)
+        if text is None:
+            missing.append(name)
+        else:
+            texts[name] = text
+    if missing:
+        problems.append("missing from the export: " + ", ".join(missing))
+        return problems
+
+    if "$FLUTTER_BASE_HREF" not in texts["web/index.html"]:
+        problems.append("web/index.html has no $FLUTTER_BASE_HREF placeholder, so the site cannot be served under a path")
+
+    manifest = json.loads(texts["web/manifest.json"])
+    if manifest.get("name") != app_name:
+        problems.append("web/manifest.json names %r, not the app name %r" % (manifest.get("name"), app_name))
+    if not manifest.get("icons"):
+        problems.append("web/manifest.json carries no icons")
+    return problems
 
 
 def main(argv=None):
@@ -80,11 +153,17 @@ def main(argv=None):
                 sys.stderr.write(result.stdout + result.stderr)
                 return result.returncode
             actual = extract_feature_list(output)
-        mismatch = compare_feature_lists(selected, actual)
-        if mismatch:
-            print("FAIL source feature parity: " + mismatch, file=sys.stderr)
-            return 1
+            mismatch = compare_feature_lists(selected, actual)
+            if mismatch:
+                print("FAIL source feature parity: " + mismatch, file=sys.stderr)
+                return 1
+            problems = check_web_export(output, args.app_name)
         print("PASS source feature parity: " + ", ".join(selected))
+        if problems:
+            for problem in problems:
+                print("FAIL web export: " + problem, file=sys.stderr)
+            return 1
+        print("PASS web export: shell, manifest and site entry point present")
         return 0
     except (OSError, ValueError, KeyError, zipfile.BadZipFile, json.JSONDecodeError) as error:
         print("FAIL source feature parity: " + str(error), file=sys.stderr)
