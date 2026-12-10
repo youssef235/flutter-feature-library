@@ -49,6 +49,8 @@ export const paths = {
   support: hasComponent('support') || hasComponent('store_support') ? at('/support/') : null,
   /** Only `store_coupons` has a route an app token may use. */
   coupons: hasComponent('store_coupons') ? at('/coupons/') : null,
+  /** The store's search: the field in the bar and the page its results live on. */
+  search: hasComponent('store_search') ? at('/search/') : null,
   /** One store order, opened from the list. */
   order: hasComponent('store_orders')
     ? (number: string) => at(`/orders/${encodeURIComponent(number)}/`)

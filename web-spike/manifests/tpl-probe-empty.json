@@ -3,7 +3,19 @@
   "appId": "e17f50de-2bba-4b35-b918-853ac45da16e",
   "template": "store",
   "components": [
-    "auth"
+    "auth",
+    "profile",
+    "settings",
+    "store_catalog",
+    "store_cart",
+    "store_orders",
+    "store_favorites",
+    "store_coupons",
+    "store_support",
+    "loyalty",
+    "booking_catalog",
+    "booking_flow",
+    "my_bookings"
   ],
   "palette": {
     "name": "mono-vermilion",

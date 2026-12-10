@@ -33,6 +33,14 @@
       "customizable": []
     },
     {
+      "id": "store_search",
+      "requires": [
+        "store_catalog"
+      ],
+      "suggests": [],
+      "customizable": []
+    },
+    {
       "id": "store_cart",
       "requires": [
         "store_catalog"

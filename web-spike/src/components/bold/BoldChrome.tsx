@@ -33,6 +33,20 @@ export function BoldChrome({ storeName, palette, marquee, cartCount, children }:
           {storeName}
         </Link>
         <span className={styles.barLinks}>
+          {paths.search && (
+            <form className={styles.searchForm} action={paths.search} role="search">
+              <input
+                className={styles.searchInput}
+                type="search"
+                name="q"
+                placeholder="دوّر في المتجر"
+                aria-label="دوّر في المتجر"
+              />
+              <button className={styles.searchGo} type="submit">
+                دوّر
+              </button>
+            </form>
+          )}
           {paths.account && (
             <Link className={styles.cartPill} href={paths.account}>
               حسابي
