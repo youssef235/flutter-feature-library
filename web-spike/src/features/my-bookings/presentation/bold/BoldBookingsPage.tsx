@@ -12,6 +12,9 @@ import styles from '@/design/bold/site.module.css';
 
 type Props = { storeName: string; baked: BookingRecord[]; palette: BoldPalette };
 
+/** How long to wait for the app before saying so instead of spinning. */
+const TIMEOUT_MS = 8000;
+
 /** The person's own bookings: what is coming, where, and at what price. */
 export function BoldBookingsPage({ storeName, baked, palette }: Props) {
   const [bookings, setBookings] = useState<BookingRecord[]>(baked);
@@ -19,6 +22,11 @@ export function BoldBookingsPage({ storeName, baked, palette }: Props) {
 
   useEffect(() => {
     let active = true;
+    // A page that waits on the app forever reads as broken: after the timeout
+    // it says so, with the action that tries again.
+    const timer = setTimeout(() => {
+      if (active) setState('failed');
+    }, TIMEOUT_MS);
     browserBookings()
       .mine()
       .then((fresh) => {
@@ -28,13 +36,15 @@ export function BoldBookingsPage({ storeName, baked, palette }: Props) {
       })
       .catch(() => {
         if (active) setState('failed');
-      });
+      })
+      .finally(() => clearTimeout(timer));
     return () => {
       active = false;
+      clearTimeout(timer);
     };
   }, []);
 
-  const empty = state !== 'loading' && bookings.length === 0;
+  const empty = state === 'ready' && bookings.length === 0;
 
   return (
     <BoldChrome storeName={storeName} palette={palette} marquee={['حجوزاتي', storeName]} cartCount={0}>
@@ -58,6 +68,11 @@ export function BoldBookingsPage({ storeName, baked, palette }: Props) {
             <div className={styles.emptyState}>
               <h2 className={styles.emptyTitle}>مش قادرين نجيب حجوزاتك دلوقتي</h2>
               <p className={styles.emptyBody}>جرّب تحديث الصفحة بعد شوية.</p>
+              <div className={styles.emptyActions}>
+                <button className={styles.primary} type="button" onClick={() => window.location.reload()}>
+                  <span>جرّب تاني</span>
+                </button>
+              </div>
             </div>
           )}
 

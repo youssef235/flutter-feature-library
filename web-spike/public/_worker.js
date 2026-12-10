@@ -234,6 +234,57 @@ const RUNTIME_PAGES = [
   { match: /^\/services\/[^/]+\/?$/, asset: '/services/view/' },
 ];
 
+/**
+ * A feature page the app has switched off is not served at all.
+ *
+ * The app is the only thing that knows which features it runs, so it is asked:
+ * a feature it does not run answers 403 FEATURE_NOT_ENABLED, and a token type it
+ * does not take answers 403 WRONG_TOKEN_TYPE. Either way the page is not part of
+ * this site, and a visitor gets the site's own not-found page. A 401 means
+ * nobody has signed in yet, and a network failure proves nothing: both leave the
+ * page to the sign-in gate and the page's own error state.
+ */
+const FEATURE_ROUTES = [
+  { match: /^\/favorites\/?$/, feature: 'favorites' },
+  { match: /^\/coupons\/?$/, feature: 'coupons' },
+  { match: /^\/loyalty\/?$/, feature: 'loyalty' },
+  { match: /^\/support\/?$/, feature: 'support' },
+];
+
+/** The endpoint that proves a feature is on for this app and this person. */
+const FEATURE_PROBES = {
+  favorites: (userId) => `/favorites/${encodeURIComponent(userId)}`,
+  coupons: (userId) => `/coupons/${encodeURIComponent(userId)}`,
+  loyalty: (userId) => `/loyalty/${encodeURIComponent(userId)}`,
+  support: (userId) => `/support/${encodeURIComponent(userId)}/messages`,
+};
+
+const capabilities = new Map();
+
+async function featureEnabled(env, feature, session) {
+  const probe = FEATURE_PROBES[feature];
+  if (!probe || !session || !session.userId) return true;
+  const key = `${feature}:${session.userId}`;
+  if (capabilities.has(key)) return capabilities.get(key);
+  const apiBase = (env.BANNA_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
+  const appId = env.BANNA_APP_ID || DEFAULT_APP_ID;
+  try {
+    const response = await fetch(`${v1(apiBase)}${probe(session.userId)}`, {
+      headers: {
+        Authorization: `Bearer ${session.token}`,
+        Accept: 'application/json',
+        'X-App-Id': appId,
+      },
+    });
+    const body = response.status === 403 ? await response.text() : '';
+    const refused = response.status === 403 && /FEATURE_NOT_ENABLED|WRONG_TOKEN_TYPE/.test(body);
+    capabilities.set(key, !refused);
+    return !refused;
+  } catch {
+    return true;
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -264,6 +315,11 @@ export default {
     }
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
       return proxy(request, env, url);
+    }
+    const gated = FEATURE_ROUTES.find((entry) => entry.match.test(url.pathname));
+    if (gated && !(await featureEnabled(env, gated.feature, readSession(request)))) {
+      const missing = await env.ASSETS.fetch(new Request(new URL('/404.html', url.origin), request));
+      return new Response(missing.body, { status: 404, headers: missing.headers });
     }
     const response = await env.ASSETS.fetch(request);
     if (response.status === 404) {
