@@ -1,0 +1,29 @@
+{
+  "name": "banna-site-generator",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build:site": "node scripts/build-site.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "typescript": "5.9"
+  },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 111",
+    "safari >= 16.4"
+  ],
+  "description": "Builds one website from one site manifest.",
+  "engines": {
+    "node": ">=20.9"
+  }
+}
