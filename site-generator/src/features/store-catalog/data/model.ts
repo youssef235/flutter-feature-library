@@ -55,6 +55,8 @@ export function parseStoreHome(raw: unknown): StoreHome {
     storeName: text(source.storeName),
     categories: Array.isArray(source.categories) ? source.categories.map(parseCategory) : [],
     flashProducts: Array.isArray(source.flashProducts) ? source.flashProducts.map(parseProduct) : [],
+    newProducts: Array.isArray(source.newProducts) ? source.newProducts.map(parseProduct) : [],
+    featuredProducts: Array.isArray(source.featuredProducts) ? source.featuredProducts.map(parseProduct) : [],
   };
 }
 

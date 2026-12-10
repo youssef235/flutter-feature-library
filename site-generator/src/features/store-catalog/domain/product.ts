@@ -32,6 +32,10 @@ export type Category = {
 export type StoreHome = {
   storeName: string;
   categories: Category[];
+  /** The three rails the app's home answers with. A product may sit in more
+   *  than one of them, or in none. */
   flashProducts: Product[];
+  newProducts: Product[];
+  featuredProducts: Product[];
 };
 
