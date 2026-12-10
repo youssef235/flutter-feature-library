@@ -43,6 +43,12 @@ export const paths = {
     ? (id: string) => at(`/services/${encodeURIComponent(id)}/slots/`)
     : null,
   bookings: hasComponent('my_bookings') ? at('/bookings/') : null,
+  /** The person's own pages: saved items, points, the shop's inbox, coupons. */
+  favorites: hasComponent('favorites') || hasComponent('store_favorites') ? at('/favorites/') : null,
+  loyalty: hasComponent('loyalty') ? at('/loyalty/') : null,
+  support: hasComponent('support') || hasComponent('store_support') ? at('/support/') : null,
+  /** Only `store_coupons` has a route an app token may use. */
+  coupons: hasComponent('store_coupons') ? at('/coupons/') : null,
   /** One store order, opened from the list. */
   order: hasComponent('store_orders')
     ? (number: string) => at(`/orders/${encodeURIComponent(number)}/`)

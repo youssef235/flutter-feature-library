@@ -121,30 +121,42 @@
       },
       {
         "id": "store_favorites",
-        "built": false,
+        "built": true,
         "requires": [
           "store_catalog"
         ],
-        "routes": [],
-        "owns": []
+        "routes": [
+          "favorites/page.tsx"
+        ],
+        "owns": [
+          "/favorites/"
+        ]
       },
       {
         "id": "store_coupons",
-        "built": false,
+        "built": true,
         "requires": [
           "store_cart"
         ],
-        "routes": [],
-        "owns": []
+        "routes": [
+          "coupons/page.tsx"
+        ],
+        "owns": [
+          "/coupons/"
+        ]
       },
       {
         "id": "store_support",
-        "built": false,
+        "built": true,
         "requires": [
           "auth"
         ],
-        "routes": [],
-        "owns": []
+        "routes": [
+          "support/page.tsx"
+        ],
+        "owns": [
+          "/support/"
+        ]
       }
     ],
     "restaurant": [
@@ -205,12 +217,16 @@
       },
       {
         "id": "favorites",
-        "built": false,
+        "built": true,
         "requires": [
           "catalog"
         ],
-        "routes": [],
-        "owns": []
+        "routes": [
+          "favorites/page.tsx"
+        ],
+        "owns": [
+          "/favorites/"
+        ]
       },
       {
         "id": "rating",
@@ -239,23 +255,32 @@
           "cart"
         ],
         "routes": [],
-        "owns": []
+        "owns": [],
+        "note": "no route an app token may use; a website cannot serve this component"
       },
       {
         "id": "loyalty",
-        "built": false,
+        "built": true,
         "requires": [],
-        "routes": [],
-        "owns": []
+        "routes": [
+          "loyalty/page.tsx"
+        ],
+        "owns": [
+          "/loyalty/"
+        ]
       },
       {
         "id": "support",
-        "built": false,
+        "built": true,
         "requires": [
           "auth"
         ],
-        "routes": [],
-        "owns": []
+        "routes": [
+          "support/page.tsx"
+        ],
+        "owns": [
+          "/support/"
+        ]
       }
     ],
     "bookings": [
