@@ -1489,7 +1489,8 @@ class _BookingDialogState extends State<_BookingDialog> {
       error: _error,
       rows: [
         ('الحالة', b.state.label),
-        ('العميل', _orDash(b.customerId)),
+        ('العميل', _orDash(b.customerName)),
+        if (b.customerPhone.isNotEmpty) ('التليفون', b.customerPhone),
         ('الخدمة', _orDash(b.serviceName)),
         ('الأخصائي', _orDash(b.specialistName)),
         ('الفرع', _orDash(b.venueName)),

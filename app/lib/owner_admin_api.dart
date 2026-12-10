@@ -316,6 +316,8 @@ class OwnerOrder {
     required this.total,
     required this.customerId,
     required this.placedAt,
+    this.customerName = '',
+    this.customerPhone = '',
   });
 
   /// `store` or `restaurant`.
@@ -327,8 +329,13 @@ class OwnerOrder {
   final String status;
   final num total;
 
-  /// The account id; the customers page turns it into a name when it can.
+  /// The account id. Kept for links; the table shows the name.
   final String customerId;
+
+  /// `customer: {name, phone}`. Empty when the server sends no customer block
+  /// (an older server sends the id in `customer`, which is not a name).
+  final String customerName;
+  final String customerPhone;
 
   /// ISO instant, shown as the server sent it.
   final String placedAt;
@@ -347,6 +354,8 @@ class OwnerOrder {
     total: _num(j, 'total'),
     customerId: _str(j, 'userId'),
     placedAt: _str(j, 'placedAt'),
+    customerName: _str(_map(j, 'customer'), 'name'),
+    customerPhone: _str(_map(j, 'customer'), 'phone'),
   );
 
   /// The PATCH answer: the same order under the names that route uses —
@@ -359,6 +368,8 @@ class OwnerOrder {
     total: _num(j, 'total'),
     customerId: _str(j, 'userId'),
     placedAt: _str(j, 'placedOn'),
+    customerName: _str(_map(j, 'customer'), 'name'),
+    customerPhone: _str(_map(j, 'customer'), 'phone'),
   );
 }
 

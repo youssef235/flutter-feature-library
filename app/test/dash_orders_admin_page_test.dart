@@ -17,16 +17,23 @@ AppProject _app() => AppProject(
   createdAt: 0,
 );
 
-OwnerOrder _order(String number, {num total = 250, String status = 'placed'}) =>
-    OwnerOrder(
-      source: 'store',
-      id: 'o-$number',
-      number: number,
-      status: status,
-      total: total,
-      customerId: 'u1',
-      placedAt: '2026-12-01T20:15:00Z',
-    );
+OwnerOrder _order(
+  String number, {
+  num total = 250,
+  String status = 'placed',
+  String customerName = '',
+  String customerPhone = '',
+}) => OwnerOrder(
+  source: 'store',
+  id: 'o-$number',
+  number: number,
+  status: status,
+  total: total,
+  customerId: 'u1',
+  placedAt: '2026-12-01T20:15:00Z',
+  customerName: customerName,
+  customerPhone: customerPhone,
+);
 
 void main() {
   testWidgets('the orders page lists what the server sent and asks for a page', (
@@ -59,6 +66,43 @@ void main() {
     expect(find.text('#1001'), findsOneWidget);
     expect(find.text('#1002'), findsOneWidget);
     expect(find.text('مطعم'), findsNothing);
+  });
+
+  testWidgets('the customer column is the name over the phone, never the id', (
+    tester,
+  ) async {
+    final api = FakeOwnerAdminApi()
+      ..ordersPage = Paged(
+        items: [
+          _order('#1001', customerName: 'يوسف نادر', customerPhone: '+201122118779'),
+          _order('#1002'),
+        ],
+        page: 0,
+        size: 20,
+        total: 2,
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: DashOrdersAdminPage(
+              t: Dash.of(context),
+              app: _app(),
+              store: AppsStore.memory(api: MemoryAppsApi()),
+              api: api,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('يوسف نادر'), findsOneWidget);
+    expect(find.text('+201122118779'), findsOneWidget);
+    // An order the server sent no customer for reads as a dash, and the
+    // account id is never drawn as if it were a name.
+    expect(find.text('u1'), findsNothing);
+    expect(find.text('—'), findsWidgets);
   });
 
   testWidgets('one page of a longer list: next is live, previous is not', (

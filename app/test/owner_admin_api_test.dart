@@ -112,6 +112,50 @@ void main() {
     expect(blank.customerPhone, '');
   });
 
+  test('an order carries the customer name and phone the server joins in',
+      () async {
+    reply = {
+      'items': [
+        {
+          'id': 'o1',
+          'number': '#1001',
+          'source': 'store',
+          'status': 'placed',
+          'total': 250,
+          'userId': 'u9',
+          'placedAt': '2026-12-01T20:15:00Z',
+          'customer': {'name': 'يوسف نادر', 'phone': '+201122118779'},
+        },
+        {
+          'id': 'o2',
+          'number': '#1002',
+          'source': 'restaurant',
+          'status': 'placed',
+          'total': 90,
+          'userId': 'u10',
+          'placedAt': '2026-12-01T21:00:00Z',
+          // An older server sends the account id here, not a customer block.
+          'customer': 'au_u10',
+        },
+      ],
+      'page': 0,
+      'size': 20,
+      'total': 2,
+    };
+
+    final all = await api.orders('app1');
+    final named = all.items.first;
+    expect(named.customerId, 'u9');
+    expect(named.customerName, 'يوسف نادر');
+    expect(named.customerPhone, '+201122118779');
+    // A bare id in `customer` is not a name: it reads empty, so the table
+    // draws a dash instead of an account id.
+    final legacy = all.items.last;
+    expect(legacy.customerId, 'u10');
+    expect(legacy.customerName, '');
+    expect(legacy.customerPhone, '');
+  });
+
   test('a booking detail is read from its own route', () async {
     reply = {
       'id': 'b1',

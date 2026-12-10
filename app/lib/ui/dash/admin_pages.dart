@@ -559,7 +559,12 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
                   cells: [
                     ownerCell(t, _orDash(o.number), flex: 2, strong: true),
                     ownerCell(t, o.sourceLabel, flex: 2),
-                    ownerCell(t, _orDash(o.customerId), flex: 2),
+                    ownerCustomerCell(
+                      t,
+                      name: o.customerName,
+                      phone: o.customerPhone,
+                      flex: 2,
+                    ),
                     ownerCell(t, '${dashDigits('${o.total}')} ج', flex: 2),
                     ownerCell(
                       t,
