@@ -63,6 +63,7 @@ import 'shell/embed_session.dart';
 import 'build_config.dart';
 import 'connectors/core_connector.dart';
 import 'connectors/connector.dart';
+import 'host/feature_hooks.g.dart';
 import 'connectors/connector_host.dart';
 import 'connectors/connectors.g.dart';
 import 'ui/dash/apps_page.dart';
@@ -918,6 +919,10 @@ class _BannaAppState extends State<BannaApp> {
       },
     ).mount();
     _connectorHost.mountAll({for (final f in widget.features) f.id});
+    // Apply the appearance choice saved on this device now that its listener
+    // exists, the same step the generated app runs: without it a preview
+    // opened light however «المظهر» was left.
+    announceThemeMode(widget.features);
     // A preview login changes which user the store data belongs to: reload
     // the store group with the au_ id on open, forget it on exit.
     // The core group (settings, notifications) is per user too and was
