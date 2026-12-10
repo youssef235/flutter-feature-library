@@ -22,7 +22,9 @@ export function useLiveProduct(initial: Product): Product {
     browserCatalog()
       .product(initial.id)
       .then((fresh) => {
-        if (active) setProduct(fresh);
+        // A 200 carrying junk must never replace a good product with a blank
+        // one: only a record that identifies itself is accepted.
+        if (active && fresh.id && fresh.name) setProduct(fresh);
       })
       .catch(() => {
         /* keep the built content */
