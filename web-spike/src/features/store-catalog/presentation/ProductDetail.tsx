@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import { formatCount, formatPrice, formatRating } from '../domain/format';
+import { formatCount, formatPrice, formatRating, arabicDigits } from '../domain/format';
 import type { Product } from '../domain/product';
 import { ProductBuyBar } from './ProductBuyBar';
 import { ProductMedia } from './ProductMedia';
 import { ProductSpecs } from './ProductSpecs';
 import { useLiveProduct } from './useLiveProduct';
 import { colorSwatch } from './colorSwatch';
+import { useCart } from '@/features/store-cart/presentation/useCart';
 import { CartIcon, ChevronIcon, StarIcon } from './icons';
 import styles from './ProductDetail.module.css';
 
@@ -32,9 +33,16 @@ export function ProductDetail({ product: initialProduct, related, footer }: Prop
   const color = colorChoice ?? product.colors[0] ?? null;
   const [quantity, setQuantity] = useState(1);
   const [notice, setNotice] = useState<string | null>(null);
+  const { count, add } = useCart();
 
-  const addToCart = () => {
-    setNotice('اتضاف للسلة');
+  const addToCart = async () => {
+    const added = await add({
+      productId: product.id,
+      quantity,
+      sizeLabel: size ?? undefined,
+      colorLabel: color ?? undefined,
+    });
+    setNotice(added ? 'اتضاف للسلة' : 'مش قادر أضيف للسلة دلوقتي');
     window.setTimeout(() => setNotice(null), 2200);
   };
 
@@ -45,9 +53,10 @@ export function ProductDetail({ product: initialProduct, related, footer }: Prop
           <ChevronIcon />
         </Link>
         <span className={styles.barTitle}>تفاصيل المنتج</span>
-        <button type="button" className={styles.cart} aria-label="السلة">
+        <Link className={styles.cart} href="/cart/" aria-label="السلة">
           <CartIcon />
-        </button>
+          {count > 0 && <span className={styles.cartBadge}>{arabicDigits(String(count))}</span>}
+        </Link>
       </header>
 
       <div className={styles.body}>

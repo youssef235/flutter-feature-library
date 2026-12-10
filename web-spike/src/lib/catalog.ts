@@ -3,6 +3,7 @@
  * transport the repository runs on. Everything else receives the port.
  */
 
+import { createCartRepository } from '@/features/store-cart/data/store-cart-api';
 import { createStoreCatalogRepository } from '@/features/store-catalog/data/store-catalog-api';
 import type { StoreCatalogRepository } from '@/features/store-catalog/domain/store-catalog-repository';
 import { serverTransport } from './app-auth';
@@ -17,6 +18,13 @@ export function serverCatalog(): StoreCatalogRepository {
 /** In the browser: same endpoints, through the site's own `/api` proxy. */
 export function browserCatalog(): StoreCatalogRepository {
   return createStoreCatalogRepository(
+    createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
+  );
+}
+
+/** The cart in the browser: same app endpoints, user id resolved by the proxy. */
+export function browserCart() {
+  return createCartRepository(
     createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
   );
 }

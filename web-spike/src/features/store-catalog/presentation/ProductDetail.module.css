@@ -43,6 +43,7 @@
 }
 
 .cart {
+  position: relative;
   display: grid;
   place-items: center;
   width: 44px;
@@ -51,6 +52,22 @@
   background: none;
   color: var(--color-ink);
   cursor: pointer;
+}
+
+.cartBadge {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-bg);
+  font-size: 10px;
+  font-weight: 700;
 }
 
 /* --- layout ---------------------------------------------------------- */

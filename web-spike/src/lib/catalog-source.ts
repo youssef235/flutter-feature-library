@@ -4,8 +4,13 @@
  * One pass over the app's own store API, cached for the build, so every page
  * is generated from the same snapshot and the number of API calls stays flat
  * as pages grow.
+ *
+ * A build never fails because the API is asleep: the live API is tried first,
+ * and the committed snapshot answers when it does not. Every page then
+ * refreshes itself from the API in the browser.
  */
 
+import snapshot from '@/data/catalog-snapshot.json';
 import type { Category, Product } from '@/features/store-catalog/domain/product';
 import { relatedFrom } from '@/features/store-catalog/domain/store-catalog-repository';
 import { serverCatalog } from './catalog';
@@ -18,7 +23,7 @@ export type Catalog = {
 
 let cached: Promise<Catalog> | null = null;
 
-async function build(): Promise<Catalog> {
+async function fromApi(): Promise<Catalog> {
   const store = serverCatalog();
   const home = await store.home();
   const categories = await Promise.all(
@@ -44,6 +49,19 @@ async function build(): Promise<Catalog> {
   }
 
   return { storeName: home.storeName, categories, products };
+}
+
+async function build(): Promise<Catalog> {
+  try {
+    const catalog = await fromApi();
+    console.info('[catalog] built from the live API');
+    return catalog;
+  } catch (error) {
+    console.warn(
+      `[catalog] live API unavailable (${(error as Error).message}); building from the committed snapshot`,
+    );
+    return snapshot as unknown as Catalog;
+  }
 }
 
 export function loadCatalog(): Promise<Catalog> {
