@@ -49,80 +49,76 @@ export function BoldAuthPage({ palette, mode }: Props) {
         </Link>
       </header>
 
-      <section className={styles.stage}>
-        <div className={styles.column}>
-          <aside className={styles.aside}>
-            <p className={styles.label}>الحساب</p>
-            <h1 className={styles.masthead}>{title}</h1>
-            <p className={styles.blockSub}>
-              {signingUp ? 'اسمك وبريدك وكلمة سر من ٦ حروف على الأقل.' : 'بريدك وكلمة السر اللي سجّلت بيها.'}
-            </p>
-          </aside>
-        </div>
+      <section className={styles.authWrap}>
+        <p className={styles.authKicker}>الحساب</p>
+        <h1 className={styles.authTitle}>{title}</h1>
+        <p className={styles.authSub}>
+          {signingUp
+            ? 'اسمك وبريدك وكلمة سر من ٦ حروف على الأقل، وتبقى سلة مشترياتك معاك في كل زيارة.'
+            : 'بريدك وكلمة السر اللي سجّلت بيهم، وسلتك تستناك زي ما سيبتها.'}
+        </p>
 
-        <div className={styles.flow}>
-            <form className={styles.fields} onSubmit={submit}>
-              {signingUp && (
-                <div className={styles.field}>
-                  <label className={styles.fieldLabel} htmlFor="displayName">
-                    الاسم
-                  </label>
-                  <input
-                    id="displayName"
-                    className={styles.input}
-                    value={displayName}
-                    onChange={(event) => setDisplayName(event.target.value)}
-                    required
-                    autoComplete="name"
-                  />
-                </div>
-              )}
-              <div className={styles.field}>
-                <label className={styles.fieldLabel} htmlFor="email">
-                  البريد
-                </label>
-                <input
-                  id="email"
-                  className={styles.input}
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  required
-                  autoComplete="email"
-                  dir="ltr"
-                />
-              </div>
-              <div className={styles.field}>
-                <label className={styles.fieldLabel} htmlFor="password">
-                  كلمة السر
-                </label>
-                <input
-                  id="password"
-                  className={styles.input}
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  required
-                  minLength={signingUp ? 6 : undefined}
-                  autoComplete={signingUp ? 'new-password' : 'current-password'}
-                  dir="ltr"
-                />
-              </div>
+        <form className={styles.fields} onSubmit={submit}>
+          {signingUp && (
+            <div className={styles.field}>
+              <label className={styles.fieldLabel} htmlFor="displayName">
+                الاسم
+              </label>
+              <input
+                id="displayName"
+                className={styles.input}
+                value={displayName}
+                onChange={(event) => setDisplayName(event.target.value)}
+                required
+                autoComplete="name"
+              />
+            </div>
+          )}
+          <div className={styles.field}>
+            <label className={styles.fieldLabel} htmlFor="email">
+              البريد
+            </label>
+            <input
+              id="email"
+              className={styles.input}
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              autoComplete="email"
+              dir="ltr"
+            />
+          </div>
+          <div className={styles.field}>
+            <label className={styles.fieldLabel} htmlFor="password">
+              كلمة السر
+            </label>
+            <input
+              id="password"
+              className={styles.input}
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              minLength={signingUp ? 6 : undefined}
+              autoComplete={signingUp ? 'new-password' : 'current-password'}
+              dir="ltr"
+            />
+          </div>
 
-              {error && <p className={styles.error}>{error}</p>}
+          {error && <p className={styles.error}>{error}</p>}
 
-              <button className={styles.primary} type="submit" disabled={busy}>
-                <span>{busy ? '…' : title}</span>
-              </button>
+          <button className={styles.primary} type="submit" disabled={busy}>
+            <span>{busy ? '…' : title}</span>
+          </button>
+        </form>
 
-              <p className={styles.note}>
-                {signingUp ? 'عندك حساب بالفعل؟ ' : 'أول مرة هنا؟ '}
-                <Link href={(signingUp ? paths.signIn : paths.signUp) ?? paths.home}>
-                  {signingUp ? 'سجّل دخول' : 'افتح حساب'}
-                </Link>
-              </p>
-            </form>
-        </div>
+        <p className={styles.authSwitch}>
+          {signingUp ? 'عندك حساب بالفعل؟ ' : 'أول مرة هنا؟ '}
+          <Link href={(signingUp ? paths.signIn : paths.signUp) ?? paths.home}>
+            {signingUp ? 'سجّل دخول' : 'افتح حساب'}
+          </Link>
+        </p>
       </section>
     </div>
   );

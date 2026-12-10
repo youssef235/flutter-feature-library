@@ -84,7 +84,7 @@ export function BoldAddressesPage({ palette }: { palette: BoldPalette }) {
             <p className={styles.label}>الحساب</p>
             <h1 className={styles.masthead}>العناوين</h1>
             <p className={styles.blockSub}>
-              {rows ? `${rows.length} عنوان محفوظ` : '…'}
+              {rows === null ? 'العنوان اللي بتختاره بيوصل عليه الطلب.' : rows.length === 0 ? 'مفيش عنوان محفوظ بعد.' : `${rows.length} عنوان محفوظ`}
             </p>
             {paths.account && (
               <Link className={styles.backLink} href={paths.account}>
@@ -97,14 +97,34 @@ export function BoldAddressesPage({ palette }: { palette: BoldPalette }) {
         <div className={styles.flow}>
             {loading && <p className={styles.note}>…</p>}
             {!loading && !session?.signedIn && (
-              <p className={styles.note}>
-                محتاج تسجّل دخول الأول. <Link href={paths.signIn ?? paths.home}>تسجيل الدخول</Link>
-              </p>
+              <div className={styles.emptyState}>
+                <h2 className={styles.emptyTitle}>عناوينك بتتحفظ هنا</h2>
+                <p className={styles.emptyBody}>
+                  سجّل دخولك مرة واحدة، وبعدها كل عنوان بتضيفه يفضل محفوظ ويظهرلك في الشحن بدل ما تكتبه كل مرة.
+                </p>
+                <div className={styles.emptyActions}>
+                  <Link className={styles.primary} href={paths.signIn ?? paths.home}>
+                    <span>تسجيل الدخول</span>
+                  </Link>
+                  {paths.signUp && (
+                    <Link className={styles.backLink} href={paths.signUp}>
+                      أو افتح حساب جديد
+                    </Link>
+                  )}
+                </div>
+              </div>
             )}
             {session?.signedIn && (
               <>
                 <div className={styles.entries}>
-                  {rows?.length === 0 && <p className={styles.note}>مفيش عناوين محفوظة لسه.</p>}
+                  {rows?.length === 0 && (
+                    <div className={styles.emptyState}>
+                      <h2 className={styles.emptyTitle}>لسه مفيش عنوان</h2>
+                      <p className={styles.emptyBody}>
+                        اكتب عنوان واحد تحت، وده اللي هنوصل عليه. تقدر تضيف أكتر من عنوان وتختار الافتراضي.
+                      </p>
+                    </div>
+                  )}
                   {rows?.map((row) => (
                     <div className={styles.entry} key={row.id}>
                       <div className={styles.entryBody}>
