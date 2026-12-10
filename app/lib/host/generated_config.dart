@@ -64,12 +64,15 @@ class GeneratedConfig {
 
   /// The message when the [composed] feature ids do not fit [template], or
   /// null. A template owns the groups of its preset's components; core and
-  /// shared features fit every template. (compose checks this at build time
-  /// too; this catches a build that skipped it.)
+  /// shared features fit every template. An open template (the empty app)
+  /// owns no group, so it takes the features of any group - the same
+  /// exception compose applies at build time. (compose checks this at build
+  /// time too; this catches a build that skipped it.)
   static String? consistencyErrorFor({
     required String template,
     required Iterable<String> composed,
   }) {
+    if (Presets.byId(template)?.openComponents ?? false) return null;
     const open = {'core', 'shared'};
     final own = {
       for (final c in Presets.byId(template)?.components ?? const <String>[])

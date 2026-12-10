@@ -97,6 +97,34 @@ void main() {
   });
 
   group('generated app run time check', () {
+    test('an open template takes any group at run time too', () {
+      const mixed = ['auth', 'store_catalog', 'store_cart', 'booking_flow'];
+      expect(
+        GeneratedConfig.consistencyErrorFor(template: 'blank', composed: mixed),
+        isNull,
+      );
+      // The build-time gate agrees, so a composed build always boots.
+      expect(templateMismatch(mixed, 'blank', deps), isNull);
+    });
+
+    test('a closed template still refuses another group at run time', () {
+      expect(
+        GeneratedConfig.consistencyErrorFor(
+          template: 'store',
+          composed: const ['auth', 'store_catalog', 'booking_flow'],
+        ),
+        isNotNull,
+      );
+      expect(
+        templateMismatch(
+          const ['auth', 'store_catalog', 'booking_flow'],
+          'store',
+          deps,
+        ),
+        isNotNull,
+      );
+    });
+
     test('agreeing ids pass', () {
       expect(
         GeneratedConfig.consistencyErrorFor(
