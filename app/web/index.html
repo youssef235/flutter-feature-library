@@ -64,31 +64,69 @@
     @keyframes boot-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(330%); } }
     @media (prefers-reduced-motion: reduce) { #boot .bar span { animation: none; width: 100%; } }
     #boot.gone { opacity: 0; pointer-events: none; }
+
+    /* Never a blank screen. If the engine has not produced a frame after 18s,
+       or a script throws, the splash stays where it is and this message opens
+       under it, with the address to open somewhere the app can run. */
+    #boot-slow { display: none; margin-top: 4px; max-width: 300px; text-align: center; }
+    #boot.stuck #boot-slow { display: block; }
+    #boot.stuck .bar span { animation: none; width: 100%; background: #b9c8e6; }
+    #boot-slow p { margin: 6px 0; font-size: 13.5px; line-height: 1.5; color: #47536b; }
+    #boot-slow a {
+      display: inline-block; margin-top: 8px; padding: 9px 16px; border-radius: 999px;
+      background: #2f6bff; color: #fff; font-size: 13.5px; font-weight: 600;
+      text-decoration: none;
+    }
+    #boot-slow code { font-size: 12px; word-break: break-all; color: #1b2a4a; }
   </style>
 </head>
 <body>
   <div id="boot" role="status" aria-live="polite">
     <div class="name">بَنّاء</div>
     <div class="bar"><span></span></div>
+    <div id="boot-slow">
+      <p>الموقع بياخد وقت أطول من المعتاد على المتصفح ده.</p>
+      <p>افتح اللينك من Safari أو Chrome:</p>
+      <p><code id="boot-url"></code></p>
+      <a id="boot-open" href="#" target="_blank" rel="noopener">افتح في المتصفح</a>
+    </div>
   </div>
   <script>
-    // The splash goes away on the engine's own first frame, never on a timer
-    // alone. The timer is only a last resort so a broken bundle cannot leave
-    // a spinner over a dead page forever.
+    // The splash goes away on the engine's own first frame and on nothing else.
+    // It used to also hide on a 20s timer, which is how a dead bundle turned
+    // into a blank black screen with no logo and no way forward: the engine
+    // never drew, the timer fired anyway, and the page was empty. Now a slow or
+    // broken start keeps the splash and shows the message under it instead.
     window.__splashPaintedAt = performance.now();
     (function () {
       var gone = false;
+      var warned = false;
+      function el() { return document.getElementById('boot'); }
       function hide() {
         if (gone) return;
         gone = true;
-        var el = document.getElementById('boot');
-        if (!el) return;
-        el.classList.add('gone');
+        var b = el();
+        if (!b) return;
+        b.classList.add('gone');
         window.__splashHiddenAt = performance.now();
-        setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 250);
+        setTimeout(function () { if (b && b.parentNode) b.parentNode.removeChild(b); }, 250);
+      }
+      function stuck(why) {
+        if (gone || warned) return;
+        warned = true;
+        var b = el();
+        if (!b) return;
+        b.classList.add('stuck');
+        window.__bootStuck = why;
       }
       window.addEventListener('flutter-first-frame', hide);
-      setTimeout(hide, 20000);
+      window.addEventListener('error', function (e) { stuck('error: ' + (e && e.message)); });
+      window.addEventListener('unhandledrejection', function () { stuck('rejection'); });
+      setTimeout(function () { stuck('no-first-frame'); }, 18000);
+      var u = document.getElementById('boot-url');
+      var a = document.getElementById('boot-open');
+      if (u) u.textContent = location.href;
+      if (a) a.href = location.href;
     })();
   </script>
   <!--
