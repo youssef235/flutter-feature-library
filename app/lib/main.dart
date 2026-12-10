@@ -112,6 +112,12 @@ Future<void> main() async {
   // A template preview shows the app's own data, and the template's sample
   // data only where the app has none yet (owner decision, 7 Dec).
   final previewMode = embed != null;
+  // `?screen=login`: the preview starts on the app's own sign-in screens. No
+  // preview customer is signed in, so the owner sees the login and
+  // «نسيت كلمة المرور» their customers get. Preview-only, and it never touches
+  // the owner's platform session.
+  final authPreview = embed?.authPreview ?? false;
+  Connector.previewSignOutAllowed = authPreview;
   // The banners strip belongs only to an app that picked the feature. A
   // generated app carries its list at build time; a preview carries the
   // owner's selection in `?f=` (and a bare template preview carries none).
@@ -160,7 +166,10 @@ Future<void> main() async {
   // gate, was too late: a feature that loads at start called with the
   // owner's token (or none), took a 401, and the app showed its own sign-in
   // screen with «انتهت الجلسة» instead of the app.
-  if (embed?.ownerAppId != null && !embedIsFramed() && apiClient != null) {
+  if (embed?.ownerAppId != null &&
+      !embedIsFramed() &&
+      apiClient != null &&
+      !authPreview) {
     final own = ownerTokenHere();
     if (own != null) {
       apiClient.bearerToken = own;
@@ -252,10 +261,17 @@ Future<void> main() async {
       ),
       repository: apiClient == null
           ? null
-          : SpringBootAuthRepository(
-              apiClient: apiClient,
-              basePath: BuildConfig.authBasePath,
-            ),
+          // On the sign-in preview the customers are the previewed app's own,
+          // so the screens call that app's pool, not the platform's.
+          : (authPreview && embed?.ownerAppId != null
+                ? SpringBootAuthRepository.forApp(
+                    apiClient: apiClient,
+                    appId: embed!.ownerAppId!,
+                  )
+                : SpringBootAuthRepository(
+                    apiClient: apiClient,
+                    basePath: BuildConfig.authBasePath,
+                  )),
     )..init(context),
     ProfileFeature(
       repository: apiClient == null
@@ -1131,6 +1147,9 @@ class _BannaAppState extends State<BannaApp> {
                   // Opened on its own, with no page around it: the sign-in
                   // already happened in main(), before the features mounted.
                   if (PreviewSession.userId != null) return;
+                  // The sign-in screens preview: no preview customer, so the
+                  // app stays signed out and shows its own login.
+                  if (widget.embed?.authPreview ?? false) return;
                   // Opened on its own, with no page around it: sign in from
                   // this origin's own session, the same call the preview
                   // panel makes. No owner token crosses into a frame here.
@@ -1149,9 +1168,20 @@ class _BannaAppState extends State<BannaApp> {
                 }
                 final appId = PreviewSession.appIds[id];
                 if (appId == null || client == null) return;
+                if (widget.embed?.authPreview ?? false) return;
                 await PreviewSession.start(api: client, appId: appId);
               },
               builder: (_) {
+                // `?screen=login`: the app's own sign-in screens, signed out,
+                // so the owner sees the login and «نسيت كلمة المرور» their
+                // customers get. No preview customer is signed in and the
+                // owner's platform session is never touched.
+                if (widget.embed?.authPreview ?? false) {
+                  final auth = widget.features
+                      .whereType<AuthFeature>()
+                      .firstOrNull;
+                  if (auth != null) return PreviewAuthScreens(auth: auth);
+                }
                 // Same rule as the generated app: a template with no "المزيد"
                 // tab carries those rows under the account tab, and a build
                 // with no profile screen keeps the tab instead of losing them.
@@ -1503,4 +1533,24 @@ class _GoHomeState extends State<_GoHome> {
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// The previewed app's own auth screens (`?screen=login`): the login, the
+/// register and «نسيت كلمة المرور», over the app's own customer pool.
+class PreviewAuthScreens extends StatelessWidget {
+  const PreviewAuthScreens({super.key, required this.auth});
+
+  final AuthFeature auth;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    key: const Key('preview.auth'),
+    debugShowCheckedModeBanner: false,
+    locale: const Locale('ar'),
+    supportedLocales: const [Locale('ar'), Locale('en')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    theme: AppTheme.light(),
+    initialRoute: AuthFeature.loginRoute,
+    routes: auth.routes,
+  );
 }

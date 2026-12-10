@@ -8,6 +8,12 @@ import 'package:material_ui/material_ui.dart' show NavigatorState;
 /// composed feature list. Inside a connector every other partner stays
 /// optional: a missing partner is ignored without a crash.
 abstract class Connector {
+  /// Set by the preview when it started on the app's own sign-in screens
+  /// (`?screen=login`). The customer signed in there has a real account of
+  /// their own, so «تسجيل الخروج» ends it instead of explaining that a preview
+  /// account cannot be ended.
+  static bool previewSignOutAllowed = false;
+
   /// Stable name, for logs and tests. It is also the loader group whose
   /// per-user data [loadFor] loads.
   String get id;

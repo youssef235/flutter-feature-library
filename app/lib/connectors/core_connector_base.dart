@@ -95,7 +95,7 @@ base class PlainCoreConnector extends Connector {
   /// leaves the preview and never ends the owner's platform session.
   void handleSignOutRequest() {
     final nav = navigator();
-    if (embedded) {
+    if (embedded && !Connector.previewSignOutAllowed) {
       // The tabs are the first route, so popping to it changes nothing, and
       // the preview's customer has no sign-in to end: the button says why
       // instead of staying silent under the tap.

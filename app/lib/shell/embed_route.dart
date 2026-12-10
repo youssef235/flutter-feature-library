@@ -15,8 +15,9 @@ class EmbedRoute {
     this.templateId,
     this.features,
     this.look,
-    this.ownerAppId,
-  );
+    this.ownerAppId, {
+    this.authPreview = false,
+  });
 
   /// Path prefix inside the URL fragment.
   static const String prefix = '/preview-embed/';
@@ -35,6 +36,13 @@ class EmbedRoute {
   /// The app's own look from `?m=&p=&s=&c=&b=` (mode and four `RRGGBB`
   /// colors). Empty when the URL carries none: the template's look is shown.
   final Map<String, String> look;
+
+  /// `?screen=login`: the preview starts on the app's own sign-in screens
+  /// instead of signing a preview customer in, so an owner can see the login
+  /// and «نسيت كلمة المرور» their customers get before they build. It is a
+  /// preview-only switch: a generated app never reads it, and it never touches
+  /// the owner's platform session.
+  final bool authPreview;
 
   /// The owner's own app from `?a=<appId>`. The preview then signs in as a
   /// customer of THAT app, so it shows the app's real store name, catalog
@@ -212,12 +220,14 @@ class EmbedRoute {
     final templateId = templateIdFor(raw);
     List<String>? features;
     String? ownerAppId;
+    var authPreview = false;
     var look = <String, String>{};
     if (templateId != null && q >= 0) {
       try {
         final query = Uri.splitQueryString(rest.substring(q + 1));
         final a = query['a']?.trim();
         if (a != null && _appId.hasMatch(a)) ownerAppId = a;
+        authPreview = query['screen']?.trim() == 'login';
         final list = query['f'];
         if (list != null) {
           features = validFeatures(templateId, list.split(',').take(60));
@@ -241,7 +251,14 @@ class EmbedRoute {
         look = <String, String>{};
       }
     }
-    return EmbedRoute._(raw, templateId, features, look, ownerAppId);
+    return EmbedRoute._(
+      raw,
+      templateId,
+      features,
+      look,
+      ownerAppId,
+      authPreview: authPreview,
+    );
   }
 
   /// The URL for one app: its features and its own look.
