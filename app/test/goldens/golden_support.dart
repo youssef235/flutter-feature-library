@@ -53,6 +53,25 @@ Future<void> loadGoldenFonts() async {
   await icons.load();
 }
 
+/// What "byte for byte" means here, exactly.
+///
+/// The comparison uses flutter_test's default `LocalFileComparator`: it decodes
+/// the committed PNG and the freshly rendered one and compares pixels, with no
+/// tolerance — a single differing pixel fails (measured: a 6px padding change
+/// gave `Pixel test failed, 0.26%, 846px diff`). Two different encodings of the
+/// same pixels would pass; that is the only slack the default leaves.
+///
+/// A strictly byte-exact comparator was tried and rejected: three screens carry
+/// an animation (the store flash-sale countdown, the bookings home, the sign-in
+/// fade), so the encoded bytes differ run to run even though the pixels match.
+/// Byte equality would mean freezing those animations, which would stop the
+/// goldens from covering them.
+///
+/// Generation and comparison must run on the same environment: same OS, same
+/// Flutter/engine version (3.50.1 here), and the fonts in app/assets/fonts
+/// loaded by [loadGoldenFonts]. Any other environment is a known false
+/// failure, not a regression.
+///
 /// Pumps [app] at the app size with a fixed text scale, then lets every
 /// animation settle for a fixed number of frames, so two runs of the same
 /// commit produce the same pixels.
