@@ -84,8 +84,13 @@ echo "$ENTRY" | grep -v '^ENTRY=' | grep -q . && { echo "$ENTRY"; exit 1; }
 ENTRY="${ENTRY##*ENTRY=}"
 [ -f "$DIR/$ENTRY" ] || { echo "manifest entrypoint $ENTRY is not on disk"; exit 1; }
 
-grep -qF -- "$ENTRY" "$DIR/flutter_bootstrap.js" \
-  || { echo "flutter_bootstrap.js does not load $ENTRY (stale bootstrap)"; exit 1; }
+# The loader may be started from flutter_bootstrap.js (Flutter's default) or
+# from index.html (custom initialization, which is where fontFallbackBaseUrl is
+# set). The entrypoint has to be named in whichever of the two loads it.
+if ! grep -qF -- "$ENTRY" "$DIR/flutter_bootstrap.js" 2>/dev/null \
+   && ! grep -qF -- "$ENTRY" "$DIR/index.html" 2>/dev/null; then
+  echo "neither flutter_bootstrap.js nor index.html loads $ENTRY (stale shell)"; exit 1
+fi
 
 if [ "$BUNDLE_ONLY" = 0 ]; then
   grep -q -- "$V" "$DIR/$ENTRY" \
