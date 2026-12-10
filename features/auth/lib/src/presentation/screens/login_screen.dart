@@ -6,6 +6,7 @@ import '../../auth_config.dart';
 import '../../auth_feature.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
+import '../../domain/digits.dart';
 import '../widgets/auth_fields.dart';
 
 /// Identifier + password login, shaped by the mounted [AuthConfig]:
@@ -42,7 +43,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    context.read<AuthCubit>().signIn(_identifier.text, _password.text);
+    // A phone typed on an Arabic keyboard reaches the server as ASCII.
+    context
+        .read<AuthCubit>()
+        .signIn(normalizeDigits(_identifier.text.trim()), _password.text);
   }
 
   void _socialNotAvailable() {

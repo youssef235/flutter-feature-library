@@ -107,6 +107,13 @@ base class PlainCoreConnector extends Connector {
         );
       return;
     }
+    // `?screen=login` (`previewSignOutAllowed`) shows the app's own customers,
+    // so this button ends their session like it does in the generated app
+    // instead of popping the preview's only route and leaving a blank page.
+    if (Connector.previewSignOutAllowed) {
+      _feature<AuthFeature>()?.cubit.signOut();
+      return;
+    }
     var inPreview = false;
     nav?.popUntil((route) {
       inPreview = route.settings.name?.startsWith('/preview/') ?? false;

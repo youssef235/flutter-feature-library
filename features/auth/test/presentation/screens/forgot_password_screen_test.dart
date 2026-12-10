@@ -30,6 +30,8 @@ void main() {
     await tester.tap(find.text('ابعت الكود ←'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('auth.forgot.code')), findsOneWidget);
+    // The customer is told the request landed, right above the code field.
+    expect(find.text('طلبك وصل المتجر، هيوصلك كود منهم.'), findsOneWidget);
 
     // A wrong code is refused with the line the customer can act on.
     await tester.enterText(
@@ -45,10 +47,21 @@ void main() {
     expect(find.textContaining('الكود غلط'), findsOneWidget);
     expect(find.text('تم تغيير كلمة المرور'), findsNothing);
 
-    // The code the owner reads out is accepted.
+    // The code the owner reads out is accepted, and typed on an Arabic
+    // keyboard it still reaches the server as ASCII.
     await tester.enterText(
       find.byKey(const Key('auth.forgot.code')),
-      FakeAuthRepository.resetCode,
+      normalizeDigits(FakeAuthRepository.resetCode)
+          .replaceAll('1', '١')
+          .replaceAll('2', '٢')
+          .replaceAll('3', '٣')
+          .replaceAll('4', '٤')
+          .replaceAll('5', '٥')
+          .replaceAll('6', '٦')
+          .replaceAll('7', '٧')
+          .replaceAll('8', '٨')
+          .replaceAll('9', '٩')
+          .replaceAll('0', '٠'),
     );
     await tester.tap(find.text('غيّر كلمة المرور ←'));
     await tester.pumpAndSettle();

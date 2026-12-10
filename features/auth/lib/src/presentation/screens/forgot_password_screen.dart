@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../auth_config.dart';
+import '../../domain/digits.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../widgets/auth_fields.dart';
 
@@ -78,8 +79,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     });
     try {
       await widget.repository.confirmPasswordReset(
-        email: _email.text,
-        code: _code.text,
+        email: normalizeDigits(_email.text.trim()),
+        code: normalizeDigits(_code.text.trim()),
         newPassword: _password.text,
       );
       if (!mounted) return;
@@ -131,6 +132,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 subtitle:
                     'لو ${_email.text.trim()} مسجّل عندنا، صاحب التطبيق بياخد لك كود. '
                     'اكتبه هنا مع كلمة المرور الجديدة.',
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'طلبك وصل المتجر، هيوصلك كود منهم.',
+                  key: const Key('auth.forgot.sent'),
+                  style: TextStyle(
+                    color: Midnight.action,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    height: 1.5,
+                  ),
+                ),
               ),
               GlassField(
                 roomy: true,
