@@ -6,7 +6,7 @@ import '../../apps_store.dart';
 import '../../booking_admin_api.dart';
 import '../../owner_admin_api.dart';
 import 'shell.dart';
-import 'store_pages.dart' show StoreMessage;
+import 'store_pages.dart' show StoreMessage, appHasCustomers;
 
 /// التخصصات: the list the owner keeps for the app, straight from
 /// `booking-admin/{appId}/specialties`. Adding, renaming and deleting each go
@@ -2462,6 +2462,9 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
   Future<Map<String, String>> _customerNames() async {
     final api = widget.ownerApi ?? ownerApiOf(widget.store);
     if (api == null) return const {};
+    // The customers list belongs to the accounts feature; an app without it
+    // has no endpoint to ask, so the id stays on screen.
+    if (!appHasCustomers(widget.app)) return const {};
     try {
       final page = await api.customers(widget.app.id, size: 100);
       return {
@@ -2792,6 +2795,9 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
   Future<Map<String, String>> _customerNames() async {
     final api = widget.ownerApi ?? ownerApiOf(widget.store);
     if (api == null) return const {};
+    // The customers list belongs to the accounts feature; an app without it
+    // has no endpoint to ask, so the id stays on screen.
+    if (!appHasCustomers(widget.app)) return const {};
     try {
       final page = await api.customers(widget.app.id, size: 100);
       return {

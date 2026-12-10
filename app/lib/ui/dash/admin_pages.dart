@@ -946,6 +946,9 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
       // invented from it.
       var names = const <String, String>{};
       try {
+        // The customers list belongs to the accounts feature. Without it the
+        // endpoint is not the app's to call, so the reviewer stays an id.
+        if (!appHasCustomers(widget.app)) throw StateError('no accounts');
         final customers = await api.customers(widget.app.id, size: 100);
         names = {
           for (final c in customers.items)

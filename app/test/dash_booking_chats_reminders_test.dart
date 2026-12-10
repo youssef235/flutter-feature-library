@@ -87,7 +87,7 @@ AppProject _app() => AppProject(
   id: 'app-1',
   name: 'صالون سارة',
   templateId: 'bookings',
-  components: const ['booking_catalog', 'my_bookings'],
+  components: const ['auth', 'booking_catalog', 'my_bookings'],
   createdAt: 0,
 );
 
@@ -241,5 +241,49 @@ void main() {
 
     expect(find.text('سارة'), findsOneWidget);
     expect(find.text('au_1'), findsNothing);
+  });
+
+  testWidgets('without the accounts feature the page never asks for customers', (
+    tester,
+  ) async {
+    // After the server starts refusing endpoints of features an app does not
+    // have, a chat page must not call the customers endpoint of an app with no
+    // accounts feature: the customer stays an id on screen.
+    final owner = FakeOwnerAdminApi()
+      ..customersPage = const Paged(
+        items: [OwnerCustomer(userId: 'au_1', displayName: 'سارة', email: '')],
+        page: 0,
+        size: 20,
+        total: 1,
+      );
+    final app = AppProject(
+      id: 'app-9',
+      name: 'حجوزات من غير حسابات',
+      templateId: 'bookings',
+      components: const ['booking_catalog', 'booking_chat'],
+      createdAt: 0,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: SingleChildScrollView(
+              child: DashBookingChatsPage(
+                t: Dash.of(context),
+                app: app,
+                store: AppsStore.memory(api: MemoryAppsApi()),
+                api: _Fake(),
+                ownerApi: owner,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(owner.calls.where((c) => c.startsWith('customers')), isEmpty);
+    expect(find.text('au_1'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 }
