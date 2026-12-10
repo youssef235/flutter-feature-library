@@ -209,20 +209,15 @@ void main() {
     store.dispose();
   });
 
-  testWidgets('a template without a preview shows a short note, no panel', (
+  testWidgets('the empty template previews the app it is building', (
     t,
   ) async {
+    // The empty template has a shell of its own, so its page previews the
+    // app's own selection instead of showing the "no preview" note.
     await setup(t, const Size(1500, 1000), template: AppTemplate.blank);
-    // The page is long; the note sits below the build cards, so scroll to it.
-    await t.dragUntilVisible(
-      find.byKey(const Key('preview.none')),
-      find.byType(Scrollable).first,
-      const Offset(0, -300),
-    );
-    await t.pump(const Duration(milliseconds: 100));
-    expect(find.byKey(const Key('preview.none')), findsOneWidget);
-    expect(find.byKey(const Key('preview.inline')), findsNothing);
-    expect(frames, isEmpty);
+    expect(find.byKey(const Key('preview.inline')), findsOneWidget);
+    expect(find.byKey(const Key('preview.none')), findsNothing);
+    expect(frames.first, ('blank', 0), reason: 'the template id, not a token');
     store.dispose();
   });
 

@@ -288,6 +288,10 @@ String renderRegistry(List<String> ids, Map<String, dynamic> factories) {
 /// owns the feature groups of its preset's components; core and shared
 /// features fit every template. Mixing the groups of two templates, or using
 /// another template's group, is a mismatch (never a silent wrong-kind app).
+///
+/// A template listed in `open_templates` is the exception: the empty app owns
+/// no group, so it takes the features of any group. Its preset list is only
+/// what the wizard starts from, never a limit on what it may hold.
 String? templateMismatch(
   List<String> ids,
   String template,
@@ -298,6 +302,9 @@ String? templateMismatch(
   if (!presets.containsKey(template)) {
     return 'unknown template "$template" (known: ${(presets.keys.toList()..sort()).join(', ')})';
   }
+  final open = (dependencies['open_templates'] as List<dynamic>? ?? const [])
+      .cast<String>();
+  if (open.contains(template)) return null;
   String groupOf(String id) =>
       (feats[id] as Map<String, dynamic>)['group'] as String;
   final own = {

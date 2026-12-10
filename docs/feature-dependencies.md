@@ -22,8 +22,9 @@ The JSON is what the platform build validator reads.
 ## Template presets
 
 - **restaurant**: auth, catalog, cart, orders, favorites, rating, addresses, coupons, loyalty, support
-- **store**: auth, store_catalog, store_cart, store_payment, store_orders, store_favorites, store_coupons, store_support, notifications, profile, settings
+- **store**: auth, store_catalog, store_cart, store_payment, store_orders, store_favorites, store_coupons, store_support, notifications, profile, settings, addresses
 - **bookings**: auth, booking_catalog, booking_flow, my_bookings, booking_reminders, booking_rating, booking_search, booking_branches, booking_chat
+- **blank**: auth, profile, settings, notifications (open: takes the features of any group)
 
 ## Shared
 

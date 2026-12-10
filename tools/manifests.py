@@ -229,7 +229,8 @@ def render_deps(ms, base):
         if 'note' in m: e['note'] = m['note']
         feats[fid] = e
     doc = {'schema': base['schema'], 'updated': base['updated'], 'semantics': base['semantics'],
-           'features': feats, 'template_presets': base['template_presets']}
+           'features': feats, 'template_presets': base['template_presets'],
+           'open_templates': base.get('open_templates', [])}
     return json.dumps(doc, indent=1, ensure_ascii=False)
 
 

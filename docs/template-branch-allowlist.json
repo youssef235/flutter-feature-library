@@ -7,8 +7,8 @@
   "lines": [
     {
       "file": "app/lib/pages/details_page.dart",
-      "text": "if (t.id == 'store') ...[",
-      "reason": "The 'open store admin' button calls store-only code (StoreAdminScreen).",
+      "text": "t.id == 'store' || app.components.contains('store_catalog');",
+      "reason": "The store template keeps its own admin screen (where an empty store adds its first category); any other template reaches it by taking the store's catalog feature.",
       "task": "P2-F generic admin / P2-H"
     }
   ]

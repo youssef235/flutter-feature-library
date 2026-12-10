@@ -71,7 +71,8 @@
    "store_support",
    "notifications",
    "profile",
-   "settings"
+   "settings",
+   "addresses"
   ],
   "bookings": [
    "auth",
@@ -83,6 +84,15 @@
    "booking_search",
    "booking_branches",
    "booking_chat"
+  ],
+  "blank": [
+   "auth",
+   "profile",
+   "settings",
+   "notifications"
   ]
- }
+ },
+ "open_templates": [
+  "blank"
+ ]
 }

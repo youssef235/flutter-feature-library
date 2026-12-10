@@ -8,7 +8,13 @@ const List<Preset> builtInPresets = [
     sampleRestaurant: false,
     icon: 'add_box_outlined',
     components: ['auth', 'profile', 'settings', 'notifications'],
+    openComponents: true,
     tabs: [
+      PresetTab('الرئيسية', 'home_outlined', '/store'),
+      PresetTab('احجز', 'event_available', '/booking-home'),
+      PresetTab('حجوزاتي', 'event_note_rounded', '/my-bookings'),
+      PresetTab('حسابي', 'person_outline', '/profile'),
+      PresetTab('المزيد', 'grid_view_rounded', '/__more'),
     ],
   ),
   Preset(
@@ -17,6 +23,7 @@ const List<Preset> builtInPresets = [
     sampleRestaurant: false,
     icon: 'event_available',
     components: ['auth', 'booking_catalog', 'booking_flow', 'my_bookings', 'booking_reminders', 'booking_rating', 'booking_search', 'booking_branches', 'booking_chat'],
+    openComponents: false,
     tabs: [
       PresetTab('الرئيسية', 'home_rounded', '/booking-home'),
       PresetTab('حجوزاتي', 'event_note_rounded', '/my-bookings'),
@@ -30,6 +37,7 @@ const List<Preset> builtInPresets = [
     sampleRestaurant: true,
     icon: 'restaurant_menu',
     components: ['auth', 'catalog', 'cart', 'orders', 'favorites', 'rating', 'addresses', 'coupons', 'loyalty', 'support'],
+    openComponents: false,
     tabs: [
       PresetTab('المنيو', 'restaurant_menu_rounded', '/catalog/menu'),
       PresetTab('طلباتي', 'receipt_long_rounded', '/orders'),
@@ -44,6 +52,7 @@ const List<Preset> builtInPresets = [
     sampleRestaurant: false,
     icon: 'layers_outlined',
     components: ['auth', 'store_catalog', 'store_cart', 'store_payment', 'store_orders', 'store_favorites', 'store_coupons', 'store_support', 'addresses', 'notifications', 'profile', 'settings'],
+    openComponents: false,
     tabs: [
       PresetTab('الرئيسية', 'home_outlined', '/store'),
       PresetTab('الأقسام', 'grid_view_outlined', '/store-categories'),

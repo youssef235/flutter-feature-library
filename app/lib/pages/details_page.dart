@@ -160,6 +160,13 @@ class _AppDetailsBody extends StatelessWidget {
         final t = app.template;
         final color = Color(t.colorValue);
         final byId = {for (final f in features) f.id: f};
+        // The store's own admin screen manages the store's products: it is
+        // where an empty store adds its first category, so a store app keeps
+        // it even before it has a feature. An app that took the store's
+        // catalog from any other template has it too, so the empty template
+        // can hold the store and the bookings at once.
+        final hasStoreAdmin =
+            t.id == 'store' || app.components.contains('store_catalog');
         return PageFrame(
           title: app.name,
           subtitle: '${t.kind} · أندرويد',
@@ -275,7 +282,7 @@ class _AppDetailsBody extends StatelessWidget {
                 // stays in the code, dormant, for a later return.
               ],
             ),
-            if (t.id == 'store') ...[
+            if (hasStoreAdmin) ...[
               _AppLinkRow(
                 label: 'لينك إدارة المتجر:',
                 url: AppLink(app.id, admin: true).url(Uri.base),

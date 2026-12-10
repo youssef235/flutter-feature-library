@@ -38,10 +38,22 @@ void main() {
     expect(templateIcon('nope'), Icons.add_box_outlined);
   });
 
-  test('blank is a preset without a preview', () {
+  test('the empty template has a shell and a preview of its own', () {
     expect(Presets.has('blank'), isTrue);
-    expect(Presets.tabs.containsKey('blank'), isFalse);
-    expect(Presets.tabs.keys.toSet(), {'restaurant', 'store', 'bookings'});
+    expect(Presets.tabs.containsKey('blank'), isTrue);
+    expect(Presets.tabs.keys.toSet(), {
+      'restaurant',
+      'store',
+      'bookings',
+      'blank',
+    });
+    // Its tabs are the store's and the bookings' entries: the shell drops a
+    // tab whose route the app does not have, so one preset serves a store app,
+    // a bookings app, or both at once.
+    expect(
+      Presets.tabs['blank']!.map((t) => t.route),
+      containsAll(['/store', '/booking-home', '/my-bookings', '/profile']),
+    );
   });
 
   test('wizard list and enabledFeatures read the preset data', () {

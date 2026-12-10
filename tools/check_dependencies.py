@@ -79,6 +79,10 @@ def validate(doc):
         app = json.load(open(pp, encoding='utf-8'))['components'] if os.path.exists(pp) else None
         if app is None or sorted(app) != sorted(comps):
             errs.append(f'preset {tid} differs from docs/presets/%s.json' % tid + f': {app}')
+    # an open template takes any group's features, so it has to be a real preset
+    for tid in doc.get('open_templates', []):
+        if tid not in doc['template_presets']:
+            errs.append(f'open template {tid} has no template_presets entry')
     return errs
 
 
@@ -96,8 +100,10 @@ def render(doc):
     props = [(fid, r) for fid, f in feats.items() for r in f['requires'] if r['basis'] == 'proposal']
     out += ['', f'**{len(props)} requirements are unapproved proposals.**', '']
     out += ['## Template presets', '']
+    open_templates = set(doc.get('open_templates', []))
     for t, comps in doc['template_presets'].items():
-        out.append(f'- **{t}**: ' + ', '.join(comps))
+        mark = ' (open: takes the features of any group)' if t in open_templates else ''
+        out.append(f'- **{t}**: ' + ', '.join(comps) + mark)
     for group, title in (('shared', 'Shared'), ('restaurant', 'Restaurant'), ('store', 'Store'), ('bookings', 'Bookings')):
         out += ['', f'## {title}', '']
         for fid, f in feats.items():

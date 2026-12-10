@@ -23,6 +23,7 @@ class Preset {
     required this.sampleRestaurant,
     this.icon = 'add_box_outlined',
     this.components = const [],
+    this.openComponents = false,
     required this.tabs,
   });
   final String id;
@@ -37,6 +38,10 @@ class Preset {
 
   /// The feature ids of the template (docs/presets `components`).
   final List<String> components;
+
+  /// True for the empty template: the owner picks the features, so the preset
+  /// list above is only where the wizard starts, never a limit.
+  final bool openComponents;
 
   final List<PresetTab> tabs;
 }

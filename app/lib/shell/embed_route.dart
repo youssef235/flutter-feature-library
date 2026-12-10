@@ -150,10 +150,15 @@ class EmbedRoute {
       ...coreFeatures,
       ...anyTemplateFeatures,
     };
+    // An open template (the empty app) has no fixed component list: the owner
+    // picks any feature, so the preview has to take the ones the app really
+    // has. What it shows is still decided by the composition closure, and an
+    // id nothing provides has no routes to draw.
+    final open = preset.openComponents;
     final out = <String>[];
     for (final id in raw) {
       if (_featureId.hasMatch(id) &&
-          allowed.contains(id) &&
+          (open || allowed.contains(id)) &&
           !out.contains(id)) {
         out.add(id);
       }

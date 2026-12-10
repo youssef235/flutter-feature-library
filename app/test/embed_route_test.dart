@@ -9,13 +9,13 @@ void main() {
     expect(parse('/preview-embed/tpl-store')!.templateId, 'store');
     expect(parse('/preview-embed/tpl-restaurant')!.templateId, 'restaurant');
     expect(parse('/preview-embed/tpl-bookings')!.templateId, 'bookings');
+    expect(parse('/preview-embed/tpl-blank')!.templateId, 'blank');
   });
 
   test('rejects anything that is not a template app id', () {
     for (final bad in [
       '/preview-embed/app_123',
       '/preview-embed/store',
-      '/preview-embed/tpl-blank',
       '/preview-embed/tpl-unknown',
       '/preview-embed/tpl-',
       '/preview-embed/',

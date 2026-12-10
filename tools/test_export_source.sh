@@ -52,7 +52,23 @@ readme = z.read(pre + "README-EXPORT.md").decode()
 if "android/app/google-services.json" not in readme:
     print("FAIL README does not say where google-services.json goes"); sys.exit(1)
 PY
-python3 "$here/tools/export_source.py" --template blank --app-id d --app-name D --out r.zip >/dev/null 2>&1; ck non-composed-refused $? 1
+# blank is the open template: it exports, and one app may hold the features of
+# two groups (a store that also takes table bookings).
+python3 "$here/tools/export_source.py" --template blank --app-id d --app-name D --out r.zip >/dev/null 2>&1; ck blank-exports $? 0
+python3 "$here/tools/export_source.py" --template blank --app-id mix --app-name Mix --features auth,profile,settings,notifications,store_catalog,store_cart,booking_catalog,booking_flow,my_bookings --out mix.zip >/dev/null 2>&1; ck blank-mixed-exports $? 0
+python3 - mix.zip <<'PY' || bad=1
+import json, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1]); names = z.namelist()
+pre = names[0].split("/", 1)[0] + "/"
+need = ["packages/features/store_catalog/pubspec.yaml", "packages/features/booking_flow/pubspec.yaml"]
+missing = [n for n in need if pre + n not in names]
+if missing:
+    print("FAIL the mixed export is missing a feature package:", missing); sys.exit(1)
+bp = json.loads(z.read(pre + "blueprint.json"))
+want = ["auth", "profile", "settings", "notifications", "store_catalog", "store_cart", "booking_catalog", "booking_flow", "my_bookings"]
+if sorted(bp["settings"]["features"]) != sorted(want) or bp["settings"]["template"] != "blank":
+    print("FAIL the mixed blueprint:", bp["settings"]); sys.exit(1)
+PY
 # The app that failed on the user's machine, same preset and same seven features:
 # every file its entry point imports has to be in the zip.
 ex7() { python3 "$here/tools/export_source.py" --template store --app-id ea6e0efb-49f5-4016-b1a4-0389f951f0c3 --app-name "Chain Proof Store" --theme-mode light --features auth,store_catalog,store_cart,store_payment,store_orders,notifications,profile --package-id app.a2df929a4160bfee4 --primary "#1F6F4A" --out "$1"; }
