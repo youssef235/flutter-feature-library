@@ -55,5 +55,23 @@ while IFS= read -r ttf; do
     echo "kept (no woff2 beside it): $ttf"
   fi
 done < <(find "$DIR" -type f -name '*.ttf' | sort)
+# The precache manifest lists what the service worker keeps offline. Files this
+# script just deleted must not stay in it: a manifest entry for a file that is
+# not on disk is a broken precache, and the version check treats a missing
+# listed file as a corrupt build.
+if [ -f "$DIR/precache_manifest.json" ]; then
+  python3 - "$DIR" <<'PY'
+import json, os, sys
+d = sys.argv[1]
+p = os.path.join(d, "precache_manifest.json")
+man = json.load(open(p))
+entries = man.get("entries", [])
+kept = [e for e in entries if os.path.isfile(os.path.join(d, e["url"]))]
+man["entries"] = kept
+json.dump(man, open(p, "w"))
+print(f"precache manifest: {len(entries)} -> {len(kept)} entries")
+PY
+fi
+
 after="$(du -sb "$DIR" | cut -f1)"
 echo "deploy size: $before -> $after bytes (saved $((before - after)))"
