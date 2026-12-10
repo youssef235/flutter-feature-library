@@ -37,6 +37,7 @@ void main() {
 
     expect(find.text('طلباتي'), findsOneWidget);
     expect(find.text('الكل'), findsOneWidget);
+    expect(find.text('بانتظار الدفع'), findsOneWidget);
     expect(find.text('قيد التوصيل'), findsOneWidget);
     expect(find.text('اتسلمت'), findsOneWidget);
     expect(find.text('ملغية'), findsOneWidget);

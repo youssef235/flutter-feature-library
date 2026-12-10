@@ -57,6 +57,9 @@ enum StoreOrderStatus {
 enum StoreOrdersTab {
   all('all', 'الكل'),
   preparing('preparing', 'قيد التحضير'),
+  // An order whose card checkout is still open after the window: the server
+  // keeps it PREPARING and parks it here instead of the active list.
+  awaitingPayment('awaiting_payment', 'بانتظار الدفع'),
   onTheWay('on_the_way', 'قيد التوصيل'),
   delivered('delivered', 'اتسلمت'),
   canceled('canceled', 'ملغية');
