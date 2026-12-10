@@ -863,8 +863,12 @@ class _BannaAppState extends State<BannaApp> {
         _loadedGroups.clear();
       },
       onSessionEnded: () {
+        // The sign-in preview has no app-level auth routes of its own: going
+        // back to its entry route re-builds the login from `?screen=login`.
         _navigatorKey.currentState?.pushNamedAndRemoveUntil(
-          AuthFeature.loginRoute,
+          (widget.embed?.authPreview ?? false)
+              ? '/home'
+              : AuthFeature.loginRoute,
           (_) => false,
         );
       },
@@ -1176,7 +1180,10 @@ class _BannaAppState extends State<BannaApp> {
                 // so the owner sees the login and «نسيت كلمة المرور» their
                 // customers get. No preview customer is signed in and the
                 // owner's platform session is never touched.
-                if (widget.embed?.authPreview ?? false) {
+                // Once a customer signs in the preview is their app again, so
+                // the owner sees what a signed-in customer sees.
+                if ((widget.embed?.authPreview ?? false) &&
+                    _sessionUserId == null) {
                   final auth = widget.features
                       .whereType<AuthFeature>()
                       .firstOrNull;
