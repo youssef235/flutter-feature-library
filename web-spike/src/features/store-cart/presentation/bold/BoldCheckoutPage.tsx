@@ -23,6 +23,42 @@ export function BoldCheckoutPage({ storeName, palette }: Props) {
   const [reviewing, setReviewing] = useState(false);
   const { cart } = checkout;
 
+  // A cart that has not arrived is not an empty cart: until it does, the page
+  // says what it is doing, and if it never arrives it offers the retry instead
+  // of a form priced at zero.
+  if (checkout.state !== 'ready') {
+    return (
+      <BoldShell storeName={storeName} palette={palette} marquee={['إتمام الشراء', storeName]}>
+        <section className={styles.stage}>
+          <div className={styles.column}>
+            <aside className={styles.aside}>
+              <p className={styles.label}>الطلب</p>
+              <h1 className={styles.masthead}>إتمام الشراء</h1>
+              <p className={styles.blockSub}>
+                {checkout.state === 'loading' ? 'بنجهّز السلة…' : 'السلة ما وصلتش.'}
+              </p>
+            </aside>
+          </div>
+          <div className={styles.flow}>
+            {checkout.state === 'failed' ? (
+              <div className={styles.emptyState}>
+                <h2 className={styles.emptyTitle}>مش قادرين نجهّز الطلب دلوقتي</h2>
+                <p className={styles.emptyBody}>السلة أخدت وقت أطول من اللازم. جرّب تاني.</p>
+                <div className={styles.emptyActions}>
+                  <button className={styles.primary} type="button" onClick={checkout.retry}>
+                    <span>جرّب تاني</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className={styles.empty}>…</p>
+            )}
+          </div>
+        </section>
+      </BoldShell>
+    );
+  }
+
   return (
     <BoldShell storeName={storeName} palette={palette} marquee={['إتمام الشراء', storeName]}>
       <section className={styles.stage}>

@@ -15,12 +15,14 @@ type Props = {
   storeName: string;
   categories: Category[];
   flash: Product[];
+  /** The catalogue the build baked, if it baked one. Empty on a runtime build. */
+  products: Product[];
   palette: BoldPalette;
 };
 
 /** The store's front page: the categories the owner arranged, then the flash block. */
-export function BoldHome({ storeName, categories, flash, palette }: Props) {
-  const built: StoreHome = { storeName, categories, flashProducts: flash };
+export function BoldHome({ storeName, categories, flash, products, palette }: Props) {
+  const built: StoreHome = { storeName, categories, flashProducts: flash, newProducts: [], featuredProducts: [] };
   const live = useLive<StoreHome>(
     built,
     'store-home',
@@ -30,6 +32,21 @@ export function BoldHome({ storeName, categories, flash, palette }: Props) {
 
   const shownCategories = live.categories.length > 0 ? live.categories : categories;
   const shownFlash = live.flashProducts.length > 0 ? live.flashProducts : flash;
+
+  // Everything the home page can reach, from the rails the API answers with and
+  // the catalogue the build baked, each product once. The offers rail is a
+  // subset of this: a product the store flagged as new, or featured, or that
+  // simply exists in a category, belongs on the front page too, and a store
+  // whose home showed only its discounted items hid the rest of itself.
+  const everything: Product[] = [];
+  const seenIds = new Set<string>();
+  for (const product of [...products, ...live.flashProducts, ...live.newProducts, ...live.featuredProducts]) {
+    if (seenIds.has(product.id)) continue;
+    seenIds.add(product.id);
+    everything.push(product);
+  }
+  const flashIds = new Set(shownFlash.map((product) => product.id));
+  const shownRest = everything.filter((product) => !flashIds.has(product.id));
   const name = live.storeName || storeName;
   const totalProducts = shownCategories.reduce((sum, category) => sum + category.productCount, 0);
   const biggest = [...shownCategories].sort((a, b) => b.productCount - a.productCount)[0];
@@ -139,6 +156,20 @@ export function BoldHome({ storeName, categories, flash, palette }: Props) {
               </div>
               <div className={styles.grid}>
                 {shownFlash.map((product) => (
+                  <BoldProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {shownRest.length > 0 && (
+            <div className={styles.section}>
+              <div className={styles.head}>
+                <p className={styles.label}>من المنتجات</p>
+                <span className={styles.headCount}>{arabicDigits(String(shownRest.length))}</span>
+              </div>
+              <div className={styles.grid}>
+                {shownRest.map((product) => (
                   <BoldProductCard key={product.id} product={product} />
                 ))}
               </div>

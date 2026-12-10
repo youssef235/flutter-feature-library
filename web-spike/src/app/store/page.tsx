@@ -12,6 +12,7 @@ export default async function StoreHomePage() {
       storeName={catalog.storeName || 'المتجر'}
       categories={catalog.categories.map((entry) => entry.category)}
       flash={catalog.flash ?? []}
+      products={catalog.products}
       palette={await loadSitePalette()}
     />
   );
