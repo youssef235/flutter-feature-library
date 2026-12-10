@@ -79,7 +79,21 @@ async function main() {
 
   const raw = JSON.parse(await readFile(manifestPath, 'utf8'));
   const catalogue = JSON.parse(await readFile(path.join(root, 'manifests', 'site-components.json'), 'utf8'));
-  const known = new Map(catalogue.components.map((entry) => [entry.id, entry]));
+  const template = typeof raw.template === 'string' && raw.template !== '' ? raw.template : 'store';
+  const templateComponents = catalogue.templates?.[template];
+  if (!templateComponents) {
+    fail(`manifest.template is "${template}"; this generator knows ${Object.keys(catalogue.templates ?? {}).join(', ')}`);
+  }
+  // A site's component ids are the ones its own template carries, plus the
+  // shared components any app may select on top of its preset.
+  const known = new Map();
+  for (const entry of templateComponents) known.set(entry.id, { ...entry, group: template });
+  for (const id of catalogue.shared ?? []) {
+    if (!known.has(id)) {
+      const extra = (catalogue.sharedComponents ?? []).find((entry) => entry.id === id) ?? {};
+      known.set(id, { id, built: extra.built ?? false, requires: extra.requires ?? ['auth'], routes: extra.routes ?? [], owns: extra.owns ?? [] });
+    }
+  }
 
   // --- validation: everything the build depends on, checked before it starts
   if (raw.schemaVersion !== 1) fail(`manifest.schemaVersion is ${JSON.stringify(raw.schemaVersion)}, this generator reads 1`);
@@ -102,7 +116,9 @@ async function main() {
     const id = typeof entry === 'string' ? entry : entry?.id;
     if (typeof id !== 'string' || id === '') fail('every component entry needs an id');
     const entryKnown = known.get(id);
-    if (!entryKnown) fail(`unknown component "${id}"; this generator builds ${[...known.keys()].join(', ')}`);
+    if (!entryKnown) {
+      fail(`unknown component "${id}" for template "${template}"; that template's catalog is ${[...known.keys()].join(', ')}`);
+    }
     return {
       id,
       label: entry?.label ?? entryKnown.label,
@@ -112,6 +128,13 @@ async function main() {
       customizable: entry?.customizable ?? entryKnown.customizable ?? [],
     };
   });
+
+  const unbuilt = components.filter((entry) => known.get(entry.id)?.built === false);
+  if (unbuilt.length > 0) {
+    fail(
+      `the manifest selects ${unbuilt.map((entry) => entry.id).join(', ')}, which ${unbuilt.length === 1 ? 'is' : 'are'} in the catalog but not built by this generator yet. Refusing to build a site that would be missing ${unbuilt.length === 1 ? 'that feature' : 'those features'}.`,
+    );
+  }
 
   const ids = new Set(components.map((entry) => entry.id));
   for (const component of components) {
@@ -153,7 +176,7 @@ async function main() {
   // --- routes: only what the selected components own
   const routes = [];
   const absent = [];
-  for (const entry of catalogue.components) {
+  for (const entry of known.values()) {
     if (ids.has(entry.id)) routes.push(...entry.routes.map((route) => ({ route, component: entry.id })));
     else absent.push(...(entry.owns ?? []).map((url) => ({ url, component: entry.id })));
   }
@@ -178,17 +201,17 @@ async function main() {
     `${JSON.stringify(manifest, null, 2)}\n`,
   );
 
-  const template = path.join(root, 'site-template', 'app');
+  const templateDir = path.join(root, 'site-template', 'app');
   for (const always of ['layout.tsx', 'not-found.tsx', 'not-found.module.css']) {
-    await cp(path.join(template, always), path.join(work, 'src', 'app', always));
+    await cp(path.join(templateDir, always), path.join(work, 'src', 'app', always));
   }
   for (const { route } of built) {
     const target = path.join(work, 'src', 'app', route);
     await mkdir(path.dirname(target), { recursive: true });
-    await cp(path.join(template, route), target);
+    await cp(path.join(templateDir, route), target);
   }
   if (!hasHome) {
-    await cp(path.join(template, '_home-without-catalog.tsx'), path.join(work, 'src', 'app', 'page.tsx'));
+    await cp(path.join(templateDir, '_home-without-catalog.tsx'), path.join(work, 'src', 'app', 'page.tsx'));
   }
 
   await cp(path.join(root, 'tsconfig.json'), path.join(work, 'tsconfig.json'));

@@ -34,11 +34,18 @@ export function BoldShell({ storeName, palette, marquee, children }: Props) {
         <Link className={styles.wordmark} href={paths.home}>
           {storeName}
         </Link>
-        {paths.cart && (
-          <Link className={styles.cartPill} href={paths.cart}>
-            {count > 0 ? `السلة ${arabicDigits(String(count))}` : 'السلة'}
-          </Link>
-        )}
+        <span className={styles.barLinks}>
+          {paths.account && (
+            <Link className={styles.cartPill} href={paths.account}>
+              حسابي
+            </Link>
+          )}
+          {paths.cart && (
+            <Link className={styles.cartPill} href={paths.cart}>
+              {count > 0 ? `السلة ${arabicDigits(String(count))}` : 'السلة'}
+            </Link>
+          )}
+        </span>
       </header>
 
       <div className={styles.marquee} aria-hidden="true">

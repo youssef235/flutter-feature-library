@@ -6,12 +6,8 @@
   "components": [
     {
       "id": "store_catalog",
-      "label": "Store catalog",
-      "group": "store",
       "requires": [],
-      "suggests": [
-        "store_cart"
-      ],
+      "suggests": [],
       "customizable": []
     }
   ],
