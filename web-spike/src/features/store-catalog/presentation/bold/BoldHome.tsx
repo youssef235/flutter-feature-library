@@ -5,6 +5,7 @@ import { browserCatalog } from '@/lib/catalog';
 import type { BoldPalette } from '@/design/bold/palettes';
 import { arabicDigits, formatCount, formatPrice } from '../../domain/format';
 import type { Category, Product, StoreHome } from '../../domain/product';
+import { paths } from '@/lib/paths';
 import { useLive } from '../useLive';
 import { BoldProductCard } from './BoldProductCard';
 import { BoldShell } from './BoldShell';
@@ -60,7 +61,7 @@ export function BoldHome({ storeName, categories, flash, palette }: Props) {
 
           <div className={styles.asideExtra}>
             {featured && (
-              <Link className={styles.featured} href={`/store/product/${featured.id}/`}>
+              <Link className={styles.featured} href={paths.product(featured.id)}>
                 {featured.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className={styles.featuredImage} src={featured.imageUrl} alt="" />
@@ -116,7 +117,7 @@ export function BoldHome({ storeName, categories, flash, palette }: Props) {
           </div>
           <div className={styles.catGrid}>
             {shownCategories.map((category) => (
-              <Link className={styles.catCard} key={category.id} href={`/store/category/${category.id}/`}>
+              <Link className={styles.catCard} key={category.id} href={paths.category(category.id)}>
                 {category.imageUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className={styles.catCardImage} src={category.imageUrl} alt="" />

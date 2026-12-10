@@ -6,6 +6,7 @@ import { browserCatalog } from '@/lib/catalog';
 import type { BoldPalette } from '@/design/bold/palettes';
 import { arabicDigits, formatCount, formatPrice } from '../../domain/format';
 import type { Category, Product } from '../../domain/product';
+import { paths } from '@/lib/paths';
 import { useLive } from '../useLive';
 import { BoldProductCard } from './BoldProductCard';
 import { BoldShell } from './BoldShell';
@@ -86,7 +87,7 @@ export function BoldCategory({ storeName, category, products, siblings, palette 
               {arabicDigits(String(live.length))} منتج
               {category.subtitle ? ` · ${category.subtitle}` : ''}
             </p>
-            <Link className={styles.backLink} href="/store/">
+            <Link className={styles.backLink} href={paths.home}>
               كل الأقسام
             </Link>
           </aside>
@@ -141,7 +142,7 @@ export function BoldCategory({ storeName, category, products, siblings, palette 
               <p className={styles.filterLabel}>أقسام تانية</p>
               <nav className={styles.sibs}>
                 {siblings.map((item) => (
-                  <Link className={styles.sib} key={item.id} href={`/store/category/${item.id}/`}>
+                  <Link className={styles.sib} key={item.id} href={paths.category(item.id)}>
                     <span>{item.name}</span>
                     <span className={styles.sibMeta}>{formatCount(item.productCount)} منتج</span>
                   </Link>

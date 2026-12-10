@@ -19,7 +19,7 @@ export type AppConfig = {
 
 export async function loadAppConfig(): Promise<AppConfig> {
   const transport = serverTransport();
-  const raw = await transport<Partial<AppConfig>>('/app-config');
+  const raw = await transport<Partial<AppConfig>>(siteConfig.appConfigPath);
   return {
     appId: raw.appId ?? siteConfig.appId,
     name: raw.name ?? '',

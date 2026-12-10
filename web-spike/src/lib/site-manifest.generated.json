@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "appId": "tpl-store",
+  "name": "Store template",
+  "template": "store",
+  "components": [
+    {
+      "id": "store_catalog",
+      "label": "Store catalog",
+      "group": "store",
+      "requires": [],
+      "suggests": ["store_cart"],
+      "customizable": []
+    },
+    {
+      "id": "store_cart",
+      "label": "Store cart",
+      "group": "store",
+      "requires": ["store_catalog"],
+      "suggests": ["store_checkout"],
+      "customizable": []
+    },
+    {
+      "id": "store_checkout",
+      "label": "Store checkout",
+      "group": "store",
+      "requires": ["store_cart"],
+      "suggests": [],
+      "customizable": []
+    }
+  ],
+  "templateComponents": [
+    "auth",
+    "store_catalog",
+    "store_cart",
+    "store_checkout",
+    "store_orders",
+    "store_favorites",
+    "store_coupons",
+    "store_support"
+  ],
+  "theme": null,
+  "palette": {
+    "name": "mono",
+    "background": "#FFFFFF",
+    "text": "#0B0B0B",
+    "accent": "#FF3B14",
+    "source": "default"
+  },
+  "site": { "domain": null, "verified": false, "basePath": "/store", "designs": true },
+  "api": {
+    "baseUrl": "https://binaa-api-proxy.ynader2017.workers.dev",
+    "appConfig": "/app-config/{appId}"
+  }
+}

@@ -6,6 +6,8 @@ import { boldCssVariables } from '@/design/bold/tokens';
 import type { BoldPalette } from '@/design/bold/palettes';
 import { arabicDigits } from '@/features/store-catalog/domain/format';
 import { useCart } from '@/features/store-cart/presentation/useCart';
+import { useRuntimePalette } from '../useRuntimePalette';
+import { paths } from '@/lib/paths';
 import styles from '@/design/bold/site.module.css';
 
 type Props = {
@@ -23,17 +25,20 @@ type Props = {
  */
 export function BoldShell({ storeName, palette, marquee, children }: Props) {
   const { count } = useCart();
+  const shownPalette = useRuntimePalette(palette);
   const words = marquee.length > 0 ? marquee : [storeName];
 
   return (
-    <div className={styles.page} style={boldCssVariables(palette) as CSSProperties}>
+    <div className={styles.page} style={boldCssVariables(shownPalette) as CSSProperties}>
       <header className={styles.bar}>
-        <Link className={styles.wordmark} href="/store/">
+        <Link className={styles.wordmark} href={paths.home}>
           {storeName}
         </Link>
-        <Link className={styles.cartPill} href="/store/cart/">
-          {count > 0 ? `السلة ${arabicDigits(String(count))}` : 'السلة'}
-        </Link>
+        {paths.cart && (
+          <Link className={styles.cartPill} href={paths.cart}>
+            {count > 0 ? `السلة ${arabicDigits(String(count))}` : 'السلة'}
+          </Link>
+        )}
       </header>
 
       <div className={styles.marquee} aria-hidden="true">
@@ -55,9 +60,11 @@ export function BoldShell({ storeName, palette, marquee, children }: Props) {
 
       <footer className={styles.foot}>
         <span>{storeName}</span>
-        <Link className={styles.footLink} href="/designs/">
-          الشاشات
-        </Link>
+        {paths.designs && (
+          <Link className={styles.footLink} href={paths.designs}>
+            الشاشات
+          </Link>
+        )}
       </footer>
     </div>
   );

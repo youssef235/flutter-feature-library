@@ -16,6 +16,12 @@
 const DEFAULT_API_BASE = 'https://binaa-api-proxy.ynader2017.workers.dev';
 const DEFAULT_APP_ID = 'tpl-store';
 
+/** The manifest's API root, always ending at /api/v1. */
+function v1(base) {
+  const trimmed = String(base).replace(/\/+$/, '');
+  return /\/api\/v1$/.test(trimmed) ? trimmed : `${trimmed}/api/v1`;
+}
+
 let session = { token: null, userId: null, expiresAt: 0 };
 
 function jwtExpiry(token) {
@@ -32,7 +38,7 @@ async function appSession(apiBase, appId) {
   const now = Date.now();
   if (session.token && session.expiresAt - 60_000 > now) return session;
 
-  const response = await fetch(`${apiBase}/api/v1/app-auth/${encodeURIComponent(appId)}/preview`, {
+  const response = await fetch(`${v1(apiBase)}/app-auth/${encodeURIComponent(appId)}/preview`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: '{}',
@@ -47,15 +53,15 @@ async function appSession(apiBase, appId) {
 function targetPath(pathname, userId) {
   const rest = pathname.slice('/api'.length);
   if (rest === '/store-cart/me' || rest.startsWith('/store-cart/me/')) {
-    return `/api/v1/store-cart/${encodeURIComponent(userId)}${rest.slice('/store-cart/me'.length)}`;
+    return `/store-cart/${encodeURIComponent(userId)}${rest.slice('/store-cart/me'.length)}`;
   }
   if (rest === '/addresses/me' || rest.startsWith('/addresses/me/')) {
-    return `/api/v1/addresses/${encodeURIComponent(userId)}${rest.slice('/addresses/me'.length)}`;
+    return `/addresses/${encodeURIComponent(userId)}${rest.slice('/addresses/me'.length)}`;
   }
   if (rest === '/payments/me' || rest.startsWith('/payments/me/')) {
-    return `/api/v1/payments/${encodeURIComponent(userId)}${rest.slice('/payments/me'.length)}`;
+    return `/payments/${encodeURIComponent(userId)}${rest.slice('/payments/me'.length)}`;
   }
-  return `/api/v1${rest}`;
+  return rest;
 }
 
 async function proxy(request, env, url) {
@@ -66,7 +72,7 @@ async function proxy(request, env, url) {
     const { token, userId } = await appSession(apiBase, appId);
     const body = request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.text();
 
-    const upstream = await fetch(`${apiBase}${targetPath(url.pathname, userId)}${url.search}`, {
+    const upstream = await fetch(`${v1(apiBase)}${targetPath(url.pathname, userId)}${url.search}`, {
       method: request.method,
       headers: {
         Accept: 'application/json',
@@ -91,12 +97,30 @@ async function proxy(request, env, url) {
   }
 }
 
+/**
+ * Pages the build could not have written: a product or a category added after
+ * the last build. The site is static, so those addresses have no file; they are
+ * served the runtime page, which reads the id from the address and asks the
+ * API. Nothing is rebuilt and nothing is redeployed.
+ */
+const RUNTIME_PAGES = [
+  { match: /^\/product\/[^/]+\/?$/, asset: '/product/view/' },
+  { match: /^\/category\/[^/]+\/?$/, asset: '/category/view/' },
+];
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
       return proxy(request, env, url);
     }
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    if (response.status === 404) {
+      const runtime = RUNTIME_PAGES.find((page) => page.match.test(url.pathname));
+      if (runtime) {
+        return env.ASSETS.fetch(new Request(new URL(runtime.asset, url.origin), request));
+      }
+    }
+    return response;
   },
 };

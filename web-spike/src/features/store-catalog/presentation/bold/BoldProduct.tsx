@@ -6,6 +6,8 @@ import { formatCount, formatPrice, arabicDigits } from '../../domain/format';
 import type { Product } from '../../domain/product';
 import { useLiveProduct } from '../useLiveProduct';
 import { useCart } from '@/features/store-cart/presentation/useCart';
+import { paths } from '@/lib/paths';
+import { useRuntimePalette } from '../useRuntimePalette';
 import { boldCssVariables } from '@/design/bold/tokens';
 import type { BoldPalette } from '@/design/bold/palettes';
 import styles from './BoldProduct.module.css';
@@ -20,7 +22,7 @@ type Props = {
    * Where this page's own links go. The direction demos keep the defaults;
    * the store site points them at its own pages.
    */
-  links?: { cart: string; productPrefix: string };
+  links?: { cart?: string; productPrefix?: string };
   /** The left half of the footer line. */
   footerLeft?: string;
 };
@@ -31,7 +33,8 @@ type Props = {
  */
 export function BoldProduct({ product: initial, related, storeName, palette, links, footerLeft }: Props) {
   const product = useLiveProduct(initial);
-  const cartHref = links?.cart ?? '/cart/';
+  const shownPalette = useRuntimePalette(palette);
+  const cartHref = links?.cart ?? paths.cart;
   const productHref = (id: string) => `${links?.productPrefix ?? '/bold/product/'}${id}/`;
   const { count, busy, add } = useCart();
   const [size, setSize] = useState<string | null>(product.sizes[0] ?? null);
@@ -49,12 +52,14 @@ export function BoldProduct({ product: initial, related, storeName, palette, lin
   }
 
   return (
-    <div className={styles.page} style={boldCssVariables(palette) as CSSProperties}>
+    <div className={styles.page} style={boldCssVariables(shownPalette) as CSSProperties}>
       <header className={styles.bar}>
         <span className={styles.wordmark}>{storeName}</span>
-        <Link className={styles.cartPill} href={cartHref}>
-          السلة {count > 0 ? arabicDigits(String(count)) : ''}
-        </Link>
+        {cartHref && (
+          <Link className={styles.cartPill} href={cartHref}>
+            السلة {count > 0 ? arabicDigits(String(count)) : ''}
+          </Link>
+        )}
       </header>
 
       <div className={styles.marquee} aria-hidden="true">
@@ -167,20 +172,24 @@ export function BoldProduct({ product: initial, related, storeName, palette, lin
         </section>
       )}
 
-      <div className={styles.dock}>
-        <button className={styles.dockButton} type="button" onClick={onAdd} disabled={busy}>
-          <span>{added ? 'في السلة ✓' : busy ? '…' : 'أضف للسلة'}</span>
-          <span className={styles.dockPrice}>{formatPrice(product.price)}</span>
-        </button>
-      </div>
+      {cartHref && (
+        <div className={styles.dock}>
+          <button className={styles.dockButton} type="button" onClick={onAdd} disabled={busy}>
+            <span>{added ? 'في السلة ✓' : busy ? '…' : 'أضف للسلة'}</span>
+            <span className={styles.dockPrice}>{formatPrice(product.price)}</span>
+          </button>
+        </div>
+      )}
 
       </div>
 
       <footer className={styles.foot}>
         <span>{footerLeft ?? 'الاتجاه الثاني · جسور'}</span>
-        <Link className={styles.footLink} href="/designs/">
-          الاتجاه الأول
-        </Link>
+        {paths.designs && (
+          <Link className={styles.footLink} href={paths.designs}>
+            الاتجاه الأول
+          </Link>
+        )}
       </footer>
     </div>
   );

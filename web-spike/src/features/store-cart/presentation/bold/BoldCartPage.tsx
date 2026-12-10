@@ -5,6 +5,7 @@ import { useState } from 'react';
 import type { BoldPalette } from '@/design/bold/palettes';
 import { arabicDigits, formatPrice } from '@/features/store-catalog/domain/format';
 import { BoldShell } from '@/features/store-catalog/presentation/bold/BoldShell';
+import { paths } from '@/lib/paths';
 import { useCartPage } from '../useCartPage';
 import styles from '@/design/bold/site.module.css';
 
@@ -28,8 +29,11 @@ export function BoldCartPage({ storeName, palette }: Props) {
           <p className={styles.blockSub}>
             {arabicDigits(String(cart.itemCount))} قطعة · {formatPrice(cart.total)}
           </p>
-          {hasEntries && (
-            <Link className={`${styles.primary} ${styles.blockCta}`} href="/store/checkout/">
+          {hasEntries && !paths.checkout && (
+            <p className={styles.blockSub}>الدفع غير مفعّل في هذا الموقع.</p>
+          )}
+          {hasEntries && paths.checkout && (
+            <Link className={`${styles.primary} ${styles.blockCta}`} href={paths.checkout}>
               <span>إتمام الشراء</span>
               <span className={styles.primaryPrice}>{formatPrice(cart.total)}</span>
             </Link>
@@ -171,9 +175,9 @@ export function BoldCartPage({ storeName, palette }: Props) {
 
       </section>
 
-      {hasEntries && (
+      {hasEntries && paths.checkout && (
         <div className={styles.dock}>
-          <Link className={styles.primary} href="/store/checkout/">
+          <Link className={styles.primary} href={paths.checkout}>
             <span>إتمام الشراء</span>
             <span className={styles.primaryPrice}>{formatPrice(cart.total)}</span>
           </Link>

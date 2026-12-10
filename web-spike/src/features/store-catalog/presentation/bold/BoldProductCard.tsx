@@ -3,12 +3,13 @@
 import Link from 'next/link';
 import { formatCount, formatPrice } from '../../domain/format';
 import type { Product } from '../../domain/product';
+import { paths } from '@/lib/paths';
 import styles from '@/design/bold/site.module.css';
 
 /** One product in a grid, on the home page and on a category page. */
 export function BoldProductCard({ product, href }: { product: Product; href?: string }) {
   return (
-    <Link className={styles.card} href={href ?? `/store/product/${product.id}/`}>
+    <Link className={styles.card} href={href ?? paths.product(product.id)}>
       {product.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img className={styles.cardImage} src={product.imageUrl} alt="" />

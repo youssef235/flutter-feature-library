@@ -1,0 +1,42 @@
+{
+  "note": "The part of the platform's component catalog this generator can build: for each component, the route files it owns. A manifest that names a component missing here fails the build instead of shipping a site with a page quietly absent. The platform's catalog is feature-dependencies.json in the backend repo; this file carries the same ids.",
+  "palettes": ["mono", "olive", "navy", "site"],
+  "components": [
+    {
+      "id": "store_catalog",
+      "label": "Store catalog",
+      "group": "store",
+      "requires": [],
+      "suggests": ["store_cart"],
+      "customizable": [],
+      "routes": [
+        "page.tsx",
+        "category/[id]/page.tsx",
+        "category/view/page.tsx",
+        "product/[id]/page.tsx",
+        "product/view/page.tsx"
+      ],
+      "owns": ["/", "/category/[id]/", "/product/[id]/"]
+    },
+    {
+      "id": "store_cart",
+      "label": "Store cart",
+      "group": "store",
+      "requires": ["store_catalog"],
+      "suggests": ["store_checkout"],
+      "customizable": [],
+      "routes": ["cart/page.tsx"],
+      "owns": ["/cart/"]
+    },
+    {
+      "id": "store_checkout",
+      "label": "Store checkout",
+      "group": "store",
+      "requires": ["store_cart"],
+      "suggests": [],
+      "customizable": [],
+      "routes": ["checkout/page.tsx"],
+      "owns": ["/checkout/"]
+    }
+  ]
+}

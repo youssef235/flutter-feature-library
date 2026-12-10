@@ -5,9 +5,11 @@
  * is generated from the same snapshot and the number of API calls stays flat
  * as pages grow.
  *
- * A build never fails because the API is asleep: the live API is tried first,
- * and the committed snapshot answers when it does not. Every page then
- * refreshes itself from the API in the browser.
+ * A build never fails because the API is asleep, and it never ships the
+ * committed fixture as content: if the API does not answer, the build goes out
+ * with no baked catalogue and every page fills itself from the API in the
+ * browser. The snapshot answers only when `BANNA_CATALOG=fixture`, which is a
+ * development build, not a site.
  */
 
 import snapshot from '@/data/catalog-snapshot.json';
@@ -28,12 +30,12 @@ let cached: Promise<Catalog> | null = null;
 async function fromApi(): Promise<Catalog> {
   const store = serverCatalog();
   const home = await store.home();
-  const categories = await Promise.all(
-    home.categories.map(async (category) => ({
-      category,
-      products: await store.productsInCategory(category.id),
-    })),
-  );
+  // One category at a time: the API caps concurrent site requests per app, and
+  // a build that fired every category at once would be the thing that hit it.
+  const categories: Array<{ category: Category; products: Product[] }> = [];
+  for (const category of home.categories) {
+    categories.push({ category, products: await store.productsInCategory(category.id) });
+  }
 
   const products: Product[] = [];
   const seen = new Set<string>();
@@ -53,16 +55,23 @@ async function fromApi(): Promise<Catalog> {
   return { storeName: home.storeName, categories, products, flash: home.flashProducts };
 }
 
+/** What a build with no API answer ships: no baked content, filled at runtime. */
+const empty: Catalog = { storeName: '', categories: [], products: [], flash: [] };
+
 async function build(): Promise<Catalog> {
+  if (process.env.BANNA_CATALOG === 'fixture') {
+    console.info('[catalog] building from the committed fixture (development build)');
+    return snapshot as unknown as Catalog;
+  }
   try {
     const catalog = await fromApi();
     console.info('[catalog] built from the live API');
     return catalog;
   } catch (error) {
     console.warn(
-      `[catalog] live API unavailable (${(error as Error).message}); building from the committed snapshot`,
+      `[catalog] API did not answer (${(error as Error).message}); no catalogue baked into this build, pages fill from the API in the browser`,
     );
-    return snapshot as unknown as Catalog;
+    return empty;
   }
 }
 
