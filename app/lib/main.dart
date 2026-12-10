@@ -886,12 +886,17 @@ class _BannaAppState extends State<BannaApp> {
         _loadedGroups.clear();
       },
       onSessionEnded: () {
-        // The sign-in preview has no app-level auth routes of its own: going
-        // back to its entry route re-builds the login from `?screen=login`.
+        if (widget.embed?.authPreview ?? false) {
+          // A preview has no app-level auth route to push: pop back to the
+          // shell and rebuild it, and `?screen=login` draws the login again
+          // now that there is no session. Pushing '/home' left the screen
+          // where it was, which read as a sign-out that did nothing.
+          _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+          setState(() {});
+          return;
+        }
         _navigatorKey.currentState?.pushNamedAndRemoveUntil(
-          (widget.embed?.authPreview ?? false)
-              ? '/home'
-              : AuthFeature.loginRoute,
+          AuthFeature.loginRoute,
           (_) => false,
         );
       },
