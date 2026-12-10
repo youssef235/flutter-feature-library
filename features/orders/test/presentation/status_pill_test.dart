@@ -1,10 +1,14 @@
-import 'package:app_core/app_core.dart';
 import 'package:feature_orders/src/domain/entities/order.dart';
 import 'package:feature_orders/src/presentation/widgets/orders_format.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The chip now takes its accent from the theme, so the test brings a theme
+/// with a known primary and checks against it instead of the old constant.
+const Color _primary = Color(0xFFB24A21);
+
 Widget _host(OrderStatus status) => MaterialApp(
+  theme: ThemeData(colorScheme: ColorScheme.light(primary: _primary)),
   home: Scaffold(body: Center(child: StatusPill(status: status))),
 );
 
@@ -21,7 +25,7 @@ void main() {
   ) async {
     await tester.pumpWidget(_host(OrderStatus.onTheWay));
     final live = _decoration(tester, OrderStatus.onTheWay);
-    expect(live.color, Midnight.action.withValues(alpha: .13));
+    expect(live.color, _primary.withValues(alpha: .13));
     expect(live.borderRadius, BorderRadius.circular(8));
     expect(live.border, isNull);
     final label = tester.widget<Text>(
