@@ -2,3 +2,22 @@
   Content-Security-Policy: frame-ancestors 'self'
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: no-referrer
+
+# The shell has to be revalidated on every visit, or a deploy is invisible to
+# a browser that cached yesterday's index.
+/index.html
+  Cache-Control: no-cache
+/flutter_bootstrap.js
+  Cache-Control: no-cache
+/version.txt
+  Cache-Control: no-cache
+
+# The engine and the app's own assets change only with a deploy, and a deploy
+# ships a new flutter_bootstrap.js, so a week of caching cannot pin a stale
+# engine behind a fresh app. `immutable` waits for content-hashed filenames
+# (flutter build web --web-content-hash), which the version check does not
+# read yet.
+/canvaskit/*
+  Cache-Control: public, max-age=604800
+/assets/*
+  Cache-Control: public, max-age=604800

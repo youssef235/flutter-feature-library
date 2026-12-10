@@ -44,8 +44,53 @@
 
   <title>بَنّاء</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    /* The splash is the page's own first paint: it must not wait for the
+       Flutter bundle, a font or a network request. Inline CSS, no images. */
+    html, body { margin: 0; background: #f5f7fc; }
+    #boot {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; background: #f5f7fc; color: #1b2a4a;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      transition: opacity .18s ease-out;
+    }
+    #boot .name { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+    #boot .bar { width: 132px; height: 4px; border-radius: 999px; background: #dbe4f5; overflow: hidden; }
+    #boot .bar span {
+      display: block; width: 40%; height: 100%; border-radius: 999px; background: #2f6bff;
+      animation: boot-slide 1.1s ease-in-out infinite;
+    }
+    @keyframes boot-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(330%); } }
+    @media (prefers-reduced-motion: reduce) { #boot .bar span { animation: none; width: 100%; } }
+    #boot.gone { opacity: 0; pointer-events: none; }
+  </style>
 </head>
 <body>
+  <div id="boot" role="status" aria-live="polite">
+    <div class="name">بَنّاء</div>
+    <div class="bar"><span></span></div>
+  </div>
+  <script>
+    // The splash goes away on the engine's own first frame, never on a timer
+    // alone. The timer is only a last resort so a broken bundle cannot leave
+    // a spinner over a dead page forever.
+    window.__splashPaintedAt = performance.now();
+    (function () {
+      var gone = false;
+      function hide() {
+        if (gone) return;
+        gone = true;
+        var el = document.getElementById('boot');
+        if (!el) return;
+        el.classList.add('gone');
+        window.__splashHiddenAt = performance.now();
+        setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 250);
+      }
+      window.addEventListener('flutter-first-frame', hide);
+      setTimeout(hide, 20000);
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
