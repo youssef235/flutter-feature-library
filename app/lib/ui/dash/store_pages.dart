@@ -535,9 +535,17 @@ class _Nav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // المتابعة opens the dashboard and its settings close it: the rest sit in
+    // between in the order the pages are defined.
     final items = [
       for (final k in StorePageKind.values)
-        if (k.showsFor(app)) k,
+        if (k.showsFor(app) && k == StorePageKind.overview) k,
+      for (final k in StorePageKind.values)
+        if (k.showsFor(app) &&
+            k != StorePageKind.overview &&
+            k != StorePageKind.settings)
+          k,
+      if (StorePageKind.settings.showsFor(app)) StorePageKind.settings,
     ];
     return Container(
       decoration: BoxDecoration(
