@@ -1,0 +1,41 @@
+/* The 404 page's own styles: the site's ground, one line of type, one way back. */
+.page {
+  min-height: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+.header {
+  padding: 32px var(--space-gutter) 20px;
+  border-bottom: 1px solid var(--color-line);
+}
+.kicker {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  font-weight: var(--fw-micro);
+}
+.name {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-brand);
+  line-height: var(--lh-brand);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.main {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 var(--space-gutter) 40px;
+}
+.section {
+  border-top: 1px solid var(--color-line);
+  padding-top: 16px;
+  margin-top: 24px;
+}
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: var(--fs-label);
+}

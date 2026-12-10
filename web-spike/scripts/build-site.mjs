@@ -54,7 +54,7 @@ function parseArgs(argv) {
   }
   if (!args.manifest) fail('--manifest is required');
   if (!args.out) fail('--out is required');
-  if (!['live', 'fixture'].includes(args.catalog)) fail('--catalog is live or fixture');
+  if (!['live', 'fixture', 'none'].includes(args.catalog)) fail('--catalog is live, fixture or none');
   return args;
 }
 
@@ -157,7 +157,10 @@ async function main() {
     if (ids.has(entry.id)) routes.push(...entry.routes.map((route) => ({ route, component: entry.id })));
     else absent.push(...(entry.owns ?? []).map((url) => ({ url, component: entry.id })));
   }
-  const hasHome = routes.some((entry) => entry.route === 'page.tsx');
+  // With no catalogue at build time there is nothing to prerender a detail page
+  // from, so those two routes are left to the runtime pages the worker serves.
+  const built = args.catalog === 'none' ? routes.filter((entry) => !entry.route.includes('[')) : routes;
+  const hasHome = built.some((entry) => entry.route === 'page.tsx');
 
   // --- stage a Next app
   const work = path.resolve(root, args.work);
@@ -176,10 +179,10 @@ async function main() {
   );
 
   const template = path.join(root, 'site-template', 'app');
-  for (const always of ['layout.tsx', 'not-found.tsx']) {
+  for (const always of ['layout.tsx', 'not-found.tsx', 'not-found.module.css']) {
     await cp(path.join(template, always), path.join(work, 'src', 'app', always));
   }
-  for (const { route } of routes) {
+  for (const { route } of built) {
     const target = path.join(work, 'src', 'app', route);
     await mkdir(path.dirname(target), { recursive: true });
     await cp(path.join(template, route), target);
@@ -270,7 +273,8 @@ export default nextConfig;
     out: path.relative(root, out) || '.',
     palette: manifest.palette.name,
     components: manifest.components.map((entry) => entry.id),
-    routeFiles: routes.map((entry) => entry.route),
+    routeFiles: built.map((entry) => entry.route),
+    runtimeOnlyRoutes: routes.filter((entry) => !built.includes(entry)).map((entry) => entry.route),
     absentRoutes: absent,
     htmlPages,
     catalog: args.catalog,
@@ -286,6 +290,9 @@ export default nextConfig;
   console.log(`site       ${manifest.appId}  palette ${summary.palette}  catalog ${args.catalog}`);
   console.log(`components ${summary.components.join(', ') || '(none)'}`);
   console.log(`routes     ${summary.routeFiles.join(', ') || '(home only)'}`);
+  if (summary.runtimeOnlyRoutes.length > 0) {
+    console.log(`runtime    ${summary.runtimeOnlyRoutes.join(', ')} (no prerender: no catalogue at build time)`);
+  }
   console.log(`absent     ${absent.map((entry) => `${entry.url} (${entry.component})`).join(', ') || '(nothing)'}`);
   console.log(`hash       ${hash}${hashVerified === null ? '  (computed here: the manifest carried none)' : hashVerified ? '  (verified against the manifest)' : '  (DOES NOT MATCH the manifest it was given)'}`);
   console.log(`builtAt    ${builtAt}`);

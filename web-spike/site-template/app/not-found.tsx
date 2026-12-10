@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { paths } from '@/lib/paths';
-import styles from '@/features/store-catalog/presentation/StoreIndex.module.css';
+import styles from './not-found.module.css';
 
 /** A dead link on a generated site still lands somewhere that names the store. */
 export default function NotFound() {

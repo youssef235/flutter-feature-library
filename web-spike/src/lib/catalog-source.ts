@@ -59,6 +59,10 @@ async function fromApi(): Promise<Catalog> {
 const empty: Catalog = { storeName: '', categories: [], products: [], flash: [] };
 
 async function build(): Promise<Catalog> {
+  if (process.env.BANNA_CATALOG === 'none') {
+    console.info('[catalog] no catalogue baked: every page fills from the API in the browser');
+    return empty;
+  }
   if (process.env.BANNA_CATALOG === 'fixture') {
     console.info('[catalog] building from the committed fixture (development build)');
     return snapshot as unknown as Catalog;
