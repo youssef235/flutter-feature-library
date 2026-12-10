@@ -22,6 +22,8 @@ class BookingChatScreen extends StatefulWidget {
 
 class _BookingChatScreenState extends State<BookingChatScreen> {
   final _controller = TextEditingController();
+  final _scroll = ScrollController();
+  int _shownMessages = 0;
 
   @override
   void initState() {
@@ -38,7 +40,26 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
   @override
   void dispose() {
     _controller.dispose();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  /// The newest message is the one a customer opens the chat for: land on it
+  /// instead of on the oldest, which left the venue's reply off screen.
+  void _showNewest(int count) {
+    if (count == _shownMessages) return;
+    _shownMessages = count;
+    void toBottom() {
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    }
+
+    // Two passes: the frame that adds the messages is the one that grows the
+    // list, so the first jump lands just short of the new bottom.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      toBottom();
+      WidgetsBinding.instance.addPostFrameCallback((_) => toBottom());
+    });
   }
 
   void _send(BookingChatCubit cubit, String text) {
@@ -64,6 +85,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
             if (t == null) {
               return const Center(child: CircularProgressIndicator());
             }
+            _showNewest(t.messages.length);
             return Column(
               children: [
                 const MidnightAppBar(title: 'استفسار'),
@@ -135,6 +157,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                 ),
                 Expanded(
                   child: ListView(
+                    controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                     children: [
                       Center(

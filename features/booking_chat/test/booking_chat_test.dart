@@ -138,6 +138,41 @@ void main() {
     expect(cubit.state.thread!.messages, hasLength(4));
   });
 
+  testWidgets('the chat opens on the newest message, not the oldest', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = _LateReplyRepository();
+    for (var i = 0; i < 12; i++) {
+      repository.addReply('رسالة $i');
+    }
+    final chat = BookingChatCubit(repository: repository, eventBus: eventBus);
+    await tester.runAsync(() => chat.loadFor('u1'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: chat,
+          child: const BookingChatScreen(
+            config: BookingChatConfig(),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pump();
+    await tester.pump();
+
+    final controller = tester
+        .widget<ListView>(find.byType(ListView))
+        .controller!;
+    expect(controller.offset, controller.position.maxScrollExtent);
+    expect(find.text('رسالة 11'), findsOneWidget);
+    await chat.close();
+  });
+
   testWidgets('quick replies off hides the chips', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
     await tester.pumpWidget(
