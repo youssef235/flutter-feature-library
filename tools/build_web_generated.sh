@@ -57,6 +57,8 @@ flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --web-conte
 # Measured on a 1Mbps/300ms profile: first frame 37.27s -> 36.74s.
 python3 "$ROOT/tools/inject_preloads.py" build/web
 printf '%s' "$SHA" > build/web/version.txt
+# The real-device timing beacon reports which build produced a number.
+sed -i "s|</head>|  <script>window.__BUILD='$SHA'</script>\n</head>|" build/web/index.html
 # --bundle-only: the generated app never reads APP_VERSION (nothing in it
 # displays the version), so dart2js drops the constant and it cannot be found in
 # the JS. The check then proves the directory is one intact hashed build and

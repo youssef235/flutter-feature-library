@@ -157,6 +157,68 @@
       if (a) a.href = location.href;
     })();
   </script>
+  <script>
+    // Real-device timing, off unless a build names an endpoint. Nothing here
+    // runs when BANNA_TIMING_URL is empty, which is every build today.
+    //
+    // It records, once per load: first paint, the engine's first frame, how many
+    // bytes of the engine actually arrived, total bytes, how many resources came
+    // from cache, the connection's coarse class (effectiveType/downlink/rtt), the
+    // browser engine (webkit/blink/gecko) and the build commit. It records no
+    // identifier of any kind: no cookie, no random id, no full user agent, no
+    // URL, no screen size, no IP (the endpoint sees one but we do not store it).
+    (function () {
+      var endpoint = window.BANNA_TIMING_URL || '';
+      if (!endpoint) return;
+      function engineClass() {
+        var ua = navigator.userAgent || '';
+        if (/Firefox\//.test(ua)) return 'gecko';
+        if (/Chrome\//.test(ua) || /Edg\//.test(ua)) return 'blink';
+        if (/Safari\//.test(ua)) return 'webkit';
+        return 'unknown';
+      }
+      function collect(stuck) {
+        var res = performance.getEntriesByType('resource') || [];
+        var engineBytes = 0, totalBytes = 0, cached = 0, i, n, b;
+        for (i = 0; i < res.length; i++) {
+          n = res[i].name || '';
+          b = res[i].transferSize || 0;
+          totalBytes += b;
+          if (b === 0) cached++;
+          if (n.indexOf('canvaskit') > -1 || n.indexOf('main.dart') > -1) engineBytes += b;
+        }
+        var fp = performance.getEntriesByName('first-contentful-paint')[0] ||
+                 performance.getEntriesByName('first-paint')[0];
+        var c = navigator.connection || {};
+        return {
+          v: 1,
+          build: window.__BUILD || '',
+          engine: engineClass(),
+          fp: fp ? Math.round(fp.startTime) : null,
+          frame: window.__splashHiddenAt ? Math.round(window.__splashHiddenAt) : null,
+          stuck: stuck || window.__bootStuck || null,
+          engineBytes: engineBytes,
+          totalBytes: totalBytes,
+          cached: cached,
+          conn: c.effectiveType || '',
+          down: c.downlink || 0,
+          rtt: c.rtt || 0,
+          mobile: (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) ? 1 : 0
+        };
+      }
+      function send(stuck) {
+        try {
+          var body = JSON.stringify(collect(stuck));
+          if (navigator.sendBeacon) navigator.sendBeacon(endpoint, body);
+          else fetch(endpoint, { method: 'POST', body: body, keepalive: true });
+        } catch (e) {}
+      }
+      var sent = false;
+      function once(stuck) { if (sent) return; sent = true; send(stuck); }
+      window.addEventListener('flutter-first-frame', function () { setTimeout(function () { once(''); }, 0); });
+      setTimeout(function () { if (!window.__splashHiddenAt) once('stuck'); }, 23000);
+    })();
+  </script>
   <!--
     The loader, started from here rather than from a hand-written
     flutter_bootstrap.js: this is the documented custom-initialization form, and
