@@ -137,9 +137,7 @@ Future<void> main() async {
     // The preview shows the app's own name, not the template's.
     StoreCatalogFeature.storeNameOverride = embed.look['n'];
   }
-  final preferences = embed == null
-      ? await SharedPreferences.getInstance()
-      : null;
+  final preferences = await SharedPreferences.getInstance();
 
   final eventBus = EventBus();
   // One shared client per host: features never build their own, and the
@@ -178,9 +176,15 @@ Future<void> main() async {
   }
   final context = FeatureContext(
     eventBus: eventBus,
-    storage: preferences == null
-        ? InMemoryKeyValueStore()
-        : SharedPreferencesStore(preferences),
+    // A preview keeps its own slice of the device preferences: the choice a
+    // visitor makes there survives a reload the way it does in the real app,
+    // and one previewed app never reads another's saved state.
+    storage: embed == null
+        ? SharedPreferencesStore(preferences)
+        : PrefixedKeyValueStore(
+            SharedPreferencesStore(preferences),
+            'preview:${embed.ownerAppId ?? embed.templateId}:',
+          ),
     apiClient: apiClient,
   );
 
@@ -482,6 +486,24 @@ final class SharedPreferencesStore implements KeyValueStore {
 
   @override
   Future<void> delete(String key) => _preferences.remove(key);
+}
+
+/// One previewed app's slice of the device preferences.
+final class PrefixedKeyValueStore implements KeyValueStore {
+  PrefixedKeyValueStore(this._inner, this._prefix);
+
+  final KeyValueStore _inner;
+  final String _prefix;
+
+  @override
+  String? read(String key) => _inner.read('$_prefix$key');
+
+  @override
+  Future<void> write(String key, String value) =>
+      _inner.write('$_prefix$key', value);
+
+  @override
+  Future<void> delete(String key) => _inner.delete('$_prefix$key');
 }
 
 /// The user id a lazy-loaded group fetches with. During a preview the HTTP

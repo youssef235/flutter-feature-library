@@ -9,7 +9,8 @@ abstract interface class KeyValueStore {
   Future<void> delete(String key);
 }
 
-/// Volatile in-memory store. Default for previews and tests.
+/// Volatile in-memory store. For tests, and for a host that has no
+/// device preferences to hand.
 final class InMemoryKeyValueStore implements KeyValueStore {
   final Map<String, String> _values = <String, String>{};
 
