@@ -80,6 +80,20 @@
         ]
       },
       {
+        "id": "store_search",
+        "built": true,
+        "requires": [
+          "store_catalog"
+        ],
+        "routes": [
+          "search/page.tsx"
+        ],
+        "owns": [
+          "/search/"
+        ],
+        "note": "The site's own search surface over the same catalogue: GET /store/search?q= is the app's route, app tokens allowed. A store with a catalogue and no way to search it is a dead end, so this is named here rather than hidden inside another page."
+      },
+      {
         "id": "store_cart",
         "built": true,
         "requires": [

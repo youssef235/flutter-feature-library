@@ -19,6 +19,8 @@ import {
  * It never sends the order. Placing an order is a commitment, so the page
  * stops at the review step and hands the request to the reader.
  */
+const TIMEOUT_MS = 8000;
+
 export function useCheckoutPage() {
   const [cart, setCart] = useState<Cart>(emptyCart);
   const [cities, setCities] = useState<ShippingCity[]>([]);
@@ -30,6 +32,9 @@ export function useCheckoutPage() {
   const [paymentLabel, setPaymentLabel] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [priced, setPriced] = useState(false);
+  /** The priced cart is what the page is about: without it there is nothing to review. */
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -64,23 +69,31 @@ export function useCheckoutPage() {
 
   useEffect(() => {
     let active = true;
+    // A cart that never answers is a failure the reader can act on, not a
+    // spinner and not a zero total: the timer turns it into the retry state.
+    const timer = setTimeout(() => {
+      if (active) setState('failed');
+    }, TIMEOUT_MS);
     browserCart()
       .cart({ shipping, cityId })
       .then((fresh) => {
         if (!active) return;
         setCart(fresh);
         setPriced(true);
+        setState('ready');
       })
       .catch(() => {
-        if (active) setReady(true);
+        if (active) setState('failed');
       })
       .finally(() => {
+        clearTimeout(timer);
         if (active) setReady(true);
       });
     return () => {
       active = false;
+      clearTimeout(timer);
     };
-  }, [shipping, cityId]);
+  }, [shipping, cityId, attempt]);
 
   const request = checkoutRequest({
     addressLabel: addressLabel.trim(),
@@ -91,6 +104,11 @@ export function useCheckoutPage() {
 
   const needsCity = shipping === 'DELIVERY' && cityId === null;
   const canReview = cart.entries.length > 0 && addressLabel.trim().length > 0 && !needsCity;
+
+  const retry = useCallback(() => {
+    setState('loading');
+    setAttempt((count) => count + 1);
+  }, []);
 
   const selectAddress = useCallback((address: Address) => {
     setAddressLabel(address.details || address.label);
@@ -116,5 +134,7 @@ export function useCheckoutPage() {
     canReview,
     ready,
     priced,
+    state,
+    retry,
   };
 }

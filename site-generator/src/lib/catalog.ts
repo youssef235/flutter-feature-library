@@ -14,6 +14,7 @@ import { createFavoritesRepository } from '@/features/favorites/data/favorites-a
 import { createLoyaltyRepository } from '@/features/loyalty/data/loyalty-api';
 import { createSupportRepository } from '@/features/support/data/support-api';
 import { createCouponsRepository } from '@/features/coupons/data/coupons-api';
+import { createSearchRepository } from '@/features/store-search/data/search-api';
 import { createAvailabilityRepository } from '@/features/booking-flow/data/availability-api';
 import { createBookingsRepository } from '@/features/my-bookings/data/bookings-api';
 import type { StoreCatalogRepository } from '@/features/store-catalog/domain/store-catalog-repository';
@@ -117,4 +118,9 @@ export function browserCoupons() {
   return createCouponsRepository(
     createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }),
   );
+}
+
+/** The store's search, on the route an app token may use. */
+export function browserSearch() {
+  return createSearchRepository(createFetchTransport(siteConfig.browserApiPath, { cache: 'no-store' }));
 }

@@ -8,6 +8,25 @@ The contract the manifest follows is `docs/site-manifest.md` (copied from
 `app-builder-backend`, `docs/contracts/site-manifest.md`); the shape this
 generator enforces is `manifests/site-manifest.schema.json`.
 
+## Site surfaces the app does not select
+
+The manifest decides what the site is; the worker's feature gate is only a
+safety net against drift, never a feature switch. A component the app does not
+select is not a page with a gate, it is not a page.
+
+One thing sits beside that rule, and it is named in the catalogue rather than
+hidden inside another page: `store_search`. The app has no search feature of
+its own to select, but `GET /api/v1/store/search?q=` is an app-token route the
+app itself uses, and a store with a catalogue and no way to search it is a dead
+end. So `store_search` is a catalogue entry with `requires: ["store_catalog"]`,
+a website surface (`/search/`), and the field lives in the site's bar. A
+manifest that selects `store_catalog` without `store_search` builds a store
+whose visitors cannot search it, and the build reports `/search/` as absent.
+
+The same shape covers a component that has no website surface at all: it stays
+in the catalogue with `built: false, website: false` and a recorded reason, and
+the build skips it and says why instead of failing or shipping a dead page.
+
 ## What a machine needs
 
 | | |
