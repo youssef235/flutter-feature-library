@@ -1,0 +1,217 @@
+.page {
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+  font-family: var(--ed-text);
+  min-height: 100vh;
+  padding-bottom: 56px;
+}
+
+.masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 18px var(--ed-gutter) 14px;
+  border-bottom: 1px solid var(--ed-rule);
+}
+.wordmark {
+  font-family: var(--ed-display);
+  font-size: 19px;
+  letter-spacing: 0.01em;
+}
+.cartLink {
+  font-size: 12px;
+  color: var(--ed-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ed-ink);
+  padding-bottom: 2px;
+}
+
+.plate {
+  margin: 0;
+  background: var(--ed-wash);
+}
+.image,
+.imageBlank {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.imageBlank {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ed-wash) 0 14px,
+    #e8e2d5 14px 15px
+  );
+}
+
+.titleBlock {
+  padding: var(--ed-block) var(--ed-gutter) 0;
+}
+.kicker {
+  margin: 0 0 10px;
+  font-size: var(--ed-kicker);
+  letter-spacing: 0.16em;
+  color: var(--ed-muted);
+  text-transform: none;
+}
+.title {
+  margin: 0;
+  font-family: var(--ed-display);
+  font-weight: 500;
+  font-size: var(--ed-display-phone);
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+}
+.meta {
+  margin: 14px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ed-muted);
+}
+.dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ed-rule);
+}
+
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 22px var(--ed-gutter);
+  margin-top: 18px;
+  border-top: 1px solid var(--ed-rule);
+  border-bottom: 1px solid var(--ed-rule);
+}
+.price {
+  font-size: 21px;
+  letter-spacing: 0.01em;
+}
+.oldPrice {
+  font-size: 14px;
+  color: var(--ed-muted);
+  text-decoration: line-through;
+}
+.save {
+  font-size: 12px;
+  color: var(--ed-accent);
+  margin-inline-start: auto;
+}
+
+.choice {
+  padding: 22px var(--ed-gutter) 0;
+}
+.choiceLabel {
+  margin: 0 0 12px;
+  font-size: var(--ed-kicker);
+  letter-spacing: 0.16em;
+  color: var(--ed-muted);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-width: 46px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 13px;
+  background: transparent;
+  color: var(--ed-ink);
+  border: 1px solid var(--ed-rule);
+  border-radius: var(--ed-radius);
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+.chipOn {
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  border-color: var(--ed-ink);
+}
+
+.cta {
+  display: block;
+  width: calc(100% - var(--ed-gutter) * 2);
+  margin: 30px var(--ed-gutter) 0;
+  padding: 17px 20px;
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: var(--ed-paper);
+  background: var(--ed-ink);
+  border: 1px solid var(--ed-ink);
+  border-radius: var(--ed-radius);
+  cursor: pointer;
+}
+.cta:disabled {
+  opacity: 0.6;
+}
+
+.prose {
+  padding: var(--ed-block) var(--ed-gutter) 0;
+  border-top: 1px solid var(--ed-rule);
+  margin-top: var(--ed-block);
+}
+.body {
+  margin: 0;
+  max-width: 40ch;
+  font-size: var(--ed-body);
+  line-height: var(--ed-line-body);
+  color: var(--ed-muted);
+}
+
+.related {
+  padding: var(--ed-block) var(--ed-gutter) 0;
+  margin-top: var(--ed-block);
+  border-top: 1px solid var(--ed-rule);
+}
+.relatedList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.relatedRow + .relatedRow {
+  border-top: 1px solid var(--ed-rule);
+}
+.relatedLink {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 0;
+  color: var(--ed-ink);
+  text-decoration: none;
+}
+.relatedName {
+  font-family: var(--ed-display);
+  font-size: 17px;
+}
+.relatedPrice {
+  font-size: 13px;
+  color: var(--ed-muted);
+  white-space: nowrap;
+}
+
+.colophon {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--ed-block);
+  padding: 18px var(--ed-gutter) 0;
+  border-top: 1px solid var(--ed-rule);
+  font-size: 11.5px;
+  color: var(--ed-muted);
+}
+
+@media (min-width: 760px) {
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .title {
+    font-size: var(--ed-display-wide);
+  }
+}

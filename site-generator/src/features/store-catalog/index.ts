@@ -7,3 +7,6 @@ export type { Category, Product, StoreHome } from './domain/product';
 export type { StoreCatalogRepository } from './domain/store-catalog-repository';
 export { relatedFrom } from './domain/store-catalog-repository';
 export { createStoreCatalogRepository } from './data/store-catalog-api';
+export { ProductDetail } from './presentation/ProductDetail';
+export { ProductRow } from './presentation/ProductRow';
+export { StoreIndex } from './presentation/StoreIndex';
