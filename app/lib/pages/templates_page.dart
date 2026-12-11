@@ -21,6 +21,7 @@ class TemplateStep extends StatefulWidget {
     required this.onPick,
     required this.onContinue,
     this.showHeader = true,
+    this.chosenLabel = 'اختيار القالب',
   });
 
   final AppTemplate? selected;
@@ -33,6 +34,10 @@ class TemplateStep extends StatefulWidget {
   /// button, so the same carousel is embedded there without this step's
   /// header and summary bar.
   final bool showHeader;
+
+  /// What the button on the chosen card says. It is the way on to the
+  /// features step, so it names the choice, not the fact that it is chosen.
+  final String chosenLabel;
 
   @override
   State<TemplateStep> createState() => _TemplateStepState();
@@ -162,8 +167,12 @@ class _TemplateStepState extends State<TemplateStep>
     // The reference is measured off an 800px-wide gallery: the centre card is
     // 32% of the width, 1.27 as tall as it is wide, the neighbours 0.63 of it.
     final cardW = math.min(width * 0.30, 340.0);
-    final cardH = cardW * 1.26;
-    final artH = cardW * 0.62;
+    // The card holds its art, its name, its two counts and the way-on button.
+    // Scaling the height with the width alone clipped the last two on a
+    // narrow screen: the chosen card showed no button at all, which is the
+    // button the owner is told to press.
+    final cardH = math.max(cardW * 1.26, 320.0);
+    final artH = math.min(cardW * 0.62, cardH - 168);
     _step = cardW * 0.78;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final dir = rtl ? -1.0 : 1.0;
@@ -245,6 +254,7 @@ class _TemplateStepState extends State<TemplateStep>
                               widget.onPick(_wheel[i]);
                               widget.onContinue();
                             },
+                            chosenLabel: widget.chosenLabel,
                           ),
                         ),
                       ),
@@ -437,6 +447,7 @@ class TypeCard extends StatelessWidget {
     required this.artHeight,
     this.compact = false,
     this.onChosen,
+    this.chosenLabel = 'اختيار القالب',
   });
 
   final AppTemplate template;
@@ -448,6 +459,9 @@ class TypeCard extends StatelessWidget {
   /// What the chosen card's «اختيار القالب» button does: it is the way on to
   /// the features screen, not just a label saying what is picked.
   final VoidCallback? onChosen;
+
+  /// Label of that button on the chosen card.
+  final String chosenLabel;
 
   Widget _stat(IconData icon, String text) => Expanded(
     child: Column(
@@ -622,7 +636,9 @@ class TypeCard extends StatelessWidget {
                                 children: [
                                   _stat(
                                     Icons.settings_outlined,
-                                    '${dashDigits('${template.components.length}')} مكونات',
+                                    template.serverFeatureCount == null
+                                        ? '${dashDigits('${template.components.length}')} مكونات'
+                                        : '${dashDigits('${template.serverFeatureCount}')} ميزة',
                                   ),
                                   Container(
                                     width: 1,
@@ -653,7 +669,7 @@ class TypeCard extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(13),
                                   ),
                                   child: Text(
-                                    selected ? 'اختيار القالب' : 'اختر القالب',
+                                    selected ? chosenLabel : 'اختر القالب',
                                     style: TextStyle(
                                       color: selected
                                           ? const Color(0xFFFFFFFF)

@@ -122,6 +122,9 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
                     onPick: (tpl) => _pick(tpl),
                     onContinue: _next,
                     showHeader: false,
+                    // The chosen card carries its own way on: press «اختيار
+                    // القالب» and the features step opens.
+                    chosenLabel: 'اختيار القالب',
                   )
                 else
                   _CopyList(

@@ -76,6 +76,19 @@ class AppTemplate {
 
   static const all = [...builtInTemplates, ...soonTemplates];
 
+  /// How many features an app of each template really gets, as the templates
+  /// API reports it, keyed by template id.
+  ///
+  /// The dashboard used to print a number it knew itself, and that number did
+  /// not match what the server stores: the client's idea of a template's
+  /// contents is not the server's seed. One field, filled from the API, feeds
+  /// the card; until the API answers the card shows what it can honestly show
+  /// (the template's own components), never a made-up total.
+  static final Map<String, int> serverFeatureCounts = {};
+
+  /// The server's feature count for this template, or null before it answers.
+  int? get serverFeatureCount => serverFeatureCounts[id];
+
   /// The three types the platform builds today, in the order the carousel
   /// names them.
   static const readyOrder = ['store', 'restaurant', 'bookings'];
