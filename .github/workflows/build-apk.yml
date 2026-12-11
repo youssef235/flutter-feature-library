@@ -17,6 +17,7 @@ on:
       abi:          { description: "arm (phones, default) | emulator (arm + x86_64, for PC emulators) | universal (every ABI Flutter supports)", required: false, type: choice, default: arm, options: [arm, emulator, universal] }
       signing_url:  { description: "One-time per-app signing material URL from the backend; empty keeps the old debug signing", required: false, default: "" }
       library_ref:  { description: "Optional git ref (branch, tag or sha) of this repo to build; empty = the ref the workflow was dispatched on", required: false, default: "" }
+      package_id:   { description: "The package id the platform registered for this app; the build uses it verbatim", required: false, default: "" }
       google_services_b64: { description: "Base64 of this app's google-services.json; the platform sends it per app", required: false, default: "" }
 permissions:
   contents: write
@@ -59,7 +60,7 @@ jobs:
           APP_ID: ${{ inputs.app_id }}
           APP_NAME: ${{ inputs.app_name }}
           TEMPLATE: ${{ inputs.template }}
-        run: tools/gen_app.sh "$APP_ID" "$APP_NAME" "$TEMPLATE"
+        run: tools/gen_app.sh "$APP_ID" "$APP_NAME" "$TEMPLATE" "${{ inputs.package_id }}"
       - name: Apply per-app signing (when the backend sends a signing URL)
         if: ${{ inputs.signing_url != '' }}
         env:
