@@ -16,6 +16,7 @@ import '../../components_screen.dart';
 import '../../component_requires.dart';
 import '../../shell/embed_route.dart';
 import '../../ui/pui.dart';
+import '../../ui/busy_overlay.dart';
 import '../details_page.dart';
 import '../../ui/app_icon.dart';
 import '../../ui/dash/count.dart';
@@ -392,7 +393,25 @@ class _NewAppWizardState extends State<NewAppWizard> {
       );
     }
 
-    if (auth == null) return shell('');
+    // The whole page goes busy while the app is being created: a minute of a
+    // dead button read as a hang, a minute of this reads as a wait.
+    Widget withBusy(Widget page) => Stack(
+      children: [
+        page,
+        if (_creating)
+          BusyOverlay(
+            title: 'جاري إنشاء تطبيقك، برجاء الانتظار',
+            hint: 'لما يخلص هتفتح صفحة التطبيق على طول.',
+            steps: const [
+              'بنجهّز إعدادات التطبيق…',
+              'بنركّب الميزات اللي اخترتها…',
+              'بنسجّل التطبيق على حسابك…',
+            ],
+          ),
+      ],
+    );
+
+    if (auth == null) return withBusy(shell(''));
     return BlocBuilder<AuthCubit, AuthState>(
       bloc: auth.cubit,
       builder: (context, state) {
@@ -400,7 +419,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
         final name = (session?.displayName.isNotEmpty ?? false)
             ? session!.displayName
             : (session?.email ?? '');
-        return shell(name);
+        return withBusy(shell(name));
       },
     );
   }

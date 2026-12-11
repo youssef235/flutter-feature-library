@@ -357,22 +357,45 @@ class _TemplateStepState extends State<TemplateStep>
       style: const TextStyle(color: Pui.muted, fontSize: 12.5),
     );
     final button = GestureDetector(
+      key: const Key('template.continue'),
       onTap: picked == null ? null : widget.onContinue,
-      child: Container(
-        height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 26),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: picked == null ? Pui.surface2 : Pui.accent,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: picked == null
+              ? null
+              : const [
+                  BoxShadow(
+                    color: Color(0x402F6BFF),
+                    blurRadius: 22,
+                    offset: Offset(0, 10),
+                  ),
+                ],
         ),
-        child: Text(
-          'متابعة إلى المكونات',
-          style: TextStyle(
-            color: picked == null ? Pui.muted : const Color(0xFFFFFFFF),
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'متابعة إلى المكونات',
+              style: TextStyle(
+                color: picked == null ? Pui.muted : const Color(0xFFFFFFFF),
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.1,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              Icons.arrow_back_rounded,
+              size: 19,
+              color: picked == null ? Pui.muted : const Color(0xFFFFFFFF),
+            ),
+          ],
         ),
       ),
     );
@@ -615,7 +638,7 @@ class TypeCard extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(13),
                                   ),
                                   child: Text(
-                                    selected ? 'القالب المحدد' : 'اختر القالب',
+                                    selected ? 'اختيار القالب' : 'اختر القالب',
                                     style: TextStyle(
                                       color: selected
                                           ? const Color(0xFFFFFFFF)
