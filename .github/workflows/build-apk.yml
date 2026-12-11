@@ -80,6 +80,7 @@ jobs:
           APP_NAME: ${{ inputs.app_name }}
           TEMPLATE: ${{ inputs.template }}
           FEATURES: ${{ inputs.features }}
+          PACKAGE_ID: ${{ inputs.package_id }}
           THEME_MODE: ${{ inputs.theme_mode }}
           PRIMARY: ${{ inputs.primary_color }}
           SECONDARY: ${{ inputs.secondary_color }}
@@ -203,8 +204,12 @@ jobs:
         run: |
           # The same exporter the platform's source download is tested with
           # (tools/test_feature_strip.sh): unpicked features carry no code.
+          # The package id comes in from the backend, so the export records the
+          # same one the APK is built with. Left out, gen_app derives a name and
+          # the source would disagree with the binary.
           python3 tools/export_source.py --template "$TEMPLATE" --features "$FEATURES" \
-            --app-id "$APP_ID" --app-name "$APP_NAME" --theme-mode "$THEME_MODE" \
+            --app-id "$APP_ID" --app-name "$APP_NAME" --package-id "$PACKAGE_ID" \
+            --theme-mode "$THEME_MODE" \
             --primary "$PRIMARY" --secondary "$SECONDARY" --out "app-$APP_ID-source.zip"
       - name: Package source zip (legacy templates)
         if: steps.path.outputs.composed != 'true'
