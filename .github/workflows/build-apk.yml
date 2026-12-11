@@ -6,6 +6,7 @@ on:
       build_id:     { description: "Backend build id (release tag key)", required: true }
       app_id:       { description: "Banna app id", required: true }
       app_name:     { description: "App display name", required: true }
+      artifact_upload_url: { description: "Where the run uploads its APK, AAB and source (a token that names this build)", required: false, default: "" }
       template:     { description: "restaurant | store | bookings | blank", required: true, default: restaurant }
       features:     { description: "Comma separated enabled component ids", required: false, default: "" }
       primary_color:   { description: "Theme primary #RRGGBB", required: false, default: "" }
@@ -241,6 +242,27 @@ jobs:
               zf.writestr('README_BUILD.txt', readme)
           print('source zip roots:', roots)
           PYZIP
+      - name: Upload build output to the platform
+        if: ${{ inputs.artifact_upload_url != '' }}
+        env:
+          UPLOAD: ${{ inputs.artifact_upload_url }}
+          APP_ID: ${{ inputs.app_id }}
+        run: |
+          # The platform's own disk, not this repo. The token in the URL names
+          # this build and dies in six hours; no key is in the repo or here.
+          set -euo pipefail
+          put() {
+            src="$1"; name="$2"
+            [ -f "$src" ] || { echo "missing $src"; exit 1; }
+            code=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT \
+              -H 'Content-Type: application/octet-stream' \
+              --data-binary @"$src" "$UPLOAD?name=$name")
+            echo "upload $name -> HTTP $code ($(stat -c %s "$src") bytes)"
+            [ "$code" = "204" ] || exit 1
+          }
+          put app/build/app/outputs/flutter-apk/app-release.apk "app-$APP_ID.apk"
+          put app/build/app/outputs/bundle/release/app-release.aab "app-$APP_ID.aab"
+          put "app-$APP_ID-source.zip" "app-$APP_ID-source.zip"
       - name: Publish private release
         env:
           GH_TOKEN: ${{ github.token }}
