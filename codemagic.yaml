@@ -37,7 +37,6 @@ workflows:
     name: Android APK (one app, from the platform)
     # Linux on purpose: the platform's Android builds were spending the scarce
     # macOS minutes and waiting ~44 minutes in the Mac queue for nothing.
-    instance_type: linux_x2
     max_build_duration: 30
     environment:
       flutter: stable
