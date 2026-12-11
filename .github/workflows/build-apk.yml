@@ -243,6 +243,10 @@ jobs:
           print('source zip roots:', roots)
           PYZIP
       - name: Upload build output to the platform
+        # A backend hiccup must never destroy a good build: the draft release
+        # below is the fallback the backend already falls back to, so this
+        # step reports a failure without failing the run.
+        continue-on-error: true
         if: ${{ inputs.artifact_upload_url != '' }}
         env:
           UPLOAD: ${{ inputs.artifact_upload_url }}
@@ -253,12 +257,12 @@ jobs:
           set -euo pipefail
           put() {
             src="$1"; name="$2"
-            [ -f "$src" ] || { echo "missing $src"; exit 1; }
+            [ -f "$src" ] || { echo "::warning::missing $src"; return 0; }
             code=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT \
               -H 'Content-Type: application/octet-stream' \
               --data-binary @"$src" "$UPLOAD?name=$name")
             echo "upload $name -> HTTP $code ($(stat -c %s "$src") bytes)"
-            [ "$code" = "204" ] || exit 1
+            if [ "$code" != "204" ]; then echo "::warning::upload $name returned $code; the draft release is the fallback"; fi
           }
           put app/build/app/outputs/flutter-apk/app-release.apk "app-$APP_ID.apk"
           put app/build/app/outputs/bundle/release/app-release.aab "app-$APP_ID.aab"
