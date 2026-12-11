@@ -14,6 +14,11 @@ error. No secrets: the API base URL is a build-time define and is not part of th
 """
 import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile, zipfile
 
+# The layout of the zip this script writes lives in one module, so every reader
+# imports it instead of guessing at paths.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import export_layout as layout
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXED = (2026, 1, 1, 0, 0, 0)
 DART = shutil.which("dart") or "dart"
@@ -429,7 +434,7 @@ def main():
                 "source_sha256": src.hexdigest(), "file_count": len(files) + 1,
                 "not_included": ["pubspec.lock (pub get resolves it)", "api base url (build-time define)",
                                  "tests", "google-services.json (the app's own, from Firebase)"]}
-        files["build-metadata.json"] = (json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+        files[layout.META] = (json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
         with zipfile.ZipFile(a.out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             for k in sorted(files):
                 # Every entry, build-metadata.json included, sits under the one
