@@ -80,7 +80,6 @@ jobs:
           APP_NAME: ${{ inputs.app_name }}
           TEMPLATE: ${{ inputs.template }}
           FEATURES: ${{ inputs.features }}
-          PACKAGE_ID: ${{ inputs.package_id }}
           THEME_MODE: ${{ inputs.theme_mode }}
           PRIMARY: ${{ inputs.primary_color }}
           SECONDARY: ${{ inputs.secondary_color }}
@@ -196,6 +195,7 @@ jobs:
           APP_NAME: ${{ inputs.app_name }}
           TEMPLATE: ${{ inputs.template }}
           FEATURES: ${{ inputs.features }}
+          PACKAGE_ID: ${{ inputs.package_id }}
           THEME_MODE: ${{ inputs.theme_mode }}
           PRIMARY: ${{ inputs.primary_color }}
           SECONDARY: ${{ inputs.secondary_color }}
