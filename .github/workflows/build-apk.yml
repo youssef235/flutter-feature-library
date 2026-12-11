@@ -17,6 +17,7 @@ on:
       abi:          { description: "arm (phones, default) | emulator (arm + x86_64, for PC emulators) | universal (every ABI Flutter supports)", required: false, type: choice, default: arm, options: [arm, emulator, universal] }
       signing_url:  { description: "One-time per-app signing material URL from the backend; empty keeps the old debug signing", required: false, default: "" }
       library_ref:  { description: "Optional git ref (branch, tag or sha) of this repo to build; empty = the ref the workflow was dispatched on", required: false, default: "" }
+      google_services_b64: { description: "Base64 of this app's google-services.json; the platform sends it per app", required: false, default: "" }
 permissions:
   contents: write
 jobs:
@@ -64,6 +65,12 @@ jobs:
         env:
           SIGNING_URL: ${{ inputs.signing_url }}
         run: python3 tools/apply_signing.py
+      - name: Write this app's google-services.json
+        if: ${{ inputs.google_services_b64 != '' }}
+        shell: bash
+        run: |
+          printf '%s' "${{ inputs.google_services_b64 }}" | base64 -d > app/android/app/google-services.json
+          python3 -c "import json,sys; d=json.load(open('app/android/app/google-services.json')); print('google-services packages:', [c['client_info']['android_client_info']['package_name'] for c in d.get('client',[])])"
       - name: Build APK
         working-directory: app
         env:
