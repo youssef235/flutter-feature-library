@@ -20,10 +20,19 @@ def main():
     a = ap.parse_args()
     z = zipfile.ZipFile(a.source_zip)
     names = z.namelist()
-    meta = json.loads(z.read("build-metadata.json"))
+    # The exporter writes the tree under app/, so the metadata can sit at the
+    # root or one level down. Read it wherever it is instead of failing on a
+    # layout difference that says nothing about the build.
+    meta_name = next((n for n in ("build-metadata.json", "app/build-metadata.json")
+                      if n in names), None)
+    if meta_name is None:
+        sys.exit("FAIL: no build-metadata.json in the source zip")
+    meta = json.loads(z.read(meta_name))
     S = set(meta["features"])
     shipped = {m.group(1) for n in names for m in [re.match(r"features/([a-z0-9_]+)/", n)] if m}
-    pub = z.read("app/pubspec.yaml").decode()
+    pub_name = next((n for n in ("app/pubspec.yaml", "pubspec.yaml")
+                     if n in names), "app/pubspec.yaml")
+    pub = z.read(pub_name).decode()
     in_pub = set(re.findall(r"^  feature_([a-z0-9_]+):", pub, re.M))
     apk = zipfile.ZipFile(a.apk)
     so = [n for n in apk.namelist() if n.endswith("/libapp.so")]
