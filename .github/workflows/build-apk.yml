@@ -122,7 +122,7 @@ jobs:
             --dart-define=BANNA_FEATURES="$FEATURES" \
             --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
             --dart-define=BANNA_PRIMARY="$PRIMARY" \
-            --dart-define=BANNA_SECONDARY="$SECONDARY"
+            --dart-define=BANNA_SECONDARY="$SECONDARY" \
             --dart-define=BANNA_FONT="$FONT"
             --dart-define=BANNA_RADIUS="$CORNER"
       - name: Build AAB (Play bundle)
