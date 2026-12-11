@@ -241,6 +241,10 @@ class _TemplateStepState extends State<TemplateStep>
                             compact: !isCentre,
                             artHeight: artH,
                             onTap: () => _glideTo(i.toDouble()),
+                            onChosen: () {
+                              widget.onPick(_wheel[i]);
+                              widget.onContinue();
+                            },
                           ),
                         ),
                       ),
@@ -432,6 +436,7 @@ class TypeCard extends StatelessWidget {
     required this.onTap,
     required this.artHeight,
     this.compact = false,
+    this.onChosen,
   });
 
   final AppTemplate template;
@@ -439,6 +444,10 @@ class TypeCard extends StatelessWidget {
   final VoidCallback onTap;
   final double artHeight;
   final bool compact;
+
+  /// What the chosen card's «اختيار القالب» button does: it is the way on to
+  /// the features screen, not just a label saying what is picked.
+  final VoidCallback? onChosen;
 
   Widget _stat(IconData icon, String text) => Expanded(
     child: Column(
@@ -628,7 +637,13 @@ class TypeCard extends StatelessWidget {
                               ),
                               const Spacer(),
                               if (template.available)
-                                Container(
+                                GestureDetector(
+                                  key: Key('template.pick.${template.id}'),
+                                  // On the chosen card this is the way on: the
+                                  // owner who just picked a template presses it
+                                  // and lands on the features screen.
+                                  onTap: selected ? onChosen : null,
+                                  child: Container(
                                   height: 42,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
@@ -646,6 +661,7 @@ class TypeCard extends StatelessWidget {
                                       fontSize: 14,
                                       fontWeight: FontWeight.w800,
                                     ),
+                                  ),
                                   ),
                                 )
                               else
