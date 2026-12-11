@@ -254,15 +254,32 @@ jobs:
         run: |
           # The platform's own disk, not this repo. The token in the URL names
           # this build and dies in six hours; no key is in the repo or here.
+          # Files go up in 8 MB parts: a 38 MB request does not survive the
+          # proxy in front of the server (measured: 520 after 41 s), and the
+          # server only publishes the file when the last part's size and
+          # sha256 agree with what is sent here.
           set -euo pipefail
+          CHUNK=8388608
           put() {
             src="$1"; name="$2"
             [ -f "$src" ] || { echo "::warning::missing $src"; return 0; }
-            code=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT \
-              -H 'Content-Type: application/octet-stream' \
-              --data-binary @"$src" "$UPLOAD?name=$name")
-            echo "upload $name -> HTTP $code ($(stat -c %s "$src") bytes)"
-            if [ "$code" != "204" ]; then echo "::warning::upload $name returned $code; the draft release is the fallback"; fi
+            total=$(stat -c %s "$src")
+            hash=$(sha256sum "$src" | awk '{print $1}')
+            parts=$(( (total + CHUNK - 1) / CHUNK ))
+            i=0
+            while [ "$i" -lt "$parts" ]; do
+              dd if="$src" bs=$CHUNK skip=$i count=1 of=/tmp/part.bin status=none
+              code=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT \
+                -H 'Content-Type: application/octet-stream' \
+                --data-binary @/tmp/part.bin \
+                "$UPLOAD?name=$name&part=$i&parts=$parts&total=$total&sha256=$hash")
+              if [ "$code" != "204" ]; then
+                echo "::warning::upload $name part $i of $parts returned $code; the draft release is the fallback"
+                return 0
+              fi
+              i=$((i+1))
+            done
+            echo "upload $name -> $parts part(s), $total bytes, sha256 verified"
           }
           put app/build/app/outputs/flutter-apk/app-release.apk "app-$APP_ID.apk"
           put app/build/app/outputs/bundle/release/app-release.aab "app-$APP_ID.aab"
