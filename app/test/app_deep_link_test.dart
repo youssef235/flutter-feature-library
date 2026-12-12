@@ -28,10 +28,6 @@ void main() {
       link: link,
       store: store,
       details: (_) => const Scaffold(body: Text('DETAILS')),
-      admin: (app) {
-        log.add(app.id);
-        return const Scaffold(body: Text('ADMIN'));
-      },
       onHome: () => log.add('home'),
     ),
   );
@@ -72,25 +68,8 @@ void main() {
     expect(find.byKey(const Key('link.missing')), findsNothing);
   });
 
-  testWidgets('an admin link opens the admin once, on top of the page', (
-    tester,
-  ) async {
-    final store = AppsStore.memory(api: MemoryAppsApi());
-    store.bindUser('u1');
-    final log = <String>[];
-    final app = await tester.runAsync(
-      () => store.create(
-        name: 'mine',
-        template: AppTemplate.all.first,
-        components: const [],
-      ),
-    );
-    await tester.pumpWidget(host(store, AppLink(app!.id, admin: true), log));
-    await tester.pumpAndSettle();
-    expect(find.text('ADMIN'), findsOneWidget);
-    expect(log, [app.id]);
-    store.notifyListeners();
-    await tester.pumpAndSettle();
-    expect(log, [app.id], reason: 'opened once');
+  test('the canonical dashboard path uses the same app id', () {
+    final legacy = AppLink.parse('/app/abc/admin')!;
+    expect(appDashboardRoute(legacy.appId), '/apps/abc/overview');
   });
 }

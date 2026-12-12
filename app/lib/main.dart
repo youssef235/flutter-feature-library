@@ -7,7 +7,6 @@ import 'presets/presets.dart';
 import 'api_base.dart';
 import 'fonts.dart';
 import 'apps_store.dart';
-import 'site_api.dart';
 import 'ui/dash/store_pages.dart';
 import 'ui/dash/app_details_page.dart';
 import 'feature_groups.dart';
@@ -69,11 +68,10 @@ import 'host/feature_hooks.g.dart';
 import 'connectors/connector_host.dart';
 import 'connectors/connectors.g.dart';
 import 'ui/dash/apps_page.dart';
-import 'ui/dash/site_page.dart';
 import 'app_deep_link.dart';
-import 'dashboard_shell.dart';
 import 'app_pages.dart';
 import 'ui/platform_home_page.dart';
+import 'ui/arabic_text.dart';
 import 'ui/pui.dart';
 import 'ui/platform_login_page.dart';
 import 'ui/not_found_page.dart';
@@ -736,6 +734,14 @@ class _BannaAppState extends State<BannaApp> {
   @override
   void initState() {
     super.initState();
+    // Where the browser asked to be. The app always starts on the sign-in
+    // page (initialRoute), so a refresh or a typed address would otherwise
+    // lose the page the owner was on and drop him on the home: reloading an
+    // app page and then pressing the rail looked like buttons that do
+    // nothing, because every press landed somewhere other than where he was.
+    // The address is the only record of the destination, so it is kept and
+    // the session start sends him there (see onSessionStarted).
+    _pendingLink ??= _requestedRoute();
     _catalogFeature?.cartBarBuilder = _buildCartBar;
     _catalogFeature?.headerActionBuilder = _buildCartIcon;
     // The store's payment step: the cart announces a checkout with its
@@ -1029,6 +1035,21 @@ class _BannaAppState extends State<BannaApp> {
 
   /// The app link a signed-out visitor opened, kept until sign-in.
   String? _pendingLink;
+
+  /// The route named by the address the browser opened, or null when the
+  /// address is empty or is one of the front doors (sign-in, register, the
+  /// landing page): those are where the app starts anyway, and pushing them
+  /// again would only stack the same screen twice.
+  String? _requestedRoute() {
+    final name = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+    if (name.isEmpty || name == '/') return null;
+    if (name == AuthFeature.loginRoute || name == AuthFeature.registerRoute) {
+      return null;
+    }
+    if (name == '/welcome') return null;
+    return name;
+  }
+
   final Set<String> _loadedGroups = <String>{};
 
   /// Which loader group a feature belongs to for lazy loading: its manifest
@@ -1326,22 +1347,6 @@ class _BannaAppState extends State<BannaApp> {
               store: AppsStore.instance,
               appId: link.appId,
             ),
-            admin: (app) => app.components.contains('store_catalog')
-                ? storeAdminPageFor(app)
-                : DashboardShell(
-                    app: app,
-                    pageBuilder: (ctx, entry) {
-                      if (entry.page.collection != 'site') return null;
-                      final client = PreviewSession.client;
-                      final uid = _sessionUserId ?? PreviewSession.userId;
-                      if (client == null || uid == null) return null;
-                      return SitePage(
-                        api: SiteApi(client),
-                        userId: uid,
-                        appId: app.id,
-                      );
-                    },
-                  ),
             onHome: () =>
                 Navigator.of(ctx)
                     .pushNamedAndRemoveUntil('/apps', (_) => false),
@@ -1353,7 +1358,8 @@ class _BannaAppState extends State<BannaApp> {
       settings: settings,
       builder: (ctx) => NotFoundPage(
         onBack: () =>
-            Navigator.of(ctx).pushNamedAndRemoveUntil('/welcome', (_) => false),
+            Navigator.of(ctx)
+                .pushNamedAndRemoveUntil(AuthFeature.loginRoute, (_) => false),
       ),
     );
   }
@@ -1458,11 +1464,14 @@ class _BannaAppState extends State<BannaApp> {
       title: BuildConfig.title,
       navigatorKey: _navigatorKey,
       scaffoldMessengerKey: PushService.instance.messengerKey,
+      // Both branches go through withArabicText: every style the theme can
+      // hand a widget names an Arabic family, so a SnackBar or a dialog cannot
+      // come out as boxes.
       theme: BuildConfig.isGenerated
-          ? Midnight.theme(MidnightTint.platform)
+          ? withArabicText(Midnight.theme(MidnightTint.platform))
           : Pui.theme(),
       darkTheme: BuildConfig.isGenerated
-          ? Midnight.theme(MidnightTint.platform)
+          ? withArabicText(Midnight.theme(MidnightTint.platform))
           : Pui.theme(),
       themeMode: _themeMode == ThemeMode.light ? ThemeMode.dark : _themeMode,
       // Arabic is the app's language: without delegates and a supported
@@ -1471,14 +1480,23 @@ class _BannaAppState extends State<BannaApp> {
       locale: _locale ?? const Locale('ar'),
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: (context, child) => AppVisibility(
-        child: VersionGuard(child: child ?? const SizedBox.shrink()),
+      // The default text style of the whole app, above every route: a Text
+      // that is not inside a Material still gets an Arabic family instead of
+      // the engine default.
+      builder: (context, child) => DefaultTextStyle.merge(
+        style: const TextStyle(
+          fontFamily: Pui.font,
+          fontFamilyFallback: kArabicFallback,
+        ),
+        child: AppVisibility(
+          child: VersionGuard(child: child ?? const SizedBox.shrink()),
+        ),
       ),
-      // The platform's front door is the landing page; a saved session still
-      // jumps to the home (restoreSavedSession). Generated apps start at login.
-      initialRoute: BuildConfig.isGenerated
-          ? AuthFeature.loginRoute
-          : '/welcome',
+      // The front door is the sign-in page for everyone: a signed-out visitor
+      // signs in, and a saved session still jumps to the home
+      // (restoreSavedSession). The landing page stays reachable at '/welcome'
+      // but nothing lands on it by default.
+      initialRoute: AuthFeature.loginRoute,
       // Builder only: an unknown address gets a real not-found page.
       // MaterialApp tries the routes table first; only an address that is in
       // no table lands here (also when it is the first address, e.g. a typed
@@ -1490,18 +1508,27 @@ class _BannaAppState extends State<BannaApp> {
           ? (settings) => _homeInsteadOf(settings, routeMap)
           : (settings) {
               // The app's admin pages are linkable: #/apps/<appId>/<page>.
-              final storeRoute = StoreRoute.parse(settings.name);
+              final legacy = AppLink.parse(settings.name);
+              final dashboardName = legacy?.admin == true
+                  ? appDashboardRoute(legacy!.appId)
+                  : settings.name;
+              final storeRoute = StoreRoute.parse(dashboardName);
               if (storeRoute != null) {
                 // A dashboard link opened cold is remembered like an app
                 // link: the session start sends the owner to it, and without
                 // this the page he asked for was replaced by home.
-                if (_sessionUserId == null) _pendingLink = settings.name;
+                if (_sessionUserId == null) _pendingLink = dashboardName;
                 // The page reads the app list; a cold link has to bind the
                 // account first, or the store never loads and the page spins.
                 final uid = _sessionUserId;
                 if (uid != null) AppsStore.instance.bindUser(uid);
                 return MaterialPageRoute<void>(
-                  settings: settings,
+                  settings: dashboardName == settings.name
+                      ? settings
+                      : RouteSettings(
+                          name: dashboardName,
+                          arguments: settings.arguments,
+                        ),
                   builder: (_) => DashStorePage(
                     route: storeRoute,
                     store: AppsStore.instance,

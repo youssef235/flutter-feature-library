@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'build_stages.dart';
 import 'pui.dart';
 
 /// A whole-screen busy state for an action that takes long enough that a
@@ -17,7 +18,8 @@ class BusyOverlay extends StatefulWidget {
     required this.title,
     this.note,
     this.hint,
-    this.steps = const [],
+    this.stages = const [],
+    this.startedAt,
   });
 
   /// What is happening now, in the owner's words.
@@ -29,9 +31,13 @@ class BusyOverlay extends StatefulWidget {
   /// A smaller line under the note, e.g. what happens next.
   final String? hint;
 
-  /// Optional captions that cycle under the title, so a long wait shows
-  /// progress instead of one frozen sentence.
-  final List<String> steps;
+  /// The named stages of the work, in the order the server runs them. When
+  /// they are given the overlay shows which one is done, which one is running
+  /// and how long it has been going, instead of one frozen sentence.
+  final List<StageEntry> stages;
+
+  /// When the work started, for the elapsed line. Defaults to first build.
+  final DateTime? startedAt;
 
   @override
   State<BusyOverlay> createState() => _BusyOverlayState();
@@ -52,86 +58,97 @@ class _BusyOverlayState extends State<BusyOverlay>
 
   @override
   Widget build(BuildContext context) {
-    final step = widget.steps.isEmpty
+    final step = widget.stages.isEmpty
         ? null
-        : AnimatedBuilder(
-            animation: _spin,
-            builder: (context, _) {
-              final i = (_spin.value * widget.steps.length).floor() %
-                  widget.steps.length;
-              return Text(
-                widget.steps[i],
-                key: const Key('busy.step'),
-                textAlign: TextAlign.center,
-                style: PuiText.mut,
-              );
-            },
+        : Padding(
+            padding: const EdgeInsets.only(top: 18),
+            child: BuildStagesView(
+              stages: widget.stages,
+              startedAt: widget.startedAt,
+            ),
           );
+    // The overlay sits in a Stack beside the page, not inside its Material or
+    // Scaffold, so it supplies its own Material and its own text style. Without
+    // that, every word here inherits a family with no Arabic in it and draws as
+    // boxes on the web build.
     return Positioned.fill(
       child: AbsorbPointer(
-        child: ColoredBox(
-          color: const Color(0xE60B0D12),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Container(
-                  key: const Key('busy.card'),
-                  padding: const EdgeInsets.fromLTRB(28, 30, 28, 26),
-                  decoration: BoxDecoration(
-                    color: Pui.surface,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Pui.line),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x33000000),
-                        blurRadius: 40,
-                        offset: Offset(0, 18),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: 92,
-                        height: 92,
-                        child: AnimatedBuilder(
-                          animation: _spin,
-                          builder: (context, _) => CustomPaint(
-                            painter: _BusyPainter(_spin.value),
-                          ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(
+              fontFamily: Pui.font,
+              fontFamilyFallback: PuiText.fallback,
+            ),
+            child: ColoredBox(
+              color: const Color(0xE60B0D12),
+              child: Center(
+                // Scrolls rather than clips: however many stages the server
+                // sends, the last one is readable.
+                child: SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Container(
+                        key: const Key('busy.card'),
+                        padding: const EdgeInsets.fromLTRB(28, 30, 28, 26),
+                        decoration: BoxDecoration(
+                          color: Pui.surface,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: Pui.line),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x33000000),
+                              blurRadius: 40,
+                              offset: Offset(0, 18),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 92,
+                              height: 92,
+                              child: AnimatedBuilder(
+                                animation: _spin,
+                                builder: (context, _) => CustomPaint(
+                                  painter: _BusyPainter(_spin.value),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 22),
+                            Text(
+                              widget.title,
+                              key: const Key('busy.title'),
+                              textAlign: TextAlign.center,
+                              style: PuiText.h3,
+                            ),
+                            if (step != null) ...[
+                              const SizedBox(height: 8),
+                              step,
+                            ],
+                            const SizedBox(height: 12),
+                            Text(
+                              widget.note ??
+                                  'متقفلش الصفحة ولا ترجع لوراء لحد ما نخلص.',
+                              key: const Key('busy.note'),
+                              textAlign: TextAlign.center,
+                              style: PuiText.mut,
+                            ),
+                            if (widget.hint != null) ...[
+                              const SizedBox(height: 14),
+                              Text(
+                                widget.hint!,
+                                textAlign: TextAlign.center,
+                                style: PuiText.mut,
+                              ),
+                            ],
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 22),
-                      Text(
-                        widget.title,
-                        key: const Key('busy.title'),
-                        textAlign: TextAlign.center,
-                        style: PuiText.h3,
-                      ),
-                      if (step != null) ...[
-                        const SizedBox(height: 8),
-                        step,
-                      ],
-                      const SizedBox(height: 12),
-                      Text(
-                        widget.note ??
-                            'متقفلش الصفحة ولا ترجع لوراء لحد ما نخلص.',
-                        key: const Key('busy.note'),
-                        textAlign: TextAlign.center,
-                        style: PuiText.mut,
-                      ),
-                      if (widget.hint != null) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          widget.hint!,
-                          textAlign: TextAlign.center,
-                          style: PuiText.mut,
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
               ),

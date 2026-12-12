@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/pui.dart';
 import 'embed_frame.dart';
 import 'embed_route.dart';
 import 'phone_frame.dart';
@@ -29,6 +30,17 @@ class PreviewHost {
 
   /// After this long with no "ready" the panel says the first load is slow.
   static Duration slowHintAfter = const Duration(seconds: 5);
+
+  /// How long the panel waits before each automatic retry when the preview
+  /// never said it was ready. A preview is only as good as the API behind it,
+  /// and a restarting server comes back in seconds: the panel retries on its
+  /// own instead of handing the owner a button to press.
+  static List<Duration> autoRetryDelays = const [
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 4),
+    Duration(seconds: 6),
+  ];
 }
 
 /// The phone with the preview inside it. The preview is an iframe that makes
@@ -75,8 +87,15 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
   int _attempt = 0;
   Timer? _timer;
   Timer? _slowTimer;
-  bool _timedOut = false;
   bool _slow = false;
+
+  /// How many automatic retries this panel has already spent.
+  int _autoRetries = 0;
+
+  /// True while a retry is scheduled: the panel says the server is not
+  /// answering instead of showing the slow-first-load hint.
+  bool _recovering = false;
+  Timer? _retryTimer;
   bool _started = false;
   ScrollPosition? _position;
 
@@ -121,10 +140,7 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
     });
     _timer = Timer(PreviewHost.loadTimeout, () {
       if (!mounted || _phase == _Phase.ready) return;
-      setState(() {
-        _phase = _Phase.failed;
-        _timedOut = true;
-      });
+      _recover();
     });
   }
 
@@ -133,6 +149,7 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
     _position?.removeListener(_checkVisible);
     _timer?.cancel();
     _slowTimer?.cancel();
+    _retryTimer?.cancel();
     super.dispose();
   }
 
@@ -142,9 +159,9 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
       _timer?.cancel();
       setState(() => _phase = _Phase.ready);
     } else if (event == EmbedMessage.failed) {
-      // The frame shows its own failure and retry; stop waiting for it.
-      _timer?.cancel();
-      setState(() => _phase = _Phase.ready);
+      // The frame could not build itself: most often the API behind it did
+      // not answer. Retry on our own before saying anything to the owner.
+      _recover();
     } else if (event == EmbedMessage.openProducts) {
       // The owner pressed the empty store's button: leave the preview and
       // open the page where the store's first product is added.
@@ -157,12 +174,45 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
   }
 
   void _retry() {
+    _retryTimer?.cancel();
     setState(() {
       _attempt++;
       _phase = _Phase.loading;
-      _timedOut = false;
+      _recovering = false;
     });
     _arm();
+  }
+
+  /// One automatic attempt at recovery: a fresh iframe after a short pause.
+  /// Only when those are spent does the panel say the preview failed, so a
+  /// server that is restarting never reaches the owner as an error with a
+  /// button.
+  void _recover() {
+    if (!mounted) return;
+    _timer?.cancel();
+    _slowTimer?.cancel();
+    if (_autoRetries >= PreviewHost.autoRetryDelays.length) {
+      setState(() {
+        _phase = _Phase.failed;
+        _recovering = false;
+      });
+      return;
+    }
+    final wait = PreviewHost.autoRetryDelays[_autoRetries];
+    _autoRetries++;
+    setState(() {
+      _phase = _Phase.loading;
+      _recovering = true;
+    });
+    _retryTimer?.cancel();
+    _retryTimer = Timer(wait, () {
+      if (!mounted) return;
+      setState(() {
+        _attempt++;
+        _recovering = false;
+      });
+      _arm();
+    });
   }
 
   @override
@@ -223,17 +273,21 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
                                           ),
                                         ),
                                         const SizedBox(height: 14),
-                                        const Text(
-                                          'بنحمل معاينة تطبيقك…',
+                                        Text(
+                                          _recovering
+                                              ? 'السيرفر مش بيرد دلوقتي، بنحاول تاني…'
+                                              : 'بنحمل معاينة تطبيقك…',
+                                          key: const Key('preview.loading.text'),
                                           textAlign: TextAlign.center,
-                                          style: TextStyle(
+                                          style: const TextStyle(
                                             color: Color(0xFF111827),
+                                            fontFamily: Pui.font,
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
                                             decoration: TextDecoration.none,
                                           ),
                                         ),
-                                        if (_slow) ...[
+                                        if (_slow && !_recovering) ...[
                                           const SizedBox(height: 6),
                                           const Text(
                                             'أول تحميل بياخد شوية ثواني. سيب الصفحة زي ما هي.',
@@ -241,6 +295,7 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                               color: Color(0xFF6B7280),
+                                              fontFamily: Pui.font,
                                               fontSize: 12,
                                               height: 1.6,
                                               decoration: TextDecoration.none,
@@ -269,19 +324,23 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
                                         key: Key('preview.failed'),
                                         style: TextStyle(
                                           color: Color(0xFF111827),
+                                          fontFamily: Pui.font,
                                           fontSize: 15,
                                           fontWeight: FontWeight.w800,
                                           decoration: TextDecoration.none,
                                         ),
                                       ),
                                       const SizedBox(height: 8),
-                                      Text(
-                                        _timedOut
-                                            ? 'المعاينة اتأخرت في التحميل'
-                                            : 'حصل خطأ أثناء التحميل',
-                                        style: const TextStyle(
+                                      const Text(
+                                        'المعاينة محتاجة جلسة التطبيق من السيرفر، '
+                                        'ولسه ماجتش. جرّب كمان شوية.',
+                                        key: Key('preview.failed.reason'),
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
                                           color: Color(0xFF4B5563),
+                                          fontFamily: Pui.font,
                                           fontSize: 12.5,
+                                          height: 1.6,
                                           decoration: TextDecoration.none,
                                         ),
                                       ),
@@ -291,7 +350,12 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
                                         child: OutlinedButton(
                                           key: const Key('preview.retry'),
                                           onPressed: _retry,
-                                          child: const Text('إعادة المحاولة'),
+                                          child: const Text(
+                                            'إعادة المحاولة',
+                                            style: TextStyle(
+                                              fontFamily: Pui.font,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ],

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart' show ApiException;
 import 'package:material_ui/material_ui.dart';
 
 import '../preview_session.dart';
@@ -60,6 +61,13 @@ class _EmbedGateState extends State<EmbedGate> {
   /// answers; this only replaces silence.
   static const Duration _slowAfter = Duration(seconds: 5);
 
+  /// Waits before each silent retry of the session start.
+  static const List<Duration> _retryWaits = [
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 4),
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -78,14 +86,31 @@ class _EmbedGateState extends State<EmbedGate> {
         _failure = null;
       });
     }
-    try {
-      await widget.start();
-    } catch (e) {
-      _slowTimer?.cancel();
-      if (!mounted) return;
-      setState(() => _failure = embedFailureReason(e));
-      widget.onEvent('failed');
-      return;
+    // The session is what every call inside the preview hangs off. A server
+    // that answers 401/403 is saying the session is not ready yet, not that
+    // it is down: wait and ask again, silently, before failing. Anything
+    // else (a timeout, a 5xx, a refusal) is a real failure and is reported.
+    var attempt = 0;
+    while (true) {
+      try {
+        await widget.start();
+        break;
+      } catch (e) {
+        final notReadyYet =
+            e is ApiException &&
+            (e.statusCode == 401 || e.statusCode == 403);
+        if (notReadyYet && attempt < _retryWaits.length) {
+          await Future<void>.delayed(_retryWaits[attempt]);
+          attempt++;
+          if (!mounted) return;
+          continue;
+        }
+        _slowTimer?.cancel();
+        if (!mounted) return;
+        setState(() => _failure = embedFailureReason(e));
+        widget.onEvent('failed');
+        return;
+      }
     }
     _slowTimer?.cancel();
     if (!mounted) return;

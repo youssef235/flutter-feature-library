@@ -8,6 +8,7 @@ import '../../templates.g.dart';
 import '../../pages/account_page.dart';
 import '../../pages/templates_page.dart';
 import '../../pages/wizard/new_app_wizard.dart';
+import 'dash_nav.dart';
 import 'shell.dart';
 
 /// اختيار القالب, the dashboard's second screen: the step bar, the tabs, the
@@ -82,10 +83,8 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
             active: 'apps',
             store: widget.store,
             onNewApp: () => setState(() => _tab = 0),
-            onHome: () =>
-                Navigator.of(context)
-                    .pushNamedAndRemoveUntil('/home', (_) => false),
-            onApps: () => Navigator.of(context).popUntil((r) => r.isFirst),
+            onHome: () => dashGoHome(context),
+            onApps: () => dashGoApps(context),
             onAccount: _account,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
