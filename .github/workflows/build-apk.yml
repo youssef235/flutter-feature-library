@@ -30,6 +30,21 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.library_ref || github.ref }}
+      - name: Mask the run's one-time credentials
+        # The runner prints every step's env block into the job log, and this
+        # repo is public. A URL that names a build, or one that hands out the
+        # app's signing material, is a credential: it must never be an env
+        # value (run 48883838627 printed both). Read them from the event
+        # payload, which is not logged, and mask them for the rest of the job.
+        run: |
+          python3 - <<'PYMASK'
+          import json, os
+          payload = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+          for name in ("artifact_upload_url", "signing_url"):
+              value = (payload.get("inputs") or {}).get(name) or ""
+              if value:
+                  print("::add-mask::" + value)
+          PYMASK
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: "17" }
       - uses: subosito/flutter-action@v2
@@ -64,9 +79,12 @@ jobs:
         run: tools/gen_app.sh "$APP_ID" "$APP_NAME" "$TEMPLATE" "${{ inputs.package_id }}"
       - name: Apply per-app signing (when the backend sends a signing URL)
         if: ${{ inputs.signing_url != '' }}
-        env:
-          SIGNING_URL: ${{ inputs.signing_url }}
-        run: python3 tools/apply_signing.py
+        run: |
+          # The URL is a one-time credential: it comes from the event payload,
+          # never from a step env block that the runner prints into the log.
+          SIGNING_URL=$(python3 -c "import json,os;print((json.load(open(os.environ['GITHUB_EVENT_PATH'])).get('inputs') or {}).get('signing_url',''))")
+          export SIGNING_URL
+          python3 tools/apply_signing.py
       - name: Write this app's google-services.json
         if: ${{ inputs.google_services_b64 != '' }}
         shell: bash
@@ -249,9 +267,12 @@ jobs:
         continue-on-error: true
         if: ${{ inputs.artifact_upload_url != '' }}
         env:
-          UPLOAD: ${{ inputs.artifact_upload_url }}
           APP_ID: ${{ inputs.app_id }}
         run: |
+          # The URL carries the token that names this build: read it from the
+          # event payload, not from an env block the runner prints.
+          UPLOAD=$(python3 -c "import json,os;print((json.load(open(os.environ['GITHUB_EVENT_PATH'])).get('inputs') or {}).get('artifact_upload_url',''))")
+          export UPLOAD
           # The platform's own disk, not this repo. The token in the URL names
           # this build and dies in six hours; no key is in the repo or here.
           # Files go up in 8 MB parts: a 38 MB request does not survive the

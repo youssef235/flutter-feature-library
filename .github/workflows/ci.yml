@@ -24,6 +24,16 @@ jobs:
           if tools/check_rules.sh tools/fixtures/rule11_violation; then
             echo "::error::rule checker accepted a known violation"; exit 1
           fi
+      - name: Credential inputs stay out of step env (the log is public)
+        run: |
+          bash tools/check_workflow_credentials.sh
+          # A guard that never fires proves nothing: the same check must
+          # reject a workflow that puts a credential input in a step env.
+          mkdir -p /tmp/badwf
+          cp tools/fixtures/credential_env_leak/workflow.yml /tmp/badwf/bad.yml
+          if bash tools/check_workflow_credentials.sh /tmp/badwf; then
+            echo "::error::credential guard accepted a leaking workflow"; exit 1
+          fi
 
   composition:
     # FE-10: store preset plus 5 random valid subsets, each composed and analyzed.

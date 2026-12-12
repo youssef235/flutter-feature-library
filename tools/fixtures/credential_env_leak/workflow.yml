@@ -1,0 +1,9 @@
+# A deliberately wrong workflow: the credential input is a step env value,
+# which the runner prints into the job log. The guard must reject this.
+jobs:
+  x:
+    steps:
+      - name: leak
+        env:
+          UPLOAD: ${{ inputs.artifact_upload_url }}
+        run: echo hi
