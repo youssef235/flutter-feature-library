@@ -20,10 +20,12 @@ on:
       library_ref:  { description: "Optional git ref (branch, tag or sha) of this repo to build; empty = the ref the workflow was dispatched on", required: false, default: "" }
       package_id:   { description: "The package id the platform registered for this app; the build uses it verbatim", required: false, default: "" }
       google_services_b64: { description: "Base64 of this app's google-services.json; the platform sends it per app", required: false, default: "" }
+      platform:     { description: "android (default) | ios: which job builds this app", required: false, type: choice, default: android, options: [android, ios] }
 permissions:
   contents: write
 jobs:
   apk:
+    if: ${{ inputs.platform != 'ios' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -332,3 +334,127 @@ jobs:
             --apk app/build/app/outputs/flutter-apk/app-release.apk --expect "$FEATURES" \
             | tee -a proof.txt >> "$GITHUB_STEP_SUMMARY"
           test "${PIPESTATUS[0]}" = 0
+
+  ios:
+    # The unsigned iOS build, on GitHub's own macOS runner.
+    #
+    # It used to run on the build service's Mac, whose free monthly minutes run
+    # out: when they did, pressing build produced a row that never started.
+    # Standard GitHub-hosted runners are free in a public repository, so this
+    # job costs nothing and cannot be exhausted. Unsigned means it proves the
+    # app compiles for iOS; installing it needs an Apple developer identity,
+    # which is a paid account and deliberately not part of this.
+    if: ${{ inputs.platform == 'ios' }}
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.library_ref || github.ref }}
+      - name: Mask the run's one-time credentials
+        # Same rule as the Android job: the runner prints every step's env
+        # block into the job log and this repo is public, so the upload URL is
+        # read from the event payload and masked, never an env value.
+        run: |
+          python3 - <<'PYMASK'
+          import json, os
+          payload = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+          for name in ("artifact_upload_url", "signing_url"):
+              value = (payload.get("inputs") or {}).get(name) or ""
+              if value:
+                  print("::add-mask::" + value)
+          PYMASK
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Prepare the iOS toolchain
+        run: |
+          # Printed, not assumed: the versions are the record of what built the
+          # file. CocoaPods is preinstalled on the macOS image.
+          xcodebuild -version
+          pod --version
+          flutter --version
+      - name: Record library sha
+        id: lib
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Build the iOS app
+        # The same script the build service ran, so the exported source, the
+        # icons and the app name are produced by the one code path that is
+        # already tested. Inputs reach it as env vars, never interpolated into
+        # the script text.
+        env:
+          API_BASE_URL: ${{ inputs.api_base_url }}
+          BANNA_APP_ID: ${{ inputs.app_id }}
+          BANNA_APP_NAME: ${{ inputs.app_name }}
+          BANNA_TEMPLATE: ${{ inputs.template }}
+          BANNA_FEATURES: ${{ inputs.features }}
+          BANNA_THEME_MODE: ${{ inputs.theme_mode }}
+          BANNA_PRIMARY: ${{ inputs.primary_color }}
+          BANNA_SECONDARY: ${{ inputs.secondary_color }}
+          BANNA_PACKAGE_ID: ${{ inputs.package_id }}
+        run: python3 tools/ci_app_build.py ios
+      - name: Print proof (size, sha256, library sha)
+        env:
+          APP_ID: ${{ inputs.app_id }}
+          LIB_SHA: ${{ steps.lib.outputs.sha }}
+        run: |
+          ZIP=ios-app-unsigned.zip
+          test -f "$ZIP"
+          # What is inside, so nobody has to take "it built" on trust.
+          unzip -l "$ZIP" | tail -20
+          {
+            echo "platform: ios (unsigned, no code signing)"
+            echo "app id: $APP_ID"
+            echo "ios zip bytes: $(stat -f %z "$ZIP")"
+            echo "ios zip sha256: $(shasum -a 256 "$ZIP" | awk '{print $1}')"
+            echo "runner.app: $(unzip -l "$ZIP" | grep -c 'Runner.app/') entries"
+            echo "library sha: $LIB_SHA"
+          } | tee proof-ios.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload build output to the platform
+        # Same contract as the Android job: 8 MB parts, and the server only
+        # publishes a file when the last part's size and sha256 agree.
+        continue-on-error: true
+        if: ${{ inputs.artifact_upload_url != '' }}
+        env:
+          APP_ID: ${{ inputs.app_id }}
+        run: |
+          UPLOAD=$(python3 -c "import json,os;print((json.load(open(os.environ['GITHUB_EVENT_PATH'])).get('inputs') or {}).get('artifact_upload_url',''))")
+          export UPLOAD
+          set -euo pipefail
+          CHUNK=8388608
+          put() {
+            src="$1"; name="$2"
+            [ -f "$src" ] || { echo "::warning::missing $src"; return 0; }
+            total=$(stat -f %z "$src")
+            hash=$(shasum -a 256 "$src" | awk '{print $1}')
+            parts=$(( (total + CHUNK - 1) / CHUNK ))
+            i=0
+            while [ "$i" -lt "$parts" ]; do
+              dd if="$src" bs=$CHUNK skip=$i count=1 of=/tmp/part.bin status=none
+              code=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT \
+                -H 'Content-Type: application/octet-stream' \
+                --data-binary @/tmp/part.bin \
+                "$UPLOAD?name=$name&part=$i&parts=$parts&total=$total&sha256=$hash")
+              if [ "$code" != "204" ]; then
+                echo "::warning::upload $name part $i of $parts returned $code; the draft release is the fallback"
+                return 0
+              fi
+              i=$((i+1))
+            done
+            echo "upload $name -> $parts part(s), $total bytes, sha256 verified"
+          }
+          put ios-app-unsigned.zip "app-$APP_ID-unsigned.zip"
+          put app-source.zip "app-$APP_ID-source.zip"
+      - name: Publish private release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_ID: ${{ inputs.build_id }}
+          APP_ID: ${{ inputs.app_id }}
+          APP_NAME: ${{ inputs.app_name }}
+        run: |
+          cp ios-app-unsigned.zip "app-$APP_ID-unsigned.zip"
+          cp app-source.zip "app-$APP_ID-source.zip"
+          { echo "Generated by Banna (iOS, unsigned)"; echo; cat proof-ios.txt; } > notes.txt
+          # A DRAFT release, never a published one: the repo is public, and a
+          # published release would make every build downloadable by anyone.
+          gh release create "apk-$BUILD_ID" "app-$APP_ID-unsigned.zip" "app-$APP_ID-source.zip" \
+            --draft --title "$APP_NAME (iOS)" --notes-file notes.txt
