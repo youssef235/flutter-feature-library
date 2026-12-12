@@ -429,7 +429,7 @@ jobs:
             parts=$(( (total + CHUNK - 1) / CHUNK ))
             i=0
             while [ "$i" -lt "$parts" ]; do
-              dd if="$src" bs=$CHUNK skip=$i count=1 of=/tmp/part.bin status=none
+              dd if="$src" bs=$CHUNK skip=$i count=1 of=/tmp/part.bin 2>/dev/null
               code=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT \
                 -H 'Content-Type: application/octet-stream' \
                 --data-binary @/tmp/part.bin \
