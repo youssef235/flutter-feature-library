@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'apps_store.dart';
 
 /// A link to one of the owner's apps: `/app/<id>` opens its page and
-/// `/app/<id>/admin` opens its store admin on top of that page.
+/// `/app/<id>/admin` is the legacy link to the app dashboard.
 class AppLink {
   const AppLink(this.appId, {this.admin = false});
 
@@ -29,25 +29,26 @@ class AppLink {
   }
 }
 
+String appDashboardRoute(String appId) => '/apps/$appId/overview';
+
 /// The address of an app's own dashboard: the route the app page's button
 /// opens, so a copied link lands on the page the owner sees and not on the
 /// app's page one step above it.
 String dashboardUrlFor(AppProject app) {
   final base = Uri.base;
   final origin = base.scheme.startsWith('http') ? base.origin : '';
-  return '$origin/#/apps/${app.id}/overview';
+  return '$origin/#${appDashboardRoute(app.id)}';
 }
 
 /// What a link shows once the owner is signed in: the app's page, or a plain
 /// message when the app is not in this account (another account's app is
 /// never loaded, so its id opens nothing).
-class AppLinkPage extends StatefulWidget {
+class AppLinkPage extends StatelessWidget {
   const AppLinkPage({
     super.key,
     required this.link,
     required this.store,
     required this.details,
-    required this.admin,
     required this.onHome,
   });
 
@@ -57,39 +58,16 @@ class AppLinkPage extends StatefulWidget {
   /// Builds the app's page.
   final WidgetBuilder details;
 
-  /// Builds the store admin of the app, or null when it has none.
-  final Widget? Function(AppProject app)? admin;
   final VoidCallback onHome;
-
-  @override
-  State<AppLinkPage> createState() => _AppLinkPageState();
-}
-
-class _AppLinkPageState extends State<AppLinkPage> {
-  bool _adminOpened = false;
-
-  void _openAdminOnce(AppProject app) {
-    if (_adminOpened || !widget.link.admin) return;
-    _adminOpened = true;
-    final screen = widget.admin?.call(app);
-    if (screen == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => screen));
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: widget.store,
+      listenable: store,
       builder: (context, _) {
-        final store = widget.store;
-        final app = store.byId(widget.link.appId);
+        final app = store.byId(link.appId);
         if (app != null) {
-          _openAdminOnce(app);
-          return widget.details(context);
+          return details(context);
         }
         return Directionality(
           textDirection: TextDirection.rtl,
@@ -118,7 +96,7 @@ class _AppLinkPageState extends State<AppLinkPage> {
                         ),
                         const SizedBox(height: 12),
                         OutlinedButton(
-                          onPressed: widget.onHome,
+                          onPressed: onHome,
                           child: const Text('تطبيقاتي'),
                         ),
                       ],

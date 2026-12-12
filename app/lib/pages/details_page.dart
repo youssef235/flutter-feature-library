@@ -11,7 +11,6 @@ import '../app_deep_link.dart';
 import '../apps_api.dart';
 import '../apps_store.dart';
 import '../ui/app_icon.dart';
-import '../ui/dash/store_pages.dart' show StorePageKind;
 import 'build_outputs.dart';
 import '../broadcast_dialog.dart';
 import '../components_screen.dart';
@@ -160,13 +159,6 @@ class _AppDetailsBody extends StatelessWidget {
         final t = app.template;
         final color = Color(t.colorValue);
         final byId = {for (final f in features) f.id: f};
-        // The store's own admin screen manages the store's products: it is
-        // where an empty store adds its first category, so a store app keeps
-        // it even before it has a feature. An app that took the store's
-        // catalog from any other template has it too, so the empty template
-        // can hold the store and the bookings at once.
-        final hasStoreAdmin =
-            t.id == 'store' || app.components.contains('store_catalog');
         return PageFrame(
           title: app.name,
           subtitle: '${t.kind} · أندرويد',
@@ -282,43 +274,19 @@ class _AppDetailsBody extends StatelessWidget {
                 // stays in the code, dormant, for a later return.
               ],
             ),
-            if (hasStoreAdmin) ...[
-              _AppLinkRow(
-                label: 'لينك إدارة المتجر:',
-                url: AppLink(app.id, admin: true).url(Uri.base),
-                linkKey: const Key('app-link-admin'),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                key: const Key('open-store-admin'),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => storeAdminPageFor(app),
-                  ),
-                ),
-                icon: const Icon(Icons.storefront_outlined),
-                label: const Text('إدارة المتجر'),
-              ),
-            ],
-            // Every other app type reaches its dashboard from here: the same
-            // pages a store opens, without the store's own admin screen. A
-            // store keeps the two rows it already had.
-            if (t.id != 'store') ...[
-              _AppLinkRow(
-                label: 'لينك إدارة التطبيق:',
-                url: dashboardUrlFor(app),
-                linkKey: const Key('app-link-dashboard'),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                key: const Key('open-app-dashboard'),
-                onPressed: () => Navigator.of(context).pushNamed(
-                  '/apps/${app.id}/${StorePageKind.overview.segment}',
-                ),
-                icon: const Icon(Icons.space_dashboard_outlined),
-                label: const Text('لوحة التحكم'),
-              ),
-            ],
+            _AppLinkRow(
+              label: 'لينك إدارة التطبيق:',
+              url: dashboardUrlFor(app),
+              linkKey: const Key('app-link-dashboard'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              key: const Key('open-app-dashboard'),
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(appDashboardRoute(app.id)),
+              icon: const Icon(Icons.space_dashboard_outlined),
+              label: const Text('لوحة التحكم'),
+            ),
             // Sending a notification is the owner's own action, not a
             // per-app one: every app page offers it while the platform
             // composes the notifications feature.
@@ -529,10 +497,8 @@ class _AppDetailsBody extends StatelessWidget {
                 // owner back into that wizard, which still holds the app that
                 // no longer exists.
                 if (context.mounted) {
-                  Navigator.of(context).pushNamedAndRemoveUntil(
-                    '/apps',
-                    (_) => false,
-                  );
+                  Navigator.of(context)
+                      .pushNamedAndRemoveUntil('/apps', (_) => false);
                 }
               },
               child: const Text('حذف'),
@@ -747,11 +713,13 @@ class _BuildButtonState extends State<_BuildButton> {
   Widget _targetPicker() {
     const options = [
       (
+        'android',
         BuildTarget.android,
-        'أندرويد (APK)',
-        'ملف يتثبّت على الموبايل على طول.',
+        'أندرويد (APK وAAB)',
+        'بناء واحد بيطلع ملف تثبيت APK وحزمة AAB للمتجر.',
       ),
       (
+        'ios',
         BuildTarget.ios,
         'iOS (ملف غير موقّع)',
         'ملف غير موقّع: مش هيتثبّت على الآيفون. التوقيع محتاج حساب Apple Developer.',
@@ -770,8 +738,12 @@ class _BuildButtonState extends State<_BuildButton> {
         ),
         for (final o in options)
           InkWell(
-            key: Key('target_${o.$1.wire}'),
-            onTap: _busy ? null : () => setState(() => _target = o.$1),
+            key: Key('target_${o.$1}'),
+            onTap: _busy
+                ? null
+                : () => setState(() {
+                    _target = o.$2;
+                  }),
             borderRadius: BorderRadius.circular(10),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
@@ -779,11 +751,11 @@ class _BuildButtonState extends State<_BuildButton> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    _target == o.$1
+                    _target == o.$2
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
                     size: 20,
-                    color: _target == o.$1
+                    color: _target == o.$2
                         ? Theme.of(context).colorScheme.primary
                         : null,
                   ),
@@ -793,10 +765,10 @@ class _BuildButtonState extends State<_BuildButton> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          o.$2,
+                          o.$3,
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
-                        Text(o.$3, style: const TextStyle(fontSize: 12)),
+                        Text(o.$4, style: const TextStyle(fontSize: 12)),
                       ],
                     ),
                   ),

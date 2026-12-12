@@ -175,9 +175,9 @@ class DashShell extends StatelessWidget {
     this.store,
     this.header,
     this.onNewApp,
-    this.onHome,
-    this.onApps,
-    this.onAccount,
+    required this.onHome,
+    required this.onApps,
+    required this.onAccount,
     this.pad = const EdgeInsets.fromLTRB(40, 34, 40, 40),
     this.scroll = true,
     this.centerContent = false,
@@ -205,9 +205,13 @@ class DashShell extends StatelessWidget {
   /// A bar pinned under the top bar that does not scroll with the screen.
   final Widget? header;
   final VoidCallback? onNewApp;
-  final VoidCallback? onHome;
-  final VoidCallback? onApps;
-  final VoidCallback? onAccount;
+
+  /// The three rail destinations. Required on purpose: a screen that forgot
+  /// one used to get an empty callback, and the item looked broken instead of
+  /// missing. Every dashboard screen has to say where its rail goes.
+  final VoidCallback onHome;
+  final VoidCallback onApps;
+  final VoidCallback onAccount;
   final EdgeInsets pad;
 
   /// False when the screen scrolls its own body (a list that must keep its
@@ -321,9 +325,9 @@ class _Sidebar extends StatelessWidget {
     required this.active,
     this.count,
     this.onNew,
-    this.onHome,
-    this.onApps,
-    this.onAccount,
+    required this.onHome,
+    required this.onApps,
+    required this.onAccount,
   });
 
   final Dash t;
@@ -331,9 +335,9 @@ class _Sidebar extends StatelessWidget {
   final String active;
   final int? count;
   final VoidCallback? onNew;
-  final VoidCallback? onHome;
-  final VoidCallback? onApps;
-  final VoidCallback? onAccount;
+  final VoidCallback onHome;
+  final VoidCallback onApps;
+  final VoidCallback onAccount;
 
   @override
   Widget build(BuildContext context) {
@@ -375,7 +379,7 @@ class _Sidebar extends StatelessWidget {
             label: 'الرئيسية',
             iconKey: 'home',
             active: active == 'home',
-            onTap: onHome ?? () {},
+            onTap: onHome,
           ),
           _SideItem(
             t,
@@ -383,14 +387,14 @@ class _Sidebar extends StatelessWidget {
             iconKey: 'catalog',
             active: active == 'apps',
             counter: count,
-            onTap: onApps ?? () {},
+            onTap: onApps,
           ),
           _SideItem(
             t,
             label: 'حسابي',
             iconKey: 'profile',
             active: active == 'account',
-            onTap: onAccount ?? () {},
+            onTap: onAccount,
           ),
           const Spacer(),
           Padding(

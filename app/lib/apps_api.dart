@@ -113,11 +113,17 @@ class BuildStage {
     required this.key,
     required this.label,
     required this.status,
+    this.medianMs,
   });
 
   final String key;
   final String label;
   final StageStatus status;
+
+  /// The median time this stage took across the server's finished builds, in
+  /// milliseconds. Null while the server is still collecting samples for it,
+  /// and then the screen makes no time claim for that stage.
+  final Duration? medianMs;
 
   /// Arabic name of a known stage key; an unknown key keeps the label the
   /// server sent, so nothing is invented.
@@ -135,10 +141,12 @@ class BuildStage {
     if (raw is! Map<String, dynamic>) return null;
     final key = (raw['key'] as String?)?.trim() ?? '';
     if (key.isEmpty) return null;
+    final ms = raw['medianMs'];
     return BuildStage(
       key: key,
       label: (raw['label'] as String?) ?? '',
       status: StageStatus.parse(raw['status'] as String?),
+      medianMs: ms is num ? Duration(milliseconds: ms.round()) : null,
     );
   }
 
@@ -185,6 +193,7 @@ class AppBuild {
     this.failureCode,
     this.failureMessage,
     this.progress,
+    this.executor,
     this.stages = const [],
     this.target = BuildTarget.android,
     this.createdAt,
@@ -197,6 +206,11 @@ class AppBuild {
   final String? failureCode;
   final String? failureMessage;
   final BuildProgress? progress;
+
+  /// Who is running the build, as the server names it: the hosted builder or
+  /// the owner's own machine. Null when the server did not say, and then the
+  /// screen shows no executor at all rather than a guess.
+  final String? executor;
 
   /// The build's stages, in order. Empty when the server does not report
   /// them (a finished build read from the history list, or an older server):
@@ -220,10 +234,71 @@ class AppBuild {
     failureCode: j['failureCode'] as String?,
     failureMessage: j['failureMessage'] as String?,
     progress: BuildProgress.fromJson(j['progress']),
+    executor: (j['executor'] ?? j['runner'] ?? j['machine']) as String?,
     stages: BuildStage.listFromJson(j['stages']),
     target: BuildTarget.parse(j['platform'] as String?),
     createdAt: DateTime.tryParse('${j['createdAt']}'),
   );
+}
+
+/// Who is running the build, in a plain word.
+///
+/// Null when the server did not say: no executor row at all beats a guess. An
+/// unknown value is shown as the server wrote it, never translated into a
+/// claim about which machine is working.
+String? buildExecutorLabel(AppBuild build) {
+  final raw = (build.executor ?? '').trim();
+  if (raw.isEmpty) return null;
+  final l = raw.toLowerCase();
+  if (l.contains('codemagic')) return 'Codemagic';
+  if (l.contains('laptop') || l.contains('local') || l == 'mac' || l == 'macos') {
+    return 'لابتوبك';
+  }
+  return raw;
+}
+
+/// Why a build stopped, in the owner's words. Never empty: a build that failed
+/// always says something, because a silent stop is the thing he complained
+/// about. The server's own message wins; a known code gets a sentence; an
+/// unknown code is named rather than hidden.
+String buildFailureText(AppBuild build) {
+  final msg = (build.failureMessage ?? '').trim();
+  if (msg.isNotEmpty) return msg;
+  final code = (build.failureCode ?? '').trim();
+  if (code.isNotEmpty) {
+    return switch (code.toUpperCase()) {
+      'GRADLE_FAILED' || 'BUILD_FAILED' => 'البناء فشل جوه Gradle. التفاصيل في سجل البناء.',
+      'TIMEOUT' || 'TIMED_OUT' => 'البناء عدّى الوقت المسموح قبل ما يخلص.',
+      'NO_SIGNING_KEY' || 'SIGNING_FAILED' => 'مفتاح التوقيع مش جاهز، والبناء وقف عنده.',
+      'CODEMAGIC_UNAVAILABLE' => 'Codemagic مش متاح دلوقتي، والبناء مابدأش.',
+      'CANCELED' => 'البناء اتلغى قبل ما يخلص.',
+      _ => 'البناء وقف بسبب $code.',
+    };
+  }
+  return 'البناء وقف قبل ما يخلص، والسيرفر مبعتش سبب.';
+}
+
+/// What the server is doing with an app's content.
+///
+/// Creating an app used to be one synchronous request: the POST answered once
+/// the template's content was seeded, and a slow seeding showed up as a create
+/// that seemed to hang. Now the POST answers at once with [provisioning] and
+/// the seeding runs behind it, so the screens wait on the app itself instead of
+/// on the request.
+enum AppProvisioning {
+  ready,
+  provisioning,
+  failed;
+
+  /// Reads the server's word for it. Anything unrecognised, and a server that
+  /// does not send the field at all, means an app that is already usable: an
+  /// older backend created synchronously and its apps are ready on arrival.
+  static AppProvisioning parse(Object? raw) => switch ('$raw'.trim().toUpperCase()) {
+    'PROVISIONING' || 'PENDING' || 'SEEDING' || 'CREATING' =>
+      AppProvisioning.provisioning,
+    'FAILED' || 'FAILURE' || 'ERROR' => AppProvisioning.failed,
+    _ => AppProvisioning.ready,
+  };
 }
 
 /// An app as the server stores it.
@@ -235,6 +310,8 @@ class ServerApp {
     required this.features,
     required this.settings,
     required this.createdAt,
+    this.provisioning = AppProvisioning.ready,
+    this.provisioningReason,
   });
 
   final String id;
@@ -243,6 +320,13 @@ class ServerApp {
   final List<String> features;
   final Map<String, dynamic> settings;
   final int createdAt;
+
+  /// Whether the server has finished putting the template's content into the
+  /// app. [AppProvisioning.ready] for a server that does not report it.
+  final AppProvisioning provisioning;
+
+  /// Why the seeding failed, as the server said it, when it did.
+  final String? provisioningReason;
 
   factory ServerApp.fromJson(Map<String, dynamic> j) {
     final settings = j['settings'];
@@ -260,8 +344,49 @@ class ServerApp {
       createdAt:
           created?.millisecondsSinceEpoch ??
           DateTime.now().millisecondsSinceEpoch,
+      provisioning: AppProvisioning.parse(
+        j['provisioning'] ?? j['provisioningState'],
+      ),
+      provisioningReason: _reasonIn(j),
     );
   }
+
+  /// The first non-empty reason the server sent, whichever of its names it
+  /// used. The create contract is new: reading a few spellings means a rename
+  /// on the server cannot make a failure look like a silent one.
+  static String? _reasonIn(Map<String, dynamic> j) {
+    for (final k in const [
+      'provisioningReason',
+      'provisioningMessage',
+      'provisioningError',
+      'failureReason',
+      'failureMessage',
+    ]) {
+      final v = j[k];
+      if (v is String && v.trim().isNotEmpty) return v.trim();
+    }
+    return null;
+  }
+
+  ServerApp withProvisioning(AppProvisioning state, {String? reason}) =>
+      ServerApp(
+        id: id,
+        name: name,
+        template: template,
+        features: features,
+        settings: settings,
+        createdAt: createdAt,
+        provisioning: state,
+        provisioningReason: reason ?? provisioningReason,
+      );
+}
+
+/// Reading one app by id, which is what the create flow polls while the server
+/// seeds its content. It is separate from [AppsApi] so every existing
+/// implementation of that interface, and every test fake, keeps compiling: the
+/// store falls back to [AppsApi.list] when an api does not implement this.
+abstract interface class AppsApiOne {
+  Future<ServerApp> fetchOne(String userId, String appId);
 }
 
 /// Which native libraries the built APK carries. `wire` is the value the
@@ -525,7 +650,16 @@ abstract interface class AppsApi {
 
   /// A time-limited signed URL for the APK of a successful build. Ask for it
   /// at click time and never keep it: it expires.
-  Future<ApkLink> downloadLink(String userId, String appId, String buildId);
+  /// The signed link to one file of a finished build. `artifact` picks which
+  /// file: null is the build's own file, `aab` is the Play bundle of the same
+  /// build. A finished build carries both, so asking for the AAB is a
+  /// download, never a second build.
+  Future<ApkLink> downloadLink(
+    String userId,
+    String appId,
+    String buildId, {
+    String? artifact,
+  });
 
   /// A time-limited signed URL for the source zip of a build. Same rules as
   /// [downloadLink]. Builds made before the source zip existed have none and
@@ -568,7 +702,7 @@ abstract interface class AppsApi {
 
 /// [AppsApi] against the platform backend, using the host's shared client
 /// (which carries the signed-in user's bearer token).
-class HttpAppsApi implements AppsApi {
+class HttpAppsApi implements AppsApi, AppsApiOne {
   HttpAppsApi(this._client);
 
   final HttpApiClient _client;
@@ -579,6 +713,15 @@ class HttpAppsApi implements AppsApi {
 
   static String _app(String uid, String id) =>
       'apps/${Uri.encodeComponent(uid)}/${Uri.encodeComponent(id)}';
+
+  @override
+  Future<ServerApp> fetchOne(String userId, String appId) async {
+    final body = await _client.getJsonAny(_app(userId, appId));
+    if (body is! Map<String, dynamic>) {
+      throw const ApiException('رد غير متوقع من السيرفر');
+    }
+    return ServerApp.fromJson(body);
+  }
 
   @override
   Future<List<ServerApp>> list(String userId) async {
@@ -680,9 +823,10 @@ class HttpAppsApi implements AppsApi {
     await _client.postJson(
       '${_app(userId, appId)}/build',
       body: {
-        // The build runs on the app's own engine. Saying so explicitly keeps
-        // the request off the cloud builder, which has its own monthly limit.
-        'engine': 'local',
+        // No engine field: where a build runs is the server's decision, and a
+        // client that names one can only be wrong when the server moves. It
+        // used to send 'local', which the server stopped accepting, so every
+        // press from the dashboard failed before the build began.
         'abi': abi.wire,
         // Android is the default, so the field only goes out when it differs.
         if (target != BuildTarget.android) 'platform': target.wire,
@@ -742,10 +886,15 @@ class HttpAppsApi implements AppsApi {
   Future<ApkLink> downloadLink(
     String userId,
     String appId,
-    String buildId,
-  ) async {
+    String buildId, {
+    String? artifact,
+  }) async {
+    final path =
+        '${_app(userId, appId)}/builds/${Uri.encodeComponent(buildId)}/download-link';
     final body = await _client.getJson(
-      '${_app(userId, appId)}/builds/${Uri.encodeComponent(buildId)}/download-link',
+      artifact == null || artifact.isEmpty
+          ? path
+          : '$path?artifact=${Uri.encodeQueryComponent(artifact)}',
     );
     final url = body['url'];
     if (url is! String || !url.startsWith('https://')) {

@@ -8,8 +8,15 @@
 # list changes between engine versions, and an unknown family must still get a
 # font rather than a 404. The files are in app/web/fallback/pack/ and are served
 # as-is (not Flutter assets, so they keep stable names).
+# Arabic first: the app is Arabic, and a fallback that answers an Arabic
+# request with a Latin-only file draws every word as a box. NotoSansArabic
+# also carries Latin, so the catch-all points at it: an unknown family gets a
+# font that can at least draw the page, never a file that cannot.
+/fallback/notosansarabic/*    /fallback/pack/NotoSansArabic.woff2      200
+/fallback/notosansnaskharabic/* /fallback/pack/NotoSansArabic.woff2    200
+/fallback/notosansarabicui/*  /fallback/pack/NotoSansArabic.woff2      200
 /fallback/roboto/*         /fallback/pack/Roboto-Regular.woff2          200
 /fallback/notosanssymbols2/* /fallback/pack/NotoSansSymbols-Regular.woff2 200
 /fallback/notosanssymbols/* /fallback/pack/NotoSansSymbols-Regular.woff2 200
 /fallback/notosans/*       /fallback/pack/NotoSans-Regular.woff2        200
-/fallback/*                /fallback/pack/NotoSans-Regular.woff2        200
+/fallback/*                /fallback/pack/NotoSansArabic.woff2          200

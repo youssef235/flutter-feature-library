@@ -47,6 +47,7 @@ class AccountPage extends StatelessWidget {
           onApps: () => Navigator.of(
             context,
           ).pushNamedAndRemoveUntil('/apps', (_) => false),
+          // This page is the account: its own rail item has nowhere to go.
           onAccount: () {},
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

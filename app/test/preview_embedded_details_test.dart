@@ -38,6 +38,15 @@ void main() {
     addTearDown(() {
       PreviewHost.frameBuilder = null;
       PreviewHost.loadTimeout = const Duration(seconds: 25);
+    PreviewHost.autoRetryDelays = const [
+      Duration(seconds: 1),
+      Duration(seconds: 2),
+      Duration(seconds: 4),
+      Duration(seconds: 6),
+    ];
+      // These tests pin what the panel shows when a preview cannot load at
+      // all; the automatic retries have their own test.
+      PreviewHost.autoRetryDelays = const [];
       MidnightThemeConfig.reset();
     });
     store = AppsStore.memory(api: MemoryAppsApi());
@@ -105,6 +114,7 @@ void main() {
       'retry that loads a fresh frame', (t) async {
     await setup(t, const Size(1500, 1000));
     PreviewHost.loadTimeout = const Duration(milliseconds: 50);
+    PreviewHost.autoRetryDelays = const [];
     // Re-arm with the short timeout through a fresh page.
     await t.pumpWidget(const SizedBox());
     await t.pumpWidget(
@@ -114,7 +124,10 @@ void main() {
     );
     await t.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('preview.failed')), findsOneWidget);
-    expect(find.text('المعاينة اتأخرت في التحميل'), findsOneWidget);
+    expect(
+      find.textContaining('المعاينة محتاجة جلسة التطبيق'),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('fake.preview.restaurant.0')), findsNothing);
     PreviewHost.loadTimeout = const Duration(seconds: 25);
     await t.tap(find.byKey(const Key('preview.retry')));

@@ -1,6 +1,8 @@
 import 'package:app_core/app_core.dart' show MidnightTint;
 import 'package:material_ui/material_ui.dart';
 
+import 'arabic_text.dart';
+
 /// Platform UI kit: the look of the builder platform itself (Aeline: sky
 /// blue, lime, navy, white rounded cards, soft shadows, Cairo). Host code
 /// only: generated apps and the embedded preview never use it.
@@ -43,10 +45,14 @@ abstract final class Pui {
   static List<BoxShadow> hardShadow([double o = 4]) => const [];
   static const List<BoxShadow> shadow = [];
 
-  static ThemeData theme() => ThemeData(
+  /// The platform theme. Every text style it can hand a widget is walked by
+  /// [withArabicText], so a SnackBar, a dialog or a toast cannot end up with a
+  /// font that has no Arabic in it.
+  static ThemeData theme() => withArabicText(ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
     fontFamily: font,
+    fontFamilyFallback: PuiText.fallback,
     scaffoldBackgroundColor: bg,
     colorScheme: ColorScheme.light(
       primary: sky,
@@ -79,7 +85,7 @@ abstract final class Pui {
         borderRadius: BorderRadius.all(Radius.circular(2)),
       ),
     ),
-  );
+  ));
 }
 
 class PuiScaffold extends StatelessWidget {
@@ -385,19 +391,40 @@ class PuiBrand extends StatelessWidget {
 
 /// Text styles of the platform pages.
 abstract final class PuiText {
+  /// Every platform style names its own family. A style that leaves it out
+  /// inherits whatever DefaultTextStyle sits above it, and above a page-level
+  /// overlay that is the engine default, which has no Arabic glyphs at all:
+  /// the words come out as boxes on the web build while the page behind them
+  /// reads fine. The family is named here so no call site can lose it.
+  static const List<String> fallback = ['IBMPlexSansArabic'];
+
   static const TextStyle h1 = TextStyle(
+    fontFamily: Pui.font,
+    fontFamilyFallback: fallback,
     color: Pui.ink,
     fontSize: 30,
     fontWeight: FontWeight.w900,
     height: 1.25,
   );
   static const TextStyle h3 = TextStyle(
+    fontFamily: Pui.font,
+    fontFamilyFallback: fallback,
     color: Pui.ink,
     fontSize: 16,
     fontWeight: FontWeight.w800,
   );
-  static const TextStyle body = TextStyle(color: Pui.ink, fontSize: 14);
-  static const TextStyle mut = TextStyle(color: Pui.muted, fontSize: 13);
+  static const TextStyle body = TextStyle(
+    fontFamily: Pui.font,
+    fontFamilyFallback: fallback,
+    color: Pui.ink,
+    fontSize: 14,
+  );
+  static const TextStyle mut = TextStyle(
+    fontFamily: Pui.font,
+    fontFamilyFallback: fallback,
+    color: Pui.muted,
+    fontSize: 13,
+  );
 }
 
 /// Padding for a page-wide scroll view whose content stays at most [maxWidth]

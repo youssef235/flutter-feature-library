@@ -5,7 +5,7 @@ import 'package:app_core/app_core.dart' show ApiException;
 import 'package:banna_app/apps_api.dart';
 
 /// In-memory [AppsApi] for tests and for hosts started without a backend.
-class MemoryAppsApi implements AppsApi {
+class MemoryAppsApi implements AppsApi, AppsApiOne {
   final Map<String, List<ServerApp>> _apps = {};
   final Map<String, List<AppBuild>> _builds = {};
   int _n = 0;
@@ -38,24 +38,81 @@ class MemoryAppsApi implements AppsApi {
     return List.of(_apps[userId] ?? const []);
   }
 
+  /// The provisioning states the next created app goes through, one per read.
+  /// Empty means the server seeds synchronously, the way it used to.
+  List<AppProvisioning> nextCreateProvisions = const [];
+
+  /// The reason a [AppProvisioning.failed] state carries.
+  String? provisioningReason = 'seeding failed';
+
+  /// Per-app states still to report, oldest first.
+  final Map<String, List<AppProvisioning>> _provisions = {};
+
+  /// Creates the app and then loses the answer, the way a slow network does:
+  /// the app exists on the server but the caller never hears back.
+  bool loseCreateAnswer = false;
+
+  /// How many create requests reached the server, so a retry can be proven to
+  /// be a retry and not a second app.
+  int createCalls = 0;
+
+  /// How many single-app reads reached the server.
+  int fetchOneCalls = 0;
+
+  @override
+  Future<ServerApp> fetchOne(String userId, String appId) async {
+    fetchOneCalls++;
+    _maybeFail('fetchOne');
+    final app = (_apps[userId] ?? const []).where((a) => a.id == appId);
+    if (app.isEmpty) throw const ApiException('not found', statusCode: 404);
+    return _advance(app.first);
+  }
+
+  /// One step along the app's scripted states: the state it is in now, and the
+  /// script moves on so the next read answers the next state.
+  ServerApp _advance(ServerApp app) {
+    final q = _provisions[app.id];
+    if (q == null || q.isEmpty) return app;
+    final now = q.first;
+    if (q.length > 1) q.removeAt(0);
+    final next = app.withProvisioning(
+      now,
+      reason: now == AppProvisioning.failed ? provisioningReason : null,
+    );
+    for (final l in _apps.values) {
+      final j = l.indexWhere((a) => a.id == app.id);
+      if (j >= 0) l[j] = next;
+    }
+    return next;
+  }
+
   @override
   Future<ServerApp> create(
     String userId, {
     required String name,
     required Map<String, dynamic> settings,
   }) async {
+    createCalls++;
     _maybeFail('create');
+    final id = 'srv-${(++_n).toString().padLeft(8, '0')}';
+    final script = nextCreateProvisions;
     final app = ServerApp(
       // Same shape as the server's ids: the preview route accepts an app id
       // only from 8 characters up.
-      id: 'srv-${(++_n).toString().padLeft(8, '0')}',
+      id: id,
       name: name,
       template: (settings['template'] as String?) ?? 'blank',
       features: List<String>.from(settings['features'] as List? ?? const []),
       settings: settings,
       createdAt: DateTime.now().millisecondsSinceEpoch,
+      provisioning: script.isEmpty ? AppProvisioning.ready : script.first,
     );
+    if (script.isNotEmpty) _provisions[id] = List.of(script);
     (_apps[userId] ??= []).add(app);
+    if (loseCreateAnswer) {
+      loseCreateAnswer = false;
+      throw const ApiException('تعذّر الاتصال بالسيرفر');
+    }
     return app;
   }
 
@@ -257,22 +314,26 @@ class MemoryAppsApi implements AppsApi {
     });
     final fields = <String, PaymobField>{
       'secretKey': PaymobField(
-        configured: _last4(secretKey) != null ||
+        configured:
+            _last4(secretKey) != null ||
             paymob.fields['secretKey']?.configured == true,
         last4: _last4(secretKey) ?? paymob.fields['secretKey']?.last4,
       ),
       'publicKey': PaymobField(
-        configured: _last4(publicKey) != null ||
+        configured:
+            _last4(publicKey) != null ||
             paymob.fields['publicKey']?.configured == true,
         last4: _last4(publicKey) ?? paymob.fields['publicKey']?.last4,
       ),
       'integrationId': PaymobField(
-        configured: integrationId != null ||
+        configured:
+            integrationId != null ||
             paymob.fields['integrationId']?.configured == true,
         last4: integrationId ?? paymob.fields['integrationId']?.last4,
       ),
       'hmacSecret': PaymobField(
-        configured: _last4(hmacSecret) != null ||
+        configured:
+            _last4(hmacSecret) != null ||
             paymob.fields['hmacSecret']?.configured == true,
         last4: _last4(hmacSecret) ?? paymob.fields['hmacSecret']?.last4,
       ),
@@ -377,11 +438,12 @@ class MemoryAppsApi implements AppsApi {
   DateTime? buildCreatedAt;
 
   @override
-  Future<String?> buildLog(
-    String userId,
-    String appId,
-    String buildId,
-  ) async => buildLogText;
+  Future<String?> buildLog(String userId, String appId, String buildId) async =>
+      buildLogText;
+
+  void setBuildHistory(String appId, List<AppBuild> builds) {
+    _builds[appId] = List.of(builds);
+  }
 
   @override
   Future<List<AppBuild>> builds(String userId, String appId) async {
@@ -393,15 +455,25 @@ class MemoryAppsApi implements AppsApi {
   Future<ApkLink> downloadLink(
     String userId,
     String appId,
-    String buildId,
-  ) async {
+    String buildId, {
+    String? artifact,
+  }) async {
     _maybeFail('download');
     linksIssued++;
+    lastDownloadArtifact = artifact;
+    downloadRequests.add((buildId, artifact));
     return ApkLink(
       url: 'https://signed.example/$buildId?n=$linksIssued',
-      fileName: downloadFileName ?? 'app-$appId.apk',
+      fileName:
+          downloadFileName ??
+          (artifact == 'aab' ? 'app-$appId.aab' : 'app-$appId.apk'),
     );
   }
+
+  /// The artifact the last download asked for, so a test can tell an AAB
+  /// download from the build's own file.
+  String? lastDownloadArtifact;
+  final downloadRequests = <(String, String?)>[];
 
   @override
   Future<ApkLink> downloadSourceLink(
@@ -411,6 +483,7 @@ class MemoryAppsApi implements AppsApi {
   ) async {
     _maybeFail('downloadSource');
     sourceLinksIssued++;
+    downloadRequests.add((buildId, 'source'));
     return ApkLink(
       url: 'https://signed.example/src/$buildId?n=$sourceLinksIssued',
       fileName: 'source-$appId.zip',

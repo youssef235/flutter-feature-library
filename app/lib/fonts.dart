@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:app_core/app_core.dart';
 
+import 'ui/arabic_text.dart';
+import 'ui/pui.dart';
+
 /// The app's bundled families, file by file.
 ///
 /// They are shipped as plain assets, not as `pubspec.yaml` `fonts:`. A family
@@ -45,16 +48,30 @@ Future<void> loadFontFamily(String family) async {
   await loader.load();
 }
 
-/// The families the first screen draws with, loaded before `runApp`.
+/// The families the first frame can name, loaded before `runApp`.
+///
+/// It is not enough to load the owner's two picks. Every Text in the app is
+/// painted with a style that names a family and a fallback chain, and a
+/// screen can pin a family of its own (the design screen pins Cairo). A
+/// family asked for before it is registered does not fall back to Arabic on
+/// the web: it draws boxes. So everything the first paint can reach is
+/// loaded here, and the rest after the frame.
 ///
 /// [MidnightThemeConfig] is set by the build (the owner's font pick) before
-/// this runs, so an app built with one family loads exactly that one.
+/// this runs.
+Set<String> primaryFontFamilies() => <String>{
+  MidnightThemeConfig.displayFont,
+  MidnightThemeConfig.textFont,
+  // The chain every Text falls back to (arabic_text.dart) and the family the
+  // app-wide DefaultTextStyle names (pui.dart).
+  ...kArabicFallback,
+  Pui.font,
+  // Pinned by the design screen's own styles.
+  'Cairo',
+};
+
 Future<void> loadPrimaryFonts() async {
-  final families = <String>{
-    MidnightThemeConfig.displayFont,
-    MidnightThemeConfig.textFont,
-  };
-  for (final family in families) {
+  for (final family in primaryFontFamilies()) {
     await loadFontFamily(family);
   }
 }
@@ -62,10 +79,7 @@ Future<void> loadPrimaryFonts() async {
 /// Everything else, after the first frame: nothing the opening screen draws
 /// waits for these.
 Future<void> loadDeferredFonts() async {
-  final primary = <String>{
-    MidnightThemeConfig.displayFont,
-    MidnightThemeConfig.textFont,
-  };
+  final primary = primaryFontFamilies();
   for (final family in bundledFontFiles.keys) {
     if (primary.contains(family)) continue;
     await loadFontFamily(family);

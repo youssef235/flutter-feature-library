@@ -5,6 +5,8 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
 import '../../apps_api.dart';
+import '../build_choices.dart';
+import '../build_stages.dart';
 import '../../app_deep_link.dart';
 import '../../broadcast_dialog.dart';
 import '../../component_info.dart';
@@ -12,13 +14,14 @@ import '../../dashboard_pages.dart';
 import '../../shell/embed_route.dart';
 import '../../shell/inline_preview.dart';
 import '../../shell/phone_frame.dart';
+import '../../pages/account_page.dart';
 import '../../pages/design_section.dart';
 import '../../pages/details_page.dart';
 import '../../pages/wizard/component_picker.dart';
 import '../../apps_store.dart';
 import '../../pages/wizard/new_app_wizard.dart';
 import 'app_preview_page.dart';
-import 'store_pages.dart';
+import 'dash_nav.dart';
 import 'shell.dart';
 
 /// One app, seen from the platform side: where its build stands, what came out
@@ -59,10 +62,14 @@ class DashAppDetailsPage extends StatelessWidget {
                 crumbs: const ['تطبيقاتي', 'تفاصيل التطبيق'],
                 active: 'apps',
                 store: store,
-                onHome: () =>
-                    Navigator.of(context)
-                        .pushNamedAndRemoveUntil('/home', (_) => false),
-                onApps: () => Navigator.of(context).popUntil((r) => r.isFirst),
+                onHome: () => dashGoHome(context),
+                onApps: () => dashGoApps(context),
+                onAccount: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        AccountPage(store: store, features: features),
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -82,10 +89,13 @@ class DashAppDetailsPage extends StatelessWidget {
               crumbs: ['تطبيقاتي', app.name],
               active: 'apps',
               store: store,
-              onHome: () =>
-                  Navigator.of(context)
-                      .pushNamedAndRemoveUntil('/home', (_) => false),
-              onApps: () => Navigator.of(context).popUntil((r) => r.isFirst),
+              onHome: () => dashGoHome(context),
+              onApps: () => dashGoApps(context),
+              onAccount: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AccountPage(store: store, features: features),
+                ),
+              ),
               child: _Body(
                 t: Dash.of(context),
                 store: store,
@@ -164,6 +174,12 @@ class _Main extends StatelessWidget {
       _Header(t: t, store: store, app: app),
       const SizedBox(height: 24),
       _BuildState(t: t, app: app),
+      const SizedBox(height: 12),
+      // The same choice set as the first-time flow, behind one press: a
+      // rebuild here used to be a single button that always built the
+      // default APK, so an emulator build or the iOS file could not
+      // be asked for from this page at all.
+      _BuildChoicesRow(t: t, store: store, app: app),
       const SizedBox(height: 24),
       _Delivery(t: t, store: store, app: app),
       const SizedBox(height: 24),
@@ -248,9 +264,7 @@ class _Header extends StatelessWidget {
     t,
     key: const Key('dash_open_dashboard'),
     label: 'لوحة التحكم',
-    onTap: () => Navigator.of(context).pushNamed(
-      StoreRoute(app.id, StorePageKind.overview).routeName,
-    ),
+    onTap: () => Navigator.of(context).pushNamed(appDashboardRoute(app.id)),
   );
 
   /// One button, and it is the one this state calls for. A disabled button is
@@ -274,23 +288,43 @@ class _Header extends StatelessWidget {
         onTap: () {},
       );
     }
-    if (app.hasSuccessfulBuild) {
+    final build = app.deliverable;
+    if (build != null) {
+      final ios = build.target == BuildTarget.ios;
       return DashPrimaryButton(
         t,
-        label: 'تحميل APK',
-        onTap: () => store.downloadApk(app.id),
+        label: ios ? 'تحميل ملف iOS' : 'تحميل APK',
+        onTap: () async {
+          final messenger = ScaffoldMessenger.maybeOf(context);
+          try {
+            if (ios) {
+              await store.downloadIos(app.id, buildId: build.buildId);
+            } else {
+              await store.downloadApk(app.id, buildId: build.buildId);
+            }
+          } on AppsFailure catch (e) {
+            messenger?.showSnackBar(SnackBar(content: Text(e.message)));
+          }
+        },
       );
     }
     return DashPrimaryButton(
       t,
       label: app.build == null ? 'ابدأ البناء' : 'جرّب تاني',
-      onTap: () => store.startBuild(app.id),
+      onTap: () => showBuildSheet(context, store: store, app: app),
     );
   }
 }
 
 /// Where the build stands, as one row. The words come from the build itself:
 /// no state is invented and a finished app never says «قيد البناء».
+/// How long a build has been running, the way a wait is read: 3:12.
+String _elapsed(DateTime startedAt) {
+  final s = DateTime.now().difference(startedAt).inSeconds;
+  if (s < 0) return '0:00';
+  return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+}
+
 class _BuildState extends StatelessWidget {
   const _BuildState({required this.t, required this.app});
 
@@ -317,8 +351,18 @@ class _BuildState extends StatelessWidget {
               : (failed
                     ? 'فشل البناء'
                     : (unknown ? 'حالة البناء غير معروفة' : 'مفيش بيلد لسه')));
+    // No duration is written by hand here: while a build runs the screen
+    // counts how long it has actually been running, and the stages view adds
+    // what is left only when the server's medians back that number.
     final note = app.building
-        ? 'بنبلّغك أول ما يخلص'
+        // With stages on screen the staged view already counts the running
+        // time from the same start; two counters with two values read as a
+        // contradiction, so the row stays silent and the view speaks.
+        ? (build == null || build.stages.isNotEmpty
+              ? 'بنبلّغك أول ما يخلص'
+              : (build.createdAt == null
+                    ? 'بنبلّغك أول ما يخلص'
+                    : 'بيتبني من ${_elapsed(build.createdAt!)}'))
         : canceled
         ? 'البيلد اتلغى قبل ما يخلص، ومش فشل'
         : (ready
@@ -327,7 +371,7 @@ class _BuildState extends StatelessWidget {
                     ? (build.failureMessage ?? 'البيلد وقف قبل ما يخلص')
                     : (unknown
                           ? 'آخر محاولة للسيرفر ما رجعتش بحالة، جرّب تحديث الصفحة'
-                          : 'أول بيلد بياخد حوالي ٤ دقايق')));
+                          : 'لسه مفيش بيلد اتعمل للتطبيق ده')));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -365,40 +409,117 @@ class _BuildState extends StatelessWidget {
             ],
           ),
         ),
+        // Who is doing the work, when the server says. No row when it does
+        // not: a guess about the machine is worse than silence.
+        if (build != null && buildExecutorLabel(build) != null)
+          Container(
+            key: const Key('build.executor'),
+            height: 40,
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: t.line)),
+            ),
+            child: Row(
+              children: [
+                Text('بيتبني على', style: t.p(11, FontWeight.w400, t.muted)),
+                const Spacer(),
+                Text(
+                  buildExecutorLabel(build)!,
+                  style: t.p(12, FontWeight.w600, t.ink),
+                ),
+              ],
+            ),
+          ),
+        // A failure always says why, on its own line and in full. It used to
+        // be squeezed into one ellipsised line above, which read as a silent
+        // stop.
+        if (build != null && failed)
+          Container(
+            key: const Key('build.failure'),
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: t.shade,
+              border: Border.all(color: const Color(0xFFD92D20)),
+            ),
+            child: Text(
+              buildFailureText(build),
+              style: t.p(12, FontWeight.w600, const Color(0xFFD92D20)),
+            ),
+          ),
         // The stages only exist while the server reports them; a finished
         // build read from the history list carries none, and then the state
-        // row above is the whole story.
-        if (build != null)
-          for (final stage in build.stages)
-            Container(
-              height: 40,
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: t.line)),
-              ),
-              child: Row(
-                children: [
-                  Text(stage.title, style: t.p(12, FontWeight.w500, t.ink)),
-                  const Spacer(),
-                  Text(
-                    _stageWord(stage.status),
-                    style: t.p(11, FontWeight.w400, t.muted),
+        // row above is the whole story. When they are there, the same staged
+        // view as the create screen draws them: names, the running one, and
+        // how much is left from the server's medians.
+        if (build != null && build.stages.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 16, bottom: 4),
+            child: BuildStagesView(
+              key: const Key('build.stages'),
+              stages: [
+                for (final s in build.stages)
+                  StageEntry(
+                    s.title,
+                    key: s.key,
+                    status: s.status.name.toUpperCase(),
+                    estimate: s.medianMs,
                   ),
-                ],
-              ),
+              ],
+              activeIndex: StageEntry.activeIndexFrom([
+                for (final s in build.stages)
+                  StageEntry(
+                    s.title,
+                    key: s.key,
+                    status: s.status.name.toUpperCase(),
+                  ),
+              ]),
+              // The server reports each stage's status: the clock must not
+              // overrule it.
+              followEstimates: false,
+              startedAt: build.createdAt,
+              accent: t.accent,
+              ink: t.ink,
+              muted: t.muted,
+              line: t.line,
             ),
+          ),
       ],
     );
   }
 }
 
-/// The stage's own state, in the four words the build actually reports.
-String _stageWord(StageStatus status) => switch (status) {
-  StageStatus.done => 'خلص',
-  StageStatus.running => 'شغال',
-  StageStatus.failed => 'فشل',
-  StageStatus.canceled => 'اتلغى',
-  StageStatus.pending => 'مستني',
-};
+/// «اختار نوع البناء»: one press opens the same set of build choices the
+/// first-time flow offers (APK للموبايل / للمحاكي / مجمّع، iOS). Drawn
+/// while the build can be asked for; a running build has nothing to ask.
+class _BuildChoicesRow extends StatelessWidget {
+  const _BuildChoicesRow({
+    required this.t,
+    required this.store,
+    required this.app,
+  });
+
+  final Dash t;
+  final AppsStore store;
+  final AppProject app;
+
+  @override
+  Widget build(BuildContext context) {
+    final blocked = app.building || (app.build == null && app.buildUnknown);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: DashGhostButton(
+        t,
+        key: const Key('dash_build_choices'),
+        label: app.deliverable != null
+            ? 'إعادة البناء (اختياري)'
+            : 'اختار نوع البناء',
+        enabled: !blocked,
+        onTap: () => showBuildSheet(context, store: store, app: app),
+      ),
+    );
+  }
+}
 
 class _Side extends StatelessWidget {
   const _Side({
@@ -748,12 +869,14 @@ class _Delivery extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 700;
+    final build = app.deliverable;
+    final cards = build == null ? const <Widget>[] : _cards(context, build);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Label(t, 'تسليم التطبيق'),
         const SizedBox(height: 12),
-        if (!app.hasSuccessfulBuild)
+        if (build == null)
           Text(
             'بيظهر بعد أول بيلد ناجح.',
             style: t.p(11, FontWeight.w400, t.muted),
@@ -766,10 +889,10 @@ class _Delivery extends StatelessWidget {
               // An odd number leaves the last card alone on its row with an
               // empty cell beside it, so that card takes the whole width
               // instead. Six cards fill both rows and need none of this.
-              for (final (i, card) in _cards(context).indexed)
+              for (final (i, card) in cards.indexed)
                 SizedBox(
                   width: deliveryCardWidth(
-                    count: _cards(context).length,
+                    count: cards.length,
                     index: i,
                     narrow: narrow,
                   ),
@@ -791,23 +914,19 @@ class _Delivery extends StatelessWidget {
     );
   }
 
-  /// Starts an AAB build. The engine runs one build at a time, so a refusal
-  /// comes back as the server's own Arabic sentence.
-  Future<void> _requestAab(BuildContext context) async {
+  Future<void> _download(
+    BuildContext context,
+    Future<bool> Function() run,
+  ) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {
-      await store.startBuild(app.id, artifact: BuildArtifact.aab);
-      messenger?.showSnackBar(
-        const SnackBar(
-          content: Text('بدأ بناء حزمة AAB. هتلاقي المراحل فوق.'),
-        ),
-      );
+      await run();
     } on AppsFailure catch (e) {
       messenger?.showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
-  List<Widget> _cards(BuildContext context) => [
+  List<Widget> _cards(BuildContext context, AppBuild build) => [
     // «افتح» has to open the app. The management page the old button opened
     // is the dashboard card below, and it now says so.
     _Card(
@@ -817,30 +936,40 @@ class _Delivery extends StatelessWidget {
       name: 'التطبيق',
       meta: 'افتح التطبيق زي ما العميل بيشوفه',
       action: 'افتح',
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => AppPreviewPage(app: app)),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => AppPreviewPage(app: app))),
+    ),
+    if (build.target == BuildTarget.android)
+      _Card(
+        t,
+        key: const Key('delivery.apk'),
+        icon: Icons.android,
+        name: 'APK',
+        meta: 'ملف التثبيت لأندرويد',
+        action: 'تحميل',
+        onTap: () => _download(
+          context,
+          () => store.downloadApk(app.id, buildId: build.buildId),
+        ),
       ),
-    ),
-    _Card(
-      t,
-      key: const Key('delivery.apk'),
-      icon: Icons.android,
-      name: 'APK',
-      meta: 'ملف التثبيت لأندرويد',
-      action: 'تحميل',
-      onTap: () => store.downloadApk(app.id),
-    ),
-    // AAB is the file Google Play takes; the engine builds it on request, so
-    // the card is always here and the button asks for a build.
-    _Card(
-      t,
-      key: const Key('delivery.aab'),
-      icon: Icons.archive_outlined,
-      name: 'AAB',
-      meta: 'حزمة جوجل بلاي — لو مفيش حزمة، اطلب نسخة من هنا',
-      action: 'اطلب نسخة',
-      onTap: () => _requestAab(context),
-    ),
+    // AAB is the file Google Play takes, and it comes out of the same build
+    // as the APK: pressing this downloads the bundle of the finished build,
+    // it does not ask the server for a second build. It used to, and that
+    // press started a whole new run of the app.
+    if (build.target == BuildTarget.android)
+      _Card(
+        t,
+        key: const Key('delivery.aab'),
+        icon: Icons.archive_outlined,
+        name: 'AAB',
+        meta: 'حزمة جوجل بلاي من نفس البناء',
+        action: 'تحميل',
+        onTap: () => _download(
+          context,
+          () => store.downloadAab(app.id, buildId: build.buildId),
+        ),
+      ),
     // The app's dashboard is part of what the owner gets, so it sits with the
     // files: a place to manage the app, not only to download it.
     _Card(
@@ -851,9 +980,7 @@ class _Delivery extends StatelessWidget {
       meta: 'تدير منها محتوى التطبيق وطلباته',
       action: 'افتح اللوحة',
       onTap: () async {
-        Navigator.of(context).pushNamed(
-          StoreRoute(app.id, StorePageKind.overview).routeName,
-        );
+        Navigator.of(context).pushNamed(appDashboardRoute(app.id));
       },
     ),
     _Card(
@@ -863,17 +990,24 @@ class _Delivery extends StatelessWidget {
       name: 'كود المصدر',
       meta: 'zip المشروع الكامل',
       action: 'تحميل',
-      onTap: () => store.downloadSource(app.id),
+      onTap: () => _download(
+        context,
+        () => store.downloadSource(app.id, buildId: build.buildId),
+      ),
     ),
-    _Card(
-      t,
-      key: const Key('delivery.ios'),
-      icon: Icons.phone_iphone,
-      name: 'iOS',
-      meta: 'ملف غير موقّع — مش بيتثبت على آيفون',
-      action: 'تحميل',
-      onTap: () => store.downloadIos(app.id),
-    ),
+    if (build.target == BuildTarget.ios)
+      _Card(
+        t,
+        key: const Key('delivery.ios'),
+        icon: Icons.phone_iphone,
+        name: 'iOS',
+        meta: 'ملف غير موقّع — مش بيتثبت على آيفون',
+        action: 'تحميل',
+        onTap: () => _download(
+          context,
+          () => store.downloadIos(app.id, buildId: build.buildId),
+        ),
+      ),
     _Card(
       t,
       key: const Key('delivery.signing'),

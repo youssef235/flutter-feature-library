@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../build_stages.dart';
 import '../../site_api.dart';
 
 /// The app's website: one button that builds it, and the result of the last
@@ -13,6 +14,28 @@ import '../../site_api.dart';
 /// build already running, a server with no generator and an app that is not
 /// the token owner's are four different situations with four different
 /// sentences; none of them spins forever and none is retried on its own.
+/// The stages a website build goes through, in the server's own words.
+///
+/// The backend moves a build through QUEUED, then DISPATCHED, then IN_PROGRESS
+/// before it ends, so those are the stages and the running one is the status
+/// the server reports right now. Nothing here is invented, and nothing claims
+/// a percentage.
+const List<StageEntry> siteBuildStages = [
+  StageEntry('في الطابور'),
+  StageEntry('اتبعته للسيرفر'),
+  StageEntry('بيتبني الموقع'),
+];
+
+/// Which of [siteBuildStages] the server's status puts us in.
+int siteStageIndex(String status) => switch (status) {
+  'QUEUED' => 0,
+  'DISPATCHED' => 1,
+  _ => 2,
+};
+
+DateTime? siteBuildStartedAt(SiteBuild build) =>
+    DateTime.tryParse(build.createdAt ?? '')?.toLocal();
+
 class SitePage extends StatefulWidget {
   const SitePage({
     super.key,
@@ -162,8 +185,29 @@ class _SitePageState extends State<SitePage> {
                 key: const Key('site.empty'),
                 style: TextStyle(color: Midnight.label, fontSize: 12),
               )
-            else
+            else ...[
+              if (build.running)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: BuildStagesView(
+                    key: const Key('site.stages'),
+                    // The server's own stage list when it sends one, and the
+                    // statuses it reports otherwise. Never a made-up step.
+                    stages: build.stages.stages.isEmpty
+                        ? siteBuildStages
+                        : build.stages.stages,
+                    activeIndex: build.stages.stages.isEmpty
+                        ? siteStageIndex(build.status)
+                        : build.stages.activeIndex,
+                    startedAt: siteBuildStartedAt(build),
+                    accent: Midnight.accent,
+                    ink: Midnight.ink,
+                    muted: Midnight.muted,
+                    line: Midnight.line,
+                  ),
+                ),
               _buildCard(build),
+            ],
           ],
         ),
       ),

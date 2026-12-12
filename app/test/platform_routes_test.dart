@@ -34,7 +34,8 @@ void main() {
     expect(find.byKey(const Key('notfound.card')), findsOneWidget);
     await tester.tap(find.byKey(const Key('notfound.back')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('welcome.start')), findsOneWidget);
+    // Back from an unknown address is the front door: the sign-in page.
+    expect(find.text('أهلًا بعودتك'), findsOneWidget);
   });
 
   testWidgets('signed out, opening a platform screen shows the sign-in', (

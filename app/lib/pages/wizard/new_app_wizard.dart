@@ -16,10 +16,13 @@ import '../../components_screen.dart';
 import '../../component_requires.dart';
 import '../../shell/embed_route.dart';
 import '../../ui/pui.dart';
+import '../../ui/build_stages.dart';
 import '../../ui/busy_overlay.dart';
+import '../account_page.dart';
 import '../details_page.dart';
 import '../../ui/app_icon.dart';
 import '../../ui/dash/count.dart';
+import '../../ui/dash/dash_nav.dart';
 import '../../ui/dash/shell.dart';
 import '../labels.dart';
 import '../../template_art.dart';
@@ -28,6 +31,20 @@ import '../preview_widgets.dart';
 import '../templates_page.dart';
 import 'component_picker.dart';
 import 'custom_color_dialog.dart';
+
+/// The stages the create request runs through, in order.
+///
+/// This is the single field the waiting screen is built on. When the server
+/// starts sending its own stage list with per-stage timings from its history
+/// of builds, that list replaces this one and nothing in the UI changes: the
+/// view takes stages, marks the one running and shows a countdown only when
+/// the server sent estimates. Until then the screen shows the stage names and
+/// the real elapsed time, and no percentage it cannot back.
+const List<StageEntry> createStages = [
+  StageEntry('بنجهّز إعدادات التطبيق'),
+  StageEntry('بنركّب الميزات اللي اخترتها'),
+  StageEntry('بنسجّل التطبيق على حسابك'),
+];
 
 class NewAppWizard extends StatefulWidget {
   const NewAppWizard({
@@ -158,6 +175,10 @@ class _NewAppWizardState extends State<NewAppWizard> {
   bool _created = false;
   bool _creating = false;
 
+  /// What the create is doing right now, in the owner's words: signing the app
+  /// onto the account, then seeding its content. Null before the press.
+  String? _phase;
+
   Future<void> _next() async {
     if (_step == 0 && _template == null) {
       setState(() => _error = 'اختار قالب الأول');
@@ -195,12 +216,16 @@ class _NewAppWizardState extends State<NewAppWizard> {
       setState(() {
         _creating = true;
         _error = null;
+        _phase = 'بنسجّل التطبيق على حسابك';
       });
       final AppProject app;
       try {
         app = await widget.store.create(
           name: _name.text,
           packageId: _pkg.text.trim(),
+          onPhase: (p) {
+            if (mounted) setState(() => _phase = p);
+          },
           template: _template!,
           // A hidden feature never reaches a new app (platform_flags.dart).
           components: _components
@@ -230,6 +255,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
         if (!mounted) return;
         setState(() {
           _creating = false;
+          _phase = null;
           _error = e.message;
         });
         return;
@@ -239,12 +265,14 @@ class _NewAppWizardState extends State<NewAppWizard> {
         if (!mounted) return;
         setState(() {
           _creating = false;
+          _phase = null;
           _error = 'حصلت مشكلة وإحنا بننشئ التطبيق، جرّب تاني.';
         });
         return;
       }
       _created = true;
       if (!mounted) return;
+      setState(() => _phase = null);
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
           pageBuilder: (_, _, _) => AppDetailsPage(
@@ -322,6 +350,16 @@ class _NewAppWizardState extends State<NewAppWizard> {
         crumbs: const ['تطبيقاتي', 'تطبيق جديد'],
         active: 'apps',
         store: widget.store,
+        // Leaving the wizard is a real choice: the rail goes where it says,
+        // and the create is guarded on the page itself.
+        onHome: () => dashGoHome(context),
+        onApps: () => dashGoApps(context),
+        onAccount: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                AccountPage(store: widget.store, features: widget.features),
+          ),
+        ),
         pad: phone
             ? const EdgeInsets.fromLTRB(20, 20, 20, 24)
             : const EdgeInsets.fromLTRB(40, 34, 40, 40),
@@ -394,21 +432,24 @@ class _NewAppWizardState extends State<NewAppWizard> {
     }
 
     // The whole page goes busy while the app is being created: a minute of a
-    // dead button read as a hang, a minute of this reads as a wait.
-    Widget withBusy(Widget page) => Stack(
-      children: [
-        page,
-        if (_creating)
-          BusyOverlay(
-            title: 'جاري إنشاء تطبيقك، برجاء الانتظار',
-            hint: 'لما يخلص هتفتح صفحة التطبيق على طول.',
-            steps: const [
-              'بنجهّز إعدادات التطبيق…',
-              'بنركّب الميزات اللي اخترتها…',
-              'بنسجّل التطبيق على حسابك…',
-            ],
-          ),
-      ],
+    // dead button read as a hang, a minute of this reads as a wait. Leaving is
+    // blocked on purpose: dropping back to the form mid-create is what made
+    // the same app appear twice.
+    Widget withBusy(Widget page) => PopScope(
+      canPop: !_creating,
+      child: Stack(
+        children: [
+          page,
+          if (_creating)
+            BusyOverlay(
+              title: _phase == null
+                  ? 'جاري إنشاء تطبيقك، برجاء الانتظار'
+                  : '$_phase…',
+              hint: 'لما يخلص هتفتح صفحة التطبيق على طول.',
+              stages: createStages,
+            ),
+        ],
+      ),
     );
 
     if (auth == null) return withBusy(shell(''));

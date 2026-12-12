@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
 
+import 'ui/build_stages.dart';
+
 /// One website build of an app, exactly as the backend returns it
 /// (`GET /apps/{user}/{app}/site`, `/site/builds`, `POST /site/builds`).
 final class SiteBuild {
@@ -17,6 +19,7 @@ final class SiteBuild {
     this.current = false,
     this.createdAt,
     this.updatedAt,
+    this.stages = ServerStages.empty,
   });
 
   final String buildId;
@@ -32,6 +35,11 @@ final class SiteBuild {
   final bool current;
   final String? createdAt;
   final String? updatedAt;
+
+  /// The stage list the backend sends with a build (`stages` plus `progress`),
+  /// when it sends one. Empty means the server did not say, and the screen
+  /// falls back to the statuses it does report.
+  final ServerStages stages;
 
   /// The link the owner opens: the deployed site, or the preview until the
   /// deploy exists.
@@ -59,6 +67,7 @@ final class SiteBuild {
       current: j['current'] == true,
       createdAt: j['createdAt'] as String?,
       updatedAt: j['updatedAt'] as String?,
+      stages: ServerStages.fromJson(j['stages'], progress: j['progress']),
     );
   }
 }

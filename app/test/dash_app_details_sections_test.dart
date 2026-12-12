@@ -120,9 +120,21 @@ void main() {
     tester,
   ) async {
     const given = [
-      DashboardPage(id: 'catalog.products', collection: 'products', label: 'المنتجات'),
-      DashboardPage(id: 'catalog.orders', collection: 'orders', label: 'الطلبات'),
-      DashboardPage(id: 'catalog.customers', collection: 'customers', label: 'العملاء'),
+      DashboardPage(
+        id: 'catalog.products',
+        collection: 'products',
+        label: 'المنتجات',
+      ),
+      DashboardPage(
+        id: 'catalog.orders',
+        collection: 'orders',
+        label: 'الطلبات',
+      ),
+      DashboardPage(
+        id: 'catalog.customers',
+        collection: 'customers',
+        label: 'العملاء',
+      ),
     ];
     DashboardPages.loader = (features) async => given;
     addTearDown(() => DashboardPages.loader = null);
@@ -164,33 +176,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the delivery section carries an AAB card that asks for a build', (
-    tester,
-  ) async {
-    final (store, id, features) = await _pumpDetails(tester);
-    // One successful build, so the delivery cards are drawn at all.
-    store.byId(id)!.build = AppBuild(
-      buildId: 'b-1',
-      appId: id,
-      status: BuildStatus.success,
-    );
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: Midnight.theme(MidnightTint.platform),
-        home: DashAppDetailsPage(
-          key: const ValueKey('delivery'),
-          store: store,
-          features: features,
+  testWidgets(
+    'a canceled retry keeps all three downloads on the successful build',
+    (tester) async {
+      final (store, id, features) = await _pumpDetails(tester);
+      final api = store.api! as MemoryAppsApi;
+      api.setBuildHistory(id, [
+        AppBuild(
+          buildId: 'canceled-retry',
           appId: id,
+          status: BuildStatus.canceled,
         ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 300));
-
-    // Google Play takes an AAB, so the card is always here next to the APK
-    // and its button asks the engine for an AAB build.
-    expect(find.byKey(const Key('delivery.aab')), findsOneWidget);
-    expect(find.text('AAB'), findsOneWidget);
-    expect(find.text('اطلب نسخة'), findsOneWidget);
-  });
+        AppBuild(buildId: 'successful', appId: id, status: BuildStatus.success),
+      ]);
+      await store.loadBuilds(id);
+      expect(store.byId(id)!.build?.buildId, 'canceled-retry');
+      expect(store.byId(id)!.deliverable?.buildId, 'successful');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: Midnight.theme(MidnightTint.platform),
+          home: DashAppDetailsPage(
+            key: const ValueKey('delivery'),
+            store: store,
+            features: features,
+            appId: id,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      for (final format in ['apk', 'aab', 'source']) {
+        final button = find.descendant(
+          of: find.byKey(Key('delivery.$format')),
+          matching: find.text('تحميل'),
+        );
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await tester.pump();
+      }
+      expect(api.downloadRequests, [
+        ('successful', 'apk'),
+        ('successful', 'aab'),
+        ('successful', 'source'),
+      ]);
+      expect(api.artifacts, isEmpty);
+      expect(find.text('اطلب نسخة'), findsNothing);
+      expect(find.text('البناء اتلغى'), findsWidgets);
+    },
+  );
 }

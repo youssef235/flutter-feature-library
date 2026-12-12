@@ -58,13 +58,14 @@ void main() {
     expect(find.text('حمّل APK'), findsNothing);
   });
 
-  testWidgets('a successful build offers the real APK download', (
+  testWidgets('a successful build offers both files of that one build', (
     tester,
   ) async {
+    final api = MemoryAppsApi();
     late AppsStore store;
     await tester.runAsync(
       () async => store = await storeWith(
-        MemoryAppsApi(),
+        api,
         build: const AppBuild(
           buildId: 'b-1',
           appId: 'a-1',
@@ -77,22 +78,22 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('حمّل APK'), findsOneWidget);
-    expect(find.textContaining('جاهز للتحميل'), findsOneWidget);
-    // The build is an APK, so the AAB card offers to start a bundle build.
-    for (
-      var i = 0;
-      i < 5 && find.text('اطلب نسخة AAB').evaluate().isEmpty;
-      i++
-    ) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    expect(find.text('اطلب نسخة AAB'), findsOneWidget);
+    expect(find.textContaining('جاهز للتحميل'), findsWidgets);
+    // One build produces the APK and the AAB together, so the bundle is a
+    // download of the same build. Nothing here may ask for a second build.
+    expect(find.text('حمّل AAB'), findsOneWidget);
+    expect(find.text('اطلب نسخة AAB'), findsNothing);
+    await tester.tap(find.text('حمّل AAB'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(api.lastDownloadArtifact, 'aab');
+    expect(api.artifacts, isEmpty);
   });
 
-  testWidgets('an AAB build offers the bundle and says the APK is not there', (
+  testWidgets('the bundle comes from the finished build, never a new run', (
     tester,
   ) async {
-    final api = MemoryAppsApi()..downloadFileName = 'app-a-1.aab';
+    final api = MemoryAppsApi();
     late AppsStore store;
     await tester.runAsync(
       () async => store = await storeWith(
@@ -109,8 +110,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('حمّل AAB'), findsOneWidget);
-    expect(find.textContaining('طلع حزمة AAB مش APK'), findsOneWidget);
-    expect(find.text('حمّل APK'), findsNothing);
+    expect(find.textContaining('من نفس البناء'), findsWidgets);
+    await tester.tap(find.text('حمّل AAB'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    // The press asked for the AAB of the same build and started nothing.
+    expect(api.lastDownloadArtifact, 'aab');
+    expect(api.artifacts, isEmpty);
   });
 
   testWidgets('the signing card shows the fingerprint the server reports', (

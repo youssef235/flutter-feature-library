@@ -437,8 +437,21 @@ class AppProject {
     return v is String && v.isNotEmpty ? v : null;
   }
 
+  /// The newest build that finished successfully, when the server's history
+  /// still lists one. [build] is the newest build of any state, so a cancelled
+  /// or failed retry used to hide the files of the build that did succeed:
+  /// the page then offered «بناء نسخة تانية» and no download at all, although
+  /// the APK, the AAB and the source of the earlier build were all there.
+  AppBuild? lastSuccess;
+
   BuildStatus? get buildStatus => build?.status;
   bool get hasSuccessfulBuild => build?.status == BuildStatus.success;
+
+  /// The build whose files the delivery cards hand out: the newest successful
+  /// one, which is the build itself when it succeeded.
+  AppBuild? get deliverable =>
+      build?.status == BuildStatus.success ? build : lastSuccess;
+
   bool get building => build != null && !build!.status.terminal;
 
   Map<String, dynamic> toLocalJson() => {
@@ -508,6 +521,24 @@ class AppsStore extends ChangeNotifier {
 
   /// How often a running build is checked.
   Duration pollEvery = const Duration(seconds: 4);
+
+  /// How often the create flow re-reads the app while the server seeds the
+  /// template's content into it.
+  Duration createPollEvery = const Duration(seconds: 2);
+
+  /// How long the create flow waits for that seeding before it stops polling
+  /// and tells the owner the app exists but is not finished. The app is never
+  /// created twice because of it.
+  Duration createLimit = const Duration(minutes: 5);
+
+  /// A create whose answer we never saw, so a retry can look for the app it
+  /// made instead of sending a second create. Cleared as soon as the app is
+  /// found or the create is refused outright.
+  ({String name, DateTime startedAt})? _pendingCreate;
+
+  /// An app whose content the server is still seeding. A retry after the wait
+  /// timed out picks this up and keeps watching it instead of creating again.
+  ({String id, String name, DateTime startedAt})? _pendingProvision;
 
   /// The newest log line of each running build, keyed by build id, read from
   /// the server on every poll. The screen shows it so the wait has a face
@@ -776,27 +807,67 @@ class AppsStore extends ChangeNotifier {
     _saveActivity();
   }
 
-  /// Creates the app on the server and returns it. Throws [AppsFailure] with
-  /// a message to show when the server refuses or cannot be reached.
+  /// Creates the app on the server and returns it once the server has finished
+  /// seeding its content. Throws [AppsFailure] with a message to show when the
+  /// server refuses, cannot be reached, or fails to seed.
+  ///
+  /// The POST answers as soon as the app row exists; the seeding runs behind
+  /// it and is watched here through [awaitProvisioning]. [onPhase] is called
+  /// with what is happening now, so the waiting screen can say it.
   Future<AppProject> create({
     required String name,
     required AppTemplate template,
     required List<String> components,
     Map<String, String> theme = const {},
     String? packageId,
+    void Function(String phase)? onPhase,
   }) async {
     final uid = _userId;
     final api = this.api;
     if (uid == null || api == null) {
       throw const AppsFailure('سجّل دخولك الأول.');
     }
+    final clean = name.trim();
+
+    // A press that already made the app: keep watching it, never make another.
+    final waiting = _pendingProvision;
+    if (waiting != null && waiting.name == clean) {
+      return awaitProvisioning(waiting.id, onPhase: onPhase);
+    }
+
+    // An earlier press whose answer never arrived: the app may exist already.
+    // Look for it before sending anything, because a second create is exactly
+    // how the same app appeared twice on his account.
+    final pending = _pendingCreate;
+    if (pending != null && pending.name == clean) {
+      onPhase?.call('بندوّر على التطبيق اللي اتعمل');
+      final lookup = await _findCreated(uid, api, clean, pending.startedAt);
+      if (lookup.failed) {
+        // Without an answer from the list we cannot tell, and creating again
+        // could make the duplicate this is here to prevent.
+        throw const AppsFailure(
+          'مقدرناش نتأكد إذا كان التطبيق اتعمل ولا لأ. استنى لحظة وجرّب تاني — '
+          'مش هنعمل تطبيق تاني قبل ما نتأكد.',
+        );
+      }
+      final found = lookup.app;
+      if (found != null) {
+        _pendingCreate = null;
+        _adopt(found);
+        return _waitForContent(uid, api, found, onPhase);
+      }
+    }
+
+    onPhase?.call('بنسجّل التطبيق على حسابك');
+    final startedAt = DateTime.now();
+    final ServerApp created;
     try {
       // A request that never answers used to leave the wizard's button
       // disabled forever with no message: fail loudly instead.
-      final created = await api
+      created = await api
           .create(
             uid,
-            name: name.trim(),
+            name: clean,
             settings: {
               'template': template.id,
               'features': components,
@@ -808,14 +879,160 @@ class AppsStore extends ChangeNotifier {
             },
           )
           .timeout(const Duration(seconds: 30));
-      final app = AppProject.fromServer(created);
-      _apps.add(app);
-      _log('أُنشئ تطبيق «${app.name}» على حسابك', 'added');
-      notifyListeners();
-      return app;
     } catch (e) {
+      // The request may have reached the server with only the answer lost.
+      // Remember it so the retry adopts that app instead of making another.
+      _pendingCreate = (name: clean, startedAt: startedAt);
       throw AppsFailure(_messageOf(e));
     }
+    _pendingCreate = null;
+    final app = _adopt(created);
+    _log('أُنشئ تطبيق «${app.name}» على حسابك', 'added');
+    notifyListeners();
+    return _waitForContent(uid, api, created, onPhase);
+  }
+
+  /// Watches one app until the server has finished seeding its content.
+  ///
+  /// A retry after a timeout calls this instead of [create], so pressing again
+  /// never sends a second create.
+  Future<AppProject> awaitProvisioning(
+    String appId, {
+    void Function(String phase)? onPhase,
+  }) async {
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null) {
+      throw const AppsFailure('سجّل دخولك الأول.');
+    }
+    final server = await _readOne(uid, api, appId);
+    if (server == null) {
+      throw const AppsFailure(
+        'مش لاقيين التطبيق ده على حسابك. حدّث الصفحة وشوف «تطبيقاتي».',
+      );
+    }
+    return _waitForContent(uid, api, server, onPhase);
+  }
+
+  Future<AppProject> _waitForContent(
+    String uid,
+    AppsApi api,
+    ServerApp created,
+    void Function(String phase)? onPhase,
+  ) async {
+    if (created.provisioning != AppProvisioning.provisioning) {
+      if (created.provisioning == AppProvisioning.failed) {
+        throw AppsFailure(_seedingFailure(created.provisioningReason));
+      }
+      return _adopt(created);
+    }
+    _pendingProvision = (
+      id: created.id,
+      name: created.name,
+      startedAt: DateTime.now(),
+    );
+    final started = DateTime.now();
+    onPhase?.call('بنجهّز محتوى التطبيق');
+    while (true) {
+      await Future<void>.delayed(createPollEvery);
+      final server = await _readOne(uid, api, created.id);
+      if (server != null) {
+        if (server.provisioning == AppProvisioning.failed) {
+          // A definitive answer: the app exists but its content failed. The
+          // retry is a new app, so nothing stays pending.
+          _pendingProvision = null;
+          throw AppsFailure(_seedingFailure(server.provisioningReason));
+        }
+        if (server.provisioning == AppProvisioning.ready) {
+          _pendingProvision = null;
+          final ready = _adopt(server);
+          _log('تطبيق «${ready.name}» جاهز', 'ready');
+          notifyListeners();
+          return ready;
+        }
+        _adopt(server);
+      }
+      if (DateTime.now().difference(started) > createLimit) {
+        // The app is real and still seeding: the retry keeps watching it.
+        throw const AppsFailure(
+          'التطبيق اتعمل على حسابك، بس لسه بنجهّز محتواه. هتلاقيه في '
+          '«تطبيقاتي» — واضغط «كمّل التجهيز» وهنكمل من غير ما نعمل تطبيق جديد.',
+        );
+      }
+      onPhase?.call('بنجهّز محتوى التطبيق');
+    }
+  }
+
+  /// One app's current state from the server, or null when the read did not
+  /// answer. A poll that cannot answer is not a failed create: the loop keeps
+  /// trying until [createLimit] and says so at the end.
+  Future<ServerApp?> _readOne(String uid, AppsApi api, String appId) async {
+    try {
+      if (api case final AppsApiOne one) return await one.fetchOne(uid, appId);
+      final all = await api.list(uid);
+      return all.where((a) => a.id == appId).firstOrNull;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Looks for an app a lost create may have made: same name, created no
+  /// earlier than a minute before the request went out. [failed] says the
+  /// list itself could not be read, which is different from "not there".
+  Future<({ServerApp? app, bool failed})> _findCreated(
+    String uid,
+    AppsApi api,
+    String name,
+    DateTime since,
+  ) async {
+    try {
+      final all = await api.list(uid);
+      final floor = since
+          .subtract(const Duration(minutes: 1))
+          .millisecondsSinceEpoch;
+      final matches =
+          all
+              .where((a) => a.name.trim() == name && a.createdAt >= floor)
+              .toList()
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return (app: matches.firstOrNull, failed: false);
+    } catch (_) {
+      return (app: null, failed: true);
+    }
+  }
+
+  /// Puts the server's newest word on an app into the list, keeping what the
+  /// build screens already know about it.
+  AppProject _adopt(ServerApp server) {
+    final fresh = AppProject.fromServer(server);
+    final i = _apps.indexWhere((a) => a.id == server.id);
+    if (i < 0) {
+      _apps.add(fresh);
+      notifyListeners();
+      return fresh;
+    }
+    final old = _apps[i];
+    fresh.build = old.build;
+    fresh.lastSuccess = old.lastSuccess;
+    fresh.buildUnknown = old.buildUnknown;
+    fresh.buildTarget = old.buildTarget;
+    _apps[i] = fresh;
+    notifyListeners();
+    return fresh;
+  }
+
+  /// What to show when the server could not finish seeding an app.
+  String _seedingFailure(String? reason) {
+    final r = (reason ?? '').trim();
+    if (r.isEmpty) {
+      return 'التطبيق اتعمل، بس تجهيز محتواه فشل. جرّب تاني، ولو اتكرر ابعتلي '
+          'الرسالة دي.';
+    }
+    final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(r);
+    final shown = r.length > 140 ? '${r.substring(0, 140)}…' : r;
+    return arabic
+        ? 'التطبيق اتعمل، بس تجهيز محتواه فشل: $shown'
+        : 'التطبيق اتعمل، بس تجهيز محتواه فشل (سبب السيرفر: $shown).';
   }
 
   /// Sends a notification to the app's customers; returns how many got it.
@@ -1024,10 +1241,7 @@ class AppsStore extends ChangeNotifier {
   /// Saves [components] and returns the features the server actually kept.
   /// Anything the server dropped is missing from the answer, so the caller
   /// can say so instead of showing it as saved.
-  Future<List<String>> setComponents(
-    String id,
-    List<String> components,
-  ) async {
+  Future<List<String>> setComponents(String id, List<String> components) async {
     final app = byId(id);
     final uid = _userId;
     final api = this.api;
@@ -1110,6 +1324,7 @@ class AppsStore extends ChangeNotifier {
     if (app.building) return;
     var ignoredIos = false;
     try {
+      app.lastSuccess = app.deliverable;
       app.build = await api.startBuild(
         uid,
         id,
@@ -1184,6 +1399,7 @@ class AppsStore extends ChangeNotifier {
     if (app == null || uid == null || api == null || build == null) return;
     try {
       app.build = await api.cancelBuild(uid, id, build.buildId);
+      if (app.build?.status == BuildStatus.success) app.lastSuccess = app.build;
       _log('طلب إلغاء بناء «${app.name}»', 'cancel');
       notifyListeners();
       _syncPoller();
@@ -1210,8 +1426,28 @@ class AppsStore extends ChangeNotifier {
         app.build = running.isNotEmpty
             ? running.first
             : (all.isEmpty ? null : all.first);
+        app.lastSuccess = all
+            .where((b) => b.status == BuildStatus.success)
+            .firstOrNull;
       }
       app.buildUnknown = false;
+      if (app.build?.status == BuildStatus.success) {
+        app.lastSuccess = app.build;
+      } else if (current != null &&
+          app.build?.status.terminal == true &&
+          app.lastSuccess == null) {
+        // The retry the owner just watched failed or was cancelled: the files
+        // of the earlier successful build are still his, so the history is
+        // asked once for the newest successful row.
+        try {
+          final all = await api.builds(uid, app.id);
+          app.lastSuccess = all
+              .where((b) => b.status == BuildStatus.success)
+              .firstOrNull;
+        } catch (_) {
+          // No history answer: the cards stay hidden rather than guess.
+        }
+      }
       if (app.build?.target == BuildTarget.ios) {
         app.buildTarget = BuildTarget.ios;
       }
@@ -1291,11 +1527,11 @@ class AppsStore extends ChangeNotifier {
   /// Asks the server for a fresh signed link to the APK of the successful
   /// build and hands it to the browser, which shows its own progress bar.
   /// Returns false when the platform cannot open downloads here.
-  Future<bool> downloadApk(String id) async {
+  Future<bool> downloadApk(String id, {String? buildId}) async {
     final app = byId(id);
     final uid = _userId;
     final api = this.api;
-    final build = app?.build;
+    final build = _buildFor(app, buildId);
     if (app == null || uid == null || api == null || build == null) {
       throw const AppsFailure('مفيش بناء جاهز للتحميل.');
     }
@@ -1303,8 +1539,70 @@ class AppsStore extends ChangeNotifier {
       throw const AppsFailure('البناء لسه ما اكتملش.');
     }
     try {
-      final link = await api.downloadLink(uid, id, build.buildId);
+      if (build.target != BuildTarget.android) {
+        throw const AppsFailure('البناء ده مش بناء أندرويد.');
+      }
+      final link = await api.downloadLink(
+        uid,
+        id,
+        build.buildId,
+        artifact: 'apk',
+      );
+      if (!link.fileName.toLowerCase().endsWith('.apk')) {
+        throw const AppsFailure('ملف APK مش متاح للبناء ده.');
+      }
       return await openDownload(link.url, link.fileName);
+    } on AppsFailure {
+      rethrow;
+    } on ApiException catch (e) {
+      throw AppsFailure(friendlyApiMessage(e));
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
+  /// The build a download hands out: the one named by the caller, else the
+  /// newest successful build of the app.
+  AppBuild? _buildFor(AppProject? app, String? buildId) {
+    if (app == null) return null;
+    if (buildId != null) {
+      if (app.build?.buildId == buildId) return app.build;
+      if (app.lastSuccess?.buildId == buildId) return app.lastSuccess;
+      return null;
+    }
+    return app.deliverable ?? app.build;
+  }
+
+  /// The Play bundle of the same finished build. One build produces the APK,
+  /// the AAB and the source together, so this is a download of a file that
+  /// already exists — it never starts a build of its own.
+  Future<bool> downloadAab(String id, {String? buildId}) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    final build = _buildFor(app, buildId);
+    if (app == null || uid == null || api == null || build == null) {
+      throw const AppsFailure('مفيش بناء جاهز للتحميل.');
+    }
+    if (build.status != BuildStatus.success) {
+      throw const AppsFailure('البناء لسه ما اكتملش.');
+    }
+    if (build.target != BuildTarget.android) {
+      throw const AppsFailure('البناء ده مش بناء أندرويد.');
+    }
+    try {
+      final link = await api.downloadLink(
+        uid,
+        id,
+        build.buildId,
+        artifact: 'aab',
+      );
+      if (!link.fileName.toLowerCase().endsWith('.aab')) {
+        throw const AppsFailure('ملف AAB مش متاح للبناء ده.');
+      }
+      return await openDownload(link.url, link.fileName);
+    } on AppsFailure {
+      rethrow;
     } on ApiException catch (e) {
       throw AppsFailure(friendlyApiMessage(e));
     } catch (e) {
@@ -1342,16 +1640,31 @@ class AppsStore extends ChangeNotifier {
   /// Same as [downloadApk] for an unsigned iOS build: the file is a zip that
   /// holds the app without a signature, so it cannot be installed on an
   /// iPhone until someone signs it with an Apple Developer account.
-  Future<bool> downloadIos(String id) async {
+  Future<bool> downloadIos(String id, {String? buildId}) async {
     final app = byId(id);
-    final build = app?.build;
+    final build = _buildFor(app, buildId);
     if (app == null || build == null) {
       throw const AppsFailure('مفيش بناء جاهز للتحميل.');
     }
-    if (app.buildTarget != BuildTarget.ios && build.target != BuildTarget.ios) {
+    if (build.target != BuildTarget.ios) {
       throw const AppsFailure('البناء ده APK أندرويد، مش ملف iOS.');
     }
-    return downloadApk(id);
+    if (build.status != BuildStatus.success) {
+      throw const AppsFailure('البناء لسه ما اكتملش.');
+    }
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null) {
+      throw const AppsFailure('مفيش بناء جاهز للتحميل.');
+    }
+    try {
+      final link = await api.downloadLink(uid, id, build.buildId);
+      return await openDownload(link.url, link.fileName);
+    } on ApiException catch (e) {
+      throw AppsFailure(friendlyApiMessage(e));
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
   }
 
   /// The owner's Paymob keys as the server reports them (masked, last 4 only).
@@ -1483,11 +1796,11 @@ class AppsStore extends ChangeNotifier {
 
   /// Same as [downloadApk] for the source zip of the successful build.
   /// BUILD_NOT_READY here also means an older build that has no source zip.
-  Future<bool> downloadSource(String id) async {
+  Future<bool> downloadSource(String id, {String? buildId}) async {
     final app = byId(id);
     final uid = _userId;
     final api = this.api;
-    final build = app?.build;
+    final build = _buildFor(app, buildId);
     if (app == null || uid == null || api == null || build == null) {
       throw const AppsFailure('مفيش بناء جاهز لتنزيل الكود.');
     }
@@ -1546,17 +1859,16 @@ String friendlyApiMessage(Object e) {
         'خلص عدد مرات البناء المتاح الشهر ده. بيتجدد أول الشهر الجاي.',
     'ENGINE_REQUIRED': 'الطلب محتاج يحدد محرك البناء. حدّث الصفحة وجرّب تاني.',
     'BUILD_ALREADY_RUNNING': 'في بناء شغال دلوقتي لهذا التطبيق. بنتابعه.',
-    'CLOUD_BUILD_BUSY': 'فيه بناء شغال بالفعل على حسابك. استنى يخلص وبعدها ابدأ البناء.',
+    'CLOUD_BUILD_BUSY':
+        'فيه بناء شغال بالفعل على حسابك. استنى يخلص وبعدها ابدأ البناء.',
     'APP_NOT_FOUND': 'التطبيق ده مش موجود. يمكن اتحذف. حدّث الصفحة.',
     'BUILD_NOT_FOUND': 'البناء ده مش موجود. حدّث الصفحة وجرّب تاني.',
-    'INVALID_TRANSITION':
-        'الحالة دي نهائية، مش ممكن تتغيّر تاني. حدّث الصفحة وشوف الحالة الحالية.',
+    'INVALID_TRANSITION': 'الحالة دي نهائية، مش ممكن تتغيّر تاني. حدّث الصفحة وشوف الحالة الحالية.',
     'APP_NAME_REQUIRED': 'اكتب اسم التطبيق.',
     'FEATURES_REQUIRED': 'اختار مكوّن واحد على الأقل.',
     'APP_FEATURES_INVALID': 'في مكوّن مش مناسب لقالب التطبيق ده أو مش معروف. راجع المكوّنات وجرّب تاني.',
     'INVALID_ABI': 'نوع الـAPK ده مش مدعوم. اختار نوع تاني.',
-    'APP_FIREBASE_REGISTRATION_FAILED':
-        'مقدرناش نسجّل التطبيق في Firebase، فالبناء ما بدأش. المشكلة من السيرفر مش منك.',
+    'APP_FIREBASE_REGISTRATION_FAILED': 'مقدرناش نسجّل التطبيق في Firebase، فالبناء ما بدأش. المشكلة من السيرفر مش منك.',
   };
   final byKnown = byCode[e.code];
   if (byKnown != null) return byKnown;
