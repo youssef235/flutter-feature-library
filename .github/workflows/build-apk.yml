@@ -391,7 +391,14 @@ jobs:
           BANNA_PRIMARY: ${{ inputs.primary_color }}
           BANNA_SECONDARY: ${{ inputs.secondary_color }}
           BANNA_PACKAGE_ID: ${{ inputs.package_id }}
-        run: python3 tools/ci_app_build.py ios
+        run: |
+          # The export ships android/ as well as ios/, and the build script
+          # writes this app's google-services.json whenever that directory is
+          # there, so an iOS build needs the same config an Android build gets.
+          # Read from the event payload, not an env block the runner prints.
+          BANNA_GOOGLE_SERVICES=$(python3 -c "import json,os;print((json.load(open(os.environ['GITHUB_EVENT_PATH'])).get('inputs') or {}).get('google_services_b64',''))")
+          export BANNA_GOOGLE_SERVICES
+          python3 tools/ci_app_build.py ios
       - name: Print proof (size, sha256, library sha)
         env:
           APP_ID: ${{ inputs.app_id }}
