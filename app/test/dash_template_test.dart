@@ -62,7 +62,7 @@ void main() {
     // The carousel opens on its middle card, and that card is the pick: the
     // dashboard's own note says so without anyone tapping a card. The
     // neighbours carry only their name.
-    final centred = wheel[6];
+    final centred = wheel[1];
     expect(find.text(centred.blurb), findsOneWidget);
     expect(find.textContaining('القالب المختار'), findsOneWidget);
     for (final t in wheel.where((t) => t.id != centred.id)) {
@@ -75,22 +75,23 @@ void main() {
     );
     expect(
       counter.data,
-      '${dashDigits('7')} من ${dashDigits('${wheel.length}')}',
+      '${dashDigits('2')} من ${dashDigits('${wheel.length}')}',
     );
     expect(find.text(AppTemplate.blank.title), findsNothing);
     expect(find.byKey(const Key('template.blank')), findsOneWidget);
 
-    // Every type the guide lists is in the wheel, each with its own line, and
-    // the three that ship today come first.
-    expect(wheel.length, 14);
+    // The wheel holds only the templates the platform can build, each with
+    // its own line: a type with no preset is not a choice at all.
+    expect(wheel.map((t) => t.id).toList(), [
+      'store',
+      'restaurant',
+      'bookings',
+    ]);
     for (final t in wheel) {
       expect(t.title.isNotEmpty, isTrue, reason: t.id);
       expect(t.blurb.isNotEmpty, isTrue, reason: t.id);
+      expect(t.available, isTrue, reason: t.id);
     }
-    // The three that build today sit in the middle; the rest either side.
-    expect(wheel.sublist(5, 8).every((t) => t.available), isTrue);
-    expect(wheel.take(5).every((t) => !t.available), isTrue);
-    expect(wheel.skip(8).every((t) => !t.available), isTrue);
     store.dispose();
   });
 
@@ -107,19 +108,10 @@ void main() {
 
     expect(find.textContaining('القالب المختار'), findsOneWidget);
 
-    // It opens on the first type, which is one the platform builds, so
-    // «التالي» is live. Three steps on reaches the first type that is not.
+    // It opens on a type the platform builds, so «التالي» is live, and no card
+    // in the wheel is a type that cannot be built.
     expect(find.text('هذا النوع قريبًا'), findsNothing);
-    for (var i = 0; i < 3; i++) {
-      await tester.tap(find.byKey(const Key('template.next')));
-      await tester.pumpAndSettle();
-    }
-    expect(find.text('هذا النوع قريبًا'), findsOneWidget);
-    for (var i = 0; i < 3; i++) {
-      await tester.tap(find.byKey(const Key('template.prev')));
-      await tester.pumpAndSettle();
-    }
-    expect(find.text('هذا النوع قريبًا'), findsNothing);
+    expect(find.byKey(Key('template.pick.${_wheel()[1].id}')), findsOneWidget);
 
     await tester.tap(find.text('التالي — الفيتشرز'));
     await tester.pumpAndSettle();
