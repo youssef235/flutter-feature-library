@@ -318,4 +318,46 @@ void main() {
       await client.getJson('me');
     });
   });
+
+  group('ownerToken', () {
+    test('owner paths run as the owner, app routes as the app user', () async {
+      final seen = <(String, String?)>[];
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/api/v1/',
+        client: MockClient((request) async {
+          seen.add((request.url.path, request.headers['authorization']));
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }),
+      )
+        ..bearerToken = 'app-token'
+        ..ownerToken = 'owner-token';
+
+      await client.getJson('apps/u1/a1/builds');
+      await client.postJson('/api/v1/apps/u1/a1/build');
+      await client.postJson('/api/v1/store-admin/a1/products');
+      await client.getJson('/api/v1/bookings/a1');
+
+      expect(seen, [
+        ('/api/v1/apps/u1/a1/builds', 'Bearer owner-token'),
+        ('/api/v1/apps/u1/a1/build', 'Bearer owner-token'),
+        ('/api/v1/store-admin/a1/products', 'Bearer app-token'),
+        ('/api/v1/bookings/a1', 'Bearer app-token'),
+      ]);
+    });
+
+    test('with no owner token every call stays on the app user', () async {
+      final seen = <String?>[];
+      final client = HttpApiClient(
+        baseUrl: 'https://api.example.com/api/v1/',
+        client: MockClient((request) async {
+          seen.add(request.headers['authorization']);
+          return http.Response(jsonEncode({'ok': true}), 200);
+        }),
+      )..bearerToken = 'app-token';
+
+      await client.getJson('apps/u1/a1/builds');
+
+      expect(seen, ['Bearer app-token']);
+    });
+  });
 }

@@ -108,6 +108,13 @@ final class HttpApiClient
   String? _bearerToken;
   bool _expiryReported = false;
 
+  /// Token of the app's owner, used only for the owner's own paths
+  /// (`/api/v1/apps/...`). A preview signs the client in as one of the app's
+  /// customers and keeps the owner's token here, so the admin calls the
+  /// preview makes (start a build, read the builds) still run as the owner
+  /// instead of being refused as a customer token. Null outside a preview.
+  String? ownerToken;
+
   /// Called once per session when the backend answers 401 to a request that
   /// carried a bearer token: the session is over (expired or revoked). The
   /// host signs the user out and shows the sign-in screen.
@@ -209,7 +216,7 @@ final class HttpApiClient
   }) async {
     final response = await _limited(
       () => _withRetry(
-        () => _client.get(_resolve(path), headers: _headers(headers)),
+        () => _client.get(_resolve(path), headers: _headers(path, headers)),
         idempotent: true,
       ),
     );
@@ -224,7 +231,7 @@ final class HttpApiClient
   }) async {
     final response = await _limited(
       () => _withRetry(
-        () => _client.get(_resolve(path), headers: _headers(headers)),
+        () => _client.get(_resolve(path), headers: _headers(path, headers)),
         idempotent: true,
       ),
     );
@@ -238,7 +245,7 @@ final class HttpApiClient
   }) async {
     final response = await _limited(
       () => _withRetry(
-        () => _client.get(_resolve(path), headers: _headers(headers)),
+        () => _client.get(_resolve(path), headers: _headers(path, headers)),
         idempotent: true,
       ),
     );
@@ -261,7 +268,10 @@ final class HttpApiClient
       () => _withRetry(
         () => _client.post(
           _resolve(path),
-          headers: _headers({'content-type': 'application/json', ...?headers}),
+          headers: _headers(path, {
+            'content-type': 'application/json',
+            ...?headers,
+          }),
           body: jsonEncode(body ?? const <String, dynamic>{}),
         ),
         idempotent: false,
@@ -280,7 +290,10 @@ final class HttpApiClient
       () => _withRetry(
         () => _client.put(
           _resolve(path),
-          headers: _headers({'content-type': 'application/json', ...?headers}),
+          headers: _headers(path, {
+            'content-type': 'application/json',
+            ...?headers,
+          }),
           body: jsonEncode(body ?? const <String, dynamic>{}),
         ),
         idempotent: false,
@@ -299,7 +312,10 @@ final class HttpApiClient
       () => _withRetry(
         () => _client.patch(
           _resolve(path),
-          headers: _headers({'content-type': 'application/json', ...?headers}),
+          headers: _headers(path, {
+            'content-type': 'application/json',
+            ...?headers,
+          }),
           body: jsonEncode(body ?? const <String, dynamic>{}),
         ),
         idempotent: false,
@@ -315,7 +331,7 @@ final class HttpApiClient
   }) async {
     final response = await _limited(
       () => _withRetry(
-        () => _client.delete(_resolve(path), headers: _headers(headers)),
+        () => _client.delete(_resolve(path), headers: _headers(path, headers)),
         idempotent: false,
       ),
     );
@@ -335,7 +351,7 @@ final class HttpApiClient
     Map<String, String>? fields,
   }) async {
     final request = http.MultipartRequest('POST', _resolve(path))
-      ..headers.addAll(_headers(null))
+      ..headers.addAll(_headers(path, null))
       ..fields.addAll(fields ?? const <String, String>{})
       ..files.add(
         http.MultipartFile.fromBytes(
@@ -354,10 +370,28 @@ final class HttpApiClient
 
   Uri _resolve(String path) => _baseUri.resolve(path);
 
-  Map<String, String> _headers(Map<String, String>? headers) {
-    final token = bearerToken;
+  Map<String, String> _headers(String path, Map<String, String>? headers) {
+    final token = _tokenFor(path);
     if (token == null) return headers ?? const <String, String>{};
     return {'authorization': 'Bearer $token', ...?headers};
+  }
+
+  /// The token [path] is called with: the owner's for the owner's own
+  /// `/api/v1/apps/...` routes while a preview holds an owner token, the
+  /// signed-in token (the preview's customer) for everything else, including
+  /// the app's own routes (`/api/v1/store-admin/...`, `/api/v1/bookings/...`).
+  String? _tokenFor(String path) {
+    final owner = ownerToken;
+    if (owner == null || owner.isEmpty) return bearerToken;
+    return _isOwnerPath(path) ? owner : bearerToken;
+  }
+
+  /// Whether [path] resolves to the owner's app routes. Callers pass paths
+  /// both absolute (`/api/v1/apps/...`) and relative to a `.../api/v1/` base
+  /// (`apps/{userId}/{appId}/builds`), so the check runs on the resolved path.
+  bool _isOwnerPath(String path) {
+    final resolved = _resolve(path).path;
+    return resolved == '/api/v1/apps' || resolved.startsWith('/api/v1/apps/');
   }
 
   /// DELETE that answers 204 with no body: the status code alone is the
@@ -366,7 +400,7 @@ final class HttpApiClient
   Future<void> deleteVoid(String path, {Map<String, String>? headers}) async {
     final response = await _client.delete(
       _resolve(path),
-      headers: _headers(headers),
+      headers: _headers(path, headers),
     );
     if (response.statusCode >= 200 && response.statusCode < 300) return;
     _decodeAny(response);
