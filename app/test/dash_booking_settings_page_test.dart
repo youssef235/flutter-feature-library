@@ -69,7 +69,7 @@ void main() {
   testWidgets('the page shows the server deposit and saves the switch off', (
     tester,
   ) async {
-    final api = _Fake(depositPercent: 30);
+    final api = _Fake()..depositPercent = 30;
     await tester.pumpWidget(_page(api));
     await tester.pumpAndSettle();
 
