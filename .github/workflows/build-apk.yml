@@ -323,7 +323,7 @@ jobs:
           # build's APK, AAB and source are downloadable by anyone with the
           # link; Youssef chose that trade on 2026-12-13.
           gh release create "apk-$BUILD_ID" "app-$APP_ID.apk" "app-$APP_ID.aab" "app-$APP_ID-source.zip" \
-            --draft --title "$APP_NAME" --notes-file notes.txt
+            --title "$APP_NAME" --notes-file notes.txt
       - name: "Verify source = APK = selection (composed templates)"
         if: steps.path.outputs.composed == 'true'
         env:
@@ -466,4 +466,4 @@ jobs:
           # repo is public, so the iOS zip and source are downloadable by
           # anyone with the link; Youssef chose that trade on 2026-12-13.
           gh release create "apk-$BUILD_ID" "app-$APP_ID-unsigned.zip" "app-$APP_ID-source.zip" \
-            --draft --title "$APP_NAME (iOS)" --notes-file notes.txt
+            --title "$APP_NAME (iOS)" --notes-file notes.txt
