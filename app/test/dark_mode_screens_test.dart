@@ -21,7 +21,6 @@ import 'package:banna_app/host/generated_config.dart';
 import 'package:banna_app/host/registry_env.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_theme_mode/feature_theme_mode.dart';
-import 'package:flutter/material.dart' show Key;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
