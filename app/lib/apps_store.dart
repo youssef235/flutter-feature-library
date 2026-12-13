@@ -1474,10 +1474,12 @@ class AppsStore extends ChangeNotifier {
           b.status == BuildStatus.success ? 'ready' : 'failed',
         );
       }
+      _pollFailures.remove(app.id);
     } catch (_) {
       // A failed check keeps the last known build, and the next poll retries.
       // With no build to keep, the state is unknown, not "never built".
       app.buildUnknown = app.build == null;
+      _pollFailures[app.id] = (_pollFailures[app.id] ?? 0) + 1;
     }
   }
 
@@ -1491,6 +1493,20 @@ class AppsStore extends ChangeNotifier {
     }
     _poller ??= Timer.periodic(pollEvery, (_) => _poll());
   }
+
+  /// Consecutive failed build-status polls per app id. The screen reads this
+  /// so a build whose state cannot be read stops looking like a running one:
+  /// a server that cannot answer is not a build that is still going.
+  final Map<String, int> _pollFailures = {};
+
+  /// After this many failed polls in a row the build's state is shown as
+  /// unknown instead of running.
+  static const int staleAfterFailedPolls = 3;
+
+  /// Whether [appId]'s build status could not be read for the last
+  /// [staleAfterFailedPolls] polls.
+  bool buildStatusStale(String appId) =>
+      (_pollFailures[appId] ?? 0) >= staleAfterFailedPolls;
 
   /// False while the tab is hidden: the poller stops and resumes on return.
   bool _visible = true;

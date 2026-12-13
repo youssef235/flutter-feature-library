@@ -140,4 +140,28 @@ void main() {
     expect(find.byKey(const Key('build_step_count')), findsNothing);
     expect(find.byKey(const Key('build_estimate')), findsNothing);
   });
+
+  testWidgets('a build nobody can read stops showing a running clock', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: BuildProgressView(
+              progress: null,
+              startedAt: DateTime.now().subtract(const Duration(minutes: 44)),
+              stale: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      find.text('مش قادرين نقرا حالة البناء. بنحاول تاني…'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('البناء شغال من'), findsNothing);
+  });
 }

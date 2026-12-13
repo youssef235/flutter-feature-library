@@ -124,6 +124,7 @@ class BuildProgressView extends StatelessWidget {
     this.stages = const [],
     this.startedAt,
     this.logLine,
+    this.stale = false,
   });
 
   final BuildProgress? progress;
@@ -141,10 +142,44 @@ class BuildProgressView extends StatelessWidget {
   /// there is none yet: the screen then says nothing about the log.
   final String? logLine;
 
+  /// True when the server could not be asked about this build for several
+  /// polls in a row. The screen then says it cannot read the state instead of
+  /// running a clock: a build nobody can read is not a build that is going.
+  final bool stale;
+
   @override
   Widget build(BuildContext context) {
     const amber = Pui.warn;
     final p = progress;
+    if (stale) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        key: const Key('build_progress'),
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.all(Radius.circular(99)),
+            child: const SizedBox(
+              height: 8,
+              child: LinearProgressIndicator(
+                value: null,
+                color: amber,
+                backgroundColor: Pui.soft,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'مش قادرين نقرا حالة البناء. بنحاول تاني…',
+            key: Key('build_elapsed'),
+            style: TextStyle(
+              color: amber,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      );
+    }
     // The wait the screen shows: the server's own elapsed count when it sends
     // one, else the time since the build was accepted. Never a percentage
     // worked out here.
