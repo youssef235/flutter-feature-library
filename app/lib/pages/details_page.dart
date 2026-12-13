@@ -222,6 +222,7 @@ class _AppDetailsBody extends StatelessWidget {
                       stages: build?.stages ?? const [],
                       startedAt: build?.createdAt,
                       logLine: store.logTailFor(build?.buildId),
+                      stale: store.buildStatusStale(app.id),
                     ),
                   ],
                   if (failed) ...[
