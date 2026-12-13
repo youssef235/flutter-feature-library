@@ -8,10 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import 'support/memory_apps_api.dart';
 
 class _Fake implements BookingAdminApi {
-  _Fake({this.depositEnabled = true, this.depositPercent = 25});
+  _Fake();
 
-  bool depositEnabled;
-  int depositPercent;
+  bool depositEnabled = true;
+  int depositPercent = 25;
   final List<String> calls = [];
 
   @override
