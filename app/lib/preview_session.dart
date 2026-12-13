@@ -18,6 +18,12 @@ class PreviewSessionRefused implements Exception {
 /// the template app (`POST /api/v1/app-auth/{appId}/preview`), uses that
 /// token while the preview is open and restores the owner's token on exit,
 /// also when the preview or the sign-in fails.
+///
+/// The owner's token is not thrown away while the preview is open: it moves
+/// to [HttpApiClient.ownerToken], which the client uses for the owner's own
+/// `/api/v1/apps/...` routes. Without that, every admin call made from the
+/// preview (start a build, read the builds) ran as the customer token and
+/// the backend refused it with WRONG_TOKEN_TYPE.
 class PreviewSession {
   const PreviewSession._();
 
@@ -82,12 +88,14 @@ class PreviewSession {
       return;
     }
     final ownerToken = api.bearerToken;
+    final previousOwner = api.ownerToken;
     final ownerExpired = api.onSessionExpired;
     try {
       await start(api: api, appId: appId, fetchToken: fetchToken);
       await open();
     } finally {
       api.bearerToken = ownerToken;
+      api.ownerToken = previousOwner;
       api.onSessionExpired = ownerExpired;
       if (userId != null) {
         userId = null;
@@ -105,6 +113,10 @@ class PreviewSession {
     required String appId,
     Future<String> Function(String appId)? fetchToken,
   }) async {
+    // The token this client carries now is the owner's: the preview keeps it
+    // for the owner's own routes and runs as the app's customer everywhere
+    // else.
+    final owner = api.bearerToken;
     final seam = fetchToken ?? debugFetchToken;
     final String token;
     final String? uid;
@@ -117,6 +129,7 @@ class PreviewSession {
       uid = login.$2;
     }
     api.bearerToken = token;
+    if (owner != null && owner.isNotEmpty) api.ownerToken = owner;
     api.onSessionExpired = null;
     userId = uid;
     onUserChanged?.call();
