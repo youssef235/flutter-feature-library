@@ -61,9 +61,9 @@ class AppTemplate {
   /// Whether this template is offered in the picker at all.
   bool get inPicker => pickerName != null;
 
-  /// Whether the type can be built today. The types Youssef's guide lists but
-  /// the platform does not build yet are shown with «قريبًا» and cannot be
-  /// picked, so the carousel shows the whole map without promising it.
+  /// Whether the type can be built today. Every template in [all] can be, so
+  /// this is true for every card the platform offers; it stays because a type
+  /// that cannot be built must never be picked, and a card still says so.
   final bool available;
 
   // The templates are data (docs/presets/*.json, turned into
@@ -74,7 +74,11 @@ class AppTemplate {
   static const bookings = bookingsTemplate;
   static const blank = blankTemplate;
 
-  static const all = [...builtInTemplates, ...soonTemplates];
+  /// Every template the platform offers. A type with no preset in
+  /// `docs/presets/` cannot be built (`gen_app.sh` stops with "unknown
+  /// preset"), so it is not here and never becomes a choice; the types
+  /// Youssef's guide lists for later are kept in [unbuiltTemplates].
+  static const all = builtInTemplates;
 
   /// How many features an app of each template really gets, as the templates
   /// API reports it, keyed by template id.
@@ -93,20 +97,19 @@ class AppTemplate {
   /// names them.
   static const readyOrder = ['store', 'restaurant', 'bookings'];
 
-  /// The order the carousel shows: the three that build sit in the middle,
-  /// with the types that are still coming either side, so the step opens on
-  /// something a person can pick and still shows what is on the way.
+  /// The order the carousel shows: the three templates the platform builds,
+  /// in the order the carousel names them. The blank start is the button under
+  /// the carousel, and a type with no preset is not a card in it at all.
   static List<AppTemplate> get carousel {
-    final soon = all.where((t) => t.id != 'blank' && !t.available).toList();
-    final ready = all.where((t) => t.id != 'blank' && t.available).toList()
+    final ready = all.where((t) => t.id != 'blank').toList()
       ..sort(
         (a, b) => readyOrder.indexOf(a.id).compareTo(readyOrder.indexOf(b.id)),
       );
-    return [...soon.take(5), ...ready, ...soon.skip(5)];
+    return ready;
   }
 
   /// The card the step opens on: the middle of the three that build today.
-  static const openingIndex = 6;
+  static const openingIndex = 1;
 
   /// Platform basics every template may use.
   static const core = [
@@ -374,7 +377,12 @@ const AppTemplate travelTemplate = AppTemplate(
   available: false,
 );
 
-const List<AppTemplate> soonTemplates = [
+/// Types Youssef's guide lists that the platform does not build yet, in the
+/// guide's order. None of them has a preset in `docs/presets/` and none is in
+/// `docs/composition-supported.json`, so the build stops with "unknown
+/// preset": they are kept as the map of what comes next and are offered
+/// nowhere (not in [AppTemplate.all], not in the carousel).
+const List<AppTemplate> unbuiltTemplates = [
   deliveryTemplate,
   clinicTemplate,
   realEstateTemplate,

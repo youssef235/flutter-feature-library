@@ -52,8 +52,8 @@ class _TemplateStepState extends State<TemplateStep>
 
   late int _index = () {
     final at = _wheel.indexWhere((t) => t.id == widget.selected?.id);
-    // Opening on the middle ready type leaves a type that is coming on each
-    // side, so the carousel reads as a map with the working ones at its heart.
+    // Opening on the middle of the three that build, so the step always opens
+    // on something a person can pick.
     return at < 0 ? AppTemplate.openingIndex : at;
   }();
 
