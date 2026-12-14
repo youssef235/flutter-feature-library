@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -176,7 +178,12 @@ final class FirebaseGoogleSignIn implements GoogleSignInPort {
     final auth = FirebaseAuth.instance;
     if (popupSupported) {
       try {
-        final credential = await auth.signInWithPopup(GoogleAuthProvider());
+        // A popup that never comes back is the failure a real phone showed:
+        // Google's window finishes and the promise simply does not settle. Give
+        // it a bound, then take the route that does not depend on a popup.
+        final credential = await auth
+            .signInWithPopup(GoogleAuthProvider())
+            .timeout(const Duration(seconds: 30));
         final user = credential.user;
         if (user == null) {
           return const GoogleSignInDismissed(); // closed before choosing
@@ -190,6 +197,8 @@ final class FirebaseGoogleSignIn implements GoogleSignInPort {
           );
         }
         return GoogleSignInCompleted(token);
+      } on TimeoutException {
+        // fall through to the redirect below
       } on FirebaseAuthException catch (error) {
         switch (error.code) {
           case 'auth/popup-closed-by-user':
