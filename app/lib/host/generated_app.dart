@@ -119,6 +119,14 @@ class _GeneratedAppState extends State<GeneratedApp> {
           setState(() => MidnightThemeConfig.light = light),
     );
     if (_ids.containsAll(_core.requires)) _core.mount();
+    // The restaurant menu's cart entry points are the host's job (rule 11:
+    // the catalog draws the slots, the cart draws what goes in them). Without
+    // this a generated restaurant app ships a cart screen that nothing opens:
+    // no pinned bar and no header button, while the platform preview had both.
+    wireMenuCart(
+      widget.features,
+      open: (route) => _navigatorKey.currentState?.pushNamed(route),
+    );
     _connectorHost.mountAll(_ids);
     // Apply the saved appearance choice now that its listener exists.
     announceThemeMode(widget.features);

@@ -1,7 +1,10 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/services.dart'
+    show LengthLimitingTextInputFormatter, TextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
 import '../../auth_config.dart';
+import '../../domain/digits.dart';
 
 /// The auth screens belong to the app, not to the platform: they read the
 /// Atelier tokens in [Midnight] the way every other app screen does - the
@@ -188,10 +191,68 @@ class AuthHeading extends StatelessWidget {
   }
 }
 
+/// The country keys the phone field offers, Egypt first: the platform's own
+/// market. An app may run anywhere, so the key is a choice, not a constant.
+const List<({String code, String name})> dialCodes = [
+  (code: '+20', name: 'مصر'),
+  (code: '+966', name: 'السعودية'),
+  (code: '+971', name: 'الإمارات'),
+  (code: '+965', name: 'الكويت'),
+  (code: '+974', name: 'قطر'),
+  (code: '+973', name: 'البحرين'),
+  (code: '+968', name: 'عمان'),
+  (code: '+962', name: 'الأردن'),
+  (code: '+961', name: 'لبنان'),
+  (code: '+964', name: 'العراق'),
+  (code: '+970', name: 'فلسطين'),
+  (code: '+963', name: 'سوريا'),
+  (code: '+249', name: 'السودان'),
+  (code: '+967', name: 'اليمن'),
+  (code: '+212', name: 'المغرب'),
+  (code: '+213', name: 'الجزائر'),
+  (code: '+216', name: 'تونس'),
+  (code: '+218', name: 'ليبيا'),
+  (code: '+90', name: 'تركيا'),
+  (code: '+1', name: 'أمريكا'),
+  (code: '+44', name: 'بريطانيا'),
+];
+
+/// The key a phone field starts on.
+const String defaultDialCode = '+20';
+
+/// What a phone field accepts as it is typed: Arabic-Indic digits (an Arabic
+/// keyboard) become ASCII, everything that is not a digit goes, and a `+` may
+/// only open the number. The field caps the length as well, so 23 digits can
+/// never be typed (Ahmed, 14 Dec 2026).
+class PhoneDigitsFormatter extends TextInputFormatter {
+  const PhoneDigitsFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final normalized = normalizeDigits(newValue.text);
+    final plus = normalized.startsWith('+');
+    final digits = normalized.replaceAll(RegExp(r'[^0-9]'), '');
+    final text = plus ? '+$digits' : digits;
+    if (text == newValue.text) return newValue;
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+}
+
 /// The identifier field both auth screens collect, shaped by the mounted
-/// [IdentifierMode]: label, keyboard and validation follow the config, so
-/// a host switches modes without touching feature code.
-class AuthIdentifierField extends StatelessWidget {
+/// [IdentifierMode]: label, keyboard and validation follow the config, so a
+/// host switches modes without touching feature code.
+///
+/// In phone mode the field carries its country key: it starts on
+/// [defaultDialCode], the key is picked beside the number, only digits go in,
+/// the length is capped at E.164's 15 digits, and the value the screens submit
+/// is the whole `+20…` number.
+class AuthIdentifierField extends StatefulWidget {
   const AuthIdentifierField({
     super.key,
     required this.mode,
@@ -208,8 +269,10 @@ class AuthIdentifierField extends StatelessWidget {
         v.isEmpty
             ? 'الإيميل مطلوب'
             : (!v.contains('@') ? 'اكتب إيميل صحيح' : null),
+      // E.164: a country key, then 8 to 15 digits. The key sits in the field,
+      // so a bare local number never submits.
       IdentifierMode.phone =>
-        !RegExp(r'^\+?[0-9]{7,15}$').hasMatch(v)
+        !RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(normalizeDigits(v))
             ? 'اكتب رقم موبايل صحيح'
             : null,
       IdentifierMode.namePassword => v.length < 3 ? '٣ حروف على الأقل' : null,
@@ -218,47 +281,155 @@ class AuthIdentifierField extends StatelessWidget {
   }
 
   @override
+  State<AuthIdentifierField> createState() => _AuthIdentifierFieldState();
+}
+
+class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
+  String _dialCode = defaultDialCode;
+
+  @override
+  void initState() {
+    super.initState();
+    _seedKey();
+  }
+
+  @override
+  void didUpdateWidget(covariant AuthIdentifierField old) {
+    super.didUpdateWidget(old);
+    if (old.mode == widget.mode) return;
+    if (widget.mode != IdentifierMode.phone) {
+      // Leaving phone mode: a country key is neither an email nor a username.
+      if (_keyOf(widget.controller.text) != null) widget.controller.text = '';
+      return;
+    }
+    _seedKey();
+  }
+
+  /// A phone field starts on its country key, and comes back to it when the
+  /// user switches from email: a number is never typed without one.
+  void _seedKey() {
+    if (widget.mode != IdentifierMode.phone) return;
+    final known = _keyOf(widget.controller.text);
+    if (known != null) {
+      _dialCode = known;
+      return;
+    }
+    _dialCode = defaultDialCode;
+    widget.controller.text = defaultDialCode;
+  }
+
+  /// The known key [text] opens with, longest first so +212 never reads +2.
+  static String? _keyOf(String text) {
+    final t = normalizeDigits(text.trim());
+    final codes = [for (final d in dialCodes) d.code]
+      ..sort((a, b) => b.length.compareTo(a.length));
+    for (final c in codes) {
+      if (t.startsWith(c)) return c;
+    }
+    return null;
+  }
+
+  void _pickKey(String code) {
+    final key = _keyOf(widget.controller.text);
+    var rest = normalizeDigits(widget.controller.text);
+    if (key != null) rest = rest.substring(key.length);
+    rest = rest.replaceAll(RegExp(r'[^0-9]'), '');
+    setState(() => _dialCode = code);
+    widget.controller.text = '$code$rest';
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final (
-      String label,
-      TextInputType keyboard,
-      String hint,
-      IconData icon,
-    ) = switch (mode) {
-      IdentifierMode.email => (
-        'الإيميل',
-        TextInputType.emailAddress,
-        'name@email.com',
-        Icons.mail_outline,
-      ),
-      IdentifierMode.phone => (
-        'رقم الموبايل',
-        TextInputType.phone,
-        '01012345678',
-        Icons.phone_outlined,
-      ),
-      IdentifierMode.namePassword => (
-        'اسم المستخدم',
-        TextInputType.text,
-        'username',
-        Icons.person_outline,
-      ),
-      IdentifierMode.social => (
-        'المعرّف',
-        TextInputType.text,
-        '',
-        Icons.person_outline,
-      ),
-    };
+    final mode = widget.mode;
+    final phone = mode == IdentifierMode.phone;
+    final (String label, TextInputType keyboard, String hint, IconData icon) =
+        switch (mode) {
+          IdentifierMode.email => (
+            'الإيميل',
+            TextInputType.emailAddress,
+            'name@email.com',
+            Icons.mail_outline,
+          ),
+          IdentifierMode.phone => (
+            'رقم الموبايل',
+            TextInputType.phone,
+            '1012345678',
+            Icons.phone_outlined,
+          ),
+          IdentifierMode.namePassword => (
+            'اسم المستخدم',
+            TextInputType.text,
+            'username',
+            Icons.person_outline,
+          ),
+          IdentifierMode.social => (
+            'المعرّف',
+            TextInputType.text,
+            '',
+            Icons.person_outline,
+          ),
+        };
     return GlassField(
       roomy: true,
       fieldKey: const Key('auth.identifier'),
       label: label,
       hint: hint,
       icon: icon,
-      controller: controller,
+      controller: widget.controller,
       keyboardType: keyboard,
-      validator: (value) => validate(mode, value),
+      validator: (value) => AuthIdentifierField.validate(mode, value),
+      inputFormatters: phone
+          ? [
+              const PhoneDigitsFormatter(),
+              LengthLimitingTextInputFormatter(16),
+            ]
+          : null,
+      maxLength: phone ? 16 : null,
+      trailing: phone
+          ? _DialKeyPicker(value: _dialCode, onChanged: _pickKey)
+          : null,
+    );
+  }
+}
+
+/// The country key beside a phone field. Compact on purpose: the number stays
+/// the thing the screen is about.
+class _DialKeyPicker extends StatelessWidget {
+  const _DialKeyPicker({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 4),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          key: const Key('auth.dialCode'),
+          value: value,
+          isDense: true,
+          isExpanded: true,
+          borderRadius: BorderRadius.circular(12),
+          dropdownColor: Midnight.glass,
+          style: TextStyle(
+            color: Midnight.ink,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+          ),
+          icon: Icon(Icons.expand_more, size: 16, color: Midnight.muted),
+          items: [
+            for (final d in dialCodes)
+              DropdownMenuItem<String>(
+                value: d.code,
+                child: Text(d.code, textDirection: TextDirection.ltr),
+              ),
+          ],
+          onChanged: (v) {
+            if (v != null && v != value) onChanged(v);
+          },
+        ),
+      ),
     );
   }
 }

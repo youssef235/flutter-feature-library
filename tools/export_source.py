@@ -408,6 +408,11 @@ def main():
             del files[k]
         files["blueprint.json"] = bp.encode()
         files["README-EXPORT.md"] = readme.encode()
+        # The customer edits this project, so it ships with a map of where
+        # things are: real paths, not a description (Ahmed, 14 Dec 2026).
+        files["GUIDE.md"] = (GUIDE % {
+            "name": a.app_name, "preset": preset, "appid": a.app_id,
+            "features": ", ".join(ids)}).encode()
         # Pressing Run in VS Code has to work with nothing chosen or pasted, so the
         # export carries the launch configuration the CI itself uses: the generated
         # entry point plus every define this app was built with.
@@ -450,6 +455,90 @@ def main():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+
+GUIDE = """# دليل التعديل والتشغيل: %(name)s
+
+هذا المشروع كامل: تطبيق Flutter + كل الحزم اللي بيستخدمها (تحت `packages/`).
+الملف ده بيقولك تفتح فين، وتعدّل فين، وتمشي إزاي.
+
+- نوع التطبيق: %(preset)s
+- معرّف التطبيق: %(appid)s
+- المزايا المتجمّعة: %(features)s
+
+## ١. تشغيل المشروع
+
+افتح مجلد المشروع في VS Code واضغط Run: ملف `.vscode/launch.json` جاهز ومشغّل
+`lib/main_generated.dart` ومعاه كل قيم التطبيق، فمش محتاج تختار أو تلصق حاجة.
+
+من التيرمنال (نفس القيم):
+
+    flutter pub get
+    flutter run -t lib/main_generated.dart
+
+وللبناء النهائي شوف `README-EXPORT.md`.
+
+## ٢. خريطة الملفات (المسارات الحقيقية)
+
+| عايز تعدّل إيه | الملف |
+| --- | --- |
+| اسم التطبيق، اللون الأساسي والثانوي، الوضع فاتح/غامق | `lib/host/generated_config.dart` (بيقرأ قيم البناء) و`.vscode/launch.json` |
+| عنوان السيرفر | `lib/api_base.dart` + القيمة `API_BASE_URL` في `launch.json` |
+| هيكل التطبيق: التابات والمسارات وبداية التشغيل | `lib/host/generated_app.dart` |
+| ربط ميزة بميزة (مثال: صنف اتضاف للسلة، الطلب اتسجل) | `lib/connectors/` |
+| قائمة المزايا المركّبة في التطبيق | `lib/generated/registry.g.dart` |
+| كود الربط المولَّد | `lib/host/feature_hooks.g.dart` (ملف مولَّد، لا يُعدّل يدويًا) |
+| الثيم والتصميم | `lib/design/` و`assets/design/` |
+| أساسيات مشتركة: عميل الـAPI، الثيم، الأدوات | `packages/core/lib/src/` |
+| كل ميزة على حدة | `packages/features/<اسم الميزة>/` |
+| شاشات الميزة | `packages/features/<اسم الميزة>/lib/src/presentation/screens/` |
+| حالة الميزة (Cubit) | `packages/features/<اسم الميزة>/lib/src/presentation/cubit/` |
+| الكيانات والعقود | `packages/features/<اسم الميزة>/lib/src/domain/` |
+| نداءات السيرفر | `packages/features/<اسم الميزة>/lib/src/data/repositories/` |
+
+## ٣. أمثلة عملية
+
+### أغيّر اسم التطبيق أو ألوانه
+عدّل `BANNA_APP_NAME` و`BANNA_PRIMARY` و`BANNA_SECONDARY` في
+`.vscode/launch.json`. نفس القيم موجودة كافتراضي في
+`lib/host/generated_config.dart`.
+
+### أوصّل التطبيق بسيرفر تاني
+حدّد `API_BASE_URL` في `.vscode/launch.json`. أي شكل مقبول
+(`https://host` أو `https://host/` أو `https://host/api/v1`) لأن
+`lib/api_base.dart` بيوحّدها كلها لنفس المسار.
+
+### أعدّل شكل شاشة
+الشاشات في `packages/features/<اسم الميزة>/lib/src/presentation/screens/`.
+الألوان والخطوط بتيجي من الثيم (في `packages/core/lib/src/theme/`) مش مكتوبة
+جوه الشاشة، فتغيير الثيم بيغيّر كل الشاشات مرة واحدة.
+
+### أغيّر منين الميزة بتجيب بياناتها
+كل ميزة عندها repository في `packages/features/<اسم الميزة>/lib/src/data/repositories/`:
+ملف `spring_boot_..._repository.dart` بيتكلم مع السيرفر، وملف
+`fake_..._repository.dart` بيانات تجريبية للتشغيل من غير سيرفر. تعدّل هناك، أو
+تعمل repository جديد وتوصّله من `lib/src/<اسم الميزة>_feature.dart`.
+
+### أضيف شاشة جديدة لميزة موجودة
+1. اعمل الشاشة في `packages/features/<اسم الميزة>/lib/src/presentation/screens/`.
+2. سجّل مسارها في `routes` جوه `packages/features/<اسم الميزة>/lib/src/<اسم الميزة>_feature.dart`.
+3. لو محتاجة تاب في الشريط السفلي، التابات متعرّفة في `lib/host/generated_app.dart`.
+
+## ٤. اللي مش موجود في النسخة دي
+
+- **مفيش باك إند**: التطبيق بيتكلم مع سيرفر المنصة. تشغيل السيرفر على جهازك
+  باقة منفصلة.
+- **google-services.json** (Firebase) مش مرفق: هاته من مشروع Firebase بتاع
+  التطبيق نفسه، الخطوات في `README-EXPORT.md`.
+- **الاختبارات و`pubspec.lock`**: `flutter pub get` بيجيب الاعتماديات.
+
+## ٥. قبل ما تبني نسخة للناس
+
+1. `flutter pub get` من غير أخطاء.
+2. `flutter analyze` نضيف.
+3. بناء APK وتجربة: تسجيل حساب، إضافة صنف/خدمة، إتمام طلب أو حجز، وتسجيل خروج.
+4. ملف `google-services.json` بتاع التطبيق في `android/app/`.
+"""
+
 README = """# %(name)s: source export
 
 Folder: `%(folder)s/` holds the whole project: unzip it and open that folder.
@@ -459,7 +548,9 @@ Features (resolved, in order): %(features)s
 Selected by the blueprint: %(selected)s
 Theme: mode=%(mode)s primary=%(primary)s secondary=%(secondary)s card=%(card)s background=%(background)s (empty = default)
 
-`blueprint.json` is the app's blueprint. `build-metadata.json` holds the inputs, the
+`GUIDE.md` is the map of the project: which real file to open to change the
+name, the colours, the backend address, a screen or a feature's data layer, and
+how to run it. `blueprint.json` is the app's blueprint. `build-metadata.json` holds the inputs, the
 library commit, the catalog sha and two fingerprints: `input_sha256` (the inputs) and
 `source_sha256` (every file in this zip except build-metadata.json). The same inputs at the
 same commit give the same zip.

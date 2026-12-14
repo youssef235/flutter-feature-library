@@ -6,6 +6,8 @@ import 'package:feature_theme_mode/feature_theme_mode.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_profile/feature_profile.dart';
+import 'package:feature_cart/feature_cart.dart';
+import 'package:feature_catalog/feature_catalog.dart';
 
 /// The registry argument of theme_mode (null when it is not composed).
 Object? themeModeConfigFor({required bool dark}) =>
@@ -20,6 +22,12 @@ void announceThemeMode(List<FeatureModule> features) {
   features.whereType<ThemeModeFeature>().firstOrNull?.announce();
 }
 
+
+/// The push device registrar the notifications feature provides.
+/// Null when the app is composed without it, so the push service
+/// reports notConfigured instead of a feature type the build lacks.
+PushDeviceRegistrar? pushRegistrarFor(HttpApiClient api) =>
+    SpringBootNotificationsRepository(apiClient: api);
 /// The account tab route the profile feature owns (null without it).
 String? profileRouteId() =>
     ProfileFeature.profileRoute;
@@ -29,12 +37,23 @@ void setProfileFooter(Widget Function(BuildContext context)? builder) {
   ProfileFeature.footerBuilder = builder;
 }
 
-/// The push device registrar the notifications feature provides.
-/// Null when the app is composed without it, so the push service
-/// reports notConfigured instead of a feature type the build lacks.
-PushDeviceRegistrar? pushRegistrarFor(HttpApiClient api) =>
-    SpringBootNotificationsRepository(apiClient: api);
-
+/// The restaurant menu cart entry points: the pinned bar over the
+/// menu and the header button with its count. The catalog feature
+/// owns the slots and never imports the cart, so the host supplies
+/// both. A no-op unless cart and catalog are both composed, so a
+/// build never ships a cart screen that nothing opens.
+void wireMenuCart(
+  List<FeatureModule> features, {
+  required void Function(String route) open,
+}) {
+  final catalog = features.whereType<CatalogFeature>().firstOrNull;
+  final cart = features.whereType<CartFeature>().firstOrNull;
+  if (catalog == null || cart == null) return;
+  catalog.cartBarBuilder = (context) => MenuCartBar(
+    cubit: cart.cubit, onOpen: () => open(CartFeature.cartRoute));
+  catalog.headerActionBuilder = (context) => MenuCartIcon(
+    cubit: cart.cubit, onOpen: () => open(CartFeature.cartRoute));
+}
 /// Loads the per-user data of settings and notifications.
 void loadSessionFeatures(List<FeatureModule> features, String uid) {
   features.whereType<SettingsFeature>().firstOrNull?.loadFor(uid);
