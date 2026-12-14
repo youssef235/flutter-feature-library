@@ -69,7 +69,7 @@ class StageEntry {
       if (stages[i].isRunning) return i;
     }
     final done = stages.where((s) => s.isDone).length;
-    if (done > 0) return done >= stages.length ? stages.length - 1 : done;
+    if (done > 0) return done >= stages.length ? -1 : done;
     if (stepIndex != null) {
       // `progress.stepIndex` counts from 1 and is a position, not an offset.
       final total = stepTotal ?? stages.length;
@@ -177,11 +177,32 @@ class _BuildStagesViewState extends State<BuildStagesView>
 
   DateTime _clock() => (widget.now ?? DateTime.now)();
 
+  /// No stage is running: the build has stopped, so nothing on this view may
+  /// move. The last stage is not "running now" just because it is the last.
+  bool get _finished => widget.activeIndex < 0;
+
   @override
   void initState() {
     super.initState();
-    // One tick a second: the elapsed line is the only thing that changes, and
-    // it must not redraw the whole overlay on every frame.
+    if (!_finished) _startTick();
+  }
+
+  @override
+  void didUpdateWidget(covariant BuildStagesView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The build can stop while the view is on screen: the tick that counts the
+    // wait has to stop with it, and start again if a new build begins.
+    if (_finished) {
+      _tick?.cancel();
+      _tick = null;
+    } else if (_tick == null) {
+      _startTick();
+    }
+  }
+
+  /// One tick a second: the elapsed line is the only thing that changes, and
+  /// it must not redraw the whole overlay on every frame.
+  void _startTick() {
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
@@ -218,7 +239,7 @@ class _BuildStagesViewState extends State<BuildStagesView>
   /// all there is no number, and the line falls back to the stage position.
   ({Duration? left, bool atLeast}) get _remaining {
     final stages = widget.stages;
-    if (stages.isEmpty) return (left: null, atLeast: false);
+    if (stages.isEmpty || _finished) return (left: null, atLeast: false);
     final active = _active;
     var sum = Duration.zero;
     var known = false;
@@ -248,7 +269,9 @@ class _BuildStagesViewState extends State<BuildStagesView>
     return (left: sum, atLeast: missing);
   }
 
-  int get _active => _estimatedIndex ?? widget.activeIndex.clamp(0, widget.stages.length - 1);
+  int get _active => _finished
+      ? -1
+      : (_estimatedIndex ?? widget.activeIndex.clamp(0, widget.stages.length - 1));
 
   /// ١٢٣: the screen is Arabic, so a position reads as a position.
   static String _ar(int n) =>
@@ -269,7 +292,9 @@ class _BuildStagesViewState extends State<BuildStagesView>
     final muted = widget.muted ?? Pui.muted;
     final active = _active;
     final remaining = _remaining;
-    final position = 'المرحلة ${_ar(active + 1)} من ${_ar(stages.length)}';
+    final position = _finished
+        ? 'خلص — ${_ar(stages.length)} مراحل'
+        : 'المرحلة ${_ar(active + 1)} من ${_ar(stages.length)}';
     final left = remaining.left;
     // One line, both facts: where we are, and how much is left when the
     // server's medians allow a number at all.
@@ -306,8 +331,8 @@ class _BuildStagesViewState extends State<BuildStagesView>
               Expanded(
                 child: _Segment(
                   key: Key('build.segment.$i'),
-                  done: i < active,
-                  running: i == active,
+                  done: _finished || i < active,
+                  running: !_finished && i == active,
                   accent: accent,
                   line: line,
                   sheen: _sheen,
@@ -324,7 +349,7 @@ class _BuildStagesViewState extends State<BuildStagesView>
               key: Key('build.stage.$i'),
               name: stages[i].label,
               estimate: stages[i].estimate,
-              state: i < active
+              state: _finished || i < active
                   ? _StageState.done
                   : i == active
                       ? _StageState.running
@@ -335,18 +360,20 @@ class _BuildStagesViewState extends State<BuildStagesView>
               line: line,
             ),
           ),
-        const SizedBox(height: 2),
-        Text(
-          'شغّال من ${_mmss(_clock().difference(_started))}',
-          key: const Key('build.eta'),
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: Pui.font,
-            fontFamilyFallback: PuiText.fallback,
-            fontSize: 13,
-            color: muted,
+        if (!_finished) ...[
+          const SizedBox(height: 2),
+          Text(
+            'شغّال من ${_mmss(_clock().difference(_started))}',
+            key: const Key('build.eta'),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: Pui.font,
+              fontFamilyFallback: PuiText.fallback,
+              fontSize: 13,
+              color: muted,
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
