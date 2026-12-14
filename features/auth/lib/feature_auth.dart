@@ -29,4 +29,7 @@ export 'src/data/repositories/spring_boot_auth_repository.dart';
 export 'src/domain/digits.dart';
 export 'src/domain/entities/auth_session.dart';
 export 'src/domain/repositories/auth_repository.dart';
-export 'src/presentation/widgets/auth_fields.dart';
+// Only what a host or a test needs from the field widgets: AuthHeading and
+// AuthShell keep their platform-side names unambiguous.
+export 'src/presentation/widgets/auth_fields.dart'
+    show AuthIdentifierField, PhoneDigitsFormatter, dialCodes, defaultDialCode;
