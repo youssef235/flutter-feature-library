@@ -24,6 +24,11 @@ final class AuthCubit extends Cubit<AuthState> {
 
   static const String sessionKey = 'feature_auth.session.v1';
 
+  /// Written before the page leaves for Google and read once when it comes
+  /// back, so "we returned with nothing" can be told apart from an ordinary
+  /// page load - which must stay silent.
+  static const String googleRedirectKey = 'feature_auth.google_redirect.v1';
+
   final KeyValueStore? _store;
 
   /// Signs the user back in from the session saved on this device, so a
@@ -106,6 +111,22 @@ final class AuthCubit extends Cubit<AuthState> {
       password: password,
     ),
   );
+
+  /// Remembers that this browser is on its way to Google.
+  Future<void> markGoogleRedirectPending() async {
+    await _store?.write(googleRedirectKey, DateTime.now().toUtc().toIso8601String());
+  }
+
+  /// True exactly once, on the load that came back from Google.
+  Future<bool> takeGoogleRedirectPending() async {
+    final raw = _store?.read(googleRedirectKey);
+    if (raw == null || raw.isEmpty) return false;
+    await _store?.delete(googleRedirectKey);
+    return true;
+  }
+
+  /// Clears the marker without acting on it (a popup finished instead).
+  Future<void> clearGoogleRedirectPending() => _store?.delete(googleRedirectKey) ?? Future<void>.value();
 
   /// [message] is shown on the sign-in screen, e.g. when the session expired.
   Future<void> signOut({String? message}) async {

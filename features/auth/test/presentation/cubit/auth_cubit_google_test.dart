@@ -2,6 +2,20 @@ import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// The smallest key-value store the cubit needs.
+final class InMemoryStore implements KeyValueStore {
+  final Map<String, String> values = {};
+
+  @override
+  String? read(String key) => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
+
 /// The Google door behaves like every other door: submitting, then signed in,
 /// and the same failure shape when the token is not usable.
 void main() {
@@ -35,6 +49,28 @@ void main() {
     expect(published?.email, 'user@banna.app');
     await sub.cancel();
     await busSub.cancel();
+  });
+
+  test('the redirect marker is taken exactly once', () async {
+    final store = InMemoryStore();
+    final marked = AuthCubit(
+      repository: FakeAuthRepository(latency: Duration.zero),
+      eventBus: bus,
+      store: store,
+    );
+
+    expect(await marked.takeGoogleRedirectPending(), isFalse);
+    await marked.markGoogleRedirectPending();
+    expect(await marked.takeGoogleRedirectPending(), isTrue,
+        reason: 'the load that came back from Google');
+    expect(await marked.takeGoogleRedirectPending(), isFalse,
+        reason: 'an ordinary reload after that must stay silent');
+
+    await marked.markGoogleRedirectPending();
+    await marked.clearGoogleRedirectPending();
+    expect(await marked.takeGoogleRedirectPending(), isFalse,
+        reason: 'a popup that finished clears the marker');
+    await marked.close();
   });
 
   test('an empty token leaves the person signed out with a message', () async {
