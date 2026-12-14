@@ -1,4 +1,5 @@
 import 'package:feature_auth/feature_auth.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/google_sign_in.dart';
@@ -25,6 +26,7 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
   final _id = TextEditingController();
   final _name = TextEditingController();
   final _pw = TextEditingController();
+  bool _hide = true;
   bool _googleBusy = false;
   late final GoogleSignInPort _googleAuth =
       widget.google ?? FirebaseGoogleSignIn();
