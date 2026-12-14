@@ -67,9 +67,12 @@ class PlatformSky extends CustomPainter {
 /// login screen of the auth feature. It talks to the feature's cubit like
 /// that screen does and keeps its keys.
 class PlatformLoginPage extends StatefulWidget {
-  const PlatformLoginPage({super.key, required this.auth});
+  const PlatformLoginPage({super.key, required this.auth, this.google});
 
   final AuthFeature auth;
+
+  /// Google sign-in; a test passes a fake, production leaves it null.
+  final GoogleSignInPort? google;
 
   @override
   State<PlatformLoginPage> createState() => _PlatformLoginPageState();
@@ -80,6 +83,36 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
   final _id = TextEditingController();
   final _pw = TextEditingController();
   bool _hide = true;
+  late final GoogleSignInPort _googleAuth =
+      widget.google ?? FirebaseGoogleSignIn();
+
+  @override
+  void initState() {
+    super.initState();
+    _finishGoogleRedirect();
+  }
+
+  /// Coming back from Google's redirect: the page was reloaded, and this is
+  /// where the session that came back is completed.
+  Future<void> _finishGoogleRedirect() async {
+    try {
+      final token = await _googleAuth.completeRedirect();
+      if (token == null || !mounted) return;
+      await widget.auth.cubit.signInWithGoogleIdToken(token);
+    } on GoogleSignInFailure catch (failure) {
+      if (mounted) _say(failure);
+    } catch (_) {
+      // Nothing waiting on this load: the ordinary case.
+    }
+  }
+
+  void _say(GoogleSignInFailure failure) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(AuthCopy(!platformAuthEnglish.value).googleFailure(failure))),
+      );
+  }
 
   @override
   void dispose() {
@@ -93,15 +126,15 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
   Future<void> _google(AuthCopy copy) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final token = await GoogleSignIn().idToken();
-      if (token == null) {
-        // No Firebase config in this build, or the popup was dismissed.
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(copy.googleSoon)));
-        return;
-      }
+      final token = await _googleAuth.signIn();
+      // Null means the page is leaving for Google (redirect route) or the
+      // person closed the popup: neither is an error to shout about.
+      if (token == null) return;
       await widget.auth.cubit.signInWithGoogleIdToken(token);
+    } on GoogleSignInFailure catch (failure) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(copy.googleFailure(failure))));
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()

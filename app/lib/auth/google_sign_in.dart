@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 /// Nothing is committed: the values come from the build command, exactly like
 /// the push config, so one source tree serves every environment. A build that
 /// carries none of them still compiles and still runs; the Google button then
-/// keeps saying it is not available yet instead of failing in the user's face.
+/// says the provider is not configured instead of failing in the user's face.
 final class GoogleSignInConfig {
   const GoogleSignInConfig({
     required this.projectId,
@@ -58,28 +58,143 @@ final class GoogleSignInConfig {
   );
 }
 
-/// Gets a Google ID token for the platform's own sign-in page.
+/// Why Google sign-in did not happen, in the terms a screen can show.
+enum GoogleSignInProblem {
+  /// This build carries no Firebase config values.
+  notConfigured,
+
+  /// The browser refused the popup and the redirect fallback did not run.
+  popupBlocked,
+
+  /// This origin is not listed under Authentication → Authorized domains.
+  unauthorizedDomain,
+
+  /// The Google provider is switched off in the Firebase project.
+  providerDisabled,
+
+  /// The phone or the browser could not reach Google.
+  network,
+
+  /// Anything else; [GoogleSignInFailure.code] carries Firebase's own code.
+  unknown,
+}
+
+/// A sign-in that failed with a reason worth showing.
+final class GoogleSignInFailure implements Exception {
+  const GoogleSignInFailure(this.problem, [this.code = '']);
+
+  final GoogleSignInProblem problem;
+
+  /// Firebase's error code, e.g. `auth/unauthorized-domain`. Empty when the
+  /// failure was ours rather than Firebase's.
+  final String code;
+
+  @override
+  String toString() => 'GoogleSignInFailure($problem, $code)';
+}
+
+/// What a page needs from Google sign-in. An interface so a widget test can
+/// answer without Firebase.
+abstract interface class GoogleSignInPort {
+  /// Starts sign-in.
+  ///
+  /// Returns the Firebase ID token when the popup finished. Returns null when
+  /// the browser is leaving for Google (the redirect route: the page reloads
+  /// and [completeRedirect] finishes the job) or when the person closed the
+  /// popup. Throws [GoogleSignInFailure] with a reason otherwise.
+  Future<String?> signIn();
+
+  /// Finishes a sign-in that came back through a redirect.
+  ///
+  /// Returns null when there was nothing waiting, which is the normal case on
+  /// every ordinary page load.
+  Future<String?> completeRedirect();
+}
+
+/// The real one, on Firebase Authentication.
 ///
-/// The token is not trusted here: it goes to the backend, which verifies the
-/// signature, the issuer and the audience before it becomes a session.
-final class GoogleSignIn {
-  GoogleSignIn({GoogleSignInConfig? config})
+/// Popups are fine on a desktop browser and unreliable on a phone: iOS Safari
+/// and Android in-app browsers block the popup or lose its opener, and the
+/// promise then never resolves. So the phone takes the redirect route, where
+/// Google returns to this page and [completeRedirect] completes the session on
+/// the way back. A desktop browser whose popup is blocked falls back to the
+/// same route instead of failing.
+final class FirebaseGoogleSignIn implements GoogleSignInPort {
+  FirebaseGoogleSignIn({GoogleSignInConfig? config})
     : config = config ?? GoogleSignInConfig.fromEnvironment();
 
   final GoogleSignInConfig config;
 
-  /// The Firebase ID token, or null when this build has no config values or
-  /// when the person closed the popup without choosing an account.
-  Future<String?> idToken() async {
-    if (!config.isConfigured || !kIsWeb) return null;
+  bool get _usable => config.isConfigured && kIsWeb;
+
+  /// Phones get the redirect. `defaultTargetPlatform` is read from the
+  /// browser's own user agent on web, so this follows the device the page is
+  /// actually running on.
+  bool get popupSupported => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS || TargetPlatform.android => false,
+    _ => true,
+  };
+
+  Future<void> _ensureApp() async {
     if (Firebase.apps.isEmpty) {
       await Firebase.initializeApp(options: config.options);
     }
-    final credential = await FirebaseAuth.instance.signInWithPopup(
-      GoogleAuthProvider(),
-    );
-    final user = credential.user;
-    if (user == null) return null;
-    return user.getIdToken();
+  }
+
+  @override
+  Future<String?> signIn() async {
+    if (!_usable) {
+      throw const GoogleSignInFailure(GoogleSignInProblem.notConfigured);
+    }
+    await _ensureApp();
+    final auth = FirebaseAuth.instance;
+    if (popupSupported) {
+      try {
+        final credential = await auth.signInWithPopup(GoogleAuthProvider());
+        final user = credential.user;
+        if (user == null) return null; // dismissed before choosing an account
+        return await user.getIdToken();
+      } on FirebaseAuthException catch (error) {
+        switch (error.code) {
+          case 'auth/popup-closed-by-user':
+          case 'auth/cancelled-popup-request':
+            return null; // the person closed it; nothing to report
+          case 'auth/popup-blocked':
+          case 'auth/operation-not-supported-in-this-environment':
+            // Not a failure: it is the reason the redirect route exists.
+            break;
+          default:
+            throw failureFor(error);
+        }
+      }
+    }
+    await auth.signInWithRedirect(GoogleAuthProvider());
+    return null; // this page is on its way to Google
+  }
+
+  @override
+  Future<String?> completeRedirect() async {
+    if (!_usable) return null;
+    await _ensureApp();
+    try {
+      final credential = await FirebaseAuth.instance.getRedirectResult();
+      final user = credential.user;
+      if (user == null) return null;
+      return await user.getIdToken();
+    } on FirebaseAuthException catch (error) {
+      throw failureFor(error);
+    }
+  }
+
+  /// Firebase's code, translated into something a person can act on.
+  static GoogleSignInFailure failureFor(FirebaseAuthException error) {
+    final problem = switch (error.code) {
+      'auth/unauthorized-domain' => GoogleSignInProblem.unauthorizedDomain,
+      'auth/popup-blocked' => GoogleSignInProblem.popupBlocked,
+      'auth/operation-not-allowed' => GoogleSignInProblem.providerDisabled,
+      'auth/network-request-failed' => GoogleSignInProblem.network,
+      _ => GoogleSignInProblem.unknown,
+    };
+    return GoogleSignInFailure(problem, error.code);
   }
 }
