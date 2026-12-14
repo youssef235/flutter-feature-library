@@ -66,17 +66,13 @@ class AuthCopy {
     'الدخول بحساب Google غير مضبوط في هذا البناء بعد.',
     'Google sign-in is not configured in this build yet.',
   );
-  String get googleUnauthorizedDomain => _s(
-    'هذا العنوان غير مصرّح به في إعدادات Google. أبلغنا بالمشكلة.',
-    'This address is not an authorized domain for Google sign-in. Please report it.',
+  String get googleUnauthorizedOrigin => _s(
+    'عنوان الصفحة غير مسجّل في Authorized JavaScript origins عند Google. أبلغنا بالمشكلة.',
+    'This page origin is not listed in Authorized JavaScript origins at Google. Please report it.',
   );
-  String get googlePopupBlocked => _s(
-    'المتصفح منع نافذة Google. افتح الصفحة في Safari أو Chrome وجرّب تاني.',
-    'The browser blocked the Google window. Open the page in Safari or Chrome and try again.',
-  );
-  String get googleProviderDisabled => _s(
-    'الدخول بحساب Google متوقف في إعدادات المشروع.',
-    'Google sign-in is switched off in the project settings.',
+  String get googleDismissed => _s(
+    'أُغلق اختيار الحساب قبل اختيار حساب Google.',
+    'The account chooser was closed before an account was picked.',
   );
   String get googleNetwork => _s(
     'تعذّر الوصول إلى Google. تحقّق من الشبكة وجرّب تاني.',
@@ -84,9 +80,9 @@ class AuthCopy {
   );
 
   String get googleOpening => _s('جارٍ فتح Google…', 'Opening Google…');
-  String get googleReturnedEmpty => _s(
-    'رجعت من Google من غير نتيجة. جرّب تاني، ولو تكرر ابعتلنا التفاصيل اللي تحت.',
-    'Came back from Google with no result. Try again; if it repeats, send us the details below.',
+  String get googleButtonUnavailable => _s(
+    "تعذّر تحميل زر Google. حدّث الصفحة، ولو تكرر ابعتلنا التفاصيل اللي تحت.",
+    "Google's button could not be loaded. Reload the page; if it repeats, send us the details below.",
   );
 
   /// The truth about a failed Google sign-in, including Firebase's own code
@@ -94,11 +90,11 @@ class AuthCopy {
   String googleFailure(GoogleSignInFailure failure) =>
       switch (failure.problem) {
         GoogleSignInProblem.notConfigured => googleNotConfigured,
-        GoogleSignInProblem.unauthorizedDomain => googleUnauthorizedDomain,
-        GoogleSignInProblem.popupBlocked => googlePopupBlocked,
-        GoogleSignInProblem.providerDisabled => googleProviderDisabled,
+        GoogleSignInProblem.unauthorizedOrigin => googleUnauthorizedOrigin,
+        GoogleSignInProblem.dismissed => googleDismissed,
         GoogleSignInProblem.network => googleNetwork,
-        GoogleSignInProblem.redirectReturnedNothing => googleReturnedEmpty,
+        GoogleSignInProblem.unknown when failure.code == 'client/init' =>
+          googleButtonUnavailable,
         GoogleSignInProblem.unknown => _s(
           'تعذّر الدخول بحساب Google (${failure.code}).',
           'Google sign-in failed (${failure.code}).',
