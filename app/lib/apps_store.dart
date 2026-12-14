@@ -530,6 +530,12 @@ class AppsStore extends ChangeNotifier {
   /// How often a running build is checked.
   Duration pollEvery = const Duration(seconds: 4);
 
+  /// How long one build-status read may take before it counts as a failed
+  /// poll. Without a limit a hung request left the poll marked as running, so
+  /// every later tick returned at once: the screen froze on the last state it
+  /// had while the clock kept counting.
+  static const Duration buildStatusTimeout = Duration(seconds: 10);
+
   /// How often the create flow re-reads the app while the server seeds the
   /// template's content into it.
   Duration createPollEvery = const Duration(seconds: 2);
@@ -1425,7 +1431,9 @@ class AppsStore extends ChangeNotifier {
     try {
       final current = app.build;
       if (current != null && !current.status.terminal) {
-        app.build = await api.build(uid, app.id, current.buildId);
+        app.build = await api
+            .build(uid, app.id, current.buildId)
+            .timeout(buildStatusTimeout);
       } else if (current == null) {
         final all = await api.builds(uid, app.id);
         // A running build is the one that matters, whatever order the server
@@ -1464,12 +1472,9 @@ class AppsStore extends ChangeNotifier {
           !b.status.terminal &&
           b.status != BuildStatus.queued &&
           !_noLogBuilds.contains(b.buildId)) {
-        final tail = _lastLogLine(await api.buildLog(uid, app.id, b.buildId));
-        if (tail != null) {
-          _logTails[b.buildId] = tail;
-        } else {
-          _noLogBuilds.add(b.buildId);
-        }
+        // The log is a nicety; the status is the answer. The tail is fetched
+        // behind the poll so a slow log endpoint cannot hold the state back.
+        unawaited(_tailLog(uid, api, app, b.buildId));
       }
       if (b != null &&
           current != null &&
@@ -1488,6 +1493,29 @@ class AppsStore extends ChangeNotifier {
       // With no build to keep, the state is unknown, not "never built".
       app.buildUnknown = app.build == null;
       _pollFailures[app.id] = (_pollFailures[app.id] ?? 0) + 1;
+    }
+  }
+
+  /// Reads the running build's last log line behind the poll, so the status
+  /// on screen never waits for it.
+  Future<void> _tailLog(
+    String uid,
+    AppsApi api,
+    AppProject app,
+    String buildId,
+  ) async {
+    try {
+      final tail = _lastLogLine(
+        await api.buildLog(uid, app.id, buildId).timeout(buildStatusTimeout),
+      );
+      if (tail != null) {
+        _logTails[buildId] = tail;
+        notifyListeners();
+      } else {
+        _noLogBuilds.add(buildId);
+      }
+    } catch (_) {
+      // A log that cannot be read is not a build that stopped.
     }
   }
 
@@ -1542,6 +1570,9 @@ class AppsStore extends ChangeNotifier {
         for (final a in _apps.where((a) => a.building)) _refreshBuild(a),
       ]);
       notifyListeners();
+      // The build that just turned terminal stops the timer here instead of
+      // leaving it to ask a question whose answer cannot change.
+      _syncPoller();
     } finally {
       _polling = false;
       _syncPoller();

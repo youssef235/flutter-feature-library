@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,7 +31,7 @@ import 'shell.dart';
 ///
 /// Two columns on a desktop (700 main + 36 gap + 340 side) and one column on a
 /// phone, with the side blocks stacked under the main ones.
-class DashAppDetailsPage extends StatelessWidget {
+class DashAppDetailsPage extends StatefulWidget {
   const DashAppDetailsPage({
     super.key,
     required this.store,
@@ -42,7 +44,25 @@ class DashAppDetailsPage extends StatelessWidget {
   final String appId;
 
   @override
+  State<DashAppDetailsPage> createState() => _DashAppDetailsPageState();
+}
+
+class _DashAppDetailsPageState extends State<DashAppDetailsPage> {
+  @override
+  void initState() {
+    super.initState();
+    // A build can have started before this page opened: in another tab, on
+    // another device, or in the create flow that just navigated here. Ask the
+    // server once on open and let the store's poller carry it from there, so
+    // the page never opens on a state it cannot see.
+    unawaited(widget.store.loadBuilds(widget.appId));
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final store = widget.store;
+    final features = widget.features;
+    final appId = widget.appId;
     final auth = features.whereType<AuthFeature>().firstOrNull;
     return BlocBuilder<AuthCubit, AuthState>(
       bloc: auth?.cubit,
@@ -173,7 +193,7 @@ class _Main extends StatelessWidget {
     children: [
       _Header(t: t, store: store, app: app),
       const SizedBox(height: 24),
-      _BuildState(t: t, app: app),
+      _BuildState(t: t, app: app, stale: store.buildStatusStale(app.id)),
       const SizedBox(height: 12),
       // The same choice set as the first-time flow, behind one press: a
       // rebuild here used to be a single button that always built the
@@ -326,10 +346,19 @@ String _elapsed(DateTime startedAt) {
 }
 
 class _BuildState extends StatelessWidget {
-  const _BuildState({required this.t, required this.app});
+  const _BuildState({
+    required this.t,
+    required this.app,
+    this.stale = false,
+  });
 
   final Dash t;
   final AppProject app;
+
+  /// The last few status reads failed: the state on screen is the last one the
+  /// server gave, not the build's state now. The clock stops saying a build is
+  /// running when the page cannot know that any more.
+  final bool stale;
 
   @override
   Widget build(BuildContext context) {
@@ -342,7 +371,9 @@ class _BuildState extends StatelessWidget {
             build.status == BuildStatus.timedOut);
     final ready = app.hasSuccessfulBuild;
     final unknown = build == null && app.buildUnknown;
-    final word = app.building
+    final word = stale
+        ? 'تعذّر قراءة حالة البناء'
+        : app.building
         ? 'قيد البناء'
         : canceled
         ? 'البناء اتلغى'
@@ -452,7 +483,7 @@ class _BuildState extends StatelessWidget {
         // row above is the whole story. When they are there, the same staged
         // view as the create screen draws them: names, the running one, and
         // how much is left from the server's medians.
-        if (build != null && build.stages.isNotEmpty)
+        if (build != null && build.stages.isNotEmpty && !stale)
           Padding(
             padding: const EdgeInsets.only(top: 16, bottom: 4),
             child: BuildStagesView(
