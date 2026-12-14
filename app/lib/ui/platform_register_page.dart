@@ -1,6 +1,7 @@
 import 'package:feature_auth/feature_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../auth/google_sign_in.dart';
 import 'platform_auth_shell.dart';
 
 /// Registration page of the builder platform (route `/auth/register`, builder
@@ -29,6 +30,26 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
     _name.dispose();
     _pw.dispose();
     super.dispose();
+  }
+
+  /// Google sign-in from the register page lands on the same account the
+  /// login page would find: the backend links or creates it.
+  Future<void> _google(AuthCopy copy) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final token = await GoogleSignIn().idToken();
+      if (token == null) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(copy.googleSoon)));
+        return;
+      }
+      await widget.auth.cubit.signInWithGoogleIdToken(token);
+    } catch (_) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(copy.googleFailed)));
+    }
   }
 
   void _submit() {
@@ -69,7 +90,7 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
                     subtitle: copy.subtitleRegister,
                   ),
                   const SizedBox(height: 22),
-                  GoogleSignInButton(copy: copy),
+                  GoogleSignInButton(copy: copy, onPressed: () => _google(copy)),
                   const SizedBox(height: 16),
                   AuthOrDivider(label: copy.orEmail),
                   const SizedBox(height: 16),

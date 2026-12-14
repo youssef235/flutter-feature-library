@@ -9,6 +9,7 @@ import '../../domain/entities/auth_session.dart';
 /// Endpoints (relative to the host-configured `ApiClient` base URL):
 ///  * `POST {basePath}/login`    body `{email, password}`
 ///  * `POST {basePath}/register` body `{displayName, email, password}`
+///  * `POST {basePath}/google`   body `{idToken}` (platform owners only)
 ///
 /// [basePath] defaults to the platform owners' `/api/v1/auth`. A generated
 /// app's customers live in a separate pool: use [SpringBootAuthRepository.forApp]
@@ -73,6 +74,12 @@ final class SpringBootAuthRepository implements AuthRepository {
     'email': identifier.trim().toLowerCase(),
     'password': password,
   });
+
+  @override
+  Future<AuthSession> signInWithGoogleIdToken(String idToken) => _post(
+    '$_basePath/google',
+    {'idToken': idToken},
+  );
 
   @override
   Future<void> signOut() async {
