@@ -93,6 +93,25 @@ final class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthSession> signInWithGoogleIdToken(String idToken) async {
+    await Future<void>.delayed(_latency);
+    if (idToken.trim().isEmpty) {
+      throw const AuthException('The Google token is missing.');
+    }
+    // The sample repository cannot verify a Google token, so it accepts any
+    // non-empty one and answers with the seeded account: previews need a
+    // session, not an identity provider.
+    const email = 'user@banna.app';
+    final user = _users[email]!;
+    return AuthSession(
+      userId: user.id,
+      email: email,
+      displayName: user.displayName,
+      token: 'fake-google-token-${user.id}',
+    );
+  }
+
+  @override
   Future<AuthSession> register({
     required String displayName,
     required String identifier,

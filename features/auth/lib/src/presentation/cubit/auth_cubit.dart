@@ -90,6 +90,11 @@ final class AuthCubit extends Cubit<AuthState> {
     () => _repository.signIn(identifier: identifier, password: password),
   );
 
+  /// The Google door: the page has already got an ID token from Firebase, and
+  /// the backend verifies it and answers with the same session as [signIn].
+  Future<void> signInWithGoogleIdToken(String idToken) =>
+      _submit(() => _repository.signInWithGoogleIdToken(idToken));
+
   Future<void> register(
     String displayName,
     String identifier,

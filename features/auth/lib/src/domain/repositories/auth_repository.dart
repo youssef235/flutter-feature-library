@@ -33,6 +33,13 @@ abstract interface class AuthRepository {
     required String password,
   });
 
+  /// Signs in with the ID token a Firebase Google sign-in produced.
+  ///
+  /// The platform backend verifies the token itself and answers with the same
+  /// session body [signIn] returns. A generated app's customer pool has no
+  /// such endpoint, so this is the platform repository's job.
+  Future<AuthSession> signInWithGoogleIdToken(String idToken);
+
   /// Asks the backend to email a reset code to [email].
   ///
   /// Answers nothing on purpose: the server answers 202 whether or not the

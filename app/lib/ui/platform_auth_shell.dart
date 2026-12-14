@@ -60,6 +60,10 @@ class AuthCopy {
     'الدخول بحساب Google قريبًا — سجّل ببريدك الإلكتروني دلوقتي.',
     'Google sign-in is coming soon — use your email for now.',
   );
+  String get googleFailed => _s(
+    'تعذّر الدخول بحساب Google. جرّب تاني.',
+    'Google sign-in did not work. Try again.',
+  );
   String get forgotSoon => _s(
     'استعادة كلمة المرور قريبًا — لو نسيتها، أنشئ حسابًا جديدًا ببريد آخر.',
     'Password recovery is coming soon.',
@@ -418,21 +422,28 @@ InputDecoration authFieldDecoration(String label, {Widget? suffix}) =>
       ),
     );
 
-/// The outlined Google button. The provider itself is not wired yet (backend
-/// milestone), so it says so honestly instead of pretending.
+/// The outlined Google button.
+///
+/// [onPressed] is the page's Google sign-in; without one the button says so
+/// honestly instead of pretending, which is what a build without the Firebase
+/// config values shows.
 class GoogleSignInButton extends StatelessWidget {
-  const GoogleSignInButton({super.key, required this.copy});
+  const GoogleSignInButton({super.key, required this.copy, this.onPressed});
 
   final AuthCopy copy;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     return OutlinedButton(
-      onPressed: () {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(copy.googleSoon)));
-      },
+      key: const Key('auth.social.google.platform'),
+      onPressed:
+          onPressed ??
+          () {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(copy.googleSoon)));
+          },
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(48),
         side: const BorderSide(color: AuthPalette.line),

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:feature_auth/feature_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../auth/google_sign_in.dart';
 import 'platform_auth_shell.dart';
 
 /// Palette and sky of the landing and not-found pages (Aeline direction).
@@ -87,6 +88,27 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
     super.dispose();
   }
 
+  /// The Google door: a Firebase popup gives an ID token, the backend verifies
+  /// it and answers with the same session the email form gets.
+  Future<void> _google(AuthCopy copy) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final token = await GoogleSignIn().idToken();
+      if (token == null) {
+        // No Firebase config in this build, or the popup was dismissed.
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(copy.googleSoon)));
+        return;
+      }
+      await widget.auth.cubit.signInWithGoogleIdToken(token);
+    } catch (_) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(copy.googleFailed)));
+    }
+  }
+
   void _submit() {
     if (!(_form.currentState?.validate() ?? false)) return;
     widget.auth.cubit.signIn(_id.text, _pw.text);
@@ -125,7 +147,7 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
                     subtitle: copy.subtitleLogin,
                   ),
                   const SizedBox(height: 22),
-                  GoogleSignInButton(copy: copy),
+                  GoogleSignInButton(copy: copy, onPressed: () => _google(copy)),
                   const SizedBox(height: 16),
                   AuthOrDivider(label: copy.orEmail),
                   const SizedBox(height: 16),
