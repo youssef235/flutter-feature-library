@@ -379,8 +379,8 @@ class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
       keyboardType: keyboard,
       validator: (value) => AuthIdentifierField.validate(mode, value),
       inputFormatters: phone
-          ? const [
-              PhoneDigitsFormatter(),
+          ? [
+              const PhoneDigitsFormatter(),
               LengthLimitingTextInputFormatter(16),
             ]
           : null,

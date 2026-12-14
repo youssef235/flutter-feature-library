@@ -8,6 +8,7 @@
 library;
 
 import 'package:app_core/app_core.dart';
+import 'package:banna_app/host/feature_hooks.g.dart';
 import 'package:banna_app/host/generated_app.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_cart/feature_cart.dart';

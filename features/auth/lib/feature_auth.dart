@@ -29,3 +29,4 @@ export 'src/data/repositories/spring_boot_auth_repository.dart';
 export 'src/domain/digits.dart';
 export 'src/domain/entities/auth_session.dart';
 export 'src/domain/repositories/auth_repository.dart';
+export 'src/presentation/widgets/auth_fields.dart';
