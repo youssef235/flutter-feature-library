@@ -243,9 +243,21 @@ class MemoryAppsApi implements AppsApi, AppsApiOne {
     return b;
   }
 
+  /// How many upcoming [build] reads fail, so a poller that cannot reach the
+  /// server can be exercised for more than one tick.
+  int failBuildPolls = 0;
+
+  /// Holds the next [buildLog] call open until completed, so a slow log can be
+  /// proven not to hold the status back.
+  Completer<void>? holdLog;
+
   @override
   Future<AppBuild> build(String userId, String appId, String buildId) async {
     _maybeFail('build');
+    if (failBuildPolls > 0) {
+      failBuildPolls--;
+      throw const ApiException('تعذّر قراءة حالة البناء');
+    }
     final steps = script[buildId];
     final current = (_builds[appId] ?? []).firstWhere(
       (b) => b.buildId == buildId,
@@ -438,8 +450,15 @@ class MemoryAppsApi implements AppsApi, AppsApiOne {
   DateTime? buildCreatedAt;
 
   @override
-  Future<String?> buildLog(String userId, String appId, String buildId) async =>
-      buildLogText;
+  Future<String?> buildLog(
+    String userId,
+    String appId,
+    String buildId,
+  ) async {
+    final gate = holdLog;
+    if (gate != null) await gate.future;
+    return buildLogText;
+  }
 
   void setBuildHistory(String appId, List<AppBuild> builds) {
     _builds[appId] = List.of(builds);
