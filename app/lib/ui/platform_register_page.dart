@@ -9,9 +9,12 @@ import 'platform_auth_shell.dart';
 /// generated apps keep the auth feature's own register screen. Same keys as
 /// that screen.
 class PlatformRegisterPage extends StatefulWidget {
-  const PlatformRegisterPage({super.key, required this.auth});
+  const PlatformRegisterPage({super.key, required this.auth, this.google});
 
   final AuthFeature auth;
+
+  /// Google sign-in; a test passes a fake, production leaves it null.
+  final GoogleSignInPort? google;
 
   @override
   State<PlatformRegisterPage> createState() => _PlatformRegisterPageState();
@@ -23,6 +26,36 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
   final _name = TextEditingController();
   final _pw = TextEditingController();
   bool _hide = true;
+  late final GoogleSignInPort _googleAuth =
+      widget.google ?? FirebaseGoogleSignIn();
+
+  @override
+  void initState() {
+    super.initState();
+    _finishGoogleRedirect();
+  }
+
+  /// Coming back from Google's redirect: the page was reloaded, and this is
+  /// where the session that came back is completed.
+  Future<void> _finishGoogleRedirect() async {
+    try {
+      final token = await _googleAuth.completeRedirect();
+      if (token == null || !mounted) return;
+      await widget.auth.cubit.signInWithGoogleIdToken(token);
+    } on GoogleSignInFailure catch (failure) {
+      if (mounted) _say(failure);
+    } catch (_) {
+      // Nothing waiting on this load: the ordinary case.
+    }
+  }
+
+  void _say(GoogleSignInFailure failure) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(AuthCopy(!platformAuthEnglish.value).googleFailure(failure))),
+      );
+  }
 
   @override
   void dispose() {
@@ -37,7 +70,7 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
   Future<void> _google(AuthCopy copy) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final token = await GoogleSignIn().idToken();
+      final token = await _googleAuth.signIn();
       if (token == null) {
         messenger
           ..hideCurrentSnackBar()
@@ -45,6 +78,10 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
         return;
       }
       await widget.auth.cubit.signInWithGoogleIdToken(token);
+    } on GoogleSignInFailure catch (failure) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(copy.googleFailure(failure))));
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()

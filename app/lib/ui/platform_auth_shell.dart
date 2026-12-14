@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../auth/google_sign_in.dart';
+
 /// Shared shell of the builder platform's auth pages (sign-in and register),
 /// built to the owner's approved mockup: a light split screen. One side shows
 /// a static, designed screen of the platform itself inside a phone frame (a
@@ -60,6 +62,42 @@ class AuthCopy {
     'الدخول بحساب Google قريبًا — سجّل ببريدك الإلكتروني دلوقتي.',
     'Google sign-in is coming soon — use your email for now.',
   );
+  String get googleNotConfigured => _s(
+    'الدخول بحساب Google غير مضبوط في هذا البناء بعد.',
+    'Google sign-in is not configured in this build yet.',
+  );
+  String get googleUnauthorizedDomain => _s(
+    'هذا العنوان غير مصرّح به في إعدادات Google. أبلغنا بالمشكلة.',
+    'This address is not an authorized domain for Google sign-in. Please report it.',
+  );
+  String get googlePopupBlocked => _s(
+    'المتصفح منع نافذة Google. افتح الصفحة في Safari أو Chrome وجرّب تاني.',
+    'The browser blocked the Google window. Open the page in Safari or Chrome and try again.',
+  );
+  String get googleProviderDisabled => _s(
+    'الدخول بحساب Google متوقف في إعدادات المشروع.',
+    'Google sign-in is switched off in the project settings.',
+  );
+  String get googleNetwork => _s(
+    'تعذّر الوصول إلى Google. تحقّق من الشبكة وجرّب تاني.',
+    'Google could not be reached. Check your connection and try again.',
+  );
+
+  /// The truth about a failed Google sign-in, including Firebase's own code
+  /// when the reason is not one we can name.
+  String googleFailure(GoogleSignInFailure failure) =>
+      switch (failure.problem) {
+        GoogleSignInProblem.notConfigured => googleNotConfigured,
+        GoogleSignInProblem.unauthorizedDomain => googleUnauthorizedDomain,
+        GoogleSignInProblem.popupBlocked => googlePopupBlocked,
+        GoogleSignInProblem.providerDisabled => googleProviderDisabled,
+        GoogleSignInProblem.network => googleNetwork,
+        GoogleSignInProblem.unknown => _s(
+          'تعذّر الدخول بحساب Google (${failure.code}).',
+          'Google sign-in failed (${failure.code}).',
+        ),
+      };
+
   String get googleFailed => _s(
     'تعذّر الدخول بحساب Google. جرّب تاني.',
     'Google sign-in did not work. Try again.',
