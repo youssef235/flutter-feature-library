@@ -90,6 +90,36 @@ void main() {
     expect(text, isNot(copy.googleFailed));
   });
 
+  test('a return with no result is said out loud, with its code', () {
+    const copy = AuthCopy(false);
+    const failure = GoogleSignInFailure(
+      GoogleSignInProblem.redirectReturnedNothing,
+      'auth/no-redirect-result',
+      'The browser came back from Google without a Firebase result.',
+    );
+
+    final text = copy.googleFailureDetail(failure);
+    expect(text, contains('no result'));
+    expect(text, contains('auth/no-redirect-result'));
+    expect(text, contains('without a Firebase result'));
+    expect(text, isNot(copy.googleFailed));
+  });
+
+  test("Firebase's own message travels with the failure", () {
+    final failure = FirebaseGoogleSignIn.failureFor(
+      FirebaseAuthException(
+        code: 'auth/unauthorized-domain',
+        message: 'This domain is not authorized',
+      ),
+    );
+
+    expect(failure.detail, 'This domain is not authorized');
+    expect(
+      const AuthCopy(true).googleFailureDetail(failure),
+      contains('This domain is not authorized'),
+    );
+  });
+
   test('an unauthorized domain names the real cause', () {
     const copy = AuthCopy(true);
     final text = copy.googleFailure(

@@ -83,6 +83,12 @@ class AuthCopy {
     'Google could not be reached. Check your connection and try again.',
   );
 
+  String get googleOpening => _s('جارٍ فتح Google…', 'Opening Google…');
+  String get googleReturnedEmpty => _s(
+    'رجعت من Google من غير نتيجة. جرّب تاني، ولو تكرر ابعتلنا التفاصيل اللي تحت.',
+    'Came back from Google with no result. Try again; if it repeats, send us the details below.',
+  );
+
   /// The truth about a failed Google sign-in, including Firebase's own code
   /// when the reason is not one we can name.
   String googleFailure(GoogleSignInFailure failure) =>
@@ -92,11 +98,21 @@ class AuthCopy {
         GoogleSignInProblem.popupBlocked => googlePopupBlocked,
         GoogleSignInProblem.providerDisabled => googleProviderDisabled,
         GoogleSignInProblem.network => googleNetwork,
+        GoogleSignInProblem.redirectReturnedNothing => googleReturnedEmpty,
         GoogleSignInProblem.unknown => _s(
           'تعذّر الدخول بحساب Google (${failure.code}).',
           'Google sign-in failed (${failure.code}).',
         ),
       };
+
+  /// The whole truth, for a report: what we can name, plus Firebase's own code
+  /// and message when it sent one.
+  String googleFailureDetail(GoogleSignInFailure failure) {
+    final parts = [googleFailure(failure)];
+    if (failure.code.isNotEmpty) parts.add('(${failure.code})');
+    if (failure.detail.isNotEmpty) parts.add(failure.detail);
+    return parts.join(' ');
+  }
 
   String get googleFailed => _s(
     'تعذّر الدخول بحساب Google. جرّب تاني.',
@@ -466,17 +482,27 @@ InputDecoration authFieldDecoration(String label, {Widget? suffix}) =>
 /// honestly instead of pretending, which is what a build without the Firebase
 /// config values shows.
 class GoogleSignInButton extends StatelessWidget {
-  const GoogleSignInButton({super.key, required this.copy, this.onPressed});
+  const GoogleSignInButton({
+    super.key,
+    required this.copy,
+    this.onPressed,
+    this.busy = false,
+  });
 
   final AuthCopy copy;
   final VoidCallback? onPressed;
+
+  /// True from the press until the redirect leaves or the session completes:
+  /// the button says what is happening instead of looking dead.
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
     return OutlinedButton(
       key: const Key('auth.social.google.platform'),
-      onPressed:
-          onPressed ??
+      onPressed: busy
+          ? null
+          : onPressed ??
           () {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
@@ -487,7 +513,28 @@ class GoogleSignInButton extends StatelessWidget {
         side: const BorderSide(color: AuthPalette.line),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      child: Row(
+      child: busy
+          ? Row(
+              key: const Key('auth.social.google.busy'),
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  copy.googleOpening,
+                  style: const TextStyle(
+                    color: AuthPalette.ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            )
+          : Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Text(

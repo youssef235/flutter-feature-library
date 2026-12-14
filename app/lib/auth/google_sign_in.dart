@@ -75,13 +75,16 @@ enum GoogleSignInProblem {
   /// The phone or the browser could not reach Google.
   network,
 
+  /// The page came back from Google and there was no result waiting.
+  redirectReturnedNothing,
+
   /// Anything else; [GoogleSignInFailure.code] carries Firebase's own code.
   unknown,
 }
 
 /// A sign-in that failed with a reason worth showing.
 final class GoogleSignInFailure implements Exception {
-  const GoogleSignInFailure(this.problem, [this.code = '']);
+  const GoogleSignInFailure(this.problem, [this.code = '', this.detail = '']);
 
   final GoogleSignInProblem problem;
 
@@ -89,20 +92,43 @@ final class GoogleSignInFailure implements Exception {
   /// failure was ours rather than Firebase's.
   final String code;
 
+  /// Firebase's own message, shown to the person so a report carries the
+  /// truth instead of "it did not work".
+  final String detail;
+
   @override
-  String toString() => 'GoogleSignInFailure($problem, $code)';
+  String toString() =>
+      'GoogleSignInFailure($problem, code: $code, detail: $detail)';
+}
+
+/// How a sign-in attempt ended before any session exists.
+sealed class GoogleSignInOutcome {
+  const GoogleSignInOutcome();
+}
+
+/// The popup finished: here is the token to send to the backend.
+final class GoogleSignInCompleted extends GoogleSignInOutcome {
+  const GoogleSignInCompleted(this.idToken);
+  final String idToken;
+}
+
+/// The browser is on its way to Google. The page is about to unload, and
+/// [GoogleSignInPort.completeRedirect] finishes the job when it comes back.
+final class GoogleSignInRedirecting extends GoogleSignInOutcome {
+  const GoogleSignInRedirecting();
+}
+
+/// The person closed the popup. Nothing to report.
+final class GoogleSignInDismissed extends GoogleSignInOutcome {
+  const GoogleSignInDismissed();
 }
 
 /// What a page needs from Google sign-in. An interface so a widget test can
 /// answer without Firebase.
 abstract interface class GoogleSignInPort {
-  /// Starts sign-in.
-  ///
-  /// Returns the Firebase ID token when the popup finished. Returns null when
-  /// the browser is leaving for Google (the redirect route: the page reloads
-  /// and [completeRedirect] finishes the job) or when the person closed the
-  /// popup. Throws [GoogleSignInFailure] with a reason otherwise.
-  Future<String?> signIn();
+  /// Starts sign-in. Throws [GoogleSignInFailure] with a reason when it cannot
+  /// even begin or when Firebase refused it.
+  Future<GoogleSignInOutcome> signIn();
 
   /// Finishes a sign-in that came back through a redirect.
   ///
@@ -142,7 +168,7 @@ final class FirebaseGoogleSignIn implements GoogleSignInPort {
   }
 
   @override
-  Future<String?> signIn() async {
+  Future<GoogleSignInOutcome> signIn() async {
     if (!_usable) {
       throw const GoogleSignInFailure(GoogleSignInProblem.notConfigured);
     }
@@ -152,13 +178,23 @@ final class FirebaseGoogleSignIn implements GoogleSignInPort {
       try {
         final credential = await auth.signInWithPopup(GoogleAuthProvider());
         final user = credential.user;
-        if (user == null) return null; // dismissed before choosing an account
-        return await user.getIdToken();
+        if (user == null) {
+          return const GoogleSignInDismissed(); // closed before choosing
+        }
+        final token = await user.getIdToken();
+        if (token == null || token.isEmpty) {
+          throw const GoogleSignInFailure(
+            GoogleSignInProblem.unknown,
+            'auth/no-id-token',
+            'Firebase returned a user but no ID token.',
+          );
+        }
+        return GoogleSignInCompleted(token);
       } on FirebaseAuthException catch (error) {
         switch (error.code) {
           case 'auth/popup-closed-by-user':
           case 'auth/cancelled-popup-request':
-            return null; // the person closed it; nothing to report
+            return const GoogleSignInDismissed();
           case 'auth/popup-blocked':
           case 'auth/operation-not-supported-in-this-environment':
             // Not a failure: it is the reason the redirect route exists.
@@ -169,7 +205,7 @@ final class FirebaseGoogleSignIn implements GoogleSignInPort {
       }
     }
     await auth.signInWithRedirect(GoogleAuthProvider());
-    return null; // this page is on its way to Google
+    return const GoogleSignInRedirecting(); // this page is on its way to Google
   }
 
   @override
@@ -195,6 +231,6 @@ final class FirebaseGoogleSignIn implements GoogleSignInPort {
       'auth/network-request-failed' => GoogleSignInProblem.network,
       _ => GoogleSignInProblem.unknown,
     };
-    return GoogleSignInFailure(problem, error.code);
+    return GoogleSignInFailure(problem, error.code, error.message ?? '');
   }
 }

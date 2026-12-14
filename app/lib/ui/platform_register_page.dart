@@ -25,7 +25,7 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
   final _id = TextEditingController();
   final _name = TextEditingController();
   final _pw = TextEditingController();
-  bool _hide = true;
+  bool _googleBusy = false;
   late final GoogleSignInPort _googleAuth =
       widget.google ?? FirebaseGoogleSignIn();
 
@@ -35,57 +35,92 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
     _finishGoogleRedirect();
   }
 
-  /// Coming back from Google's redirect: the page was reloaded, and this is
-  /// where the session that came back is completed.
+  /// Coming back from Google. Only a load that left a marker is treated as a
+  /// return trip; every ordinary page load stays silent.
   Future<void> _finishGoogleRedirect() async {
+    final cubit = widget.auth.cubit;
+    if (!await cubit.takeGoogleRedirectPending()) return;
+    if (!mounted) return;
+    setState(() => _googleBusy = true);
     try {
       final token = await _googleAuth.completeRedirect();
-      if (token == null || !mounted) return;
-      await widget.auth.cubit.signInWithGoogleIdToken(token);
+      if (!mounted) return;
+      if (token == null || token.isEmpty) {
+        _report(
+          const GoogleSignInFailure(
+            GoogleSignInProblem.redirectReturnedNothing,
+            'auth/no-redirect-result',
+            'The browser came back from Google without a Firebase result.',
+          ),
+        );
+        return;
+      }
+      await cubit.signInWithGoogleIdToken(token);
     } on GoogleSignInFailure catch (failure) {
-      if (mounted) _say(failure);
-    } catch (_) {
-      // Nothing waiting on this load: the ordinary case.
+      _report(failure);
+    } catch (error) {
+      _report(
+        GoogleSignInFailure(
+          GoogleSignInProblem.unknown,
+          'client/exception',
+          error.toString(),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
     }
   }
 
-  void _say(GoogleSignInFailure failure) {
+  /// Never silent: the reason, Firebase's code and its message, on the page
+  /// and in the browser console.
+  void _report(GoogleSignInFailure failure) {
+    debugPrint('Google sign-in failed: $failure');
+    if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(AuthCopy(!platformAuthEnglish.value).googleFailure(failure))),
+        SnackBar(
+          duration: const Duration(seconds: 12),
+          content: Text(
+            AuthCopy(!platformAuthEnglish.value).googleFailureDetail(failure),
+          ),
+        ),
       );
   }
 
-  @override
-  void dispose() {
-    _id.dispose();
-    _name.dispose();
-    _pw.dispose();
-    super.dispose();
-  }
-
-  /// Google sign-in from the register page lands on the same account the
-  /// login page would find: the backend links or creates it.
+  /// The Google door.
   Future<void> _google(AuthCopy copy) async {
-    final messenger = ScaffoldMessenger.of(context);
+    if (_googleBusy) return;
+    setState(() => _googleBusy = true);
+    final cubit = widget.auth.cubit;
     try {
-      final token = await _googleAuth.signIn();
-      if (token == null) {
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(copy.googleSoon)));
-        return;
+      await cubit.markGoogleRedirectPending();
+      final outcome = await _googleAuth.signIn();
+      switch (outcome) {
+        case GoogleSignInCompleted(:final idToken):
+          await cubit.clearGoogleRedirectPending();
+          await cubit.signInWithGoogleIdToken(idToken);
+        case GoogleSignInRedirecting():
+          // The page is leaving for Google: keep the marker and the spinner,
+          // they are what completes the session when it comes back.
+          return;
+        case GoogleSignInDismissed():
+          await cubit.clearGoogleRedirectPending();
       }
-      await widget.auth.cubit.signInWithGoogleIdToken(token);
     } on GoogleSignInFailure catch (failure) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(copy.googleFailure(failure))));
-    } catch (_) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(copy.googleFailed)));
+      await cubit.clearGoogleRedirectPending();
+      _report(failure);
+    } catch (error) {
+      await cubit.clearGoogleRedirectPending();
+      _report(
+        GoogleSignInFailure(
+          GoogleSignInProblem.unknown,
+          'client/exception',
+          error.toString(),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
     }
   }
 
@@ -127,7 +162,11 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
                     subtitle: copy.subtitleRegister,
                   ),
                   const SizedBox(height: 22),
-                  GoogleSignInButton(copy: copy, onPressed: () => _google(copy)),
+                  GoogleSignInButton(
+                    copy: copy,
+                    busy: _googleBusy,
+                    onPressed: () => _google(copy),
+                  ),
                   const SizedBox(height: 16),
                   AuthOrDivider(label: copy.orEmail),
                   const SizedBox(height: 16),
