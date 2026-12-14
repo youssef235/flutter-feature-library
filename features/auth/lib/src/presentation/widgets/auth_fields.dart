@@ -422,7 +422,7 @@ class _DialKeyPicker extends StatelessWidget {
             for (final d in dialCodes)
               DropdownMenuItem<String>(
                 value: d.code,
-                child: Text('${d.code}', textDirection: TextDirection.ltr),
+                child: Text(d.code, textDirection: TextDirection.ltr),
               ),
           ],
           onChanged: (v) {
