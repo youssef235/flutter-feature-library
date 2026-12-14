@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:feature_auth/feature_auth.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/google_sign_in.dart';
@@ -82,6 +83,7 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
   final _form = GlobalKey<FormState>();
   final _id = TextEditingController();
   final _pw = TextEditingController();
+  bool _hide = true;
   bool _googleBusy = false;
   late final GoogleSignInPort _googleAuth =
       widget.google ?? FirebaseGoogleSignIn();
