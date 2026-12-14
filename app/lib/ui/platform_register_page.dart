@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:material_ui/material_ui.dart';
 
+import '../auth/google_identity.dart';
 import '../auth/google_sign_in.dart';
 import 'platform_auth_shell.dart';
 
@@ -29,42 +31,49 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
   bool _hide = true;
   bool _googleBusy = false;
   late final GoogleSignInPort _googleAuth =
-      widget.google ?? FirebaseGoogleSignIn();
+      widget.google ?? GoogleIdentitySignIn();
+  StreamSubscription<String>? _googleTokens;
 
   @override
   void initState() {
     super.initState();
-    _finishGoogleRedirect();
+    _startGoogle();
   }
 
-  /// Coming back from Google. Only a load that left a marker is treated as a
-  /// return trip; every ordinary page load stays silent.
-  Future<void> _finishGoogleRedirect() async {
-    final cubit = widget.auth.cubit;
-    if (!await cubit.takeGoogleRedirectPending()) return;
-    if (!mounted) return;
-    setState(() => _googleBusy = true);
+  /// Google Identity Services first: the rendered button reports its ID
+  /// tokens through a stream, and each one becomes a session.
+  Future<void> _startGoogle() async {
     try {
-      final token = await _googleAuth.completeRedirect();
-      if (!mounted) return;
-      if (token == null || token.isEmpty) {
-        _report(
-          const GoogleSignInFailure(
-            GoogleSignInProblem.redirectReturnedNothing,
-            'auth/no-redirect-result',
-            'The browser came back from Google without a Firebase result.',
-          ),
-        );
-        return;
-      }
-      await cubit.signInWithGoogleIdToken(token);
+      await _googleAuth.initialize();
     } on GoogleSignInFailure catch (failure) {
       _report(failure);
+      return;
     } catch (error) {
       _report(
         GoogleSignInFailure(
           GoogleSignInProblem.unknown,
-          'client/exception',
+          'client/init',
+          error.toString(),
+        ),
+      );
+      return;
+    }
+    _googleTokens = _googleAuth.idTokens.listen(
+      _completeGoogle,
+      onError: (Object error) => _report(GoogleIdentitySignIn.failureFor(error)),
+    );
+  }
+
+  Future<void> _completeGoogle(String token) async {
+    if (!mounted) return;
+    setState(() => _googleBusy = true);
+    try {
+      await widget.auth.cubit.signInWithGoogleIdToken(token);
+    } catch (error) {
+      _report(
+        GoogleSignInFailure(
+          GoogleSignInProblem.unknown,
+          'client/session',
           error.toString(),
         ),
       );
@@ -73,8 +82,8 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
     }
   }
 
-  /// Never silent: the reason, Firebase's code and its message, on the page
-  /// and in the browser console.
+  /// Never silent: the reason, the provider's code and its message, on the
+  /// page and in the browser console.
   void _report(GoogleSignInFailure failure) {
     debugPrint('Google sign-in failed: $failure');
     if (!mounted) return;
@@ -90,30 +99,17 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
       );
   }
 
-  /// The Google door.
+  /// Our own button, on platforms where Google allows a call to start sign-in.
   Future<void> _google(AuthCopy copy) async {
     if (_googleBusy) return;
     setState(() => _googleBusy = true);
-    final cubit = widget.auth.cubit;
     try {
-      await cubit.markGoogleRedirectPending();
-      final outcome = await _googleAuth.signIn();
-      switch (outcome) {
-        case GoogleSignInCompleted(:final idToken):
-          await cubit.clearGoogleRedirectPending();
-          await cubit.signInWithGoogleIdToken(idToken);
-        case GoogleSignInRedirecting():
-          // The page is leaving for Google: keep the marker and the spinner,
-          // they are what completes the session when it comes back.
-          return;
-        case GoogleSignInDismissed():
-          await cubit.clearGoogleRedirectPending();
-      }
+      final token = await _googleAuth.signInHere();
+      if (token == null) return;
+      await widget.auth.cubit.signInWithGoogleIdToken(token);
     } on GoogleSignInFailure catch (failure) {
-      await cubit.clearGoogleRedirectPending();
       _report(failure);
     } catch (error) {
-      await cubit.clearGoogleRedirectPending();
       _report(
         GoogleSignInFailure(
           GoogleSignInProblem.unknown,
@@ -164,11 +160,25 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
                     subtitle: copy.subtitleRegister,
                   ),
                   const SizedBox(height: 22),
-                  GoogleSignInButton(
-                    copy: copy,
-                    busy: _googleBusy,
-                    onPressed: () => _google(copy),
-                  ),
+                  if (_googleAuth.usesSdkButton)
+                    SizedBox(
+                      height: 48,
+                      child: Center(
+                        child: _googleBusy
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : _googleAuth.sdkButton(),
+                      ),
+                    )
+                  else
+                    GoogleSignInButton(
+                      copy: copy,
+                      busy: _googleBusy,
+                      onPressed: () => _google(copy),
+                    ),
                   const SizedBox(height: 16),
                   AuthOrDivider(label: copy.orEmail),
                   const SizedBox(height: 16),
