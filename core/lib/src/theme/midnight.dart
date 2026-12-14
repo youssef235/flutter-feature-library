@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
 /// Per-template tint of the midnight-glass design system (design/README,
@@ -862,6 +863,8 @@ class GlassField extends StatelessWidget {
     this.fieldKey,
     this.trailing,
     this.prefixText,
+    this.inputFormatters,
+    this.maxLength,
     this.roomy = false,
   });
 
@@ -878,6 +881,12 @@ class GlassField extends StatelessWidget {
   final Key? fieldKey;
   final Widget? trailing;
   final String? prefixText;
+
+  /// What the field accepts as it is typed (a phone field takes digits only),
+  /// and how much of it: a cap the user hits while typing, not a message
+  /// after submitting.
+  final List<TextInputFormatter>? inputFormatters;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -903,6 +912,13 @@ class GlassField extends StatelessWidget {
             obscureText: obscure,
             keyboardType: keyboardType,
             validator: validator,
+            inputFormatters: inputFormatters,
+            maxLength: maxLength,
+            // A counter under every capped field would clutter the auth
+            // screens; the limit is felt while typing, not announced.
+            buildCounter:
+                (context, {required currentLength, required isFocused, maxLength}) =>
+                    null,
             style: TextStyle(color: Midnight.ink, fontSize: 14),
             decoration: InputDecoration(
               hintText: hint,

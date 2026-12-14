@@ -12,3 +12,4 @@ export 'src/data/repositories/spring_boot_cart_repository.dart';
 export 'src/presentation/cubit/cart_cubit.dart';
 export 'src/presentation/cubit/cart_state.dart';
 export 'src/presentation/screens/cart_screen.dart';
+export 'src/presentation/widgets/menu_cart_entry.dart';
