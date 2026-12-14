@@ -68,4 +68,37 @@ void main() {
     expect(first.left, greaterThan(last.left));
     expect(first.width, moreOrLessEquals(last.width, epsilon: 1));
   });
+
+  test('a stage list where every stage is done has nothing running', () {
+    final stages = [
+      const StageEntry('أ', status: 'DONE'),
+      const StageEntry('ب', status: 'DONE'),
+      const StageEntry('رفع الملفات', status: 'DONE'),
+    ];
+    expect(StageEntry.activeIndexFrom(stages), -1);
+  });
+
+  testWidgets('a stopped build shows every stage done and no clock',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: BuildStagesView(
+          stages: [
+            StageEntry('أ', status: 'DONE'),
+            StageEntry('ب', status: 'DONE'),
+            StageEntry('رفع الملفات', status: 'DONE'),
+          ],
+          activeIndex: -1,
+        ),
+      ),
+    ));
+    // Nothing is running, so the line that counts the wait is gone: a clock
+    // that keeps counting on a finished build reads as a hang.
+    expect(find.byKey(const Key('build.eta')), findsNothing);
+    expect(find.textContaining('فاضل'), findsNothing);
+    expect(find.text('خلص — ٣ مراحل'), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      expect(find.byKey(Key('build.stage.$i')), findsOneWidget);
+    }
+  });
 }

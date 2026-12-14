@@ -497,14 +497,19 @@ class _BuildState extends StatelessWidget {
                     estimate: s.medianMs,
                   ),
               ],
-              activeIndex: StageEntry.activeIndexFrom([
-                for (final s in build.stages)
-                  StageEntry(
-                    s.title,
-                    key: s.key,
-                    status: s.status.name.toUpperCase(),
-                  ),
-              ]),
+              // A build that has stopped has no stage running: the server's
+              // last stage can still say "running" while the build itself is
+              // finished, and a clock that keeps counting reads as a hang.
+              activeIndex: build.status.terminal
+                  ? -1
+                  : StageEntry.activeIndexFrom([
+                      for (final s in build.stages)
+                        StageEntry(
+                          s.title,
+                          key: s.key,
+                          status: s.status.name.toUpperCase(),
+                        ),
+                    ]),
               // The server reports each stage's status: the clock must not
               // overrule it.
               followEstimates: false,
