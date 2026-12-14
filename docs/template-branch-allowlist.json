@@ -7,14 +7,8 @@
  "lines": [
   {
    "file": "app/lib/apps_store.dart",
-   "text": "final soon = all.where((t) => t.id != 'blank' && !t.available).toList();",
-   "reason": "اللوحة بتفرّق على 'blank' لعرض القوالب القادمة قبل الجاهزة",
-   "task": "P2-F generic admin / P2-H"
-  },
-  {
-   "file": "app/lib/apps_store.dart",
-   "text": "final ready = all.where((t) => t.id != 'blank' && t.available).toList()",
-   "reason": "اللوحة بتفرّق على 'blank' لعرض القوالب القادمة قبل الجاهزة",
+   "text": "final ready = all.where((t) => t.id != 'blank').toList()",
+   "reason": "الكاروسيل بيستثني 'blank': زر البدء تحت الكاروسيل، مش كارت",
    "task": "P2-F generic admin / P2-H"
   },
   {
