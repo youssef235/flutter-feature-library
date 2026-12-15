@@ -382,8 +382,8 @@ final class HttpBookingAdminApi implements BookingAdminApi {
     await _client.putJson(
       '${_base(appId)}/settings',
       body: {
-        if (depositEnabled != null) 'depositEnabled': depositEnabled,
-        if (depositPercent != null) 'depositPercent': depositPercent,
+        'depositEnabled': ?depositEnabled,
+        'depositPercent': ?depositPercent,
       },
     ),
   );
@@ -434,9 +434,9 @@ final class HttpBookingAdminApi implements BookingAdminApi {
     await _client.putJson(
       '${_base(appId)}/reminders/${Uri.encodeComponent(userId)}',
       body: {
-        if (dayBefore != null) 'dayBefore': dayBefore,
-        if (twoHours != null) 'twoHours': twoHours,
-        if (travelAlert != null) 'travelAlert': travelAlert,
+        'dayBefore': ?dayBefore,
+        'twoHours': ?twoHours,
+        'travelAlert': ?travelAlert,
       },
     ),
   );

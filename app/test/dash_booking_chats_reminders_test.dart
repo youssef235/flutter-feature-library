@@ -91,21 +91,6 @@ AppProject _app() => AppProject(
   createdAt: 0,
 );
 
-Widget _host(Widget child) => MaterialApp(
-  home: Builder(
-    builder: (context) => Scaffold(
-      body: SingleChildScrollView(
-        child: Builder(
-          builder: (_) => DefaultTextStyle(
-            style: const TextStyle(),
-            child: child,
-          ),
-        ),
-      ),
-    ),
-  ),
-);
-
 void main() {
   testWidgets('a chat opens and the reply is sent to the server', (
     tester,

@@ -36,12 +36,17 @@ TextStyle withArabicFont(TextStyle style, {String family = Pui.font}) =>
 TextStyle? _maybe(TextStyle? style, String family) =>
     style == null ? null : withArabicFont(style, family: family);
 
-ButtonStyle? _button(ButtonStyle? style, String family) => style == null
-    ? null
-    : style.copyWith(textStyle: WidgetStateProperty.resolveWith((states) {
-        final s = style.textStyle?.resolve(states);
-        return s == null ? null : withArabicFont(s, family: family);
-      }));
+ButtonStyle? _button(ButtonStyle? style, String family) {
+  final base = style;
+  if (base == null) return null;
+  final textStyle = base.textStyle;
+  return base.copyWith(
+    textStyle: WidgetStateProperty.resolveWith((states) {
+      final s = textStyle?.resolve(states);
+      return s == null ? null : withArabicFont(s, family: family);
+    }),
+  );
+}
 
 /// The one place that makes it impossible for a text style in this app to lose
 /// the Arabic font.
