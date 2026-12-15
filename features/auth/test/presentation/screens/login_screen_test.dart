@@ -141,4 +141,48 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('the phone tab and the email tab keep their own field', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: cubit,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const RegisterScreen(config: AuthConfig(appName: 'متجري')),
+        ),
+      ),
+    );
+
+    // Phone tab: type a number.
+    await tester.tap(find.text('بالموبايل'));
+    await tester.pump();
+    await tester.enterText(
+      find.byKey(const Key('auth.identifier')),
+      '01012345678',
+    );
+    await tester.pump();
+    expect(find.textContaining('010'), findsOneWidget);
+
+    // Email tab: the number must not follow, and an empty email is an error.
+    await tester.tap(find.text('بالإيميل'));
+    await tester.pump();
+    expect(
+      find.textContaining('010'),
+      findsNothing,
+      reason: 'the phone number never lands in the email field',
+    );
+    await tester.tap(find.byKey(const Key('auth.submit')));
+    await tester.pump();
+    expect(find.text('الإيميل مطلوب'), findsOneWidget);
+
+    // And the number is still there when the phone tab comes back.
+    await tester.tap(find.text('بالموبايل'));
+    await tester.pump();
+    expect(find.textContaining('010'), findsOneWidget);
+  });
 }

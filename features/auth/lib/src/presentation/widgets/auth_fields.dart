@@ -3,6 +3,8 @@ import 'package:flutter/services.dart'
     show LengthLimitingTextInputFormatter, TextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
+import 'dial_codes.dart';
+
 import '../../auth_config.dart';
 import '../../domain/digits.dart';
 
@@ -191,35 +193,6 @@ class AuthHeading extends StatelessWidget {
   }
 }
 
-/// The country keys the phone field offers, Egypt first: the platform's own
-/// market. An app may run anywhere, so the key is a choice, not a constant.
-const List<({String code, String name})> dialCodes = [
-  (code: '+20', name: 'مصر'),
-  (code: '+966', name: 'السعودية'),
-  (code: '+971', name: 'الإمارات'),
-  (code: '+965', name: 'الكويت'),
-  (code: '+974', name: 'قطر'),
-  (code: '+973', name: 'البحرين'),
-  (code: '+968', name: 'عمان'),
-  (code: '+962', name: 'الأردن'),
-  (code: '+961', name: 'لبنان'),
-  (code: '+964', name: 'العراق'),
-  (code: '+970', name: 'فلسطين'),
-  (code: '+963', name: 'سوريا'),
-  (code: '+249', name: 'السودان'),
-  (code: '+967', name: 'اليمن'),
-  (code: '+212', name: 'المغرب'),
-  (code: '+213', name: 'الجزائر'),
-  (code: '+216', name: 'تونس'),
-  (code: '+218', name: 'ليبيا'),
-  (code: '+90', name: 'تركيا'),
-  (code: '+1', name: 'أمريكا'),
-  (code: '+44', name: 'بريطانيا'),
-];
-
-/// The key a phone field starts on.
-const String defaultDialCode = '+20';
-
 /// What a phone field accepts as it is typed: Arabic-Indic digits (an Arabic
 /// keyboard) become ASCII, everything that is not a digit goes, and a `+` may
 /// only open the number. The field caps the length as well, so 23 digits can
@@ -284,13 +257,35 @@ class AuthIdentifierField extends StatefulWidget {
   State<AuthIdentifierField> createState() => _AuthIdentifierFieldState();
 }
 
+OutlineInputBorder _authBorder(Color c) => OutlineInputBorder(
+  borderRadius: BorderRadius.circular(2),
+  borderSide: BorderSide(color: c),
+);
+
 class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
   String _dialCode = defaultDialCode;
+
+  /// What the field shows: the national number on its own, grouped. The
+  /// country key is not typed into it: it sits in the field's own start, so
+  /// the number the user reads is only their number.
+  final TextEditingController _display = TextEditingController();
+
+  /// True while this widget writes [AuthIdentifierField.controller], so its
+  /// own write does not read back as the user typing.
+  bool _writing = false;
 
   @override
   void initState() {
     super.initState();
     _seedKey();
+    _display.addListener(_onTyped);
+  }
+
+  @override
+  void dispose() {
+    _display.removeListener(_onTyped);
+    _display.dispose();
+    super.dispose();
   }
 
   @override
@@ -299,7 +294,8 @@ class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
     if (old.mode == widget.mode) return;
     if (widget.mode != IdentifierMode.phone) {
       // Leaving phone mode: a country key is neither an email nor a username.
-      if (_keyOf(widget.controller.text) != null) widget.controller.text = '';
+      if (dialCodeOf(widget.controller.text) != null) widget.controller.text = '';
+      _display.clear();
       return;
     }
     _seedKey();
@@ -309,33 +305,81 @@ class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
   /// user switches from email: a number is never typed without one.
   void _seedKey() {
     if (widget.mode != IdentifierMode.phone) return;
-    final known = _keyOf(widget.controller.text);
-    if (known != null) {
-      _dialCode = known;
-      return;
-    }
-    _dialCode = defaultDialCode;
-    widget.controller.text = defaultDialCode;
+    final known = dialCodeOf(widget.controller.text) ?? defaultDialCode;
+    _dialCode = known;
+    _display.text = _group(_digitsOf(widget.controller.text, known));
+    _write();
   }
 
-  /// The known key [text] opens with, longest first so +212 never reads +2.
-  static String? _keyOf(String text) {
-    final t = normalizeDigits(text.trim());
-    final codes = [for (final d in dialCodes) d.code]
-      ..sort((a, b) => b.length.compareTo(a.length));
-    for (final c in codes) {
-      if (t.startsWith(c)) return c;
+  /// The digits of [text] once [code] is taken off it.
+  static String _digitsOf(String text, String code) {
+    var t = normalizeDigits(text).replaceAll(RegExp(r'[^0-9+]'), '');
+    if (t.startsWith(code)) t = t.substring(code.length);
+    return t.replaceAll(RegExp(r'[^0-9]'), '');
+  }
+
+  /// How many digits the whole number may hold: E.164 allows 15, and the
+  /// country key is part of them.
+  int get _maxDigits => 15 - _dialCode.replaceAll('+', '').length;
+
+  /// The national number as it is read: Egypt groups 3-4-4 (010 1234 5678),
+  /// anywhere else in threes from the right.
+  static String _group(String digits) {
+    if (digits.isEmpty) return '';
+    // A left-to-right mark: the digits keep their order inside the right to
+    // left field, so 010 1234 5678 never reads 5678 1234 010.
+    const lrm = '\u200E';
+    if (digits.length == 11 && digits.startsWith('01')) {
+      return '$lrm${digits.substring(0, 3)} ${digits.substring(3, 7)} '
+          '${digits.substring(7)}';
     }
-    return null;
+    final out = <String>[];
+    var end = digits.length;
+    while (end > 0) {
+      final start = end - 3 < 0 ? 0 : end - 3;
+      out.insert(0, digits.substring(start, end));
+      end = start;
+    }
+    return '$lrm${out.join(' ')}';
+  }
+
+  void _onTyped() {
+    if (_writing) return;
+    final typed = _display.text;
+    var digits = normalizeDigits(typed).replaceAll(RegExp(r'[^0-9+]'), '');
+    // A pasted whole number carries its own key: take it off instead of
+    // leaving it in the national part.
+    final codeDigits = _dialCode.replaceAll('+', '');
+    if (digits.startsWith('+$codeDigits')) {
+      digits = digits.substring(codeDigits.length + 1);
+    } else if (digits.startsWith(codeDigits) && digits.length > _maxDigits) {
+      digits = digits.substring(codeDigits.length);
+    }
+    digits = digits.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.length > _maxDigits) digits = digits.substring(0, _maxDigits);
+    final grouped = _group(digits);
+    if (grouped != typed) {
+      _display.value = TextEditingValue(
+        text: grouped,
+        selection: TextSelection.collapsed(offset: grouped.length),
+      );
+    }
+    _write();
+  }
+
+  /// The number the screens submit: the key and the digits together.
+  void _write() {
+    final digits = _digitsOf(_display.text, _dialCode);
+    _writing = true;
+    widget.controller.text = '$_dialCode$digits';
+    _writing = false;
   }
 
   void _pickKey(String code) {
-    final key = _keyOf(widget.controller.text);
-    var rest = normalizeDigits(widget.controller.text);
-    if (key != null) rest = rest.substring(key.length);
-    rest = rest.replaceAll(RegExp(r'[^0-9]'), '');
+    final digits = _digitsOf(_display.text, _dialCode);
     setState(() => _dialCode = code);
-    widget.controller.text = '$code$rest';
+    _display.text = _group(digits);
+    _write();
   }
 
   @override
@@ -369,6 +413,74 @@ class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
             Icons.person_outline,
           ),
         };
+    if (phone) {
+      // One box, one height: the key at the start of the line (the right in
+      // Arabic), a hairline, then the number. Laid out by hand because the
+      // key must open the line in Arabic, which the field's own decoration
+      // places on the other side.
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 7),
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: Midnight.label,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: TextFormField(
+                key: const Key('auth.identifier'),
+                controller: _display,
+                keyboardType: keyboard,
+                validator: (value) =>
+                    AuthIdentifierField.validate(mode, widget.controller.text),
+                inputFormatters: [
+                  const PhoneDigitsFormatter(),
+                  LengthLimitingTextInputFormatter(20),
+                ],
+                textAlign: TextAlign.right,
+                style: TextStyle(color: Midnight.ink, fontSize: 15),
+                decoration: InputDecoration(
+                  hintText: hint,
+                  hintStyle: TextStyle(color: Midnight.muted, fontSize: 13.5),
+                  filled: true,
+                  fillColor: Midnight.glass,
+                  prefixIcon: _CountryChip(
+                    entry: dialCodeEntry(_dialCode),
+                    onPick: _pickKey,
+                  ),
+                  prefixIconConstraints: const BoxConstraints(
+                    minWidth: 0,
+                    minHeight: 0,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 20.5,
+                  ),
+                  errorStyle: TextStyle(
+                    color: Midnight.danger,
+                    fontSize: 11.5,
+                  ),
+                  border: _authBorder(Midnight.line),
+                  enabledBorder: _authBorder(Midnight.line),
+                  focusedBorder: _authBorder(Midnight.accent),
+                  errorBorder: _authBorder(Midnight.danger),
+                  focusedErrorBorder: _authBorder(Midnight.danger),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return GlassField(
       roomy: true,
       fieldKey: const Key('auth.identifier'),
@@ -378,56 +490,247 @@ class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
       controller: widget.controller,
       keyboardType: keyboard,
       validator: (value) => AuthIdentifierField.validate(mode, value),
-      inputFormatters: phone
-          ? [
-              const PhoneDigitsFormatter(),
-              LengthLimitingTextInputFormatter(16),
-            ]
-          : null,
-      maxLength: phone ? 16 : null,
-      trailing: phone
-          ? _DialKeyPicker(value: _dialCode, onChanged: _pickKey)
-          : null,
     );
   }
 }
 
-/// The country key beside a phone field. Compact on purpose: the number stays
-/// the thing the screen is about.
-class _DialKeyPicker extends StatelessWidget {
-  const _DialKeyPicker({required this.value, required this.onChanged});
+/// The country key at the start of a phone field: flag, key and a chevron,
+/// in one box the height of the field. Tapping it opens the list.
+class _CountryChip extends StatelessWidget {
+  const _CountryChip({required this.entry, required this.onPick});
 
-  final String value;
-  final ValueChanged<String> onChanged;
+  final DialCode entry;
+  final ValueChanged<String> onPick;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 4),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          key: const Key('auth.dialCode'),
-          value: value,
-          isDense: true,
-          isExpanded: true,
-          borderRadius: BorderRadius.circular(12),
-          dropdownColor: Midnight.glass,
-          style: TextStyle(
-            color: Midnight.ink,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w700,
-          ),
-          icon: Icon(Icons.expand_more, size: 16, color: Midnight.muted),
-          items: [
-            for (final d in dialCodes)
-              DropdownMenuItem<String>(
-                value: d.code,
-                child: Text(d.code, textDirection: TextDirection.ltr),
+      padding: const EdgeInsetsDirectional.only(start: 6, end: 10),
+      child: InkWell(
+        key: const Key('auth.dialCode'),
+        borderRadius: BorderRadius.circular(8),
+        onTap: () async {
+          final picked = await showModalBottomSheet<String>(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Midnight.bg,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+            ),
+            builder: (_) => _CountrySheet(selected: entry.code),
+          );
+          if (picked != null && picked != entry.code) onPick(picked);
+        },
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              entry.flag,
+              style: const TextStyle(fontSize: 16, height: 1.1),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              entry.code,
+              textDirection: TextDirection.ltr,
+              style: TextStyle(
+                color: Midnight.ink,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
               ),
+            ),
+            const SizedBox(width: 2),
+            Icon(Icons.expand_more, size: 18, color: Midnight.muted),
+            Container(
+              width: 1,
+              height: 22,
+              margin: const EdgeInsetsDirectional.only(start: 10),
+              color: Midnight.line,
+            ),
           ],
-          onChanged: (v) {
-            if (v != null && v != value) onChanged(v);
-          },
+        ),
+      ),
+    );
+  }
+}
+
+/// The country list: a search field, the Arabic name, the key, and a tick on
+/// the one in use. Egypt is at the top, so the common case is one tap.
+class _CountrySheet extends StatefulWidget {
+  const _CountrySheet({required this.selected});
+
+  final String selected;
+
+  @override
+  State<_CountrySheet> createState() => _CountrySheetState();
+}
+
+class _CountrySheetState extends State<_CountrySheet> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _query.trim();
+    final shown = q.isEmpty
+        ? dialCodes
+        : [
+            for (final d in dialCodes)
+              if (d.name.contains(q) ||
+                  d.code.replaceAll('+', '').contains(q.replaceAll('+', '')) ||
+                  d.iso.toLowerCase() == q.toLowerCase())
+                d,
+          ];
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.72,
+          child: Column(
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(top: 10, bottom: 12),
+                decoration: BoxDecoration(
+                  color: Midnight.line,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                child: Row(
+                  children: [
+                    Text(
+                      'كود الدولة',
+                      style: TextStyle(
+                        color: Midnight.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${dialCodes.length} دولة',
+                      style: TextStyle(color: Midnight.muted, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+                child: TextField(
+                  key: const Key('auth.countrySearch'),
+                  autofocus: false,
+                  onChanged: (v) => setState(() => _query = v),
+                  style: TextStyle(color: Midnight.ink, fontSize: 14),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    hintText: 'دوّر على الدولة أو الكود',
+                    hintStyle: TextStyle(color: Midnight.muted, fontSize: 13),
+                    prefixIcon: Icon(
+                      Icons.search,
+                      size: 18,
+                      color: Midnight.muted,
+                    ),
+                    filled: true,
+                    fillColor: Midnight.glass,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: Midnight.line),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: Midnight.line),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: Midnight.accent),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: shown.isEmpty
+                    ? Center(
+                        child: Text(
+                          'مفيش دولة بالاسم أو الكود ده',
+                          style: TextStyle(
+                            color: Midnight.muted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        itemCount: shown.length,
+                        itemBuilder: (_, i) {
+                          final d = shown[i];
+                          final on = d.code == widget.selected && d.iso ==
+                              dialCodeEntry(widget.selected).iso;
+                          return InkWell(
+                            key: Key('auth.country.${d.iso}'),
+                            onTap: () => Navigator.of(context).pop(d.code),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 12,
+                              ),
+                              child: Row(
+                                children: [
+                                  Text(
+                                    d.flag,
+                                    style: const TextStyle(fontSize: 20),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      d.name,
+                                      style: TextStyle(
+                                        color: Midnight.ink,
+                                        fontSize: 14,
+                                        fontWeight: on
+                                            ? FontWeight.w800
+                                            : FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    d.code,
+                                    textDirection: TextDirection.ltr,
+                                    style: TextStyle(
+                                      color: on
+                                          ? Midnight.accent
+                                          : Midnight.muted,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  SizedBox(
+                                    width: 20,
+                                    child: on
+                                        ? Icon(
+                                            Icons.check_circle,
+                                            size: 18,
+                                            color: Midnight.accent,
+                                          )
+                                        : null,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );

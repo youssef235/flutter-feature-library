@@ -22,9 +22,17 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
-  final _identifier = TextEditingController();
+  // One controller per tab: switching from the phone tab to the email tab
+  // must not carry the number into the email field, and must not wipe what
+  // was typed on the other side either.
+  final _emailIdentifier = TextEditingController();
+  final _phoneIdentifier = TextEditingController();
   final _password = TextEditingController();
   late IdentifierMode _mode = widget.config.identifierMode;
+
+  /// The field of the tab that is open right now.
+  TextEditingController get _activeIdentifier =>
+      _mode == IdentifierMode.phone ? _phoneIdentifier : _emailIdentifier;
 
   bool get _canSwitchMode =>
       widget.config.identifierMode == IdentifierMode.email ||
@@ -33,7 +41,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     _name.dispose();
-    _identifier.dispose();
+    _emailIdentifier.dispose();
+    _phoneIdentifier.dispose();
     _password.dispose();
     super.dispose();
   }
@@ -45,11 +54,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     // screen must not pop itself - whether the host's listener runs before
     // or after this await resumes, a pop here could remove the wrong route.
     final name = _mode == IdentifierMode.namePassword
-        ? _identifier.text
+        ? _activeIdentifier.text
         : _name.text;
     await context.read<AuthCubit>().register(
       name,
-      _identifier.text,
+      _activeIdentifier.text,
       _password.text,
     );
   }
@@ -110,7 +119,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     validator: (value) =>
                         (value?.trim().isEmpty ?? true) ? 'الاسم مطلوب' : null,
                   ),
-                AuthIdentifierField(mode: _mode, controller: _identifier),
+                AuthIdentifierField(
+                  // One field per tab: switching tabs must not carry the
+                  // other tab's text or its validation state across.
+                  key: ValueKey<IdentifierMode>(_mode),
+                  mode: _mode,
+                  controller: _activeIdentifier,
+                ),
                 AuthPasswordField(
                   fieldKey: const Key('auth.password'),
                   controller: _password,
