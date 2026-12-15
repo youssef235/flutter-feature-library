@@ -992,8 +992,8 @@ final class HttpOwnerAdminApi implements OwnerAdminApi {
     await _client.putJson(
       '${_base('store-admin', appId)}/coupons/${Uri.encodeComponent(code)}',
       body: {
-        if (title != null) 'title': title,
-        if (kind != null) 'kind': kind,
+        'title': ?title,
+        'kind': ?kind,
         ..._couponFields(
           terms: terms,
           validUntil: validUntil,
