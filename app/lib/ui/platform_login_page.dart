@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:feature_auth/feature_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:material_ui/material_ui.dart';
 
+import '../auth/chooser_watch.dart';
 import '../auth/google_identity.dart';
 import '../auth/google_sign_in.dart';
 import 'platform_auth_shell.dart';
@@ -82,52 +82,103 @@ class PlatformLoginPage extends StatefulWidget {
 }
 
 class _PlatformLoginPageState extends State<PlatformLoginPage> {
+  /// How long one Google step may take before the page says so and offers a
+  /// retry: Google's script loading, the chooser's token, the session itself.
+  static const Duration _stepTimeout = Duration(seconds: 20);
+
+  /// How long the page waits after the chooser closes for a token to land,
+  /// before it takes the busy cover off a press that went nowhere.
+  static const Duration _chooserGrace = Duration(milliseconds: 1500);
+
   final _form = GlobalKey<FormState>();
   final _id = TextEditingController();
   final _pw = TextEditingController();
   bool _hide = true;
-  bool _googleBusy = false;
+
   late final GoogleSignInPort _googleAuth =
       widget.google ?? GoogleIdentitySignIn();
   StreamSubscription<String>? _googleTokens;
+  StreamSubscription<bool>? _chooserWatch;
+  Timer? _graceTimer;
+
+  /// Google's SDK is ready on this page, so its button can be drawn at all.
+  bool _googleReady = false;
+
+  /// The account chooser is open over the page.
+  bool _chooserOpen = false;
+
+  /// The ID token is in and the backend is creating the session.
+  bool _exchanging = false;
+
+  /// What went wrong with Google, in words a person can act on.
+  String? _googleError;
+
+  /// Bumped on a retry, so Google draws a fresh button.
+  int _googleRender = 0;
+
+  bool get _googleBusy => _chooserOpen || _exchanging;
 
   @override
   void initState() {
     super.initState();
     _startGoogle();
+    _chooserWatch = chooserFocus().listen(_onChooser);
+  }
+
+  @override
+  void dispose() {
+    _googleTokens?.cancel();
+    _chooserWatch?.cancel();
+    _graceTimer?.cancel();
+    _id.dispose();
+    _pw.dispose();
+    super.dispose();
   }
 
   /// Google Identity Services first: the rendered button reports its ID
   /// tokens through a stream, and each one becomes a session.
+  ///
+  /// Google refuses a second `init()` on the same page, and this page is built
+  /// again after every sign-out, so the initialization lives on
+  /// [GoogleIdentitySignIn] and is shared. When it cannot start, the page says
+  /// nothing: the email form still works, and the reason goes to the console.
   Future<void> _startGoogle() async {
     try {
-      await _googleAuth.initialize();
-    } on GoogleSignInFailure catch (failure) {
-      _report(failure);
-      return;
+      await _googleAuth.initialize().timeout(_stepTimeout);
     } catch (error) {
-      _report(
-        GoogleSignInFailure(
-          GoogleSignInProblem.unknown,
-          'client/init',
-          error.toString(),
-        ),
-      );
+      debugPrint('Google sign-in is not available on this page: $error');
+      if (mounted) setState(() => _googleReady = false);
       return;
     }
-    _googleTokens = _googleAuth.idTokens.listen(
+    if (!mounted) return;
+    setState(() => _googleReady = true);
+    _googleTokens ??= _googleAuth.idTokens.listen(
       _completeGoogle,
-      onError: (Object error) => _report(GoogleIdentitySignIn.failureFor(error)),
+      onError: (Object error) =>
+          _googleFailed(GoogleIdentitySignIn.failureFor(error)),
     );
   }
 
+  /// One token, one session: the exchange runs once, and a slow one ends in
+  /// words and a retry instead of a page that waits forever.
   Future<void> _completeGoogle(String token) async {
-    if (!mounted) return;
-    setState(() => _googleBusy = true);
+    if (!mounted || _exchanging) return;
+    _graceTimer?.cancel();
+    setState(() {
+      _exchanging = true;
+      _chooserOpen = false;
+      _googleError = null;
+    });
     try {
-      await widget.auth.cubit.signInWithGoogleIdToken(token);
+      await widget.auth.cubit
+          .signInWithGoogleIdToken(token)
+          .timeout(_stepTimeout);
+    } on TimeoutException {
+      _googleFailed(
+        const GoogleSignInFailure(GoogleSignInProblem.timeout, 'client/session'),
+      );
     } catch (error) {
-      _report(
+      _googleFailed(
         GoogleSignInFailure(
           GoogleSignInProblem.unknown,
           'client/session',
@@ -135,39 +186,73 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
         ),
       );
     } finally {
-      if (mounted) setState(() => _googleBusy = false);
+      if (mounted) setState(() => _exchanging = false);
     }
   }
 
-  /// Never silent: the reason, the provider's code and its message, on the
-  /// page and in the browser console.
-  void _report(GoogleSignInFailure failure) {
+  /// A failure a person can act on: the reason on the page, and a retry.
+  void _googleFailed(GoogleSignInFailure failure) {
     debugPrint('Google sign-in failed: $failure');
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 12),
-          content: Text(
-            AuthCopy(!platformAuthEnglish.value).googleFailureDetail(failure),
-          ),
-        ),
-      );
+    setState(() {
+      _exchanging = false;
+      _chooserOpen = false;
+      _googleError = AuthCopy(
+        !platformAuthEnglish.value,
+      ).googleFailureDetail(failure);
+    });
   }
 
-  /// Our own button, on platforms where Google allows a call to start sign-in.
+  /// Clears the failure and puts a fresh button back.
+  void _retryGoogle() {
+    setState(() {
+      _googleError = null;
+      _googleRender++;
+    });
+    if (_googleTokens == null) _startGoogle();
+  }
+
+  /// Google's own button reports nothing until it has a token, so a press
+  /// shows up as the account chooser taking the window's focus. That is what
+  /// lets the page say «بندخل…» from the press itself.
+  void _onChooser(bool open) {
+    if (!mounted || !_googleReady) return;
+    if (open) {
+      _graceTimer?.cancel();
+      if (!_chooserOpen) setState(() => _chooserOpen = true);
+      return;
+    }
+    if (!_chooserOpen) return;
+    _graceTimer?.cancel();
+    _graceTimer = Timer(_chooserGrace, () {
+      if (mounted && _chooserOpen && !_exchanging) {
+        setState(() => _chooserOpen = false);
+      }
+    });
+  }
+
+  /// Our own button, on platforms where Google allows a call to start
+  /// sign-in. The web never reaches this: it draws Google's own button.
   Future<void> _google(AuthCopy copy) async {
     if (_googleBusy) return;
-    setState(() => _googleBusy = true);
+    setState(() {
+      _exchanging = true;
+      _googleError = null;
+    });
     try {
-      final token = await _googleAuth.signInHere();
+      final token = await _googleAuth.signInHere().timeout(_stepTimeout);
       if (token == null) return;
-      await widget.auth.cubit.signInWithGoogleIdToken(token);
+      await widget.auth.cubit
+          .signInWithGoogleIdToken(token)
+          .timeout(_stepTimeout);
     } on GoogleSignInFailure catch (failure) {
-      _report(failure);
+      _googleFailed(failure);
+    } on TimeoutException {
+      _googleFailed(
+        const GoogleSignInFailure(GoogleSignInProblem.timeout, 'client/signin'),
+      );
     } catch (error) {
-      _report(
+      _googleFailed(
         GoogleSignInFailure(
           GoogleSignInProblem.unknown,
           'client/exception',
@@ -175,7 +260,7 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
         ),
       );
     } finally {
-      if (mounted) setState(() => _googleBusy = false);
+      if (mounted) setState(() => _exchanging = false);
     }
   }
 
@@ -217,28 +302,6 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
                     subtitle: copy.subtitleLogin,
                   ),
                   const SizedBox(height: 22),
-                  if (_googleAuth.usesSdkButton)
-                    SizedBox(
-                      height: 48,
-                      child: Center(
-                        child: _googleBusy
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : _googleAuth.sdkButton(),
-                      ),
-                    )
-                  else
-                    GoogleSignInButton(
-                      copy: copy,
-                      busy: _googleBusy,
-                      onPressed: () => _google(copy),
-                    ),
-                  const SizedBox(height: 16),
-                  AuthOrDivider(label: copy.orEmail),
-                  const SizedBox(height: 16),
                   TextFormField(
                     key: const Key('auth.identifier'),
                     controller: _id,
@@ -295,6 +358,32 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
                     submitting: submitting,
                     onPressed: _submit,
                   ),
+                  // Google sits under the sign-in button, its own way in.
+                  if (_googleReady) ...[
+                    const SizedBox(height: 18),
+                    AuthOrDivider(label: copy.orSeparator),
+                    const SizedBox(height: 14),
+                    _googleSlot(copy),
+                    if (_googleError != null) ...[
+                      const SizedBox(height: 12),
+                      AuthErrorBox(message: _googleError!),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          key: const Key('auth.social.google.retry'),
+                          onPressed: _retryGoogle,
+                          child: Text(
+                            copy.googleRetry,
+                            style: const TextStyle(
+                              color: AuthPalette.blue,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                   const SizedBox(height: 14),
                   TextButton(
                     key: const Key('auth.toRegister'),
@@ -314,6 +403,83 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
           },
         );
       },
+    );
+  }
+
+  /// Google's button, as wide as the sign-in button, with the busy cover over
+  /// it from the press until the session exists.
+  Widget _googleSlot(AuthCopy copy) {
+    if (!_googleAuth.usesSdkButton) {
+      return GoogleSignInButton(
+        copy: copy,
+        busy: _googleBusy,
+        onPressed: () => _google(copy),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = math.min(box.maxWidth, 400.0);
+        return SizedBox(
+          height: 40,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              KeyedSubtree(
+                key: ValueKey(_googleRender),
+                child: SizedBox(
+                  width: width,
+                  height: 40,
+                  child: _googleAuth.sdkButton(
+                    width: width,
+                    locale: platformAuthEnglish.value ? 'en' : 'ar',
+                  ),
+                ),
+              ),
+              if (_googleBusy) Positioned.fill(child: _GoogleBusyCover(copy: copy)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Covers Google's button while a press is in flight: the same width and
+/// corners, saying «بندخل…» instead of leaving the page looking stuck.
+class _GoogleBusyCover extends StatelessWidget {
+  const _GoogleBusyCover({required this.copy});
+
+  final AuthCopy copy;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('auth.social.google.busy'),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AuthPalette.line),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            copy.googleWorking,
+            style: const TextStyle(
+              color: AuthPalette.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

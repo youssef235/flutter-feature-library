@@ -34,6 +34,9 @@ enum GoogleSignInProblem {
   /// The phone or the browser could not reach Google.
   network,
 
+  /// A step took longer than the page is willing to wait for.
+  timeout,
+
   /// Anything else; [GoogleSignInFailure.code] carries Google's own code.
   unknown,
 }
@@ -64,8 +67,9 @@ abstract interface class GoogleSignInPort {
   /// Google Identity Services allows.
   bool get usesSdkButton;
 
-  /// Google's own button. Its presses are reported through [idTokens].
-  Widget sdkButton();
+  /// Google's own button, drawn as wide as [width] and in [locale]. Its
+  /// presses are reported through [idTokens].
+  Widget sdkButton({double? width, String? locale});
 
   /// ID tokens delivered by the rendered button.
   Stream<String> get idTokens;

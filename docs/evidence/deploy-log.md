@@ -24,3 +24,15 @@ needs the client's written order in the run that made it.
 | 2026-12-10T19:29:27Z | experiment | banna-web-experiments | timing-beacon-off | 6cc19cc | https://75bbf51a.banna-web-experiments.pages.dev | UNREADABLE |
 | 2026-12-10T19:30:38Z | experiment | banna-web-experiments | web-timing-beacon-off | 6cc19cc | https://832441fd.banna-web-experiments.pages.dev | UNREADABLE |
 | 2026-12-10T19:31:50Z | experiment | banna-web-experiments | experiment | 6cc19cc | https://8035a5d0.banna-web-experiments.pages.dev | UNREADABLE |
+| 2026-12-15T12:04:10Z | experiment | banna-web-experiments | gsi-login-fix | 9d769fe | https://ea75d89e.banna-web-experiments.pages.dev | UNREADABLE |
+| 2026-12-15T12:05:42Z | production | app-builder-demo | main | 9d769fe | https://cdf47ed9.app-builder-demo.pages.dev | UNREADABLE |
+
+**Footnote, 2026-12-15 (9d769fe):** the two rows above read `UNREADABLE`
+because the barrier fetches `<url>/index.html`, and this project answers that
+path with a 308 to `/` (Cloudflare normalizes it), so the body is empty and
+the check gives up. The deployment itself was verified directly at
+2026-12-15T12:09Z: `www.benaa.site/version.txt` and
+`app-builder-demo.pages.dev/version.txt` both read `9d769fe`, and
+`main.dart.js` served from `www.benaa.site` has the same sha256 as the local
+build (`a10008072286f405…`). The check script should follow redirects
+(`curl -L`) before this barrier can be trusted on this project.

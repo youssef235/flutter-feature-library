@@ -1,5 +1,5 @@
 import 'package:banna_app/ui/platform_auth_shell.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -41,7 +41,7 @@ void main() {
     );
 
     expect(find.byKey(const Key('auth.social.google.busy')), findsOneWidget);
-    expect(find.text(const AuthCopy(true).googleOpening), findsOneWidget);
+    expect(find.text(const AuthCopy(true).googleWorking), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('auth.social.google.platform')));

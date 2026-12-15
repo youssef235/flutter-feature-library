@@ -48,6 +48,7 @@ class AuthCopy {
   );
   String get google => _s('المتابعة بحساب Google', 'Continue with Google');
   String get orEmail => _s('أو بالبريد الإلكتروني', 'or with your email');
+  String get orSeparator => _s('أو', 'or');
   String get email => _s('البريد الإلكتروني', 'Email');
   String get password => _s('كلمة المرور', 'Password');
   String get name => _s('الاسم', 'Name');
@@ -79,7 +80,12 @@ class AuthCopy {
     'Google could not be reached. Check your connection and try again.',
   );
 
-  String get googleOpening => _s('جارٍ فتح Google…', 'Opening Google…');
+  String get googleWorking => _s('بندخل…', 'Signing you in…');
+  String get googleRetry => _s('جرّب تاني', 'Try again');
+  String get googleTimeout => _s(
+    'خد وقت أطول من المتوقع. جرّب تاني.',
+    'This is taking longer than it should. Try again.',
+  );
   String get googleButtonUnavailable => _s(
     "تعذّر تحميل زر Google. حدّث الصفحة، ولو تكرر ابعتلنا التفاصيل اللي تحت.",
     "Google's button could not be loaded. Reload the page; if it repeats, send us the details below.",
@@ -93,6 +99,7 @@ class AuthCopy {
         GoogleSignInProblem.unauthorizedOrigin => googleUnauthorizedOrigin,
         GoogleSignInProblem.dismissed => googleDismissed,
         GoogleSignInProblem.network => googleNetwork,
+        GoogleSignInProblem.timeout => googleTimeout,
         GoogleSignInProblem.unknown when failure.code == 'client/init' =>
           googleButtonUnavailable,
         GoogleSignInProblem.unknown => _s(
@@ -472,11 +479,15 @@ InputDecoration authFieldDecoration(String label, {Widget? suffix}) =>
       ),
     );
 
-/// The outlined Google button.
+/// The outlined Google button for platforms where Google lets our own button
+/// start sign-in: as wide as the sign-in button, soft corners, the logo on the
+/// left and the label centred. The web draws Google's own button instead (see
+/// [GoogleSignInPort.sdkButton]), because Google Identity Services only hands
+/// out its ID tokens through a button it renders itself.
 ///
 /// [onPressed] is the page's Google sign-in; without one the button says so
-/// honestly instead of pretending, which is what a build without the Firebase
-/// config values shows.
+/// honestly instead of pretending, which is what a build without the client id
+/// shows.
 class GoogleSignInButton extends StatelessWidget {
   const GoogleSignInButton({
     super.key,
@@ -488,7 +499,7 @@ class GoogleSignInButton extends StatelessWidget {
   final AuthCopy copy;
   final VoidCallback? onPressed;
 
-  /// True from the press until the redirect leaves or the session completes:
+  /// True from the press until the chooser returns and the session completes:
   /// the button says what is happening instead of looking dead.
   final bool busy;
 
@@ -506,13 +517,18 @@ class GoogleSignInButton extends StatelessWidget {
           },
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(48),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        backgroundColor: Colors.white,
         side: const BorderSide(color: AuthPalette.line),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      child: busy
-          ? Row(
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (busy)
+            Row(
               key: const Key('auth.social.google.busy'),
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 const SizedBox(
                   width: 16,
@@ -521,7 +537,7 @@ class GoogleSignInButton extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  copy.googleOpening,
+                  copy.googleWorking,
                   style: const TextStyle(
                     color: AuthPalette.ink,
                     fontSize: 14,
@@ -530,27 +546,36 @@ class GoogleSignInButton extends StatelessWidget {
                 ),
               ],
             )
-          : Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Text(
-            'G',
-            style: TextStyle(
-              color: Color(0xFF4285F4),
-              fontSize: 17,
-              fontWeight: FontWeight.w900,
+          else
+            Text(
+              copy.google,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AuthPalette.ink,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            copy.google,
-            style: const TextStyle(
-              color: AuthPalette.ink,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          if (!busy)
+            const PositionedDirectional(start: 0, child: GoogleMark()),
         ],
+      ),
+    );
+  }
+}
+
+/// The Google "G", as the button draws it beside the label.
+class GoogleMark extends StatelessWidget {
+  const GoogleMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Text(
+      'G',
+      style: TextStyle(
+        color: Color(0xFF4285F4),
+        fontSize: 18,
+        fontWeight: FontWeight.w900,
       ),
     );
   }
