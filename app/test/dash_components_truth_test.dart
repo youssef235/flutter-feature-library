@@ -129,7 +129,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.updateCalls, 1);
-    expect(noteText(tester), contains('مش مسموح في القالب'));
+    expect(noteText(tester), contains('مش مسموحة في القالب'));
     expect(store.byId(appId)!.components, isNot(contains('store_coupons')));
     // It is not offered again: an option that can never land is not a choice.
     expect(find.byKey(const Key('component-card-store_coupons')), findsNothing);
