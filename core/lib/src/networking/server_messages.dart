@@ -29,6 +29,12 @@ const Map<String, String> serverErrorMessages = {
   'UNAUTHORIZED': 'الجلسة انتهت. سجّل دخول تاني.',
   'TOKEN_EXPIRED': 'الجلسة انتهت. سجّل دخول تاني.',
   'WRONG_TOKEN_TYPE': 'الجلسة دي مش صالحة للتطبيق. سجّل دخول تاني.',
+  // Google sign-in failures carry one code from the server. It used to fall
+  // back to «حصل خطأ من السيرفر», which told the person nothing they could
+  // act on: the two real causes are a token the server would not take and an
+  // address already tied to another Google account.
+  'INVALID_GOOGLE_TOKEN':
+      'دخول Google ماقدرش يكمل. لو الإيميل ده مربوط بحساب Google تاني، سجّل دخول بالإيميل والباسورد.',
 };
 
 /// The line shown when the server fails without a code the app knows.
