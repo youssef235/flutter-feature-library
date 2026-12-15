@@ -367,13 +367,11 @@ class PuiBrand extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 18,
+        Image.asset(
+          'assets/brand/monogram.png',
+          width: 22,
           height: 22,
-          decoration: BoxDecoration(
-            color: Pui.sky,
-            borderRadius: BorderRadius.circular(6),
-          ),
+          filterQuality: FilterQuality.high,
         ),
         const SizedBox(width: 9),
         const Text(
