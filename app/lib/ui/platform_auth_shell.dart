@@ -243,12 +243,17 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.widgets_rounded, color: AuthPalette.blue, size: 26),
-        SizedBox(width: 8),
-        Text(
+        Image.asset(
+          'assets/brand/monogram.png',
+          width: 26,
+          height: 26,
+          filterQuality: FilterQuality.high,
+        ),
+        const SizedBox(width: 8),
+        const Text(
           'منصة بَنّاء',
           style: TextStyle(
             color: AuthPalette.blue,

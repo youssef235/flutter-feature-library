@@ -362,28 +362,11 @@ class _Logo extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Container(
+      Image.asset(
+        'assets/brand/monogram.png',
         width: 32,
         height: 32,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(9),
-          gradient: const LinearGradient(
-            colors: [Color(0xFF5B8FFF), Color(0xFF2457E6)],
-          ),
-        ),
-        child: Center(
-          child: Transform.rotate(
-            angle: .785,
-            child: Container(
-              width: 13,
-              height: 13,
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.white, width: 3),
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-          ),
-        ),
+        filterQuality: FilterQuality.high,
       ),
       const SizedBox(width: 10),
       const Text(
