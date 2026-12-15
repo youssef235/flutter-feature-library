@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:banna_app/owner_admin_api.dart';
 import 'package:banna_app/store_admin_api.dart' show Paged;
 class FakeOwnerAdminApi implements OwnerAdminApi {
@@ -72,6 +73,16 @@ class FakeOwnerAdminApi implements OwnerAdminApi {
   );
   List<OwnerTeamMember> teamList = const [];
   List<OwnerRole> rolesList = const [];
+
+  /// What the owner would see for an order: the bytes the customer sent.
+  Uint8List prescriptionBytes = Uint8List.fromList([1, 2, 3]);
+
+  @override
+  Future<Uint8List> orderPrescription(String appId, String orderId) async {
+    calls.add('orderPrescription:$orderId');
+    _maybeThrow();
+    return prescriptionBytes;
+  }
 
   @override
   Future<OwnerOrder> setOrderStatus(
