@@ -164,19 +164,30 @@ class _FavoriteCard extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              Text(
-                '${_ar(item.price.round().toString())} ج.م',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  color: _amber,
+              // The card is as narrow as the space allows, so the price gives
+              // way instead of pushing the rating out of the row: a long price
+              // ellipsises rather than overflowing the card.
+              Flexible(
+                child: Text(
+                  '${_ar(item.price.round().toString())} ج.م',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: _amber,
+                  ),
                 ),
               ),
               const Spacer(),
               if (ratingsVisible)
-                Text(
-                  '★ ${_ar('${item.rating}')}',
-                  style: TextStyle(fontSize: 11, color: Midnight.muted),
+                Flexible(
+                  child: Text(
+                    '★ ${_ar('${item.rating}')}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: Midnight.muted),
+                  ),
                 ),
             ],
           ),

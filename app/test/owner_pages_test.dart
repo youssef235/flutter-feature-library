@@ -332,17 +332,23 @@ AppProject _app() => AppProject(
   id: 'app-1234',
   name: 'متجر ورد',
   templateId: 'store',
-  components: const ['store_catalog', 'store_cart', 'loyalty'],
+  // 'auth' is the accounts feature: the customers list the reviews page joins
+  // a reviewer's name from is only the app's to call when it is there.
+  components: const ['auth', 'store_catalog', 'store_cart', 'loyalty'],
   createdAt: 0,
 );
 
 OwnerBooking _booking({
   String customerId = 'u9',
+  String customerName = 'منى',
+  String customerPhone = '01000000009',
   BookingState state = BookingState.confirmed,
   int remaining = 225,
 }) => OwnerBooking(
   id: 'b1',
   customerId: customerId,
+  customerName: customerName,
+  customerPhone: customerPhone,
   serviceId: 's1',
   serviceName: 'قص شعر',
   specialistName: 'سارة',
@@ -401,7 +407,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.text('b1'), findsOneWidget);
-    expect(find.text('u9'), findsOneWidget);
+    // The owner reads the customer's name, never the account id.
+    expect(find.text('منى'), findsOneWidget);
+    expect(find.text('01000000009'), findsOneWidget);
+    expect(find.text('u9'), findsNothing);
     expect(find.text('قص شعر'), findsOneWidget);
     expect(find.text('الخميس ٢٧ نوفمبر — ١١:٣٠ ص'), findsOneWidget);
     expect(find.text('مؤكد'), findsWidgets);

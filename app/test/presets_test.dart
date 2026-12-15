@@ -62,6 +62,15 @@ void main() {
           ['المفضلة', Icons.favorite_border, '/store-favorites'],
           ['حسابي', Icons.person_outline, '/profile'],
         ],
+        // The empty app (ابدأ من الصفر) is a preset of its own: its shell
+        // starts with the generic tabs until the owner picks components.
+        'blank': [
+          ['الرئيسية', Icons.home_outlined, '/store'],
+          ['احجز', Icons.event_available, '/booking-home'],
+          ['حجوزاتي', Icons.event_note_rounded, '/my-bookings'],
+          ['حسابي', Icons.person_outline, '/profile'],
+          ['المزيد', Icons.grid_view_rounded, moreRoute],
+        ],
         'restaurant': [
           ['المنيو', Icons.restaurant_menu_rounded, '/catalog/menu'],
           ['طلباتي', Icons.receipt_long_rounded, '/orders'],

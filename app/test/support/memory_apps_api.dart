@@ -16,6 +16,10 @@ class MemoryAppsApi implements AppsApi, AppsApiOne {
   /// Makes the named call fail once with this error.
   final Map<String, ApiException> failNext = {};
 
+  /// Makes the named call fail every time, for a screen that asks again when
+  /// it opens: a one-shot failure would be spent before the page reads.
+  final Map<String, ApiException> failAlways = {};
+
   /// How many times [list] reached the server, so a retry can be proven to be
   /// a new request rather than a redraw of the old answer.
   int listCalls = 0;
@@ -25,7 +29,7 @@ class MemoryAppsApi implements AppsApi, AppsApiOne {
   Completer<void>? hold;
 
   void _maybeFail(String op) {
-    final e = failNext.remove(op);
+    final e = failNext.remove(op) ?? failAlways[op];
     if (e != null) throw e;
   }
 

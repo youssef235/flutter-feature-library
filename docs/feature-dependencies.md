@@ -74,6 +74,13 @@ Requires:
 
 Customizable parts: `allow_image_url_entry`.
 
+### `addresses` - Addresses
+
+Requires:
+- `auth` (product_rule): Addresses are per user.
+
+Customizable parts: `max_addresses`.
+
 ### `banners` - Home banners
 
 Requires: nothing.
@@ -127,13 +134,6 @@ Requires:
 - `orders` (product_rule): Rating is of a placed order (OrderRated). The feature has its own repository and runs alone; the partner only supplies the entry point, so this is a product decision, not a code necessity.
 
 Customizable parts: `courier_tip`.
-
-### `addresses` - Addresses
-
-Requires:
-- `auth` (product_rule): Addresses are per user.
-
-Customizable parts: `max_addresses`.
 
 ### `coupons` - Restaurant coupons
 

@@ -23,12 +23,8 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
-    // The site's front door is the landing page; the start button leads to login.
-    expect(find.byKey(const Key('welcome.start')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('welcome.start')));
-    await tester.pumpAndSettle();
-
-    // Starts on the auth feature's login screen.
+    // The site's front door is the platform's own sign-in page (the landing
+    // page still lives at /welcome, but it is not where the app opens).
     expect(find.text('أهلًا بعودتك'), findsOneWidget);
 
     await tester.enterText(
@@ -56,9 +52,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('welcome.start')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('welcome.start')));
-      await tester.pumpAndSettle();
+      expect(find.text('أهلًا بعودتك'), findsOneWidget);
 
       // Go to the register screen and create an account.
       await tester.tap(find.byKey(const Key('auth.toRegister')));

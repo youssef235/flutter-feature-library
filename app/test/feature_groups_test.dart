@@ -50,10 +50,13 @@ void main() {
     }
     // admin, theme_mode and banners are shared features in their manifests;
     // the old default put them in restaurant by accident.
-    expect(different, {'admin', 'theme_mode', 'banners'});
+    // addresses is shared too: it belongs to the account, not to one
+    // template, so a restaurant app and a store app both get it.
+    expect(different, {'admin', 'theme_mode', 'banners', 'addresses'});
     expect(loaderGroupOf('banners'), 'shared');
     expect(loaderGroupOf('admin'), 'shared');
     expect(loaderGroupOf('theme_mode'), 'shared');
+    expect(loaderGroupOf('addresses'), 'shared');
     expect(loaderGroupOf('orders'), 'restaurant');
     expect(loaderGroupOf('store_cart'), 'store');
     expect(loaderGroupOf('my_bookings'), 'bookings');

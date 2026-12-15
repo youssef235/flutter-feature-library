@@ -62,10 +62,13 @@ void main() {
     addTearDown(store.dispose);
     await store.load();
     final app = store.byId(created.id)!;
+    // An iOS build, so the iOS card is part of the row: that card only shows
+    // when the build targets iOS.
     app.build = AppBuild(
       buildId: 'b-1',
       appId: app.id,
       status: BuildStatus.success,
+      target: BuildTarget.ios,
     );
 
     await tester.pumpWidget(

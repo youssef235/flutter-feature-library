@@ -58,8 +58,10 @@ void main() {
   ) async {
     await pump(t, BuildProgress.fromJson(_json()));
     expect(find.byKey(const Key('build_step')), findsOneWidget);
-    expect(find.text('الخطوة 6 من 11'), findsOneWidget);
-    expect(find.text('البناء شغال من 5 دقايق'), findsOneWidget);
+    // The page counts in Arabic-Indic digits, like the rest of the platform
+    // (7ec7ff4 unified the numbers): 6/11 and 312s (5 minutes).
+    expect(find.text('الخطوة ٦ من ١١'), findsOneWidget);
+    expect(find.text('البناء شغال من ٥ دقايق'), findsOneWidget);
     expect(find.textContaining('مش نسبة دقيقة'), findsOneWidget);
     // The number the server sends can sit still for half an hour, so it is
     // never printed as if it were the real progress.
@@ -97,7 +99,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('البناء شغال من 12 دقيقة'), findsOneWidget);
+    expect(find.text('البناء شغال من ١٢ دقيقة'), findsOneWidget);
     expect(find.byKey(const Key('build_step')), findsNothing);
     expect(find.textContaining('٪'), findsNothing);
   });

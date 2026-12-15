@@ -224,7 +224,7 @@
   },
   "addresses": {
    "label": "Addresses",
-   "group": "restaurant",
+   "group": "shared",
    "requires": [
     {
      "id": "auth",
