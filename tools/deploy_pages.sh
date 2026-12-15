@@ -125,6 +125,15 @@ if [ "$local_sum" != "$live_sum" ] || [ "$live_ver" != "$COMMIT" ]; then
   exit 3
 fi
 
-echo "fingerprint OK at $tried: index.html sha256 $local_sum, version.txt $COMMIT"
+# version.txt alone is not enough: a bundle can carry a stale stamp. The page
+# itself must name the commit it was built from.
+if ! printf '%s' "$live_body" | grep -q "window.__BUILD='$COMMIT'"; then
+  echo "ALERT: the live index.html does not stamp window.__BUILD='$COMMIT'."
+  echo "  version.txt says $live_ver, but the page cannot name its own build."
+  printf '| %s | %s | %s | %s | %s | %s | UNSTAMPED |\n' "$(date -u +%FT%TZ)" "$ENVIRONMENT" "$PROJECT" "$TARGET_BRANCH" "$COMMIT" "$URL" >> "$LOG"
+  exit 5
+fi
+
+echo "fingerprint OK at $tried: index.html sha256 $local_sum, version.txt $COMMIT, __BUILD=$COMMIT"
 printf '| %s | %s | %s | %s | %s | %s | ok |\n' "$(date -u +%FT%TZ)" "$ENVIRONMENT" "$PROJECT" "$TARGET_BRANCH" "$COMMIT" "$URL" >> "$LOG"
 echo "logged to ${LOG#$ROOT/}"

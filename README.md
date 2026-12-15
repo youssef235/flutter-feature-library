@@ -20,9 +20,16 @@ tools/           gen_app.sh, check_rules.sh, check_dependencies.py
 
 ## Live
 
-- **Web build:** https://app-builder-demo.pages.dev (Cloudflare Pages, the
-  only host). It is built here and published by the backend side from a zip;
-  nothing deploys on push. `netlify.toml` is a leftover and is not used.
+- **Web build (production):** https://www.benaa.site - the only address to
+  share. The Cloudflare Pages host `app-builder-demo.pages.dev` is not the
+  product address: the bootstrap guard in `app/web/index.html` sends it to the
+  custom domain, because an app opened on that origin cannot finish Google
+  sign-in (the origin is not on the OAuth client). Cloudflare Pages has no
+  domain-level redirect in `_redirects`, so the guard is keyed on the hostname. A bundle is published from a build made by
+  `tools/build_web.sh <backend host>`, which stamps `version.txt` and
+  `window.__BUILD` with the short sha; if the live `version.txt` is not the
+  commit that was published, the deploy cannot be identified and is not done.
+  `netlify.toml` is a leftover and is not used.
 - **Backend API:** https://app-builder-backend-8b270.containers.snapdeploy.app
   (SnapDeploy free tier - sleeps when idle, first visit wakes it in ~60-90s)
 

@@ -54,7 +54,8 @@ Rollback = ONE deploy of a92994e (git revert on main, push), and it needs no DB 
 - Dispatch uses ref=main: E2E-3 is valid only AFTER the library branch is merged into main (frontend repo).
 - Free tier sleeps; containers went STOPPED twice on 2026-11-28 (alwaysOn=false).
 
-## Web publish (app-builder-demo.pages.dev)
-1. At the wanted commit run `tools/build_web.sh <backend host>` (host only, no /api/v1); it writes build/web/version.txt = the short sha.
+## Web publish (production host: https://www.benaa.site)
+0. The pages.dev host `app-builder-demo.pages.dev` redirects to the custom domain through the bootstrap guard in `app/web/index.html` (Pages cannot do a domain-level redirect in `_redirects`); share only `https://www.benaa.site`.
+1. At the wanted commit run `tools/build_web.sh <backend host>` (host only, no /api/v1); it writes build/web/version.txt = the short sha and injects `window.__BUILD` into build/web/index.html.
 2. Zip the `web/` folder (root name `web`) and hand it to the backend agent.
 3. The backend agent publishes to Cloudflare Pages and checks: version.txt = the sha and the md5 of main.dart.js = the one in the zip. A push to main does not publish the web by itself.
