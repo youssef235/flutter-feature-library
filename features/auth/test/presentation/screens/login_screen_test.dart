@@ -6,6 +6,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// What the identifier field holds, without the direction mark that keeps the
+/// digits in order.
+String identifier(WidgetTester tester) => tester
+    .widget<TextFormField>(find.byKey(const Key('auth.identifier')))
+    .controller!
+    .text
+    .replaceAll('\u200E', '');
+
 void main() {
   late EventBus bus;
   late AuthCubit cubit;
@@ -166,14 +174,17 @@ void main() {
       '01012345678',
     );
     await tester.pump();
-    expect(find.textContaining('010'), findsOneWidget);
+    // One field on screen, and the number lives in it. Read the controller,
+    // not the text: the hint is a widget of its own and also mentions 010.
+    expect(find.byKey(const Key('auth.identifier')), findsOneWidget);
+    expect(identifier(tester), '010 1234 5678');
 
     // Email tab: the number must not follow, and an empty email is an error.
     await tester.tap(find.text('بالإيميل'));
     await tester.pump();
     expect(
-      find.textContaining('010'),
-      findsNothing,
+      identifier(tester),
+      isEmpty,
       reason: 'the phone number never lands in the email field',
     );
     await tester.tap(find.byKey(const Key('auth.submit')));
@@ -183,6 +194,6 @@ void main() {
     // And the number is still there when the phone tab comes back.
     await tester.tap(find.text('بالموبايل'));
     await tester.pump();
-    expect(find.textContaining('010'), findsOneWidget);
+    expect(identifier(tester), '010 1234 5678');
   });
 }
