@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:banna_app/auth/google_identity.dart';
 import 'package:banna_app/auth/google_sign_in.dart';
 import 'package:banna_app/ui/platform_auth_shell.dart';
 import 'package:banna_app/ui/platform_login_page.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Google, with the parts a test needs to steer.
@@ -110,6 +112,46 @@ Future<void> _pumpLogin(
 }
 
 void main() {
+  /// Google refusing the page's origin is the one failure an operator can
+  /// fix, and it used to arrive as "unknown": the person saw a generic
+  /// failure while the real cause was an origin missing from the OAuth
+  /// client. It is now named, in the words that say what to register.
+  test('an origin Google refuses is named, not folded into unknown', () {
+    final failure = GoogleIdentitySignIn.failureFor(
+      GoogleSignInException(
+        code: GoogleSignInExceptionCode.unknownError,
+        description: 'origin_mismatch',
+      ),
+    );
+
+    expect(failure.problem, GoogleSignInProblem.unauthorizedOrigin);
+    expect(
+      const AuthCopy(true).googleFailure(failure),
+      contains('Authorized JavaScript origins'),
+    );
+  });
+
+  test('a client configuration error is the origin problem too', () {
+    final failure = GoogleIdentitySignIn.failureFor(
+      GoogleSignInException(
+        code: GoogleSignInExceptionCode.clientConfigurationError,
+      ),
+    );
+
+    expect(failure.problem, GoogleSignInProblem.unauthorizedOrigin);
+  });
+
+  test('a refusal that is not about the origin still says unknown', () {
+    final failure = GoogleIdentitySignIn.failureFor(
+      GoogleSignInException(
+        code: GoogleSignInExceptionCode.unknownError,
+        description: 'something else entirely',
+      ),
+    );
+
+    expect(failure.problem, GoogleSignInProblem.unknown);
+  });
+
   testWidgets('Google sits under the sign-in button, after the divider', (
     tester,
   ) async {
