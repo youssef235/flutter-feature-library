@@ -37,11 +37,11 @@ const dashApps = DashPlural(
 );
 
 const dashFeatures = DashPlural(
-  zero: 'مفيش فيتشرز',
-  one: 'فيتشر واحد',
-  dual: 'فيتشران',
-  few: 'فيتشرز',
-  many: 'فيتشرًا',
+  zero: 'مفيش مميزات',
+  one: 'ميزة واحدة',
+  dual: 'ميزتان',
+  few: 'مميزات',
+  many: 'ميزة',
 );
 
 const dashScreens = DashPlural(

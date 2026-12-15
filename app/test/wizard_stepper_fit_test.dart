@@ -45,7 +45,7 @@ void main() {
 
   testWidgets('the step line fits on a 390px phone', (tester) async {
     await pumpWizard(tester, const Size(390, 844));
-    // The header shows progress as one line - "الخطوة ٢ من ٥ · الفيتشرز" - not
+    // The header shows progress as one line - "الخطوة ٢ من ٥ · المميزات" - not
     // four labels in a row, so that line is what has to fit on a phone.
     final line = find.textContaining('الخطوة');
     expect(line, findsOneWidget);

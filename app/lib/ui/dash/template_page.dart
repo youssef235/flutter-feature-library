@@ -195,7 +195,7 @@ class _Head extends StatelessWidget {
               children: [
                 DashPrimaryButton(
                   t,
-                  label: 'التالي — الفيتشرز',
+                  label: 'التالي — المميزات',
                   onTap: onNext,
                   // A type that is not built yet cannot be carried forward.
                   enabled: canGo,
@@ -304,7 +304,7 @@ class _CopyList extends StatelessWidget {
             Text('مفيش تطبيق تنسخ منه', style: t.a(17)),
             const SizedBox(height: 8),
             Text(
-              'لما يبقى عندك تطبيق، هتقدر تبدأ واحد جديد بنفس قالبه وفيتشرزه.',
+              'لما يبقى عندك تطبيق، هتقدر تبدأ واحد جديد بنفس قالبه ومميزاته.',
               textAlign: TextAlign.center,
               style: t.p(12, FontWeight.w400, t.muted),
             ),
@@ -329,7 +329,7 @@ class _CopyList extends StatelessWidget {
                     children: [
                       Text(a.name, style: t.p(13, FontWeight.w600)),
                       Text(
-                        '${dashDigits('${a.components.length}')} فيتشر',
+                        '${dashDigits('${a.components.length}')} ميزة',
                         style: t.p(11, FontWeight.w400, t.muted),
                       ),
                     ],
@@ -376,7 +376,7 @@ class _Note extends StatelessWidget {
               TextSpan(
                 text:
                     ' · ${dashDigits('${p.screens}')} شاشة · '
-                    '${dashDigits('${p.components.length}')} فيتشر',
+                    '${dashDigits('${p.components.length}')} ميزة',
                 style: t.p(11, FontWeight.w400, t.muted),
               ),
             ],

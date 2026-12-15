@@ -95,7 +95,7 @@ void main() {
     store.dispose();
   });
 
-  testWidgets('the wheel carries its pick into الفيتشرز', (tester) async {
+  testWidgets('the wheel carries its pick into المميزات', (tester) async {
     await _open(tester);
     final store = AppsStore.memory(api: MemoryAppsApi());
     final features = await _features();
@@ -113,9 +113,9 @@ void main() {
     expect(find.text('هذا النوع قريبًا'), findsNothing);
     expect(find.byKey(Key('template.pick.${_wheel()[1].id}')), findsOneWidget);
 
-    await tester.tap(find.text('التالي — الفيتشرز'));
+    await tester.tap(find.text('التالي — المميزات'));
     await tester.pumpAndSettle();
-    // The next screen is الفيتشرز, and its own next step is الهوية والاسم.
+    // The next screen is المميزات, and its own next step is الهوية والاسم.
     expect(find.text('التالي — الهوية والاسم'), findsOneWidget);
     // Its rows come from the catalog: the template's own features are picked.
     expect(find.byType(DashTick), findsWidgets);

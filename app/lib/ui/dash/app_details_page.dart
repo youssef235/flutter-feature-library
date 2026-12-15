@@ -586,7 +586,7 @@ class _Side extends StatelessWidget {
       _Info(
         t,
         label: 'المكونات',
-        value: '${dashDigits('${app.components.length}')} فيتشر',
+        value: '${dashDigits('${app.components.length}')} ميزة',
       ),
       const SizedBox(height: 24),
       _AppAdmin(t: t, store: store, app: app, features: features),
@@ -805,7 +805,7 @@ class _Components extends StatelessWidget {
         Row(
           children: [
             Text(
-              '${dashDigits('${app.components.length}')} فيتشر',
+              '${dashDigits('${app.components.length}')} ميزة',
               style: t.p(12, FontWeight.w600, t.ink),
             ),
             const SizedBox(width: 8),

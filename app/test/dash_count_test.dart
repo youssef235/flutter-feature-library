@@ -14,8 +14,8 @@ void main() {
   });
 
   test('the same five forms for features, screens and builds', () {
-    expect(dashCount(2, dashFeatures), 'فيتشران');
-    expect(dashCount(14, dashFeatures), '١٤ فيتشرًا');
+    expect(dashCount(2, dashFeatures), 'ميزتان');
+    expect(dashCount(14, dashFeatures), '١٤ ميزة');
     expect(dashCount(1, dashScreens), 'شاشة واحدة');
     expect(dashCount(0, dashBuilds), 'مفيش بيلدات');
     expect(dashCount(12, dashBuilds), '١٢ بيلد');
