@@ -187,6 +187,10 @@ Future<void> _report(
     );
   }
 
+  // The fake repositories answer after a short delay; drain it so a screen
+  // that was left a moment ago does not end the test with a pending timer.
+  await t.pump(const Duration(milliseconds: 300));
+
   // ignore: avoid_print
   print(
     'PARITY $template: ${openable.length} screens opened, '

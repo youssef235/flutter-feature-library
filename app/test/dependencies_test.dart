@@ -79,7 +79,9 @@ void main() {
     await tester.tap(find.textContaining('التالي'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.textContaining('أضفنا تلقائيًا'), findsOneWidget);
-    expect(find.textContaining('كتالوج المتجر'), findsOneWidget);
+    // The review names it twice on purpose: once in the "we added it" note and
+    // once in the component list the person reads before building.
+    expect(find.textContaining('كتالوج المتجر'), findsWidgets);
   });
 }
 

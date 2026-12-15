@@ -142,7 +142,10 @@ void main() {
         components: const [],
       );
       appId = created.id;
-      api.failNext['builds'] = const ApiException('boom', statusCode: 500);
+      // The page asks for the build when it opens too, so this failure has to
+      // outlast the first read: the state stays unknown until the server
+      // answers.
+      api.failAlways['builds'] = const ApiException('boom', statusCode: 500);
       await store.reload();
     });
     final features = await _features();

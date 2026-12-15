@@ -38,6 +38,9 @@ const oldTemplates = <String, Map<String, Object>>{
       'store_favorites',
       'store_coupons',
       'store_support',
+      // addresses is a shared feature: a store app gets it too, the same way
+      // a restaurant app does.
+      'addresses',
       'notifications',
       'profile',
       'settings',

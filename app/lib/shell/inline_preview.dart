@@ -215,9 +215,28 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
     });
   }
 
+  /// The frame widget itself, kept across rebuilds of this panel. Building it
+  /// again on every rebuild handed the frame a new widget for the same
+  /// attempt, and the frame is the thing that opens the preview session: one
+  /// widget per attempt, so a rebuild of the page never restarts a preview.
+  Widget? _frame;
+  int _frameAttempt = -1;
+  String? _frameTemplate;
+
+  Widget _frameFor(BuildContext context) {
+    final same = _frame != null &&
+        _frameAttempt == _attempt &&
+        _frameTemplate == widget.templateId;
+    if (same) return _frame!;
+    final build = PreviewHost.frameBuilder ?? _defaultFrame;
+    _frame = build(context, widget.templateId, _attempt, _onEvent);
+    _frameAttempt = _attempt;
+    _frameTemplate = widget.templateId;
+    return _frame!;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final build = PreviewHost.frameBuilder ?? _defaultFrame;
     return LayoutBuilder(
       builder: (context, c) {
         final h = (c.hasBoundedHeight ? c.maxHeight - 40 : 900.0).clamp(
@@ -244,12 +263,7 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
                         Positioned.fill(
                           child: (_phase == _Phase.failed || !_started)
                               ? const SizedBox.shrink()
-                              : build(
-                                  context,
-                                  widget.templateId,
-                                  _attempt,
-                                  _onEvent,
-                                ),
+                              : _frameFor(context),
                         ),
                         if (_phase == _Phase.loading)
                           Positioned.fill(

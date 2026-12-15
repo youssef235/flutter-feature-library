@@ -19,9 +19,17 @@ void main() {
       ),
     ]);
     expect(RestaurantDefaults.idFor(template: 'cafe', env: ''), isEmpty);
+    // The preset's sample name is the fallback: an app with its own title
+    // keeps that title, so the sample name is what is left when there is no
+    // title at all.
+    expect(
+      RestaurantDefaults.nameFor(template: 'cafe', env: '', appTitle: ''),
+      'مطعم الشرق',
+    );
     expect(
       RestaurantDefaults.nameFor(template: 'cafe', env: '', appTitle: 'T'),
-      'مطعم الشرق',
+      'T',
+      reason: 'a real app title is never replaced by the sample name',
     );
   });
 

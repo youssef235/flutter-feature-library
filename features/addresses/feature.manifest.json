@@ -7,7 +7,7 @@
  "label": "Addresses",
  "description": "Saved addresses feature module - list, add, edit, delete and default address (design restaurant/ro1), composable into any host app.",
  "category": "template",
- "group": "restaurant",
+ "group": "shared",
  "dependencies": [
   "core"
  ],

@@ -1195,6 +1195,12 @@ class _Preview extends StatelessWidget {
           width: _previewWidth,
           height: _previewWidth * _phoneAspect + 40,
           child: EmbeddedPreviewPanel(
+            // The panel owns the preview session. A stable key keeps that
+            // session across rebuilds of this page: without it, a row that
+            // appears above the panel shifts it in the list, Flutter builds a
+            // new panel, and the frame (and its server session) starts again
+            // under the owner's eyes.
+            key: const ValueKey('preview.panel'),
             templateId: app.template.id,
             features: app.components,
             look: EmbedRoute.lookOf(app.settings, name: app.name),
