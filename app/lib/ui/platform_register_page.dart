@@ -1,6 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:feature_auth/feature_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/google_identity.dart';
@@ -40,24 +41,30 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
     _startGoogle();
   }
 
+  @override
+  void dispose() {
+    _googleTokens?.cancel();
+    _id.dispose();
+    _name.dispose();
+    _pw.dispose();
+    super.dispose();
+  }
+
   /// Google Identity Services first: the rendered button reports its ID
   /// tokens through a stream, and each one becomes a session.
+  ///
+  /// A failure to start is not something a person can act on here (the email
+  /// form still works), so the page stays quiet and the console keeps the
+  /// reason. Google also refuses a second init on one page, which is why the
+  /// initialization itself is shared in [GoogleIdentitySignIn].
   Future<void> _startGoogle() async {
     try {
       await _googleAuth.initialize();
-    } on GoogleSignInFailure catch (failure) {
-      _report(failure);
-      return;
     } catch (error) {
-      _report(
-        GoogleSignInFailure(
-          GoogleSignInProblem.unknown,
-          'client/init',
-          error.toString(),
-        ),
-      );
+      debugPrint('Google sign-in is not available on this page: $error');
       return;
     }
+    if (!mounted) return;
     _googleTokens = _googleAuth.idTokens.listen(
       _completeGoogle,
       onError: (Object error) => _report(GoogleIdentitySignIn.failureFor(error)),
@@ -170,7 +177,21 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
                                 height: 20,
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : _googleAuth.sdkButton(),
+                            : LayoutBuilder(
+                                builder: (context, box) {
+                                  final width = math.min(box.maxWidth, 400.0);
+                                  return SizedBox(
+                                    width: width,
+                                    height: 40,
+                                    child: _googleAuth.sdkButton(
+                                      width: width,
+                                      locale: platformAuthEnglish.value
+                                          ? 'en'
+                                          : 'ar',
+                                    ),
+                                  );
+                                },
+                              ),
                       ),
                     )
                   else

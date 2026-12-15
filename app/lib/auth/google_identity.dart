@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:google_sign_in_web/web_only.dart' as gsi_web;
-
+import 'gsi_render.dart';
 import 'google_sign_in.dart';
 
 /// Google Identity Services, in the page.
@@ -15,10 +14,19 @@ final class GoogleIdentitySignIn implements GoogleSignInPort {
 
   final String clientId;
 
-  GoogleSignIn? _sdk;
-  Future<void>? _ready;
+  /// One initialization for the whole page load, shared by every instance.
+  ///
+  /// Google's web SDK refuses a second `init()` on the same page: it throws
+  /// `Bad state: init() has already been called`. The sign-in page is built
+  /// again after every sign-out, so an initialization kept on the object
+  /// would be a second one on the same page. Keeping the future here means
+  /// the page after a sign-out reuses the first one's result.
+  static Future<void>? _readyOnce;
+  static GoogleSignIn? _sdkOnce;
 
   bool get _configured => clientId.trim().isNotEmpty;
+
+  GoogleSignIn get _sdk => _sdkOnce ??= GoogleSignIn.instance;
 
   @override
   bool get usesSdkButton => kIsWeb;
@@ -28,15 +36,33 @@ final class GoogleIdentitySignIn implements GoogleSignInPort {
     if (!_configured) {
       throw const GoogleSignInFailure(GoogleSignInProblem.notConfigured);
     }
-    return _ready ??= _start();
+    final ready = _readyOnce;
+    if (ready != null) return ready;
+    final started = _start(clientId);
+    _readyOnce = started;
+    // A start that failed may be tried again. Only a failure clears the slot:
+    // a second init() on the same page is the one thing Google refuses.
+    started.catchError((Object _) {
+      if (identical(_readyOnce, started)) _readyOnce = null;
+    });
+    return started;
   }
 
-  Future<void> _start() async {
+  static Future<void> _start(String clientId) async {
     try {
-      _sdk = GoogleSignIn.instance;
-      await _sdk!.initialize(clientId: clientId);
+      _sdkOnce = GoogleSignIn.instance;
+      await _sdkOnce!.initialize(clientId: clientId);
     } on GoogleSignInException catch (error) {
       throw failureFor(error);
+    } on StateError catch (error) {
+      // An earlier page instance already initialized it, so the SDK is ready.
+      // That is not a failure, and it is never something a person should see.
+      if (error.message.contains('already been called')) return;
+      throw GoogleSignInFailure(
+        GoogleSignInProblem.unknown,
+        'client/init',
+        error.toString(),
+      );
     } catch (error) {
       throw GoogleSignInFailure(
         GoogleSignInProblem.unknown,
@@ -46,11 +72,16 @@ final class GoogleIdentitySignIn implements GoogleSignInPort {
     }
   }
 
+  /// Google's own button, drawn the way the page wants it: outlined, the logo
+  /// on the left, the text centred, and as wide as the sign-in button. Google
+  /// caps the width at 400px. Off the browser there is no such button.
   @override
-  Widget sdkButton() => gsi_web.renderButton();
+  Widget sdkButton({double? width, String? locale}) =>
+      googleRenderedButton(width: width, locale: locale) ??
+      const SizedBox.shrink();
 
   @override
-  Stream<String> get idTokens => GoogleSignIn.instance.authenticationEvents
+  Stream<String> get idTokens => _sdk.authenticationEvents
       .map((event) {
         if (event is GoogleSignInAuthenticationEventSignIn) {
           return event.user.authentication.idToken;
@@ -64,7 +95,7 @@ final class GoogleIdentitySignIn implements GoogleSignInPort {
   @override
   Future<String?> signInHere() async {
     await initialize();
-    final sdk = _sdk!;
+    final sdk = _sdk;
     if (!sdk.supportsAuthenticate()) {
       // Web: the rendered button is the only route, and the page uses it.
       return null;
