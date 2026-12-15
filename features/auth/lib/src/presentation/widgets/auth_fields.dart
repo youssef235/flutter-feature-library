@@ -397,7 +397,9 @@ class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
           IdentifierMode.phone => (
             'رقم الموبايل',
             TextInputType.phone,
-            '1012345678',
+            // A whole example, spaced the way the field spaces it, so an
+            // empty field never reads as one that already holds a number.
+            '\u200E010 1234 5678',
             Icons.phone_outlined,
           ),
           IdentifierMode.namePassword => (
