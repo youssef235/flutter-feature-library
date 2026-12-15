@@ -21,6 +21,16 @@ void main() {
       );
     });
 
+    test('a refused Google sign-in says what to do, not that the server broke', () {
+      final line = arabicErrorMessage(
+        'INVALID_GOOGLE_TOKEN',
+        'This email is already linked to a different Google account.',
+      );
+      expect(line, isNot(genericServerMessage));
+      expect(line, contains('Google'));
+      expect(line, contains('الباسورد'));
+    });
+
     test('an unknown code gets the generic Arabic line', () {
       expect(
         arabicErrorMessage('SOMETHING_NEW', 'Internal server error'),
