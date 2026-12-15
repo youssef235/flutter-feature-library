@@ -70,7 +70,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
     expect(
-      find.text('الفيتشر ده مش مفعّل في التطبيق، فالصفحة دي مش موجودة فيه.'),
+      find.text('الميزة دي مش مفعّلة في التطبيق، فالصفحة دي مش موجودة فيه.'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

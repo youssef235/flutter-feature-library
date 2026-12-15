@@ -50,7 +50,7 @@ Future<(AppsStore, MemoryAppsApi, AppProject)> _openApp(
   );
   await tester.pump();
   // Walk the steps until the name field is on screen; the buttons carry the
-  // next step's name now («التالي — الفيتشرز»), so match the prefix.
+  // next step's name now («التالي — المميزات»), so match the prefix.
   for (var i = 0; i < 5; i++) {
     if (find.byKey(const Key('wizard.name.field')).evaluate().isNotEmpty) {
       break;

@@ -9,7 +9,7 @@ IconData templateIcon(String id) => Presets.templateIconFor(id);
 /// build takes. The wizard draws them and the home page counts them.
 const List<String> wizardSteps = [
   'القالب',
-  'الفيتشرز',
+  'المميزات',
   'الهوية والاسم',
   'المراجعة',
 ];

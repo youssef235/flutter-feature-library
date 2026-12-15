@@ -6,6 +6,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// What the identifier field holds, without the direction mark that keeps the
+/// digits in order.
+String identifier(WidgetTester tester) => tester
+    .widget<TextFormField>(find.byKey(const Key('auth.identifier')))
+    .controller!
+    .text
+    .replaceAll('\u200E', '');
+
 void main() {
   late EventBus bus;
   late AuthCubit cubit;
@@ -140,5 +148,52 @@ void main() {
       find.textContaining('دقيقة واحدة وتبدأ تستخدم متجري'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the phone tab and the email tab keep their own field', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: cubit,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const RegisterScreen(config: AuthConfig(appName: 'متجري')),
+        ),
+      ),
+    );
+
+    // Phone tab: type a number.
+    await tester.tap(find.text('بالموبايل'));
+    await tester.pump();
+    await tester.enterText(
+      find.byKey(const Key('auth.identifier')),
+      '01012345678',
+    );
+    await tester.pump();
+    // One field on screen, and the number lives in it. Read the controller,
+    // not the text: the hint is a widget of its own and also mentions 010.
+    expect(find.byKey(const Key('auth.identifier')), findsOneWidget);
+    expect(identifier(tester), '010 1234 5678');
+
+    // Email tab: the number must not follow, and an empty email is an error.
+    await tester.tap(find.text('بالإيميل'));
+    await tester.pump();
+    expect(
+      identifier(tester),
+      isEmpty,
+      reason: 'the phone number never lands in the email field',
+    );
+    await tester.tap(find.byKey(const Key('auth.submit')));
+    await tester.pump();
+    expect(find.text('الإيميل مطلوب'), findsOneWidget);
+
+    // And the number is still there when the phone tab comes back.
+    await tester.tap(find.text('بالموبايل'));
+    await tester.pump();
+    expect(identifier(tester), '010 1234 5678');
   });
 }

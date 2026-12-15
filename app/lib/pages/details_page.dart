@@ -601,7 +601,7 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
           ..addAll(kept);
         _auto.clear();
         _note =
-            'السيرفر مش قابِل ${_names(dropped)}: الفيتشر ده مش مسموح في '
+            'السيرفر مش قابِل ${_names(dropped)}: الميزة دي مش مسموحة في '
             'القالب، محتاج تغيّر القالب الأول.';
       });
       return;
@@ -684,28 +684,33 @@ class _BuildButton extends StatefulWidget {
 class _BuildButtonState extends State<_BuildButton> {
   bool _busy = false;
   bool _cancelling = false;
-  ApkAbi _abi = ApkAbi.arm;
+  ApkAbi _abi = ApkAbi.universal;
   BuildTarget _target = BuildTarget.android;
 
   /// After a successful build, the picker stays hidden until the user asks
   /// for another build with a different APK type.
   bool _another = false;
 
+  /// What the owner sees: one file that works on any phone. The processor
+  /// types are behind «خيارات متقدمة» because nobody should have to know one.
   static const _abiOptions = [
     (
+      ApkAbi.universal,
+      'APK جاهز للتثبيت',
+      'ملف واحد بيشتغل على أي موبايل أندرويد. الافتراضي.',
+    ),
+  ];
+
+  static const _advancedAbiOptions = [
+    (
       ApkAbi.arm,
-      'موبايل (\u2066ARM\u2069)',
-      'للموبايلات الحقيقية. الأصغر حجمًا وهو الافتراضي.',
+      'أصغر للموبايل (\u2066ARM\u2069)',
+      'نفس التطبيق بحجم أصغر، لمعالج \u2066ARM\u2069 اللي في أغلب الموبايلات.',
     ),
     (
       ApkAbi.emulator,
       'محاكي (\u2066x86_64\u2069)',
       'يشتغل على محاكي الكمبيوتر، وفيه كمان \u2066ARM\u2069. أكبر حجمًا.',
-    ),
-    (
-      ApkAbi.universal,
-      'نسخة مجمّعة (\u2066universal\u2069)',
-      'ملف واحد لكل المعماريات اللي يدعمها \u2066Flutter\u2069: \u2066ARM\u2069 و\u2066x86_64\u2069.',
     ),
   ];
 
@@ -821,46 +826,65 @@ class _BuildButtonState extends State<_BuildButton> {
             style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
           ),
         ),
-        for (final o in _abiOptions)
-          InkWell(
-            key: Key('abi_${o.$1.wire}'),
-            onTap: _busy ? null : () => setState(() => _abi = o.$1),
-            borderRadius: BorderRadius.circular(10),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    _abi == o.$1
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_unchecked,
-                    size: 20,
-                    color: _abi == o.$1
-                        ? Theme.of(context).colorScheme.primary
-                        : null,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          o.$2,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        Text(o.$3, style: const TextStyle(fontSize: 12)),
-                      ],
-                    ),
-                  ),
-                ],
+        for (final o in _abiOptions) _abiRow(context, o),
+        Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            key: const Key('abi_advanced'),
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: 4),
+            title: Text(
+              'خيارات متقدمة',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
+            children: [
+              for (final o in _advancedAbiOptions) _abiRow(context, o),
+            ],
           ),
+        ),
         const SizedBox(height: 8),
       ],
     );
   }
+
+  Widget _abiRow(BuildContext context, (ApkAbi, String, String) o) => InkWell(
+    key: Key('abi_${o.$1.wire}'),
+    onTap: _busy ? null : () => setState(() => _abi = o.$1),
+    borderRadius: BorderRadius.circular(10),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            _abi == o.$1
+                ? Icons.radio_button_checked
+                : Icons.radio_button_unchecked,
+            size: 20,
+            color:
+                _abi == o.$1 ? Theme.of(context).colorScheme.primary : null,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  o.$2,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(o.$3, style: const TextStyle(fontSize: 12)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   /// Asks before cancelling, then waits for the server's answer: the build
   /// comes back with its own state, so a build that already finished is shown
@@ -1013,7 +1037,9 @@ class _BuildButtonState extends State<_BuildButton> {
               : () => _run(() async {
                   await widget.store.startBuild(
                     app.id,
-                    abi: _abi,
+                    // An iOS build has no APK type: the picker is not even on
+                    // screen for it, so nothing about a processor is sent.
+                    abi: _target == BuildTarget.android ? _abi : ApkAbi.arm,
                     target: _target,
                   );
                   if (mounted) setState(() => _another = false);

@@ -620,7 +620,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
         _reviewCard(
           id: 'features',
           icon: Icons.widgets_outlined,
-          title: 'الفيتشرز',
+          title: 'المميزات',
           summary: dashCount(_components.length, dashFeatures),
           onEdit: () => setState(() => _step = 1),
           body: Column(

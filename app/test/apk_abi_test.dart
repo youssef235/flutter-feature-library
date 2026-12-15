@@ -40,7 +40,7 @@ Future<(AppsStore, MemoryAppsApi, AppProject)> _openApp(
     blank.evaluate().isNotEmpty ? blank : find.text('تطبيق فارغ'),
   );
   await tester.pump();
-  // The buttons carry the next step's name now («التالي — الفيتشرز»), so match
+  // The buttons carry the next step's name now («التالي — المميزات»), so match
   // the prefix, and walk until the name field is on screen.
   for (var i = 0; i < 5; i++) {
     if (find.byKey(const Key('wizard.name.field')).evaluate().isNotEmpty) {
@@ -62,17 +62,20 @@ Future<(AppsStore, MemoryAppsApi, AppProject)> _openApp(
 }
 
 void main() {
-  testWidgets('the build step offers three APK types, ARM selected', (
+  testWidgets('one APK type is offered, and it works on any phone', (
     tester,
   ) async {
     final (store, api, _) = await _openApp(tester);
     expect(find.byKey(const Key('abi_picker')), findsOneWidget);
-    expect(find.textContaining('موبايل ('), findsOneWidget);
-    expect(find.textContaining('محاكي ('), findsOneWidget);
-    expect(find.textContaining('مجمّعة ('), findsOneWidget);
+    // The owner reads one choice: a file that installs anywhere. The
+    // processor types are behind «خيارات متقدمة» and closed.
+    expect(find.text('APK جاهز للتثبيت'), findsOneWidget);
+    expect(find.textContaining('بيشتغل على أي موبايل'), findsOneWidget);
+    expect(find.byKey(const Key('abi_arm')), findsNothing);
+    expect(find.byKey(const Key('abi_emulator')), findsNothing);
     await tester.tap(find.byKey(const Key('start_build')));
     await tester.pump();
-    expect(api.lastAbi, ApkAbi.arm, reason: 'ARM is the default');
+    expect(api.lastAbi, ApkAbi.universal, reason: 'universal is the default');
     store.dispose();
   });
 
@@ -80,6 +83,9 @@ void main() {
     tester,
   ) async {
     final (store, api, _) = await _openApp(tester);
+    // The emulator build is an advanced choice: it has to be asked for.
+    await tester.tap(find.byKey(const Key('abi_advanced')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('abi_emulator')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('start_build')));
@@ -88,13 +94,17 @@ void main() {
     store.dispose();
   });
 
-  testWidgets('universal can be chosen too', (tester) async {
+  testWidgets('the smaller ARM build is still there, under the advanced', (
+    tester,
+  ) async {
     final (store, api, _) = await _openApp(tester);
-    await tester.tap(find.byKey(const Key('abi_universal')));
+    await tester.tap(find.byKey(const Key('abi_advanced')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('abi_arm')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('start_build')));
     await tester.pump();
-    expect(api.lastAbi, ApkAbi.universal);
+    expect(api.lastAbi, ApkAbi.arm);
     store.dispose();
   });
 }

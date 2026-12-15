@@ -41,7 +41,7 @@ void main() {
     // template is not one of them any more.
     await tester.tap(find.textContaining('متجر').first);
     await tester.pump();
-    await tester.tap(find.text('التالي — الفيتشرز'));
+    await tester.tap(find.text('التالي — المميزات'));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('التالي').last);
     await tester.pumpAndSettle();

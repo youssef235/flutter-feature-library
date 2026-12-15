@@ -862,6 +862,7 @@ class GlassField extends StatelessWidget {
     this.validator,
     this.fieldKey,
     this.trailing,
+    this.prefix,
     this.prefixText,
     this.inputFormatters,
     this.maxLength,
@@ -880,6 +881,10 @@ class GlassField extends StatelessWidget {
   final String? Function(String?)? validator;
   final Key? fieldKey;
   final Widget? trailing;
+
+  /// A widget that opens the field, before the text (the country key of a
+  /// phone number). It replaces [icon] when both are given.
+  final Widget? prefix;
   final String? prefixText;
 
   /// What the field accepts as it is typed (a phone field takes digits only),
@@ -926,9 +931,13 @@ class GlassField extends StatelessWidget {
               filled: true,
               fillColor: Midnight.glass,
               prefixText: prefixText,
-              prefixIcon: icon == null
+              prefixIcon: prefix ??
+                  (icon == null
+                      ? null
+                      : Icon(icon, size: 18, color: Midnight.muted)),
+              prefixIconConstraints: prefix == null
                   ? null
-                  : Icon(icon, size: 18, color: Midnight.muted),
+                  : const BoxConstraints(minWidth: 0, minHeight: 0),
               suffixIcon: trailing,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 14,

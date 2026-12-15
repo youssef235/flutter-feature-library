@@ -25,9 +25,17 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _identifier = TextEditingController();
+  // One controller per tab: switching from the phone tab to the email tab
+  // must not carry the number into the email field, and must not wipe what
+  // was typed on the other side either.
+  final _emailIdentifier = TextEditingController();
+  final _phoneIdentifier = TextEditingController();
   final _password = TextEditingController();
   late IdentifierMode _mode = widget.config.identifierMode;
+
+  /// The field of the tab that is open right now.
+  TextEditingController get _activeIdentifier =>
+      _mode == IdentifierMode.phone ? _phoneIdentifier : _emailIdentifier;
   bool _remember = true;
 
   bool get _canSwitchMode =>
@@ -36,7 +44,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    _identifier.dispose();
+    _emailIdentifier.dispose();
+    _phoneIdentifier.dispose();
     _password.dispose();
     super.dispose();
   }
@@ -46,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
     // A phone typed on an Arabic keyboard reaches the server as ASCII.
     context
         .read<AuthCubit>()
-        .signIn(normalizeDigits(_identifier.text.trim()), _password.text);
+        .signIn(normalizeDigits(_activeIdentifier.text.trim()), _password.text);
   }
 
   void _socialNotAvailable() {
@@ -96,7 +105,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  AuthIdentifierField(mode: _mode, controller: _identifier),
+                  AuthIdentifierField(
+                  // One field per tab: switching tabs must not carry the
+                  // other tab's text or its validation state across.
+                  key: ValueKey<IdentifierMode>(_mode),
+                  mode: _mode,
+                  controller: _activeIdentifier,
+                ),
                   AuthPasswordField(
                     fieldKey: const Key('auth.password'),
                     controller: _password,
