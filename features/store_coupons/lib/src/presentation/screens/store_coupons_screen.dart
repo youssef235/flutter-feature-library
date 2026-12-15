@@ -194,19 +194,26 @@ class _CouponCard extends StatelessWidget {
                       const SizedBox(height: MidnightSpace.x3),
                       Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: MidnightSpace.x2,
-                              vertical: MidnightSpace.x1,
-                            ),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Midnight.line),
-                            ),
-                            child: Text(
-                              coupon.code,
-                              style: MidnightType.micro.copyWith(
-                                color: Midnight.ink,
-                                fontWeight: FontWeight.w600,
+                          // A long code gives way instead of pushing the button
+                          // out of the card: the row never overflows, the code
+                          // ellipsises.
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: MidnightSpace.x2,
+                                vertical: MidnightSpace.x1,
+                              ),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Midnight.line),
+                              ),
+                              child: Text(
+                                coupon.code,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: MidnightType.micro.copyWith(
+                                  color: Midnight.ink,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),
