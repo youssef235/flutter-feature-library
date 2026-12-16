@@ -169,8 +169,7 @@ class DishPrice extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (old != null)
-          Text(
+        Text(
             old,
             maxLines: 1,
             style: MidnightType.meta.copyWith(

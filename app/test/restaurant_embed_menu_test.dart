@@ -15,7 +15,9 @@ void main() {
   testWidgets(
     'the restaurant embed shows the menu and a dish lands in the cart through the connector',
     (t) async {
-      t.view.physicalSize = const Size(390, 844);
+      // The restaurant home now stacks its shelves above the full list, so the
+      // phone surface has to be tall enough for the whole page to be built.
+      t.view.physicalSize = const Size(430, 2200);
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       final bus = EventBus();
@@ -47,7 +49,8 @@ void main() {
         await t.pump(const Duration(milliseconds: 200));
       }
       expect(catalog.cubit.state.status, CatalogStatus.ready);
-      expect(find.text('برجر كلاسيك'), findsOneWidget);
+      // The dish is on a shelf and again in the full list, on purpose.
+      expect(find.text('برجر كلاسيك'), findsWidgets);
       expect(t.takeException(), isNull);
       // The glue is the connector's: a dish event reaches the cart.
       bus.emit(
