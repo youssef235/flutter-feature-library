@@ -87,12 +87,20 @@ jobs:
           SIGNING_URL=$(python3 -c "import json,os;print((json.load(open(os.environ['GITHUB_EVENT_PATH'])).get('inputs') or {}).get('signing_url',''))")
           export SIGNING_URL
           python3 tools/apply_signing.py
-      - name: Write this app's google-services.json
-        if: ${{ inputs.google_services_b64 != '' }}
+      - name: Write this app's google-services.json, or leave the build without one
         shell: bash
         run: |
-          printf '%s' "${{ inputs.google_services_b64 }}" | base64 -d > app/android/app/google-services.json
-          python3 -c "import json,sys; d=json.load(open('app/android/app/google-services.json')); print('google-services packages:', [c['client_info']['android_client_info']['package_name'] for c in d.get('client',[])])"
+          if [ -n "${{ inputs.google_services_b64 }}" ]; then
+            printf '%s' "${{ inputs.google_services_b64 }}" | base64 -d > app/android/app/google-services.json
+            python3 -c "import json,sys; d=json.load(open('app/android/app/google-services.json')); print('google-services packages:', [c['client_info']['android_client_info']['package_name'] for c in d.get('client',[])])"
+          else
+            # No per-app config: the repository's own file belongs to other
+            # packages, and leaving it makes the Google Services plugin fail
+            # the build. Removing it makes the plugin skip, and the app builds
+            # without push notifications.
+            rm -f app/android/app/google-services.json
+            echo "no per-app google-services.json: this build has no push notifications"
+          fi
       - name: Build APK
         working-directory: app
         env:
