@@ -222,6 +222,11 @@ jobs:
           APP_ID: ${{ inputs.app_id }}
           LIB_SHA: ${{ steps.lib.outputs.sha }}
           ABI: ${{ inputs.abi }}
+          THEME_MODE: ${{ inputs.theme_mode }}
+          PRIMARY: ${{ inputs.primary_color }}
+          SECONDARY: ${{ inputs.secondary_color }}
+          FONT: ${{ inputs.font_family }}
+          CORNER: ${{ inputs.corner_scale }}
         run: |
           APK="app/build/app/outputs/flutter-apk/app-release.apk"
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt 2>/dev/null | sort -V | tail -1)
@@ -239,6 +244,11 @@ jobs:
             echo "library sha: $LIB_SHA"
             echo "app id: $APP_ID"
             echo "abi input: ${ABI:-arm}"
+            echo "theme mode: ${THEME_MODE:-light}"
+            echo "primary colour: ${PRIMARY:-the template's own default}"
+            echo "secondary colour: ${SECONDARY:-the template's own default}"
+            echo "font: ${FONT:-the design's own family}"
+            echo "corner scale: ${CORNER:-1}"
             echo "native ABIs: $(unzip -Z1 "$APK" 'lib/*/libapp.so' | cut -d/ -f2 | sort | tr '\n' ' ')"
             AAB="app/build/app/outputs/bundle/release/app-release.aab"
             echo "aab size bytes: $(stat -c %s "$AAB")"
