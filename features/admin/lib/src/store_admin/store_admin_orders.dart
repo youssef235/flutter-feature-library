@@ -107,8 +107,8 @@ class OrdersTab extends StatelessWidget {
         SalesSummary(orders: state.orders),
         Expanded(
           child: TablePage(
-            header: const [
-              Expanded(child: HeaderCell('الطلب')),
+            header: [
+              const Expanded(child: HeaderCell('الطلب')),
               HeaderCell('الإجمالي (${AppMoney.currency.symbol})', width: 110),
               HeaderCell('الحالة', width: 130),
               HeaderCell('', width: 56),

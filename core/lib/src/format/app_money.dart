@@ -143,8 +143,10 @@ abstract final class AppMoney {
         : '$text ${currency.symbol}';
   }
 
-  /// 1240 -> "١٬٢٤٠" (rating counts, sold counts, quantities).
-  static String count(num value) => amount(value);
+  /// 1240 -> "١٬٢٤٠" (rating counts, sold counts, quantities). A count is
+  /// not money, so it never takes the currency's decimals.
+  static String count(num value) =>
+      digits(_group(value.toStringAsFixed(0)));
 
   /// Groups a whole number's digits the way the app's script writes them.
   static String _group(String whole) {

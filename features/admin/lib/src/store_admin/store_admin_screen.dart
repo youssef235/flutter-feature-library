@@ -378,9 +378,9 @@ class _Products extends StatelessWidget {
                   : 'اضغط "منتج جديد" وأضف أول منتج.',
             )
           : TablePage(
-              header: const [
-                HeaderCell('', width: 48),
-                Expanded(child: HeaderCell('المنتج')),
+              header: [
+                const HeaderCell('', width: 48),
+                const Expanded(child: HeaderCell('المنتج')),
                 HeaderCell('السعر (${AppMoney.currency.symbol})', width: 110),
                 HeaderCell('اتباع', width: 90),
                 HeaderCell('', width: 56),
