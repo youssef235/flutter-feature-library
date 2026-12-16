@@ -228,6 +228,10 @@ jobs:
             --dart-define=BANNA_CURRENCY="$CURRENCY" \
             --dart-define=BANNA_LANGUAGE="$LANGUAGE"
       - name: Print proof (package id, label, versionName, size, library sha)
+        # Reporting only: this step reads the built files and writes the
+        # summary. It must never be able to fail a customer's build, which is
+        # what a shell quoting mistake in it did to two builds on 16 Dec.
+        continue-on-error: true
         env:
           APP_ID: ${{ inputs.app_id }}
           LIB_SHA: ${{ steps.lib.outputs.sha }}
@@ -255,9 +259,9 @@ jobs:
             echo "app id: $APP_ID"
             echo "abi input: ${ABI:-arm}"
             echo "theme mode: ${THEME_MODE:-light}"
-            echo "primary colour: ${PRIMARY:-the template's own default}"
-            echo "secondary colour: ${SECONDARY:-the template's own default}"
-            echo "font: ${FONT:-the design's own family}"
+            echo "primary colour: ${PRIMARY:-template default}"
+            echo "secondary colour: ${SECONDARY:-template default}"
+            echo "font: ${FONT:-design default}"
             echo "corner scale: ${CORNER:-1}"
             echo "native ABIs: $(unzip -Z1 "$APK" 'lib/*/libapp.so' | cut -d/ -f2 | sort | tr '\n' ' ')"
             AAB="app/build/app/outputs/bundle/release/app-release.aab"
