@@ -1,0 +1,26 @@
+name: net-check
+
+# Read-only: is the network from a GitHub-hosted runner healthy for the
+# repositories a build downloads from? Prints DNS, TLS and HTTP status for
+# each host, three times, and nothing else. Started by hand only.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: DNS, TLS and HTTP to the build's package hosts
+        run: |
+          for host in plugins.gradle.org repo.maven.apache.org services.gradle.org dl.google.com; do
+            echo "== $host"
+            getent hosts "$host" | head -3 || echo "DNS FAILED"
+            for i in 1 2 3; do
+              code=$(curl -s -o /dev/null -m 20 -w '%{http_code} dns=%{time_namelookup}s connect=%{time_connect}s tls=%{time_appconnect}s total=%{time_total}s' "https://$host/" || echo "curl failed")
+              echo "  try $i: $code"
+            done
+          done
