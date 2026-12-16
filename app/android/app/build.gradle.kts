@@ -2,9 +2,24 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-    // Google services runs last: it reads the Android plugin's variants and the
-    // app's google-services.json, so it cannot be declared before them.
-    id("com.google.gms.google-services")
+}
+
+// Google services runs last: it reads the Android plugin's variants and the
+// app's google-services.json, so it cannot be declared in the plugins block.
+//
+// It is applied only when this build actually has a config. A build the
+// platform sends no config for (its Firebase project was full, or the app is
+// not registered yet) must still produce an APK: without the plugin it simply
+// has no push notifications, instead of failing the whole build at
+// :app:processReleaseGoogleServices with "No matching client found for
+// package name".
+val bannaGoogleServices = file("google-services.json")
+if (bannaGoogleServices.exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.lifecycle(
+        "banna: no google-services.json for this build, so push notifications are off"
+    )
 }
 
 // The one place the app's package name lives. It must match the Android app
