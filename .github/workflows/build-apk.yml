@@ -101,6 +101,15 @@ jobs:
             rm -f app/android/app/google-services.json
             echo "no per-app google-services.json: this build has no push notifications"
           fi
+      - name: Warm the Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('app/android/**/*.gradle*', 'app/android/gradle/wrapper/gradle-wrapper.properties', 'app/pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - name: Build APK
         working-directory: app
         env:
@@ -140,20 +149,37 @@ jobs:
             TARGET="lib/main.dart"
             AUTH_MODE="platform"
           fi
-          flutter build apk --release -t "$TARGET" \
-            --target-platform "$PLATFORMS" \
-            --build-name="1.0.0-${LIB_SHA:0:7}${SUFFIX}" --build-number="$RUN_NUMBER" \
-            --dart-define=BANNA_AUTH_MODE="$AUTH_MODE" \
-            --dart-define=API_BASE_URL="$API_BASE_URL" \
-            --dart-define=BANNA_APP_ID="$APP_ID" \
-            --dart-define=BANNA_APP_NAME="$APP_NAME" \
-            --dart-define=BANNA_TEMPLATE="$TEMPLATE" \
-            --dart-define=BANNA_FEATURES="$FEATURES" \
-            --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
-            --dart-define=BANNA_PRIMARY="$PRIMARY" \
-            --dart-define=BANNA_SECONDARY="$SECONDARY" \
-            --dart-define=BANNA_FONT="$FONT" \
-            --dart-define=BANNA_RADIUS="$CORNER"
+          # One retry, and only for a network or repository failure: the build
+          # runner has failed a build with "Gradle threw an error while
+          # downloading artifacts from the network" and then built the same app
+          # fine a minute later. A red build for a download hiccup is not a
+          # real failure, so the same command runs once more before we say so.
+          apk_build() {
+            flutter build apk --release -t "$TARGET" \
+              --target-platform "$PLATFORMS" \
+              --build-name="1.0.0-${LIB_SHA:0:7}${SUFFIX}" --build-number="$RUN_NUMBER" \
+              --dart-define=BANNA_AUTH_MODE="$AUTH_MODE" \
+              --dart-define=API_BASE_URL="$API_BASE_URL" \
+              --dart-define=BANNA_APP_ID="$APP_ID" \
+              --dart-define=BANNA_APP_NAME="$APP_NAME" \
+              --dart-define=BANNA_TEMPLATE="$TEMPLATE" \
+              --dart-define=BANNA_FEATURES="$FEATURES" \
+              --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
+              --dart-define=BANNA_PRIMARY="$PRIMARY" \
+              --dart-define=BANNA_SECONDARY="$SECONDARY" \
+              --dart-define=BANNA_FONT="$FONT" \
+              --dart-define=BANNA_RADIUS="$CORNER"
+          }
+          set +e
+          apk_build 2>&1 | tee /tmp/apk-build.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ] && grep -qiE "error while downloading|Could not resolve|disabled due to earlier error|Connection reset|Read timed out|timed out" /tmp/apk-build.log; then
+            echo "::warning::the APK build failed on a network or repository error; retrying once"
+            sleep 20
+            apk_build 2>&1 | tee /tmp/apk-build.log
+            rc=${PIPESTATUS[0]}
+          fi
+          exit "$rc"
       - name: Build AAB (Play bundle)
         working-directory: app
         env:
