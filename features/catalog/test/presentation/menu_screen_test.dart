@@ -39,13 +39,20 @@ void main() {
       // and once as a list row (the reference screen has both).
       expect(find.text('برجر كلاسيك'), findsWidgets);
       expect(find.text('دبل تشيز برجر'), findsWidgets);
-      // A dish from another section stays out of the list; the home's
-      // "newly added" shelf is a separate thing and may show it.
-      expect(find.text('شاورما عربي'), findsNothing);
+      // The home opens on the whole menu, like the store home: a dish from
+      // another section is on it before any tab is tapped.
+      expect(find.text('شاورما عربي'), findsWidgets);
 
+      // Tapping a section narrows the list to it…
       await tester.tap(find.byKey(const Key('catalog.category.cat-drinks')));
       await tester.pump();
       expect(find.text('ميلك شيك لوتس'), findsWidgets);
+
+      // …and "الكل" brings the whole menu back.
+      await tester.tap(find.byKey(const Key('catalog.category.all')));
+      await tester.pump();
+      expect(find.text('برجر كلاسيك'), findsWidgets);
+      expect(cubit.state.isAllCategories, isTrue);
 
       await tester.tap(find.byKey(const Key('catalog.item.item-lotus-shake')));
       expect(tapped, ['item-lotus-shake']);
@@ -184,8 +191,9 @@ void main() {
           ),
         ),
       );
-      // A drink is not in the open burger tab; the search must still find it.
-      expect(find.text('شاورما عربي'), findsNothing);
+      // The whole menu is on the home, so a drink and a burger are both
+      // there; the search must narrow both from any tab.
+      expect(find.text('شاورما عربي'), findsWidgets);
 
       await tester.enterText(
         find.byKey(const Key('catalog.searchField')),
@@ -229,7 +237,10 @@ void main() {
       expect(find.text('مفيش صنف بالاسم ده.'), findsOneWidget);
     });
 
-    testWidgets('the home shows a newly added section', (tester) async {
+    testWidgets('the home shows the owner\'s offers and newest dishes', (
+      tester,
+    ) async {
+      useTallScreen(tester);
       final cubit = CatalogCubit(
         repository: const FakeCatalogRepository(),
         eventBus: EventBus(),
@@ -245,10 +256,12 @@ void main() {
         ),
       );
 
+      // The sample menu carries two dishes the owner put on offer and two he
+      // marked as newly added, so both shelves are on the home.
       expect(find.text('أضيف حديثًا'), findsOneWidget);
-      // No dish carries a price before a discount yet, so the deals shelf
-      // stays out instead of rendering an empty section.
-      expect(find.text('خصومات'), findsNothing);
+      expect(find.text('خصومات'), findsOneWidget);
+      expect(find.byKey(const Key('catalog.deal.item-double-cheese')), findsOneWidget);
+      expect(find.byKey(const Key('catalog.new.item-shawarma-arabi')), findsOneWidget);
     });
 
     testWidgets('a discounted dish opens the deals section', (tester) async {
@@ -270,6 +283,58 @@ void main() {
       expect(find.text('خصومات'), findsOneWidget);
       expect(find.byKey(const Key('catalog.deal.item-a')), findsOneWidget);
     });
+
+    testWidgets('a dish on offer shows what it costs and what it cost', (
+      tester,
+    ) async {
+      useTallScreen(tester);
+      final cubit = CatalogCubit(
+        repository: const FakeCatalogRepository(),
+        eventBus: EventBus(),
+      );
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: MenuScreen(onItemTap: (_) {}),
+          ),
+        ),
+      );
+
+      // دبل تشيز برجر: ١٢٥ دلوقتي و١٥٠ قبل الخصم، والاتنين مكتوبين.
+      expect(find.text(AppMoney.price(125)), findsWidgets);
+      expect(find.text(AppMoney.price(150)), findsWidgets);
+    });
+
+    testWidgets('the order chips put the cheapest dish first', (tester) async {
+      useTallScreen(tester);
+      final cubit = CatalogCubit(
+        repository: const FakeCatalogRepository(),
+        eventBus: EventBus(),
+      );
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: MenuScreen(onItemTap: (_) {}),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('catalog.sort.cheapest')));
+      await tester.pump();
+
+      expect(cubit.state.sort, CatalogSort.cheapest);
+      expect(cubit.state.sortedItems.first.id, 'item-cheese-fries');
+
+      await tester.tap(find.byKey(const Key('catalog.sort.dearest')));
+      await tester.pump();
+      expect(cubit.state.sortedItems.first.id, 'item-double-cheese');
+    });
   });
 }
 
@@ -277,7 +342,6 @@ void main() {
 /// price before the discount, so the deals shelf has something to show.
 class _DiscountedMenuRepository implements CatalogRepository {
   const _DiscountedMenuRepository();
-
   @override
   Future<RestaurantMenu> menuOf(String restaurantId) async =>
       const RestaurantMenu(

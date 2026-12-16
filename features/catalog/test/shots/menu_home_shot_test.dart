@@ -55,12 +55,15 @@ void main() {
     tester.view.physicalSize = const Size(430, 1500);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    // The generated app's own look: light, with the restaurant tint.
+    MidnightThemeConfig.light = true;
+    addTearDown(MidnightThemeConfig.reset);
     await tester.pumpWidget(
       RepaintBoundary(
         key: const Key('shot'),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(fontFamily: 'Alexandria'),
+          theme: Midnight.theme(MidnightTint.amber),
           home: BlocProvider.value(
             value: cubit,
             child: MenuScreen(onItemTap: (_) {}),
