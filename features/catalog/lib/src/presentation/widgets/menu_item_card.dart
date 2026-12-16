@@ -65,12 +65,7 @@ class MenuItemCard extends StatelessWidget {
                           ),
                         ],
                         const SizedBox(height: 5),
-                        Text(
-                          catalogPrice(item.price),
-                          style: MidnightType.price.copyWith(
-                            color: Midnight.action,
-                          ),
-                        ),
+                        DishPrice(item: item),
                       ],
                     ),
                   ),

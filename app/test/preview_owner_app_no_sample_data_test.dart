@@ -77,7 +77,8 @@ void main() {
 
   testWidgets('a template preview before the app exists still shows the '
       'template', (t) async {
-    t.view.physicalSize = const Size(390, 844);
+    // Tall enough for the restaurant home's shelves plus the full list.
+    t.view.physicalSize = const Size(430, 2200);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
@@ -93,7 +94,7 @@ void main() {
 
     // The wizard has no app yet: the template's own sample data is the
     // honest thing to show there, and the line above it says so.
-    expect(find.text('برجر كلاسيك'), findsOneWidget);
+    expect(find.text('برجر كلاسيك'), findsWidgets);
     expect(find.byKey(const Key('embed.failed')), findsNothing);
   });
 

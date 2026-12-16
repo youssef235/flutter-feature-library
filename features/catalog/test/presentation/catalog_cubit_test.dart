@@ -15,12 +15,41 @@ void main() {
       );
     });
 
-    test('load fills the menu and selects the first category', () async {
+    test('load fills the menu and opens on the whole menu', () async {
       await cubit.load(FakeCatalogRepository.sampleRestaurantId);
 
       expect(cubit.state.status, CatalogStatus.ready);
-      expect(cubit.state.selectedCategoryId, 'cat-burger');
-      expect(cubit.state.visibleItems, hasLength(2));
+      // The home is the whole menu, like the store home; a section tab is the
+      // customer's own narrowing.
+      expect(cubit.state.selectedCategoryId, isNull);
+      expect(cubit.state.visibleItems, hasLength(5));
+    });
+
+    test('selectAll goes back to the whole menu', () async {
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
+      cubit.selectCategory('cat-drinks');
+
+      cubit.selectAll();
+
+      expect(cubit.state.selectedCategoryId, isNull);
+      expect(cubit.state.visibleItems, hasLength(5));
+    });
+
+    test('the offers and the new dishes are read from the menu flags', () async {
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
+
+      expect(
+        cubit.state.discountedItems.map((i) => i.id),
+        containsAll(['item-double-cheese', 'item-cheese-fries']),
+      );
+      expect(
+        cubit.state.newItems.map((i) => i.id),
+        containsAll(['item-shawarma-arabi', 'item-lotus-shake']),
+      );
+      // A dish is on offer only when the price before it is really higher.
+      final fries = cubit.state.discountedItems
+          .firstWhere((i) => i.id == 'item-cheese-fries');
+      expect(fries.discountPercent, 22);
     });
 
     test('selectCategory filters the visible items', () async {

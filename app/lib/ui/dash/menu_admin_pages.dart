@@ -708,11 +708,18 @@ class _MenuItemFormState extends State<_MenuItemForm> {
   late final _description = TextEditingController(
     text: widget.item?.description ?? '',
   );
+  late final _oldPrice = TextEditingController(
+    text: widget.item?.oldPrice == null
+        ? ''
+        : widget.item!.oldPrice!.toStringAsFixed(0),
+  );
+  late bool _isNew = widget.item?.isNew ?? false;
   late String? _categoryId =
       widget.item?.categoryId ?? widget.initialCategory;
   late String? _imageUrl = widget.item?.imageUrl;
   String? _nameError;
   String? _priceError;
+  String? _oldPriceError;
   String? _categoryError;
   bool _busy = false;
 
@@ -720,6 +727,7 @@ class _MenuItemFormState extends State<_MenuItemForm> {
   void dispose() {
     _name.dispose();
     _price.dispose();
+    _oldPrice.dispose();
     _description.dispose();
     super.dispose();
   }
@@ -741,6 +749,15 @@ class _MenuItemFormState extends State<_MenuItemForm> {
       _categoryError = 'اختار قسم من أقسام المنيو';
       bad = true;
     }
+    // A price before the discount is optional; when it is there it must be
+    // higher than the price, or it is not a discount at all.
+    final oldText = _oldPrice.text.trim().replaceAll(',', '.');
+    final oldPrice = oldText.isEmpty ? null : double.tryParse(oldText);
+    if (oldText.isNotEmpty &&
+        (price == null || oldPrice == null || oldPrice <= price)) {
+      _oldPriceError = 'السعر قبل الخصم لازم يكون أعلى من السعر';
+      bad = true;
+    }
     if (bad) {
       setState(() {});
       return;
@@ -749,6 +766,7 @@ class _MenuItemFormState extends State<_MenuItemForm> {
       _busy = true;
       _nameError = null;
       _priceError = null;
+      _oldPriceError = null;
       _categoryError = null;
     });
     final body = <String, dynamic>{
@@ -758,6 +776,9 @@ class _MenuItemFormState extends State<_MenuItemForm> {
           _description.text.trim().isEmpty ? null : _description.text.trim(),
       'pricePounds': price,
       'imageUrl': (_imageUrl ?? '').isEmpty ? null : _imageUrl,
+      // Sent every time so clearing the field really clears the discount.
+      'oldPrice': oldPrice,
+      'isNew': _isNew,
     };
     try {
       final item = widget.item;
@@ -864,6 +885,46 @@ class _MenuItemFormState extends State<_MenuItemForm> {
                 error: _priceError,
                 required: true,
                 keyboard: TextInputType.number,
+              ),
+              const SizedBox(height: 14),
+              StoreField(
+                t: t,
+                label: 'السعر قبل الخصم (اختياري)',
+                controller: _oldPrice,
+                error: _oldPriceError,
+                keyboard: TextInputType.number,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'لو كتبت رقم أعلى من السعر، الصنف يظهر في «خصومات» على هوم التطبيق.',
+                style: t.p(11, FontWeight.w400, t.muted),
+              ),
+              const SizedBox(height: 14),
+              GestureDetector(
+                onTap: () => setState(() => _isNew = !_isNew),
+                behavior: HitTestBehavior.opaque,
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: Checkbox(
+                        value: _isNew,
+                        onChanged: (v) => setState(() => _isNew = v ?? false),
+                        materialTapTargetSize:
+                            MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'جديد — يظهر في «أضيف حديثًا» على هوم التطبيق',
+                        style: t.p(11.5, FontWeight.w500, t.ink),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 14),
               StoreField(

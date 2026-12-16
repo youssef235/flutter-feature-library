@@ -120,6 +120,7 @@ final class MenuItem {
     this.extras = const [],
     this.iconKey,
     this.imageUrl,
+    this.isNew = false,
   });
 
   final String id;
@@ -131,6 +132,19 @@ final class MenuItem {
   /// The price before the discount. Null when the dish is not discounted,
   /// and null for every dish until the backend sends the field.
   final double? originalPrice;
+
+  /// The owner marked the dish as newly added in the dashboard, so the home's
+  /// "أضيف حديثًا" shelf shows it. False when the backend sends no flag.
+  final bool isNew;
+
+  /// The dish is on offer: it has a price before the discount that is higher
+  /// than what the customer pays.
+  bool get isDiscounted =>
+      originalPrice != null && originalPrice! > price;
+
+  /// Whole-percent discount like 32, or null when the dish has none.
+  int? get discountPercent =>
+      isDiscounted ? ((1 - price / originalPrice!) * 100).round() : null;
 
   final String? iconKey;
   final String? imageUrl;
