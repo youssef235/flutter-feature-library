@@ -1170,7 +1170,7 @@ class _ProductCard extends StatelessWidget {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              formatAmount(oldPrice!),
+                              formatAmount(oldPrice),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: MidnightType.meta.copyWith(

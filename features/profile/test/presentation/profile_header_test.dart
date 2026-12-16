@@ -1,4 +1,3 @@
-import 'package:app_core/app_core.dart';
 import 'package:feature_profile/src/domain/entities/user_profile.dart';
 import 'package:feature_profile/src/presentation/widgets/profile_header.dart';
 import 'package:flutter_test/flutter_test.dart';
