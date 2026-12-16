@@ -169,7 +169,7 @@ class _FavoriteCard extends StatelessWidget {
               // ellipsises rather than overflowing the card.
               Flexible(
                 child: Text(
-                  '${_ar(item.price.round().toString())} ج.م',
+                  AppMoney.price(item.price),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

@@ -5,24 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/store_order.dart';
 import '../cubit/store_orders_cubit.dart';
 
-/// Western digits -> Arabic-Indic, matching the designs' numbers.
-/// Local copy: features never import each other (rule 11).
-String arabicDigits(String value) {
-  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : d[i];
-  }).join();
-}
+/// The app's digits, from its own language setting.
+String arabicDigits(String value) => AppMoney.digits(value);
 
-/// 4292 -> "٤٬٢٩٢ ج.م" — one currency format on every screen.
-String formatPrice(num price) {
-  final grouped = price.round().toString().replaceAllMapped(
-    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-    (m) => '${m[1]}٬',
-  );
-  return '${arabicDigits(grouped)} ج.م';
-}
+/// A price in the app's own currency.
+String formatPrice(num price) => AppMoney.price(price);
 
 /// Product thumbnail icon from the catalog id (local, rule 11).
 IconData storeOrderProductIcon(String id) {

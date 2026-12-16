@@ -1,21 +1,14 @@
-/// Western digits -> Arabic-Indic, matching the designs' numbers. The
-/// decimal point stays a plain dot: ٤.٩, not ٤٫٩.
-String bookingArabicDigits(String value) {
-  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    if (c == '.') return '.';
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : digits[i];
-  }).join();
-}
+import 'package:app_core/app_core.dart';
+
+/// The app's digits. The decimal point stays a plain dot: ٤.٩, not ٤٫٩.
+String bookingArabicDigits(String value) => AppMoney.digits(value);
 
 /// ٤.٩ style rating.
 String bookingArabicRating(double rating) =>
     bookingArabicDigits(rating.toStringAsFixed(1));
 
-/// ٨٠ ج style price.
-String bookingArabicPrice(int priceEgp) =>
-    '${bookingArabicDigits('$priceEgp')} ج.م';
+/// A price in the app's own currency.
+String bookingArabicPrice(int amount) => AppMoney.price(amount);
 
 /// ٤٥ دقيقة style duration.
 String bookingArabicDuration(int durationMin) =>

@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../apps_store.dart';
@@ -530,7 +532,7 @@ class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
                 t: t,
                 label: 'الشروط (اختياري)',
                 controller: _terms,
-                hint: 'حد أدنى ٢٠٠ ج.م',
+                hint: 'حد أدنى ٢٠٠ ${AppMoney.currency.symbol}',
                 keyName: 'coupon.terms',
                 enabled: !_saving,
               ),
@@ -555,7 +557,7 @@ class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
                     flex: 2,
                     child: _CouponField(
                       t: t,
-                      label: 'أقصى خصم ج.م (اختياري)',
+                      label: 'أقصى خصم ${AppMoney.currency.symbol} (اختياري)',
                       controller: _cap,
                       hint: '100',
                       keyName: 'coupon.maxDiscount',
@@ -828,7 +830,7 @@ class _CouponEditDialogState extends State<_CouponEditDialog> {
               t: t,
               label: 'الشروط',
               controller: _terms,
-              hint: 'حد أدنى ٢٠٠ ج.م',
+              hint: 'حد أدنى ٢٠٠ ${AppMoney.currency.symbol}',
               keyName: 'coupon.edit.terms',
             ),
             const SizedBox(height: 10),
@@ -848,7 +850,7 @@ class _CouponEditDialogState extends State<_CouponEditDialog> {
                 Expanded(
                   child: _CouponField(
                     t: t,
-                    label: 'أقصى خصم ج.م',
+                    label: 'أقصى خصم ${AppMoney.currency.symbol}',
                     controller: _cap,
                     hint: '100',
                     keyName: 'coupon.edit.maxDiscount',

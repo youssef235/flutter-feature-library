@@ -1160,7 +1160,7 @@ class _ProductCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 3),
                         Text(
-                          'ج.م',
+                          AppMoney.currency.symbol,
                           style: MidnightType.badge.copyWith(
                             fontWeight: FontWeight.w500,
                             color: Midnight.brandText,
@@ -1170,7 +1170,7 @@ class _ProductCard extends StatelessWidget {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              formatAmount(oldPrice!),
+                              formatAmount(oldPrice),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: MidnightType.meta.copyWith(
@@ -1319,7 +1319,7 @@ class _WideProductCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 3),
                         Text(
-                          'ج.م',
+                          AppMoney.currency.symbol,
                           style: MidnightType.micro.copyWith(
                             color: Midnight.muted,
                             letterSpacing: 0,

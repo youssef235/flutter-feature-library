@@ -539,7 +539,7 @@ class _DesignSectionState extends State<DesignSection> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'ج.م ١٬٤٩٩',
+                      AppMoney.price(1499),
                       style: TextStyle(
                         fontFamily: _fontFamily,
                         color: accent,

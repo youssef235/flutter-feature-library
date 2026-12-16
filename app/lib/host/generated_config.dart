@@ -32,6 +32,13 @@ class GeneratedConfig {
   static const _font = String.fromEnvironment('BANNA_FONT');
   static const _radius = String.fromEnvironment('BANNA_RADIUS');
 
+  /// The app's own money and language, chosen by its owner in the dashboard
+  /// and passed into the build by the platform's workflow. Empty in a build
+  /// that predates the setting: [AppMoney]'s defaults (EGP, Egyptian Arabic)
+  /// then render exactly what the app rendered before.
+  static const _currency = String.fromEnvironment('BANNA_CURRENCY');
+  static const _language = String.fromEnvironment('BANNA_LANGUAGE');
+
   /// The families an owner can choose, and the corner rule, live in the theme
   /// layer so the platform preview and the generated app read one list.
   static void applyFont(String id) => MidnightLook.applyFont(id);
@@ -146,7 +153,12 @@ class GeneratedConfig {
 
   /// Applies the app's chosen colours before any feature builds. Generated
   /// apps default to a light, neutral look.
+  /// The app's money style, before the first price is drawn.
+  static void applyMoney() =>
+      AppMoney.apply(currencyCode: _currency, languageCode: _language);
+
   static void applyTheme() {
+    applyMoney();
     applyFont(_font);
     applyRadius(_radius);
     MidnightThemeConfig.apply({

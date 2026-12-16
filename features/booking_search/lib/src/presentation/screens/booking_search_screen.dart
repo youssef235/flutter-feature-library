@@ -195,7 +195,7 @@ class BookingSearchScreen extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Text(
-                                      'من ${arabicDigits('${v.fromEgp}')} ج.م',
+                                      'من ${AppMoney.price(v.fromEgp)}',
                                       style: TextStyle(
                                         color: _accent,
                                         fontWeight: FontWeight.w900,

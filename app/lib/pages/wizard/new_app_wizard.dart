@@ -88,6 +88,12 @@ class _NewAppWizardState extends State<NewAppWizard> {
   bool _advancedOpen = false;
   bool _lookOpen = false;
   String _font = '';
+  /// The app's own money and language. Preselected to the platform default
+  /// (EGP, Egyptian Arabic) so a new app says what it is instead of leaving
+  /// the reader to guess, and so the wizard's preview shows the same money
+  /// the build will.
+  String _currency = AppCurrency.egp.code;
+  String _language = AppLanguage.arabicEgypt.code;
   String _radius = '';
 
   /// Picks a square image of at least 512px, uploads it, and keeps the URL to
@@ -240,6 +246,8 @@ class _NewAppWizardState extends State<NewAppWizard> {
             'backgroundColor': ?_backgroundHex,
             if (_font.isNotEmpty) 'fontFamily': _font,
             if (_radius.isNotEmpty) 'radiusScale': _radius,
+            'currency': _currency,
+            'language': _language,
           },
         );
         if (_iconUrl != null) {
@@ -1450,6 +1458,57 @@ class _NewAppWizardState extends State<NewAppWizard> {
                   chosen: (_radius.isEmpty ? '1' : _radius) == r.$1,
                   onTap: () => setState(() => _radius = r.$1),
                 ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              Text(
+                'العملة',
+                style: TextStyle(
+                  color: Pui.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              for (final c in AppCurrency.all)
+                _lookChip(
+                  '${c.symbol}  ${c.code}',
+                  chosen: _currency == c.code,
+                  onTap: () => setState(() => _currency = c.code),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              Text(
+                'اللغة',
+                style: TextStyle(
+                  color: Pui.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              for (final l in AppLanguage.values)
+                if (l == AppLanguage.english)
+                  _lookChip(
+                    'English · قريبًا',
+                    chosen: false,
+                    onTap: () {},
+                  )
+                else
+                  _lookChip(
+                    l.label,
+                    chosen: _language == l.code,
+                    onTap: () => setState(() => _language = l.code),
+                  ),
             ],
           ),
           const SizedBox(height: 2),

@@ -282,7 +282,7 @@ class RatingScreen extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsetsDirectional.only(end: 8),
                             child: _tip(
-                              '${_ar('${tip.toInt()}')} ج.م',
+                              AppMoney.price(tip),
                               state.tipAmount == tip,
                               () => cubit.setTip(tip),
                               Key('rating.tip.${tip.toInt()}'),

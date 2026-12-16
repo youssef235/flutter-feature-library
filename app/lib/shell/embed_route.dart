@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:app_core/app_core.dart';
+
 import '../presets/presets.dart';
 import 'preview_shell.dart';
 
@@ -90,11 +92,20 @@ class EmbedRoute {
   /// path or an empty app.
   static final RegExp _appId = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$');
 
+  /// The currency codes a preview URL may carry. The list itself lives in
+  /// [AppCurrency]; this only rejects anything that is not one of them, so a
+  /// crafted URL cannot name a currency the app cannot render.
+  static final Set<String> _currencies = {
+    for (final currency in AppCurrency.all) currency.code,
+  };
+
   /// `look` keys and the settings keys they come from.
   static const lookKeys = <String, String>{
     'f': 'fontFamily',
     'r': 'radiusScale',
     'm': 'themeMode',
+    'cur': 'currency',
+    'lang': 'language',
     'p': 'primaryColor',
     's': 'secondaryColor',
     'c': 'cardColor',
@@ -119,6 +130,15 @@ class EmbedRoute {
         continue;
       } else if (e.key == 'm') {
         if (v == 'light' || v == 'dark') out['m'] = v;
+      } else if (e.key == 'cur') {
+        if (_currencies.contains(v.toUpperCase())) {
+          out['cur'] = v.toUpperCase();
+        }
+      } else if (e.key == 'lang') {
+        final language = AppLanguage.byCode(v);
+        if (language.code.toLowerCase() == v.toLowerCase()) {
+          out['lang'] = language.code;
+        }
       } else if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(v)) {
         out[e.key] = v.toUpperCase();
       }
@@ -247,6 +267,15 @@ class EmbedRoute {
           if (v == null) continue;
           if (k == 'm') {
             if (v == 'light' || v == 'dark') look[k] = v;
+          } else if (k == 'cur') {
+            if (_currencies.contains(v.toUpperCase())) {
+              look[k] = v.toUpperCase();
+            }
+          } else if (k == 'lang') {
+            final language = AppLanguage.byCode(v);
+            if (language.code.toLowerCase() == v.toLowerCase()) {
+              look[k] = language.code;
+            }
           } else if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(v)) {
             look[k] = v.toUpperCase();
           }

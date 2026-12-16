@@ -56,6 +56,9 @@ class BuildConfig {
   );
   static const _features = String.fromEnvironment('BANNA_FEATURES');
 
+  static const _currency = String.fromEnvironment('BANNA_CURRENCY');
+  static const _language = String.fromEnvironment('BANNA_LANGUAGE');
+
   static const _themeMode = String.fromEnvironment('BANNA_THEME_MODE');
   static const _primary = String.fromEnvironment('BANNA_PRIMARY');
   static const _secondary = String.fromEnvironment('BANNA_SECONDARY');
@@ -84,6 +87,12 @@ class BuildConfig {
     MidnightThemeConfig.apply(colors);
     MidnightLook.applyFont(look['f']);
     MidnightLook.applyRadius(look['r']);
+    // The previewed app's own money and language, so a price in the preview
+    // is written the way the built app writes it.
+    AppMoney.apply(
+      currencyCode: look['cur'] ?? _currency,
+      languageCode: look['lang'] ?? _language,
+    );
     // Dark mode is hidden (platform_flags.dart): a preview always renders the
     // light look, whatever an older app's saved theme says.
     final mode = darkModeEnabled ? look['m'] : 'light';
@@ -96,6 +105,7 @@ class BuildConfig {
 
   /// Applies the app's chosen colors before any feature builds.
   static void applyTheme() {
+    AppMoney.apply(currencyCode: _currency, languageCode: _language);
     MidnightThemeConfig.apply({
       'primaryColor': _primary,
       'secondaryColor': _secondary,
