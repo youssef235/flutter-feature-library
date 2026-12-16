@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -107,7 +109,7 @@ class OrdersTab extends StatelessWidget {
           child: TablePage(
             header: const [
               Expanded(child: HeaderCell('الطلب')),
-              HeaderCell('الإجمالي (ج.م)', width: 110),
+              HeaderCell('الإجمالي (${AppMoney.currency.symbol})', width: 110),
               HeaderCell('الحالة', width: 130),
               HeaderCell('', width: 56),
             ],

@@ -1,11 +1,7 @@
-/// Western digits -> Arabic-Indic (duplicated per rule 11).
-String myBookingsDigits(String value) {
-  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : digits[i];
-  }).join();
-}
+import 'package:app_core/app_core.dart';
 
-/// ٣٠ ج style price.
-String myBookingsPrice(int egp) => '${myBookingsDigits('$egp')} ج.م';
+/// The app's digits: Arabic-Indic in an Arabic app, Latin in an English one.
+String myBookingsDigits(String value) => AppMoney.digits(value);
+
+/// A price in the app's own currency.
+String myBookingsPrice(int amount) => AppMoney.price(amount);

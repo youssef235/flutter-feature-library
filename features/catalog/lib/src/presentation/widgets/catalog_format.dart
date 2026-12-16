@@ -3,18 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/menu.dart';
 
-/// Western digits -> Arabic-Indic, matching the designs' numbers.
-String catalogDigits(String value) {
-  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : d[i];
-  }).join();
-}
+/// The app's digits, from its own language setting.
+String catalogDigits(String value) => AppMoney.digits(value);
 
-/// 85 -> "٨٥ ج".
-String catalogPrice(num price) =>
-    '${catalogDigits(price.round().toString())} ج.م';
+/// A price in the app's own currency.
+String catalogPrice(num price) => AppMoney.price(price);
 
 /// 4.9 with 350 reviews -> "٤.٩ (٣٥٠)"; one decimal, Arabic digits, and the
 /// count only when there is one.

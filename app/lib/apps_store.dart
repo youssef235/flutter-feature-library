@@ -1191,6 +1191,45 @@ class AppsStore extends ChangeNotifier {
   Map<String, dynamic> _settingsWith(AppProject app, List<String> components) =>
       {...app.settings, 'template': app.templateId, 'features': components};
 
+  /// Saves the app's currency and language. They are the app's own: every
+  /// price and every number in the built app is written with them, and the
+  /// build reads them from the app's settings. An empty value clears the key,
+  /// so the app falls back to the platform default (EGP, Egyptian Arabic)
+  /// instead of carrying a setting nobody chose.
+  Future<void> setMoney(
+    String id, {
+    String? currency,
+    String? language,
+  }) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    if (app == null || uid == null || api == null) return;
+    final settings = _settingsWith(app, app.components);
+    for (final entry in {'currency': currency, 'language': language}.entries) {
+      final v = entry.value?.trim();
+      if (v == null) continue;
+      if (v.isEmpty) {
+        settings.remove(entry.key);
+      } else {
+        settings[entry.key] = v;
+      }
+    }
+    try {
+      final saved = await api.update(
+        uid,
+        id,
+        name: app.name,
+        settings: settings,
+      );
+      app.settings = saved.settings;
+      _log('اتغيّرت عملة «${app.name}» ولغته', 'edited');
+      notifyListeners();
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
   /// Saves the app's own dashboard: which pages it shows, in which order, and
   /// what each page is called. The app's settings carry it, so the dashboard
   /// config for this app is built from its own words, not a shared default.

@@ -6,23 +6,12 @@ import '../../domain/entities/store_payment.dart';
 import '../cubit/store_payment_cubit.dart';
 import '../widgets/payment_status_panel.dart';
 
-/// Western digits -> Arabic-Indic, matching the designs' numbers.
-/// Local copy: features never import each other (rule 11).
-String _digits(String value) {
-  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : d[i];
-  }).join();
-}
+/// The app's digits, from its own language setting.
+String _digits(String value) => AppMoney.digits(value);
 
-String _price(num price) {
-  final grouped = price.round().toString().replaceAllMapped(
-    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-    (m) => '${m[1]}٬',
-  );
-  return '${_digits(grouped)} ج.م';
-}
+/// A price in the app's own currency. The provider itself is told the
+/// currency in the payment request, not here.
+String _price(num price) => AppMoney.price(price);
 
 String _monthsLabel(int months) => switch (months) {
   2 => 'شهرين',

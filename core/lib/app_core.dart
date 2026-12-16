@@ -27,3 +27,4 @@ export 'src/theme/semantic_colors.dart';
 export 'src/theme/content_media.dart';
 export 'src/theme/app_icons.dart';
 export 'src/resolver/resolver.dart';
+export 'src/format/app_money.dart';

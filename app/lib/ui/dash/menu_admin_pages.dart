@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../apps_api.dart';
@@ -541,7 +543,7 @@ class _DashMenuItemsPageState extends State<DashMenuItemsPage> {
           ),
         ),
         Text(
-          '${item.price.toStringAsFixed(0)} ج.م',
+          AppMoney.price(item.price),
           style: t.p(12.5, FontWeight.w600, t.ink),
         ),
         const SizedBox(width: 16),

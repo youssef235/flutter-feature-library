@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -379,7 +381,7 @@ class _Products extends StatelessWidget {
               header: const [
                 HeaderCell('', width: 48),
                 Expanded(child: HeaderCell('المنتج')),
-                HeaderCell('السعر (ج.م)', width: 110),
+                HeaderCell('السعر (${AppMoney.currency.symbol})', width: 110),
                 HeaderCell('اتباع', width: 90),
                 HeaderCell('', width: 56),
               ],
