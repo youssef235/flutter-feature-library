@@ -101,10 +101,15 @@ Future<void> _pumpLogin(
   WidgetTester tester, {
   required AuthRepository repository,
   required GoogleSignInPort google,
+  Stream<bool> Function()? chooserFocus,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
-      home: PlatformLoginPage(auth: _auth(repository), google: google),
+      home: PlatformLoginPage(
+        auth: _auth(repository),
+        google: google,
+        chooserFocus: chooserFocus,
+      ),
     ),
   );
   await tester.pump();
@@ -256,6 +261,78 @@ void main() {
     expect(
       find.textContaining(const AuthCopy(true).googleTimeout),
       findsNothing,
+    );
+  });
+
+  /// The live page used to put «بندخل…» on the button whenever the window lost
+  /// focus - a click into Google's frame, another app, the Windows key - and
+  /// leave it there when the focus never came back. The cover now has a
+  /// ceiling: a focus change that no token follows ends in words and a retry.
+  testWidgets('a focus change with no token ends the busy cover', (
+    tester,
+  ) async {
+    final chooser = StreamController<bool>.broadcast();
+    addTearDown(chooser.close);
+    final google = _FakeGoogle(usesSdk: true);
+    await _pumpLogin(
+      tester,
+      repository: _Repo(),
+      google: google,
+      chooserFocus: () => chooser.stream,
+    );
+
+    chooser.add(true);
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      find.byKey(const Key('auth.social.google.busy')),
+      findsOneWidget,
+      reason: 'a press shows «بندخل…» while Google has the focus',
+    );
+
+    await tester.pump(const Duration(seconds: 21));
+    await tester.pump();
+
+    expect(
+      find.byKey(const Key('auth.social.google.busy')),
+      findsNothing,
+      reason: 'no token arrived, so the cover comes off',
+    );
+    expect(
+      find.textContaining(const AuthCopy(true).googleTimeout),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('auth.social.google.retry')), findsOneWidget);
+  });
+
+  testWidgets('the focus coming back takes the cover off by itself', (
+    tester,
+  ) async {
+    final chooser = StreamController<bool>.broadcast();
+    addTearDown(chooser.close);
+    final google = _FakeGoogle(usesSdk: true);
+    await _pumpLogin(
+      tester,
+      repository: _Repo(),
+      google: google,
+      chooserFocus: () => chooser.stream,
+    );
+
+    chooser.add(true);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('auth.social.google.busy')), findsOneWidget);
+
+    chooser.add(false);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pump();
+
+    expect(
+      find.byKey(const Key('auth.social.google.busy')),
+      findsNothing,
+      reason: 'a chooser that closed without a token is not a sign-in',
     );
   });
 
