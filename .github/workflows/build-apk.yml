@@ -112,6 +112,30 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('app/android/**/*.gradle*', 'app/android/gradle/wrapper/gradle-wrapper.properties', 'app/pubspec.lock') }}
           restore-keys: |
             gradle-${{ runner.os }}-
+      - name: Warm the Gradle plugin and dependency cache first
+        # The plugin portal and Maven Central fail intermittently from the
+        # build runner ("Gradle threw an error while downloading artifacts
+        # from the network", "Repository ... is disabled due to earlier
+        # error"). Retrying the whole build is not enough: once a repository
+        # is marked disabled inside a build, that build cannot recover. So the
+        # downloads happen here, in their own retry loop, before the build
+        # that matters starts. A failure here is not a failure of the build:
+        # the build then runs exactly as it did before this step existed.
+        continue-on-error: true
+        working-directory: app/android
+        run: |
+          chmod +x ./gradlew || true
+          for attempt in 1 2 3 4 5; do
+            echo "warm-up attempt $attempt"
+            if ./gradlew help --console=plain -q; then
+              echo "gradle plugins and dependencies are cached"
+              exit 0
+            fi
+            echo "warm-up attempt $attempt failed; waiting before the next one"
+            sleep $((attempt * 15))
+          done
+          echo "::warning::the Gradle warm-up did not finish; the build runs online as before"
+
       - name: Build APK
         working-directory: app
         env:
