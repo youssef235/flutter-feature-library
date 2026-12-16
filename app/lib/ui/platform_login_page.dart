@@ -70,12 +70,22 @@ class PlatformSky extends CustomPainter {
 /// login screen of the auth feature. It talks to the feature's cubit like
 /// that screen does and keeps its keys.
 class PlatformLoginPage extends StatefulWidget {
-  const PlatformLoginPage({super.key, required this.auth, this.google});
+  const PlatformLoginPage({
+    super.key,
+    required this.auth,
+    this.google,
+    this.chooserFocus,
+  });
 
   final AuthFeature auth;
 
   /// Google sign-in; a test passes a fake, production leaves it null.
   final GoogleSignInPort? google;
+
+  /// How the page learns that the window's focus moved. Production watches the
+  /// browser window; a test hands it a stream it can steer, so the busy cover
+  /// can be tested without a browser.
+  final Stream<bool> Function()? chooserFocus;
 
   @override
   State<PlatformLoginPage> createState() => _PlatformLoginPageState();
@@ -101,6 +111,10 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
   StreamSubscription<bool>? _chooserWatch;
   Timer? _graceTimer;
 
+  /// A ceiling on the busy cover: a blur that no token ever lifts must not
+  /// leave «بندخل…» on the button forever.
+  Timer? _chooserCeiling;
+
   /// Google's SDK is ready on this page, so its button can be drawn at all.
   bool _googleReady = false;
 
@@ -122,7 +136,7 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
   void initState() {
     super.initState();
     _startGoogle();
-    _chooserWatch = chooserFocus().listen(_onChooser);
+    _chooserWatch = (widget.chooserFocus ?? chooserFocus)().listen(_onChooser);
   }
 
   @override
@@ -130,6 +144,7 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
     _googleTokens?.cancel();
     _chooserWatch?.cancel();
     _graceTimer?.cancel();
+    _chooserCeiling?.cancel();
     _id.dispose();
     _pw.dispose();
     super.dispose();
@@ -164,6 +179,7 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
   Future<void> _completeGoogle(String token) async {
     if (!mounted || _exchanging) return;
     _graceTimer?.cancel();
+    _chooserCeiling?.cancel();
     setState(() {
       _exchanging = true;
       _chooserOpen = false;
@@ -194,6 +210,7 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
   void _googleFailed(GoogleSignInFailure failure) {
     debugPrint('Google sign-in failed: $failure');
     if (!mounted) return;
+    _chooserCeiling?.cancel();
     setState(() {
       _exchanging = false;
       _chooserOpen = false;
@@ -220,10 +237,25 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
     if (open) {
       _graceTimer?.cancel();
       if (!_chooserOpen) setState(() => _chooserOpen = true);
+      // Google's button reports nothing until it has a token, so a press looks
+      // like a focus change. If no token follows, the cover comes off and the
+      // page says so instead of spinning for ever.
+      _chooserCeiling?.cancel();
+      _chooserCeiling = Timer(_stepTimeout, () {
+        if (mounted && _chooserOpen && !_exchanging) {
+          _googleFailed(
+            const GoogleSignInFailure(
+              GoogleSignInProblem.timeout,
+              'client/chooser',
+            ),
+          );
+        }
+      });
       return;
     }
     if (!_chooserOpen) return;
     _graceTimer?.cancel();
+    _chooserCeiling?.cancel();
     _graceTimer = Timer(_chooserGrace, () {
       if (mounted && _chooserOpen && !_exchanging) {
         setState(() => _chooserOpen = false);
