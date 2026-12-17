@@ -17,7 +17,7 @@ on:
       currency:     { description: "The app's currency code (EGP | SAR | AED | USD); empty = EGP", required: false, default: "" }
       language:     { description: "The app's language (ar-EG | ar | en); empty = ar-EG", required: false, default: "" }
       api_base_url: { description: "Backend base URL", required: true }
-      abi:          { description: "arm (phones, default) | emulator (arm + x86_64, for PC emulators) | universal (every ABI Flutter supports)", required: false, type: choice, default: arm, options: [arm, emulator, universal] }
+      abi:          { description: "arm (phones, default) | emulator (arm + x86_64, for PC emulators) | universal (every ABI Flutter supports)", required: false, type: choice, default: arm, options: [arm, arm64, emulator, universal] }
       signing_url:  { description: "One-time per-app signing material URL from the backend; empty keeps the old debug signing", required: false, default: "" }
       library_ref:  { description: "Optional git ref (branch, tag or sha) of this repo to build; empty = the ref the workflow was dispatched on", required: false, default: "" }
       package_id:   { description: "The package id the platform registered for this app; the build uses it verbatim", required: false, default: "" }
@@ -162,6 +162,7 @@ jobs:
           # only (no x86), so "universal" is every ABI Flutter can build.
           case "${ABI:-arm}" in
             arm)       PLATFORMS="android-arm,android-arm64"; SUFFIX="" ;;
+            arm64)     PLATFORMS="android-arm64"; SUFFIX="-a64" ;;
             emulator)  PLATFORMS="android-arm,android-arm64,android-x64"; SUFFIX="-emu" ;;
             universal) PLATFORMS="android-arm,android-arm64,android-x64"; SUFFIX="-uni" ;;
             *) echo "unknown abi: $ABI"; exit 1 ;;
