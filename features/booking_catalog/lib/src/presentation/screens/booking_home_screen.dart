@@ -276,11 +276,17 @@ class _SpecialtyTile extends StatelessWidget {
     ),
     child: Column(
       children: [
+        // A specialty with a photo draws it in the chip's own icon slot. The
+        // image needs a size: with none it asks for the whole chip, and a
+        // tile in a row of four cannot give it one, so the home drew nothing
+        // at all under «التخصصات».
         ContentImage(
           imageUrl: specialty.imageUrl,
           iconKey: specialty.iconKey,
           iconSize: 26,
           color: Midnight.action,
+          width: 34,
+          height: 34,
         ),
         const SizedBox(height: 8),
         Text(
