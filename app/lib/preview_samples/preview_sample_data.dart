@@ -133,6 +133,41 @@ StoreProduct _dressed(StoreProduct p) {
 List<StoreProduct> _dressedAll(List<StoreProduct> items) =>
     [for (final p in items) _dressed(p)];
 
+/// A product of the template's own catalogue with the template's photo on it
+/// when the catalogue came back without one. The seeded template carries no
+/// image urls, so the preview drew a grey card with a broken-image mark for
+/// every product — the empty, ugly preview the owner asked to fix (29 Nov).
+/// Only the template preview fills them: the photos belong to the template's
+/// own demo products, never to an owner's app, where a photo he did not
+/// upload is a product he does not sell.
+StoreProduct _withArt(StoreProduct p) {
+  final own = p.imageUrl;
+  if (own != null && own.isNotEmpty) return p;
+  final look = _sampleLook[p.id];
+  if (look == null) return p;
+  return StoreProduct(
+    id: p.id,
+    categoryId: p.categoryId,
+    name: p.name,
+    brand: p.brand,
+    description: p.description,
+    price: p.price,
+    oldPrice: p.oldPrice,
+    discountPercent: p.discountPercent,
+    rating: p.rating,
+    ratingCount: p.ratingCount,
+    soldCount: p.soldCount,
+    isNew: p.isNew,
+    sizes: p.sizes,
+    colors: p.colors,
+    iconKey: p.iconKey,
+    imageUrl: look.imageUrl,
+  );
+}
+
+List<StoreProduct> _withArtAll(List<StoreProduct> items) =>
+    [for (final p in items) _withArt(p)];
+
 /// True once a preview showed the template's sample data because the app had
 /// none of its own. The preview says so above its screens, so a customer is
 /// never shown sample products under the impression they are his.
@@ -193,13 +228,27 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
         banner: own.banner ?? _sampleBanner,
       );
     }
-    return own;
+    // The template's own catalogue, drawn with the template's photos and
+    // banner where the seed left them empty. An owner's own app is returned
+    // exactly as he saved it.
+    if (!sampleWhenEmpty) return own;
+    return StoreHome(
+      storeName: own.storeName,
+      categories: own.categories,
+      flashProducts: _withArtAll(own.flashProducts),
+      flashEndsAt: own.flashEndsAt,
+      newProducts: _withArtAll(own.newProducts),
+      featuredProducts: _withArtAll(own.featuredProducts),
+      banner: own.banner ?? _sampleBanner,
+    );
   }
 
   @override
   Future<List<StoreProduct>> products(String categoryId, StoreSort sort) async {
     final own = await live?.products(categoryId, sort);
-    if (own != null && own.isNotEmpty) return own;
+    if (own != null && own.isNotEmpty) {
+      return sampleWhenEmpty ? _withArtAll(own) : own;
+    }
     if (!sampleWhenEmpty) return own ?? const <StoreProduct>[];
     final sample = await _sample.products(categoryId, sort);
     if (sample.isNotEmpty) _markSampleShown();
@@ -209,7 +258,9 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
   @override
   Future<List<StoreProduct>> allProducts(StoreSort sort) async {
     final own = await live?.allProducts(sort);
-    if (own != null && own.isNotEmpty) return own;
+    if (own != null && own.isNotEmpty) {
+      return sampleWhenEmpty ? _withArtAll(own) : own;
+    }
     if (!sampleWhenEmpty) return own ?? const <StoreProduct>[];
     _markSampleShown();
     return _dressedAll(await _sample.allProducts(sort));
@@ -218,7 +269,9 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
   @override
   Future<List<StoreProduct>> search(String query, StoreSort sort) async {
     final own = await live?.search(query, sort);
-    if (own != null && own.isNotEmpty) return own;
+    if (own != null && own.isNotEmpty) {
+      return sampleWhenEmpty ? _withArtAll(own) : own;
+    }
     // An empty search on a store the app owns is the app's own answer: only
     // a store that has nothing at all searches the sample.
     final hasOwn = await _ownsAnyProduct();
@@ -242,7 +295,8 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
   Future<StoreProduct> product(String productId) async {
     if (live != null) {
       try {
-        return await live!.product(productId);
+        final own = await live!.product(productId);
+        return sampleWhenEmpty ? _withArt(own) : own;
       } catch (_) {
         // A preview of the owner's own app reports a product it does not
         // sell instead of drawing the template's.
