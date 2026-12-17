@@ -217,19 +217,19 @@ jobs:
           # costs about a minute. If it fails, the universal APK is still the
           # build's output and the run stays green.
           if [ "$rc" -eq 0 ] && [ "${ABI:-arm}" = "arm" ]; then
-            cp app/build/app/outputs/flutter-apk/app-release.apk /tmp/app-universal.apk
+            cp build/app/outputs/flutter-apk/app-release.apk /tmp/app-universal.apk
             PLATFORMS="android-arm64"
             set +e
             apk_build 2>&1 | tee /tmp/apk-arm64.log
             rc2=${PIPESTATUS[0]}
             set -e
             if [ "$rc2" -eq 0 ]; then
-              cp app/build/app/outputs/flutter-apk/app-release.apk "../app-$APP_ID-arm64.apk"
+              cp build/app/outputs/flutter-apk/app-release.apk "../app-$APP_ID-arm64.apk"
               echo "arm64 apk: $(stat -c %s "../app-$APP_ID-arm64.apk") bytes"
             else
               echo "::warning::the arm64-only apk did not build; the universal apk is still this build's output"
             fi
-            cp /tmp/app-universal.apk app/build/app/outputs/flutter-apk/app-release.apk
+            cp /tmp/app-universal.apk build/app/outputs/flutter-apk/app-release.apk
           fi
           exit "$rc"
       - name: Build AAB (Play bundle)
