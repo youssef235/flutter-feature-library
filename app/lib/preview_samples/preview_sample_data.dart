@@ -168,6 +168,120 @@ StoreProduct _withArt(StoreProduct p) {
 List<StoreProduct> _withArtAll(List<StoreProduct> items) =>
     [for (final p in items) _withArt(p)];
 
+// The template's own demo photos for the restaurant menu, the bookings home
+// and its specialists. They ship inside the app as assets
+// (`assets/placeholders/`), so the template preview shows the dishes, the
+// specialties and the venues it names instead of a glyph on a grey card. Only
+// the template preview uses them: an owner's app shows what its dashboard
+// holds, and a photo he did not set is a dish he does not sell.
+const _dishPhoto = <String, String>{
+  'item-classic-burger': 'asset:assets/placeholders/menu-classic-burger.png',
+  'item-double-cheese': 'asset:assets/placeholders/menu-double-cheese.png',
+  'item-shawarma-arabi': 'asset:assets/placeholders/menu-shawarma.png',
+  'item-cheese-fries': 'asset:assets/placeholders/menu-cheese-fries.png',
+  'item-lotus-shake': 'asset:assets/placeholders/menu-lotus-shake.png',
+};
+
+const _specialtyPhoto = <String, String>{
+  'bspec-barber': 'asset:assets/placeholders/spec-barber.png',
+  'bspec-dental': 'asset:assets/placeholders/spec-dental.png',
+  'bspec-spa': 'asset:assets/placeholders/spec-spa.png',
+  'bspec-training': 'asset:assets/placeholders/spec-training.png',
+};
+
+const _specialistPhoto = <String, String>{
+  'bsp-karem': 'asset:assets/placeholders/spec-barber.png',
+  'bsp-mariam': 'asset:assets/placeholders/spec-dental.png',
+  'bsp-saif': 'asset:assets/placeholders/spec-training.png',
+};
+
+const _venuePhoto = <String, String>{
+  'bvn-elegance': 'asset:assets/placeholders/venue-salon.png',
+  'bvn-smilecare': 'asset:assets/placeholders/venue-clinic.png',
+};
+
+const _promoPhoto = 'asset:assets/placeholders/promo-first-booking.png';
+
+MenuItem _dishPhotoOf(MenuItem i) {
+  final own = i.imageUrl;
+  if (own != null && own.isNotEmpty) return i;
+  final photo = _dishPhoto[i.id];
+  if (photo == null) return i;
+  return MenuItem(
+    id: i.id,
+    categoryId: i.categoryId,
+    name: i.name,
+    description: i.description,
+    price: i.price,
+    originalPrice: i.originalPrice,
+    badge: i.badge,
+    rating: i.rating,
+    ratingCount: i.ratingCount,
+    calories: i.calories,
+    sizes: i.sizes,
+    extras: i.extras,
+    iconKey: i.iconKey,
+    imageUrl: photo,
+    isNew: i.isNew,
+  );
+}
+
+RestaurantMenu _menuPhotos(RestaurantMenu m) => RestaurantMenu(
+  restaurant: m.restaurant,
+  categories: m.categories,
+  items: [for (final i in m.items) _dishPhotoOf(i)],
+);
+
+BookingHome _homePhotos(BookingHome h) => BookingHome(
+  specialties: [
+    for (final s in h.specialties)
+      (s.imageUrl ?? '').isNotEmpty || _specialtyPhoto[s.id] == null
+          ? s
+          : BookingSpecialty(
+              id: s.id,
+              name: s.name,
+              iconKey: s.iconKey,
+              imageUrl: _specialtyPhoto[s.id],
+            ),
+  ],
+  featuredSpecialists: [
+    for (final s in h.featuredSpecialists)
+      (s.imageUrl ?? '').isNotEmpty || _specialistPhoto[s.id] == null
+          ? s
+          : SpecialistCard(
+              id: s.id,
+              name: s.name,
+              title: s.title,
+              venueName: s.venueName,
+              rating: s.rating,
+              imageUrl: _specialistPhoto[s.id],
+            ),
+  ],
+  nearbyVenues: [
+    for (final v in h.nearbyVenues)
+      (v.imageUrl ?? '').isNotEmpty || _venuePhoto[v.id] == null
+          ? v
+          : BookingVenue(
+              id: v.id,
+              name: v.name,
+              tags: v.tags,
+              distanceKm: v.distanceKm,
+              priceFrom: v.priceFrom,
+              nextSlotLabel: v.nextSlotLabel,
+              iconKey: v.iconKey,
+              imageUrl: _venuePhoto[v.id],
+            ),
+  ],
+  promo: (h.promo.imageUrl ?? '').isNotEmpty
+      ? h.promo
+      : BookingPromo(
+          title: h.promo.title,
+          subtitle: h.promo.subtitle,
+          cta: h.promo.cta,
+          imageUrl: _promoPhoto,
+        ),
+);
+
 /// True once a preview showed the template's sample data because the app had
 /// none of its own. The preview says so above its screens, so a customer is
 /// never shown sample products under the impression they are his.
@@ -387,16 +501,18 @@ class PreviewCatalogRepository implements CatalogRepository {
     }
     if (own == null) {
       _markSampleShown();
-      return FakeCatalogRepository.menu;
+      return _menuPhotos(FakeCatalogRepository.menu);
     }
-    if (own.items.isNotEmpty) return own;
+    if (own.items.isNotEmpty) {
+      return _menuPhotos(own);
+    }
     // The app's restaurant exists but has no dishes yet: keep its own name,
     // rating and delivery line, and fill the menu from the sample.
     _markSampleShown();
     return RestaurantMenu(
       restaurant: own.restaurant,
       categories: FakeCatalogRepository.menu.categories,
-      items: FakeCatalogRepository.menu.items,
+      items: _menuPhotos(FakeCatalogRepository.menu).items,
     );
   }
 }
@@ -426,15 +542,15 @@ class PreviewBookingCatalogRepository implements BookingCatalogRepository {
     }
     if (own == null) {
       _markSampleShown();
-      return _sample.home();
+      return _homePhotos(await _sample.home());
     }
     if (own.specialties.isEmpty &&
         own.featuredSpecialists.isEmpty &&
         own.nearbyVenues.isEmpty) {
       _markSampleShown();
-      return _sample.home();
+      return _homePhotos(await _sample.home());
     }
-    return own;
+    return _homePhotos(own);
   }
 
   @override
