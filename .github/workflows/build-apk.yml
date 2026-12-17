@@ -429,7 +429,13 @@ jobs:
           # draft would be a broken download link. The repo is public, so each
           # build's APK, AAB and source are downloadable by anyone with the
           # link; Youssef chose that trade on 2026-12-13.
-          gh release create "apk-$BUILD_ID" "app-$APP_ID.apk" "app-$APP_ID.aab" "app-$APP_ID-source.zip" \
+          # The arm64-only apk rides along when this run built one, so the
+          # smaller download survives this machine's disk cleanup too.
+          ASSETS=("app-$APP_ID.apk" "app-$APP_ID.aab" "app-$APP_ID-source.zip")
+          if [ -f "app-$APP_ID-arm64.apk" ]; then
+            ASSETS+=("app-$APP_ID-arm64.apk")
+          fi
+          gh release create "apk-$BUILD_ID" "${ASSETS[@]}" \
             --title "$APP_NAME" --notes-file notes.txt
       - name: "Verify source = APK = selection (composed templates)"
         if: steps.path.outputs.composed == 'true'
