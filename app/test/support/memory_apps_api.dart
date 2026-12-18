@@ -474,6 +474,17 @@ class MemoryAppsApi implements AppsApi, AppsApiOne {
     return List.of(_builds[appId] ?? const []);
   }
 
+  /// What the fake server says about a browser preview. Tests set it per app;
+  /// the default is "not available", which is what a server without the folder
+  /// answers.
+  AppPreview previewFor = const AppPreview(available: false, url: '');
+
+  @override
+  Future<AppPreview> preview(String userId, String appId) async {
+    _maybeFail('preview');
+    return previewFor;
+  }
+
   @override
   Future<ApkLink> downloadLink(
     String userId,
