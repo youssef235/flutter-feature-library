@@ -263,7 +263,7 @@ String? buildExecutorLabel(AppBuild build) {
 /// unknown code is named rather than hidden.
 String buildFailureText(AppBuild build) {
   final msg = (build.failureMessage ?? '').trim();
-  if (msg.isNotEmpty) return msg;
+  if (msg.isNotEmpty && !looksLikeUpstreamPayload(msg)) return msg;
   final code = (build.failureCode ?? '').trim();
   if (code.isNotEmpty) {
     return switch (code.toUpperCase()) {
@@ -276,6 +276,29 @@ String buildFailureText(AppBuild build) {
     };
   }
   return 'البناء وقف قبل ما يخلص، والسيرفر مبعتش سبب.';
+}
+
+/// Whether a failure message is an upstream system's own payload rather than
+/// something written for the owner: a GitHub or Gradle answer pasted whole,
+/// with its documentation URL. Those used to be printed as the reason, twice,
+/// in English. They are not the reason he reads; they belong behind «التفاصيل».
+bool looksLikeUpstreamPayload(String message) {
+  final text = message.toLowerCase();
+  if (text.contains('documentation_url')) return true;
+  if (text.contains('api.github.com') || text.contains('github.com/')) return true;
+  if (text.startsWith('{') || text.startsWith('[')) return true;
+  if (text.contains('"message"') || text.contains('"status"')) return true;
+  // A payload glued together twice reads as one long line of JSON fragments.
+  return text.contains('}{');
+}
+
+/// The raw text behind a failure, for the «التفاصيل» toggle. Empty when the
+/// server sent none, or when what it sent is already the sentence shown.
+String buildFailureDetail(AppBuild build) {
+  final msg = (build.failureMessage ?? '').trim();
+  if (msg.isEmpty) return '';
+  if (!looksLikeUpstreamPayload(msg) && msg == buildFailureText(build)) return '';
+  return msg;
 }
 
 /// What the server is doing with an app's content.

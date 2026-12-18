@@ -399,7 +399,7 @@ class _BuildState extends StatelessWidget {
         : (ready
               ? 'آخر بيلد ناجح'
               : (failed
-                    ? (build.failureMessage ?? 'البيلد وقف قبل ما يخلص')
+                    ? buildFailureText(build)
                     : (unknown
                           ? 'آخر محاولة للسيرفر ما رجعتش بحالة، جرّب تحديث الصفحة'
                           : 'لسه مفيش بيلد اتعمل للتطبيق ده')));

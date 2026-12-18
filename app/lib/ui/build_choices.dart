@@ -52,15 +52,10 @@ const kBuildChoices = <BuildChoice>[
     abi: ApkAbi.emulator,
     advanced: true,
   ),
-  BuildChoice(
-    key: 'ios',
-    label: 'iOS (ملف غير موقّع)',
-    note:
-        'ملف غير موقّع: مش هيتثبّت على الآيفون. '
-        'التوقيع محتاج حساب \u2066Apple Developer\u2069.',
-    target: BuildTarget.ios,
-    abi: ApkAbi.arm,
-  ),
+  // iOS is not offered: the build host is Linux, so there is no way to
+  // produce an iOS build here, and offering a choice that always fails at
+  // dispatch (the workflow's abi input only accepts the Android values) is
+  // worse than not offering it. It comes back when there is a real iOS path.
 ];
 
 /// Starts [choice] on [app] and says what happened. One place, so a build

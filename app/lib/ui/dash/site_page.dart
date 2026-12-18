@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../apps_api.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../build_stages.dart';
@@ -332,7 +334,7 @@ class _SitePageState extends State<SitePage> {
           if (build.failed && (build.failureCode ?? build.failureMessage) != null) ...[
             const SizedBox(height: 10),
             Text(
-              'سبب الفشل: ${build.failureMessage ?? build.failureCode}',
+              'سبب الفشل: ${buildFailureText(build)}',
               key: const Key('site.failure'),
               style: TextStyle(color: Midnight.danger, fontSize: 11.5),
             ),
