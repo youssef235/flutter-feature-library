@@ -903,6 +903,7 @@ class HttpAppsApi implements AppsApi, AppsApiOne {
     );
   }
 
+  @override
   Future<List<AppBuild>> builds(String userId, String appId) async {
     final body = await _client.getJsonAny('${_app(userId, appId)}/builds');
     if (body is! List) throw const ApiException('رد غير متوقع من السيرفر');
