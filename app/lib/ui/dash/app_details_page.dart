@@ -1431,6 +1431,31 @@ class _LastBuildsState extends State<_LastBuilds> {
     _load();
   }
 
+  /// A build that starts or finishes while this page is open changes the app's
+  /// own build record. The panel used to read once and then keep saying «لسه
+  /// مفيش بيلد» next to a finished build on the same screen, so it follows the
+  /// app from now on.
+  @override
+  void didUpdateWidget(_LastBuilds oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.app.build?.buildId != widget.app.build?.buildId) {
+      _load();
+    }
+  }
+
+  /// What the panel lists: the history the server returned, plus the app's own
+  /// build when that history does not carry it. The apps list reads the app's
+  /// build record; the two must never disagree about the same app on the same
+  /// screen, which is exactly what a customer saw after their first build.
+  List<AppBuild> get _rows {
+    final own = widget.app.build;
+    final rows = <AppBuild>[..._builds];
+    if (own != null && !rows.any((b) => b.buildId == own.buildId)) {
+      rows.insert(0, own);
+    }
+    return rows;
+  }
+
   Future<void> _load() async {
     try {
       final list = await widget.store.buildHistory(widget.app.id);
@@ -1464,7 +1489,7 @@ class _LastBuildsState extends State<_LastBuilds> {
             style: t.p(12, FontWeight.w600, t.ink),
           ),
         ),
-        if (_builds.isEmpty)
+        if (_rows.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
@@ -1473,7 +1498,7 @@ class _LastBuildsState extends State<_LastBuilds> {
             ),
           )
         else
-          for (final (i, b) in _builds.take(3).indexed)
+          for (final (i, b) in _rows.take(3).indexed)
             Container(
               height: 46,
               decoration: BoxDecoration(
