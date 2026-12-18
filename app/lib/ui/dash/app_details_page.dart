@@ -5,6 +5,7 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../apps_api.dart';
 import '../build_choices.dart';
@@ -895,6 +896,72 @@ String _groupOf(String id) {
 /// What a successful build handed over. Before the first success there is
 /// nothing to hand over, and the section says so in one line instead of
 /// drawing three empty cards.
+/// «معاينة في المتصفح» when the app has one, and why not when it does not.
+class _BrowserPreview extends StatefulWidget {
+  const _BrowserPreview({required this.t, required this.store, required this.app});
+
+  final Dash t;
+  final AppsStore store;
+  final AppProject app;
+
+  @override
+  State<_BrowserPreview> createState() => _BrowserPreviewState();
+}
+
+class _BrowserPreviewState extends State<_BrowserPreview> {
+  AppPreview? _preview;
+  bool _asked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final answer = await widget.store.preview(widget.app.id);
+    if (!mounted) return;
+    setState(() {
+      _preview = answer;
+      _asked = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (!_asked) {
+      return Text('بنشوف لو فيه معاينة…',
+          style: t.p(11, FontWeight.w400, t.muted));
+    }
+    final preview = _preview;
+    if (preview == null || !preview.available || preview.url.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('معاينة المتصفح غير متاحة لهذا التطبيق',
+              style: t.p(12, FontWeight.w600, t.ink)),
+          const SizedBox(height: 4),
+          Text(
+            'المعاينة بتتعمل مع كل بناء، وبتغيب لما التطبيق بيستخدم حاجة '
+            'المتصفح مابيشغّلهاش. التطبيق نفسه شغال وملف التحميل زي ما هو.',
+            style: t.p(11, FontWeight.w400, t.muted),
+          ),
+        ],
+      );
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: DashGhostButton(
+        t,
+        key: const Key('preview.open'),
+        label: 'معاينة في المتصفح',
+        onTap: () => launchUrl(Uri.parse(preview.url)),
+      ),
+    );
+  }
+}
+
 class _Delivery extends StatelessWidget {
   const _Delivery({required this.t, required this.store, required this.app});
 
@@ -937,6 +1004,13 @@ class _Delivery extends StatelessWidget {
                 ),
             ],
           ),
+        // Looking at the app before installing it. The server says whether a
+        // preview exists; when it does not, the page says so instead of
+        // offering a button that answers 404.
+        if (build != null) ...[
+          const SizedBox(height: 16),
+          _BrowserPreview(t: t, store: store, app: app),
+        ],
         // The same address the button opens, so a copied link lands on the
         // dashboard itself and not on this page.
         const SizedBox(height: 10),
