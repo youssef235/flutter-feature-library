@@ -184,6 +184,14 @@ enum StageStatus {
 }
 
 /// One build of an app, as the backend reports it.
+/// Whether the app has a browser preview, and its address.
+class AppPreview {
+  const AppPreview({required this.available, required this.url});
+
+  final bool available;
+  final String url;
+}
+
 class AppBuild {
   const AppBuild({
     required this.buildId,
@@ -666,6 +674,11 @@ abstract interface class AppsApi {
   /// Newest first.
   Future<List<AppBuild>> builds(String userId, String appId);
 
+  /// Whether this app can be looked at in a browser, and where. The server
+  /// answers from the folder it actually serves, so the dashboard never offers
+  /// a preview that answers 404.
+  Future<AppPreview> preview(String userId, String appId);
+
   /// The build job's log as plain text, oldest line first. Null when the
   /// server has no log for it yet, so the screen shows nothing rather than an
   /// invented line.
@@ -881,6 +894,15 @@ class HttpAppsApi implements AppsApi, AppsApiOne {
   );
 
   @override
+  Future<AppPreview> preview(String userId, String appId) async {
+    final body = await _client.getJsonAny('${_app(userId, appId)}/preview');
+    if (body is! Map) return const AppPreview(available: false, url: '');
+    return AppPreview(
+      available: body['available'] == true,
+      url: '${body['url'] ?? ''}',
+    );
+  }
+
   Future<List<AppBuild>> builds(String userId, String appId) async {
     final body = await _client.getJsonAny('${_app(userId, appId)}/builds');
     if (body is! List) throw const ApiException('رد غير متوقع من السيرفر');

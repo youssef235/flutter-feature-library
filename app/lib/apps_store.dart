@@ -1079,6 +1079,22 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
+  /// Whether this app can be opened in a browser right now, and where. The
+  /// answer comes from the server, which looks at the folder it serves, so a
+  /// button is only offered when it works.
+  Future<AppPreview> preview(String appId) async {
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null) {
+      return const AppPreview(available: false, url: '');
+    }
+    try {
+      return await api.preview(uid, appId);
+    } on ApiException {
+      return const AppPreview(available: false, url: '');
+    }
+  }
+
   /// The app's builds, newest first, as the server lists them. Empty when the
   /// platform has no history for it yet.
   Future<List<AppBuild>> buildHistory(String appId) async {
