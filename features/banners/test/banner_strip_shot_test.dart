@@ -177,7 +177,19 @@ Future<void> _shoot(
 }
 
 void main() {
-  if (Platform.environment['SHOTS'] != '1') return;
+  final shots = Platform.environment['SHOTS'] == '1';
+  // This file is a screenshot harness, not a test suite: without SHOTS=1 it
+  // renders nothing at all. When it is a package's only file here, `flutter
+  // test` finds no tests and exits 79 ("No tests were found"), which is how
+  // main went red on 2026-12-18. The placeholder keeps the suite non-empty and
+  // says how to run the real thing; the pictures themselves are produced with
+  // `SHOTS=1 flutter test features/banners/test`.
+  test(
+    'banner strip screenshots are generated on demand',
+    () => expect(shots, isTrue),
+    skip: shots ? false : 'set SHOTS=1 to render the strip screenshots',
+  );
+  if (!shots) return;
 
   testWidgets('strip with a real picture', (tester) async {
     await tester.runAsync(_loadFonts);
