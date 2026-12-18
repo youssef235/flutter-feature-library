@@ -43,7 +43,8 @@ void main() {
   });
 
   test('an iOS build failure never blames Gradle', () {
-    final ios = _build({'failureCode': 'BUILD_FAILED', 'target': 'ios'});
+    // The wire field is `platform`; that is what the server sends.
+    final ios = _build({'failureCode': 'BUILD_FAILED', 'platform': 'ios'});
     expect(buildFailureText(ios), contains('Xcode'));
     expect(buildFailureText(ios).contains('Gradle'), isFalse);
     final android = _build({'failureCode': 'BUILD_FAILED'});
