@@ -141,7 +141,24 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
   @override
   Future<StoreOrderDetail> order(String userId, String number) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    if (number == _tracked.number) return _tracked;
+    if (number == _tracked.number) {
+      final t = _tracked;
+      return StoreOrderDetail(
+        number: t.number,
+        status: t.status,
+        statusLabel: t.statusLabel,
+        etaLabel: t.etaLabel,
+        courier: t.courier,
+        trackingNumber: t.trackingNumber,
+        lines: t.lines,
+        steps: t.steps,
+        subtotal: t.subtotal,
+        seasonDiscount: t.seasonDiscount,
+        shippingCost: t.shippingCost,
+        total: t.total,
+        hasPrescription: _withPrescription.contains(number),
+      );
+    }
     if (_orders.any((o) => o.number == number)) {
       // A delivered order has no live timeline; serve a minimal detail.
       final card = _orders.firstWhere((o) => o.number == number);

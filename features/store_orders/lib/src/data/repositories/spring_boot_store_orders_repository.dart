@@ -23,7 +23,7 @@ final class SpringBootStoreOrdersRepository implements StoreOrdersRepository {
 
   StoreOrdersException _failure(ApiException e) => switch (e.statusCode) {
     404 => const StoreOrdersException('not_found', 'الطلب ده مش موجود'),
-    400 => StoreOrdersException('invalid', e.message),
+    400 || 422 => StoreOrdersException('invalid', e.message),
     _ => StoreOrdersException('server', e.message),
   };
 
