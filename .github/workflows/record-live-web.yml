@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   record:
-    runs-on: [self-hosted, binaa-server-vps-flutter]
+    runs-on: [self-hosted, binaa-server]
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
