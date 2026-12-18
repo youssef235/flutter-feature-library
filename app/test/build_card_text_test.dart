@@ -26,11 +26,9 @@ void main() {
     // dispatch because the abi it was handed is not one the workflow declares.
     final refused = _build({
       'failureCode': 'DISPATCH_FAILED',
-      'failureMessage':
-          'Could not start the build: HTTP 422: {"message":"Provided value '
-          "'ios' for input 'abi' not in the list of allowed values","
-          '"documentation_url":"https://docs.github.com/rest/actions/workflows",'
-          '"status":"422"}',
+      'failureMessage': r'''Could not start the build: HTTP 422: {"message":
+        "Provided value 'ios' for input 'abi' not in the list of allowed
+        values","documentation_url":"https://docs.github.com/rest/actions/workflows","status":"422"}''',
     });
     final text = buildFailureText(refused);
     expect(text, contains('422'));
