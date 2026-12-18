@@ -148,6 +148,7 @@ final class StoreOrderDetail {
     required this.seasonDiscount,
     required this.shippingCost,
     required this.total,
+    this.hasPrescription = false,
   });
 
   final String number;
@@ -166,4 +167,8 @@ final class StoreOrderDetail {
   final double seasonDiscount;
   final double shippingCost;
   final double total;
+
+  /// Whether the customer attached a prescription photo to this order.
+  /// The bytes stay on the server; this only says one is there.
+  final bool hasPrescription;
 }

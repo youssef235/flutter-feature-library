@@ -51,6 +51,30 @@ final class SpringBootStoreOrdersRepository implements StoreOrdersRepository {
   });
 
   @override
+  Future<void> attachPrescription(
+    String userId,
+    String number, {
+    required List<int> bytes,
+    required String contentType,
+  }) => _call(() async {
+    final api = _apiClient;
+    if (api is! MultipartApiClient) {
+      throw const StoreOrdersException(
+        'upload_unsupported',
+        'مش قادرين نرفع الصورة من النسخة دي.',
+      );
+    }
+    await api.postMultipart(
+      'store-orders/${Uri.encodeComponent(userId)}'
+      '/${Uri.encodeComponent(number)}/prescription',
+      field: 'file',
+      filename: 'prescription.jpg',
+      bytes: bytes,
+      contentType: contentType,
+    );
+  });
+
+  @override
   Future<StoreOrderDetail> order(String userId, String number) =>
       _call(() async {
         final json = await _apiClient.getJson(

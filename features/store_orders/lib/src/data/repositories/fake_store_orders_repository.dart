@@ -4,6 +4,12 @@ import '../../domain/repositories/store_orders_repository.dart';
 /// Offline store orders seeded with the designs s11/s12 sample data — the
 /// same four orders the backend's the backend seeder serves.
 final class FakeStoreOrdersRepository implements StoreOrdersRepository {
+
+  /// Order numbers whose prescription photo was uploaded in this session.
+  final Set<String> _withPrescription = <String>{};
+
+  /// Whether [number] carries a photo, for a test to assert on.
+  bool hasPrescription(String number) => _withPrescription.contains(number);
   final List<StoreOrder> _orders = const [
     StoreOrder(
       number: 'SO-2841',
@@ -152,8 +158,22 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
         seasonDiscount: 0,
         shippingCost: 0,
         total: card.total,
+        hasPrescription: _withPrescription.contains(card.number),
       );
     }
     throw const StoreOrdersException('not_found', 'الطلب ده مش موجود');
+  }
+
+  @override
+  Future<void> attachPrescription(
+    String userId,
+    String number, {
+    required List<int> bytes,
+    required String contentType,
+  }) async {
+    if (bytes.isEmpty) {
+      throw const StoreOrdersException('invalid', 'صورة الروشتة فاضية.');
+    }
+    _withPrescription.add(number);
   }
 }
