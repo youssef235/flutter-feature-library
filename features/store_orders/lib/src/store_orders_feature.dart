@@ -64,6 +64,7 @@ final class StoreOrdersFeature extends FeatureModule {
     _cubit = StoreOrdersCubit(
       repository: _repository,
       eventBus: context.eventBus,
+      prescriptionPicker: config.prescriptionPicker,
     );
   }
 

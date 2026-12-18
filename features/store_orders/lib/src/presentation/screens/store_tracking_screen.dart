@@ -193,6 +193,68 @@ class _StepTile extends StatelessWidget {
               ),
             ),
           ),
+          if (context.read<StoreOrdersCubit>().canUploadPrescription)
+            _PrescriptionBlock(order: order, state: state),
+        ],
+      ),
+    );
+  }
+}
+
+/// The prescription photo row: attach it, or say the pharmacy already has it.
+/// The bytes never come back to this screen as an address; only whether the
+/// order carries a photo.
+class _PrescriptionBlock extends StatelessWidget {
+  const _PrescriptionBlock({required this.order, required this.state});
+
+  final StoreOrderDetail order;
+  final StoreOrdersState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<StoreOrdersCubit>();
+    final uploading = state.prescriptionStatus == StoreOrdersStatus.loading;
+    final failed = state.prescriptionStatus == StoreOrdersStatus.failure;
+    final attached = order.hasPrescription;
+    return Container(
+      margin: const EdgeInsets.only(top: 18),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        border: Border.all(color: Midnight.line),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            attached ? 'الروشتة مرفوعة' : 'ارفع صورة الروشتة',
+            style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            attached
+                ? 'الصيدلية شايفاها على الطلب. تقدر تستبدلها بصورة أوضح.'
+                : 'صوّر الروشتة، والصيدلية هتقراها من الطلب نفسه.',
+            style: MidnightType.label.copyWith(color: Midnight.muted),
+          ),
+          if (failed && state.prescriptionError != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              state.prescriptionError!,
+              style: MidnightType.label.copyWith(color: Midnight.action),
+            ),
+          ],
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: uploading ? null : cubit.uploadPrescription,
+            child: Text(
+              uploading
+                  ? 'بنرفع الصورة...'
+                  : attached
+                  ? 'استبدال الصورة'
+                  : 'اختيار صورة',
+            ),
+          ),
         ],
       ),
     );

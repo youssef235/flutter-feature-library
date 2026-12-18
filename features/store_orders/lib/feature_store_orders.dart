@@ -10,6 +10,7 @@ export 'src/store_orders_config.dart';
 export 'src/store_orders_events.dart';
 export 'src/store_orders_feature.dart';
 export 'src/domain/entities/store_order.dart';
+export 'src/domain/prescription_picker.dart';
 export 'src/domain/repositories/store_orders_repository.dart';
 export 'src/data/dto/store_order_dto.dart';
 export 'src/data/repositories/fake_store_orders_repository.dart';
