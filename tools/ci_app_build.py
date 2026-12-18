@@ -241,6 +241,50 @@ def main():
         out = os.path.join(ROOT, "ios-app-unsigned")
         shutil.make_archive(out, "zip", os.path.dirname(runner), "Runner.app")
         print("OK ios-app-unsigned.zip (unsigned)")
+    # Last, so the app is ready first and nothing here can fail the build.
+    publish_web_preview(app, flutter, dp)
+
+
+def publish_web_preview(app, flutter, dp):
+    """A browser preview at /s/<appId>/, built after the app itself is ready.
+
+    Never at the app's cost: this runs last, and anything that goes wrong here
+    only means the preview is not available. An app using a plugin the browser
+    cannot run fails this step and keeps its APK, which is the whole point of
+    doing it here instead of in the build."""
+    root = (os.environ.get("BANNA_PREVIEW_ROOT", "") or "").strip()
+    app_id = (os.environ.get("BANNA_APP_ID", "") or "").strip()
+    if not root or not app_id:
+        print("[preview] no preview root configured; skipping the web build")
+        return
+    target = os.path.join(root, app_id)
+    print("[preview] building the web target for " + target)
+    run = subprocess.run(
+        [flutter, "build", "web", "--release", "-t", "lib/main_generated.dart",
+         "--dart-define-from-file=" + dp],
+        cwd=app, capture_output=True, text=True)
+    for line in (run.stdout or "").splitlines():
+        print("[preview] " + line)
+    for line in (run.stderr or "").splitlines():
+        print("[preview] " + line)
+    if run.returncode != 0:
+        print("[preview] NOT AVAILABLE: the web build failed (exit %d). The app "
+              "uses something the browser cannot run; the build above is "
+              "unaffected." % run.returncode)
+        return
+    built = os.path.join(app, "build", "web")
+    if not os.path.isdir(built):
+        print("[preview] NOT AVAILABLE: the web build reported success but "
+              "build/web is missing")
+        return
+    # Copied beside the target and swapped in, so a browser never reads a
+    # half-written preview.
+    staging = target + ".new"
+    shutil.rmtree(staging, ignore_errors=True)
+    shutil.copytree(built, staging)
+    shutil.rmtree(target, ignore_errors=True)
+    os.replace(staging, target)
+    print("[preview] OK published to " + target)
 
 
 if __name__ == "__main__":
