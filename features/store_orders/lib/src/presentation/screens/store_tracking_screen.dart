@@ -97,6 +97,8 @@ class StoreTrackingScreen extends StatelessWidget {
                 for (final line in order.lines) _LineTile(line: line),
                 _Totals(order: order),
               ],
+              if (context.read<StoreOrdersCubit>().canUploadPrescription)
+                _PrescriptionBlock(order: order, state: state),
             ],
           );
         }
@@ -193,8 +195,6 @@ class _StepTile extends StatelessWidget {
               ),
             ),
           ),
-          if (context.read<StoreOrdersCubit>().canUploadPrescription)
-            _PrescriptionBlock(order: order, state: state),
         ],
       ),
     );
