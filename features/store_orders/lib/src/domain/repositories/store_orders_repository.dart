@@ -8,6 +8,16 @@ abstract interface class StoreOrdersRepository {
 
   /// The s12 tracking detail.
   Future<StoreOrderDetail> order(String userId, String number);
+
+  /// Keeps the customer's prescription photo on his own order. The bytes
+  /// go to the server, which is the only place they live: nothing here
+  /// builds a link to them.
+  Future<void> attachPrescription(
+    String userId,
+    String number, {
+    required List<int> bytes,
+    required String contentType,
+  });
 }
 
 /// Domain failure for the store orders feature; [message] is

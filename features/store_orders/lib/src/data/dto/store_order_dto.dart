@@ -82,6 +82,7 @@ final class StoreOrderDetailDto {
           seasonDiscount: (json['seasonDiscount'] as num? ?? 0).toDouble(),
           shippingCost: (json['shippingCost'] as num? ?? 0).toDouble(),
           total: (json['total'] as num? ?? 0).toDouble(),
+          hasPrescription: json['hasPrescription'] as bool? ?? false,
         ),
       );
 }
