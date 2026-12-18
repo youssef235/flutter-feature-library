@@ -205,14 +205,14 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
                 OwnerRow(
                   t: t,
                   cells: [
-                    ownerCell(t, _orDash(b.id), flex: 2, strong: true),
+                    ownerCell(t, orDash(b.id), flex: 2, strong: true),
                     ownerCustomerCell(
                       t,
                       name: b.customerName,
                       phone: b.customerPhone,
                       flex: 3,
                     ),
-                    ownerCell(t, _orDash(b.serviceName), flex: 3),
+                    ownerCell(t, orDash(b.serviceName), flex: 3),
                     ownerCell(t, b.when, flex: 4),
                     ownerCell(t, '${dashDigits('${b.remainingEgp}')} ج', flex: 2),
                     (2, _StateChip(t: t, state: b.state)),
@@ -637,8 +637,8 @@ class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
                   t: t,
                   cells: [
                     ownerCell(t, c.code, flex: 2, strong: true, ltr: true),
-                    ownerCell(t, _orDash(c.title), flex: 3),
-                    ownerCell(t, _orDash(c.validityLabel), flex: 3),
+                    ownerCell(t, orDash(c.title), flex: 3),
+                    ownerCell(t, orDash(c.validityLabel), flex: 3),
                     ownerCell(t, dashDigits('${c.uses}'), flex: 2),
                     (
                       3,
@@ -1063,7 +1063,7 @@ class _DashOwnerLoyaltyPageState extends State<DashOwnerLoyaltyPage> {
               OwnerRow(
                 t: t,
                 cells: [
-                  ownerCell(t, _orDash(m.name), flex: 4, strong: true),
+                  ownerCell(t, orDash(m.name), flex: 4, strong: true),
                   ownerCell(t, dashDigits('${m.points}'), flex: 2),
                   ownerCell(t, dashDigits('${m.lifetimePoints}'), flex: 2),
                 ],
@@ -1150,18 +1150,6 @@ class _DashOwnerLoyaltyPageState extends State<DashOwnerLoyaltyPage> {
       ],
     ),
   );
-}
-
-String _orDash(String s) => s.isEmpty ? '—' : s;
-
-/// The day part of an ISO instant, or the label the server sent as it is.
-String _day(String raw) {
-  final s = raw.trim();
-  if (s.length >= 10 &&
-      RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(s)) {
-    return s.substring(0, 10);
-  }
-  return _orDash(s);
 }
 
 /// One header row and its rows, inside the panel every admin table sits in.
@@ -1486,22 +1474,22 @@ class _BookingDialogState extends State<_BookingDialog> {
     final b = _full ?? widget.booking;
     return _Sheet(
       t: t,
-      title: 'حجز ${_orDash(b.id)}',
+      title: 'حجز ${orDash(b.id)}',
       loading: _loading,
       error: _error,
       rows: [
         ('الحالة', b.state.label),
-        ('العميل', _orDash(b.customerName)),
+        ('العميل', orDash(b.customerName)),
         if (b.customerPhone.isNotEmpty) ('التليفون', b.customerPhone),
-        ('الخدمة', _orDash(b.serviceName)),
-        ('الأخصائي', _orDash(b.specialistName)),
-        ('الفرع', _orDash(b.venueName)),
+        ('الخدمة', orDash(b.serviceName)),
+        ('الأخصائي', orDash(b.specialistName)),
+        ('الفرع', orDash(b.venueName)),
         ('الموعد', b.when),
         ('المدة', b.durationMin == 0 ? '—' : '${dashDigits('${b.durationMin}')} دقيقة'),
         ('السعر', '${dashDigits('${b.priceEgp}')} ج'),
         ('اتدفع', '${dashDigits('${b.payNowEgp}')} ج'),
         ('المتبقي', '${dashDigits('${b.remainingEgp}')} ج'),
-        ('اتعمل', _day(b.createdAt)),
+        ('اتعمل', dashIsoDay(b.createdAt)),
       ],
     );
   }
@@ -1564,13 +1552,13 @@ class _MemberDialogState extends State<_MemberDialog> {
     final m = _full ?? widget.member;
     return _Sheet(
       t: widget.t,
-      title: 'عضو ${_orDash(m.name)}',
+      title: 'عضو ${orDash(m.name)}',
       loading: _loading,
       error: _error,
       rows: [
-        ('العميل', _orDash(m.name)),
+        ('العميل', orDash(m.name)),
         if (m.email.isNotEmpty && m.email != m.name) ('الإيميل', m.email),
-        ('المعرّف', _orDash(m.customerId)),
+        ('المعرّف', orDash(m.customerId)),
         ('الرصيد', dashDigits('${m.points}')),
         ('الإجمالي', dashDigits('${m.lifetimePoints}')),
       ],
@@ -1706,7 +1694,7 @@ class _CouponUsesDialogState extends State<_CouponUsesDialog> {
                           children: [
                             Expanded(
                               child: Text(
-                                _orDash(u.customerId),
+                                orDash(u.customerId),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: t.p(12.5, FontWeight.w400, t.ink),
@@ -1714,7 +1702,7 @@ class _CouponUsesDialogState extends State<_CouponUsesDialog> {
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              _day(u.usedAt),
+                              dashIsoDay(u.usedAt),
                               style: t.p(11.5, FontWeight.w400, t.muted),
                             ),
                           ],
