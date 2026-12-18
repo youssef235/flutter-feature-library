@@ -11,6 +11,7 @@ API_BASE_URL. Output (kept as Codemagic artifacts):
   it cannot be installed on a device until it is signed with an Apple developer identity).
 --dry-run exports and prints the build command, then stops (no Flutter needed)."""
 import base64, json, os, re, shutil, subprocess, sys, tempfile, zipfile
+from urllib.parse import urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -116,7 +117,15 @@ def main():
         ("BANNA_KEYSTORE_B64", "BANNA_KEYSTORE_PASSWORD", "BANNA_KEY_ALIAS",
          "BANNA_KEY_PASSWORD", "SIGNING_URL")), flush=True)
     api = env.get("API_BASE_URL", "")
-    if not api.startswith("https://") or "/api/v1" in api or any(c in api for c in " \"'`$;"):
+    # The platform sends its own API base, and that base ends in /api/v1: the
+    # Android job has always handed exactly this value to the app, and the app
+    # normalises any shape to https://host/api/v1/. This check refused the
+    # /api/v1 form because the old Codemagic job sent a bare host, so every iOS
+    # build died on its first line with "bad API_BASE_URL" before Xcode ran.
+    parsed = urlparse(api)
+    if (parsed.scheme != "https" or not parsed.netloc
+            or parsed.path.rstrip("/") not in ("", "/api/v1")
+            or any(c in api for c in " \"'`$;\n")):
         sys.exit("bad API_BASE_URL")
     feats = [f for f in env.get("BANNA_FEATURES", "").split(",") if f]
     req, err = validate({

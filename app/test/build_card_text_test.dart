@@ -42,6 +42,14 @@ void main() {
     );
   });
 
+  test('an iOS build failure never blames Gradle', () {
+    final ios = _build({'failureCode': 'BUILD_FAILED', 'target': 'ios'});
+    expect(buildFailureText(ios), contains('Xcode'));
+    expect(buildFailureText(ios).contains('Gradle'), isFalse);
+    final android = _build({'failureCode': 'BUILD_FAILED'});
+    expect(buildFailureText(android), contains('Gradle'));
+  });
+
   test('a reason already written in Arabic is the reason, and has no details',
       () {
     final ours = _build({
