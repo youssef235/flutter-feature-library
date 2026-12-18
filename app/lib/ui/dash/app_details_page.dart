@@ -346,6 +346,62 @@ String _elapsed(DateTime startedAt) {
   return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 }
 
+/// The raw text behind a failure, on demand: GitHub's own answer, a Gradle
+/// line, a JSON body. The sentence above it is the Arabic reason; this exists
+/// so the reason is never lost and never printed in English as if it were one.
+class _FailureDetails extends StatefulWidget {
+  const _FailureDetails({required this.t, required this.detail});
+
+  final Dash t;
+  final String detail;
+
+  @override
+  State<_FailureDetails> createState() => _FailureDetailsState();
+}
+
+class _FailureDetailsState extends State<_FailureDetails> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextButton(
+          key: const Key('build.failure.details'),
+          onPressed: () => setState(() => _open = !_open),
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(0, 34),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            alignment: AlignmentDirectional.centerStart,
+          ),
+          child: Text(
+            _open ? 'إخفاء التفاصيل' : 'التفاصيل',
+            style: t.p(12, FontWeight.w600, t.muted),
+          ),
+        ),
+        if (_open)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: t.shade,
+              border: Border.all(color: t.line),
+            ),
+            child: SelectableText(
+              widget.detail,
+              key: const Key('build.failure.detail.text'),
+              textDirection: TextDirection.ltr,
+              style: t.p(11, FontWeight.w400, t.muted).copyWith(height: 1.45),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _BuildState extends StatelessWidget {
   const _BuildState({
     required this.t,
@@ -479,6 +535,10 @@ class _BuildState extends StatelessWidget {
               style: t.p(12, FontWeight.w600, const Color(0xFFD92D20)),
             ),
           ),
+        // The machine's own words, behind a tap. A real reason must never be
+        // thrown away, and a platform-side bug is easier to report with it.
+        if (build != null && failed && buildFailureDetail(build).isNotEmpty)
+          _FailureDetails(t: t, detail: buildFailureDetail(build)),
         // The stages only exist while the server reports them; a finished
         // build read from the history list carries none, and then the state
         // row above is the whole story. When they are there, the same staged
