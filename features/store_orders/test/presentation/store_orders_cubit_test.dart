@@ -76,4 +76,12 @@ final class _BrokenOrders implements StoreOrdersRepository {
   @override
   Future<StoreOrderDetail> order(String userId, String number) async =>
       throw StateError('boom');
+
+  @override
+  Future<void> attachPrescription(
+    String userId,
+    String number, {
+    required List<int> bytes,
+    required String contentType,
+  }) async => throw StateError('boom');
 }

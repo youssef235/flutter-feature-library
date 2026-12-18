@@ -57,14 +57,14 @@ final class SpringBootStoreOrdersRepository implements StoreOrdersRepository {
     required List<int> bytes,
     required String contentType,
   }) => _call(() async {
-    final api = _apiClient;
-    if (api is! MultipartApiClient) {
+    if (_apiClient is! MultipartApiClient) {
       throw const StoreOrdersException(
         'upload_unsupported',
         'مش قادرين نرفع الصورة من النسخة دي.',
       );
     }
-    await api.postMultipart(
+    final uploader = _apiClient as MultipartApiClient;
+    await uploader.postMultipart(
       'store-orders/${Uri.encodeComponent(userId)}'
       '/${Uri.encodeComponent(number)}/prescription',
       field: 'file',
