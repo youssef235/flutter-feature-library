@@ -14,8 +14,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   checks: read
+  statuses: write
 
 concurrency:
   group: record-live-web
@@ -58,9 +59,20 @@ jobs:
           md5=$(curl -sS --max-time 120 https://www.benaa.site/main.dart.js | md5sum | cut -c1-32)
           stamp=$(date -u '+%Y-%m-%d %H:%M')
           echo "commit=$built md5=$md5 at $stamp"
-          printf '| %s | %s | %s | `%s` |\n' "$stamp" "$built" "$result" "$md5" >> docs/evidence/live-web.md
-          git config user.name "benaa-ci"
-          git config user.email "qa@benaa.site"
-          git add docs/evidence/live-web.md
-          git commit -q -m "evidence: what is live on www (commit $built) [skip ci]"
-          git push -q origin HEAD:main
+          # main takes changes only through a pull request, so the record lives
+          # on the commit itself: a status named live-web carrying the hash of
+          # the bundle that is actually being served. The run summary carries
+          # the same line for whoever is looking at the run.
+          curl -sS -o /dev/null -w 'status http=%{http_code}\n' \
+            -X POST -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$api/statuses/$SHA" \
+            -d "{\"state\":\"success\",\"context\":\"live-web\",\"description\":\"www live: main.dart.js $md5 (commit $built)\"}"
+          {
+            echo "## What is live on www.benaa.site"
+            echo ""
+            echo "| Recorded (UTC) | Commit Pages built | Pages result | Live main.dart.js md5 |"
+            echo "| --- | --- | --- | --- |"
+            echo "| $stamp | $built | $result | \`$md5\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "recorded"
