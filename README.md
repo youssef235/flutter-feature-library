@@ -20,12 +20,15 @@ tools/           gen_app.sh, check_rules.sh, check_dependencies.py
 
 ## Live
 
-- **Web build (production):** https://www.benaa.site - the only address to
-  share. The Cloudflare Pages host `app-builder-demo.pages.dev` is not the
-  product address: the bootstrap guard in `app/web/index.html` sends it to the
-  custom domain, because an app opened on that origin cannot finish Google
-  sign-in (the origin is not on the OAuth client). Cloudflare Pages has no
-  domain-level redirect in `_redirects`, so the guard is keyed on the hostname. A bundle is published from a build made by
+- **Web build (production):** https://www.benaa.site - the official address of
+  the platform, and the only one to share or to put in a document, an OAuth
+  client or a screenshot. It is served by the Cloudflare Pages project
+  `app-builder-demo`, whose own host `app-builder-demo.pages.dev` is the
+  underlying project address, not the product: the bootstrap guard in
+  `app/web/index.html` sends it to the custom domain, because an app opened on
+  that origin cannot finish Google sign-in (the origin is not on the OAuth
+  client). Cloudflare Pages has no domain-level redirect in `_redirects`, so
+  the guard is keyed on the hostname. A bundle is published from a build made by
   `tools/build_web.sh <backend host>`, which stamps `version.txt` and
   `window.__BUILD` with the short sha; if the live `version.txt` is not the
   commit that was published, the deploy cannot be identified and is not done.
