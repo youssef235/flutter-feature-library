@@ -295,7 +295,11 @@ String buildFailureText(AppBuild build) {
   }
   if (code.isNotEmpty) {
     return switch (code) {
-      'GRADLE_FAILED' || 'BUILD_FAILED' => 'البناء فشل جوه Gradle. التفاصيل في سجل البناء.',
+      // The compiler that failed is named by the platform that built it: an
+      // iOS build never runs Gradle, so saying so would be a wrong reason.
+      'GRADLE_FAILED' || 'BUILD_FAILED' => build.target == BuildTarget.ios
+          ? 'البناء فشل جوه Xcode. التفاصيل في سجل البناء.'
+          : 'البناء فشل جوه Gradle. التفاصيل في سجل البناء.',
       'TIMEOUT' || 'TIMED_OUT' || 'BUILD_TIMEOUT' =>
         'البناء عدّى الوقت المسموح قبل ما يخلص.',
       'NO_SIGNING_KEY' || 'SIGNING_FAILED' =>
