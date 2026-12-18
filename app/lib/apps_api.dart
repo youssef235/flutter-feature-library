@@ -271,19 +271,66 @@ String? buildExecutorLabel(AppBuild build) {
 /// unknown code is named rather than hidden.
 String buildFailureText(AppBuild build) {
   final msg = (build.failureMessage ?? '').trim();
-  if (msg.isNotEmpty && !looksLikeUpstreamPayload(msg)) return msg;
-  final code = (build.failureCode ?? '').trim();
+  final code = (build.failureCode ?? '').trim().toUpperCase();
+  // A reason written for the owner, in his own language, is the answer.
+  if (msg.isNotEmpty && containsArabic(msg) && !looksLikeUpstreamPayload(msg)) {
+    return msg;
+  }
+  // GitHub refusing the request to start the build is a platform setting, not
+  // something the owner did to his app. It used to arrive as one long English
+  // line ("Could not start the build: HTTP 422: {...}") and that was the whole
+  // reason on screen. The status is the part that means something; the rest is
+  // GitHub's payload and belongs behind «التفاصيل».
+  final status = dispatchHttpStatus(msg);
+  if (status != null || code == 'DISPATCH_FAILED') {
+    if (status == 401 || status == 403) {
+      return 'GitHub رفض طلب البناء (HTTP $status): مفتاح المنصة مش مقبول. ده خلل عندنا بنصلحه.';
+    }
+    if (status == 404) {
+      return 'GitHub مش لاقي مسار البناء (HTTP 404). ده خلل في إعدادات المنصة بنصلحه.';
+    }
+    return status == null
+        ? 'البناء مابدأش: السيرفر ماقدرش يبعت الطلب لـGitHub.'
+        : 'GitHub رفض طلب بدء البناء (HTTP $status): إعداد في مسار البناء مش مطابق. ده خلل في المنصة مش في تطبيقك، وبنصلحه.';
+  }
   if (code.isNotEmpty) {
-    return switch (code.toUpperCase()) {
+    return switch (code) {
       'GRADLE_FAILED' || 'BUILD_FAILED' => 'البناء فشل جوه Gradle. التفاصيل في سجل البناء.',
-      'TIMEOUT' || 'TIMED_OUT' => 'البناء عدّى الوقت المسموح قبل ما يخلص.',
-      'NO_SIGNING_KEY' || 'SIGNING_FAILED' => 'مفتاح التوقيع مش جاهز، والبناء وقف عنده.',
+      'TIMEOUT' || 'TIMED_OUT' || 'BUILD_TIMEOUT' =>
+        'البناء عدّى الوقت المسموح قبل ما يخلص.',
+      'NO_SIGNING_KEY' || 'SIGNING_FAILED' =>
+        'مفتاح التوقيع مش جاهز، والبناء وقف عنده.',
       'CODEMAGIC_UNAVAILABLE' => 'Codemagic مش متاح دلوقتي، والبناء مابدأش.',
+      'GITHUB_UNAVAILABLE' =>
+        'مش قادرين نوصل لـGitHub دلوقتي، فمافيش بناء بدأ.',
+      'BUILD_NOT_CONFIGURED' => 'بناء التطبيقات مش متظبط على السيرفر.',
+      'BUILD_ALREADY_RUNNING' => 'فيه بناء شغال بالفعل للتطبيق ده.',
+      'CLOUD_BUILD_BUSY' => 'فيه بناء شغال على حسابك. استنى يخلص وبعدها ابدأ.',
       'CANCELED' => 'البناء اتلغى قبل ما يخلص.',
       _ => 'البناء وقف بسبب $code.',
     };
   }
+  // English but unrecognised: say that it stopped, and let «التفاصيل» carry
+  // the words. Never the upstream text as the sentence itself.
+  if (msg.isNotEmpty) {
+    return 'البناء وقف قبل ما يخلص. السبب مكتوب في التفاصيل.';
+  }
   return 'البناء وقف قبل ما يخلص، والسيرفر مبعتش سبب.';
+}
+
+/// Whether a string carries Arabic letters. A failure sentence the platform
+/// wrote for the owner is Arabic; anything else came from a machine.
+bool containsArabic(String text) => RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+
+/// The HTTP status of a failed GitHub dispatch, when the message carries one:
+/// "Could not start the build: HTTP 422: {...}". Null for anything else, so a
+/// number inside a Gradle path is never read as a status.
+int? dispatchHttpStatus(String message) {
+  final m = RegExp(r'HTTP\s+(\d{3})').firstMatch(message);
+  if (m == null) return null;
+  final status = int.tryParse(m.group(1) ?? '');
+  if (status == null || status < 400 || status > 599) return null;
+  return status;
 }
 
 /// Whether a failure message is an upstream system's own payload rather than
@@ -305,7 +352,9 @@ bool looksLikeUpstreamPayload(String message) {
 String buildFailureDetail(AppBuild build) {
   final msg = (build.failureMessage ?? '').trim();
   if (msg.isEmpty) return '';
-  if (!looksLikeUpstreamPayload(msg) && msg == buildFailureText(build)) return '';
+  // Anything the sentence above does not already say: GitHub's own words, a
+  // Gradle line, a JSON body. Shown only when the owner asks for it.
+  if (msg == buildFailureText(build)) return '';
   return msg;
 }
 

@@ -228,8 +228,9 @@ class _AppDetailsBody extends StatelessWidget {
                   if (failed) ...[
                     const SizedBox(height: 12),
                     Text(
-                      build!.failureMessage ??
-                          'البناء ما نجحش. تقدر تحاول تاني.',
+                      // The reason the owner reads is Arabic. GitHub's own
+                      // English text is not a reason on his screen.
+                      buildFailureText(build!),
                       key: const Key('build_failure'),
                       style: const TextStyle(
                         color: Pui.danger,
