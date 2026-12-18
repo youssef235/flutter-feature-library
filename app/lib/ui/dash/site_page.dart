@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../apps_api.dart';
+import '../../apps_api.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../build_stages.dart';
