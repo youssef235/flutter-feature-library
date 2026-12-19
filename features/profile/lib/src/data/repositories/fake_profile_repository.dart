@@ -27,6 +27,7 @@ final class FakeProfileRepository
 
   /// Registers the identity behind a fresh sign-in. Called by
   /// `ProfileFeature.onUserSignedIn`.
+  @override
   void registerIdentity(UserIdentity identity) {
     _knownIdentities[identity.userId] = identity;
   }
