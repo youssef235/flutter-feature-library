@@ -47,6 +47,7 @@ class ContentImage extends StatelessWidget {
     super.key,
     this.imageUrl,
     this.iconKey,
+    this.categoryIconKey,
     required this.color,
     this.iconSize = 34,
     this.fit = BoxFit.cover,
@@ -56,7 +57,13 @@ class ContentImage extends StatelessWidget {
   });
 
   final String? imageUrl;
+
+  /// The item's own glyph key, when the backend gave it one.
   final String? iconKey;
+
+  /// The glyph of the department the item sits in: what an item with no key of
+  /// its own borrows, so an empty tile still says what kind of thing it is.
+  final String? categoryIconKey;
   final Color color;
   final double iconSize;
   final BoxFit fit;
@@ -74,13 +81,14 @@ class ContentImage extends StatelessWidget {
   Widget build(BuildContext context) {
     // The designer's linear set first, then the key's own Material glyph,
     // then the generic line mark: a catalog key always resolves to something.
+    final key = iconKey ?? categoryIconKey;
     final icon = fallback ??
         Center(
           child: AppIcon(
-            iconKey,
+            key,
             color: color,
             size: iconSize,
-            fallbackIcon: contentIcon(iconKey),
+            fallbackIcon: contentIcon(key),
           ),
         );
     final url = imageUrl;

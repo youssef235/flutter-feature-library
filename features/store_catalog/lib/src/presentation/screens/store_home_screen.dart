@@ -7,7 +7,6 @@ import '../../domain/entities/store_product.dart';
 import '../../store_catalog_config.dart';
 import '../../store_catalog_feature.dart';
 import '../cubit/store_catalog_cubit.dart';
-import '../widgets/store_badge.dart';
 import '../widgets/store_format.dart';
 import 'store_categories_screen.dart';
 import 'store_listing_screen.dart';
@@ -227,6 +226,9 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                   ),
                   const SizedBox(height: MidnightSpace.x3),
                   _Grid(
+                    categoryIcons: {
+                      for (final c in home.categories) c.id: c.iconKey,
+                    },
                     onAdd: onAddToCart,
                     products: _sorted(newest),
                     favoriteIds: state.favoriteIds,
@@ -263,6 +265,9 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                   const _SectionHeader(title: 'عروض الفلاش'),
                   const SizedBox(height: MidnightSpace.x3),
                   _Rail(
+                    categoryIcons: {
+                      for (final c in home.categories) c.id: c.iconKey,
+                    },
                     onAdd: onAddToCart,
                     products: flash,
                     favoriteIds: state.favoriteIds,
@@ -842,6 +847,7 @@ class _SectionHeader extends StatelessWidget {
 class _Rail extends StatelessWidget {
   const _Rail({
     required this.products,
+    required this.categoryIcons,
     required this.onAdd,
     required this.favoriteIds,
     required this.onProduct,
@@ -849,6 +855,9 @@ class _Rail extends StatelessWidget {
   });
 
   final List<StoreProduct> products;
+
+  /// Department id -> its glyph key, so a card with no photo can borrow it.
+  final Map<String, String?> categoryIcons;
   final void Function(StoreProduct)? onAdd;
   final Set<String> favoriteIds;
   final void Function(StoreProduct) onProduct;
@@ -867,6 +876,7 @@ class _Rail extends StatelessWidget {
           width: MidnightSize.railCard,
           child: _ProductCard(
             product: products[i],
+            categoryIconKey: categoryIcons[products[i].categoryId],
             onAdd: onAdd == null ? null : () => onAdd!(products[i]),
             isFavorite: favoriteIds.contains(products[i].id),
             onTap: () => onProduct(products[i]),
@@ -882,6 +892,7 @@ class _Rail extends StatelessWidget {
 class _Grid extends StatelessWidget {
   const _Grid({
     required this.products,
+    required this.categoryIcons,
     required this.onAdd,
     required this.favoriteIds,
     required this.onProduct,
@@ -889,6 +900,9 @@ class _Grid extends StatelessWidget {
   });
 
   final List<StoreProduct> products;
+
+  /// Department id -> its glyph key, so a card with no photo can borrow it.
+  final Map<String, String?> categoryIcons;
   final void Function(StoreProduct)? onAdd;
   final Set<String> favoriteIds;
   final void Function(StoreProduct) onProduct;
@@ -896,20 +910,8 @@ class _Grid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // One product is one wide card: a lone half-width card on a new store's
-    // home reads as an empty page.
-    if (products.length == 1) {
-      final only = products.first;
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.x4),
-        child: _WideProductCard(
-          product: only,
-          isFavorite: favoriteIds.contains(only.id),
-          onTap: () => onProduct(only),
-          onFavorite: () => onFavorite(only),
-        ),
-      );
-    }
+    // A card is one column wide whatever the number of products: a lone
+    // product stretched across the row reads as a banner, not a card.
     return LayoutBuilder(
       builder: (context, box) {
         // Wide screens get more columns instead of two stretched cards.
@@ -944,6 +946,7 @@ class _Grid extends StatelessWidget {
             for (final p in products)
               _ProductCard(
                 product: p,
+                categoryIconKey: categoryIcons[p.categoryId],
                 onAdd: onAdd == null ? null : () => onAdd!(p),
                 isFavorite: favoriteIds.contains(p.id),
                 onTap: () => onProduct(p),
@@ -964,6 +967,7 @@ class _Grid extends StatelessWidget {
 class _ProductCard extends StatelessWidget {
   const _ProductCard({
     required this.product,
+    this.categoryIconKey,
     required this.isFavorite,
     this.onAdd,
     required this.onTap,
@@ -971,6 +975,9 @@ class _ProductCard extends StatelessWidget {
   });
 
   final StoreProduct product;
+
+  /// The department's glyph, for a product that ships without a picture.
+  final String? categoryIconKey;
   final bool isFavorite;
 
   /// The host's add-to-cart; null draws no button.
@@ -1009,11 +1016,14 @@ class _ProductCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     Container(
-                      color: Midnight.imgBg,
+                      // The palette's own tint, not a grey hole: an item with no
+                      // photo still looks drawn, in the template's colour.
+                      color: Midnight.accent.withValues(alpha: 0.06),
                       child: ContentImage(
                         imageUrl: product.imageUrl,
                         iconKey: product.iconKey,
-                        color: Midnight.muted,
+                        categoryIconKey: categoryIconKey,
+                        color: Midnight.accent,
                         iconSize: 22,
                       ),
                     ),
@@ -1189,152 +1199,6 @@ class _ProductCard extends StatelessWidget {
                             ),
                           ),
                         ],
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _WideProductCard extends StatelessWidget {
-  const _WideProductCard({
-    required this.product,
-    required this.isFavorite,
-    required this.onTap,
-    required this.onFavorite,
-  });
-
-  final StoreProduct product;
-  final bool isFavorite;
-  final VoidCallback onTap;
-  final VoidCallback onFavorite;
-
-  @override
-  Widget build(BuildContext context) {
-    final discount = product.discountPercent;
-    return Semantics(
-      button: true,
-      label: '${product.name} · ${formatPrice(product.price)}',
-      child: GestureDetector(
-        key: Key('store_card.${product.id}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        // It reads as one card: the surface the grid cards sit on, a hairline
-        // and square corners, with the text centred against the photo.
-        child: Container(
-          padding: const EdgeInsets.all(MidnightSpace.x3),
-          decoration: BoxDecoration(
-            color: Midnight.glass,
-            border: Border.all(color: Midnight.line),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(
-                width: 132,
-                height: 132,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Container(
-                      color: Midnight.placeholder,
-                      child: ContentImage(
-                        imageUrl: product.imageUrl,
-                        iconKey: product.iconKey,
-                        color: Midnight.muted,
-                      ),
-                    ),
-                    if (product.isNew || (discount ?? 0) > 0)
-                      PositionedDirectional(
-                        top: MidnightSpace.x2,
-                        start: MidnightSpace.x2,
-                        child: StoreBadge(
-                          isNew: product.isNew,
-                          discountPercent: discount,
-                        ),
-                      ),
-                    PositionedDirectional(
-                      top: 0,
-                      end: 0,
-                      child: Semantics(
-                        button: true,
-                        label: isFavorite ? 'شيل من المفضلة' : 'ضيف للمفضلة',
-                        child: GestureDetector(
-                          key: Key('store_card.heart.${product.id}'),
-                          behavior: HitTestBehavior.opaque,
-                          onTap: onFavorite,
-                          child: SizedBox(
-                            width: 44,
-                            height: 44,
-                            child: Icon(
-                              isFavorite
-                                  ? Icons.favorite
-                                  : Icons.favorite_border,
-                              size: 17,
-                              color: isFavorite
-                                  ? Midnight.action
-                                  : Midnight.ink,
-                              semanticLabel: isFavorite
-                                  ? 'شيل من المفضلة'
-                                  : 'ضيف للمفضلة',
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (product.brand.isNotEmpty) ...[
-                      Text(
-                        product.brand,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: MidnightType.micro.copyWith(
-                          color: Midnight.muted,
-                        ),
-                      ),
-                      const SizedBox(height: MidnightSpace.x1),
-                    ],
-                    Text(
-                      product.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: MidnightType.bodyStrong.copyWith(
-                        color: Midnight.ink,
-                      ),
-                    ),
-                    const SizedBox(height: MidnightSpace.x2),
-                    Row(
-                      children: [
-                        Text(
-                          formatAmount(product.price),
-                          style: MidnightType.bodyStrong.copyWith(
-                            color: Midnight.ink,
-                            fontFeatures: MidnightType.tabular,
-                          ),
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          AppMoney.currency.symbol,
-                          style: MidnightType.micro.copyWith(
-                            color: Midnight.muted,
-                            letterSpacing: 0,
-                            fontSize: 11,
-                          ),
-                        ),
                       ],
                     ),
                   ],

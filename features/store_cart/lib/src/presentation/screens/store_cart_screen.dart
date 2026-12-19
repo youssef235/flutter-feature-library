@@ -93,12 +93,12 @@ class StoreCartScreen extends StatelessWidget {
                         Container(
                           width: 64,
                           height: 64,
-                          color: Midnight.placeholder,
+                          color: Midnight.accent.withValues(alpha: 0.06),
                           child: ContentImage(
                             imageUrl: entry.imageUrl,
                             iconKey: entry.iconKey,
                             iconSize: 26,
-                            color: Midnight.muted,
+                            color: Midnight.accent,
                           ),
                         ),
                         const SizedBox(width: 12),

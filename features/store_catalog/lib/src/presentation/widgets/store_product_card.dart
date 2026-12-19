@@ -12,12 +12,16 @@ class StoreProductCard extends StatelessWidget {
   const StoreProductCard({
     super.key,
     required this.product,
+    this.categoryIconKey,
     this.onTap,
     this.isFavorite = false,
     this.onFavorite,
   });
 
   final StoreProduct product;
+
+  /// The department's glyph, for a product that ships without a picture.
+  final String? categoryIconKey;
   final VoidCallback? onTap;
   final bool isFavorite;
 
@@ -40,11 +44,14 @@ class StoreProductCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   Container(
-                    color: Midnight.placeholder,
+                    // The palette's own tint, not a grey hole: an item with no
+                    // photo still looks drawn, in the template's colour.
+                    color: Midnight.accent.withValues(alpha: 0.06),
                     child: ContentImage(
                       imageUrl: product.imageUrl,
                       iconKey: product.iconKey,
-                      color: Midnight.muted,
+                      categoryIconKey: categoryIconKey,
+                      color: Midnight.accent,
                     ),
                   ),
                   if (product.isNew || (discount ?? 0) > 0)
