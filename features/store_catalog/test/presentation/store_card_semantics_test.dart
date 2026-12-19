@@ -54,7 +54,7 @@ void main() {
     expect(cards, findsWidgets);
     final node = tester.getSemantics(cards.first);
     expect(
-      node.hasFlag(SemanticsFlag.isButton),
+      node.flagsCollection.isButton,
       isTrue,
       reason: 'a card that opens a product is a button',
     );
