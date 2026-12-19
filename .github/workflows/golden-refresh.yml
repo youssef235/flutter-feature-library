@@ -36,8 +36,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: goldens-new
-          path: app/test/goldens/png/*.png
+          path: /tmp/new/*.png
       - uses: actions/upload-artifact@v4
         with:
           name: goldens-old
-          path: /tmp/old/png/*.png
+          path: /tmp/old/*.png
