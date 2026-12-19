@@ -200,6 +200,7 @@ class AppBuild {
     this.runUrl,
     this.failureCode,
     this.failureMessage,
+    this.failureReason,
     this.progress,
     this.executor,
     this.stages = const [],
@@ -214,6 +215,12 @@ class AppBuild {
   final String? runUrl;
   final String? failureCode;
   final String? failureMessage;
+
+  /// The server's resolved reason for the failure, when it sent one. It is
+  /// finer than failureCode: the row stores "BUILD_FAILED" for everything the
+  /// workflow reported, and this says which of those it actually was
+  /// (NOTIFICATIONS_NOT_REGISTERED, DEPENDENCY_DOWNLOAD_FAILED, ...).
+  final String? failureReason;
   final BuildProgress? progress;
 
   /// Who is running the build, as the server names it: the hosted builder or
@@ -248,6 +255,9 @@ class AppBuild {
     runUrl: j['runUrl'] as String?,
     failureCode: j['failureCode'] as String?,
     failureMessage: j['failureMessage'] as String?,
+    failureReason: (j['failureReason'] as String?)?.trim().isEmpty ?? true
+        ? null
+        : j['failureReason'] as String,
     progress: BuildProgress.fromJson(j['progress']),
     executor: (j['executor'] ?? j['runner'] ?? j['machine']) as String?,
     stages: BuildStage.listFromJson(j['stages']),
@@ -281,7 +291,14 @@ String? buildExecutorLabel(AppBuild build) {
 /// unknown code is named rather than hidden.
 String buildFailureText(AppBuild build) {
   final msg = (build.failureMessage ?? '').trim();
-  final code = (build.failureCode ?? '').trim().toUpperCase();
+  // The resolved reason first: the stored code is "BUILD_FAILED" for every
+  // failure the workflow reported, so keying on it alone answered an iOS
+  // refusal with a sentence about Gradle.
+  final code = ((build.failureReason ?? '').trim().isNotEmpty
+          ? build.failureReason!
+          : build.failureCode ?? '')
+      .trim()
+      .toUpperCase();
   // A reason written for the owner, in his own language, is the answer.
   if (msg.isNotEmpty && containsArabic(msg) && !looksLikeUpstreamPayload(msg)) {
     return msg;
@@ -307,7 +324,30 @@ String buildFailureText(AppBuild build) {
     return switch (code) {
       // The compiler that failed is named by the platform that built it: an
       // iOS build never runs Gradle, so saying so would be a wrong reason.
-      'GRADLE_FAILED' || 'BUILD_FAILED' => build.target == BuildTarget.ios
+      // The platform refused the build because this app has no Firebase
+      // registration yet. The owner cannot fix it and must not read it as his
+      // own mistake, so the sentence says whose gap it is.
+      'NOTIFICATIONS_NOT_REGISTERED' =>
+        'بناء iOS وقف لأن التطبيق لسه ما اتسجّلش عندنا في خدمة الإشعارات، '
+            'والبناء محتاج الملف اللي بيطلع من التسجيل ده. النقص عندنا مش في '
+            'تطبيقك، وبنحاول التسجيل تلقائي مع كل بناء.',
+      'GOOGLE_SERVICES_MISSING' =>
+        'ملف إعدادات الإشعارات (google-services.json) مش موجود، والبناء محتاجه.',
+      'GOOGLE_SERVICES_MISMATCH' =>
+        'ملف إعدادات الإشعارات مسجّل باسم حزمة تاني غير اللي بنبنيها، والبناء وقف.',
+      'DEPENDENCY_DOWNLOAD_FAILED' =>
+        'البناء ماقدرش ينزّل مكتباته: السيرفر رفض الطلب أو الشبكة وقعت. '
+            'ده مش خطأ في تطبيقك، وإعادة البناء بتحلّه غالبًا.',
+      'DART_COMPILE_FAILED' => 'كود التطبيق فيه خطأ منع الترجمة.',
+      'ARTIFACT_VERIFY_FAILED' =>
+        'الملفات اللي طلعت من البناء مش مطابقة لاختياراتك، فوقفناها قبل ما توصلك.',
+      'SHELL_COMMAND_FAILED' => 'خطوة في البناء فشلت قبل ما تكمّل.',
+      'SIGNING_FAILED' => 'مفتاح التوقيع مش جاهز، والبناء وقف عنده.',
+      'BUILD_TIMED_OUT' || 'BUILD_TIMEOUT' =>
+        'البناء عدّى الوقت المسموح قبل ما يخلص.',
+      'BUILD_CANCELED' => 'البناء اتلغى قبل ما يخلص.',
+      'GRADLE_FAILED' || 'GRADLE_BUILD_FAILED' || 'BUILD_FAILED' =>
+        build.target == BuildTarget.ios
           ? 'البناء فشل جوه Xcode. التفاصيل في سجل البناء.'
           : 'البناء فشل جوه Gradle. التفاصيل في سجل البناء.',
       'TIMEOUT' || 'TIMED_OUT' || 'BUILD_TIMEOUT' =>
